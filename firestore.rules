@@ -122,5 +122,27 @@ service cloud.firestore {
         && request.resource.data.x is string && request.resource.data.x.size() <= 500 && request.resource.data.size() < 8;
       allow delete: if clanMem(c) && resource.data.by == me();
     }
+
+    // Gọi video cả nhà / họp họ (WebRTC nối thẳng giữa các máy, Firestore chỉ dùng để báo hiệu). Chỉ người trong nhà / trong họ.
+    function grpMem(col, g) { return (col == 'families' && famMem(g)) || (col == 'clans' && clanMem(g)); }
+    // Ai đang trong phòng: mỗi máy một tài liệu, tự cập nhật mỗi 25 giây, rời phòng thì xóa.
+    match /{col}/{g}/rtc/{u} {
+      allow read: if grpMem(col, g);
+      allow create, update: if grpMem(col, g) && u == me() && request.resource.data.size() < 12
+        && request.resource.data.n is string && request.resource.data.n.size() <= 40;
+      allow delete: if grpMem(col, g) && u == me();
+    }
+    // Báo hiệu (offer / answer / ICE): gửi riêng cho một máy; chỉ người gửi và người nhận đọc / xóa.
+    match /{col}/{g}/rtcsig/{s} {
+      allow read, delete: if grpMem(col, g) && (resource.data.to == me() || resource.data.by == me());
+      allow create: if grpMem(col, g) && request.resource.data.by == me() && request.resource.data.to is string
+        && request.resource.data.ty in ['offer', 'answer', 'ice'] && request.resource.data.d.size() < 20000 && request.resource.data.size() < 8;
+    }
+    // Trạng thái phòng (cùng xem, chụp ảnh, đang ghi, lời gọi), lịch hẹn (plan), múi giờ từng người (tz).
+    match /{col}/{g}/rtcx/{d} {
+      allow read: if grpMem(col, g);
+      allow write: if grpMem(col, g) && d in ['room', 'plan', 'tz'] && request.resource.data.size() < 60
+        && (!('j' in request.resource.data) || request.resource.data.j.size() < 20000);
+    }
   }
 }

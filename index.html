@@ -3299,6 +3299,313 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(!clArPick){clArPick=id;clArLast=null;clArDraw();const n=$('#clwrap').previousElementSibling;const c=CL();if(n&&n.classList.contains('note'))n.textContent=t('cn_arrow_pick',{x:(clP(c,id)||{}).n||''});return}
  const a=clArPick;clArPop(a,id)},true);
 
+/* ===== Gọi video cả nhà & Họp họ online (MH-47, MH-48, PU-38..PU-40) =====
+ Khác Zalo / Facebook: không đổ chuông cả nhóm, không bộ lọc làm đẹp, không quảng cáo trong cuộc gọi.
+ - "Phòng nhà mình" luôn mở: vào là ngồi cùng, ai ở nhà khác thấy "Anh Hai đang trong phòng" và vào khi rảnh.
+ - Bố mẹ: 1 nút to "Gặp các con"; con gọi thì màn hình bố mẹ hiện 1 nút xanh thật to để gặp.
+ - "Bữa cơm online" hẹn hằng tuần theo giờ nhà bố mẹ, mỗi người thấy giờ ở nơi mình sống (người đi làm xa, ở nước ngoài).
+ - Trong cuộc gọi: cùng xem ảnh album / sơ đồ họ / chuyện của một người trong họ, thẻ "Gợi chuyện" để ông bà kể chuyện xưa,
+   chụp ảnh cả nhà (đếm 3-2-1 trên mọi máy, đóng khung có ngày âm lịch, lưu vào album), ghi lại lời kể vào album (mọi người thấy chấm đỏ).
+ - Họp họ: dưới mỗi ô hình hiện cách mình gọi người đó (bác, chú, cô…) theo sơ đồ họ, và giờ ở nơi người đó sống.
+ - Gọi xong với bố mẹ: tự đánh dấu "đã gọi cho bố mẹ hôm nay" trong lịch gọi.
+ Kỹ thuật: WebRTC nối thẳng giữa các máy (mesh, hợp 2-6 người), báo hiệu qua Firestore: {nhà|họ}/rtc/{máy} (ai đang trong phòng),
+ {nhà|họ}/rtcsig/{tự động} (offer/answer/ICE gửi riêng từng máy), {nhà|họ}/rtcx/room (đang cùng xem, chụp, ghi, gọi mời), rtcx/plan (lịch hẹn), rtcx/tz (múi giờ từng người).
+ Mạng chặn nối thẳng (~15-20% cuộc gọi) cần máy chủ TURN: điền VC_ICE (VD Cloudflare TURN, cần máy chủ nhỏ cấp mật khẩu tạm). Họp họ đông (>6) nên dùng SFU (LiveKit).
+ Không có máy chủ: phòng mô phỏng với người thân giả lập để xem thử cách dùng. */
+const VC_ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]; // thêm {urls:'turn:…',username,credential} khi có TURN
+const VC_MAX=6;
+SCR.vcall=['MH-47','Gọi video · Phòng gọi cả nhà / Họp họ','Video call · Family room / Clan meeting'];SCR.vcplan=['MH-48','Gọi video · Lịch hẹn gọi (Bữa cơm online, họp họ)','Video call · Call schedule'];
+POP['PU-38']=['Gọi video · Ảnh cả nhà vừa chụp','Video call · Family photo'];POP['PU-39']=['Gọi video · Cùng xem','Video call · Show together'];POP['PU-40']=['Gọi video · Có người đang gọi','Video call · Incoming call'];
+Object.assign(I18N.vi,{vc:'Gọi video cả nhà',vc_c:'Họp họ online',vc_room:'Phòng {x}',vc_in:'🟢 Đang trong phòng: {x}',vc_empty:'Phòng đang trống. Vào trước, ai rảnh sẽ vào cùng.',vc_join:'📹 Vào phòng',vc_join_with:'📹 Vào cùng',
+vc_call_par:'📹 Gọi video {x}',vc_meet_kids:'Gặp các con',vc_meet_kids_s:'Bấm để gọi video cho các con',vc_ringing:'📹 {x} đang gọi video',vc_ring_tap:'Bấm để gặp',vc_later:'Để sau',vc_kids_wait:'📹 {x} đang chờ trong phòng gọi video',
+vc_plan:'🗓️ Lịch hẹn gọi',vc_next:'{x}: {y}',vc_your_time:'giờ của bạn',vc_home_time:'giờ nhà',vc_mock:'Mô phỏng',vc_mock_s:'Chưa nối máy chủ nên đây là phòng mô phỏng với người thân giả lập. Khi cả nhà đã đồng bộ (Firebase), các máy gọi thẳng cho nhau.',
+vc_mic:'Mic',vc_cam:'Camera',vc_flip:'Đổi cam',vc_save:'Tiết kiệm mạng',vc_show:'Cùng xem',vc_snap:'Chụp ảnh cả nhà',vc_rec:'Ghi lại',vc_rec_stop:'Dừng ghi',vc_leave:'Rời phòng',vc_you:'Bạn',
+vc_nocam:'Không mở được camera / mic. Bạn vẫn nghe nhìn được mọi người; kiểm tra quyền camera trong trình duyệt.',vc_alone:'Chỉ có bạn trong phòng. Mọi người trong nhà sẽ thấy bạn đang ở đây và vào cùng.',vc_alone_c:'Chỉ có bạn trong phòng. Bấm 📨 để báo cả họ vào cùng.',
+vc_bell:'📣 Báo cả nhà vào',vc_bell_c:'📣 Báo cả họ vào',vc_belled:'Đã báo mọi người',vc_conn:'đang nối…',vc_weak:'mạng yếu',vc_full:'Phòng đã đủ {n} người. Họp họ đông hơn cần máy chủ chuyển tiếp (SFU).',
+vc_snap_cd:'Cười lên nào!',vc_snap_t:'📸 Ảnh cả nhà',vc_snap_save:'Lưu vào album nhà mình',vc_snap_dl:'Tải ảnh về máy',vc_snap_saved:'Đã lưu vào album · Ảnh chung',vc_rec_on:'🔴 {x} đang ghi lại cuộc gọi (tối đa 2 phút)',vc_rec_saved:'Đã lưu đoạn ghi vào album · Ảnh chung (chỉ trên máy này)',vc_rec_dl:'Đã tải đoạn ghi về máy',
+vc_show_t:'Cùng xem trên màn hình mọi người',vc_show_pics:'🖼️ Ảnh trong album',vc_show_q:'💬 Gợi chuyện cho ông bà, bố mẹ kể',vc_show_tree:'🌳 Sơ đồ họ',vc_show_p:'📖 Chuyện của một người trong họ',vc_show_gio:'🕯️ Ngày giỗ, ngày họ sắp tới',vc_show_none:'Chưa có ảnh. Thêm ảnh ở Album gia đình.',vc_show_close:'Đóng',vc_show_by:'{x} đang cho cả nhà xem',
+vc_q:['Hồi nhỏ ông bà, bố mẹ hay chơi trò gì?','Bố mẹ quen nhau thế nào? Ai để ý ai trước?','Tết ngày xưa nhà mình ăn món gì nhớ nhất?','Ngày xưa nhà mình ở đâu, nhà trông thế nào?','Công việc đầu tiên của bố / mẹ là gì?','Kỷ niệm nhớ nhất với ông bà nội, ngoại?','Ngày cưới của bố mẹ ra sao?','Bố mẹ muốn dặn con cháu điều gì?'],
+vc_q_tip:'Mẹo: bấm 🔴 Ghi lại để giữ lời kể vào album.',vc_q_next:'Câu khác',
+vc_plan_t:'Lịch hẹn gọi',vc_plan_s:'Hẹn giờ cố định để cả nhà cùng vào, khỏi nhắn qua nhắn lại. Giờ hẹn theo giờ nhà; ai ở xa (kể cả nước ngoài) thấy giờ nơi mình sống.',vc_plan_c_s:'Hẹn cả họ cùng vào ngày giỗ, Tết, họp họ. Ai ở xa thấy giờ nơi mình sống.',
+vc_p_wk:'Hằng tuần',vc_p_day:'Một ngày',vc_p_n:'Tên buổi gọi',vc_p_n_def:'Bữa cơm online',vc_p_n_def_c:'Họp họ online',vc_p_dow:'Thứ',vc_p_hm:'Giờ (giờ nhà)',vc_p_date:'Ngày',vc_p_add:'Thêm lịch',vc_p_none:'Chưa có lịch hẹn nào.',vc_p_rm:'Xóa',vc_p_from:'Từ ngày họ sắp tới:',
+vc_p_host:'Người mở phòng: {x} (theo lịch gọi bố mẹ)',vc_p_tz:'Giờ ở từng nơi',vc_p_soon:'🍚 {x} bắt đầu lúc {y}. Vào phòng nhé!',vc_p_now:'Đang diễn ra',vc_p_bell:'🔔 Nhắc trước 10 phút khi app đang mở',
+vc_auto_called:'Đã đánh dấu: bạn đã gọi cho {x} hôm nay',vc_tile_title:'Phòng {x}',vc_back_call:'📹 Đang gọi · Quay lại phòng',vc_ring_sent:'Đã gọi {x}. Màn hình của {x} sẽ hiện nút to để vào.',vc_call_p:'📹 Gọi video',vc_call_p_s:'Mời {x} vào phòng họp họ',vc_not_mem:'{x} chưa vào app. Bấm 📨 Mời vào họ để gửi link.',
+vc_why:'Không đổ chuông cả nhóm, không làm đẹp, không quảng cáo trong cuộc gọi. Chỉ người trong nhà vào được.',vc_why_c:'Dưới mỗi ô hình là cách bạn gọi người đó theo sơ đồ họ, và giờ ở nơi người đó sống.'});
+Object.assign(I18N.en,{vc:'Family video call',vc_c:'Clan video meeting',vc_room:'{x} room',vc_in:'🟢 In the room: {x}',vc_empty:'The room is empty. Go in first, others join when free.',vc_join:'📹 Enter room',vc_join_with:'📹 Join them',
+vc_call_par:'📹 Video call {x}',vc_meet_kids:'See the kids',vc_meet_kids_s:'Tap to video call your children',vc_ringing:'📹 {x} is video calling',vc_ring_tap:'Tap to see them',vc_later:'Later',vc_kids_wait:'📹 {x} is waiting in the video room',
+vc_plan:'🗓️ Call schedule',vc_next:'{x}: {y}',vc_your_time:'your time',vc_home_time:'home time',vc_mock:'Demo',vc_mock_s:'Not connected to a server, so this is a demo room with simulated relatives. Once the family syncs (Firebase), phones call each other directly.',
+vc_mic:'Mic',vc_cam:'Camera',vc_flip:'Flip',vc_save:'Data saver',vc_show:'Show',vc_snap:'Family photo',vc_rec:'Record',vc_rec_stop:'Stop',vc_leave:'Leave',vc_you:'You',
+vc_nocam:'Could not open camera / mic. You can still see and hear everyone; check the browser camera permission.',vc_alone:'Only you are here. The family will see you are in and join.',vc_alone_c:'Only you are here. Tap 📨 to tell the clan.',
+vc_bell:'📣 Tell the family',vc_bell_c:'📣 Tell the clan',vc_belled:'Everyone has been told',vc_conn:'connecting…',vc_weak:'weak network',vc_full:'The room has {n} people. Bigger clan meetings need a relay server (SFU).',
+vc_snap_cd:'Smile!',vc_snap_t:'📸 Family photo',vc_snap_save:'Save to family album',vc_snap_dl:'Download photo',vc_snap_saved:'Saved to album · Family photos',vc_rec_on:'🔴 {x} is recording the call (max 2 min)',vc_rec_saved:'Recording saved to album · Family photos (this device only)',vc_rec_dl:'Recording downloaded',
+vc_show_t:'Show on everyone\'s screen',vc_show_pics:'🖼️ Album photos',vc_show_q:'💬 Story prompts for grandparents & parents',vc_show_tree:'🌳 Family tree',vc_show_p:'📖 A relative\'s story',vc_show_gio:'🕯️ Upcoming memorials & dates',vc_show_none:'No photos yet. Add some in the family album.',vc_show_close:'Close',vc_show_by:'{x} is showing everyone',
+vc_q:['What games did you play as a child?','How did you two meet? Who noticed whom first?','What Tết dish do you remember most?','Where did our family live back then, what was the house like?','What was your first job?','Your best memory of your grandparents?','What was your wedding day like?','What would you like to tell the grandchildren?'],
+vc_q_tip:'Tip: tap 🔴 Record to keep the story in the album.',vc_q_next:'Another',
+vc_plan_t:'Call schedule',vc_plan_s:'A fixed time for everyone to join, no back-and-forth. Times are in home time; those far away (even abroad) see their own local time.',vc_plan_c_s:'Gather the clan on memorial days, Tết, meetings. Everyone sees their local time.',
+vc_p_wk:'Weekly',vc_p_day:'One day',vc_p_n:'Call name',vc_p_n_def:'Online family dinner',vc_p_n_def_c:'Clan meeting',vc_p_dow:'Day',vc_p_hm:'Time (home)',vc_p_date:'Date',vc_p_add:'Add',vc_p_none:'No calls scheduled.',vc_p_rm:'Delete',vc_p_from:'From upcoming clan dates:',
+vc_p_host:'Opens the room: {x} (from the call rota)',vc_p_tz:'Time in each place',vc_p_soon:'🍚 {x} starts at {y}. Join the room!',vc_p_now:'Happening now',vc_p_bell:'🔔 Reminder 10 minutes before while the app is open',
+vc_auto_called:'Marked: you called {x} today',vc_tile_title:'{x} room',vc_back_call:'📹 In a call · Back to room',vc_ring_sent:'Called {x}. Their screen shows a big button to join.',vc_call_p:'📹 Video call',vc_call_p_s:'Invite {x} to the clan room',vc_not_mem:'{x} is not in the app yet. Use 📨 Invite to send a link.',
+vc_why:'No group ringing, no beauty filters, no ads in calls. Only family can enter.',vc_why_c:'Under each video is what you call that person (from the tree) and their local time.'});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.vcbox{border-radius:20px;padding:14px;margin:10px 0;background:#13294b;color:#fff}.vcbox h3{margin:0 0 4px;font-size:18px}.vcbox p{margin:4px 0;opacity:.92;font-size:14px}
+.vcbox .row{margin-top:10px}.vcbox .btn{background:#fff;color:#13294b}.vcbox .btn.sec{background:rgba(255,255,255,.14);color:#fff}.vcbox.live{background:#0f6b4a}
+.vcbig{display:block;width:100%;min-height:120px;border:0;border-radius:28px;background:#1c64d6;color:#fff;font-size:32px;font-weight:800;cursor:pointer;box-shadow:0 8px 0 #134a9f;margin:6px 0 14px;line-height:1.15}
+.vcbig small{display:block;font-size:18px;font-weight:600;opacity:.9;margin-top:4px}.vcbig.ring{background:#1f9d6b;box-shadow:0 8px 0 #137a52;animation:vcpulse 1.2s infinite}
+@keyframes vcpulse{50%{transform:scale(1.02)}}
+.vcwrap{background:#0e0d13;color:#fff;margin:-8px -16px 0;padding:10px 10px 16px;min-height:calc(100vh - 150px);border-radius:0 0 20px 20px}
+.vcwrap h1{font-size:18px;margin:0;color:#fff}.vcwrap .mut{color:#b7b2c4}.vchead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.vcgrid{display:grid;gap:6px}.vcgrid.n1{grid-template-columns:1fr}.vcgrid.n2{grid-template-columns:1fr}.vcgrid.n3,.vcgrid.n4{grid-template-columns:1fr 1fr}.vcgrid.n5,.vcgrid.n6{grid-template-columns:1fr 1fr}
+.vcgrid.strip{grid-template-columns:repeat(6,1fr)!important}.vcgrid.strip .vct{aspect-ratio:1}.vcgrid.strip .vcl{font-size:10px;padding:2px 4px}.vcgrid.strip .vcl small{display:none}
+.vct{position:relative;background:#26232f;border-radius:16px;overflow:hidden;aspect-ratio:4/3}.vcgrid.n2 .vct{aspect-ratio:16/10}
+.vct video{width:100%;height:100%;object-fit:cover;display:block;background:#26232f}.vct.me video{transform:scaleX(-1)}.vct.off video{visibility:hidden}
+.vct .vcav{position:absolute;inset:0;display:none;place-items:center;font-size:42px;font-weight:800}.vct.off .vcav{display:grid}
+.vcl{position:absolute;left:6px;bottom:6px;right:6px;background:rgba(0,0,0,.55);border-radius:10px;padding:4px 8px;font-size:14px;font-weight:700;line-height:1.25}
+.vcl small{display:block;font-weight:500;font-size:11px;opacity:.85}.vct .vcm{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.55);border-radius:20px;padding:2px 8px;font-size:12px}
+.vct.talk{outline:3px solid #3ddc97;outline-offset:-3px}
+.vcbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.vcbar button{border:0;border-radius:16px;background:#2c2937;color:#fff;padding:10px 4px;font-size:12px;font-weight:700;cursor:pointer;min-height:62px}
+.vcbar button i{display:block;font-style:normal;font-size:22px}.vcbar button.off{background:#5a2330}.vcbar button.on{background:#1c64d6}.vcbar button.end{background:#d6336c}
+.vcbar.big{grid-template-columns:1fr 1fr}.vcbar.big button{min-height:86px;font-size:18px}.vcbar.big button i{font-size:30px}
+.vcstage{position:relative;background:#f6efe2;color:#2b2118;border-radius:18px;padding:12px;margin-bottom:8px;text-align:center}.vcstage img{max-width:100%;max-height:46vh;border-radius:12px;display:block;margin:0 auto}
+.vcstage .x{position:absolute;top:6px;right:8px;border:0;background:rgba(0,0,0,.08);border-radius:20px;padding:4px 10px;cursor:pointer;color:#2b2118}.vcstage .by{font-size:12px;opacity:.7;margin:0 0 6px}
+.vcstage .q{font-size:22px;font-weight:800;line-height:1.35;padding:14px 6px}.vcstage .gl div{padding:6px 0;border-bottom:1px solid #e6dccb;text-align:left}
+.vcnote{background:#2c2937;border-radius:12px;padding:8px 10px;font-size:13px;margin:6px 0}.vcnote.rec{background:#5a2330}
+.vccd{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35);z-index:80;color:#fff;font-size:120px;font-weight:900;text-shadow:0 4px 20px rgba(0,0,0,.5);pointer-events:none}
+.vccd small{display:block;font-size:26px;text-align:center}
+#vcpill{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:70;border:0;border-radius:30px;background:#0f6b4a;color:#fff;font-weight:800;padding:10px 16px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+.vcplan .it{display:flex;gap:10px;align-items:flex-start;background:var(--bg2);border-radius:16px;padding:12px;margin:8px 0}.vcplan .it h3{margin:0;font-size:16px}.vcplan .it p{margin:3px 0;font-size:14px}
+.vctz{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.vctz span{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:3px 9px;font-size:12px}
+.vcpick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.vcpick img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:pointer}
+</style>`);
+/* --- Múi giờ: giờ hẹn theo giờ nhà, hiện theo giờ từng nơi --- */
+const VC_TZN={'Asia/Ho_Chi_Minh':['Việt Nam','Vietnam'],'Asia/Saigon':['Việt Nam','Vietnam'],'Asia/Bangkok':['Thái Lan','Thailand'],'Asia/Tokyo':['Nhật','Japan'],'Asia/Seoul':['Hàn Quốc','Korea'],'Asia/Taipei':['Đài Loan','Taiwan'],
+ 'Asia/Singapore':['Singapore','Singapore'],'Asia/Kuala_Lumpur':['Malaysia','Malaysia'],'Asia/Shanghai':['Trung Quốc','China'],'Europe/Berlin':['Đức','Germany'],'Europe/Prague':['Séc','Czechia'],'Europe/Warsaw':['Ba Lan','Poland'],
+ 'Europe/London':['Anh','UK'],'Europe/Paris':['Pháp','France'],'Europe/Moscow':['Nga','Russia'],'America/New_York':['Mỹ (bờ Đông)','US East'],'America/Chicago':['Mỹ (miền Trung)','US Central'],'America/Los_Angeles':['Mỹ (bờ Tây)','US West'],
+ 'America/Toronto':['Canada','Canada'],'Australia/Sydney':['Úc (Sydney)','Australia'],'Australia/Melbourne':['Úc (Melbourne)','Australia']};
+const vcTzN=tz=>{const x=VC_TZN[tz];return x?x[S.lang==='vi'?0:1]:String(tz||'').split('/').pop().replace(/_/g,' ')};
+function vcOff(tz,ms){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(ms);const g=k=>+p.find(x=>x.type===k).value;
+ return Date.UTC(g('year'),g('month')-1,g('day'),g('hour')%24,g('minute'),g('second'))-Math.floor(ms/1000)*1000}catch(e){return 0}}
+function vcMs(d,hm,tz){const [y,m,dd]=d.split('-').map(Number),[h,mi]=hm.split(':').map(Number),g=Date.UTC(y,m-1,dd,h,mi);let ms=g-vcOff(tz,g);return g-vcOff(tz,ms)}
+const vcAt=(ms,tz,wd)=>{try{return new Intl.DateTimeFormat(LOCALE[S.lang].loc,{timeZone:tz,...(wd?{weekday:'short'}:{}),hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ms)}catch(e){return ''}};
+const vcDayIn=(ms,tz)=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(ms)}catch(e){return new Date(ms).toISOString().slice(0,10)}};
+/* --- Phòng: 'f' = nhà mình (Nhà mình bình an), 'c' = họ đang chọn (Họ hàng đoàn kết) --- */
+function vcCtx(k){if(k==='f'){const F=S.fam;if(!F||!F.fid)return null;return {k,id:F.fid,base:'families/'+F.fid,name:F.name||t('fm_home_def'),cloud:F.cl===2&&CLOUD.on,me:F.me||S.user.name||'?',role:F.role||'child',pid:'',tz:fTZ()}}
+ const c=CL();if(!c)return null;return {k:'c',id:c.id,base:'clans/'+c.id,name:c.name,cloud:c.cl===2&&CLOUD.on&&!c.demo,me:c.me||S.user.name||'?',role:'',pid:c.myPid||'',tz:c.tz||'Asia/Ho_Chi_Minh'}}
+const VCL={};// theo phòng: {peers:[{id,n,pid,tz,cam,mic,j,at,role}], room:{}, plan:[], tz:{}}
+const vcL=x=>VCL[x.base]||(VCL[x.base]={peers:[],room:{},plan:null,tz:{}});
+const vcLive=x=>vcL(x).peers.filter(p=>p.id!==CLOUD.uid&&Date.now()-p.at<70e3);
+/* Theo dõi phòng khi app mở (ai đang trong phòng, lời gọi, lịch hẹn): gắn vào phần đồng bộ của nhà / họ */
+function vcLobby(x){if(!x||!x.cloud)return;const L=vcL(x),b=x.base;
+ cWatch('vr'+b,b+'/rtc',list=>{L.peers=list.map(p=>({id:p._id,n:String(p.n||'?').slice(0,40),pid:String(p.pid||''),tz:String(p.tz||''),cam:p.cam!==false,mic:p.mic!==false,j:+p.j||0,at:+p.at||0,role:p.role==='parent'?'parent':''}));vcOnPeers(x);vcRefresh()});
+ cWatch('vx'+b,b+'/rtcx',list=>{const g=k=>list.find(d=>d._id===k)||{};const r=g('room');L.room={show:r.show||null,snap:+r.snap||0,rec:r.rec||null,ring:r.ring||null,bell:r.bell||null};
+  const pl=cP(g('plan').j||'null');L.plan=Array.isArray(pl)?pl.slice(0,20):null;const tz=g('tz');L.tz={};for(const k in tz)if(k.startsWith('z_'))L.tz[k.slice(2)]=String(tz[k]).slice(0,80);vcOnRoom(x);vcRefresh()});
+ CLOUD.be.set(b+'/rtcx/tz',{['z_'+CLOUD.uid]:String(x.me).slice(0,40)+'|'+myTZ(),at:Date.now()},true).catch(()=>{})}
+{const _w=fWatch;fWatch=function(){_w();vcLobby(vcCtx('f'))}}
+{const _w=clWatch;clWatch=function(c){_w(c);if(CL()===c)vcLobby(vcCtx('c'))}}
+let vcRT=0;function vcRefresh(){clearTimeout(vcRT);vcRT=setTimeout(()=>{if(view==='vcall'){vcMount();return}if(!['famc','famp','clan','clanp','vcplan'].includes(view))return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('#main').contains(a))return;if(!$('#modal').classList.contains('on'))render()},200)}
+/* --- Cuộc gọi --- */
+const VCA={on:false,x:null,local:null,pcs:{},rs:{},sig:new Set(),uns:[],hb:0,j:0,mock:false,fake:[],cam:true,mic:true,save:false,face:'user',show:null,rec:null,parents:false,t0:0,snapAt:0,talk:{}};
+async function vcMedia(){const v={width:{ideal:640},height:{ideal:480},facingMode:VCA.face,frameRate:{ideal:24,max:24}},a={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+ try{return await navigator.mediaDevices.getUserMedia({video:v,audio:a})}catch(e){}try{VCA.cam=false;return await navigator.mediaDevices.getUserMedia({audio:a})}catch(e){}VCA.mic=false;toast(t('vc_nocam'));return new MediaStream()}
+async function vcJoin(k,ring){if(VCA.on){if(VCA.x.k===k){go('vcall',k);return}await vcLeave(true)}const x=vcCtx(k);if(!x)return;
+ Object.assign(VCA,{on:true,x,pcs:{},rs:{},sig:new Set(),uns:[],j:Date.now(),t0:Date.now(),mock:!x.cloud,fake:[],cam:true,mic:true,save:false,show:null,rec:null,parents:x.role==='parent',snapAt:0,talk:{}});
+ go('vcall',k);VCA.local=await (navigator.mediaDevices?vcMedia():Promise.resolve(new MediaStream()));if(!VCA.on)return vcStop(VCA.local);
+ if(VCA.mock){vcMockStart(x);vcMount();if(ring)toast(t('vc_ring_sent',{x:ring.lab}));return}
+ const b=x.base,L=vcL(x);vcLobby(x);
+ await vcPres();VCA.hb=setInterval(vcPres,25e3);
+ VCA.uns.push(CLOUD.be.watch(b+'/rtcsig',vcOnSig,{where:['to','==',CLOUD.uid]}));
+ if(ring)vcRoom({ring:{to:ring.to,n:x.me,by:CLOUD.uid,at:Date.now()}}).then(()=>toast(t('vc_ring_sent',{x:ring.lab})));
+ L.room.snap&&(VCA.snapAt=L.room.snap);vcOnPeers(x);vcMount()}
+function vcPres(){const x=VCA.x;if(!VCA.on||!x||VCA.mock)return Promise.resolve();return CLOUD.be.set(x.base+'/rtc/'+CLOUD.uid,{n:String(x.me).slice(0,40),pid:x.pid||'',tz:myTZ(),role:x.role==='parent'?'parent':'',cam:VCA.cam&&!VCA.save,mic:VCA.mic,j:VCA.j,at:Date.now()}).catch(e=>console.warn('vc pres',e))}
+const vcRoom=o=>VCA.x&&!VCA.mock?CLOUD.be.set(VCA.x.base+'/rtcx/room',{...o,at:Date.now()},true).catch(e=>console.warn('vc room',e)):Promise.resolve(vcMockRoom(o));
+function vcSend(to,ty,d){return CLOUD.be.add(VCA.x.base+'/rtcsig',{to,ty,d:typeof d==='string'?d:JSON.stringify(d),by:CLOUD.uid,at:Date.now()}).catch(e=>console.warn('vc sig',e))}
+function vcPc(id,j){let o=VCA.pcs[id];if(o&&o.j!==j&&j){o.pc.close();delete VCA.pcs[id];o=null}if(o)return o;
+ const pc=new RTCPeerConnection({iceServers:VC_ICE});o=VCA.pcs[id]={pc,j,q:[],st:'new'};VCA.local.getTracks().forEach(tr=>pc.addTrack(tr,VCA.local));
+ pc.ontrack=e=>{VCA.rs[id]=e.streams[0]||new MediaStream([e.track]);vcMount()};
+ pc.onicecandidate=e=>{if(e.candidate)vcSend(id,'ice',e.candidate.toJSON())};
+ pc.onconnectionstatechange=()=>{o.st=pc.connectionState;if(pc.connectionState==='failed'&&CLOUD.uid<id){pc.restartIce();vcOffer(id,true)}vcMount()};
+ return o}
+async function vcOffer(id,restart){const o=VCA.pcs[id];if(!o)return;try{const of=await o.pc.createOffer(restart?{iceRestart:true}:{});await o.pc.setLocalDescription(of);vcSend(id,'offer',{sdp:of.sdp,j:VCA.j})}catch(e){console.warn('vc offer',e)}}
+function vcOnPeers(x){if(!VCA.on||VCA.mock||VCA.x.base!==x.base)return;const live=vcLive(x).slice(0,VC_MAX-1),ids=new Set(live.map(p=>p.id));
+ live.forEach(p=>{const had=VCA.pcs[p.id];if(had&&had.j===p.j)return;if(CLOUD.uid<p.id){vcPc(p.id,p.j);vcOffer(p.id)}});
+ for(const id in VCA.pcs)if(!ids.has(id)){VCA.pcs[id].pc.close();delete VCA.pcs[id];delete VCA.rs[id]}vcMount()}
+async function vcOnSig(list){for(const s of list){if(VCA.sig.has(s._id))continue;VCA.sig.add(s._id);CLOUD.be.del(VCA.x.base+'/rtcsig/'+s._id).catch(()=>{});if(+s.at<VCA.j-5e3)continue;
+ const d=cP(s.d)||{};try{if(s.ty==='offer'){const o=vcPc(s.by,d.j);await o.pc.setRemoteDescription({type:'offer',sdp:d.sdp});const an=await o.pc.createAnswer();await o.pc.setLocalDescription(an);vcSend(s.by,'answer',{sdp:an.sdp});vcFlush(o)}
+  else if(s.ty==='answer'){const o=VCA.pcs[s.by];if(o&&o.pc.signalingState==='have-local-offer'){await o.pc.setRemoteDescription({type:'answer',sdp:d.sdp});vcFlush(o)}}
+  else if(s.ty==='ice'){const o=VCA.pcs[s.by];if(!o)continue;if(o.pc.remoteDescription)await o.pc.addIceCandidate(d);else o.q.push(d)}}catch(e){console.warn('vc sig in',s.ty,e)}}}
+function vcFlush(o){const q=o.q.splice(0);q.forEach(c=>o.pc.addIceCandidate(c).catch(()=>{}))}
+const vcStop=s=>s&&s.getTracks().forEach(tr=>tr.stop());
+async function vcLeave(quiet){if(!VCA.on)return;const x=VCA.x,dur=Date.now()-VCA.t0,hadPar=VCA.mock?x.k==='f':Object.keys(VCA.rs).some(id=>(vcLive(x).find(p=>p.id===id)||{}).role==='parent');
+ if(VCA.rec)vcRecStop();clearInterval(VCA.hb);VCA.uns.forEach(u=>{try{u()}catch(e){}});for(const id in VCA.pcs)VCA.pcs[id].pc.close();vcStop(VCA.local);VCA.fake.forEach(f=>{clearInterval(f.iv)});
+ if(!VCA.mock)await CLOUD.be.del(x.base+'/rtc/'+CLOUD.uid).catch(()=>{});
+ Object.assign(VCA,{on:false,pcs:{},rs:{},uns:[],local:null,fake:[],show:null});$('#vcpill')?.remove();
+ if(x.k==='f'&&x.role!=='parent'&&hadPar&&dur>60e3&&!fLast(fToday(),['call'])){fEv('call');toast(t('vc_auto_called',{x:fParN()}))}
+ if(!quiet){if(view==='vcall')go(x.k==='f'?'famc':'clan');}}
+window.addEventListener('pagehide',()=>{if(VCA.on&&!VCA.mock&&CLOUD.on)CLOUD.be.del(VCA.x.base+'/rtc/'+CLOUD.uid).catch(()=>{})});
+/* --- Phòng mô phỏng (chưa có máy chủ): người thân giả lập là hình vẽ chuyển động, để xem thử cách dùng --- */
+const VC_FTZ=['Asia/Tokyo','Europe/Berlin','Asia/Ho_Chi_Minh','America/Los_Angeles'];
+function vcMockStart(x){let ppl=[];
+ if(x.k==='f'){const F=FM(),par=fParN();if(x.role!=='parent')ppl.push({n:par,role:'parent',tz:fTZ()});fKids().filter(n=>n!==x.me).slice(0,2).forEach((n,i)=>ppl.push({n,tz:VC_FTZ[i]}));if(!ppl.length||ppl.length<2&&x.role==='parent')ppl.push({n:S.lang==='vi'?'Anh Hai':'Big brother',tz:VC_FTZ[0]})}
+ else{const c=CL(),me=clP(c,c.myPid);ppl=c.ps.filter(p=>!p.dead&&p!==me&&p.n).map(p=>({p,k:me?clKin(c,me,p):null})).sort((a,b)=>((a.k&&a.k.t)?0:1)-((b.k&&b.k.t)?0:1)).slice(0,3).map((o,i)=>({n:o.p.n,pid:o.p.id,tz:VC_FTZ[i]}))}
+ VCA.fake=ppl.slice(0,3).map((p,i)=>{const cv=document.createElement('canvas');cv.width=320;cv.height=240;const col=['#3b5bdb','#c2255c','#2b8a3e','#e8590c'][i%4];
+  const f={id:'mock'+i,...p,cam:true,mic:true,cv,ph:Math.random()*6};const draw=()=>{const g=cv.getContext('2d'),tm=Date.now()/1000+f.ph,talk=VCA.talk[f.id];g.fillStyle=col;g.fillRect(0,0,320,240);
+   g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(160,250,120,0,7);g.fill();const y=110+Math.sin(tm*1.3)*4;g.fillStyle='#ffe3c4';g.beginPath();g.arc(160+Math.sin(tm*.7)*6,y,52,0,7);g.fill();
+   g.fillStyle='#2b2118';g.beginPath();g.arc(140+Math.sin(tm*.7)*6,y-8,5,0,7);g.arc(180+Math.sin(tm*.7)*6,y-8,5,0,7);g.fill();g.beginPath();g.ellipse(160+Math.sin(tm*.7)*6,y+20,14,talk?6+Math.abs(Math.sin(tm*9))*6:3,0,0,7);g.fill();
+   g.fillStyle='rgba(255,255,255,.85)';g.font='bold 15px system-ui';g.fillText(t('vc_mock'),10,22)};draw();f.iv=setInterval(draw,80);f.stream=cv.captureStream?cv.captureStream(12):new MediaStream();VCA.rs[f.id]=f.stream;return f});
+ clearInterval(VCA.tk);VCA.tk=setInterval(()=>{if(!VCA.on||!VCA.mock){clearInterval(VCA.tk);return}VCA.talk={};if(VCA.fake.length&&Math.random()<.7)VCA.talk[rnd(VCA.fake).id]=1;document.querySelectorAll('.vct[data-vid]').forEach(el=>el.classList.toggle('talk',!!VCA.talk[el.dataset.vid]))},2200)}
+function vcMockRoom(o){const L=vcL(VCA.x);Object.assign(L.room,o);vcOnRoom(VCA.x);vcMount()}
+/* --- Người trong phòng, nhãn dưới ô hình --- */
+function vcPeople(){const x=VCA.x,out=[{id:'me',n:x.me,pid:x.pid,tz:myTZ(),cam:VCA.cam&&!VCA.save,mic:VCA.mic,me:1,s:VCA.local}];
+ if(VCA.mock)VCA.fake.forEach(f=>out.push({...f,s:f.stream}));else vcLive(x).forEach(p=>{if(VCA.pcs[p.id]||VCA.rs[p.id])out.push({...p,s:VCA.rs[p.id],st:(VCA.pcs[p.id]||{}).st})});return out.slice(0,VC_MAX)}
+function vcLabel(p){const x=VCA.x;let top=p.me?t('vc_you'):p.n;
+ if(x.k==='c'&&!p.me&&p.pid){const c=CL(),me=clP(c,c.myPid),P=clP(c,p.pid);if(me&&P&&me!==P){const k=clKin(c,me,P);if(k&&k.t){const tm=clRT(k.t,P);top=(tm.charAt(0).toUpperCase()+tm.slice(1))+' '+clShort(P.n)}}}
+ const tz=p.tz||'',loc=tz&&tz!==myTZ()?vcTzN(tz)+' · '+vcAt(Date.now(),tz):'';return {top,loc}}
+const vcInit=n=>String(n||'?').trim().split(/\s+/).pop().charAt(0).toUpperCase();
+/* --- MH-47 Phòng gọi --- */
+V.vcall=()=>{if(!VCA.on||VCA.x.k!==arg){const x=vcCtx(arg);if(!x)return `<p class="mut">${t('vc_empty')}</p>`;
+  return `<h1>📹 ${t(arg==='f'?'vc':'vc_c')}</h1><p class="mut">${esc(t('vc_room',{x:x.name}))}</p><button class="btn" data-vcjoin="${arg}">${t('vc_join')}</button>`}
+ return `<div class="vcwrap"><div class="vchead"><h1 style="flex:1">📹 ${esc(t('vc_room',{x:VCA.x.name}))}</h1>${VCA.mock?`<span class="pill">${t('vc_mock')}</span>`:''}</div><div id="vcin"></div></div>`};
+let vcMT=0;function vcMount(){if(view!=='vcall'){vcPill();return}const box=$('#vcin');if(!box||!VCA.on)return;$('#vcpill')?.remove();
+ const ppl=vcPeople(),x=VCA.x,L=vcL(x),R=L.room||{},sh=R.show,big=VCA.parents;
+ const stage=sh?vcStage(sh):'';const grid=$('#vcgrid')||document.createElement('div');grid.id='vcgrid';grid.className='vcgrid n'+ppl.length+(stage?' strip':'');
+ const seen=new Set();ppl.forEach(p=>{seen.add(p.id);let el=grid.querySelector(`.vct[data-vid="${p.id}"]`);if(!el){el=document.createElement('div');el.className='vct'+(p.me&&VCA.face==='user'?' me':'');el.dataset.vid=p.id;el.innerHTML='<video autoplay playsinline></video><span class="vcav"></span><span class="vcm"></span><div class="vcl"></div>';grid.appendChild(el)}
+  const v=el.querySelector('video');if(p.s&&v.srcObject!==p.s){v.srcObject=p.s;v.muted=!!p.me;v.play().catch(()=>{})}
+  const lb=vcLabel(p);el.classList.toggle('off',!p.cam||!p.s||!(p.s.getVideoTracks().length));el.querySelector('.vcav').textContent=vcInit(p.n);
+  el.querySelector('.vcl').innerHTML=esc(lb.top)+(lb.loc?`<small>🕒 ${esc(lb.loc)}</small>`:'');
+  el.querySelector('.vcm').textContent=(!p.mic?'🔇 ':'')+(p.st&&p.st!=='connected'?(p.st==='failed'||p.st==='disconnected'?t('vc_weak'):t('vc_conn')):'');el.querySelector('.vcm').style.display=el.querySelector('.vcm').textContent?'':'none'});
+ grid.querySelectorAll('.vct').forEach(el=>{if(!seen.has(el.dataset.vid))el.remove()});
+ const others=ppl.length-1,b=(i,k,a,c='')=>`<button class="${c}" ${a}><i>${i}</i>${t(k)}</button>`;
+ const bar=big?`<div class="vcbar big">${b(VCA.mic?'🎤':'🔇','vc_mic','data-vcmic',VCA.mic?'':'off')}${b('📸','vc_snap','data-vcsnap')}${b(VCA.cam?'📷':'🚫','vc_cam','data-vccam',VCA.cam?'':'off')}${b('📞','vc_leave','data-vcleave','end')}</div>`
+  :`<div class="vcbar">${b(VCA.mic?'🎤':'🔇','vc_mic','data-vcmic',VCA.mic?'':'off')}${b(VCA.cam?'📷':'🚫','vc_cam','data-vccam',VCA.cam?'':'off')}${b('🔄','vc_flip','data-vcflip')}${b('📶','vc_save','data-vcsave',VCA.save?'on':'')}
+   ${b('🖼️','vc_show','data-vcshow',sh?'on':'')}${b('📸','vc_snap','data-vcsnap')}${b(VCA.rec?'⏹':'🔴',VCA.rec?'vc_rec_stop':'vc_rec','data-vcrec',VCA.rec?'off':'')}${b('📞','vc_leave','data-vcleave','end')}</div>`;
+ const notes=`${R.rec&&R.rec.at>Date.now()-130e3?`<div class="vcnote rec">${esc(t('vc_rec_on',{x:R.rec.n||'?'}))}</div>`:''}${!others?`<div class="vcnote">${t(x.k==='f'?'vc_alone':'vc_alone_c')} <button class="lnk" style="color:#9cc3ff" data-vcbell>${t(x.k==='f'?'vc_bell':'vc_bell_c')}</button></div>`:''}
+  ${vcLive(x).length>=VC_MAX?`<div class="vcnote">${t('vc_full',{n:VC_MAX})}</div>`:''}${VCA.mock?`<div class="vcnote">${t('vc_mock_s')}</div>`:''}<p class="mut" style="font-size:12px;margin:8px 2px 0">${t(x.k==='f'?'vc_why':'vc_why_c')}</p>`;
+ let st=$('#vcst');if(!st){box.innerHTML='<div id="vcst"></div>';st=$('#vcst');box.appendChild(grid);box.insertAdjacentHTML('beforeend','<div id="vcbt"></div><div id="vcnt"></div>')}else if(!grid.isConnected)st.after(grid);
+ if(st.dataset.k!==JSON.stringify(sh||null)+S.lang){st.innerHTML=stage;st.dataset.k=JSON.stringify(sh||null)+S.lang;setTimeout(pixHydrate,0)}
+ $('#vcbt').innerHTML=bar;$('#vcnt').innerHTML=notes}
+function vcPill(){if(!VCA.on){$('#vcpill')?.remove();return}if(!$('#vcpill'))document.body.insertAdjacentHTML('beforeend',`<button id="vcpill" data-go="vcall" data-arg="${VCA.x.k}">${t('vc_back_call')}</button>`)}
+{const _r=render;render=function(){_r();if(view==='vcall')vcMount();else vcPill()}}
+/* --- Cùng xem: ảnh album, gợi chuyện, sơ đồ họ, chuyện một người, ngày giỗ --- */
+function vcStage(sh){const x=VCA.x,by=sh.n&&sh.n!==x.me?`<p class="by">${esc(t('vc_show_by',{x:sh.n}))}</p>`:'',cl=`<button class="x" data-vcunshow>✕ ${t('vc_show_close')}</button>`;let h='';
+ if(sh.k==='pic')h=`<img data-pix="${esc(sh.id)}" alt="">`;
+ else if(sh.k==='q'){const q=t('vc_q');h=`<div class="q">“${esc(q[(+sh.i||0)%q.length])}”</div><button class="btn sec sm" style="width:auto" data-vcq="${((+sh.i||0)+1)%q.length}">${t('vc_q_next')}</button><p class="by" style="margin-top:8px">${t('vc_q_tip')}</p>`}
+ else if(sh.k==='tree'){const c=CL();try{h=`<img src="${clDraw(c).toDataURL('image/jpeg',.85)}" alt="">`}catch(e){h=''}}
+ else if(sh.k==='p'){const c=CL(),p=c&&clP(c,sh.pid);if(p)h=`${p.img?`<img src="${p.img}" alt="" style="max-height:30vh">`:''}<h3 style="margin:8px 0 2px">${p.dead?'🕯️ ':''}${esc(p.n)}</h3><p class="by">${esc(clYears(p))}</p>${p.note?`<p style="text-align:left;white-space:pre-wrap">${esc(p.note)}</p>`:''}`}
+ else if(sh.k==='gio')h=`<div class="gl">${vcDates().map(d=>`<div>${d}</div>`).join('')||'–'}</div>`;
+ return `<div class="vcstage">${cl}${by}${h}</div>`}
+function vcDates(){if(VCA.x.k==='f')return evSorted().slice(0,6).map(o=>`${fxIcon[o.ev.ty]||'📅'} <b>${esc(o.ev.n)}</b> · ${inDays(o.n)}${o.ev.cal==='am'?` (${t('fx_al',{d:o.ev.d,m:o.ev.m})})`:''}`);
+ const c=CL();return clDates(c).slice(0,6).map(o=>`${o.ic} <b>${esc(o.n)}</b> · ${inDays(o.dd)}`)}
+function vcShowPick(){const x=VCA.x,pics=x.k==='f'?(AL().albPics||[]).filter(p=>p.ty==='img').sort((a,b)=>b.at-a.at).slice(0,12):[];const c=x.k==='c'?CL():null;
+ const ps=c?c.ps.filter(p=>p.note||p.img).slice(0,12):[];
+ modal(`<!--PU-39--><h2 style="margin-top:0">🖼️ ${t('vc_show_t')}</h2>
+ <button class="fmbig" data-vcq="${Math.floor(Math.random()*8)}"><span style="font-size:30px">💬</span><span><b>${t('vc_show_q').replace(/^\S+\s/,'')}</b><small>${t('vc_q_tip')}</small></span></button>
+ ${x.k==='c'?`<button class="fmbig" data-vcshowk="tree"><span style="font-size:30px">🌳</span><span><b>${t('vc_show_tree').replace(/^\S+\s/,'')}</b></span></button>`:''}
+ <button class="fmbig" data-vcshowk="gio"><span style="font-size:30px">🕯️</span><span><b>${t('vc_show_gio').replace(/^\S+\s/,'')}</b></span></button>
+ ${x.k==='f'?`<h3>${t('vc_show_pics')}</h3>${pics.length?`<div class="vcpick">${pics.map(p=>`<img data-pix="${p.id}" data-vcpic="${p.id}" alt="">`).join('')}</div>`:`<p class="mut">${t('vc_show_none')}</p>`}`
+  :ps.length?`<h3>${t('vc_show_p')}</h3>${ps.map(p=>`<button class="btn sec" style="margin:4px 0;text-align:left" data-vcshowp="${p.id}">${p.dead?'🕯️ ':''}${esc(p.n)}</button>`).join('')}`:''}
+ <button class="btn sec" style="margin-top:12px" data-close>${t('close')}</button>`)}
+/* --- Chụp ảnh cả nhà: đếm 3-2-1 trên mọi máy, ghép các ô hình vào khung có ngày dương / âm --- */
+function vcOnRoom(x){if(!VCA.on||VCA.x.base!==x.base)return;const R=vcL(x).room;if(R.snap&&R.snap>VCA.snapAt&&R.snap>Date.now()-15e3){VCA.snapAt=R.snap;vcCountdown()}
+ if(R.rec&&R.rec.by!==CLOUD.uid&&R.rec.at>Date.now()-130e3&&!VCA.recSeen){VCA.recSeen=R.rec.at;toast(t('vc_rec_on',{x:R.rec.n}))}}
+function vcCountdown(){let n=3;const el=document.createElement('div');el.className='vccd';document.body.appendChild(el);const step=()=>{if(n>0){el.innerHTML=n+`<small>${t('vc_snap_cd')}</small>`;n--;setTimeout(step,900)}else{el.remove();vcSnap()}};step()}
+function vcCompose(W,H,frame){const cv=alCanvas(W,H),g=cv.getContext('2d'),ppl=vcPeople(),n=ppl.length,pad=frame?Math.round(W*.04):0,top=frame?Math.round(H*.12):0,bot=frame?Math.round(H*.06):0;
+ g.fillStyle=frame?'#f6efe2':'#0e0d13';g.fillRect(0,0,W,H);const cols=n<=1?1:n<=4?2:3,rows=Math.ceil(n/cols),gw=W-pad*2,gh=H-top-bot-pad,cw=(gw-(cols-1)*8)/cols,ch=(gh-(rows-1)*8)/rows;
+ ppl.forEach((p,i)=>{const r=Math.floor(i/cols),cI=i%cols,inRow=Math.min(cols,n-r*cols),off=(cols-inRow)*(cw+8)/2,X=pad+off+cI*(cw+8),Y=top+r*(ch+8);const el=document.querySelector(`.vct[data-vid="${p.id}"] video`);
+  g.save();g.beginPath();g.roundRect?g.roundRect(X,Y,cw,ch,14):g.rect(X,Y,cw,ch);g.clip();g.fillStyle='#3a3546';g.fillRect(X,Y,cw,ch);
+  if(el&&el.readyState>=2&&p.cam&&el.videoWidth){const vw=el.videoWidth,vh=el.videoHeight,s=Math.max(cw/vw,ch/vh),dw=vw*s,dh=vh*s;if(p.me){g.translate(X+cw,0);g.scale(-1,1);g.drawImage(el,(cw-dw)/2,Y+(ch-dh)/2,dw,dh)}else g.drawImage(el,X+(cw-dw)/2,Y+(ch-dh)/2,dw,dh)}
+  else{g.fillStyle='#fff';g.font=`bold ${Math.round(ch*.35)}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(vcInit(p.n),X+cw/2,Y+ch/2)}
+  g.restore();g.fillStyle='rgba(0,0,0,.5)';const fs=Math.max(12,Math.round(ch*.07));g.font=`bold ${fs}px system-ui`;g.textAlign='left';g.textBaseline='alphabetic';const lb=vcLabel(p).top,tw=g.measureText(lb).width;g.fillRect(X+8,Y+ch-fs*1.8,tw+16,fs*1.5);g.fillStyle='#fff';g.fillText(lb,X+16,Y+ch-fs*.7)});
+ if(frame){const l=lunarOf(fDay()),d=new Date().toLocaleDateString(LOCALE[S.lang].loc,{day:'numeric',month:'numeric',year:'numeric'});g.fillStyle='#2b2118';g.textAlign='center';g.textBaseline='middle';
+  g.font=`bold ${Math.round(top*.36)}px system-ui`;g.fillText(VCA.x.name,W/2,top*.42);g.font=`${Math.round(top*.22)}px system-ui`;g.fillStyle='#7a6a55';g.fillText(`${d} · ${t('fx_al',{d:l[0],m:l[1]})}`,W/2,top*.8);
+  g.font=`${Math.round(bot*.4)}px system-ui`;g.fillText('📹 '+t(VCA.x.k==='f'?'vc':'vc_c')+' · Ýkiến',W/2,H-bot*.55)}return cv}
+let vcShot=null;function vcSnap(){if(!VCA.on)return;const cv=vcCompose(1280,1000,true);vcShot=cv.toDataURL('image/jpeg',.86);
+ modal(`<!--PU-38--><h2 style="margin-top:0">${t('vc_snap_t')}</h2><img src="${vcShot}" alt="" style="width:100%;border-radius:12px">
+ <div class="row" style="margin-top:12px">${S.fam&&S.fam.fid?`<button class="btn" data-vcsnapsave>${t('vc_snap_save')}</button>`:''}<a class="btn sec" style="display:grid;place-items:center;text-decoration:none" href="${vcShot}" download="ca-nha-${fDay()}.jpg">${t('vc_snap_dl')}</a></div><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
+/* --- Ghi lại (tối đa 2 phút): vẽ các ô hình vào khung + trộn tiếng mọi người; lưu vào album trên máy này --- */
+function vcRecStart(){if(!window.MediaRecorder)return;const cv=alCanvas(960,720),g=cv.getContext('2d'),iv=setInterval(()=>{const f=vcCompose(960,720,false);g.drawImage(f,0,0)},90);
+ let ac=null,dst=null;try{ac=new AudioContext();dst=ac.createMediaStreamDestination();vcPeople().forEach(p=>{if(p.s&&p.s.getAudioTracks().length)ac.createMediaStreamSource(p.s).connect(dst)})}catch(e){}
+ const st=new MediaStream([...cv.captureStream(12).getVideoTracks(),...(dst?dst.stream.getAudioTracks():[])]);let mr;try{mr=new MediaRecorder(st,{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')?'video/webm;codecs=vp8,opus':'video/webm'})}catch(e){mr=new MediaRecorder(st)}
+ const ch=[];mr.ondataavailable=e=>e.data.size&&ch.push(e.data);mr.onstop=async()=>{clearInterval(iv);ac&&ac.close();const blob=new Blob(ch,{type:'video/webm'});
+  if(S.fam&&S.fam.fid){await alAddPic({pid:'fam',ty:'vid',lo:1,cap:t('vc_rec')+' · '+fDay()},blob);toast(t('vc_rec_saved'))}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='goi-video-'+fDay()+'.webm';a.click();toast(t('vc_rec_dl'))}};
+ mr.start(1000);VCA.rec={mr,to:setTimeout(vcRecStop,120e3)};vcRoom({rec:{by:CLOUD.uid||'me',n:VCA.x.me,at:Date.now()}});vcMount()}
+function vcRecStop(){const r=VCA.rec;if(!r)return;VCA.rec=null;clearTimeout(r.to);try{r.mr.stop()}catch(e){}vcRoom({rec:null});if(VCA.on)vcMount()}
+/* --- Bật / tắt mic, camera, tiết kiệm mạng (chỉ gửi tiếng), đổi camera trước / sau --- */
+async function vcFlip(){VCA.face=VCA.face==='user'?'environment':'user';let s;try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:VCA.face,width:{ideal:640},height:{ideal:480}}})}catch(e){return}const tr=s.getVideoTracks()[0];if(!tr)return;
+ const old=VCA.local.getVideoTracks()[0];if(old){VCA.local.removeTrack(old);old.stop()}VCA.local.addTrack(tr);tr.enabled=VCA.cam&&!VCA.save;for(const id in VCA.pcs){const sd=VCA.pcs[id].pc.getSenders().find(x=>x.track&&x.track.kind==='video'||(!x.track&&old));sd&&sd.replaceTrack(tr)}
+ const me=document.querySelector('.vct.me');if(me){me.classList.toggle('me',VCA.face==='user');const v=me.querySelector('video');v.srcObject=null;v.srcObject=VCA.local}vcMount()}
+function vcTracks(){VCA.local&&VCA.local.getAudioTracks().forEach(tr=>tr.enabled=VCA.mic);VCA.local&&VCA.local.getVideoTracks().forEach(tr=>tr.enabled=VCA.cam&&!VCA.save);vcPres();vcMount()}
+/* --- Lời gọi: con gọi bố mẹ (màn hình bố mẹ hiện nút to), bố mẹ "Gặp các con", mời một người trong họ --- */
+let vcRingSeen=0;function vcRingFor(x){const R=vcL(x).room||{},r=R.ring;if(!r||!r.at||r.at<Date.now()-90e3||r.at<=vcRingSeen)return null;if(VCA.on&&VCA.x.base===x.base)return null;if(r.by&&r.by===CLOUD.uid)return null;
+ if(x.k==='f')return (r.to==='p'&&x.role==='parent')||(r.to==='k'&&x.role!=='parent')?r:null;return r.to==='*'||(r.to&&r.to===x.pid)?r:null}
+function vcRingCheck(){if(VCA.on)return;['f','c'].forEach(k=>{const x=vcCtx(k);if(!x)return;const r=vcRingFor(x);if(!r||$('#modal').classList.contains('on'))return;vcRingSeen=r.at;
+ fNotify(t('vc_ringing',{x:r.n}));modal(`<!--PU-40--><div class="fp"><div style="font-size:64px">📹</div><h1 style="font-size:28px;margin:6px 0">${esc(t('vc_ringing',{x:r.n}))}</h1>
+ <button class="vcbig ring" data-vcjoin="${k}">${t('vc_ring_tap')}</button><button class="btn sec" data-close>${t('vc_later')}</button></div>`)})}
+setInterval(vcRingCheck,3000);
+/* --- Lịch hẹn: hằng tuần (thứ + giờ nhà) hoặc một ngày (giỗ, Tết, họp họ) --- */
+const vcPlanOf=x=>{if(x.cloud){const p=vcL(x).plan;return p||[]}if(x.k==='f')return FM().vcPlan||(FM().vcPlan=[]);const c=CL();return c.vcPlan||(c.vcPlan=[])};
+function vcPlanSave(x,list){if(x.cloud){vcL(x).plan=list;CLOUD.be.set(x.base+'/rtcx/plan',{j:cJ(list),at:Date.now()},true).catch(e=>console.warn('vc plan',e))}else{if(x.k==='f')FM().vcPlan=list;else CL().vcPlan=list;save()}}
+function vcNext(x,p,now=Date.now()){const tz=x.tz;if(p.ty==='day'){const ms=vcMs(p.d,p.hm,tz);return ms>now-2*3600e3?ms:null}
+ for(let i=0;i<8;i++){const d=vcDayIn(now+i*864e5,tz);if(fDow(d)!==+p.dow)continue;const ms=vcMs(d,p.hm,tz);if(ms>now-90*60e3)return ms}return null}
+function vcSoon(x){const now=Date.now();return vcPlanOf(x).map(p=>({p,ms:vcNext(x,p)})).filter(o=>o.ms).sort((a,b)=>a.ms-b.ms)[0]||null}
+function vcTzs(x){const L=vcL(x),m={};m[x.tz]=[t('vc_home_time')];const my=myTZ();(m[my]=m[my]||[]).push(t('vc_you'));for(const k in L.tz){if(k===CLOUD.uid)continue;const [n,tz]=L.tz[k].split('|');if(tz)(m[tz]=m[tz]||[]).push(n)}return m}
+const vcWhen=(x,ms)=>{const mine=myTZ(),h=vcAt(ms,x.tz,true);return mine===x.tz?h:`${h} (${t('vc_home_time')}) · ${vcAt(ms,mine,true)} (${t('vc_your_time')})`};
+V.vcplan=()=>{const x=vcCtx(arg);if(!x)return V.home();const list=vcPlanOf(x),tzs=vcTzs(x),now=Date.now();const dows=[1,2,3,4,5,6,0],wd=w=>fWd(dows.map(i=>vcDayIn(now+i*864e5,x.tz)).find(d=>fDow(d)===w)||fDay(),'long');
+ const items=list.map((p,i)=>{const ms=vcNext(x,p),live=ms&&ms<=now&&now-ms<90*60e3;const host=x.k==='f'&&ms?fRotaWho(vcDayIn(ms,x.tz)):'';
+  return `<div class="it"><span style="font-size:28px">${x.k==='f'?'🍚':'🏯'}</span><span style="flex:1;min-width:0"><h3>${esc(p.n)}</h3><p>${p.ty==='wk'?esc(t('vc_p_wk')+' · '+wd(+p.dow)+' '+p.hm):esc(p.d.split('-').reverse().join('/')+' · '+p.hm)} (${t('vc_home_time')})</p>
+  ${ms?`<p><b>${live?t('vc_p_now'):esc(vcWhen(x,ms))}</b></p><div class="vctz">${Object.keys(tzs).map(tz=>`<span>${esc(vcTzN(tz))} ${esc(vcAt(ms,tz,true))}${tzs[tz].length?' · '+esc(tzs[tz].slice(0,3).join(', ')):''}</span>`).join('')}</div>`:''}
+  ${host?`<p class="mut">${esc(t('vc_p_host',{x:host}))}</p>`:''}</span><span style="display:flex;flex-direction:column;gap:4px">${live?`<button class="btn sm" style="width:auto" data-vcjoin="${x.k}">📹</button>`:''}<button class="btn sec sm" style="width:auto" data-vcprm="${i}">✕</button></span></div>`}).join('');
+ const opt=(a,b,v)=>{let o='';for(let i=a;i<=b;i++)o+=`<option ${i===v?'selected':''}>${String(i).padStart(2,'0')}</option>`;return o};
+ const quick=x.k==='c'?clDates(CL()).slice(0,5):x.k==='f'?evSorted().slice(0,4).map(o=>({n:o.ev.n,s:o.s,ic:fxIcon[o.ev.ty]||'📅'})):[];
+ return `<div class="vcplan"><h1>🗓️ ${t('vc_plan_t')}</h1><p class="mut">${esc(t(x.k==='f'?'vc_plan_s':'vc_plan_c_s'))}</p>
+ ${items||`<p class="mut">${t('vc_p_none')}</p>`}
+ <div class="box fmf"><b>${t('vc_p_add')}</b><div class="seg" style="margin-top:8px"><button class="${vcPF.ty==='wk'?'on':''}" data-vcpty="wk">${t('vc_p_wk')}</button><button class="${vcPF.ty==='day'?'on':''}" data-vcpty="day">${t('vc_p_day')}</button></div>
+ <label>${t('vc_p_n')}</label><input id="vcpn" maxlength="40" value="${esc(vcPF.n||t(x.k==='f'?'vc_p_n_def':'vc_p_n_def_c'))}">
+ ${vcPF.ty==='wk'?`<label>${t('vc_p_dow')}</label><select id="vcpw">${dows.map(w=>`<option value="${w}" ${w===(vcPF.dow??0)?'selected':''}>${esc(wd(w))}</option>`).join('')}</select>`
+  :`<label>${t('vc_p_date')}</label><input id="vcpd" type="date" value="${esc(vcPF.d||fDay())}">${quick.length?`<p class="note">${t('vc_p_from')}</p><div class="fxchips">${quick.map(o=>`<button data-vcpq="${esc(o.s+'|'+o.n)}">${o.ic} ${esc(o.n)}</button>`).join('')}</div>`:''}`}
+ <label>${t('vc_p_hm')} · ${esc(vcTzN(x.tz))}</label><div class="row"><select id="vcph">${opt(5,23,vcPF.h??20)}</select><select id="vcpm">${['00','15','30','45'].map(m=>`<option ${m===(vcPF.m||'00')?'selected':''}>${m}</option>`).join('')}</select></div>
+ <button class="btn" style="margin-top:10px" data-vcpadd>${t('vc_p_add')}</button><p class="note">${t('vc_p_bell')}</p></div></div>`};
+let vcPF={ty:'wk'};
+const vcNoted={};setInterval(()=>{['f','c'].forEach(k=>{const x=vcCtx(k);if(!x)return;const o=vcSoon(x);if(!o)return;const dt=o.ms-Date.now(),key=k+o.ms;
+ if(dt<=10*60e3&&dt>-5*60e3&&!vcNoted[key]&&!(VCA.on&&VCA.x.k===k)){vcNoted[key]=1;fNotify(t('vc_p_soon',{x:o.p.n,y:vcAt(o.ms,myTZ())}))}})},30000);
+/* --- Gắn vào màn hình: cả nhà (MH-33), bố mẹ (MH-32), sơ đồ họ (MH-42), hồ sơ một người (MH-43) --- */
+function vcBox(k){const x=vcCtx(k);if(!x)return '';const live=vcLive(x),so=vcSoon(x),inMe=VCA.on&&VCA.x.k===k;
+ const who=live.map(p=>p.n).join(', ');
+ const call=k==='f'&&x.role!=='parent'?`<button class="btn" data-vcring="p">${esc(t('vc_call_par',{x:fParN()}))}</button>`:`<button class="btn" data-vcjoin="${k}">${live.length?t('vc_join_with'):t('vc_join')}</button>`;
+ return `<div class="vcbox ${live.length||inMe?'live':''}"><h3>📹 ${t(k==='f'?'vc':'vc_c')}</h3><p>${inMe?t('vc_back_call'):live.length?esc(t('vc_in',{x:who})):t('vc_empty')}</p>
+ ${so?`<p>🗓️ ${esc(so.p.n)}: <b>${esc(vcWhen(x,so.ms))}</b></p>`:''}<div class="row">${inMe?`<button class="btn" data-go="vcall" data-arg="${k}">${t('vc_join')}</button>`:k==='f'&&x.role!=='parent'&&live.length?`<button class="btn" data-vcjoin="f">${t('vc_join_with')}</button>`:call}<button class="btn sec" data-go="vcplan" data-arg="${k}">${t('vc_plan')}</button></div></div>`}
+{const _c=V.famc;V.famc=()=>{const h=_c();const k='<div class="box"><b>'+t('fm_week')+'</b>';return h.includes(k)?h.replace(k,vcBox('f')+k):h}}
+{const _p=V.famp;V.famp=()=>{const h=_p(),x=vcCtx('f');if(!x)return h;const live=vcLive(x),k='<button class="btn sec" style="margin-top:18px';
+ const btn=live.length?`<button class="vcbig ring" data-vcjoin="f">${esc(t('vc_kids_wait',{x:live.map(p=>p.n).join(', ')}))}<small>${t('vc_ring_tap')}</small></button>`:`<button class="vcbig" data-vcring="k">📹 ${t('vc_meet_kids')}<small>${t('vc_meet_kids_s')}</small></button>`;
+ return h.includes(k)?h.replace(k,btn+k):h}}
+{const _v=V.clan;V.clan=()=>{const h=_v(),c=CL();if(!c)return h;const k='<div class="fxt"';const i=h.indexOf(k);return i<0?h:h.slice(0,i)+vcBox('c')+h.slice(i)}}
+{const _v=V.clanp;V.clanp=()=>{const h=_v(),c=CL();if(!c)return h;const p=clP(c,arg);if(!p||p.dead||p.id===c.myPid)return h;const k='<div class="row" style="margin-top:14px">';
+ const btn=`<button class="btn" style="margin:6px 0;background:#1c64d6" data-vcringp="${p.id}">${t('vc_call_p')} · ${esc(clShort(p.n))}</button>`;return h.includes(k)?h.replace(k,btn+k):h}}
+/* --- Bấm nút --- */
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-vcjoin],[data-vcring],[data-vcringp],[data-vcmic],[data-vccam],[data-vcflip],[data-vcsave],[data-vcshow],[data-vcshowk],[data-vcshowp],[data-vcpic],[data-vcq],[data-vcunshow],[data-vcsnap],[data-vcsnapsave],[data-vcrec],[data-vcleave],[data-vcbell],[data-vcpty],[data-vcpq],[data-vcpadd],[data-vcprm]');if(!el)return;const d=el.dataset;
+ if(d.vcjoin){closeModal();vcJoin(d.vcjoin);return}
+ if(d.vcring){const k=d.vcring;vcJoin('f',{to:k,lab:k==='p'?fParN():(S.lang==='vi'?'các con':'the kids')});return}
+ if(d.vcringp){const c=CL(),p=clP(c,d.vcringp);if(!p)return;if(c.cl===2&&!(c.mem||[]).some(m=>m.pid===p.id)){toast(t('vc_not_mem',{x:p.n}));return}vcJoin('c',{to:p.id,lab:p.n});return}
+ if(!VCA.on&&!d.vcpty&&!d.vcpq&&!('vcpadd' in d)&&d.vcprm==null)return;
+ if('vcmic' in d){VCA.mic=!VCA.mic;vcTracks();return}
+ if('vccam' in d){VCA.cam=!VCA.cam;vcTracks();return}
+ if('vcsave' in d){VCA.save=!VCA.save;vcTracks();return}
+ if('vcflip' in d){vcFlip();return}
+ if('vcshow' in d){if(vcL(VCA.x).room.show){vcRoom({show:null});return}vcShowPick();return}
+ if(d.vcshowk){closeModal();vcRoom({show:{k:d.vcshowk,n:VCA.x.me}});return}
+ if(d.vcshowp){closeModal();vcRoom({show:{k:'p',pid:d.vcshowp,n:VCA.x.me}});return}
+ if(d.vcpic){closeModal();vcRoom({show:{k:'pic',id:d.vcpic,n:VCA.x.me}});return}
+ if(d.vcq!=null){closeModal();vcRoom({show:{k:'q',i:+d.vcq,n:VCA.x.me}});return}
+ if('vcunshow' in d){vcRoom({show:null});return}
+ if('vcsnap' in d){const at=Date.now();if(VCA.mock){VCA.snapAt=at;vcCountdown()}else vcRoom({snap:at});return}
+ if('vcsnapsave' in d){if(vcShot){await alAddPic({pid:'fam',ty:'img'},vcShot);toast(t('vc_snap_saved'));closeModal()}return}
+ if('vcrec' in d){VCA.rec?vcRecStop():vcRecStart();return}
+ if('vcleave' in d){vcLeave();return}
+ if('vcbell' in d){vcRoom({ring:{to:VCA.x.k==='f'?(VCA.x.role==='parent'?'k':'p'):'*',n:VCA.x.me,by:CLOUD.uid||'me',at:Date.now()},bell:{n:VCA.x.me,at:Date.now()}});toast(t('vc_belled'));return}
+ if(d.vcpty){vcGrab();vcPF.ty=d.vcpty;render();return}
+ if(d.vcpq){vcGrab();const [s,n]=d.vcpq.split('|');vcPF.d=s;vcPF.n=n;render();return}
+ if('vcpadd' in d){const x=vcCtx(arg);if(!x)return;vcGrab();const p={id:uid(),ty:vcPF.ty,n:(vcPF.n||'').trim()||t(x.k==='f'?'vc_p_n_def':'vc_p_n_def_c'),hm:String(vcPF.h??20).padStart(2,'0')+':'+(vcPF.m||'00')};
+  if(p.ty==='wk')p.dow=+(vcPF.dow??0);else{if(!/^\d{4}-\d\d-\d\d$/.test(vcPF.d||''))return;p.d=vcPF.d}vcPlanSave(x,vcPlanOf(x).concat(p));vcPF={ty:vcPF.ty};render();return}
+ if(d.vcprm!=null){const x=vcCtx(arg);if(!x)return;const l=vcPlanOf(x).slice();l.splice(+d.vcprm,1);vcPlanSave(x,l);render();return}});
+function vcGrab(){const v=s=>$(s)?.value;if($('#vcpn'))vcPF.n=v('#vcpn');if($('#vcpw'))vcPF.dow=+v('#vcpw');if($('#vcpd'))vcPF.d=v('#vcpd');if($('#vcph'))vcPF.h=+v('#vcph');if($('#vcpm'))vcPF.m=v('#vcpm')}
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
