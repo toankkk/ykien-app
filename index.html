@@ -1084,7 +1084,7 @@ function shSheet(ctx){shCtx=ctx;const so=S.social,u=ctx.u||'',txt=ctx.txt;const 
  <div class="shrow">${ppl.map(p=>`<button class="shp" data-shto="${esc(p.k)}"><span class="av" style="background:${p.c}">${p.ic}${p.m?`<em>${p.m}</em>`:''}<i>Ýkiến</i></span><small>${esc(p.n)}</small></button>`).join('')}</div>
  <div class="shrow">${apps.map(([k,n,ic,bg])=>`<a class="sha" href="${esc(H[k])}" target="_blank" rel="noopener" data-shapp="${k}"><span style="background:${bg}">${ic}</span><small>${esc(n)}</small></a>`).join('')}</div>
  <div class="shrow acts"><button class="shc" data-shact="copy"><span>${SHI.copy}</span><small>${t('sh2_copy')}</small></button>${ctx.save?`<button class="shc" data-shact="save"><span>${SHI.save}</span><small>${t('sh2_save')}</small></button>`:''}<button class="shc" data-shact="more"><span>${SHI.more}</span><small>${t('sh2_more')}</small></button></div>
- <div id="shmsg"></div><button class="shcancel" data-close>${t('cancel')}</button>`)}
+ <div id="shmsg">${LIVE_URL&&inFrame?`<a class="btn ink" style="display:grid;place-items:center;text-decoration:none;margin-top:4px" href="${LIVE_URL}" target="_blank" rel="noopener">📱 ${t('sh_p_live')}</a>`:''}</div><button class="shcancel" data-close>${t('cancel')}</button>`)}
 async function shCopy(){try{await navigator.clipboard.writeText(shCtx.txt);return true}catch(e){return false}}
 function shMsg(h){const m=$('#shmsg');if(m)m.innerHTML=h}
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-shto],[data-shapp],[data-shact]');if(!el||!shCtx)return;const d=el.dataset;
@@ -1095,7 +1095,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-sht
  if(d.shact==='copy'){const ok=await shCopy();toast(ok?t('copied'):t('sh_p_copy'));if(!ok)shMsg(`<textarea readonly style="margin-top:8px;min-height:60px">${esc(shCtx.txt)}</textarea>`);return}
  if(d.shact==='save'){shCtx.save();return}
  if(d.shact==='more'){try{if(navigator.share){const data={title:'Ýkiến',text:shCtx.txt};if(shCtx.u)data.url=shCtx.u;if(shCtx.file&&navigator.canShare&&navigator.canShare({files:[shCtx.file]}))data.files=[shCtx.file];await navigator.share(data);closeModal();return}}catch(err){if(err&&err.name==='AbortError')return}
-  shMsg(`<p class="note" style="text-align:center">${t('sh_p_note')}</p>`);return}
+  shMsg(`<p class="note" style="text-align:center">${t('sh_p_note')}</p>${LIVE_URL&&inFrame?`<a class="btn ink" style="display:grid;place-items:center;text-decoration:none" href="${LIVE_URL}" target="_blank" rel="noopener">${t('sh_p_live')}</a>`:''}`);return}
 });
 let dlP=null;try{dlP=window.claude?.use?.('downloads')||null}catch(e){dlP=null}
 async function qkSaveImg(){const q=S.qa.find(x=>x.id===qkCur);if(!q)return;const f=await qkFile(q);
