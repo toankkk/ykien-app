@@ -726,10 +726,10 @@ function rPublish(){const d=rd,n=d.n.trim(),rate=(LOCALE[S.lang]||LOCALE.vi).rat
  S.rent.items.unshift(it);rd=null;save();go('ritem',it.id);rShare(it.id,1)}
 const rUrl=id=>{const it=rItem(id);return liveLink('r',id,it&&{n:L(it.n),c:it.cat,p:it.price,d:it.dep,s:it.size,x:L(it.d),w:rOwner(it),o:it.occ})};
 function rShare(id,fresh){const it=rItem(id);if(!it)return;modal(`<!--PU-14--><h2 style="margin-top:0">${fresh?'🎉 '+t('r_live'):t('r_share_t')}</h2><p class="mut">${t('r_share_s')}</p>
- <div class="card" style="cursor:default">${rImgBox(it)}<div><h3>${esc(L(it.n))}</h3><span class="pill">${money(it.price)}${t('r_day')}</span><div class="meta" style="margin-top:4px"><span>${esc(rUrl(id))}</span></div></div></div>
+ <div class="card" style="cursor:default">${rImgBox(it)}<div><h3>${esc(L(it.n))}</h3><span class="pill">${money(it.price)}${t('r_day')}</span><div class="meta" style="margin-top:4px"><span>${esc(lk(rUrl(id)))}</span></div></div></div>
  <div class="chans big">${[['facebook','Facebook'],['zalo','Zalo'],['messenger','Messenger'],['x','X']].map(([k,n])=>{const h=k==='facebook'?'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(rUrl(id)):k==='x'?'https://x.com/intent/post?text='+encodeURIComponent(t('r_sh_txt',{n:L(it.n),p:money(it.price)+t('r_day'),u:rUrl(id)})):'';return h?`<a class="ch ch-${k}" style="display:grid;place-items:center;text-decoration:none" href="${esc(h)}" target="_blank" rel="noopener" data-rsh="${k}|${id}">${n}</a>`:`<button class="ch ch-${k}" data-rsh="${k}|${id}">${n}</button>`}).join('')}</div>
- <div class="code" id="code" style="font-size:14px">${esc(rUrl(id))}</div><div class="row"><button class="btn sec" data-copy>${t('r_copy')}</button><button class="btn" data-close>OK</button></div>`)}
-async function rChannel(k,id){const it=rItem(id);if(!it)return;const u=rUrl(id),txt=t('r_sh_txt',{n:L(it.n),p:money(it.price)+t('r_day'),u});const ok=()=>{if(it.mine){it.shared=(it.shared||0)+1;save()}};
+ <div class="code" id="code" style="font-size:14px">${esc(lk(rUrl(id)))}</div><div class="row"><button class="btn sec" data-copy>${t('r_copy')}</button><button class="btn" data-close>OK</button></div>`)}
+async function rChannel(k,id){const it=rItem(id);if(!it)return;const u=lk(rUrl(id)),txt=t('r_sh_txt',{n:L(it.n),p:money(it.price)+t('r_day'),u});const ok=()=>{if(it.mine){it.shared=(it.shared||0)+1;save()}};
   if(k==='facebook'||k==='x'){ok();return} // mở bằng link <a>, chỉ đếm lượt chia sẻ
  await appShare(k,txt,u,null,{title:L(it.n),done:ok});ok()}
 function rBook(id){const it=rItem(id),c=rCalc(it);if(!c)return;const low=S.user.wallet<c.pay;
@@ -1050,14 +1050,14 @@ let qkFC=null;function qkShare(id){const q=S.qa.find(x=>x.id===id);if(!q)return;
  <div class="seg"><button class="${qkFmt==='post'?'on':''}" data-qkfmt="post">${t('qk_post')}</button><button class="${qkFmt==='story'?'on':''}" data-qkfmt="story">${t('qk_story')}</button></div>
  <img id="qkimg" src="${c.toDataURL('image/png')}" alt="" style="display:block;width:100%;max-height:40vh;object-fit:contain;border-radius:12px;background:var(--bg2)">
  <label class="opt" style="margin-top:8px;font-size:14px"><input type="checkbox" id="qkhide" ${qkHide?'checked':''}>${t('qk_hide')}</label>
- <div class="code" style="font-size:15px" id="code">${esc(qkUrl(id))}</div>
+ <div class="code" style="font-size:15px" id="code">${esc(lk(qkUrl(id)))}</div>
  ${qkShareRow(id)}
  <div class="row" style="margin-top:8px"><button class="btn ink" data-qkimgsave>🖼 ${t('qk_img')}</button><button class="btn sec" data-copy>${t('sh_copy')}</button></div>
  <button class="btn sec" style="margin-top:8px" data-qkch="more|${id}">${t('qk_more')}</button>
  <p class="note">${t('qk_sh_note')}</p><button class="btn sec" style="margin-top:4px" data-close>${t('close')}</button>`)}
-const qkText=q=>t('qk_txt',{q:L(q.q),u:qkUrl(q.id)});
+const qkText=q=>t('qk_txt',{q:L(q.q),u:lk(qkUrl(q.id))});
 async function qkFile(q){const c=qkCard(q,qkFmt,qkHide);const b=await new Promise(r=>c.toBlob(r,'image/png'));return new File([b],'ykien-'+q.id+'.png',{type:'image/png'})}
-async function qkChannel(k,id){const q=S.qa.find(x=>x.id===id);if(!q)return;const u=qkUrl(id),txt=qkText(q);
+async function qkChannel(k,id){const q=S.qa.find(x=>x.id===id);if(!q)return;const u=lk(qkUrl(id)),txt=qkText(q);
  if(k==='facebook'){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u),'_blank','noopener');return}
  if(k==='x'){window.open('https://x.com/intent/post?text='+encodeURIComponent(L(q.q)+' 👉')+'&url='+encodeURIComponent(u),'_blank','noopener');return}
  // Zalo, Messenger, "Khác": dùng bảng chia sẻ của máy (có Zalo, Messenger, Instagram…) kèm ảnh; máy tính thì copy để dán
@@ -1407,6 +1407,16 @@ document.addEventListener('input',e=>{const el=e.target;if(!sp)return;if(el.id==
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='spocc'&&sp){sp.occ=el.value;return}if(el.id==='spfile'&&el.files[0]){spPhoto(el.files[0]);el.value=''}});
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-goback]');if(b){e.stopPropagation();const h=navH.pop();go.back=true;go(h?h.v:'home',h?h.a:null);return}if(e.target.closest('.back[data-go]'))go.back=true},true);
+/* Rút gọn link chia sẻ (is.gd) để tin nhắn gọn, không trông như mã lạ. Trong khung xem của Claude bị chặn thì giữ link dài. */
+function lk(long){return (S.sh&&S.sh[long])||long}
+function shorten(long){S.sh=S.sh||{};if(S.sh[long])return Promise.resolve(S.sh[long]);if(inFrame||!long.startsWith(LINK_BASE))return Promise.resolve(long);
+ return new Promise(res=>{const cb='_isgd'+uid();const sc=document.createElement('script');let done=false;
+  const fin=v=>{if(done)return;done=true;try{delete window[cb]}catch(e){}sc.remove();if(v&&/^https:\/\/is\.gd\/\w+$/.test(v)){S.sh[long]=v;const ks=Object.keys(S.sh);if(ks.length>200)delete S.sh[ks[0]];save()}res(S.sh[long]||long)};
+  window[cb]=d=>fin(d&&d.shorturl);sc.onerror=()=>fin(null);sc.src='https://is.gd/create.php?format=json&callback='+cb+'&url='+encodeURIComponent(long);document.head.appendChild(sc);setTimeout(()=>fin(null),5000)})}
+function preShort(long){shorten(long).then(v=>{if(v===long)return;const c=$('#code');if(c&&c.textContent.includes(long))c.textContent=c.textContent.split(long).join(v);if(shTxt&&shTxt.includes(long))shTxt=shTxt.split(long).join(v);document.querySelectorAll('#modal .meta span').forEach(e=>{if(e.textContent===long)e.textContent=v})})}
+{const wrap=(f,lf)=>function(...a){const r=f.apply(this,a);try{preShort(lf(...a))}catch(e){}return r};
+ shareSheet=wrap(shareSheet,id=>shareUrl(id));voteShare=wrap(voteShare,(g,v)=>liveLink('g',g+'~'+v));inviteSheet=wrap(inviteSheet,g=>liveLink('j',g.id));qkShare=wrap(qkShare,id=>qkUrl(id));rShare=wrap(rShare,id=>rUrl(id));}
+
 /* Mở link chia sẻ: #a-id.payload (Hỏi nhanh), #p-id (bình chọn đồ), #r-id.payload (đồ cho thuê), #g-nhóm~phiếu, #j-nhóm */
 function openHash(){const h=decodeURIComponent(location.hash.slice(1));const m=/^([aprgj])-([^.]+)(?:\.(.+))?$/.exec(h);if(!m)return;let p=null;try{p=m[3]?b64d(m[3]):null}catch(e){}const k=m[1],id=m[2];
  if(k==='a'){let q=S.qa.find(x=>x.id===id);if(!q&&p&&p.q&&Array.isArray(p.o)){q={id,owner:p.w||'?',mode:'friends',anon:p.n?1:0,q:{vi:p.q,en:p.q},opts:{vi:p.o,en:p.o},c:p.o.map(()=>0),my:null,cm:[],created:Date.now(),end:Math.max(+p.e||0,Date.now()+3600e3),link:0};S.qa.push(q);save()}if(q){go('qguest',id);return}}
