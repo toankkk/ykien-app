@@ -1061,7 +1061,7 @@ async function qkChannel(k,id){const q=S.qa.find(x=>x.id===id);if(!q)return;cons
 
 /* Chia sẻ sang Zalo/Messenger: bảng chia sẻ của máy nếu có; nếu không (bản demo trong khung Claude) thì chép lời nhắn + nút mở app + hướng dẫn dán */
 let shTxt='';const isMob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-const LIVE_URL='';const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
+const LIVE_URL='https://toankkk.github.io/ykien-app/';const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
 const APPURL={zalo:isMob?'https://zalo.me/':'https://chat.zalo.me/',messenger:isMob?'https://m.me/':'https://www.messenger.com/'};
 async function appShare(k,txt,u,file,extra){
  try{if(navigator.share){const data={title:'Ýkiến',text:txt};if(u)data.url=u;if(file&&navigator.canShare&&navigator.canShare({files:[file]}))data.files=[file];await navigator.share(data);return true}}catch(e){if(e&&e.name==='AbortError')return false}
