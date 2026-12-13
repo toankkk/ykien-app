@@ -1416,6 +1416,7 @@ function shorten(long){S.sh=S.sh||{};if(S.sh[long])return Promise.resolve(S.sh[l
 function preShort(long){shorten(long).then(v=>{if(v===long)return;const c=$('#code');if(c&&c.textContent.includes(long))c.textContent=c.textContent.split(long).join(v);if(shTxt&&shTxt.includes(long))shTxt=shTxt.split(long).join(v);document.querySelectorAll('#modal .meta span').forEach(e=>{if(e.textContent===long)e.textContent=v})})}
 {const wrap=(f,lf)=>function(...a){const r=f.apply(this,a);try{preShort(lf(...a))}catch(e){}return r};
  shareSheet=wrap(shareSheet,id=>shareUrl(id));voteShare=wrap(voteShare,(g,v)=>liveLink('g',g+'~'+v));inviteSheet=wrap(inviteSheet,g=>liveLink('j',g.id));qkShare=wrap(qkShare,id=>qkUrl(id));rShare=wrap(rShare,id=>rUrl(id));}
+{const _r=render;render=function(){_r();try{if(view==='qa'&&arg)shorten(qkUrl(arg));else if(view==='ritem'&&arg)shorten(rUrl(arg))}catch(e){}}}
 
 /* Mở link chia sẻ: #a-id.payload (Hỏi nhanh), #p-id (bình chọn đồ), #r-id.payload (đồ cho thuê), #g-nhóm~phiếu, #j-nhóm */
 function openHash(){const h=decodeURIComponent(location.hash.slice(1));const m=/^([aprgj])-([^.]+)(?:\.(.+))?$/.exec(h);if(!m)return;let p=null;try{p=m[3]?b64d(m[3]):null}catch(e){}const k=m[1],id=m[2];
