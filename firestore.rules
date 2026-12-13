@@ -122,5 +122,66 @@ service cloud.firestore {
         && request.resource.data.x is string && request.resource.data.x.size() <= 500 && request.resource.data.size() < 8;
       allow delete: if clanMem(c) && resource.data.by == me();
     }
+
+    // Nhật ký yêu thương (Gia đình và Họ hàng): người trong nhóm đọc / viết; người viết tự xóa. Bài ẩn danh vẫn lưu "by" để xử lý khi bị báo cáo.
+    function jrOk(d) { return d.by == me() && d.cat in ['thuong', 'dv', 'cam', 'chuc', 'nho'] && d.x is string && d.x.size() <= 500
+      && (!('pics' in d) || (d.pics is list && d.pics.size() <= 3)) && d.size() < 12; }
+    match /families/{f}/jr/{p} {
+      allow read: if famMem(f);
+      allow create: if famMem(f) && jrOk(request.resource.data);
+      allow delete: if famMem(f) && resource.data.by == me();
+    }
+    match /clans/{c}/jr/{p} {
+      allow read: if clanMem(c);
+      allow create: if clanMem(c) && jrOk(request.resource.data);
+      allow delete: if clanMem(c) && resource.data.by == me();
+    }
+    // Báo cáo và thả tim: mỗi máy một lượt cho mỗi bài (id = bài_máy).
+    match /families/{f}/{sub}/{r} {
+      allow read: if famMem(f) && sub in ['jrrep', 'jrlv'];
+      allow create: if famMem(f) && sub in ['jrrep', 'jrlv'] && request.resource.data.by == me() && r == request.resource.data.p + '_' + me();
+      allow delete: if famMem(f) && sub == 'jrlv' && resource.data.by == me();
+    }
+    match /clans/{c}/{sub}/{r} {
+      allow read: if clanMem(c) && sub in ['jrrep', 'jrlv'];
+      allow create: if clanMem(c) && sub in ['jrrep', 'jrlv'] && request.resource.data.by == me() && r == request.resource.data.p + '_' + me();
+      allow delete: if clanMem(c) && sub == 'jrlv' && resource.data.by == me();
+    }
+
+    // Đồng nghiệp: chỉ người trong nhóm (có link mời và đã vào) xem / cùng sửa.
+    function teamMem(t) { return signed() && exists(/databases/$(db)/documents/teams/$(t)/mem/$(me())); }
+    match /teams/{t} {
+      allow read: if teamMem(t);
+      allow create: if signed() && request.resource.data.owner == me();
+      allow update: if teamMem(t) && request.resource.data.owner == resource.data.owner && request.resource.data.j.size() < 5000;
+      allow delete: if signed() && resource.data.owner == me();
+    }
+    match /teams/{t}/mem/{u} {
+      allow read: if teamMem(t);
+      allow create, update: if signed() && u == me() && request.resource.data.n.size() <= 40
+        && (!('pf' in request.resource.data) || request.resource.data.pf.size() < 6000);
+      allow delete: if signed() && u == me();
+    }
+    match /teams/{t}/items/{i} {
+      allow read, delete: if teamMem(t);
+      allow create, update: if teamMem(t) && request.resource.data.k in ['lunch', 'lv', 'fund', 'fp', 'swap', 'kudo', 'card', 'cm']
+        && request.resource.data.j.size() < 20000;
+    }
+
+    // Bạn thân hai chiều: b đồng ý lời mời của a; chỉ hai người này đọc / sửa hồ sơ mình chia sẻ / xóa.
+    match /bfacc/{id} {
+      allow read, delete: if signed() && (resource.data.a == me() || resource.data.b == me());
+      allow create: if signed() && request.resource.data.b == me() && id == request.resource.data.a + '_' + me();
+      allow update: if signed() && (resource.data.a == me() || resource.data.b == me())
+        && request.resource.data.a == resource.data.a && request.resource.data.b == resource.data.b;
+    }
+    // Lời bạn bè góp vào hồ sơ: chỉ người góp và chủ hồ sơ đọc; chủ hồ sơ duyệt (hiện) trong hồ sơ của mình.
+    match /pfc/{id} {
+      allow read: if signed() && (resource.data.to == me() || resource.data.by == me());
+      allow create: if signed() && request.resource.data.by == me() && request.resource.data.x is string && request.resource.data.x.size() <= 120
+        && request.resource.data.size() < 9;
+      allow update: if signed() && resource.data.to == me() && request.resource.data.x == resource.data.x;
+      allow delete: if signed() && (resource.data.to == me() || resource.data.by == me());
+    }
   }
 }
