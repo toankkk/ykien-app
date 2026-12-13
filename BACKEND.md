@@ -1,0 +1,52 @@
+# Dữ liệu dùng chung (Firebase) / Shared data backend
+
+App vẫn là **một file `index.html`**. Phần máy chủ nằm ở cuối script, mục *"Máy chủ dữ liệu dùng chung"*.
+
+## Bật / tắt
+- `const FIREBASE_CONFIG = null;` → app chạy như cũ, mọi thứ lưu trên máy (localStorage).
+- Dán cấu hình web của Firebase vào đó → bật đồng bộ. Màn **MH-19 (Tôi)** hiện trạng thái ☁️ / 📱.
+- Không tải được Firebase sau 8 giây → tự quay về chế độ lưu trên máy.
+
+## Lớp trung gian (để sau này thay bằng máy chủ riêng, ví dụ Node + Socket.IO)
+Mọi thao tác đi qua `CLOUD.be`, một đối tượng có 7 hàm:
+
+| Hàm | Ý nghĩa |
+|---|---|
+| `init(cfg) → uid` | kết nối + đăng nhập (hiện: ẩn danh, mỗi trình duyệt một uid) |
+| `get(path)` | đọc 1 tài liệu |
+| `set(path, data, merge)` | ghi 1 tài liệu |
+| `add(collectionPath, data) → id` | thêm tài liệu mới |
+| `del(path)` | xóa |
+| `watchDoc(path, cb)` | nghe 1 tài liệu theo thời gian thực |
+| `watch(collectionPath, cb, {where, order, limit})` | nghe danh sách theo thời gian thực |
+
+Viết một đối tượng khác có cùng 7 hàm (gọi REST + Socket.IO) rồi dùng thay `FB_BACKEND` là xong; phần giao diện không phải sửa.
+
+## Cấu trúc dữ liệu (Firestore)
+Dữ liệu của mục chính nằm trong trường `j` (chuỗi JSON) vì Firestore không nhận mảng lồng nhau.
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `tasks/{id}` | bài giáo viên giao (đề, đáp án, hạn) `owner, ty, j` |
+| `tasks/{id}/subs/{uid}` | bài nộp, mỗi máy 1 bài `n, c, a(JSON), m(lời nhắn), t` |
+| `asks/{id}` | câu hỏi nhanh `owner, mode(public/friends), end, j` |
+| `asks/{id}/votes/{uid}` | phiếu `j(chỉ số), web` |
+| `asks/{id}/cmts/{auto}` | bình luận `n, x, web, by` |
+| `polls/{id}` | bình chọn trang phục, ảnh nén nằm trong `j` (gói Spark không có Storage) |
+| `polls/{id}/votes/{uid}`, `polls/{id}/cmts/{auto}` | phiếu, bình luận |
+| `surveys/{id}`, `surveys/{id}/resp/{uid}` | khảo sát, câu trả lời |
+| `groups/{id}`, `groups/{id}/mem/{uid}`, `groups/{id}/msgs/{auto}` | nhóm chat, thành viên, tin nhắn |
+
+Luật bảo mật: `firestore.rules` (dán vào Firebase Console → Firestore → Rules).
+
+## Chạy thử trên máy (giả lập)
+```
+npx firebase-tools emulators:start --only firestore,auth --project demo-ykien
+```
+rồi trong trình duyệt: `localStorage.setItem('ykien-fb', JSON.stringify({projectId:'demo-ykien', apiKey:'x', emu:'localhost'}))` và tải lại trang.
+
+## Việc nên làm tiếp
+- Đăng nhập Google/số điện thoại để một người dùng nhiều máy (hiện mỗi trình duyệt là một tài khoản ẩn danh).
+- Giấu đáp án khỏi học sinh và chấm điểm ở máy chủ (cần Cloud Functions, gói Blaze) hoặc máy chủ riêng.
+- Đếm phiếu ở máy chủ thay vì mỗi máy tự đếm (đỡ tốn lượt đọc khi đông người).
+- Thuê đồ, điểm thưởng, ví vẫn là dữ liệu mẫu trên máy.

@@ -878,7 +878,7 @@ V.group=()=>{const g=S.social.groups.find(x=>x.id===arg);if(!g)return V.friends(
  <div class="chat" id="live">${chatHtml(g)}</div>
  <div class="cbar"><button class="btn sm" data-qkgroup="${g.id}">${t('ask_btn')}</button><button class="btn sec sm" data-grspin="${g.id}" title="${esc(t('gr_spin'))}" aria-label="${esc(t('gr_spin'))}">◔</button><input type="text" id="cmsg" placeholder="${esc(t('chat_ph'))}" maxlength="300"><button class="btn sm" data-csend="${g.id}">${t('send')}</button></div>
  <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">${t('gr_board')}</summary>${lb(rows)}</details>`};
-function botReply(g,x,delay,fn){const ms=g.members;if(!ms.length)return;setTimeout(()=>{fn&&fn();g.chat.push({n:rnd(ms),x:x||rnd(t('rep')),t:Date.now()});save();refreshLive()},delay)}
+function botReply(g,x,delay,fn){const ms=g.members;if(!ms.length||g.cl)return;setTimeout(()=>{fn&&fn();g.chat.push({n:rnd(ms),x:x||rnd(t('rep')),t:Date.now()});save();refreshLive()},delay)}
 function voteShare(gid,vid){const g=S.social.groups.find(x=>x.id===gid),v=g.votes.find(x=>x.id===vid);const u=liveLink('g',gid+'~'+vid);const txt=L(v.q)+' '+u;shTxt=txt;
  modal(`<!--PU-06--><h2 style="margin-top:0">${t('ask_share')}</h2><p class="mut">${t('sh_s')}</p><div class="code" style="font-size:15px" id="code">${esc(u)}</div><div class="row" style="grid-template-columns:repeat(3,minmax(0,1fr))"><a class="btn" style="background:#25d366;text-decoration:none;display:grid;place-items:center" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn" style="background:#0068ff" data-appsh="zalo">Zalo</button><button class="btn" style="background:#a033ff" data-appsh="messenger">Messenger</button></div><button class="btn ink" style="margin-top:8px" data-ggopen="${gid}|${vid}">${t('sh_preview')}</button><p class="note">${t('sh_note')}</p><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
 const DIR=[['Ngọc Anh','ngocanh','bn'],['Minh Tuấn','minhtuan.hn','hn'],['Thu Hà','thuha_99','hn'],['Bảo Long','baolong','bn'],['Khánh Linh','klinh','hcm'],['Emily Chen','emchen','ny'],['Marcus Lee','marcus.l','ca'],['Phương Vy','vyvy','dn'],['Đức Huy','duchuy.bn','bn'],['Sara Kim','sarak','ny'],['Lan','lan.nguyen','bn'],['Hùng','hung.tran','hn']];
@@ -1149,7 +1149,7 @@ document.addEventListener('change',e=>{if(e.target.id==='qkhide'){qkHide=e.targe
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qkadd'){e.preventDefault();$('[data-qkadd]')?.click()}if(e.key==='Enter'&&e.target.id==='qkc'){e.preventDefault();$('[data-qkcm]')?.click()}});
 /* Mô phỏng người khác trả lời câu hỏi nhanh */
 setInterval(()=>{if(!S||!S.qa)return;const now=Date.now();let ch=false,pts=false;
- S.qa.forEach(q=>{if(q.end<now)return;const n=q.c.length,tot=qkTot(q);
+ S.qa.forEach(q=>{if(q.end<now||q.cl)return;const n=q.c.length,tot=qkTot(q);
   if(q.owner!=='me'){if(Math.random()<.35){q.c[Math.floor(Math.random()*n)]++;ch=true}return}
   if(q.mode==='public'){if(Math.random()<.6){const k=1+Math.floor(Math.random()*2);for(let i=0;i<k;i++)q.c[Math.random()<.45?0:Math.floor(Math.random()*n)]++;ch=true}
    if(Math.random()<.08&&tot>3){q.cm.unshift({n:rnd(NAMES),x:rnd(t('rep'))});ch=true}return}
@@ -1215,11 +1215,11 @@ document.addEventListener('change',e=>{const el=e.target;
 /* ===== Mô phỏng người dùng khác trả lời theo thời gian thực ===== */
 const NAMES=['Lan','Hùng','Mai','Quân','Trang','Emma','Jake','Linh','Phong','Sofia'];
 setInterval(()=>{const now=Date.now();let ch=false;
- S.surveys.forEach(s=>{if(s.owner!=='me'||s.got>=s.want||Math.random()<.35)return;const k=Math.min(s.want-s.got,1+Math.floor(Math.random()*3));
+ S.surveys.forEach(s=>{if(s.cl||s.owner!=='me'||s.got>=s.want||Math.random()<.35)return;const k=Math.min(s.want-s.got,1+Math.floor(Math.random()*3));
   for(let r=0;r<k;r++){s.qs.forEach((q,i)=>{if(q.type==='rating'){const w=(s.w&&s.w[i])||[.05,.1,.25,.35,.25];let x=Math.random(),j=0;while(x>w[j]&&j<4){x-=w[j];j++}s.agg[i][j]++}else if(q.type==='text'){if(Math.random()<.2)s.agg[i].unshift(rnd(S.lang==='vi'?['Ý tưởng hay','Giá nên mềm hơn','Mình sẽ giới thiệu bạn bè','Cần thêm màu']:['Nice idea','Price should be lower','Would tell friends','More colours please']))}else{const w=(s.w&&s.w[i])||q.opts.map(()=>1);const tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot,j=0;while(x>w[j]&&j<w.length-1){x-=w[j];j++}s.agg[i][j]++}});s.got++;if(Math.random()<.07)s.filtered=(s.filtered||0)+1}ch=true});
- S.polls.forEach(p=>{if(p.deadline<now||Math.random()<.3)return;const i=Math.random()<.5?p.bias:Math.floor(Math.random()*p.imgs.length);const j=i===p.bias?(Math.random()<.7?0:1):Math.floor(Math.random()*3);p.votes[i][j]+=1+(p.owner==='me'&&p.aud==='stylist'?0:Math.floor(Math.random()*2));
+ S.polls.forEach(p=>{if(p.cl||p.deadline<now||Math.random()<.3)return;const i=Math.random()<.5?p.bias:Math.floor(Math.random()*p.imgs.length);const j=i===p.bias?(Math.random()<.7?0:1):Math.floor(Math.random()*3);p.votes[i][j]+=1+(p.owner==='me'&&p.aud==='stylist'?0:Math.floor(Math.random()*2));
   if(p.owner==='me'&&Math.random()<.25){const cm=rnd(QCOM[S.lang]||QCOM.vi);if(toxic(cm))p.blocked++;else p.comments.unshift({n:rnd(NAMES),x:cm})}ch=true});
- S.social.groups.forEach(g=>{g.votes.forEach(v=>{if(v.c.reduce((a,b)=>a+b,0)<g.members.length+(v.my!=null?1:0)&&Math.random()<.15){v.c[Math.floor(Math.random()*v.c.length)]++;ch=true}});if(!g.members.length&&Math.random()<.1){g.members.push(rnd(NAMES));ch=true}if(!g.ch.ok&&Math.random()<.04){g.ch.done++;ch=true}});
+ S.social.groups.forEach(g=>{if(g.cl)return;g.votes.forEach(v=>{if(v.c.reduce((a,b)=>a+b,0)<g.members.length+(v.my!=null?1:0)&&Math.random()<.15){v.c[Math.floor(Math.random()*v.c.length)]++;ch=true}});if(!g.members.length&&Math.random()<.1){g.members.push(rnd(NAMES));ch=true}if(!g.ch.ok&&Math.random()<.04){g.ch.done++;ch=true}});
  if(ch){save();refreshLive()}
 },2500);
 setInterval(()=>{const now=Date.now();document.querySelectorAll('[data-cd]').forEach(e=>{e.textContent=cd(+e.dataset.cd-now)})},1000);
@@ -1652,7 +1652,7 @@ function tcPublish(){const d=tc,key=tcNeedKey(d.ty);if(!d.ti.trim()){toast(t('tc
 
 /* ---- Link gửi lớp và link kết quả ---- */
 const tcPay=it=>({y:it.ty,t:it.ti,c:it.cls,w:TS().prof.name,m:it.time,h:it.show?1:0,d:it.due,q:it.qs.map(q=>q.k==='text'?[2,q.q]:[q.k==='tf'?1:0,q.q,q.o,q.a==null?-1:q.a])});
-const tcUrl=id=>{const it=tcGet(id);return liveLink('t',id,it&&tcMine(id)?tcPay(it):it&&it.pay)};
+const tcUrl=id=>{const it=tcGet(id);if(it&&it.cl===2)return liveLink('t',id);return liveLink('t',id,it&&tcMine(id)?tcPay(it):it&&it.pay)};
 function tcFromP(id,p){const qs=(p.q||[]).map(x=>x[0]===2?{k:'text',q:String(x[1]),o:[],a:null}:{k:x[0]===1?'tf':'mc',q:String(x[1]),o:(x[2]||[]).map(String),a:x[3]>=0?x[3]:null});
  return {id,ty:TCT[p.y]?p.y:'quiz',ti:String(p.t||''),cls:String(p.c||''),w:String(p.w||''),qs,time:+p.m||0,show:!!p.h,due:+p.d||0,created:Date.now(),closed:0,subs:[],pay:p}}
 const tcAudTxt=(it,aud,u)=>{const c=it.cls?t('tc_of_cls',{x:it.cls}):'',d=it.due?t('tc_msg_due',{x:new Date(it.due).toLocaleDateString((LOCALE[S.lang]||LOCALE.vi).loc)}):'';return aud==='pa'?t('tc_msg_pa',{c,w:TS().prof.name,ti:it.ti,u,d}):t('tc_msg_st',{ti:it.ti,c:it.cls?' ('+t('tc_cls_lbl',{x:it.cls})+')':'',u,d})};
@@ -1834,7 +1834,145 @@ V.tpar=()=>{pqSeed();tcRentSeed();const qs=S.qa.filter(x=>x.pq||x.pqMine);
  <button class="mode" style="margin-top:14px" data-tcrent><span class="ic" style="background:#2a9d8f">👔</span><span><b>${t('pq_rent')}</b><small>${t('pq_rent_s')}</small></span></button>`};
 {const _p=qkPublish;qkPublish=function(){const pq=qk&&qk.pq,n=S.qa.length;_p();if(pq&&S.qa.length>n){S.qa[0].pqMine=1;save()}}}
 
-load();render();openHash();window.addEventListener('hashchange',openHash);
+/* ===== Máy chủ dữ liệu dùng chung: Firebase (Firestore + đăng nhập ẩn danh) =====
+ Mọi đọc/ghi dữ liệu dùng chung đi qua CLOUD.be (7 hàm: init, get, set, add, del, watchDoc, watch).
+ Muốn chuyển sang máy chủ riêng (Node + Socket.IO, REST…): viết một đối tượng mới có đúng 7 hàm đó rồi dùng thay FB_BACKEND.
+ Chưa có cấu hình (FIREBASE_CONFIG = null) hoặc không tải được Firebase: app chạy như cũ, lưu trên máy.
+ Xem BACKEND.md trong repo để biết cấu trúc dữ liệu và luật bảo mật (firestore.rules). */
+const FIREBASE_CONFIG=null;
+const FB_VER='13.5.0';
+const FB_BACKEND={
+ async init(cfg){const B='https://www.gstatic.com/firebasejs/'+FB_VER+'/';
+  const [A,Au,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  const app=A.initializeApp(cfg),auth=Au.getAuth(app),db=F.getFirestore(app);
+  if(cfg.emu){Au.connectAuthEmulator(auth,'http://'+cfg.emu+':9099',{disableWarnings:true});F.connectFirestoreEmulator(db,cfg.emu,8080)}
+  this.F=F;this.db=db;await auth.authStateReady();if(!auth.currentUser)await Au.signInAnonymously(auth);return auth.currentUser.uid},
+ ref(p){return p.split('/').length%2?this.F.collection(this.db,p):this.F.doc(this.db,p)},
+ async get(p){const s=await this.F.getDoc(this.ref(p));return s.exists()?s.data():null},
+ set(p,d,merge){return this.F.setDoc(this.ref(p),d,merge?{merge:true}:{})},
+ async add(p,d){return (await this.F.addDoc(this.ref(p),d)).id},
+ del(p){return this.F.deleteDoc(this.ref(p))},
+ watchDoc(p,cb){return this.F.onSnapshot(this.ref(p),s=>cb(s.exists()?s.data():null),e=>console.warn('cloud',p,e.code||e))},
+ watch(p,cb,o={}){const F=this.F,c=[];if(o.where)c.push(F.where(...o.where));if(o.order)c.push(F.orderBy(...o.order));if(o.limit)c.push(F.limit(o.limit));
+  return F.onSnapshot(F.query(this.ref(p),...c),s=>cb(s.docs.map(d=>({_id:d.id,...d.data()}))),e=>console.warn('cloud',p,e.code||e))}};
+const CLOUD={on:false,uid:null,be:null,st:'off',err:'',w:{},p:Promise.resolve(false),
+ cfg(){if(FIREBASE_CONFIG)return FIREBASE_CONFIG;try{return JSON.parse(localStorage.getItem('ykien-fb')||'null')}catch(e){return null}},
+ start(){const c=this.cfg();if(!c||!c.projectId)return this.p;this.st='wait';
+  this.p=Promise.race([FB_BACKEND.init(c),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),8000))])
+   .then(u=>{this.be=FB_BACKEND;this.uid=u;this.on=true;this.st='on';return true},e=>{this.err=String(e&&e.message||e);this.st='err';console.warn('Cloud off:',e);return false});return this.p}};
+const cJ=o=>JSON.stringify(o),cP=s=>{try{return JSON.parse(s)}catch(e){return null}};
+function cPut(col,id,meta,obj){if(!CLOUD.on)return Promise.resolve(false);const j=cJ(obj);if(j.length>900000){console.warn('cloud: too big',col,id);return Promise.resolve(false)}
+ return CLOUD.be.set(col+'/'+id,{...meta,owner:CLOUD.uid,at:Date.now(),j}).then(()=>true,e=>{console.warn('cloud put',e);return false})}
+async function cGet(col,id){if(!(await CLOUD.p))return null;try{const d=await CLOUD.be.get(col+'/'+id);return d&&{...d,o:cP(d.j)}}catch(e){console.warn('cloud get',e);return null}}
+function cMy(path,data){return CLOUD.on?CLOUD.be.set(path+'/'+CLOUD.uid,{...data,by:CLOUD.uid,at:Date.now()},true).catch(e=>console.warn('cloud my',e)):Promise.resolve()}
+function cAdd(path,data){return CLOUD.on?CLOUD.be.add(path,{...data,by:CLOUD.uid,at:Date.now()}).catch(e=>console.warn('cloud add',e)):Promise.resolve()}
+function cWatch(k,path,cb,o){if(!CLOUD.on||CLOUD.w[k])return;CLOUD.w[k]=CLOUD.be.watch(path,cb,o)}
+let cRT=0;function cRefresh(){clearTimeout(cRT);cRT=setTimeout(()=>{save();
+ if(['qa','group','poll','res'].includes(view))refreshLive();
+ else if(['tres','teach','quick','home','friends','me','tpar'].includes(view)){const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('#main').contains(a)&&a.value))render()}
+ else if((view==='qguest'&&S.qg&&S.qg[arg]&&S.qg[arg].v!=null&&!$('#qgc'))||(view==='guest'&&S.gv&&S.gv[arg]&&!$('#ggc')))render()},150)}
+/* Ảnh bình chọn của người khác chỉ giữ trong bộ nhớ, không lưu vào máy (localStorage chỉ ~5 MB) */
+{const _s=save;save=function(){if(!S||!S.polls)return _s();const all=S.polls;S.polls=all.filter(p=>!(p.cl&&p.owner!=='me'));try{_s()}finally{S.polls=all}}}
+
+Object.assign(I18N.vi,{cl_on:'☁️ Đang đồng bộ: mọi người thấy cùng dữ liệu',cl_off:'📱 Chỉ lưu trên máy này (chưa nối máy chủ)',cl_wait:'⏳ Đang nối máy chủ…',cl_err:'⚠️ Không nối được máy chủ, đang lưu trên máy',
+cl_auto:'✓ Bài đã tự gửi tới {x}. Không cần gửi lại qua Zalo.',cl_note_ok:'Đã gửi lời nhắn cho {x}',cl_new_sub:'📥 {x} vừa nộp bài',cl_join:'Đã vào nhóm {x}',cl_nogroup:'Không tìm thấy nhóm này'});
+Object.assign(I18N.en,{cl_on:'☁️ Synced: everyone sees the same data',cl_off:'📱 Saved on this device only (no server yet)',cl_wait:'⏳ Connecting to server…',cl_err:'⚠️ Could not reach the server, saving on this device',
+cl_auto:'✓ Sent to {x} automatically. No need to resend via chat.',cl_note_ok:'Note sent to {x}',cl_new_sub:'📥 {x} just submitted',cl_join:'Joined {x}',cl_nogroup:'Group not found'});
+const cloudPill=()=>`<p class="pill ${CLOUD.on?'g':''}" style="display:inline-block;margin:0 0 8px">${t(CLOUD.on?'cl_on':CLOUD.st==='wait'?'cl_wait':CLOUD.st==='err'?'cl_err':'cl_off')}</p>`;
+{const _r=V.res;V.res=()=>{const s=S.surveys.find(x=>x.id===arg);if(s)svWatch(s);return _r()}}
+{const _m=V.me;V.me=()=>_m().replace('</h1>','</h1>'+cloudPill())}
+
+/* ---- Giáo viên: bài giao (tasks), bài nộp tự về sổ điểm (tasks/{id}/subs/{máy}) ---- */
+function tcUp(it){if(!CLOUD.on||it.cl===2)return;it.cl=1;cPut('tasks',it.id,{ty:it.ty},{...tcPay(it),cr:it.created}).then(ok=>{if(!ok){it.cl=0;return}it.cl=2;save();tcWatch(it);
+ const m=$('#tcmsg');if(m&&view==='tres'&&arg===it.id&&m.value===shTxt)tcShare(it.id,tcAud)})}
+function tcWatch(it){if(it.cl!==2)return;cWatch('ts'+it.id,'tasks/'+it.id+'/subs',list=>{let ch=0;
+ list.forEach(d=>{const a=cP(d.a);if(!Array.isArray(a))return;const o={id:d.sid||d._id,cid:d._id,n:String(d.n||'?').slice(0,60),c:String(d.c||''),ans:a.slice(0,it.qs.length).map((v,i)=>it.qs[i]&&it.qs[i].k==='text'?String(v??'').slice(0,300):(Number.isInteger(v)?v:null)),cmt:String(d.m||'').slice(0,140),t:+d.t||d.at,web:1};
+  const s=it.subs.find(x=>x.cid===d._id||x.id===o.id);if(!s){it.subs.push(o);ch=1;if(view==='tres'&&arg===it.id)toast(t('cl_new_sub',{x:o.n}))}else{if(!s.cid)s.cid=d._id;if(s.cmt!==o.cmt){s.cmt=o.cmt;ch=1}}});if(ch)cRefresh()})}
+{const _p=tcPublish;tcPublish=function(){const n=TS().items.length;_p();if(TS().items.length>n)tcUp(TS().items[0])}}
+{const _s=tgSubmit;tgSubmit=function(force){const id=tg&&tg.id,had=S.tcdone&&S.tcdone[id];_s(force);const dn=S.tcdone&&S.tcdone[id];
+ if(!had&&dn&&!tcMine(id)&&CLOUD.on)cMy('tasks/'+id+'/subs',{sid:dn.id,n:dn.n,c:dn.c||'',a:cJ(dn.ans),m:'',t:dn.t}).then(()=>{dn.cl=1;save();if(view==='tguest'&&arg===id)render()})}}
+{const _g=tgSend;tgSend=function(id){const dn=S.tcdone&&S.tcdone[id];if(!(CLOUD.on&&dn&&dn.cl&&!tcMine(id)))return _g(id);
+ if(!dn.sent){const v=($('#tgnote')?.value||'').trim();if(v&&toxic(v)){toast(t('blocked_me'));return}dn.note=v.slice(0,140);dn.sent=1;save();if(dn.note)cMy('tasks/'+id+'/subs',{m:dn.note})}
+ toast(t(dn.note?'cl_note_ok':'cl_auto',{x:(tcGet(id)||{}).w||''}));render()}}
+{const _d=tcDoneHtml;tcDoneHtml=function(it,dn){return (dn&&dn.cl?`<p class="pill g" style="display:block;white-space:normal;margin:10px 0">${esc(t('cl_auto',{x:it.w||TS().prof.name}))}</p>`:'')+_d(it,dn)}}
+
+/* ---- Hỏi nhanh: asks/{id}, phiếu asks/{id}/votes/{máy}, bình luận asks/{id}/cmts ---- */
+const qaFrom=(id,d,o)=>({id,owner:String(o.w||'?'),mode:d.mode==='public'?'public':'friends',anon:o.anon?1:0,q:String(o.q||''),opts:(o.opts||[]).map(String),c:(o.opts||[]).map(()=>0),my:null,cm:[],created:+o.cr||d.at,end:+d.end||0,link:0,cl:2,pq:o.pq?1:0,groups:[],friends:[]});
+function qaUp(q){if(!CLOUD.on||q.owner!=='me'||q.cl)return;q.cl=1;
+ cPut('asks',q.id,{mode:q.mode,end:q.end},{q:L(q.q),opts:L(q.opts),w:S.user.name,anon:q.anon,pq:q.pqMine?1:0,cr:q.created}).then(ok=>{if(!ok){q.cl=0;return}q.cl=2;save();qaWatch(q);
+  (q.groups||[]).forEach(gid=>{const g=S.social.groups.find(x=>x.id===gid);if(g&&g.cl)cAdd('groups/'+gid+'/msgs',{n:S.user.name,qa:q.id})})})}
+function qaWatch(q){if(q.cl!==2)return;
+ cWatch('qv'+q.id,'asks/'+q.id+'/votes',list=>{const c=L(q.opts).map(()=>0);let web=0;list.forEach(v=>{if(Number.isInteger(v.j)&&v.j>=0&&v.j<c.length){c[v.j]++;if(v.web)web++;if(v._id===CLOUD.uid&&!v.web)q.my=v.j}});q.c=c;q.link=web;cRefresh()});
+ cWatch('qc'+q.id,'asks/'+q.id+'/cmts',list=>{q.cm=list.filter(x=>x.x).sort((a,b)=>b.at-a.at).map(x=>({n:String(x.n||'?'),x:String(x.x).slice(0,140),web:x.web?1:0}));cRefresh()})}
+{const _p=qkPublish;qkPublish=function(){const n=S.qa.length;_p();if(S.qa.length>n)qaUp(S.qa[0])}}
+{const _v=qkVote;qkVote=function(id,j){_v(id,j);const q=S.qa.find(x=>x.id===id);if(q&&q.cl===2&&q.my===j)cMy('asks/'+id+'/votes',{j})}}
+
+/* ---- Bình chọn trang phục: polls/{id} (ảnh nén nằm trong tài liệu), phiếu polls/{id}/votes/{máy}, bình luận polls/{id}/cmts ---- */
+const plFrom=(id,d,o)=>({id,owner:String(o.w||'?'),occ:o.occ||'party',q:String(o.q||''),imgs:(o.imgs||[]).slice(0,3),dur:+o.dur||15,aud:d.aud||'all',deadline:+d.end||0,created:+o.cr||d.at,votes:(o.imgs||[]).slice(0,3).map(()=>[0,0,0]),comments:[],blocked:0,bias:0,cl:2});
+function plUp(p){if(!CLOUD.on||p.owner!=='me'||p.cl)return;p.cl=1;cPut('polls',p.id,{end:p.deadline,aud:p.aud||'all'},{q:L(p.q),occ:p.occ,dur:p.dur,imgs:p.imgs,w:S.user.name,cr:p.created}).then(ok=>{if(!ok){p.cl=0;return}p.cl=2;save();plWatch(p)})}
+function plWatch(p){if(p.cl!==2)return;
+ cWatch('pv'+p.id,'polls/'+p.id+'/votes',list=>{const vs=p.imgs.map(()=>[0,0,0]);list.forEach(d=>{const m=cP(d.v)||{};for(const i in m){const j=m[i];if(vs[i]&&Number.isInteger(j)&&j>=0&&j<3)vs[i][j]++}if(d._id===CLOUD.uid&&!d.web)S.voted[p.id]=m});p.votes=vs;cRefresh()});
+ cWatch('pc'+p.id,'polls/'+p.id+'/cmts',list=>{p.comments=list.filter(x=>x.x).sort((a,b)=>b.at-a.at).map(x=>({n:String(x.n||'?')+(x.web?' ('+t('via_web')+')':''),x:String(x.x).slice(0,140)}));cRefresh()})}
+{const _p=publishPoll;publishPoll=async function(){const n=S.polls.length;await _p();if(S.polls.length>n)plUp(S.polls[0])}}
+{const _v=vote;vote=function(i,j){_v(i,j);const p=S.polls.find(x=>x.id===arg);if(p&&p.cl===2&&S.voted[p.id])cMy('polls/'+p.id+'/votes',{v:cJ(S.voted[p.id])})}}
+{const _c=sendComment;sendComment=function(){const x=($('#cmt')?.value||'').trim(),p=S.polls.find(q=>q.id===arg);_c();if(x&&!toxic(x)&&p&&p.cl===2)cAdd('polls/'+p.id+'/cmts',{n:S.user.name,x:x.slice(0,140)})}}
+
+/* ---- Khảo sát: surveys/{id}, câu trả lời surveys/{id}/resp/{máy} ---- */
+const svAgg=s=>s.qs.map(q=>q.type==='rating'?[0,0,0,0,0]:q.type==='text'?[]:q.opts.map(()=>0));
+const svFrom=(id,d,o)=>{const s={id,cat:o.cat||'food',owner:String(o.w||'?'),title:String(o.title||''),desc:String(o.desc||''),target:o.target||{country:'ALL',city:'ALL',gender:'all',age:[13,99]},want:+o.want||100,got:0,points:+o.points||10,qs:o.qs||[],filtered:0,cl:2};s.agg=svAgg(s);s.pred=predFromAgg(s);return s};
+function svUp(s){if(!CLOUD.on||s.owner!=='me'||s.cl)return;s.cl=1;cPut('surveys',s.id,{},{cat:s.cat,title:s.title,desc:s.desc,target:s.target,want:s.want,points:s.points,qs:s.qs,w:S.user.name,cr:Date.now()}).then(ok=>{if(!ok){s.cl=0;return}s.cl=2;save();svWatch(s)})}
+function svWatch(s){if(s.cl!==2)return;cWatch('sr'+s.id,'surveys/'+s.id+'/resp',list=>{const agg=svAgg(s);let n=0;
+ list.forEach(d=>{const a=cP(d.a);if(!Array.isArray(a))return;n++;a.forEach(([i,v])=>{const q=s.qs[i];if(!q)return;if(q.type==='text'){if(v&&!toxic(String(v)))agg[i].unshift(String(v).slice(0,300))}else if(Number.isInteger(v)&&agg[i][v]!=null)agg[i][v]++})});
+ s.agg=agg;s.got=n;cRefresh()})}
+{const _p=publishSurvey;publishSurvey=function(){const n=S.surveys.length;_p();if(S.surveys.length>n)svUp(S.surveys[0])}}
+{const _s=submitSurvey;submitSurvey=function(f){const s=S.surveys.find(x=>x.id===arg);let ans=null;
+ if(s&&s.cl===2&&!S.done[s.id]){const qs=s.qs.map((q,i)=>({...q,i}));qs.splice(Math.min(1,s.qs.length),0,{type:'attn'});const fd=new FormData(f);ans=[];
+  qs.forEach((q,k)=>{if(q.type==='attn')return;const v=fd.get('q'+k);if(q.type==='text')ans.push([q.i,(v||'').trim().slice(0,300)]);else if(v!=null)ans.push([q.i,+v])})}
+ _s(f);if(ans&&S.done[s.id]){cMy('surveys/'+s.id+'/resp',{a:cJ(ans)});svWatch(s)}}}
+
+/* ---- Nhóm chat: groups/{id}, thành viên groups/{id}/mem/{máy}, tin nhắn groups/{id}/msgs ---- */
+async function grUp(g){if(!CLOUD.on||g.cl)return;g.cl=1;g.members=[];
+ try{await CLOUD.be.set('groups/'+g.id,{owner:CLOUD.uid,name:String(L(g.name)).slice(0,40),at:Date.now()});await cMy('groups/'+g.id+'/mem',{n:S.user.name});g.cl=2;save();grWatch(g)}catch(e){g.cl=0;console.warn('cloud group',e)}}
+function grWatch(g){if(g.cl!==2)return;
+ cWatch('gm'+g.id,'groups/'+g.id+'/mem',list=>{g.members=list.filter(x=>x._id!==CLOUD.uid).map(x=>String(x.n||'?').slice(0,30));cRefresh()});
+ cWatch('gc'+g.id,'groups/'+g.id+'/msgs',list=>{g.chat=list.map(m=>({n:m.by===CLOUD.uid?'me':String(m.n||'?'),x:m.x!=null?String(m.x).slice(0,300):undefined,qa:m.qa||undefined,t:m.at}));
+  list.forEach(m=>{if(m.qa&&!S.qa.find(x=>x.id===m.qa))qaFetch(m.qa)});cRefresh()},{order:['at','asc'],limit:300})}
+async function qaFetch(id){if(qaFetch[id])return;qaFetch[id]=1;const d=await cGet('asks',id);if(d&&d.o&&!S.qa.find(x=>x.id===id)){const q=qaFrom(id,d,d.o);if(d.owner===CLOUD.uid)q.owner='me';S.qa.push(q);qaWatch(q);cRefresh()}}
+
+/* Bấm nút: đọc ô nhập trước khi app xóa nó (pha capture), ghi lên máy chủ */
+document.addEventListener('click',e=>{if(!CLOUD.on)return;const el=e.target.closest('[data-qkcm],[data-qgc],[data-csend],[data-gvote],[data-gpc]');if(!el)return;const d=el.dataset;
+ if(d.qkcm){const v=($('#qkc')?.value||'').trim(),q=S.qa.find(x=>x.id===d.qkcm);if(v&&!toxic(v)&&q&&q.cl===2)cAdd('asks/'+q.id+'/cmts',{n:S.user.name,x:v.slice(0,140)});return}
+ if('qgc' in d){const v=($('#qgc')?.value||'').trim(),q=S.qa.find(x=>x.id===arg);if(v&&!toxic(v)&&q&&q.cl===2&&S.qg&&S.qg[q.id]&&S.qg[q.id].c==null)cAdd('asks/'+q.id+'/cmts',{n:t('guest_n'),x:v.slice(0,140),web:1});return}
+ if(d.csend){const v=($('#cmsg')?.value||'').trim(),g=S.social.groups.find(x=>x.id===d.csend);if(v&&!toxic(v)&&g&&g.cl===2)cAdd('groups/'+g.id+'/msgs',{n:S.user.name,x:v.slice(0,300)});return}
+ if(d.gvote){const [i,j]=d.gvote.split('|').map(Number),p=S.polls.find(x=>x.id===arg);if(p&&p.cl===2&&!(S.gv||{})[p.id])cMy('polls/'+p.id+'/votes',{v:cJ({[i]:j}),web:1});return}
+ if(d.gpc){const v=($('#ggc')?.value||'').trim(),p=S.polls.find(x=>x.id===d.gpc);if(v&&!toxic(v)&&p&&p.cl===2&&!(S.gvc||{})[p.id])cAdd('polls/'+p.id+'/cmts',{n:t('guest_n'),x:v.slice(0,140),web:1});return}},true);
+document.addEventListener('click',e=>{if(!CLOUD.on)return;const el=e.target.closest('[data-qgv],[data-grnew]');if(!el)return;const d=el.dataset;
+ if(d.qgv!=null){const q=S.qa.find(x=>x.id===arg);if(q&&q.cl===2)cMy('asks/'+q.id+'/votes',{j:+d.qgv,web:1});return}
+ if('grnew' in d&&view==='group'){const g=S.social.groups.find(x=>x.id===arg);if(g&&!g.cl&&!g.chat.length)grUp(g)}});
+
+/* Mở link chia sẻ: nếu máy này chưa có bài/câu hỏi/nhóm thì tải từ máy chủ (link ngắn, không cần nhét dữ liệu vào link) */
+async function cOpen(k,id){
+ if(k==='t'){const it=tcGet(id);if(it){if(!tcMine(id))it.cl=2;return}const d=await cGet('tasks',id);if(d&&d.o&&Array.isArray(d.o.q)){S.tcin=S.tcin||{};S.tcin[id]=tcFromP(id,d.o);S.tcin[id].cl=2;save()}return}
+ if(k==='a'){let q=S.qa.find(x=>x.id===id);if(!q){const d=await cGet('asks',id);if(d&&d.o){q=qaFrom(id,d,d.o);if(d.owner===CLOUD.uid)q.owner='me';S.qa.push(q);save()}}else if(!q.cl&&q.owner!=='me'){const d=await cGet('asks',id);if(d)q.cl=2}if(q)qaWatch(q);return}
+ if(k==='p'){let p=S.polls.find(x=>x.id===id);if(!p){const d=await cGet('polls',id);if(d&&d.o){p=plFrom(id,d,d.o);if(d.owner===CLOUD.uid)p.owner='me';S.polls.push(p)}}if(p)plWatch(p);return}
+ if(k==='j'){let g=S.social.groups.find(x=>x.id===id);if(g){grWatch(g);return}const d=await cGet('groups',id);if(!d){toast(t('cl_nogroup'));return}
+  g={id,name:String(d.name||'?'),chat:[],members:[],streak:0,ch:{goal:10,done:0,ok:0},votes:[],cl:2};S.social.groups.push(g);await cMy('groups/'+id+'/mem',{n:S.user.name});save();grWatch(g);toast(t('cl_join',{x:g.name}))}}
+{const _o=openHash;openHash=async function(){const m=/^([aprgjts])-([^.]+)(?:\.(.+))?$/.exec(decodeURIComponent(location.hash.slice(1)));
+ if(m&&CLOUD.cfg()&&await CLOUD.p){try{await cOpen(m[1],m[2])}catch(e){console.warn('cloud open',e)}}_o()}}
+
+/* Khởi động: gắn lại các mục của mình, nghe bảng tin chung (câu hỏi công khai, bình chọn, khảo sát mới) */
+function cBoot(ok){if(!ok){if(view==='me')render();return}const now=Date.now(),day=864e5;
+ if(S.teach)S.teach.items.forEach(it=>{if(it.cl===2)tcWatch(it);else if(!it.closed&&!it.subs.some(s=>s.demo))tcUp(it)});
+ S.qa.forEach(q=>{if(q.cl===2&&q.end>now-day)qaWatch(q)});
+ S.polls.forEach(p=>{if(p.cl===2&&p.deadline>now-day)plWatch(p)});
+ S.surveys.forEach(s=>{if(s.cl===2&&(s.owner==='me'||S.done[s.id]))svWatch(s)});
+ S.social.groups.forEach(g=>{if(g.cl===2)grWatch(g)});
+ cWatch('feedA','asks',list=>{let ch=0;list.forEach(d=>{if(d.owner===CLOUD.uid||d.mode!=='public'||S.qa.find(x=>x.id===d._id))return;const o=cP(d.j);if(!o)return;const q=qaFrom(d._id,d,o);S.qa.unshift(q);qaWatch(q);ch=1});if(ch)cRefresh()},{where:['end','>',now],order:['end','desc'],limit:30});
+ cWatch('feedP','polls',list=>{let ch=0;list.forEach(d=>{if(d.owner===CLOUD.uid||d.aud==='friends'||S.polls.find(x=>x.id===d._id))return;const o=cP(d.j);if(!o)return;const p=plFrom(d._id,d,o);S.polls.unshift(p);plWatch(p);ch=1});if(ch)cRefresh()},{where:['end','>',now],order:['end','desc'],limit:15});
+ cWatch('feedS','surveys',list=>{let ch=0;list.forEach(d=>{if(d.owner===CLOUD.uid||S.surveys.find(x=>x.id===d._id))return;const o=cP(d.j);if(!o||!Array.isArray(o.qs))return;S.surveys.unshift(svFrom(d._id,d,o));ch=1});if(ch)cRefresh()},{order:['at','desc'],limit:30});
+ cRefresh()}
+
+load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
 </body>
