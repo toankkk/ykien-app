@@ -2200,6 +2200,235 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-frole],[d
  fInv={...p,fid:m[1],r:m[2],c:p.c?1:0};if(CLOUD.cfg())await CLOUD.p;go('famstart')}}
 {const _h=V.home;V.home=()=>_h().replace('<button class="qkhero tch"',`<button class="qkhero fam" data-fhome><span class="z">🏡</span><span><b>${t('fm')}</b><small>${t('fm_hero_s')}</small></span></button><button class="qkhero tch"`)}
 
+/* ===== Gói Gia đình phần 2: Lịch giỗ & ngày lễ (âm lịch) · Quỹ chung · Lịch chăm bố mẹ (MH-34..MH-37, PU-23..PU-26) =====
+ Đồng bộ: families/{fid}/items/{id} {k:'ev'|'care'|'fundc', j} (sửa được), families/{fid}/fund/{tự động} (sổ quỹ chỉ thêm, hủy = thêm dòng 'void', không xóa). */
+SCR.famcal=['MH-34','Gia đình · Lịch giỗ & ngày lễ','Family · Memorial & holiday calendar'];SCR.famev=['MH-35','Gia đình · Chi tiết ngày giỗ: chia việc, chia tiền','Family · Event: tasks & costs'];
+SCR.famfund=['MH-36','Gia đình · Quỹ chung minh bạch','Family · Shared fund'];SCR.famcare=['MH-37','Gia đình · Lịch chăm bố mẹ','Family · Parent care schedule'];
+POP['PU-23']=['Gia đình · Thêm / sửa ngày giỗ, ngày lễ','Family · Add / edit event'];POP['PU-24']=['Gia đình · Ghi góp / chi quỹ','Family · Record fund entry'];POP['PU-25']=['Gia đình · Thêm việc chăm bố mẹ','Family · Add care task'];POP['PU-26']=['Gia đình · Xem ảnh hóa đơn','Family · Receipt photo'];
+SCR_NOARG.push('famcal','famfund','famcare');
+/* --- Âm lịch Việt Nam (thuật toán Hồ Ngọc Đức, múi giờ +7) --- */
+const LN={INT:Math.floor,
+ jd(dd,mm,yy){const I=this.INT,a=I((14-mm)/12),y=yy+4800-a,m=mm+12*a-3;let j=dd+I((153*m+2)/5)+365*y+I(y/4)-I(y/100)+I(y/400)-32045;if(j<2299161)j=dd+I((153*m+2)/5)+365*y+I(y/4)-32083;return j},
+ dt(j){const I=this.INT;let a,b,c;if(j>2299160){a=j+32044;b=I((4*a+3)/146097);c=a-I(b*146097/4)}else{b=0;c=j+32082}const d=I((4*c+3)/1461),e=c-I(1461*d/4),m=I((5*e+2)/153);return [e-I((153*m+2)/5)+1,m+3-12*I(m/10),b*100+d-4800+I(m/10)]},
+ nm(k){const T=k/1236.85,T2=T*T,T3=T2*T,dr=Math.PI/180,s=Math.sin;let J=2415020.75933+29.53058868*k+0.0001178*T2-0.000000155*T3;J+=0.00033*s((166.56+132.87*T-0.009173*T2)*dr);
+  const M=359.2242+29.10535608*k-0.0000333*T2-0.00000347*T3,Mp=306.0253+385.81691806*k+0.0107306*T2+0.00001236*T3,F=21.2964+390.67050646*k-0.0016528*T2-0.00000239*T3;
+  let C=(0.1734-0.000393*T)*s(M*dr)+0.0021*s(2*dr*M);C=C-0.4068*s(Mp*dr)+0.0161*s(dr*2*Mp);C-=0.0004*s(dr*3*Mp);C=C+0.0104*s(dr*2*F)-0.0051*s(dr*(M+Mp));C=C-0.0074*s(dr*(M-Mp))+0.0004*s(dr*(2*F+M));C=C-0.0004*s(dr*(2*F-M))-0.0006*s(dr*(2*F+Mp));C=C+0.0010*s(dr*(2*F-Mp))+0.0005*s(dr*(2*Mp+M));
+  const dl=T<-11?0.001+0.000839*T+0.0002261*T2-0.00000845*T3-0.000000081*T*T3:-0.000278+0.000265*T+0.000262*T2;return J+C-dl},
+ sl(jdn){const T=(jdn-2451545.0)/36525,T2=T*T,dr=Math.PI/180,M=357.52910+35999.05030*T-0.0001559*T2-0.00000048*T*T2,L0=280.46645+36000.76983*T+0.0003032*T2;let DL=(1.914600-0.004817*T-0.000014*T2)*Math.sin(dr*M);DL+=(0.019993-0.000101*T)*Math.sin(dr*2*M)+0.000290*Math.sin(dr*3*M);let L=(L0+DL)*dr;return L-Math.PI*2*this.INT(L/(Math.PI*2))},
+ sun(d,tz){return this.INT(this.sl(d-0.5-tz/24)/Math.PI*6)},nmd(k,tz){return this.INT(this.nm(k)+0.5+tz/24)},
+ m11(yy,tz){const k=this.INT((this.jd(31,12,yy)-2415021)/29.530588853);let n=this.nmd(k,tz);if(this.sun(n,tz)>=9)n=this.nmd(k-1,tz);return n},
+ leap(a11,tz){const k=this.INT((a11-2415021.076998695)/29.530588853+0.5);let last=0,i=1,arc=this.sun(this.nmd(k+i,tz),tz);do{last=arc;i++;arc=this.sun(this.nmd(k+i,tz),tz)}while(arc!=last&&i<14);return i-1},
+ s2l(dd,mm,yy,tz=7){const dn=this.jd(dd,mm,yy),k=this.INT((dn-2415021.076998695)/29.530588853);let ms=this.nmd(k+1,tz);if(ms>dn)ms=this.nmd(k,tz);let a11=this.m11(yy,tz),b11=a11,ly;
+  if(a11>=ms){ly=yy;a11=this.m11(yy-1,tz)}else{ly=yy+1;b11=this.m11(yy+1,tz)}const ld=dn-ms+1,diff=this.INT((ms-a11)/29);let lp=0,lm=diff+11;
+  if(b11-a11>365){const ld2=this.leap(a11,tz);if(diff>=ld2){lm=diff+10;if(diff==ld2)lp=1}}if(lm>12)lm-=12;if(lm>=11&&diff<4)ly-=1;return [ld,lm,ly,lp]},
+ l2s(ld,lm,ly,lp=0,tz=7){let a11,b11;if(lm<11){a11=this.m11(ly-1,tz);b11=this.m11(ly,tz)}else{a11=this.m11(ly,tz);b11=this.m11(ly+1,tz)}const k=this.INT(0.5+(a11-2415021.076998695)/29.530588853);let off=lm-11;if(off<0)off+=12;
+  if(b11-a11>365){const lo=this.leap(a11,tz);let lmn=lo-2;if(lmn<0)lmn+=12;if(lp!=0&&lm!=lmn)return [0,0,0];else if(lp!=0||off>=lo)off+=1}return this.dt(this.nmd(k+off,tz)+ld-1)}};
+const ymd=a=>a[2]+'-'+String(a[1]).padStart(2,'0')+'-'+String(a[0]).padStart(2,'0');
+const pYmd=s=>s.split('-').map(Number);
+const dDiff=(a,b)=>{const x=pYmd(a),y=pYmd(b);return Math.round((Date.UTC(y[0],y[1]-1,y[2])-Date.UTC(x[0],x[1]-1,x[2]))/864e5)};
+const dAdd=(s,n)=>{const x=pYmd(s);return new Date(Date.UTC(x[0],x[1]-1,x[2]+n)).toISOString().slice(0,10)};
+const canChi=y=>['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'][(y+6)%10]+' '+['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'][(y+8)%12];
+const lunarOf=s=>{const x=pYmd(s);return LN.s2l(x[2],x[1],x[0])};
+/* Ngày dương gần nhất (từ hôm nay) của một ngày âm / dương lặp hằng năm. Tháng âm thiếu (29 ngày) mà giỗ ngày 30 thì lấy ngày 29. */
+function evNext(ev,from){from=from||fDay();const f=pYmd(from);
+ if(ev.cal==='duong'){for(const y of [f[0],f[0]+1]){let d=Math.min(ev.d,new Date(Date.UTC(y,ev.m,0)).getUTCDate());const s=ymd([d,ev.m,y]);if(s>=from)return {s,key:String(y)}}}
+ const ly=lunarOf(from)[2];for(const y of [ly-1,ly,ly+1]){let d=ev.d,a=LN.l2s(d,ev.m,y);if(a[0]&&lunarOf(ymd(a))[1]!==ev.m){d--;a=LN.l2s(d,ev.m,y)}if(!a[0])continue;const s=ymd(a);if(s>=from)return {s,key:String(y)}}
+ return {s:from,key:'?'}}
+Object.assign(I18N.vi,{fx_cal:'Lịch giỗ & ngày lễ',fx_cal_s:'Âm lịch, nhắc trước, chia việc chia tiền',fx_fund:'Quỹ chung',fx_fund_s:'Ai góp, ai chi, có ảnh hóa đơn',fx_care:'Lịch chăm bố mẹ',fx_care_s:'Chia lượt đưa đi khám, về thăm',
+fx_today_l:'Hôm nay {d}/{m} âm lịch, năm {y}',fx_add_ev:'+ Thêm ngày giỗ / ngày lễ',fx_none_ev:'Chưa có ngày nào. Thêm ngày giỗ ông bà, sinh nhật bố mẹ, Rằm, Tết… app tự đổi âm lịch ra dương lịch mỗi năm.',
+fx_in:'còn {n} ngày',fx_is_today:'Hôm nay',fx_tmr:'Ngày mai',fx_am:'Âm lịch',fx_duong:'Dương lịch',fx_al:'{d}/{m} âm',fx_tasks_n:'{a}/{b} việc xong',fx_cost_n:'Đã chi {x}',
+fx_ty_gio:'🕯️ Ngày giỗ',fx_ty_sn:'🎂 Sinh nhật',fx_ty_le:'🏮 Ngày lễ, Tết',fx_ev_n:'Tên',fx_ev_n_ph:'VD: Giỗ ông nội',fx_day:'Ngày',fx_month:'Tháng',fx_rem:'Nhắc trước',fx_rem_d:'{n} ngày',fx_note:'Ghi chú (tùy chọn)',fx_note_ph:'VD: Làm ở nhà bác Cả, 10 mâm',fx_save:'Lưu',fx_del:'Xóa ngày này',fx_del_q:'Bấm lần nữa để xóa',fx_need_n:'Nhập tên nhé',
+fx_quick:'Chọn nhanh',fx_tp1:'Giỗ ông nội',fx_tp2:'Giỗ bà nội',fx_tp3:'Giỗ ông ngoại',fx_tp4:'Giỗ bà ngoại',fx_tp5:'Sinh nhật bố',fx_tp6:'Sinh nhật mẹ',fx_tp7:'Rằm tháng Giêng',fx_tp8:'Rằm tháng Bảy',fx_tp9:'Ông Công ông Táo',fx_tp10:'Tết Nguyên đán',
+fx_def_t:['Đặt / nấu mâm cỗ','Mua hoa quả, hương hoa','Mời họ hàng','Dọn dẹp bàn thờ'],fx_edit:'✏️ Sửa',fx_tasks:'📋 Chia việc',fx_task_ph:'Thêm việc, VD: Mua gà',fx_nobody:'Chưa ai nhận',fx_add:'Thêm',fx_costs:'💰 Chi phí',fx_cost_x_ph:'Chi cho việc gì',fx_cost_a_ph:'Số tiền',fx_nocost:'Chưa ghi khoản chi nào.',
+fx_split:'Chia đều',fx_split_s:'Tổng {x} · {n} người · mỗi người {y}',fx_owe:'{a} gửi {b}: {x}',fx_even:'Đã chia đều, không ai phải gửi ai.',fx_remind:'📣 Nhắc cả nhà qua Zalo',
+fx_msg_ev:'{i} {n}: {w} {s} ({l}), {c}.{t} Vào xem và nhận việc: {u}',fx_msg_t:' Việc: {x}.',fx_care_add:'+ Thêm việc chăm bố mẹ',fx_care_none:'Chưa có việc nào. Thêm lịch tái khám, về thăm, mua thuốc… và chia lượt cho anh chị em.',
+fx_c_kham:'🏥 Đưa đi khám',fx_c_tham:'🏠 Về thăm',fx_c_thuoc:'💊 Mua thuốc',fx_c_cho:'🛒 Mua đồ dùng',fx_c_khac:'✏️ Việc khác',fx_c_x_ph:'VD: Đưa bố đi tái khám tim ở Bạch Mai',fx_date:'Ngày',fx_time:'Giờ (tùy chọn)',fx_rep:'Lặp lại',fx_rep_none:'Không',fx_rep_week:'Hàng tuần',fx_rep_month:'Hàng tháng',fx_who:'Ai làm',fx_auto:'🔄 Chia lượt lần lượt',fx_open:'Để trống, ai rảnh nhận',
+fx_take:'Mình nhận',fx_done:'✓ Xong',fx_done_by:'✓ {x} đã làm',fx_next30:'30 ngày tới',fx_overdue:'quá hạn',fx_c_del:'Xóa việc này',fx_upcoming:'Sắp tới',
+fx_fund_bal:'Số dư',fx_in_b:'+ Góp tiền',fx_out_b:'− Chi tiền',fx_month_in:'Tháng này đã góp',fx_ledger:'Sổ quỹ (ai cũng xem được, không ai sửa được)',fx_noent:'Chưa có khoản nào. Ghi khoản góp đầu tiên nhé.',fx_new_fund:'+ Quỹ mới',fx_new_fund_ph:'Tên quỹ, VD: Quỹ họ, Quỹ lớp',fx_fund_def:'Quỹ chăm bố mẹ',
+fx_e_in:'Góp vào quỹ',fx_e_out:'Chi từ quỹ',fx_e_who_in:'Ai góp',fx_e_who_out:'Ai chi',fx_e_x_in:'Ghi chú, VD: Góp tháng 12',fx_e_x_out:'Chi cho việc gì, VD: Thuốc tháng 12 cho bố',fx_e_amt:'Số tiền (đồng)',fx_photo:'📷 Ảnh hóa đơn / chuyển khoản',fx_photo_tip:'Có ảnh thì cả nhà yên tâm, không ai phải hỏi.',fx_e_ok:'Ghi vào sổ',fx_need_amt:'Nhập số tiền nhé',
+fx_void:'Ghi nhầm? Hủy khoản này',fx_void_q:'Bấm lần nữa để hủy (vẫn giữ trong sổ, gạch đi)',fx_voided:'đã hủy bởi {x}',fx_by:'ghi bởi {x}',fx_n_ev:'{n} còn {d} ngày ({s}).',fx_n_care:'Hôm nay: {x}',fx_link_fund:'Ghi vào quỹ chung',fx_f_from:'Chi cho {x}'});
+Object.assign(I18N.en,{fx_cal:'Memorials & holidays',fx_cal_s:'Lunar calendar, reminders, split tasks & costs',fx_fund:'Shared fund',fx_fund_s:'Who paid in, who spent, with receipts',fx_care:'Parent care',fx_care_s:'Take turns for check-ups and visits',
+fx_today_l:'Today is {d}/{m} lunar, year {y}',fx_add_ev:'+ Add memorial / holiday',fx_none_ev:'Nothing yet. Add memorial days, parents’ birthdays, full moons, Tết… lunar dates are converted every year.',
+fx_in:'in {n} days',fx_is_today:'Today',fx_tmr:'Tomorrow',fx_am:'Lunar',fx_duong:'Solar',fx_al:'{d}/{m} lunar',fx_tasks_n:'{a}/{b} tasks done',fx_cost_n:'Spent {x}',
+fx_ty_gio:'🕯️ Memorial',fx_ty_sn:'🎂 Birthday',fx_ty_le:'🏮 Holiday',fx_ev_n:'Name',fx_ev_n_ph:'e.g. Grandpa’s memorial',fx_day:'Day',fx_month:'Month',fx_rem:'Remind',fx_rem_d:'{n} days before',fx_note:'Note (optional)',fx_note_ph:'e.g. At uncle’s house, 10 tables',fx_save:'Save',fx_del:'Delete',fx_del_q:'Tap again to delete',fx_need_n:'Enter a name',
+fx_quick:'Quick pick',fx_tp1:'Grandpa (father’s side) memorial',fx_tp2:'Grandma (father’s side) memorial',fx_tp3:'Grandpa (mother’s side) memorial',fx_tp4:'Grandma (mother’s side) memorial',fx_tp5:'Dad’s birthday',fx_tp6:'Mum’s birthday',fx_tp7:'First full moon',fx_tp8:'Seventh-month full moon',fx_tp9:'Kitchen Gods day',fx_tp10:'Lunar New Year',
+fx_def_t:['Order / cook the feast','Buy fruit, incense, flowers','Invite relatives','Clean the altar'],fx_edit:'✏️ Edit',fx_tasks:'📋 Tasks',fx_task_ph:'Add a task',fx_nobody:'Nobody yet',fx_add:'Add',fx_costs:'💰 Costs',fx_cost_x_ph:'What for',fx_cost_a_ph:'Amount',fx_nocost:'No costs yet.',
+fx_split:'Split evenly',fx_split_s:'Total {x} · {n} people · {y} each',fx_owe:'{a} pays {b}: {x}',fx_even:'All even, nobody owes anyone.',fx_remind:'📣 Remind family via chat',
+fx_msg_ev:'{i} {n}: {w} {s} ({l}), {c}.{t} See and pick a task: {u}',fx_msg_t:' Tasks: {x}.',fx_care_add:'+ Add care task',fx_care_none:'Nothing yet. Add check-ups, visits, medicine runs… and take turns.',
+fx_c_kham:'🏥 Check-up',fx_c_tham:'🏠 Visit',fx_c_thuoc:'💊 Medicine run',fx_c_cho:'🛒 Shopping',fx_c_khac:'✏️ Other',fx_c_x_ph:'e.g. Take Dad to the heart check-up',fx_date:'Date',fx_time:'Time (optional)',fx_rep:'Repeat',fx_rep_none:'No',fx_rep_week:'Weekly',fx_rep_month:'Monthly',fx_who:'Who',fx_auto:'🔄 Take turns',fx_open:'Open, whoever is free',
+fx_take:'I’ll do it',fx_done:'✓ Done',fx_done_by:'✓ Done by {x}',fx_next30:'Next 30 days',fx_overdue:'overdue',fx_c_del:'Delete task',fx_upcoming:'Coming up',
+fx_fund_bal:'Balance',fx_in_b:'+ Pay in',fx_out_b:'− Spend',fx_month_in:'Paid in this month',fx_ledger:'Ledger (everyone can see, nobody can edit)',fx_noent:'No entries yet. Record the first payment.',fx_new_fund:'+ New fund',fx_new_fund_ph:'Fund name, e.g. Clan fund',fx_fund_def:'Parent care fund',
+fx_e_in:'Pay into fund',fx_e_out:'Spend from fund',fx_e_who_in:'Who paid in',fx_e_who_out:'Who spent',fx_e_x_in:'Note, e.g. December share',fx_e_x_out:'What for, e.g. Dad’s December medicine',fx_e_amt:'Amount (VND)',fx_photo:'📷 Receipt / transfer photo',fx_photo_tip:'A photo means nobody has to ask.',fx_e_ok:'Record',fx_need_amt:'Enter an amount',
+fx_void:'Mistake? Cancel this entry',fx_void_q:'Tap again to cancel (kept in the ledger, struck through)',fx_voided:'cancelled by {x}',fx_by:'recorded by {x}',fx_n_ev:'{n} in {d} days ({s}).',fx_n_care:'Today: {x}',fx_link_fund:'Record in shared fund',fx_f_from:'Spent on {x}'});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.fxt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.fxt button{border:0;border-radius:16px;background:var(--bg2);padding:12px 8px;text-align:left;cursor:pointer;min-height:96px;color:var(--ink)}
+.fxt b{display:block;font-size:14px;line-height:1.2;margin-top:4px}.fxt span{font-size:11px;color:var(--mut);display:block;margin-top:2px}.fxt i{font-style:normal;font-size:24px}
+.fxev{display:flex;gap:12px;align-items:center;background:var(--bg2);border-radius:16px;padding:12px;margin:8px 0;cursor:pointer;border:0;width:100%;text-align:left;color:var(--ink)}
+.fxev .dd{flex:none;width:58px;text-align:center;background:var(--bg);border-radius:12px;padding:6px 0}.fxev .dd b{display:block;font-size:22px;line-height:1}.fxev .dd small{font-size:11px;color:var(--mut)}
+.fxev h3{margin:0;font-size:16px}.fxev p{margin:2px 0 0;font-size:13px;color:var(--mut)}.fxev .soon{color:var(--co);font-weight:700}
+.fxrow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.fxrow .x{flex:1;min-width:0}.fxrow select{max-width:42%;padding:6px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.fxck{border:0;background:none;font-size:22px;cursor:pointer;padding:0 2px;color:var(--ink)}.fxrow.dn .x{text-decoration:line-through;color:var(--mut)}.fxrm{border:0;background:none;color:var(--mut);font-size:18px;cursor:pointer}
+.fxadd{display:flex;gap:6px;margin-top:8px}.fxadd input,.fxadd select{flex:1;min-width:0;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px}.fxadd .btn{flex:none;width:auto}
+.fxbal{text-align:center;padding:18px;border-radius:20px;background:#1f9d6b;color:#fff;margin:10px 0}.fxbal b{display:block;font-size:34px}.fxbal small{opacity:.9}
+.fxle{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.fxle .x{flex:1;min-width:0;font-size:14px}.fxle .x small{display:block;color:var(--mut);font-size:12px}
+.fxle .a{font-weight:800;white-space:nowrap}.fxle .a.in{color:#0d6b47}.fxle .a.out{color:var(--re)}.fxle.vd .x,.fxle.vd .a{text-decoration:line-through;opacity:.5}
+.fxle img{width:46px;height:46px;object-fit:cover;border-radius:8px;cursor:pointer;flex:none}.fxchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.fxchips button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:7px 11px;font-size:13px;cursor:pointer}
+.fxchips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.fxday{font-weight:800;font-size:14px;margin:14px 0 2px;color:var(--mut)}
+.fxcare{display:flex;gap:10px;align-items:center;background:var(--bg2);border-radius:14px;padding:12px;margin:6px 0}.fxcare .x{flex:1;min-width:0}.fxcare .x small{display:block;color:var(--mut)}.fxcare.dn{opacity:.6}
+.fxsoon{background:var(--bg2);border-radius:20px;padding:14px;font-size:19px;margin:10px 0;text-align:left}.fxsoon div{padding:4px 0}
+</style>`);
+const FX=()=>{const F=FM();F.evs=F.evs||[];F.care=F.care||[];F.funds=F.funds||[];F.fund=F.fund||[];return F};
+const fNames=()=>{const F=FM(),a=fKids().slice();F.members.forEach(m=>{if(m.role==='parent'&&!a.includes(m.n))a.push(m.n)});if(F.par&&!a.includes(F.par)&&!F.members.some(m=>m.role==='parent'))a.push(F.par);return a};
+const fWho=(sel,id,extra='')=>`<select ${id}>${extra}${fNames().map(n=>`<option value="${esc(n)}" ${n===sel?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+const dLabel=s=>{const x=pYmd(s);return new Date(Date.UTC(x[0],x[1]-1,x[2])).toLocaleDateString(LOCALE[S.lang].loc,{weekday:'short',day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'})};
+const inDays=n=>n===0?t('fx_is_today'):n===1?t('fx_tmr'):t('fx_in',{n});
+const fxImg=(id,cb)=>{const el=$(id);const f=el&&el.files&&el.files[0];if(!f)return cb(null);const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const sc=Math.min(1,720/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.6))};img.onerror=()=>cb(null);img.src=u};
+/* Lưu / xóa mục (ngày giỗ, việc chăm, quỹ); sổ quỹ chỉ thêm */
+const FXK={ev:'evs',care:'care',fundc:'funds'};
+function fxPut(k,o){const F=FX(),arr=F[FXK[k]],i=arr.findIndex(x=>x.id===o.id);if(i<0)arr.push(o);else arr[i]=o;save();if(F.cl===2&&CLOUD.on)CLOUD.be.set('families/'+F.fid+'/items/'+o.id,{k,j:cJ(o),by:CLOUD.uid,at:Date.now()}).catch(e=>console.warn('cloud fx put',e))}
+function fxDel(k,id){const F=FX();F[FXK[k]]=F[FXK[k]].filter(x=>x.id!==id);save();if(F.cl===2&&CLOUD.on)CLOUD.be.del('families/'+F.fid+'/items/'+id).catch(e=>console.warn('cloud fx del',e))}
+function fxEntry(e){const F=FX(),o={...e,n:F.me,d:fDay()};if(F.cl===2&&CLOUD.on)cAdd('families/'+F.fid+'/fund',o);else{o.id=uid();o.at=Date.now();F.fund.push(o)}save()}
+const fxFunds=()=>{const F=FX();if(!F.funds.length)fxPut('fundc',{id:'main',n:t('fx_fund_def')});return F.funds};
+const fxLedger=fid=>{const F=FX(),v={};F.fund.forEach(e=>{if(e.k==='void')v[e.ref]=e.n});return {rows:F.fund.filter(e=>e.f===fid&&e.k!=='void').sort((a,b)=>b.at-a.at),v}};
+const fxBal=fid=>{const {rows,v}=fxLedger(fid);return rows.reduce((s,e)=>v[e.id]?s:s+(e.k==='in'?1:-1)*e.amt,0)};
+function fxSettle(costs){const ppl=fKids().slice();costs.forEach(c=>{if(!ppl.includes(c.who))ppl.push(c.who)});const tot=costs.reduce((s,c)=>s+c.amt,0),n=ppl.length||1,sh=tot/n;
+ const bal=ppl.map(p=>({p,b:costs.filter(c=>c.who===p).reduce((s,c)=>s+c.amt,0)-sh}));const cr=bal.filter(x=>x.b>500).sort((a,b)=>b.b-a.b),db=bal.filter(x=>x.b<-500).sort((a,b)=>a.b-b.b),out=[];
+ let i=0,j=0;while(i<db.length&&j<cr.length){const m=Math.min(-db[i].b,cr[j].b);out.push({a:db[i].p,b:cr[j].p,x:Math.round(m/1000)*1000});db[i].b+=m;cr[j].b-=m;if(db[i].b>-500)i++;if(cr[j].b<500)j++}
+ return {tot,n,sh:Math.round(sh/1000)*1000,out:out.filter(o=>o.x>0)}}
+/* Việc chăm bố mẹ: các lần trong khoảng [a,b] (lặp tuần / tháng), chia lượt tự động */
+function careOcc(c,a,b){const out=[];let s=c.date,i=0;if(!s)return out;
+ while(s<=b&&i<400){if(s>=a||(c.rep==='none'&&!(c.done||{})[s]&&s>=dAdd(a,-7)))out.push({c,s,i});if(c.rep==='week')s=dAdd(s,7);else if(c.rep==='month'){const x=pYmd(c.date),y=new Date(Date.UTC(x[0],x[1]-1+i+1,1));const last=new Date(Date.UTC(y.getUTCFullYear(),y.getUTCMonth()+1,0)).getUTCDate();s=ymd([Math.min(x[2],last),y.getUTCMonth()+1,y.getUTCFullYear()])}else break;i++}
+ return out}
+let careWho=o=>{const c=o.c;if(c.who!=='auto')return c.who||'';const k=fKids();return k.length?k[o.i%k.length]:''};
+const fxIcon={gio:'🕯️',sn:'🎂',le:'🏮'},careIc={kham:'🏥',tham:'🏠',thuoc:'💊',cho:'🛒',khac:'✏️'};
+const evSorted=()=>FX().evs.map(ev=>{const nx=evNext(ev);return {ev,...nx,n:dDiff(fDay(),nx.s)}}).sort((a,b)=>a.n-b.n);
+const fxSoon=()=>{const evs=evSorted().filter(x=>x.n<=Math.max(x.ev.rem||7,1)),d=fDay(),cs=[];FX().care.forEach(c=>careOcc(c,d,dAdd(d,1)).forEach(o=>{if(!(c.done||{})[o.s])cs.push(o)}));return {evs,cs}};
+/* MH-34 Lịch giỗ */
+V.famcal=()=>{const F=FX();if(!F.fid)return V.famstart();const l=lunarOf(fDay());
+ return `<h1>🕯️ ${t('fx_cal')}</h1><p class="mut">${t('fx_today_l',{d:l[0],m:l[1],y:canChi(l[2])})}</p>
+ ${evSorted().map(({ev,s,key,n})=>{const oc=(ev.occ||{})[key]||{},tk=oc.tasks||[],cs=oc.costs||[];const x=pYmd(s);
+  return `<button class="fxev" data-go="famev" data-arg="${ev.id}"><span class="dd"><b>${x[2]}/${x[1]}</b><small>${ev.cal==='am'?t('fx_al',{d:ev.d,m:ev.m}):x[0]}</small></span><span style="flex:1;min-width:0"><h3>${fxIcon[ev.ty]||'📅'} ${esc(ev.n)}</h3>
+  <p><span class="${n<=(ev.rem||7)?'soon':''}">${inDays(n)}</span> · ${esc(dLabel(s))}</p>${tk.length||cs.length?`<p>${tk.length?t('fx_tasks_n',{a:tk.filter(z=>z.done).length,b:tk.length}):''}${tk.length&&cs.length?' · ':''}${cs.length?t('fx_cost_n',{x:money(cs.reduce((a,c)=>a+c.amt,0))}):''}</p>`:''}</span></button>`}).join('')||`<p class="mut">${t('fx_none_ev')}</p>`}
+ <button class="btn" style="margin-top:10px" data-fxevnew>${t('fx_add_ev')}</button>`};
+/* MH-35 Chi tiết ngày giỗ */
+let fxDelQ=null;
+V.famev=()=>{const F=FX(),ev=F.evs.find(x=>x.id===arg);if(!ev)return V.famcal();const {s,key}=evNext(ev),n=dDiff(fDay(),s),oc=(ev.occ||{})[key]||{tasks:[],costs:[]},tk=oc.tasks||[],cs=oc.costs||[],st=fxSettle(cs);
+ return `<h1>${fxIcon[ev.ty]||'📅'} ${esc(ev.n)}</h1><p style="font-size:17px;margin:0"><b>${esc(dLabel(s))}</b>${ev.cal==='am'?` · ${t('fx_al',{d:ev.d,m:ev.m})}`:''}</p><p class="pill ${n<=7?'r':''}" style="margin-top:6px">${inDays(n)}</p>${ev.note?`<p class="mut">${esc(ev.note)}</p>`:''}
+ <div class="box"><b>${t('fx_tasks')}</b>${tk.map(z=>`<div class="fxrow ${z.done?'dn':''}"><button class="fxck" data-fxtk="${z.id}">${z.done?'☑':'☐'}</button><span class="x">${esc(z.x)}</span>${fWho(z.who,`data-fxtw="${z.id}"`,`<option value="">${t('fx_nobody')}</option>`)}<button class="fxrm" data-fxtrm="${z.id}">×</button></div>`).join('')}
+  <div class="fxadd"><input id="fxtx" maxlength="60" placeholder="${esc(t('fx_task_ph'))}">${fWho('','id="fxtw"',`<option value="">${t('fx_nobody')}</option>`)}<button class="btn sm" data-fxtadd>${t('fx_add')}</button></div></div>
+ <div class="box"><b>${t('fx_costs')}</b>${cs.map(c=>`<div class="fxrow"><span class="x"><b>${esc(c.who)}</b> · ${esc(c.x||'')}</span><b>${money(c.amt)}</b><button class="fxrm" data-fxcrm="${c.id}">×</button></div>`).join('')||`<p class="mut" style="margin:6px 0">${t('fx_nocost')}</p>`}
+  <div class="fxadd">${fWho(F.me,'id="fxcw"')}<input id="fxcx" maxlength="40" placeholder="${esc(t('fx_cost_x_ph'))}"></div><div class="fxadd"><input id="fxca" type="number" inputmode="numeric" min="0" step="1000" placeholder="${esc(t('fx_cost_a_ph'))}"><button class="btn sm" data-fxcadd>${t('fx_add')}</button></div>
+  ${cs.length?`<div style="margin-top:12px;padding:12px;border-radius:12px;background:var(--bg)"><b>${t('fx_split')}</b><p style="margin:4px 0">${t('fx_split_s',{x:money(st.tot),n:st.n,y:money(st.sh)})}</p>${st.out.map(o=>`<p style="margin:2px 0">➡️ ${esc(t('fx_owe',{a:o.a,b:o.b,x:money(o.x)}))}</p>`).join('')||`<p class="mut" style="margin:2px 0">${t('fx_even')}</p>`}</div>`:''}</div>
+ <button class="btn" data-fxremind="${ev.id}">${t('fx_remind')}</button>
+ <div class="row" style="margin-top:10px"><button class="btn sec" data-fxevedit="${ev.id}">${t('fx_edit')}</button><button class="btn sec" style="color:var(--re)" data-fxevdel="${ev.id}">${t(fxDelQ===ev.id?'fx_del_q':'fx_del')}</button></div>`};
+let fxE=null;
+function fxEvPop(id){const F=FX(),ev=id?F.evs.find(x=>x.id===id):null;fxE=ev?{...ev}:{ty:'gio',n:'',cal:'am',d:1,m:1,rem:7,note:''};fxEvDraw()}
+function fxEvDraw(){const e=fxE,TP=[['gio','fx_tp1'],['gio','fx_tp2'],['gio','fx_tp3'],['gio','fx_tp4'],['sn','fx_tp5'],['sn','fx_tp6'],['le','fx_tp7',15,1],['le','fx_tp8',15,7],['le','fx_tp9',23,12],['le','fx_tp10',1,1]];
+ modal(`<!--PU-23--><h2 style="margin-top:0">${e.id?t('fx_edit'):t('fx_add_ev').replace('+ ','')}</h2>${e.id?'':`<p class="note" style="margin:0">${t('fx_quick')}</p><div class="fxchips">${TP.map((x,i)=>`<button data-fxtp="${i}">${esc(t(x[1]))}</button>`).join('')}</div>`}
+ <div class="fxchips">${['gio','sn','le'].map(k=>`<button class="${e.ty===k?'on':''}" data-fxty="${k}">${t('fx_ty_'+k)}</button>`).join('')}</div>
+ <div class="fmf"><label>${t('fx_ev_n')}</label><input id="fxen" maxlength="50" value="${esc(e.n)}" placeholder="${esc(t('fx_ev_n_ph'))}">
+ <div class="seg" style="margin:12px 0 0"><button class="${e.cal==='am'?'on':''}" data-fxcal="am">🌙 ${t('fx_am')}</button><button class="${e.cal==='duong'?'on':''}" data-fxcal="duong">☀️ ${t('fx_duong')}</button></div>
+ <div class="row"><div><label>${t('fx_day')}</label><select id="fxed">${[...Array(31)].map((_,i)=>i+1).filter(x=>e.cal==='duong'||x<=30).map(x=>`<option ${x===e.d?'selected':''}>${x}</option>`).join('')}</select></div><div><label>${t('fx_month')}</label><select id="fxem">${[...Array(12)].map((_,i)=>`<option ${i+1===e.m?'selected':''}>${i+1}</option>`).join('')}</select></div></div>
+ <label>${t('fx_rem')}</label><select id="fxer">${[1,3,7,14,30].map(x=>`<option value="${x}" ${x===e.rem?'selected':''}>${t('fx_rem_d',{n:x})}</option>`).join('')}</select>
+ <label>${t('fx_note')}</label><input id="fxeo" maxlength="80" value="${esc(e.note||'')}" placeholder="${esc(t('fx_note_ph'))}"></div>
+ <div class="row" style="margin-top:14px"><button class="btn sec" data-close>${t('cancel')}</button><button class="btn" data-fxevsave>${t('fx_save')}</button></div>`);fxEvDraw.TP=TP}
+const fxEvGrab=()=>{if(!$('#fxen'))return;Object.assign(fxE,{n:$('#fxen').value,d:+$('#fxed').value,m:+$('#fxem').value,rem:+$('#fxer').value,note:$('#fxeo').value})};
+function fxOcc(ev){const {key}=evNext(ev);ev.occ=ev.occ||{};if(!ev.occ[key])ev.occ[key]={tasks:ev.ty==='gio'?t('fx_def_t').map(x=>({id:uid(),x,who:'',done:0})):[],costs:[]};
+ for(const k in ev.occ)if(k!==key&&Object.keys(ev.occ).length>3)delete ev.occ[k];return ev.occ[key]}
+/* MH-36 Quỹ chung */
+let fxF='main',fxVoid=null,fxNF=false;
+V.famfund=()=>{const F=FX();if(!F.fid)return V.famstart();const fs_=fxFunds();if(!fs_.find(x=>x.id===fxF))fxF=fs_[0].id;const {rows,v}=fxLedger(fxF),bal=fxBal(fxF),mo=fDay().slice(0,7);
+ const per={};fKids().forEach(k=>per[k]=0);rows.forEach(e=>{if(e.k==='in'&&!v[e.id]&&e.d.startsWith(mo))per[e.who]=(per[e.who]||0)+e.amt});
+ return `<h1>💰 ${t('fx_fund')}</h1>${fs_.length>1||fxNF?`<div class="fxchips">${fs_.map(f=>`<button class="${f.id===fxF?'on':''}" data-fxfsel="${f.id}">${esc(f.n)}</button>`).join('')}</div>`:''}
+ <div class="fxbal"><small>${esc((fs_.find(f=>f.id===fxF)||{}).n||'')} · ${t('fx_fund_bal')}</small><b>${money(bal)}</b></div>
+ <div class="row"><button class="btn" style="background:#1f9d6b" data-fxent="in">${t('fx_in_b')}</button><button class="btn" data-fxent="out">${t('fx_out_b')}</button></div>
+ <div class="box"><b>${t('fx_month_in')}</b>${Object.entries(per).map(([k,a])=>`<div class="hist"><span>🧑 ${esc(k)}</span><b class="${a?'p':''}">${a?money(a):'–'}</b></div>`).join('')}</div>
+ <div class="box"><b>${t('fx_ledger')}</b>${rows.map(e=>`<div class="fxle ${v[e.id]?'vd':''}">${e.img?`<img src="${e.img}" alt="" data-fximg="${e.id}">`:`<span style="font-size:26px">${e.k==='in'?'📥':'📤'}</span>`}<div class="x"><b>${esc(e.who)}</b> · ${esc(e.x||t(e.k==='in'?'fx_e_in':'fx_e_out'))}<small>${esc(dLabel(e.d))} · ${esc(t('fx_by',{x:e.n}))}${v[e.id]?' · '+esc(t('fx_voided',{x:v[e.id]})):''}</small>
+  ${v[e.id]?'':`<button class="lnk" style="font-size:12px" data-fxvoid="${e.id}">${t(fxVoid===e.id?'fx_void_q':'fx_void')}</button>`}</div><span class="a ${e.k}">${e.k==='in'?'+':'−'}${money(e.amt)}</span></div>`).join('')||`<p class="mut">${t('fx_noent')}</p>`}</div>
+ ${fxNF?`<div class="fxadd"><input id="fxnf" maxlength="40" placeholder="${esc(t('fx_new_fund_ph'))}"><button class="btn sm" data-fxnfok>${t('fx_add')}</button></div>`:`<button class="btn sec" data-fxnf>${t('fx_new_fund')}</button>`}`};
+function fxEntPop(k,pre){const F=FX();modal(`<!--PU-24--><h2 style="margin-top:0">${t(k==='in'?'fx_e_in':'fx_e_out')}</h2><p class="mut" style="margin:0">${esc((F.funds.find(f=>f.id===fxF)||{}).n||'')}</p><div class="fmf">
+ <label>${t(k==='in'?'fx_e_who_in':'fx_e_who_out')}</label>${fWho(F.me,'id="fxew"')}<label>${t('fx_e_amt')}</label><input id="fxea" type="number" inputmode="numeric" min="0" step="1000" value="${pre&&pre.amt||''}" placeholder="500000">
+ <label>${k==='in'?t('fx_note'):t('fx_cost_x_ph')}</label><input id="fxex" maxlength="80" value="${esc(pre&&pre.x||'')}" placeholder="${esc(t(k==='in'?'fx_e_x_in':'fx_e_x_out'))}">
+ <label>${t('fx_photo')}</label><input id="fxef" type="file" accept="image/*"><p class="note">${t('fx_photo_tip')}</p></div>
+ <div class="row" style="margin-top:12px"><button class="btn sec" data-close>${t('cancel')}</button><button class="btn" data-fxentok="${k}">${t('fx_e_ok')}</button></div>`)}
+/* MH-37 Lịch chăm bố mẹ */
+let fxCDel=null;
+V.famcare=()=>{const F=FX();if(!F.fid)return V.famstart();const d=fDay(),end=dAdd(d,30),occ=[];F.care.forEach(c=>careOcc(c,d,end).forEach(o=>occ.push(o)));occ.sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:(a.c.time||'')<(b.c.time||'')?-1:1);
+ let last='';const rw=fRotaWho(d);
+ return `<h1>🤝 ${t('fx_care')}</h1><p class="mut">${t('fx_next30')}</p>${rw?`<div class="box" style="margin:8px 0">${esc(t('fm_call_will',{x:rw,y:fParN()}))} <button class="lnk" data-go="famc">↗</button></div>`:''}
+ ${occ.map(o=>{const c=o.c,dn=(c.done||{})[o.s],who=careWho(o),hd=o.s!==last?`<div class="fxday">${esc(o.s===d?t('fx_is_today'):dLabel(o.s))}${o.s<d?' · '+t('fx_overdue'):''}</div>`:'';last=o.s;
+  return hd+`<div class="fxcare ${dn?'dn':''}"><span style="font-size:26px">${careIc[c.ty]||'✏️'}</span><div class="x"><b>${c.time?c.time+' · ':''}${esc(c.x)}</b><small>${who?'👤 '+esc(who):t('fx_nobody')}${c.rep!=='none'?' · 🔁 '+t(c.rep==='week'?'fx_rep_week':'fx_rep_month'):''}${c.who==='auto'?' · 🔄':''}</small></div>
+  ${dn?`<span class="pill g">${esc(t('fx_done_by',{x:dn}))}</span>`:`${!who?`<button class="btn sm sec" data-fxctake="${c.id}|${o.s}">${t('fx_take')}</button>`:''}<button class="btn sm" data-fxcdone="${c.id}|${o.s}">${t('fx_done')}</button>`}
+  <button class="fxrm" data-fxcdel="${c.id}" title="${esc(t('fx_c_del'))}">${fxCDel===c.id?'🗑️':'×'}</button></div>`}).join('')||`<p class="mut">${t('fx_care_none')}</p>`}
+ <button class="btn" style="margin-top:12px" data-fxcnew>${t('fx_care_add')}</button>`};
+let fxC=null;
+function fxCarePop(){fxC=fxC||{ty:'kham',x:'',date:fDay(),time:'',rep:'none',who:''};const c=fxC;
+ modal(`<!--PU-25--><h2 style="margin-top:0">${t('fx_care_add').replace('+ ','')}</h2><div class="fxchips">${Object.keys(careIc).map(k=>`<button class="${c.ty===k?'on':''}" data-fxcty="${k}">${t('fx_c_'+k)}</button>`).join('')}</div>
+ <div class="fmf"><input id="fxcx1" maxlength="60" value="${esc(c.x)}" placeholder="${esc(t('fx_c_x_ph'))}"><div class="row"><div><label>${t('fx_date')}</label><input id="fxcd" type="date" value="${c.date}"></div><div><label>${t('fx_time')}</label><input id="fxct" type="time" value="${c.time}"></div></div>
+ <label>${t('fx_rep')}</label><select id="fxcr">${['none','week','month'].map(k=>`<option value="${k}" ${c.rep===k?'selected':''}>${t('fx_rep_'+k)}</option>`).join('')}</select>
+ <label>${t('fx_who')}</label>${fWho(c.who,'id="fxcw1"',`<option value="">${t('fx_open')}</option><option value="auto" ${c.who==='auto'?'selected':''}>${t('fx_auto')}</option>`)}</div>
+ <div class="row" style="margin-top:14px"><button class="btn sec" data-close>${t('cancel')}</button><button class="btn" data-fxcsave>${t('fx_save')}</button></div>`)}
+const fxCGrab=()=>{if(!$('#fxcx1'))return;Object.assign(fxC,{x:$('#fxcx1').value,date:$('#fxcd').value||fDay(),time:$('#fxct').value,rep:$('#fxcr').value,who:$('#fxcw1').value})};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-fxevnew],[data-fxtp],[data-fxty],[data-fxcal],[data-fxevsave],[data-fxevedit],[data-fxevdel],[data-fxtk],[data-fxtrm],[data-fxtadd],[data-fxcadd],[data-fxcrm],[data-fxremind],[data-fxent],[data-fxentok],[data-fxvoid],[data-fximg],[data-fxfsel],[data-fxnf],[data-fxnfok],[data-fxcnew],[data-fxcty],[data-fxcsave],[data-fxctake],[data-fxcdone],[data-fxcdel],[data-fxgo]');if(!el)return;const d=el.dataset,F=FX();
+ if(d.fxgo){go(d.fxgo);return}
+ if('fxevnew' in d){fxEvPop(null);return}
+ if(d.fxevedit){fxEvPop(d.fxevedit);return}
+ if(d.fxtp!=null){const x=fxEvDraw.TP[+d.fxtp];fxEvGrab();Object.assign(fxE,{ty:x[0],n:t(x[1])});if(x[2]){fxE.d=x[2];fxE.m=x[3];fxE.cal='am'}if(x[0]==='sn')fxE.cal='duong';fxEvDraw();return}
+ if(d.fxty){fxEvGrab();fxE.ty=d.fxty;fxEvDraw();return}
+ if(d.fxcal){fxEvGrab();fxE.cal=d.fxcal;if(fxE.cal==='am'&&fxE.d>30)fxE.d=30;fxEvDraw();return}
+ if('fxevsave' in d){fxEvGrab();const e=fxE;e.n=String(e.n||'').trim().slice(0,50);if(!e.n){toast(t('fx_need_n'));return}const nw=!e.id;if(nw)e.id=uid();e.note=String(e.note||'').slice(0,80);fxOcc(e);fxPut('ev',e);closeModal();if(nw)go('famev',e.id);else render();return}
+ if(d.fxevdel){if(fxDelQ!==d.fxevdel){fxDelQ=d.fxevdel;render();return}fxDelQ=null;fxDel('ev',d.fxevdel);go('famcal');return}
+ const ev=view==='famev'&&F.evs.find(x=>x.id===arg);
+ if(ev&&(d.fxtk||d.fxtrm||'fxtadd' in d||'fxcadd' in d||d.fxcrm)){const oc=fxOcc(ev);
+  if(d.fxtk){const z=oc.tasks.find(x=>x.id===d.fxtk);if(z){z.done=z.done?0:1;if(z.done&&!z.who)z.who=F.me}}
+  if(d.fxtrm)oc.tasks=oc.tasks.filter(x=>x.id!==d.fxtrm);
+  if('fxtadd' in d){const x=($('#fxtx').value||'').trim();if(!x)return;oc.tasks.push({id:uid(),x:x.slice(0,60),who:$('#fxtw').value,done:0})}
+  if('fxcadd' in d){const a=Math.round(+$('#fxca').value||0);if(a<=0){toast(t('fx_need_amt'));return}oc.costs.push({id:uid(),who:$('#fxcw').value,x:($('#fxcx').value||'').trim().slice(0,40),amt:a})}
+  if(d.fxcrm)oc.costs=oc.costs.filter(x=>x.id!==d.fxcrm);
+  fxPut('ev',ev);render();return}
+ if(d.fxremind){const ev2=F.evs.find(x=>x.id===d.fxremind);if(!ev2)return;const {s,key}=evNext(ev2),oc=(ev2.occ||{})[key]||{tasks:[]},u=lk(fLink('c'));
+  const tl=(oc.tasks||[]).filter(z=>!z.done).map(z=>z.x+' ('+(z.who||t('fx_nobody'))+')').join(', ');
+  const txt=t('fx_msg_ev',{i:fxIcon[ev2.ty]||'📅',n:ev2.n,w:'',s:dLabel(s),l:ev2.cal==='am'?t('fx_al',{d:ev2.d,m:ev2.m}):t('fx_duong'),c:inDays(dDiff(fDay(),s)).toLowerCase(),t:tl?t('fx_msg_t',{x:tl}):'',u}).replace(':  ',': ');shTxt=txt;appShare('fam',txt,u);return}
+ if(d.fxent){fxEntPop(d.fxent);return}
+ if(d.fxentok){const a=Math.round(+$('#fxea').value||0);if(a<=0){toast(t('fx_need_amt'));return}const o={f:fxF,k:d.fxentok,amt:a,who:$('#fxew').value,x:($('#fxex').value||'').trim().slice(0,80)};el.disabled=true;
+  fxImg('#fxef',img=>{if(img)o.img=img;fxEntry(o);closeModal();render()});return}
+ if(d.fxvoid){if(fxVoid!==d.fxvoid){fxVoid=d.fxvoid;render();return}fxVoid=null;fxEntry({f:fxF,k:'void',ref:d.fxvoid,amt:0,who:F.me});render();return}
+ if(d.fximg){const x=F.fund.find(z=>z.id===d.fximg);if(x&&x.img)modal(`<!--PU-26--><img src="${x.img}" alt="" style="width:100%;border-radius:12px"><p><b>${esc(x.who)}</b> · ${esc(x.x||'')} · ${money(x.amt)}</p><button class="btn sec" data-close>${t('close')}</button>`);return}
+ if(d.fxfsel){fxF=d.fxfsel;render();return}
+ if('fxnf' in d){fxNF=true;render();setTimeout(()=>$('#fxnf')?.focus(),50);return}
+ if('fxnfok' in d){const n=($('#fxnf').value||'').trim();if(!n)return;const id=uid();fxPut('fundc',{id,n:n.slice(0,40)});fxF=id;fxNF=false;render();return}
+ if('fxcnew' in d){fxC=null;fxCarePop();return}
+ if(d.fxcty){fxCGrab();fxC.ty=d.fxcty;if(!fxC.x||Object.keys(careIc).some(k=>fxC.x===t('fx_c_'+k).replace(/^\S+\s/,'')))fxC.x=d.fxcty==='khac'?'':t('fx_c_'+d.fxcty).replace(/^\S+\s/,'');fxCarePop();return}
+ if('fxcsave' in d){fxCGrab();const c=fxC;c.x=String(c.x||'').trim().slice(0,60)||t('fx_c_'+c.ty).replace(/^\S+\s/,'');c.id=uid();c.done={};fxPut('care',c);fxC=null;closeModal();render();return}
+ if(d.fxctake||d.fxcdone){const [id,s]=(d.fxctake||d.fxcdone).split('|'),c=F.care.find(x=>x.id===id);if(!c)return;
+  if(d.fxctake){if(c.rep==='none')c.who=F.me;else{c.take=c.take||{};c.take[s]=F.me}}else{c.done=c.done||{};c.done[s]=(c.take||{})[s]||careWho({c,i:careOcc(c,s,s)[0]?.i||0})||F.me}
+  const old=dAdd(fDay(),-40);for(const k in c.done)if(k<old)delete c.done[k];fxPut('care',c);render();return}
+ if(d.fxcdel){if(fxCDel!==d.fxcdel){fxCDel=d.fxcdel;render();return}fxCDel=null;fxDel('care',d.fxcdel);render();return}});
+/* Người nhận lượt riêng cho một lần (việc lặp lại) */
+{const _w=careWho;careWho=o=>(o.c.take||{})[o.s]||_w(o)}
+/* Gắn vào màn hình cả nhà (MH-33) và màn hình bố mẹ (MH-32) */
+const fxTiles=()=>`<div class="fxt"><button data-go="famcal"><i>🕯️</i><b>${t('fx_cal')}</b><span>${t('fx_cal_s')}</span></button><button data-go="famfund"><i>💰</i><b>${t('fx_fund')}</b><span>${t('fx_fund_s')}</span></button><button data-go="famcare"><i>🤝</i><b>${t('fx_care')}</b><span>${t('fx_care_s')}</span></button></div>`;
+const fxSoonHtml=big=>{const {evs,cs}=fxSoon();if(!evs.length&&!cs.length)return '';
+ return `<div class="${big?'fxsoon':'box'}"><b>${t('fx_upcoming')}</b>${evs.map(x=>`<div>${fxIcon[x.ev.ty]||'📅'} ${esc(x.ev.n)} · <b>${inDays(x.n)}</b>${x.ev.cal==='am'?` <span class="mut">(${t('fx_al',{d:x.ev.d,m:x.ev.m})})</span>`:''}</div>`).join('')}
+ ${cs.map(o=>`<div>${careIc[o.c.ty]||'✏️'} ${esc(o.s===fDay()?t('fx_is_today'):t('fx_tmr'))}${o.c.time?' '+o.c.time:''}: ${esc(o.c.x)}${careWho(o)?' · '+esc(careWho(o)):''}</div>`).join('')}</div>`};
+{const _c=V.famc;V.famc=()=>{const h=_c();const k='<div class="box"><b>'+t('fm_week')+'</b>';return h.includes(k)?h.replace(k,fxTiles()+fxSoonHtml(false)+k):h}}
+{const _p=V.famp;V.famp=()=>{const h=_p();const k='<button class="btn sec" style="margin-top:18px';return h.includes(k)?h.replace(k,fxSoonHtml(true)+k):h}}
+/* Nhắc: ngày giỗ đúng số ngày báo trước và hôm trước; việc chăm hôm nay của mình (khi app đang mở) */
+function fxTick(){const F=S&&S.fam;if(!F||!F.fid)return;FX();const d=fDay();F.fxN=F.fxN||{};let ch=0;
+ evSorted().forEach(x=>{if(x.n===(x.ev.rem||7)||x.n===1||x.n===0){const k=d+x.ev.id;if(!F.fxN[k]){F.fxN[k]=1;ch=1;fNotify(t('fx_n_ev',{n:x.ev.n,d:x.n,s:dLabel(x.s)}))}}});
+ F.care.forEach(c=>careOcc(c,d,d).forEach(o=>{const k=d+c.id;if(!(c.done||{})[d]&&careWho(o)===F.me&&!F.fxN[k]&&fHM()>=(c.time||'07:00')){F.fxN[k]=1;ch=1;fNotify(t('fx_n_care',{x:c.x}))}}));
+ if(ch){for(const k in F.fxN)if(!k.startsWith(d))delete F.fxN[k];save()}}
+setInterval(fxTick,30000);
+/* Máy chủ: items + sổ quỹ */
+{const _w=fWatch;fWatch=function(){_w();const F=FX();if(!CLOUD.on||F.cl!==2)return;const id=F.fid;
+ cWatch('fi'+id,'families/'+id+'/items',list=>{const g={ev:[],care:[],fundc:[]};list.forEach(x=>{const o=cP(x.j);if(o&&g[x.k]&&o.id)g[x.k].push(o)});F.evs=g.ev;F.care=g.care;F.funds=g.fundc;fR()});
+ cWatch('ff'+id,'families/'+id+'/fund',list=>{F.fund=list.filter(x=>['in','out','void'].includes(x.k)).map(x=>({id:x._id,f:String(x.f||'main'),k:x.k,amt:Math.max(0,+x.amt||0),who:String(x.who||x.n||'?').slice(0,30),x:String(x.x||'').slice(0,80),img:typeof x.img==='string'&&x.img.startsWith('data:image/')?x.img:undefined,ref:x.ref?String(x.ref):undefined,n:String(x.n||'?').slice(0,30),d:/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d:fDay(x.at),at:+x.at||0}));fR()},{order:['at','asc'],limit:500})}}
+{const _u=fUp;fUp=async function(){const F=FX(),loc={evs:F.evs.slice(),care:F.care.slice(),funds:F.funds.slice(),fund:F.fund.slice()};await _u();if(F.cl!==2)return;
+ loc.evs.forEach(o=>fxPut('ev',o));loc.care.forEach(o=>fxPut('care',o));loc.funds.forEach(o=>fxPut('fundc',o));loc.fund.forEach(e=>{const {id,...x}=e;cAdd('families/'+F.fid+'/fund',x)})}}
+{const _cr=cRefresh;cRefresh=function(){_cr();if(['famcal','famev','famfund','famcare'].includes(view))fR()}}
+{const _r=fR;fR=function(){_r();if(['famcal','famev','famfund','famcare'].includes(view)){clearTimeout(fR.h);fR.h=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('#main').contains(a))return;if(!$('#modal').classList.contains('on'))render()},200)}}}
+document.addEventListener('change',e=>{const el=e.target.closest('[data-fxtw]');if(!el||view!=='famev')return;const F=FX(),ev=F.evs.find(x=>x.id===arg);if(!ev)return;const z=fxOcc(ev).tasks.find(x=>x.id===el.dataset.fxtw);if(z){z.who=el.value;fxPut('ev',ev);render()}});
+
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
