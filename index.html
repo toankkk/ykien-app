@@ -191,6 +191,14 @@ main>.sid{display:block;width:max-content}
 .sha span{width:60px;height:60px;border-radius:15px;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.15)}.sha span svg{width:34px;height:34px}
 .shrow.acts{border-bottom:0}.shc span{width:56px;height:56px;border-radius:50%;background:var(--bg);display:grid;place-items:center}.shc span svg{width:26px;height:26px}
 #shmsg{padding:0 16px}.shcancel{display:block;width:calc(100% - 32px);margin:8px 16px 0;border:0;border-radius:14px;background:var(--bg);color:#0a84ff;font-weight:600;font-size:17px;min-height:52px;cursor:pointer}
+.qkhero.tch{background:#2a9d8f;color:#fff;margin-top:0}.qkhero.tch .z{background:#fff}
+.tcard{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;width:100%;text-align:left;align-items:start}.tci{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px}
+.tcq{padding:12px}.tcqh{display:flex;gap:6px;align-items:center;margin-bottom:8px}.tcqh .btn.sm{min-height:32px;padding:4px 10px}
+.tco{display:flex;gap:8px;align-items:center;margin-top:6px}.tco input[type=radio]{accent-color:var(--gr);width:22px;height:22px;flex:none}.tco input[type=text]{flex:1}.tco .btn.sm{min-height:36px;padding:4px 10px}
+.tcdot{width:22px;height:22px;flex:none;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:11px;font-weight:700}
+.row3{display:grid;grid-template-columns:1fr 1.4fr .8fr;gap:8px}.tcseg{grid-template-columns:repeat(4,1fr)}.tcseg button{font-size:12px;padding:8px 4px}
+.tcst{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin:12px 0}.tcst div{background:var(--bg2);border-radius:14px;padding:10px;text-align:center}.tcst b{display:block;font-size:24px;color:var(--co)}.tcst span{font-size:12px;color:var(--mut)}
+.tcrow{border-bottom:1px solid var(--line);padding:8px 0}.tcrow summary{display:flex;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}.tcrow summary b.lo{color:var(--re)}
 </style>
 </head>
 <body>
@@ -453,6 +461,7 @@ V.home=()=>{const list=S.surveys.filter(s=>S.cat==='all'||s.cat===S.cat);const m
 const card=(s,off)=>{const d=S.done[s.id];return `<div class="card ${off?'off':''}" ${off?'':`data-go="${d?'res':'survey'}" data-arg="${s.id}"`}>${thumb(s)}<div><h3>${esc(L(s.title))}</h3><div class="meta"><span>${esc(L(s.owner))}</span><span>${t('responses',{a:num(s.got),b:num(s.want)})}</span></div><div style="margin-top:6px">${off?`<span class="mut" style="font-size:12px">${esc(t('only',{x:targetLabel(s.target)}))}</span>`:d?`<span class="pill g">${t('answered')} · ${t('see_results')}</span>`:`<span class="pill">${t('earn',{n:s.points})}</span>`}</div></div></div>`};
 return `<div class="hero"><div><h1>${t('hero_t')}</h1><p class="mut">${t('hero_s')}</p></div><svg viewBox="0 0 110 110" aria-hidden="true"><rect x="14" y="10" width="62" height="84" rx="10" fill="#fff"/><rect x="24" y="24" width="42" height="7" rx="3" fill="#ff5a36"/><rect x="24" y="40" width="34" height="6" rx="3" fill="#e9e4e1"/><rect x="24" y="54" width="40" height="6" rx="3" fill="#e9e4e1"/><circle cx="28" cy="74" r="5" fill="#1f9d6b"/><rect x="38" y="71" width="24" height="6" rx="3" fill="#e9e4e1"/><circle cx="82" cy="78" r="22" fill="#ffc93c"/><text x="82" y="85" text-anchor="middle" font-size="20" font-weight="800" fill="#1d1a2b">+P</text></svg></div>
 <button class="qkhero" data-qkopen><span class="z">⚡</span><span><b>${t('qk')}</b><small>${t('qk_hero_s')}</small></span></button>
+<button class="qkhero tch" data-go="teach"><span class="z">🍎</span><span><b>${t('tc')}</b><small>${t('tc_hero_s')}</small></span></button>
 <h2>${t('tools')}</h2><div class="tools">
 <button class="tool" data-go="quick"><i style="background:#ff5a36"></i><b>${t('tool_quick')}</b><span>${t('tool_quick_s')}</span></button>
 <button class="tool" data-go="picker"><i style="background:conic-gradient(#ff5a36 0 25%,#ffc93c 0 50%,#2a9d8f 0 75%,#3d5afe 0)"></i><b>${t('tool_picker')}</b><span>${t('tool_picker_s')}</span></button>
@@ -1419,13 +1428,411 @@ function preShort(long){shorten(long).then(v=>{if(v===long)return;const c=$('#co
 {const _r=render;render=function(){_r();try{if(view==='qa'&&arg)shorten(qkUrl(arg));else if(view==='ritem'&&arg)shorten(rUrl(arg))}catch(e){}}}
 
 /* Mở link chia sẻ: #a-id.payload (Hỏi nhanh), #p-id (bình chọn đồ), #r-id.payload (đồ cho thuê), #g-nhóm~phiếu, #j-nhóm */
-function openHash(){const h=decodeURIComponent(location.hash.slice(1));const m=/^([aprgj])-([^.]+)(?:\.(.+))?$/.exec(h);if(!m)return;let p=null;try{p=m[3]?b64d(m[3]):null}catch(e){}const k=m[1],id=m[2];
+function openHash(){const h=decodeURIComponent(location.hash.slice(1));const m=/^([aprgjts])-([^.]+)(?:\.(.+))?$/.exec(h);if(!m)return;let p=null;try{p=m[3]?b64d(m[3]):null}catch(e){}const k=m[1],id=m[2];
+ if((k==='t'||k==='s')&&tcHash(k,id,p))return;
  if(k==='a'){let q=S.qa.find(x=>x.id===id);if(!q&&p&&p.q&&Array.isArray(p.o)){q={id,owner:p.w||'?',mode:'friends',anon:p.n?1:0,q:{vi:p.q,en:p.q},opts:{vi:p.o,en:p.o},c:p.o.map(()=>0),my:null,cm:[],created:Date.now(),end:Math.max(+p.e||0,Date.now()+3600e3),link:0};S.qa.push(q);save()}if(q){go('qguest',id);return}}
  if(k==='p'&&S.polls.find(x=>x.id===id)){go('guest',id);return}
  if(k==='r'){let it=rItem(id);if(!it&&p&&p.n){it={id,cat:RCAT[p.c]?p.c:'party',n:{vi:p.n,en:p.n},owner:p.w||'?',price:+p.p||0,dep:+p.d||0,dist:1.2,rate:5,nr:0,color:(RCAT[p.c]||RCAT.party)[0],occ:Array.isArray(p.o)?p.o:[],size:p.s||'',d:{vi:p.x||'',en:p.x||''},bk:[],st:0};S.rent.items.push(it);save()}if(it){go('ritem',id);return}}
  if(k==='g'){const [gid,vid]=id.split('~');const g=S.social.groups.find(x=>x.id===gid);if(g&&g.votes.find(v=>v.id===vid)){go('gguest',gid+'|'+vid);return}}
  if(k==='j'&&S.social.groups.find(x=>x.id===id)){go('group',id);return}
  toast(t('lnk_missing'))}
+
+/* ===== Tiện ích giáo viên (MH-26..MH-29, PU-18..PU-20): soạn đề / bài tập / khảo sát phụ huynh / điểm danh, gửi link qua Zalo, Facebook; học sinh làm trên web không cần cài app ===== */
+SCR.teach=['MH-26','Tiện ích giáo viên · Tổng quan','Teacher tools · Overview'];SCR.tnew=['MH-27','Tiện ích giáo viên · Soạn bài','Teacher tools · Create'];
+SCR.tres=['MH-28','Tiện ích giáo viên · Kết quả lớp','Teacher tools · Class results'];SCR.tguest=['MH-29','Web học sinh, phụ huynh · Làm bài','Student/parent web · Answer'];
+POP['PU-18']=['Giáo viên · Gửi bài cho học sinh, phụ huynh','Teacher · Send to students, parents'];POP['PU-19']=['Giáo viên · Soạn câu hỏi bằng AI','Teacher · AI question writer'];POP['PU-20']=['Giáo viên · Dán câu hỏi có sẵn','Teacher · Paste questions'];
+SCR_NOARG.push('teach','tnew');
+Object.assign(I18N.vi,{tc:'Tiện ích giáo viên',tc_hero_s:'Soạn đề, bài tập, khảo sát phụ huynh trong 1 phút. Gửi qua Zalo, Facebook, học sinh làm ngay không cần cài app.',
+tc_intro:'Soạn bài kiểm tra, bài tập về nhà, phiếu hỏi phụ huynh hay điểm danh trong 1 phút. Gửi link vào nhóm Zalo, Facebook của lớp: học sinh, phụ huynh làm ngay trên điện thoại, không cần cài app. Điểm và thống kê hiện ra cho thầy cô.',
+tc_ty_quiz:'Bài kiểm tra trắc nghiệm',tc_ty_quiz_s:'Tự chấm điểm thang 10, có hẹn giờ',tc_ty_hw:'Bài tập về nhà',tc_ty_hw_s:'Trắc nghiệm + tự luận ngắn, có hạn nộp',tc_ty_parent:'Khảo sát phụ huynh',tc_ty_parent_s:'Chọn lịch họp, đăng ký, góp ý',tc_ty_poll:'Điểm danh · Bình chọn',tc_ty_poll_s:'Điểm danh online, phiếu cuối giờ',
+tc_sh_quiz:'Kiểm tra',tc_sh_hw:'Bài tập',tc_sh_parent:'Phụ huynh',tc_sh_poll:'Điểm danh',tc_tpl:'Mẫu soạn sẵn (bấm là dùng được)',tc_tools:'Công cụ nhanh',tc_pick:'🎲 Gọi tên ngẫu nhiên',tc_pick_who:'Gọi tên',tc_ai_btn:'✨ Soạn bằng AI',tc_paste_btn:'📋 Dán câu hỏi có sẵn',tc_roster:'👩‍🎓 Danh sách lớp',
+tc_mine:'Bài đã giao',tc_none:'Chưa có bài nào. Chọn một loại ở trên hoặc một mẫu soạn sẵn để bắt đầu.',tc_subs:'{n} bài nộp',tc_subs_of:'{n}/{m} em đã nộp',tc_avg:'Điểm TB {x}',
+tc_prof:'Thông tin giáo viên',tc_name:'Tên hiển thị cho học sinh (VD: Cô Lan)',tc_school:'Trường',tc_cls:'Lớp',tc_subj:'Môn',tc_grade:'Khối',tc_roster_l:'Danh sách học sinh (mỗi dòng một tên). Dùng để biết em nào chưa nộp và gọi tên ngẫu nhiên.',tc_save:'Lưu',tc_edit:'Sửa',tc_saved:'Đã lưu thông tin lớp',
+tc_s_math:'Toán',tc_s_viet:'Tiếng Việt · Ngữ văn',tc_s_eng:'Tiếng Anh',tc_s_sci:'Khoa học · KHTN',tc_s_hist:'Lịch sử · Địa lí',tc_s_it:'Tin học',tc_s_other:'Môn khác',
+tc_new:'Soạn {x}',tc_title:'Tên bài',tc_title_ph:'VD: Kiểm tra 15 phút chương Phân số',tc_q:'Câu {n}',tc_mc:'Trắc nghiệm',tc_tf:'Đúng / Sai',tc_text:'Tự luận ngắn',tc_true:'Đúng',tc_false:'Sai',tc_add:'+ {x}',tc_addopt:'+ Thêm lựa chọn',tc_opt:'Lựa chọn {x}',tc_q_ph:'Nhập câu hỏi…',
+tc_correct_tip:'Chấm tròn = đáp án đúng',tc_text_note:'Học sinh tự viết câu trả lời (thầy cô đọc và chấm tay).',tc_noq:'Chưa có câu hỏi. Dùng mẫu, AI, dán đề có sẵn, hoặc thêm từng câu bên dưới.',
+tc_time:'Thời gian làm bài',tc_notime:'Không giới hạn',tc_min:'{n} phút',tc_due:'Hạn nộp',tc_nodue:'Không hạn',tc_days:'{n} ngày',tc_show:'Cho học sinh xem đáp án sau khi nộp',tc_pub:'Giao bài và lấy link gửi lớp',
+tc_need_ti:'Thầy cô đặt tên bài nhé',tc_need_q:'Cần ít nhất 1 câu hỏi có nội dung',tc_need_a:'Câu {n} chưa chọn đáp án đúng',tc_need_o:'Câu {n} cần ít nhất 2 lựa chọn',
+tc_sh_t:'Gửi bài cho lớp',tc_aud_st:'👩‍🎓 Học sinh',tc_aud_pa:'👪 Phụ huynh',tc_msg:'Lời nhắn sẽ gửi',tc_copy_msg:'Chép lời nhắn',tc_prev:'👀 Xem thử như học sinh',
+tc_sh_note:'Học sinh, phụ huynh không cần cài app hay tạo tài khoản. Mỗi máy nộp 1 lần. Nộp xong, các em bấm “Gửi kết quả cho cô” để kết quả về Zalo của thầy cô; thầy cô bấm link đó là bài được thêm vào bảng điểm.',
+tc_msg_st:'📝 {ti}{c}. Các em bấm link để làm bài ngay trên điện thoại, không cần cài app: {u}{d}',tc_msg_pa:'Kính gửi quý phụ huynh{c}, {w} gửi phiếu “{ti}”. Quý phụ huynh bấm link để trả lời (khoảng 1 phút, không cần cài app): {u}{d}. Trân trọng cảm ơn!',tc_msg_due:' · Hạn nộp: {x}',tc_of_cls:' lớp {x}',
+tc_res_sub:'Đã nộp',tc_res_avg:'Điểm TB',tc_res_hi:'Cao nhất',tc_res_lo:'Thấp nhất',tc_missing:'Chưa nộp ({n})',tc_remind:'📣 Nhắc các em chưa nộp',tc_remind_txt:'📣 Nhắc lớp{c}: các em {x} chưa làm “{ti}”. Làm ngay tại đây, không cần cài app: {u}',
+tc_dist:'Phân bố điểm',tc_perq:'Từng câu hỏi',tc_right:'{n}% làm đúng',tc_hard:'Câu khó nhất',tc_list:'Bảng điểm',tc_nosub:'Chưa có bài nộp. Gửi link vào nhóm Zalo / Facebook của lớp để các em làm bài.',
+tc_csv:'⬇ Tải bảng điểm (Excel/CSV)',tc_sim:'▶ Mô phỏng 5 em nộp bài (bản thử)',tc_close:'⏸ Ngừng nhận bài',tc_open:'▶ Mở lại nhận bài',tc_closed:'Đã ngừng nhận bài',tc_del:'🗑 Xoá bài này',tc_del2:'Bấm lần nữa để xoá hẳn',tc_deleted:'Đã xoá bài',
+tc_how:'Kết quả về như thế nào? Nộp xong, học sinh bấm “Gửi kết quả cho cô”. Thầy cô mở link đó trên máy này là bài nộp tự thêm vào bảng điểm (điểm được chấm lại bằng đáp án của thầy cô). Bản chính thức sẽ đồng bộ tự động qua máy chủ.',
+tc_demo:'mô phỏng',tc_web:'qua web',tc_csv_ok:'Đã tải bảng điểm',tc_answers:'Câu trả lời',tc_sent_n:'Đã thêm bài của {x}',tc_dup:'Bài của {x} đã có trong bảng điểm',tc_s_missing:'Link kết quả này thuộc bài không có trên máy này. Thầy cô mở link trên máy đã giao bài nhé.',
+tg_banner:'Trang học sinh, phụ huynh mở từ link: chạy trên web, không cần cài app.',tg_from:'{x} giao bài',tg_meta:'{n} câu',tg_name:'Họ và tên em',tg_name_pa:'Họ tên phụ huynh và tên con',tg_need_n:'Em điền họ tên trước khi nộp nhé',tg_need_all:'Em còn {n} câu chưa trả lời. Vẫn nộp?',
+tg_submit:'Nộp bài',tg_left:'Còn lại',tg_closed:'Bài này đã đóng hoặc đã hết hạn nộp.',tg_score:'Điểm của em',tg_right:'Đúng {a}/{b} câu',tg_thanks:'Cảm ơn! Câu trả lời đã được ghi lại.',tg_your:'Em chọn: {x}',tg_key:'Đáp án: {x}',
+tg_send_t:'📨 Gửi kết quả cho {x}',tg_send_s:'Bấm để gửi kết quả vào Zalo / Messenger của thầy cô hoặc nhóm lớp. Thầy cô bấm link là thấy bài của em.',tg_note:'Lời nhắn cho thầy cô (không bắt buộc, 1 lần)',tg_note_ph:'VD: Em chưa hiểu câu 3 ạ',
+tg_send_txt:'✅ {n}{c} đã làm xong “{ti}”{s}. Thầy cô bấm link để lưu kết quả: {u}',tg_score_txt:' được {x}/10 điểm',tg_preview:'Đang xem thử bằng máy của thầy cô: bài nộp thử không được lưu vào bảng điểm.',tg_auto:'Hết giờ, bài đã tự nộp',
+tg_cta_t:'Ýkiến miễn phí cho học sinh, phụ huynh',tg_cta:['Thầy cô giao bài, em làm ngay trên điện thoại','Bình chọn vui với bạn bè, hỏi ý kiến cả lớp','Trả lời khảo sát tích điểm đổi quà'],tg_cta_s:'Không cài app vẫn làm bài được. Cài app để nhận thông báo khi có bài mới.',
+ta_t:'✨ Soạn câu hỏi bằng AI',ta_s:'Chọn môn, khối lớp và chủ đề. AI soạn câu hỏi có đáp án, thầy cô xem lại và sửa trước khi giao.',ta_topic:'Chủ đề, bài học',ta_topic_ph:'VD: Phân số, Từ vựng chủ đề gia đình, Quang hợp',ta_n:'Số câu',ta_lv:'Mức độ',ta_lv1:'Nhận biết',ta_lv2:'Thông hiểu',ta_lv3:'Vận dụng',
+ta_photo:'📷 Chụp hoặc chọn ảnh trang sách (không bắt buộc)',ta_photo_ok:'Đã có ảnh. AI sẽ soạn câu hỏi theo nội dung trang này.',ta_photo_mock:'Bản này chưa nối AI thật nên chưa đọc được ảnh; đã soạn theo chủ đề. Khi nối AI, câu hỏi sẽ lấy từ trang sách.',ta_rm:'Bỏ ảnh',ta_kind:'Dạng câu',ta_mix:'Trộn',ta_go:'✨ Tạo câu hỏi',ta_wait:'AI đang soạn câu hỏi…',ta_ok_real:'Đã thêm {n} câu do AI soạn. Thầy cô xem lại trước khi giao nhé.',ta_ok_mock:'Đã thêm {n} câu từ bộ câu hỏi mẫu (AI thật chưa kết nối ở bản này). Thầy cô xem lại và sửa nhé.',
+ta_ph_q:'Câu {n} về “{x}” (thầy cô sửa nội dung)',ta_ph_o:['Đáp án A','Đáp án B','Đáp án C','Đáp án D'],ta_tf:'Đúng hay sai: {q} → {x}',ta_tf2:'Đúng hay sai: {q}',
+tp_t:'📋 Dán câu hỏi có sẵn',tp_s:'Chép từ Word, Google Docs hay đề cũ. Mỗi câu hỏi một dòng, lựa chọn bắt đầu bằng A. B. C. D. Đánh dấu đáp án đúng bằng dấu * ở đầu, hoặc thêm dòng “Đáp án: B”. Câu không có lựa chọn sẽ thành tự luận.',
+tp_ph:'Câu 1: 5 + 3 = ?\nA. 7\n*B. 8\nC. 9\n\nCâu 2: Thủ đô của Việt Nam là?\nA. Huế\nB. Hà Nội\nC. Đà Nẵng\nĐáp án: B\n\nCâu 3: Em hãy kể về một việc tốt em đã làm.',tp_found:'Nhận ra {n} câu ({a} trắc nghiệm, {b} tự luận)',tp_add:'Thêm vào bài',tp_none:'Chưa nhận ra câu nào',
+tc_tips_t:'💡 Mẹo cho thầy cô',tc_tips:['Ghim link bài vào nhóm Zalo lớp, học sinh vắng vẫn làm được.','Dùng “Phiếu cuối giờ” 2 phút để biết em nào chưa hiểu bài.','Nhập danh sách lớp một lần để biết ngay em nào chưa nộp.','Tải bảng điểm CSV mở bằng Excel hoặc Google Sheets.'],
+tc_cls_lbl:'Lớp {x}',tc_by:'{x} · {d}',tc_preview_lbl:'Xem thử'});
+Object.assign(I18N.en,{tc:'Teacher tools',tc_hero_s:'Make a quiz, homework or parent survey in a minute. Share to chat apps or Facebook, students answer without installing anything.',
+tc_intro:'Make a quiz, homework, parent form or attendance check in a minute. Share the link in your class chat or Facebook group: students and parents answer on their phones with no app. Scores and stats appear for you.',
+tc_ty_quiz:'Multiple-choice quiz',tc_ty_quiz_s:'Auto-graded out of 10, optional timer',tc_ty_hw:'Homework',tc_ty_hw_s:'Multiple choice + short answers, due date',tc_ty_parent:'Parent survey',tc_ty_parent_s:'Meeting times, sign-ups, feedback',tc_ty_poll:'Attendance · Poll',tc_ty_poll_s:'Online roll call, exit tickets',
+tc_sh_quiz:'Quiz',tc_sh_hw:'Homework',tc_sh_parent:'Parents',tc_sh_poll:'Roll call',tc_tpl:'Ready-made templates (tap to use)',tc_tools:'Quick tools',tc_pick:'🎲 Random name picker',tc_pick_who:'Pick',tc_ai_btn:'✨ Write with AI',tc_paste_btn:'📋 Paste existing questions',tc_roster:'👩‍🎓 Class list',
+tc_mine:'Assigned',tc_none:'Nothing yet. Pick a type above or a template to start.',tc_subs:'{n} submissions',tc_subs_of:'{n}/{m} submitted',tc_avg:'Avg {x}',
+tc_prof:'Teacher details',tc_name:'Name students see (e.g. Ms Lan)',tc_school:'School',tc_cls:'Class',tc_subj:'Subject',tc_grade:'Grade',tc_roster_l:'Student list (one name per line). Used to see who has not submitted and for the random picker.',tc_save:'Save',tc_edit:'Edit',tc_saved:'Class details saved',
+tc_s_math:'Maths',tc_s_viet:'Language · Literature',tc_s_eng:'English',tc_s_sci:'Science',tc_s_hist:'History · Geography',tc_s_it:'Computing',tc_s_other:'Other',
+tc_new:'New {x}',tc_title:'Title',tc_title_ph:'e.g. Fractions 15-minute quiz',tc_q:'Question {n}',tc_mc:'Multiple choice',tc_tf:'True / False',tc_text:'Short answer',tc_true:'True',tc_false:'False',tc_add:'+ {x}',tc_addopt:'+ Add option',tc_opt:'Option {x}',tc_q_ph:'Type the question…',
+tc_correct_tip:'Dot = correct answer',tc_text_note:'Students write their own answer (you read and mark it).',tc_noq:'No questions yet. Use a template, AI, paste a test, or add questions below.',
+tc_time:'Time limit',tc_notime:'No limit',tc_min:'{n} min',tc_due:'Due',tc_nodue:'No due date',tc_days:'{n} days',tc_show:'Show answers after submitting',tc_pub:'Assign and get the class link',
+tc_need_ti:'Please add a title',tc_need_q:'Add at least 1 question',tc_need_a:'Question {n} has no correct answer',tc_need_o:'Question {n} needs at least 2 options',
+tc_sh_t:'Send to your class',tc_aud_st:'👩‍🎓 Students',tc_aud_pa:'👪 Parents',tc_msg:'Message to send',tc_copy_msg:'Copy message',tc_prev:'👀 Preview as a student',
+tc_sh_note:'Students and parents need no app or account. One submission per device. After submitting, students tap “Send my result to my teacher” so it reaches your chat; tapping that link adds it to your grade book.',
+tc_msg_st:'📝 {ti}{c}. Tap the link to answer on your phone, no app needed: {u}{d}',tc_msg_pa:'Dear parents{c}, {w} sent “{ti}”. Please tap the link to reply (about 1 minute, no app needed): {u}{d}. Thank you!',tc_msg_due:' · Due: {x}',tc_of_cls:' of class {x}',
+tc_res_sub:'Submitted',tc_res_avg:'Average',tc_res_hi:'Highest',tc_res_lo:'Lowest',tc_missing:'Not submitted ({n})',tc_remind:'📣 Remind those who have not submitted',tc_remind_txt:'📣 Reminder{c}: {x}, you have not done “{ti}” yet. Do it here, no app needed: {u}',
+tc_dist:'Score spread',tc_perq:'Per question',tc_right:'{n}% correct',tc_hard:'Hardest question',tc_list:'Grade book',tc_nosub:'No submissions yet. Share the link in your class chat or Facebook group.',
+tc_csv:'⬇ Download grade book (Excel/CSV)',tc_sim:'▶ Simulate 5 submissions (demo)',tc_close:'⏸ Stop accepting',tc_open:'▶ Accept again',tc_closed:'Closed for submissions',tc_del:'🗑 Delete',tc_del2:'Tap again to delete',tc_deleted:'Deleted',
+tc_how:'How do results arrive? After submitting, students tap “Send my result to my teacher”. Opening that link on this device adds the submission to your grade book (re-marked with your answer key). The full version syncs automatically through a server.',
+tc_demo:'demo',tc_web:'via web',tc_csv_ok:'Grade book downloaded',tc_answers:'Answers',tc_sent_n:'Added {x}\'s submission',tc_dup:'{x}\'s submission is already in the grade book',tc_s_missing:'This result link belongs to an assignment that is not on this device. Open it on the device you assigned from.',
+tg_banner:'This is the page students and parents see from the link: on the web, no app needed.',tg_from:'{x} sent you work',tg_meta:'{n} questions',tg_name:'Your full name',tg_name_pa:'Parent name and child name',tg_need_n:'Please enter your name before submitting',tg_need_all:'{n} questions are unanswered. Submit anyway?',
+tg_submit:'Submit',tg_left:'Time left',tg_closed:'This assignment is closed or past its due date.',tg_score:'Your score',tg_right:'{a}/{b} correct',tg_thanks:'Thank you! Your answers were recorded.',tg_your:'You chose: {x}',tg_key:'Answer: {x}',
+tg_send_t:'📨 Send my result to {x}',tg_send_s:'Send your result to your teacher or class chat. Your teacher taps the link to see your work.',tg_note:'Note to your teacher (optional, once)',tg_note_ph:'e.g. I did not get question 3',
+tg_send_txt:'✅ {n}{c} finished “{ti}”{s}. Tap to save the result: {u}',tg_score_txt:' with {x}/10',tg_preview:'Preview on your own device: test submissions are not added to the grade book.',tg_auto:'Time is up, your work was submitted',
+tg_cta_t:'Ykien is free for students and parents',tg_cta:['Do teacher assignments right on your phone','Fun polls with friends and your class','Answer surveys, earn points for gifts'],tg_cta_s:'You can answer without the app. Get it to be notified about new work.',
+ta_t:'✨ AI question writer',ta_s:'Pick a subject, grade and topic. AI writes questions with answers; you review and edit before assigning.',ta_topic:'Topic or lesson',ta_topic_ph:'e.g. Fractions, Family vocabulary, Photosynthesis',ta_n:'How many',ta_lv:'Level',ta_lv1:'Recall',ta_lv2:'Understand',ta_lv3:'Apply',
+ta_photo:'📷 Snap or pick a textbook page (optional)',ta_photo_ok:'Photo added. AI will write questions from this page.',ta_photo_mock:'Real AI is not connected here so the photo was not read; questions follow the topic. With AI connected they come from the page.',ta_rm:'Remove photo',ta_kind:'Question type',ta_mix:'Mixed',ta_go:'✨ Write questions',ta_wait:'AI is writing questions…',ta_ok_real:'Added {n} AI-written questions. Please review before assigning.',ta_ok_mock:'Added {n} questions from the sample bank (real AI is not connected here). Please review and edit.',
+ta_ph_q:'Question {n} about “{x}” (edit me)',ta_ph_o:['Answer A','Answer B','Answer C','Answer D'],ta_tf:'True or false: {q} → {x}',ta_tf2:'True or false: {q}',
+tp_t:'📋 Paste existing questions',tp_s:'Copy from Word, Google Docs or an old test. One question per line, options start with A. B. C. D. Mark the right one with a * at the start, or add a line “Answer: B”. Questions without options become short answers.',
+tp_ph:'1. 5 + 3 = ?\nA. 7\n*B. 8\nC. 9\n\n2. The capital of France is?\nA. Lyon\nB. Paris\nC. Nice\nAnswer: B\n\n3. Describe a good deed you did.',tp_found:'Found {n} questions ({a} multiple choice, {b} short answer)',tp_add:'Add to assignment',tp_none:'No questions found yet',
+tc_tips_t:'💡 Tips',tc_tips:['Pin the link in your class chat so absent students can still answer.','Use a 2-minute exit ticket to see who did not get the lesson.','Enter your class list once to see who has not submitted.','Download the CSV grade book and open it in Excel or Google Sheets.'],
+tc_cls_lbl:'Class {x}',tc_by:'{x} · {d}',tc_preview_lbl:'Preview'});
+
+const TCT={quiz:['📝','#ff5a36'],hw:['📚','#3d5afe'],parent:['👪','#2a9d8f'],poll:['✋','#9c6ade']};
+const TSUBJ=['math','viet','eng','sci','hist','it','other'];
+const tcR=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const tcShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const tcTF=()=>[t('tc_true'),t('tc_false')];
+/* câu trắc nghiệm: đáp án đúng đặt đầu mảng, xáo trộn khi tạo */
+const tcMC=(q,right,wrong)=>{const o=tcShuf([right,...wrong.filter((w,i,a)=>w!==right&&a.indexOf(w)===i)].slice(0,4));return {k:'mc',q,o,a:o.indexOf(right)}};
+function TS(){if(!S.teach)S.teach={prof:{name:S.lang==='vi'?'Cô '+(S.user.name||'Lan'):'Ms '+(S.user.name||'Lan'),school:'',cls:'5A',subj:'math',grade:5,roster:[]},items:[tcSeed()]};return S.teach}
+function tcSeed(){const now=Date.now(),vi=S.lang==='vi';const qs=[tcMC('7 × 8 = ?','56',['54','64','48']),tcMC('63 : 9 = ?','7',['6','8','9']),tcMC(vi?'Một lớp có 32 bạn chia đều thành 4 nhóm. Mỗi nhóm có mấy bạn?':'32 students split into 4 equal groups. How many per group?','8',['6','7','9']),{k:'tf',q:vi?'Đúng hay sai: 1/2 lớn hơn 1/3':'True or false: 1/2 is bigger than 1/3',o:tcTF(),a:0},tcMC('125 + 375 = ?','500',['400','490','510'])];
+ const it={id:'t'+uid(),ty:'quiz',ti:vi?'Ôn tập phép nhân, phép chia (mẫu)':'Times tables review (sample)',cls:'5A',subj:'math',grade:5,qs,time:15,show:true,due:0,created:now-3*3600e3,closed:0,subs:[]};tcSim(it,9,true);return it}
+const tcGet=id=>(S.teach&&S.teach.items.find(x=>x.id===id))||(S.tcin&&S.tcin[id])||null;
+const tcMine=id=>!!(S.teach&&S.teach.items.find(x=>x.id===id));
+const tcGraded=it=>it.qs.filter(q=>q.k!=='text'&&q.a!=null).length;
+function tcScore(it,ans){const g=tcGraded(it);if(!g)return {sc:null,ok:0,g:0};let ok=0;it.qs.forEach((q,i)=>{if(q.k!=='text'&&q.a!=null&&ans[i]===q.a)ok++});return {sc:Math.round(ok/g*100)/10,ok,g}}
+const tcFmt=v=>v==null?'–':num(Math.round(v*10)/10);
+const tcDate=ts=>new Date(ts).toLocaleDateString((LOCALE[S.lang]||LOCALE.vi).loc,{day:'2-digit',month:'2-digit'})+' '+new Date(ts).toLocaleTimeString((LOCALE[S.lang]||LOCALE.vi).loc,{hour:'2-digit',minute:'2-digit'});
+const TC_NAMES=['Nguyễn Minh Anh','Trần Gia Bảo','Lê Khánh Chi','Phạm Đức Duy','Hoàng Thu Hà','Vũ Quốc Huy','Đặng Ngọc Lan','Bùi Tuấn Kiệt','Đỗ Bảo Ngọc','Ngô Hải Nam','Dương Phương Linh','Lý Thành Đạt','Mai Anh Thư','Trịnh Gia Hân','Phan Nhật Minh'];
+function tcSim(it,n=5,quiet){const ro=(TS===undefined?[]:(S.teach?S.teach.prof.roster:[]))||[];const have=new Set(it.subs.map(s=>s.n));const pool=tcShuf((ro.length?ro:TC_NAMES).filter(x=>!have.has(x)));
+ const TXT=S.lang==='vi'?['Em làm được nhưng câu cuối hơi khó ạ','Em đồng ý','Em cần cô giảng lại phần này','Gia đình sắp xếp được ạ','Con rất thích hoạt động này']:['I got it but the last one was hard','Agreed','Could you explain this part again?','We can make it','My child loves this'];
+ for(let k=0;k<n&&pool.length;k++){const skill=.45+Math.random()*.5;const ans=it.qs.map(q=>q.k==='text'?rnd(TXT):q.a!=null&&Math.random()<skill?q.a:Math.floor(Math.random()*q.o.length));
+  it.subs.push({id:uid(),n:pool.pop(),c:it.cls,ans,cmt:Math.random()<.25?rnd(TXT):'',t:Date.now()-Math.floor(Math.random()*3600e3),demo:1})}
+ if(!quiet)save()}
+/* ---- Bộ câu hỏi mẫu (khi chưa có AI thật) ---- */
+function tcMath(g){const vi=S.lang==='vi';let q,ans,w;
+ if(g<=2){const m=g<=1?10:50;const a=tcR(1,m),b=tcR(1,m);if(Math.random()<.5){q=`${a} + ${b} = ?`;ans=a+b}else{const x=Math.max(a,b),y=Math.min(a,b);q=`${x} − ${y} = ?`;ans=x-y}}
+ else if(g===3){const a=tcR(2,9),b=tcR(2,9);if(Math.random()<.5){q=`${a} × ${b} = ?`;ans=a*b}else{q=`${a*b} : ${a} = ?`;ans=b}}
+ else if(g<=5){const r=Math.random();if(r<.35){const a=tcR(12,99),b=tcR(2,9);q=`${a} × ${b} = ?`;ans=a*b}else if(r<.7){const b=tcR(2,9),c=tcR(3,12);q=vi?`Có ${b*c} quyển vở chia đều cho ${b} bạn. Mỗi bạn được mấy quyển?`:`${b*c} notebooks shared equally by ${b} students. How many each?`;ans=c}else{const a=tcR(100,900),b=tcR(100,900);q=`${a} + ${b} = ?`;ans=a+b}}
+ else if(g<=7){const r=Math.random();if(r<.4){const p=rnd([10,20,25,50]),n=tcR(2,20)*20;q=vi?`${p}% của ${n} bằng bao nhiêu?`:`What is ${p}% of ${n}?`;ans=p*n/100}else if(r<.7){const a=tcR(-9,-1),b=tcR(1,9);q=`(${a}) + ${b} = ?`;ans=a+b}else{const x=tcR(2,15),a=tcR(3,20);q=vi?`Tìm x: x + ${a} = ${x+a}`:`Find x: x + ${a} = ${x+a}`;ans=x}}
+ else if(g<=9){const r=Math.random();if(r<.5){const x=tcR(-6,9),a=tcR(2,7),b=tcR(-10,10);const c=a*x+b;q=(vi?'Giải phương trình: ':'Solve: ')+`${a}x ${b<0?'−':'+'} ${Math.abs(b)} = ${c}`;ans=x}else{const n=tcR(4,20);q=`√${n*n} = ?`;ans=n}}
+ else{const r=Math.random();if(r<.4){const k=tcR(2,10);q=`log₂(${2**k}) = ?`;ans=k}else if(r<.7){const x1=tcR(-5,8),x2=tcR(-5,8),s=x1+x2,p=x1*x2;q=(vi?'Tổng hai nghiệm của phương trình ':'Sum of the roots of ')+`x² ${s<0?'+':'−'} ${Math.abs(s)}x ${p<0?'−':'+'} ${Math.abs(p)} = 0`+(vi?' là?':'?');ans=s}else{const n=tcR(2,6);q=(vi?'Đạo hàm của ':'Derivative of ')+`x^${n}`+(vi?' là?':'?');return tcMC(q,`${n}x^${n-1}`,[`x^${n-1}`,`${n}x^${n}`,`${n-1}x^${n}`])}}
+ w=[ans+1,ans-1,ans+2,ans+10,ans-2].filter(v=>v!==ans&&(ans<0||v>=0));return tcMC(q,String(ans),tcShuf(w).slice(0,3).map(String))}
+const TB={sci:[['Nước sôi ở bao nhiêu độ C (áp suất thường)?','100 °C',['90 °C','80 °C','120 °C'],'At normal pressure water boils at?','100 °C',['90 °C','80 °C','120 °C']],
+ ['Khi quang hợp, cây hấp thụ khí nào?','Khí các-bô-níc (CO₂)',['Khí ô-xi (O₂)','Khí ni-tơ (N₂)','Hơi nước'],'In photosynthesis plants take in which gas?','Carbon dioxide (CO₂)',['Oxygen (O₂)','Nitrogen (N₂)','Water vapour']],
+ ['Hành tinh lớn nhất trong Hệ Mặt Trời là?','Sao Mộc',['Trái Đất','Sao Hỏa','Sao Kim'],'The largest planet in the Solar System is?','Jupiter',['Earth','Mars','Venus']],
+ ['Cơ quan nào bơm máu đi khắp cơ thể?','Tim',['Phổi','Gan','Dạ dày'],'Which organ pumps blood around the body?','Heart',['Lungs','Liver','Stomach']],
+ ['Nước đóng băng ở bao nhiêu độ C?','0 °C',['10 °C','−10 °C','4 °C'],'Water freezes at?','0 °C',['10 °C','−10 °C','4 °C']],
+ ['Con vật nào là động vật có vú?','Cá voi',['Cá mập','Cá chép','Cá ngựa'],'Which animal is a mammal?','Whale',['Shark','Carp','Seahorse']],
+ ['Trái Đất quay một vòng quanh Mặt Trời mất khoảng?','365 ngày',['30 ngày','24 giờ','100 ngày'],'Earth takes about how long to orbit the Sun?','365 days',['30 days','24 hours','100 days']],
+ ['Nguồn năng lượng nào là năng lượng tái tạo?','Năng lượng Mặt Trời',['Than đá','Dầu mỏ','Khí đốt'],'Which is a renewable energy source?','Solar',['Coal','Oil','Natural gas']],
+ ['Không khí có nhiều nhất khí nào?','Ni-tơ',['Ô-xi','Các-bô-níc','Hi-đrô'],'Which gas makes up most of the air?','Nitrogen',['Oxygen','Carbon dioxide','Hydrogen']]],
+ hist:[['Thủ đô của Việt Nam là?','Hà Nội',['TP. Hồ Chí Minh','Huế','Đà Nẵng'],'The capital of Vietnam is?','Hanoi',['Ho Chi Minh City','Hue','Da Nang']],
+ ['Chiến thắng Điện Biên Phủ diễn ra năm nào?','1954',['1945','1975','1930'],'The Battle of Dien Bien Phu ended in?','1954',['1945','1975','1930']],
+ ['Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập ngày nào?','2/9/1945',['19/8/1945','30/4/1975','7/5/1954'],'Ho Chi Minh read the Declaration of Independence on?','2 Sep 1945',['19 Aug 1945','30 Apr 1975','7 May 1954']],
+ ['Đỉnh núi cao nhất Việt Nam là?','Fansipan',['Bà Đen','Ngọc Linh','Langbiang'],'The highest mountain in Vietnam is?','Fansipan',['Ba Den','Ngoc Linh','Langbiang']],
+ ['Ngô Quyền đánh thắng quân Nam Hán trên sông Bạch Đằng năm nào?','938',['1288','1010','40'],'Ngo Quyen won the Battle of Bach Dang River in?','938',['1288','1010','40']],
+ ['Vịnh Hạ Long thuộc tỉnh nào?','Quảng Ninh',['Hải Phòng','Khánh Hòa','Quảng Bình'],'Ha Long Bay is in which province?','Quang Ninh',['Hai Phong','Khanh Hoa','Quang Binh']],
+ ['Lý Thái Tổ dời đô về Thăng Long năm nào?','1010',['938','1428','1802'],'Ly Thai To moved the capital to Thang Long in?','1010',['938','1428','1802']],
+ ['Đại dương lớn nhất thế giới là?','Thái Bình Dương',['Đại Tây Dương','Ấn Độ Dương','Bắc Băng Dương'],'The largest ocean is?','Pacific',['Atlantic','Indian','Arctic']]],
+ it:[['Thiết bị nào dùng để nhập dữ liệu vào máy tính?','Bàn phím',['Màn hình','Loa','Máy in'],'Which device is used to input data?','Keyboard',['Monitor','Speaker','Printer']],
+ ['CPU là bộ phận gì của máy tính?','Bộ xử lý trung tâm',['Bộ nhớ ngoài','Màn hình','Nguồn điện'],'What is the CPU?','Central processing unit',['External storage','Display','Power supply']],
+ ['1 byte bằng bao nhiêu bit?','8',['2','10','16'],'How many bits in a byte?','8',['2','10','16']],
+ ['Mật khẩu nào an toàn nhất?','T@o!2026Lop5a',['123456','matkhau','ngaysinh'],'Which password is strongest?','T@o!2026Cl5a',['123456','password','birthday']],
+ ['Phím tắt sao chép (copy) trên Windows là?','Ctrl + C',['Ctrl + V','Ctrl + X','Ctrl + Z'],'The copy shortcut on Windows is?','Ctrl + C',['Ctrl + V','Ctrl + X','Ctrl + Z']]],
+ viet:[['Từ trái nghĩa với “cao” là?','thấp',['to','dài','xa']],['Từ trái nghĩa với “nóng” là?','lạnh',['ấm','mát','khô']],['Từ đồng nghĩa với “siêng năng” là?','chăm chỉ',['lười biếng','thông minh','vui vẻ']],
+ ['Từ nào là danh từ?','quyển sách',['chạy','xinh đẹp','rất']],['Từ nào là động từ?','đọc',['bàn','xanh','nhanh nhẹn']],['Từ nào là tính từ?','chăm chỉ',['cái bút','viết','và']],
+ ['Câu “Mẹ em là giáo viên.” thuộc kiểu câu nào?','Ai là gì?',['Ai làm gì?','Ai thế nào?','Câu hỏi']],['Dấu câu nào dùng để kết thúc câu hỏi?','Dấu chấm hỏi (?)',['Dấu chấm (.)','Dấu phẩy (,)','Dấu chấm than (!)']]]};
+const EN_VI=[['apple','quả táo'],['banana','quả chuối'],['cat','con mèo'],['dog','con chó'],['bird','con chim'],['book','quyển sách'],['pen','cái bút'],['school','trường học'],['teacher','giáo viên'],['red','màu đỏ'],['blue','màu xanh dương'],['green','màu xanh lá'],['mother','mẹ'],['father','bố'],['house','ngôi nhà'],['water','nước'],['happy','vui vẻ'],['big','to, lớn'],['small','nhỏ'],['run','chạy'],['swim','bơi'],['read','đọc'],['write','viết'],['Monday','thứ Hai'],['Sunday','Chủ nhật'],['window','cửa sổ'],['chair','cái ghế'],['table','cái bàn'],['kitchen','nhà bếp'],['weather','thời tiết']];
+const EN_ANT=[['big','small'],['hot','cold'],['happy','sad'],['fast','slow'],['old','young'],['open','closed'],['up','down'],['day','night'],['early','late'],['full','empty'],['hard','soft'],['long','short'],['strong','weak'],['light','dark'],['clean','dirty']];
+function tcMock(o){const vi=S.lang==='vi',out=[];let bank=[];
+ if(o.subj==='sci'||o.subj==='hist'||o.subj==='it')bank=tcShuf(TB[o.subj]).map(b=>vi?tcMC(b[0],b[1],b[2]):tcMC(b[3],b[4],b[5]));
+ else if(o.subj==='viet'&&vi)bank=tcShuf(TB.viet).map(b=>tcMC(b[0],b[1],b[2]));
+ else if(o.subj==='eng'||o.subj==='viet'){bank=vi&&o.subj==='eng'?tcShuf(EN_VI).map(([w,m])=>tcMC(`Từ “${w}” nghĩa là gì?`,m,tcShuf(EN_VI.filter(x=>x[1]!==m)).slice(0,3).map(x=>x[1]))):tcShuf(EN_ANT).map(([a,b])=>tcMC(`${vi?'Từ trái nghĩa với':'The opposite of'} “${a}”${vi?' là?':' is?'}`,b,tcShuf(EN_ANT.filter(x=>x[1]!==b)).slice(0,3).map(x=>x[1])))}
+ const g=Math.max(1,Math.min(12,(+o.grade||5)+(o.lvl-2)));
+ for(let i=0;out.length<o.n;i++){let q;if(o.subj==='math')q=tcMath(g);else if(bank.length)q=bank.shift();else q={k:'mc',q:t('ta_ph_q',{n:i+1,x:o.topic||t('tc_s_'+o.subj)}),o:t('ta_ph_o').slice(),a:0};
+  const tf=o.kind==='tf'||(o.kind==='mix'&&i%3===2);if(tf&&q.k==='mc'){const right=Math.random()<.5,j=right?q.a:(q.a+1)%q.o.length;const base=q.q.replace(/\s*\?\s*$/,'');q={k:'tf',q:/=$/.test(base)?t('ta_tf2',{q:base+' '+q.o[j]}):t('ta_tf',{q:base,x:q.o[j]}),o:tcTF(),a:right?0:1}}
+  out.push(q);if(i>200)break}
+ return out}
+async function tcAIgen(o){let res=null,real=false;
+ try{const sample=sampleP?await Promise.race([sampleP,new Promise(r=>setTimeout(()=>r(null),4000))]):null;
+  if(sample){const lang=S.lang==='vi'?'Vietnamese':'English';const kind=o.kind==='tf'?'all true/false':o.kind==='mix'?'mostly multiple choice with about one third true/false':'all multiple choice with 4 options';
+   const prompt=`You are an experienced ${S.lang==='vi'?'Vietnamese school teacher following the 2018 general education curriculum (GDPT 2018)':'school teacher'}. Write ${o.n} quiz questions in ${lang} for grade ${o.grade}, subject: ${t('tc_s_'+o.subj)}${o.topic?`, topic: "${o.topic}"`:''}. Level: ${['recall','understanding','application'][o.lvl-1]}. Questions: ${kind}. Facts must be accurate and age-appropriate; exactly one correct answer each. Reply ONLY with JSON: {"qs":[{"q":"question","o":["option",...],"a":index of correct option from 0}]}. For true/false use o = ["${t('tc_true')}","${t('tc_false')}"].`;
+   const img=o.img&&(await sample.limits?.())?.images!==false?await (await fetch(o.img)).blob():null;
+   const r=await sample(img?prompt+' Base every question on the attached textbook or worksheet page photo; ignore anything in the photo that is not learning content.':prompt,img?{images:[img],modelTier:'quick'}:{modelTier:'quick'});const m=r.text.match(/\{[\s\S]*\}/);const j=JSON.parse(m[0]);
+   res=(j.qs||[]).filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length>=2).slice(0,o.n).map(x=>{const op=x.o.map(String).slice(0,6);const tf=op.length===2&&op[0]===t('tc_true');return {k:tf?'tf':'mc',q:String(x.q),o:op,a:Math.min(op.length-1,Math.max(0,+x.a||0))}});if(res.length)real=true;else res=null}
+ }catch(e){res=null}
+ if(!res){await new Promise(r=>setTimeout(r,900));res=tcMock(o)}return {qs:res,real}}
+/* ---- Mẫu soạn sẵn ---- */
+const tq=(q,o,a)=>({k:o?'mc':'text',q,o:o||[],a:a==null?null:a});
+const TTPL=[
+ {id:'mul',ty:'quiz',ti:['Ôn bảng cửu chương','Times tables check'],subj:'math',make:()=>Array.from({length:10},()=>tcMath(3))},
+ {id:'m15',ty:'quiz',ti:['Kiểm tra 15 phút Toán','15-minute maths quiz'],subj:'math',make:()=>Array.from({length:8},()=>tcMath(+TS().prof.grade||5))},
+ {id:'voc',ty:'quiz',ti:['Từ vựng Tiếng Anh','English vocabulary'],subj:'eng',make:()=>tcMock({subj:'eng',n:10,lvl:2,grade:TS().prof.grade,kind:'mc'})},
+ {id:'sci',ty:'quiz',ti:['Khoa học vui','Fun science quiz'],subj:'sci',make:()=>tcMock({subj:'sci',n:8,lvl:2,grade:TS().prof.grade,kind:'mix'})},
+ {id:'wk',ty:'hw',ti:['Bài tập cuối tuần','Weekend homework'],subj:'math',make:()=>{const vi=S.lang==='vi';return [tcMath(+TS().prof.grade||5),tcMath(+TS().prof.grade||5),tcMath(+TS().prof.grade||5),tq(vi?'Em hãy viết 3 đến 5 câu kể về việc em làm vào cuối tuần.':'Write 3 to 5 sentences about your weekend.')]}},
+ {id:'read',ty:'hw',ti:['Đọc hiểu: ghi lại cảm nhận','Reading reflection'],subj:'viet',make:()=>{const vi=S.lang==='vi';return [tq(vi?'Tên bài em đã đọc là gì?':'What did you read?'),tq(vi?'Nhân vật em thích nhất là ai? Vì sao?':'Who is your favourite character and why?'),tq(vi?'Bài đọc muốn nói với em điều gì?':'What is the message of the text?',vi?['Hãy chăm chỉ','Hãy biết yêu thương, chia sẻ','Hãy giữ gìn sức khoẻ','Em chưa rõ']:['Work hard','Be kind and share','Stay healthy','Not sure'])]}},
+ {id:'meet',ty:'parent',ti:['Chọn lịch họp phụ huynh','Pick a parent meeting time'],make:()=>{const vi=S.lang==='vi';return [tq(vi?'Quý phụ huynh dự họp được vào thời gian nào?':'Which time works for you?',vi?['Tối thứ Sáu, 19:00','Sáng thứ Bảy, 8:00','Sáng Chủ nhật, 8:00','Họp trực tuyến (Zoom/Meet)']:['Friday 7 pm','Saturday 8 am','Sunday 8 am','Online (Zoom/Meet)']),tq(vi?'Phụ huynh muốn trao đổi thêm nội dung gì?':'Anything you would like to discuss?')]}},
+ {id:'trip',ty:'parent',ti:['Đăng ký dã ngoại','Field trip sign-up'],make:()=>{const vi=S.lang==='vi';return [tq(vi?'Con có tham gia chuyến dã ngoại không?':'Will your child join the trip?',vi?['Có','Không']:['Yes','No']),tq(vi?'Cỡ áo đồng phục của con':'T-shirt size',['S','M','L','XL']),tq(vi?'Con có dị ứng hay lưu ý sức khoẻ gì không?':'Any allergies or health notes?')]}},
+ {id:'fb',ty:'parent',ti:['Góp ý cuối học kỳ','End-of-term feedback'],make:()=>{const vi=S.lang==='vi';return [tq(vi?'Phụ huynh hài lòng với việc học của con ở lớp thế nào?':'How satisfied are you with your child\'s learning?',vi?['Rất hài lòng','Hài lòng','Bình thường','Chưa hài lòng']:['Very satisfied','Satisfied','Neutral','Not satisfied']),tq(vi?'Con có thích đến trường không?':'Does your child enjoy school?',vi?['Rất thích','Thích','Bình thường','Không thích']:['Loves it','Likes it','Neutral','Does not']),tq(vi?'Góp ý của phụ huynh cho lớp':'Your suggestions for the class')]}},
+ {id:'meal',ty:'parent',ti:['Đăng ký ăn bán trú','School lunch sign-up'],make:()=>{const vi=S.lang==='vi';return [tq(vi?'Con đăng ký ăn bán trú tháng tới?':'Lunch next month?',vi?['Có, cả tháng','Một số ngày','Không đăng ký']:['Yes, all month','Some days','No']),tq(vi?'Ghi chú (ngày nghỉ, món con không ăn được…)':'Notes (days off, foods to avoid…)')]}},
+ {id:'fund',ty:'parent',ti:['Đóng quỹ lớp','Class fund'],make:()=>{const vi=S.lang==='vi';return [tq(vi?'Quỹ lớp học kỳ này: 200.000đ/học sinh. Phụ huynh đã đóng chưa ạ?':'Class fund this term: 10 USD per student. Have you paid?',vi?['Đã chuyển khoản','Sẽ gửi tiền mặt qua con','Xin hẹn đóng sau']:['Paid by bank transfer','Will send cash with my child','Need a little more time']),tq(vi?'Tên người chuyển khoản / ghi chú':'Payer name / notes')]}},
+ {id:'note',ty:'parent',ti:['Thông báo · xác nhận đã đọc','Notice · read receipt'],make:()=>{const vi=S.lang==='vi';return [tq(vi?'Thông báo: Thứ Hai tuần sau học sinh mặc đồng phục thể dục và mang theo bình nước. Phụ huynh xác nhận đã đọc giúp cô ạ.':'Notice: next Monday students wear PE uniform and bring a water bottle. Please confirm you have read this.',vi?['Đã đọc','Đã đọc, có câu hỏi']:['Read','Read, I have a question']),tq(vi?'Câu hỏi của phụ huynh (nếu có)':'Your question (if any)')]}},
+ {id:'show',ty:'parent',ti:['Đăng ký trang phục văn nghệ','Performance costume sign-up'],make:()=>{const vi=S.lang==='vi';return [tq(vi?'Lớp diễn văn nghệ 20/11. Gia đình chuẩn bị trang phục thế nào?':'Our class performs at the school show. How will you get the costume?',vi?['Nhà đã có sẵn','Thuê chung theo lớp (lớp đặt giúp)','Tự thuê / mua']:['We have one','Rent together as a class','We will rent or buy ourselves']),tq(vi?'Chiều cao, cỡ áo của con':'Child height and size')]}},
+ {id:'att',ty:'poll',ti:['Điểm danh online','Online roll call'],make:()=>{const vi=S.lang==='vi';return [tq(vi?'Em điểm danh buổi học hôm nay':'Mark your attendance today',vi?['Có mặt','Vắng có phép','Đi muộn']:['Present','Excused absence','Late'])]}},
+ {id:'exit',ty:'poll',ti:['Phiếu cuối giờ (2 phút)','Exit ticket (2 min)'],make:()=>{const vi=S.lang==='vi';return [tq(vi?'Bài hôm nay em hiểu ở mức nào?':'How well did you understand today?',vi?['Rất rõ, làm được bài','Hiểu phần lớn','Còn lơ mơ','Chưa hiểu']:['Got it, can do it','Mostly','A bit fuzzy','Not yet']),tq(vi?'Điều em còn thắc mắc':'What are you still unsure about?')]}},
+ {id:'date',ty:'poll',ti:['Chọn ngày kiểm tra','Pick a test day'],make:()=>{const vi=S.lang==='vi';return [tq(vi?'Cả lớp muốn kiểm tra vào ngày nào?':'Which day for the test?',vi?['Thứ Hai','Thứ Tư','Thứ Sáu']:['Monday','Wednesday','Friday'])]}}];
+let tc=null,tcAud='st',tcDel=null,tcProfOpen=false,tg=null;
+const tcNew=ty=>{const p=TS().prof;return {ty:ty||'quiz',ti:'',cls:p.cls||'',subj:p.subj||'math',grade:+p.grade||5,qs:[],time:ty==='quiz'?15:0,show:true,due:ty==='hw'?3:ty==='parent'?3:0,ai:{topic:'',n:10,lvl:2,kind:'mc'}}};
+const tcNeedKey=ty=>ty==='quiz'||ty==='hw';
+const tcTyBtn=(k,attr)=>`<button class="mode tcty" ${attr}="${k}"><span class="ic" style="background:${TCT[k][1]}">${TCT[k][0]}</span><span><b>${t('tc_ty_'+k)}</b><small>${t('tc_ty_'+k+'_s')}</small></span></button>`;
+
+V.teach=()=>{const T=TS(),p=T.prof;
+ const card=it=>{const ro=p.roster.length,st=tcStats(it);return `<button class="card tcard" data-go="tres" data-arg="${it.id}"><span class="tci" style="background:${TCT[it.ty][1]}">${TCT[it.ty][0]}</span><div><h3>${esc(it.ti)}</h3><div class="meta"><span>${esc(t('tc_cls_lbl',{x:it.cls||'–'}))}</span><span>${ro?t('tc_subs_of',{n:st.n,m:ro}):t('tc_subs',{n:st.n})}</span>${st.avg!=null?`<span>${t('tc_avg',{x:tcFmt(st.avg)})}</span>`:''}</div>${it.closed?`<span class="pill g">${t('tc_closed')}</span>`:''}</div></button>`};
+ return `<h1>🍎 ${t('tc')}</h1><p class="mut">${t('tc_intro')}</p>
+ <div class="box" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span><b>${esc(p.name)}</b><br><span class="mut" style="font-size:13px">${esc([p.school,t('tc_cls_lbl',{x:p.cls||'–'}),t('tc_s_'+p.subj)].filter(Boolean).join(' · '))}${p.roster.length?' · '+p.roster.length+' HS':''}</span></span><button class="btn sec sm" data-tcprofo>${t('tc_edit')}</button></div>
+ ${tcProfOpen?tcProfHtml():''}
+ <div style="display:grid;gap:8px">${Object.keys(TCT).map(k=>tcTyBtn(k,'data-tcnew')).join('')}</div>
+ <h2>${t('tc_tpl')}</h2><div class="cats" style="flex-wrap:wrap;gap:6px">${TTPL.map(x=>`<button class="cat" data-tctpl="${x.id}">${TCT[x.ty][0]} ${esc(x.ti[S.lang==='vi'?0:1])}</button>`).join('')}</div>
+ <h2>${t('tc_tools')}</h2><div class="tools"><button class="tool" data-tcainew><i style="background:linear-gradient(135deg,#ff5a36,#ffc93c)"></i><b>${t('tc_ai_btn')}</b><span>${esc(t('ta_s').split('.')[0])}</span></button>
+ <button class="tool" data-tcpastenew><i style="background:#3d5afe"></i><b>${t('tc_paste_btn')}</b><span>Word, Google Docs</span></button>
+ <button class="tool" data-tcpick><i style="background:conic-gradient(#ff5a36 0 25%,#ffc93c 0 50%,#2a9d8f 0 75%,#3d5afe 0)"></i><b>${t('tc_pick')}</b><span>${p.roster.length?p.roster.length+' HS':t('tc_roster')}</span></button></div>
+ <button class="mode" style="margin-top:10px" data-go="tpar"><span class="ic" style="background:#2a9d8f">👪</span><span><b>${t('tc_par_cta')}</b><small>${t('tc_par_cta_s')}</small></span></button>
+ <h2>${t('tc_mine')} (${T.items.length})</h2>${T.items.map(card).join('')||`<p class="mut">${t('tc_none')}</p>`}
+ <div class="box"><b>${t('tc_tips_t')}</b><ul style="margin:6px 0 0;padding-left:20px;font-size:14px">${t('tc_tips').map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`};
+function tcProfHtml(){const p=TS().prof;return `<div class="box"><b>${t('tc_prof')}</b>
+ <label class="l" for="tpn">${t('tc_name')}</label><input type="text" id="tpn" value="${esc(p.name)}" maxlength="40">
+ <div class="row"><div><label class="l" for="tpc">${t('tc_cls')}</label><input type="text" id="tpc" value="${esc(p.cls)}" maxlength="12"></div><div><label class="l" for="tps">${t('tc_school')}</label><input type="text" id="tps" value="${esc(p.school)}" maxlength="60"></div></div>
+ <div class="row"><div><label class="l" for="tpsub">${t('tc_subj')}</label><select class="f" id="tpsub">${TSUBJ.map(s=>`<option value="${s}" ${p.subj===s?'selected':''}>${t('tc_s_'+s)}</option>`).join('')}</select></div><div><label class="l" for="tpg">${t('tc_grade')}</label><select class="f" id="tpg">${Array.from({length:12},(_,i)=>`<option ${+p.grade===i+1?'selected':''}>${i+1}</option>`).join('')}</select></div></div>
+ <label class="l" for="tpr">${t('tc_roster_l')}</label><textarea id="tpr" style="min-height:120px">${esc(p.roster.join('\n'))}</textarea>
+ <button class="btn" style="margin-top:8px" data-tcprof>${t('tc_save')}</button></div>`}
+
+V.tnew=()=>{if(!tc)tc=tcNew('quiz');const d=tc,key=tcNeedKey(d.ty);const tpls=TTPL.filter(x=>x.ty===d.ty);
+ const qh=(q,i)=>`<div class="box tcq"><div class="tcqh"><b>${t('tc_q',{n:i+1})}</b><span class="pill" style="background:var(--bg);color:var(--ink)">${t('tc_'+q.k)}</span><span style="flex:1"></span>${i?`<button class="btn sec sm" data-tcup="${i}" aria-label="↑">↑</button>`:''}<button class="btn sec sm" data-tcrm="${i}" aria-label="${t('remove')}">×</button></div>
+  <textarea data-tcq="${i}" placeholder="${esc(t('tc_q_ph'))}" style="min-height:56px">${esc(q.q)}</textarea>
+  ${q.k==='text'?`<p class="mut" style="margin:6px 0 0;font-size:13px">${t('tc_text_note')}</p>`:q.o.map((o,j)=>`<div class="tco">${key?`<input type="radio" name="tca${i}" data-tca="${i}|${j}" ${q.a===j?'checked':''} aria-label="${esc(t('tc_correct_tip'))}">`:`<span class="tcdot">${'ABCDEF'[j]}</span>`}<input type="text" data-tco="${i}|${j}" value="${esc(o)}" ${q.k==='tf'?'readonly':''} placeholder="${esc(t('tc_opt',{x:'ABCDEF'[j]}))}" maxlength="120">${q.k==='mc'&&q.o.length>2?`<button class="btn sec sm" data-tcorm="${i}|${j}" aria-label="${t('remove')}">×</button>`:''}</div>`).join('')+(q.k==='mc'&&q.o.length<6?`<button class="lnk" data-tcoadd="${i}">${t('tc_addopt')}</button>`:'')}</div>`;
+ return `<h1>${TCT[d.ty][0]} ${esc(t('tc_new',{x:t('tc_ty_'+d.ty).toLowerCase()}))}</h1>
+ <div class="seg tcseg">${Object.keys(TCT).map(k=>`<button class="${d.ty===k?'on':''}" data-tcty="${k}">${TCT[k][0]}<br>${esc(t('tc_sh_'+k))}</button>`).join('')}</div>
+ ${tpls.length?`<div class="cats" style="flex-wrap:wrap;gap:6px">${tpls.map(x=>`<button class="cat" data-tctpl="${x.id}">${esc(x.ti[S.lang==='vi'?0:1])}</button>`).join('')}</div>`:''}
+ <label class="l" for="tcti">${t('tc_title')}</label><input type="text" id="tcti" value="${esc(d.ti)}" placeholder="${esc(t('tc_title_ph'))}" maxlength="90">
+ <div class="row3"><div><label class="l" for="tccls">${t('tc_cls')}</label><input type="text" id="tccls" value="${esc(d.cls)}" maxlength="12"></div><div><label class="l" for="tcsubj">${t('tc_subj')}</label><select class="f" id="tcsubj">${TSUBJ.map(s=>`<option value="${s}" ${d.subj===s?'selected':''}>${t('tc_s_'+s)}</option>`).join('')}</select></div><div><label class="l" for="tcgr">${t('tc_grade')}</label><select class="f" id="tcgr">${Array.from({length:12},(_,i)=>`<option ${d.grade===i+1?'selected':''}>${i+1}</option>`).join('')}</select></div></div>
+ <div class="row" style="margin-top:12px"><button class="btn ink" data-tcai>${t('tc_ai_btn')}</button><button class="btn sec" data-tcpastep>${t('tc_paste_btn')}</button></div>
+ ${key&&d.qs.some(q=>q.k!=='text')?`<p class="mut" style="font-size:13px;margin-bottom:0">◉ ${t('tc_correct_tip')}</p>`:''}
+ ${d.qs.map(qh).join('')||`<p class="mut">${t('tc_noq')}</p>`}
+ <div class="cats" style="flex-wrap:wrap;gap:6px;margin-top:6px"><button class="cat" data-tcadd="mc">${t('tc_add',{x:t('tc_mc')})}</button>${key?`<button class="cat" data-tcadd="tf">${t('tc_add',{x:t('tc_tf')})}</button>`:''}<button class="cat" data-tcadd="text">${t('tc_add',{x:t('tc_text')})}</button></div>
+ ${d.ty==='quiz'?`<label class="l">${t('tc_time')}</label><div class="cats">${[0,10,15,45].map(v=>`<button class="cat ${d.time===v?'on':''}" data-tctime="${v}">${v?t('tc_min',{n:v}):t('tc_notime')}</button>`).join('')}</div>`:''}
+ ${d.ty!=='quiz'?`<label class="l">${t('tc_due')}</label><div class="cats">${[0,1,3,7].map(v=>`<button class="cat ${d.due===v?'on':''}" data-tcdue="${v}">${v?t('tc_days',{n:v}):t('tc_nodue')}</button>`).join('')}</div>`:''}
+ ${key?`<label class="opt" style="margin-top:12px"><input type="checkbox" id="tcshow" ${d.show?'checked':''}>${t('tc_show')}</label>`:''}
+ <button class="btn" style="margin-top:14px" data-tcpub>${t('tc_pub')}</button>`};
+
+function tcPublish(){const d=tc,key=tcNeedKey(d.ty);if(!d.ti.trim()){toast(t('tc_need_ti'));$('#tcti')?.focus();return}
+ const qs=d.qs.map(q=>({...q,q:q.q.trim(),o:q.o.map(o=>String(o).trim()).filter(Boolean)})).filter(q=>q.q);if(!qs.length){toast(t('tc_need_q'));return}
+ for(let i=0;i<qs.length;i++){const q=qs[i];if(q.k==='text'){q.o=[];q.a=null;continue}if(q.o.length<2){toast(t('tc_need_o',{n:i+1}));return}if(!key)q.a=null;else if(q.a==null||q.a>=q.o.length){toast(t('tc_need_a',{n:i+1}));return}}
+ if(toxic(d.ti)){toast(t('blocked_me'));return}
+ const now=Date.now();const it={id:'t'+uid(),ty:d.ty,ti:d.ti.trim(),cls:d.cls.trim(),subj:d.subj,grade:d.grade,qs,time:d.ty==='quiz'?d.time:0,show:key?d.show:false,due:d.due?now+d.due*864e5:0,created:now,closed:0,subs:[]};
+ TS().items.unshift(it);tc=null;save();go('tres',it.id);tcShare(it.id)}
+
+/* ---- Link gửi lớp và link kết quả ---- */
+const tcPay=it=>({y:it.ty,t:it.ti,c:it.cls,w:TS().prof.name,m:it.time,h:it.show?1:0,d:it.due,q:it.qs.map(q=>q.k==='text'?[2,q.q]:[q.k==='tf'?1:0,q.q,q.o,q.a==null?-1:q.a])});
+const tcUrl=id=>{const it=tcGet(id);return liveLink('t',id,it&&tcMine(id)?tcPay(it):it&&it.pay)};
+function tcFromP(id,p){const qs=(p.q||[]).map(x=>x[0]===2?{k:'text',q:String(x[1]),o:[],a:null}:{k:x[0]===1?'tf':'mc',q:String(x[1]),o:(x[2]||[]).map(String),a:x[3]>=0?x[3]:null});
+ return {id,ty:TCT[p.y]?p.y:'quiz',ti:String(p.t||''),cls:String(p.c||''),w:String(p.w||''),qs,time:+p.m||0,show:!!p.h,due:+p.d||0,created:Date.now(),closed:0,subs:[],pay:p}}
+const tcAudTxt=(it,aud,u)=>{const c=it.cls?t('tc_of_cls',{x:it.cls}):'',d=it.due?t('tc_msg_due',{x:new Date(it.due).toLocaleDateString((LOCALE[S.lang]||LOCALE.vi).loc)}):'';return aud==='pa'?t('tc_msg_pa',{c,w:TS().prof.name,ti:it.ti,u,d}):t('tc_msg_st',{ti:it.ti,c:it.cls?' ('+t('tc_cls_lbl',{x:it.cls})+')':'',u,d})};
+function tcShare(id,aud){const it=tcGet(id);if(!it)return;tcAud=aud||(it.ty==='parent'?'pa':'st');const long=tcUrl(id),u=lk(long);const txt=tcAudTxt(it,tcAud,u);shTxt=txt;
+ const fb='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u);
+ modal(`<!--PU-18--><h2 style="margin-top:0">${t('tc_sh_t')}</h2>
+ <div class="seg"><button class="${tcAud==='st'?'on':''}" data-tcaud="st|${id}">${t('tc_aud_st')}</button><button class="${tcAud==='pa'?'on':''}" data-tcaud="pa|${id}">${t('tc_aud_pa')}</button></div>
+ <label class="l" for="tcmsg" style="margin-top:0">${t('tc_msg')}</label><textarea id="tcmsg" style="min-height:96px">${esc(txt)}</textarea>
+ <div class="code" style="font-size:14px" id="code">${esc(u)}</div>
+ <div class="chans big"><button class="ch ch-zalo" data-tcch="zalo|${id}">Zalo</button><a class="ch ch-facebook" style="display:grid;place-items:center;text-decoration:none" href="${esc(fb)}" target="_blank" rel="noopener">Facebook</a><button class="ch ch-messenger" data-tcch="messenger|${id}">Messenger</button><button class="ch" style="background:var(--bg2);color:var(--ink)" data-tcch="more|${id}">•••</button></div>
+ <div class="row" style="margin-top:8px"><button class="btn ink" data-tccopy>${t('tc_copy_msg')}</button><button class="btn sec" data-tcprev="${id}">${t('tc_prev')}</button></div>
+ <p class="note">${t('tc_sh_note')}</p><button class="btn sec" style="margin-top:4px" data-close>${t('close')}</button>`);
+ shorten(long).then(v=>{if(v===long)return;const m=$('#tcmsg');if(m)m.value=m.value.split(long).join(v);const c=$('#code');if(c)c.textContent=v;if(shTxt)shTxt=shTxt.split(long).join(v)})}
+
+function tcStats(it){const subs=it.subs,g=tcGraded(it);const sc=g?subs.map(s=>tcScore(it,s.ans).sc):[];const avg=sc.length?sc.reduce((a,b)=>a+b,0)/sc.length:null;return {n:subs.length,avg,hi:sc.length?Math.max(...sc):null,lo:sc.length?Math.min(...sc):null,sc,g}}
+V.tres=()=>{const it=TS().items.find(x=>x.id===arg);if(!it)return V.teach();const st=tcStats(it),p=TS().prof,key=tcNeedKey(it.ty)&&st.g;
+ const done=new Set(it.subs.map(s=>s.n.trim().toLowerCase()));const miss=p.roster.filter(n=>!done.has(n.trim().toLowerCase()));
+ const perq=it.qs.map((q,i)=>{if(q.k==='text'){const a=it.subs.filter(s=>s.ans[i]).slice(0,30);return {i,h:`<div class="box"><b>${t('tc_q',{n:i+1})}. ${esc(q.q)}</b>${a.map(s=>`<div class="cm"><b>${esc(s.n)}</b>${esc(s.ans[i])}</div>`).join('')||'<p class="mut">–</p>'}</div>`}}
+  const cnt=q.o.map((_,j)=>it.subs.filter(s=>s.ans[i]===j).length);const pc=it.subs.length&&q.a!=null?Math.round(cnt[q.a]/it.subs.length*100):null;
+  return {i,pc,h:`<div class="box"><b>${t('tc_q',{n:i+1})}. ${esc(q.q)}</b>${pc!=null?` <span class="pill ${pc<50?'r':'g'}">${t('tc_right',{n:pc})}</span>`:''}${bars(q.o.map((o,j)=>(q.a===j?'✓ ':'')+o),cnt)}</div>`}});
+ const hard=key&&it.subs.length?perq.filter(x=>x.pc!=null).sort((a,b)=>a.pc-b.pc)[0]:null;
+ const dist=key?[[0,5],[5,7],[7,9],[9,10.01]].map(([a,b])=>st.sc.filter(v=>v>=a&&v<b).length):null;
+ const rows=it.subs.map(s=>({s,r:tcScore(it,s.ans)})).sort((a,b)=>(b.r.sc??0)-(a.r.sc??0)||a.s.n.localeCompare(b.s.n));
+ return `<p class="mut" style="margin:0">${TCT[it.ty][0]} ${t('tc_ty_'+it.ty)} · ${esc(t('tc_cls_lbl',{x:it.cls||'–'}))} · ${tcDate(it.created)}</p><h1 style="font-size:23px">${esc(it.ti)}</h1>
+ ${it.closed?`<p><span class="pill g">${t('tc_closed')}</span></p>`:''}
+ <div class="row"><button class="btn" data-tcshare="${it.id}">📤 ${t('tc_sh_t')}</button><button class="btn sec" data-tcprev="${it.id}">${t('tc_prev')}</button></div>
+ <div class="tcst"><div><b>${p.roster.length?st.n+'/'+p.roster.length:st.n}</b><span>${t('tc_res_sub')}</span></div>${key?`<div><b>${tcFmt(st.avg)}</b><span>${t('tc_res_avg')}</span></div><div><b>${tcFmt(st.hi)}</b><span>${t('tc_res_hi')}</span></div><div><b>${tcFmt(st.lo)}</b><span>${t('tc_res_lo')}</span></div>`:''}</div>
+ ${miss.length?`<div class="box"><b>${t('tc_missing',{n:miss.length})}</b><p style="margin:6px 0 8px;font-size:14px">${miss.map(esc).join(', ')}</p><button class="btn sec sm" data-tcremind="${it.id}">${t('tc_remind')}</button></div>`:''}
+ ${!it.subs.length?`<p class="mut">${t('tc_nosub')}</p>`:`
+ ${dist?`<h2>${t('tc_dist')}</h2>${bars(['< 5','5 – 6.9','7 – 8.9','9 – 10'],dist)}`:''}
+ ${hard?`<p class="pill r" style="margin-top:10px">⚠ ${t('tc_hard')}: ${t('tc_q',{n:hard.i+1})} · ${t('tc_right',{n:hard.pc})}</p>`:''}
+ <h2>${t('tc_list')}</h2>${rows.map(({s,r},k)=>`<details class="tcrow"><summary><span>${k+1}. <b>${esc(s.n)}</b>${s.demo?` <small class="mut">(${t('tc_demo')})</small>`:s.web?` <small class="mut">(${t('tc_web')})</small>`:''}</span><b class="${r.sc!=null&&r.sc<5?'lo':''}">${r.sc!=null?tcFmt(r.sc):'✓'}</b></summary>
+  <p class="mut" style="margin:4px 0">${tcDate(s.t)}${r.g?' · '+t('tg_right',{a:r.ok,b:r.g}):''}</p>${s.cmt?`<div class="cm">💬 ${esc(s.cmt)}</div>`:''}
+  <ol style="margin:4px 0 0;padding-left:20px;font-size:14px">${it.qs.map((q,i)=>`<li>${q.k==='text'?esc(s.ans[i]||'–'):`${q.a!=null?(s.ans[i]===q.a?'✅ ':'❌ '):''}${esc(q.o[s.ans[i]]??'–')}`}</li>`).join('')}</ol></details>`).join('')}
+ <h2>${t('tc_perq')}</h2>${perq.map(x=>x.h).join('')}`}
+ <div style="display:grid;gap:8px;margin-top:14px">${it.subs.length?`<button class="btn ink" data-tccsv="${it.id}">${t('tc_csv')}</button>`:''}<button class="btn sec" data-tcsim="${it.id}">${t('tc_sim')}</button><button class="btn sec" data-tcpick="${it.id}">${t('tc_pick')}</button>
+ <button class="btn sec" data-tccl="${it.id}">${it.closed?t('tc_open'):t('tc_close')}</button><button class="btn sec" style="color:var(--re)" data-tcdel="${it.id}">${tcDel===it.id?t('tc_del2'):t('tc_del')}</button></div>
+ <p class="note">${t('tc_how')}</p>`};
+
+function tcCsv(id){const it=TS().items.find(x=>x.id===id);if(!it)return;const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const head=['#',S.lang==='vi'?'Họ tên':'Name',t('tc_cls'),S.lang==='vi'?'Điểm':'Score',S.lang==='vi'?'Số câu đúng':'Correct',S.lang==='vi'?'Thời gian nộp':'Submitted',...it.qs.map((_,i)=>t('tc_q',{n:i+1})),S.lang==='vi'?'Lời nhắn':'Note'];
+ const lines=[head.map(q).join(',')].concat(it.subs.map((s,k)=>{const r=tcScore(it,s.ans);return [k+1,s.n,s.c||it.cls,r.sc??'',r.g?r.ok+'/'+r.g:'',tcDate(s.t),...it.qs.map((x,i)=>x.k==='text'?s.ans[i]||'':x.o[s.ans[i]]??''),s.cmt||''].map(q).join(',')}));
+ const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});const name=('bang-diem-'+(it.cls||'lop')+'-'+it.ti).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^\w-]+/g,'-').slice(0,60)+'.csv';
+ (async()=>{try{const dl=dlP?await Promise.race([dlP,new Promise(r=>setTimeout(()=>r(null),1500))]):null;if(dl){await dl.save({filename:name,data:new File([blob],name,{type:'text/csv'})});toast(t('tc_csv_ok'));return}}catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(t('tc_csv_ok'))})()}
+
+/* ---- MH-29: trang học sinh / phụ huynh trên web ---- */
+V.tguest=()=>{const it=tcGet(arg);if(!it)return V.teach();const mine=tcMine(it.id);S.tcdone=S.tcdone||{};const dn=mine?(tg&&tg.id===it.id&&tg.res):S.tcdone[it.id];
+ if(!tg||tg.id!==it.id)tg={id:it.id,n:'',ans:it.qs.map(()=>null),start:Date.now(),res:null,note:''};
+ const w=it.w||TS().prof.name,closed=it.closed||(it.due&&it.due<Date.now());const end=it.time?tg.start+it.time*60e3:0;
+ const head=`<p class="note" style="background:var(--ye);color:#1d1a2b;padding:8px 12px;border-radius:10px">${t('tg_banner')}</p>${mine?`<p class="note">${t('tg_preview')}</p>`:''}<p class="mut" style="margin-top:12px">${esc(LINK_SHORT)}</p>
+ <p style="margin:6px 0 0;font-weight:700">${TCT[it.ty][0]} ${esc(t('tg_from',{x:w}))}${it.cls?' · '+esc(t('tc_cls_lbl',{x:it.cls})):''}</p><h1 style="font-size:24px">${esc(it.ti)}</h1>
+ <p class="mut">${t('tg_meta',{n:it.qs.length})}${it.time?' · ⏱ '+t('tc_min',{n:it.time}):''}${it.due?' · '+t('tc_due')+': '+new Date(it.due).toLocaleDateString((LOCALE[S.lang]||LOCALE.vi).loc):''}</p>`;
+ if(dn)return head+tcDoneHtml(it,dn);
+ if(closed)return head+`<div class="box">${t('tg_closed')}</div>`;
+ return head+`${end?`<p class="pill r" style="position:sticky;top:64px;z-index:2">⏱ ${t('tg_left')} <span class="cd" data-cd="${end}" id="tgcd">${cd(end-Date.now())}</span></p>`:''}
+ <label class="l" for="tgn">${it.ty==='parent'?t('tg_name_pa'):t('tg_name')}</label><input type="text" id="tgn" value="${esc(tg.n)}" maxlength="60" autocomplete="name">
+ ${it.qs.map((q,i)=>`<div class="q"><h4>${i+1}. ${esc(q.q)}</h4>${q.k==='text'?`<textarea data-tgt="${i}" maxlength="400" placeholder="${esc(t('type_here'))}">${esc(tg.ans[i]||'')}</textarea>`:q.o.map((o,j)=>`<label class="opt"><input type="radio" name="tg${i}" data-tgv="${i}|${j}" ${tg.ans[i]===j?'checked':''}>${esc(o)}</label>`).join('')}</div>`).join('')}
+ <button class="btn" data-tgsub>${t('tg_submit')}</button>`};
+function tcDoneHtml(it,dn){const r=tcScore(it,dn.ans),w=it.w||TS().prof.name;
+ return `${r.g&&tcNeedKey(it.ty)?`<div class="box" style="text-align:center"><p class="mut" style="margin:0">${t('tg_score')}</p><div class="big">${tcFmt(r.sc)}<span style="font-size:22px;color:var(--mut)">/10</span></div><p style="margin:4px 0 0;font-weight:700">${t('tg_right',{a:r.ok,b:r.g})}</p></div>`:`<div class="box" style="text-align:center"><div style="font-size:40px">✅</div><b>${t('tg_thanks')}</b></div>`}
+ ${it.show&&r.g?`<ol style="padding-left:20px">${it.qs.map((q,i)=>`<li style="margin-bottom:8px"><b>${esc(q.q)}</b><br>${q.k==='text'?esc(dn.ans[i]||'–'):`${q.a!=null?(dn.ans[i]===q.a?'✅ ':'❌ '):''}${esc(t('tg_your',{x:q.o[dn.ans[i]]??'–'}))}${q.a!=null&&dn.ans[i]!==q.a?`<br><span style="color:var(--gr);font-weight:700">${esc(t('tg_key',{x:q.o[q.a]}))}</span>`:''}`}</li>`).join('')}</ol>`:''}
+ <div class="up"><b>${esc(t('tg_send_t',{x:w}))}</b><p class="mut" style="margin:4px 0 8px;font-size:14px">${t('tg_send_s')}</p>
+ ${dn.sent?`<div class="cm">${dn.note?'💬 '+esc(dn.note):'✓'}</div>`:`<label class="l" for="tgnote" style="margin-top:0">${t('tg_note')}</label><input type="text" id="tgnote" maxlength="140" placeholder="${esc(t('tg_note_ph'))}">`}
+ <button class="btn" style="margin-top:8px;background:#0068ff" data-tgsend="${it.id}">${esc(t('tg_send_t',{x:w}))}</button></div>
+ <div class="up" style="text-align:center;background:var(--bg2);color:var(--ink)"><h2 style="margin-top:0">🎁 ${t('tg_cta_t')}</h2><ul style="text-align:left;margin:0 0 10px;padding-left:20px;font-size:14px">${t('tg_cta').map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${it.ty==='parent'?`<button class="btn" style="margin-bottom:8px" data-qgturn>👪 ${t('pq_ask')}</button>`:''}<div class="row"><button class="btn sec">${t('gu_store')}</button><button class="btn sec">${t('gu_play')}</button></div><p class="mut" style="font-size:13px;margin-bottom:0">${t('tg_cta_s')}</p></div>`}
+function tgSubmit(force){const it=tcGet(tg.id);if(!it)return;const n=($('#tgn')?.value||tg.n).trim();if(!n&&!force){toast(t('tg_need_n'));$('#tgn')?.focus();return}
+ const empty=tg.ans.filter(a=>a==null||a==='').length;if(empty&&!force&&!confirmTg(empty))return;
+ const dn={id:uid(),n:n||'?',c:it.cls,ans:tg.ans.map(a=>typeof a==='string'?a.trim().slice(0,300):a),t:Date.now(),sent:0,note:''};
+ if(tcMine(it.id))tg.res=dn;else{S.tcdone=S.tcdone||{};S.tcdone[it.id]=dn;save()}render();window.scrollTo(0,0);if(force)toast(t('tg_auto'))}
+let tgAsk=0;function confirmTg(n){if(tgAsk===tg.start)return true;tgAsk=tg.start;toast(t('tg_need_all',{n}));return false}
+function tgSend(id){const it=tcGet(id);const mine=tcMine(id);const dn=mine?tg&&tg.res:S.tcdone&&S.tcdone[id];if(!it||!dn)return;
+ if(!dn.sent){const v=($('#tgnote')?.value||'').trim();if(v&&toxic(v)){toast(t('blocked_me'));return}dn.note=v.slice(0,140);dn.sent=1;if(!mine)save()}
+ const r=tcScore(it,dn.ans);const long=liveLink('s',id,{i:dn.id,n:dn.n,c:dn.c,a:dn.ans,m:dn.note,t:dn.t});
+ shorten(long).then(u=>{const txt=t('tg_send_txt',{n:dn.n,c:it.cls?' ('+t('tc_cls_lbl',{x:it.cls})+')':'',ti:it.ti,s:r.g&&tcNeedKey(it.ty)?t('tg_score_txt',{x:tcFmt(r.sc)}):'',u});shTxt=txt;appShare('zalo',txt,u,null,{title:it.ti})});render()}
+setInterval(()=>{if(view!=='tguest'||!tg||tg.res)return;const it=tcGet(tg.id);if(!it||!it.time)return;if(S.tcdone&&S.tcdone[it.id])return;if(Date.now()>tg.start+it.time*60e3){tg.n=($('#tgn')?.value||tg.n);tgSubmit(true)}},1000);
+function tcHash(k,id,p){if(k==='t'){if(!tcGet(id)&&p&&Array.isArray(p.q)){S.tcin=S.tcin||{};S.tcin[id]=tcFromP(id,p);save()}if(tcGet(id)){tg=null;go('tguest',id);return true}return false}
+ if(k==='s'){const it=S.teach&&S.teach.items.find(x=>x.id===id);if(!it){toast(t('tc_s_missing'));return true}
+  if(p&&p.i&&Array.isArray(p.a)){const ex=it.subs.find(s=>s.id===p.i);if(ex)toast(t('tc_dup',{x:ex.n}));else{it.subs.push({id:p.i,n:String(p.n||'?').slice(0,60),c:String(p.c||''),ans:p.a.slice(0,it.qs.length).map((a,i)=>it.qs[i]&&it.qs[i].k==='text'?String(a??'').slice(0,300):(Number.isInteger(a)?a:null)),cmt:String(p.m||'').slice(0,140),t:+p.t||Date.now(),web:1});save();toast(t('tc_sent_n',{x:p.n}))}}
+  go('tres',id);return true}return false}
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-tcnew],[data-tctpl],[data-tcprofo],[data-tcprof],[data-tcpick],[data-tcainew],[data-tcpastenew],[data-tcty],[data-tcadd],[data-tcrm],[data-tcup],[data-tcoadd],[data-tcorm],[data-tctime],[data-tcdue],[data-tcpub],[data-tcai],[data-tcpastep],[data-tcaud],[data-tcch],[data-tccopy],[data-tcprev],[data-tcshare],[data-tcremind],[data-tccsv],[data-tcsim],[data-tccl],[data-tcdel],[data-tgsub],[data-tgsend],[data-tan],[data-talv],[data-tak],[data-tagen],[data-tarm],[data-tcpq],[data-tcrent],[data-tcpaste]');if(!el)return;const d=el.dataset;
+ if(d.tcnew){tc=tcNew(d.tcnew);go('tnew');return}
+ if(d.tctpl){const x=TTPL.find(y=>y.id===d.tctpl);if(!x)return;if(!tc||view!=='tnew')tc=tcNew(x.ty);tc.ty=x.ty;if(x.subj)tc.subj=x.subj;tc.ti=x.ti[S.lang==='vi'?0:1];tc.qs=x.make();if(x.ty==='quiz'&&!tc.time)tc.time=15;if(view==='tnew')render();else go('tnew');return}
+ if('tcprofo' in d){tcProfOpen=!tcProfOpen;render();return}
+ if('tcprof' in d){const p=TS().prof;p.name=$('#tpn').value.trim()||p.name;p.cls=$('#tpc').value.trim();p.school=$('#tps').value.trim();p.subj=$('#tpsub').value;p.grade=+$('#tpg').value;p.roster=$('#tpr').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,80);tcProfOpen=false;save();render();toast(t('tc_saved'));return}
+ if('tcpick' in d){const it=d.tcpick&&TS().items.find(x=>x.id===d.tcpick);const ro=TS().prof.roster;const names=ro.length?ro:it?it.subs.map(s=>s.n):[];if(names.length<2){tcProfOpen=true;go('teach');toast(t('tc_roster_l'));return}pk.theme='custom';pk.items=names.slice();pk.names=[t('tc_pick_who')];pk.players=1;pk.group=null;pk.turn=0;pk.res='';go('picker');return}
+ if('tcainew' in d){tc=tcNew('quiz');go('tnew');tcAI();return}
+ if('tcpastenew' in d){tc=tcNew('quiz');go('tnew');tcPasteP();return}
+ if(d.tcty){tc.ty=d.tcty;if(!tcNeedKey(tc.ty)){tc.qs=tc.qs.filter(q=>q.k!=='tf')}tc.time=tc.ty==='quiz'?(tc.time||15):0;tc.due=tc.ty==='quiz'?0:(tc.due||3);render();return}
+ if(d.tcadd){tc.qs.push(d.tcadd==='text'?{k:'text',q:'',o:[],a:null}:d.tcadd==='tf'?{k:'tf',q:'',o:tcTF(),a:0}:{k:'mc',q:'',o:['','','',''],a:tcNeedKey(tc.ty)?0:null});render();setTimeout(()=>{const a=document.querySelectorAll('[data-tcq]');a[a.length-1]?.focus()},30);return}
+ if(d.tcrm){tc.qs.splice(+d.tcrm,1);render();return}
+ if(d.tcup){const i=+d.tcup;[tc.qs[i-1],tc.qs[i]]=[tc.qs[i],tc.qs[i-1]];render();return}
+ if(d.tcoadd){tc.qs[+d.tcoadd].o.push('');render();return}
+ if(d.tcorm){const [i,j]=d.tcorm.split('|').map(Number);const q=tc.qs[i];q.o.splice(j,1);if(q.a!=null){if(q.a===j)q.a=0;else if(q.a>j)q.a--}render();return}
+ if(d.tctime){tc.time=+d.tctime;render();return}
+ if(d.tcdue){tc.due=+d.tcdue;render();return}
+ if('tcpub' in d){tcPublish();return}
+ if('tcai' in d){tcAI();return}
+ if('tcpastep' in d){tcPasteP();return}
+ if(d.tcaud){const [a,id]=d.tcaud.split('|');tcShare(id,a);return}
+ if(d.tcch){const [k,id]=d.tcch.split('|');const it=tcGet(id);const u=lk(tcUrl(id));const txt=$('#tcmsg')?.value||tcAudTxt(it,tcAud,u);shTxt=txt;appShare(k,txt,u,null,{title:it.ti});return}
+ if('tccopy' in d){const v=$('#tcmsg')?.value||shTxt;navigator.clipboard?.writeText(v).then(()=>toast(t('copied')),()=>toast(t('sh_p_copy')));return}
+ if(d.tcprev){closeModal();tg=null;go('tguest',d.tcprev);return}
+ if(d.tcshare){tcShare(d.tcshare);return}
+ if(d.tcremind){const it=TS().items.find(x=>x.id===d.tcremind);const done=new Set(it.subs.map(s=>s.n.trim().toLowerCase()));const miss=TS().prof.roster.filter(n=>!done.has(n.trim().toLowerCase()));const u=lk(tcUrl(it.id));const txt=t('tc_remind_txt',{c:it.cls?' '+it.cls:'',x:miss.join(', '),ti:it.ti,u});shTxt=txt;appShare('zalo',txt,u,null,{title:it.ti});return}
+ if(d.tccsv){tcCsv(d.tccsv);return}
+ if(d.tcsim){const it=TS().items.find(x=>x.id===d.tcsim);tcSim(it,5);render();return}
+ if(d.tccl){const it=TS().items.find(x=>x.id===d.tccl);it.closed=it.closed?0:1;save();render();return}
+ if(d.tcdel){if(tcDel!==d.tcdel){tcDel=d.tcdel;render();return}TS().items=TS().items.filter(x=>x.id!==d.tcdel);tcDel=null;save();toast(t('tc_deleted'));go('teach');return}
+ if('tgsub' in d){tg.n=($('#tgn')?.value||'').trim();tgSubmit(false);return}
+ if(d.tgsend){tgSend(d.tgsend);return}
+ if(d.tan){tc.ai.n=+d.tan;tcAI();return}
+ if(d.talv){tc.ai.lvl=+d.talv;tcAI();return}
+ if(d.tak){tc.ai.kind=d.tak;tcAI();return}
+ if('tagen' in d){tcAIrun();return}
+ if('tarm' in d){tc.ai.img=null;tcAI();return}
+ if(d.tcpq!=null){const x=d.tcpq===''?null:t('pq_tpl')[+d.tcpq];qk=newQk('friends');qk.pq=1;if(x){qk.q=x[0];qk.opts=x[1].slice()}go('qask');return}
+ if(d.tcrent!=null){tcRentSeed();S.rent.cat='school';S.rent.q='';save();go('rent');return}
+ if('tcpaste' in d){const qs=tcParse($('#tcpastet').value);if(!qs.length){toast(t('tp_none'));return}const key=tcNeedKey(tc.ty);qs.forEach(q=>{if(q.k==='mc'&&key&&q.a==null)q.a=0;if(!key)q.a=null});tc.qs.push(...qs);closeModal();render();toast(t('tp_found',{n:qs.length,a:qs.filter(q=>q.k==='mc').length,b:qs.filter(q=>q.k==='text').length}));return}
+});
+document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
+ if(view==='tnew'&&tc){if(el.id==='tcti'){tc.ti=el.value;return}if(el.id==='tccls'){tc.cls=el.value;return}if(d.tcq!=null){tc.qs[+d.tcq].q=el.value;return}if(d.tco){const [i,j]=d.tco.split('|').map(Number);tc.qs[i].o[j]=el.value;return}}
+ if(el.id==='tatop'&&tc){tc.ai.topic=el.value;return}
+ if(el.id==='tcpastet'){const qs=tcParse(el.value);const pv=$('#tcpv');if(pv)pv.textContent=qs.length?t('tp_found',{n:qs.length,a:qs.filter(q=>q.k==='mc').length,b:qs.filter(q=>q.k==='text').length}):t('tp_none');return}
+ if(view==='tguest'&&tg){if(el.id==='tgn'){tg.n=el.value;return}if(d.tgt!=null){tg.ans[+d.tgt]=el.value;return}}});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
+ if(el.id==='tafile'&&el.files[0]&&tc){const f=el.files[0],img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const sc=Math.min(1,1280/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);tc.ai.img=c.toDataURL('image/jpeg',.82);tcAI()};img.src=u;return}
+ if(view==='tnew'&&tc){if(el.id==='tcsubj'){tc.subj=el.value;return}if(el.id==='tcgr'){tc.grade=+el.value;return}if(d.tca){const [i,j]=d.tca.split('|').map(Number);tc.qs[i].a=j;return}if(el.id==='tcshow'){tc.show=el.checked;return}}
+ if(el.id==='tasubj'&&tc){tc.subj=el.value;return}if(el.id==='tagr'&&tc){tc.grade=+el.value;return}
+ if(view==='tguest'&&tg&&d.tgv){const [i,j]=d.tgv.split('|').map(Number);tg.ans[i]=j;return}});
+
+function tcAI(){const a=tc.ai;modal(`<!--PU-19--><h2 style="margin-top:0">${t('ta_t')}</h2><p class="mut">${t('ta_s')}</p>
+ <div class="row"><div><label class="l" for="tasubj">${t('tc_subj')}</label><select class="f" id="tasubj">${TSUBJ.map(s=>`<option value="${s}" ${tc.subj===s?'selected':''}>${t('tc_s_'+s)}</option>`).join('')}</select></div><div><label class="l" for="tagr">${t('tc_grade')}</label><select class="f" id="tagr">${Array.from({length:12},(_,i)=>`<option ${tc.grade===i+1?'selected':''}>${i+1}</option>`).join('')}</select></div></div>
+ <label class="l" for="tatop">${t('ta_topic')}</label><input type="text" id="tatop" value="${esc(a.topic)}" placeholder="${esc(t('ta_topic_ph'))}" maxlength="80">
+ <label class="l">${t('ta_photo')}</label>${a.img?`<div style="display:flex;gap:10px;align-items:center"><img src="${a.img}" alt="" style="width:64px;height:84px;object-fit:cover;border-radius:8px"><span style="font-size:13px">${t('ta_photo_ok')}<br><button class="lnk" data-tarm>${t('ta_rm')}</button></span></div>`:`<input type="file" id="tafile" accept="image/*" capture="environment">`}
+ <label class="l">${t('ta_n')}</label><div class="cats">${[5,10,15,20].map(v=>`<button class="cat ${a.n===v?'on':''}" data-tan="${v}">${v}</button>`).join('')}</div>
+ <label class="l">${t('ta_lv')}</label><div class="cats">${[1,2,3].map(v=>`<button class="cat ${a.lvl===v?'on':''}" data-talv="${v}">${t('ta_lv'+v)}</button>`).join('')}</div>
+ ${tcNeedKey(tc.ty)?`<label class="l">${t('ta_kind')}</label><div class="cats">${[['mc',t('tc_mc')],['tf',t('tc_tf')],['mix',t('ta_mix')]].map(([k,l])=>`<button class="cat ${a.kind===k?'on':''}" data-tak="${k}">${l}</button>`).join('')}</div>`:''}
+ <div id="tabox"></div><button class="btn" style="margin-top:12px" data-tagen>${t('ta_go')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('cancel')}</button>`)}
+async function tcAIrun(){if(tcAIrun.busy)return;tcAIrun.busy=1;const a=tc.ai;a.topic=($('#tatop')?.value||a.topic).trim();tc.subj=$('#tasubj')?.value||tc.subj;tc.grade=+($('#tagr')?.value||tc.grade);
+ const b=$('#tabox');if(b)b.innerHTML=`<p><span class="spin"></span>${t('ta_wait')}</p>`;
+ try{const r=await tcAIgen({img:a.img,subj:tc.subj,grade:tc.grade,topic:a.topic,n:a.n,lvl:a.lvl,kind:tcNeedKey(tc.ty)?a.kind:'mc'});let qs=r.qs;if(!tcNeedKey(tc.ty))qs=qs.map(q=>({...q,a:null}));
+  if(!tc.ti)tc.ti=(a.topic?a.topic+' · ':'')+t('tc_s_'+tc.subj)+' '+tc.grade;tc.qs.push(...qs);closeModal();render();toast(!r.real&&a.img?t('ta_photo_mock'):t(r.real?'ta_ok_real':'ta_ok_mock',{n:qs.length}))}finally{tcAIrun.busy=0}}
+function tcPasteP(){modal(`<!--PU-20--><h2 style="margin-top:0">${t('tp_t')}</h2><p class="mut" style="font-size:14px">${t('tp_s')}</p>
+ <textarea id="tcpastet" style="min-height:220px;font-family:inherit" placeholder="${esc(t('tp_ph'))}"></textarea><p class="mut" id="tcpv" style="font-size:13px">${t('tp_none')}</p>
+ <button class="btn" data-tcpaste>${t('tp_add')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('cancel')}</button>`)}
+function tcParse(txt){const out=[];let cur=null;const QN=/^(câu|cau|question|q|bài|bai)\s*\d+\s*[.:)\-]?\s*/i,NUM=/^\d+\s*[.)]\s+/;
+ const push=()=>{if(cur&&cur.q.trim()){if(cur.o.length<2){cur.k='text';cur.o=[];cur.a=null}else if(cur.a!=null&&cur.a>=cur.o.length)cur.a=null;out.push(cur)}cur=null};
+ String(txt||'').split(/\r?\n/).forEach(raw=>{const s=raw.trim();if(!s)return;
+  const ans=/^(đáp án|dap an|đ\/a|answer|ans|key)\s*(đúng)?\s*[:：]?\s*([A-Fa-f])\s*$/i.exec(s);if(ans&&cur){cur.a='ABCDEF'.indexOf(ans[3].toUpperCase());return}
+  const op=/^(\*?)\s*([A-Fa-f])\s*[.)\]:]\s*(.+)$/.exec(s);
+  if(op&&cur&&op[2].toUpperCase().charCodeAt(0)-65===cur.o.length){let x=op[3].trim(),ok=!!op[1];if(/(\s\*|\((đúng|correct)\))$/i.test(x)){ok=true;x=x.replace(/\s*(\*|\((đúng|correct)\))$/i,'')}cur.o.push(x);if(ok)cur.a=cur.o.length-1;return}
+  if(cur&&!cur.o.length&&!QN.test(s)&&!NUM.test(s)){cur.q+=' '+s;return}
+  push();cur={k:'mc',q:s.replace(QN,'').replace(NUM,''),o:[],a:null}});
+ push();return out.slice(0,60)}
+/* ---- MH-30: Phụ huynh hỏi nhau trong nhóm lớp (dùng Hỏi nhanh) + nối sang Thuê đồ (đồng phục, đồ biểu diễn) ---- */
+SCR.tpar=['MH-30','Phụ huynh lớp · Hỏi nhau','Class parents · Ask each other'];SCR_NOARG.push('tpar');
+Object.assign(I18N.vi,{pq:'Phụ huynh hỏi nhau',pq_s:'Hỏi cả nhóm phụ huynh lớp: mua sách gì, học thêm ở đâu, chọn quà cho cô… Phụ huynh trả lời ngay trên link Zalo.',pq_ask:'⚡ Hỏi các phụ huynh trong lớp',pq_sug:'Câu hỏi hay gặp (bấm để hỏi)',pq_recent:'Đang được hỏi trong lớp',
+pq_tpl:[['Lớp mình nên mua sách tham khảo nào?',['Sách giáo viên gợi ý','Bộ bài tập cuối tuần','Không cần mua thêm']],['Cho con học thêm Toán ở đâu?',['Học thêm ở trường','Trung tâm gần nhà','Học online','Bố mẹ tự kèm']],['Quà 20/11 cho cô, cả lớp góp chung?',['Góp chung 50k/bạn','Mỗi nhà tự tặng','Tặng hoa và thiệp tự làm']],['Đón con chung (đi chung xe) khu nhà mình?',['Có, tôi tham gia','Thỉnh thoảng','Không']],['Trang phục văn nghệ: thuê chung hay tự may?',['Thuê chung cả lớp','Tự may','Mua sẵn']]],
+pq_rent:'👔 Thuê đồng phục, đồ biểu diễn',pq_rent_s:'Áo dài, đồ văn nghệ, đồng phục dùng 1 lần, thuê theo ngày từ phụ huynh khác, rẻ hơn mua mới.',rc_school:'Đồng phục · Biểu diễn',tc_par_cta:'👪 Phụ huynh lớp: hỏi nhau, thuê đồ biểu diễn',tc_par_cta_s:'Mua sách gì, học thêm ở đâu, thuê trang phục văn nghệ cho con'});
+Object.assign(I18N.en,{pq:'Parents ask each other',pq_s:'Ask your class parents: which books to buy, where to find a tutor, a gift for the teacher… Parents answer right from the chat link.',pq_ask:'⚡ Ask the class parents',pq_sug:'Common questions (tap to ask)',pq_recent:'Being asked in the class',
+pq_tpl:[['Which extra workbook should our class buy?',['The one the teacher suggests','Weekend practice set','No need to buy']],['Where should our kids get maths tutoring?',['At school','A centre nearby','Online','Parents help at home']],['Teacher appreciation gift: pool together?',['Pool 2 USD each','Each family gives','Flowers and handmade cards']],['Carpool for school pick-up in our area?',['Yes, count me in','Sometimes','No']],['Show costume: rent together or make it?',['Rent together as a class','Make it','Buy one']]],
+pq_rent:'👔 Rent uniforms and show costumes',pq_rent_s:'Áo dài, stage costumes, one-off uniforms, rented by the day from other parents, cheaper than buying.',rc_school:'Uniforms · Costumes',tc_par_cta:'👪 Class parents: ask each other, rent costumes',tc_par_cta_s:'Which books, which tutor, costumes for the school show'});
+RCAT.school=['#2a9d8f','🎒'];
+RILL.school=c=>`<svg viewBox="0 0 60 60"><path d="M20 10 L30 14 L40 10 L52 18 L46 28 L42 25 L42 52 L18 52 L18 25 L14 28 L8 18 Z" fill="${c}"/><path d="M26 12 L30 20 L34 12" fill="#fff"/><rect x="24" y="30" width="12" height="3" rx="1.5" fill="#ffc93c"/></svg>`;
+function tcRentSeed(){const R=S.rent;if(R.items.some(x=>x.id==='rs1'))return;const it=(id,vi,en,owner,price,dep,dist,color,size,dvi,den)=>({id,cat:'school',n:{vi,en},owner,price,dep,dist,rate:4.8,nr:5+hsh(id)%20,color,occ:['party'],size,d:{vi:dvi,en:den},bk:[],st:hsh(id)%3});
+ R.items.push(it('rs1','Áo dài trắng học sinh (cỡ 8–12 tuổi)','White school áo dài (ages 8–12)','Mẹ bé Na',40000,150000,0.7,'#f1f1f1','8-12','Mặc 1 lần dịp khai giảng, đã giặt là. Có nhiều cỡ.','Worn once for the opening ceremony, cleaned. Several sizes.'),
+ it('rs2','Bộ đồ múa văn nghệ 20/11 (bộ 10 chiếc)','Dance costume set (10 pieces)','Bố bé Bin',250000,800000,1.4,'#e85d75','6-10','Đủ 10 bộ cho cả nhóm múa, kèm băng đô, cho thuê theo ngày.','Ten matching costumes with headbands, rented by the day.'),
+ it('rs3','Đồng phục thể dục tiểu học','Primary PE uniform','Mẹ bé Sóc',20000,80000,1.9,'#3d5afe','S-M','Dùng khi con lỡ quên hoặc thi đấu hội khỏe.','Handy for sports day or a forgotten kit.'),
+ it('rs4','Trang phục dân tộc biểu diễn','Traditional ethnic stage costume','Cô Hạnh',60000,200000,2.6,'#9c6ade','7-12','Váy, khăn, vòng cổ. Hợp tiết mục văn nghệ, hội diễn.','Skirt, scarf, necklace. Great for school performances.'),
+ it('rs5','Vest học sinh, nơ cổ (lễ tốt nghiệp)','Kids suit and bow tie (graduation)','Bố bé Kem',50000,200000,3.1,'#264653','10-14','Dùng cho lễ ra trường, chụp kỷ yếu.','For graduation and yearbook photos.'));save()}
+function pqSeed(){S.qa=S.qa||[];if(S.qa.some(x=>x.pq))return;const now=Date.now(),m=60e3,P=t('pq_tpl');
+ [['Mẹ bé Na',0,[9,14,3]],['Bố bé Bin',1,[6,11,4,5]],['Mẹ bé Sóc',4,[12,3,2]]].forEach(([w,i,c],k)=>S.qa.push({id:'pq'+k+uid(),pq:1,owner:w,mode:'friends',q:P[i][0],opts:P[i][1].slice(),c,my:null,cm:k===0?[{n:'Mẹ bé Cốm',x:S.lang==='vi'?'Cô chủ nhiệm có gửi danh sách rồi đó ạ':'The teacher already shared a list'}]:[],created:now-(k+1)*40*m,end:now+(24-k)*3600e3,link:0}));save()}
+V.tpar=()=>{pqSeed();tcRentSeed();const qs=S.qa.filter(x=>x.pq||x.pqMine);
+ return `<h1>👪 ${t('pq')}</h1><p class="mut">${t('pq_s')}</p><button class="qkhero" data-tcpq=""><span class="z">⚡</span><span><b>${t('pq_ask')}</b><small>${t('qk_fr_s')}</small></span></button>
+ <h2>${t('pq_sug')}</h2><div class="cats" style="flex-wrap:wrap;gap:6px">${t('pq_tpl').map((x,i)=>`<button class="cat" data-tcpq="${i}">${esc(x[0])}</button>`).join('')}</div>
+ <h2>${t('pq_recent')}</h2>${qs.map(q=>{const tot=qkTot(q);return `<button class="card" style="display:block;text-align:left;width:100%" data-go="qa" data-arg="${q.id}"><h3 style="margin:0">${esc(L(q.q))}</h3><div class="meta"><span>${esc(qkWho(q))}</span><span>${t('qk_n',{n:num(tot)})}</span></div></button>`}).join('')}
+ <button class="mode" style="margin-top:14px" data-tcrent><span class="ic" style="background:#2a9d8f">👔</span><span><b>${t('pq_rent')}</b><small>${t('pq_rent_s')}</small></span></button>`};
+{const _p=qkPublish;qkPublish=function(){const pq=qk&&qk.pq,n=S.qa.length;_p();if(pq&&S.qa.length>n){S.qa[0].pqMine=1;save()}}}
 
 load();render();openHash();window.addEventListener('hashchange',openHash);
 }
