@@ -1,0 +1,55 @@
+rules_version = '2';
+// Luật bảo mật cho app Ýkiến. Dán toàn bộ file này vào Firebase Console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function shared(col) { return col in ['tasks', 'asks', 'polls', 'surveys', 'groups']; }
+    function parentOwner(col, id) { return get(/databases/$(db)/documents/$(col)/$(id)).data.owner == me(); }
+
+    // Mục chính: ai có link (đã vào app, kể cả ẩn danh) đều đọc được; chỉ người tạo được sửa/xóa.
+    match /{col}/{id} {
+      allow read: if signed() && shared(col);
+      allow create: if signed() && shared(col) && request.resource.data.owner == me()
+        && (!('j' in request.resource.data) || request.resource.data.j.size() < 900000);
+      allow update: if signed() && shared(col) && resource.data.owner == me() && request.resource.data.owner == me();
+      allow delete: if signed() && shared(col) && resource.data.owner == me();
+    }
+
+    // Bài nộp của học sinh: mỗi máy một bài; chỉ giáo viên (chủ bài) và chính học sinh đó đọc được.
+    // Sau khi nộp không sửa được đáp án, chỉ thêm lời nhắn.
+    match /tasks/{id}/subs/{u} {
+      allow read: if signed() && (u == me() || parentOwner('tasks', id));
+      allow create: if signed() && u == me() && request.resource.data.a.size() < 20000;
+      allow update: if signed() && u == me() && request.resource.data.a == resource.data.a
+        && request.resource.data.m.size() <= 140;
+      allow delete: if signed() && parentOwner('tasks', id);
+    }
+
+    // Phiếu bầu / câu trả lời khảo sát: mỗi máy một phiếu, ai cũng đọc để đếm kết quả.
+    match /{col}/{id}/{sub}/{u} {
+      allow read: if signed() && shared(col) && sub in ['votes', 'resp', 'cmts', 'mem'];
+      allow write: if signed() && col in ['asks', 'polls', 'surveys'] && sub in ['votes', 'resp'] && u == me()
+        && request.resource.data.size() < 12;
+    }
+
+    // Bình luận: ai cũng thêm được (giới hạn 140 ký tự), chủ câu hỏi xóa được.
+    match /{col}/{id}/cmts/{c} {
+      allow create: if signed() && col in ['asks', 'polls'] && request.resource.data.by == me()
+        && request.resource.data.x is string && request.resource.data.x.size() <= 140;
+      allow delete: if signed() && col in ['asks', 'polls'] && parentOwner(col, id);
+    }
+
+    // Nhóm chat: ai có link nhóm thì vào được; chỉ thành viên mới đọc và gửi tin.
+    match /groups/{g}/mem/{u} {
+      allow create, update: if signed() && u == me();
+      allow delete: if signed() && (u == me() || parentOwner('groups', g));
+    }
+    match /groups/{g}/msgs/{m} {
+      allow read: if signed() && exists(/databases/$(db)/documents/groups/$(g)/mem/$(me()));
+      allow create: if signed() && request.resource.data.by == me()
+        && exists(/databases/$(db)/documents/groups/$(g)/mem/$(me()))
+        && (!('x' in request.resource.data) || request.resource.data.x.size() <= 300);
+    }
+  }
+}
