@@ -3408,7 +3408,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-adclick],
 {const _m=V.me;V.me=()=>{const h=_m(),c=adRwCard();const i=h.indexOf('<h2');return c?(i>0?h.slice(0,i)+c+h.slice(i):h+c):h}}
 {const _r=V.rewards;V.rewards=()=>_r().replace('</h1>','</h1>'+adRwCard())}
 if(adMob())window.Capacitor.Plugins.AdMob.initialize({initializeForTesting:false}).catch(()=>{});
-/* ===== Nhật ký yêu thương (MH-47, PU-41, PU-42, PU-48) · Hồ sơ một người (MH-52, PU-43, PU-44) =====
+/* ===== Nhật ký yêu thương (MH-49, PU-41, PU-42, PU-48) · Hồ sơ một người (MH-54, PU-43, PU-44) =====
  Nhật ký yêu thương: trong Gói Gia đình (cả nhà) và trong Họ hàng đoàn kết (cả họ). Viết lời yêu thương, động viên, cảm ơn, chúc mừng, kỷ niệm;
  bắt buộc chọn mục, người đọc xem theo mục (không có dòng tin trộn lẫn vô tận). Hiện tên hoặc ẩn danh, kèm tối đa 3 ảnh.
  Lọc lời không hay: (1) lọc từ khóa ngay trên máy (từ thô tục, xúc phạm: chặn; lời dễ làm buồn: nhắc viết lại), (2) AI xem lại nếu có
@@ -3419,7 +3419,7 @@ if(adMob())window.Capacitor.Plugins.AdMob.initialize({initializeForTesting:false
  Bạn bè góp thêm một điều về nhau: chỉ hiện khi chủ hồ sơ đồng ý. Đồng bộ: hồ sơ nằm trong mem của từng nhóm, lời góp ở pfc/{tự động}. */
 const JR_AI_URL=null; // máy chủ kiểm duyệt riêng (POST {text} → {ok,why,suggest}); null = dùng AI của khung xem Claude nếu có, không thì chỉ lọc từ khóa
 const JR_HIDE=2; // số lượt báo cáo (từ các máy khác nhau) để bài tự ẩn với cả nhóm
-SCR.jr=['MH-47','Nhật ký yêu thương','Loving journal'];SCR.pf=['MH-52','Hồ sơ của tôi','My profile'];
+SCR.jr=['MH-49','Nhật ký yêu thương','Loving journal'];SCR.pf=['MH-54','Hồ sơ của tôi','My profile'];
 POP['PU-41']=['Nhật ký yêu thương · Viết lời yêu thương','Loving journal · Write'];POP['PU-42']=['Nhật ký yêu thương · Ẩn / báo cáo / xóa bài','Loving journal · Hide / report / delete'];
 POP['PU-43']=['Hồ sơ một người','Person profile'];POP['PU-44']=['Hồ sơ · Góp một điều về bạn','Profile · Add something about a friend'];POP['PU-48']=['Nhật ký yêu thương · Xem ảnh','Loving journal · Photo'];
 SCR_NOARG.push('pf');
@@ -3701,13 +3701,13 @@ const jrBtn=(a,big)=>{const cx=jrCtx(a);if(!cx)return '';jrWatch(cx);jrPosts(cx)
  return h.includes(k)?h.replace(k,b+k):h.includes(k2)?h.replace(k2,b+k2):h+b}}
 {const _c=V.clan;V.clan=()=>{const h=_c(),c=CL();if(!c)return h;const k='<div class="cltabs">';return h.includes(k)?h.replace(k,jrBtn('c:'+c.id)+k):h}}
 {const _b=cBoot;cBoot=function(ok){_b(ok);if(ok)famWatchPf()}}
-/* ===== Bạn thân thiết (MH-48, MH-49, PU-45) =====
+/* ===== Bạn thân thiết (MH-50, MH-51, PU-45) =====
  Sơ đồ bạn thân của riêng mỗi người: mình ở giữa, 3 vòng (Tri kỷ, Thân thiết, Bạn bè), màu theo nhóm (cấp 3, đại học, công ty…).
  Mức thân thiết là RIÊNG TƯ: không ai khác thấy mình xếp ai ở vòng nào (tránh tủi thân, so bì, khoe khoang).
  Dấu 💛 Bạn thân chỉ hiện khi CẢ HAI cùng đồng ý (mời qua link, người kia bấm Đồng ý). Hướng chăm sóc: nhắc sinh nhật, nhắc hỏi thăm khi lâu không liên lạc,
  kỷ niệm chung (chỉ mình xem), hồ sơ bạn chia sẻ (sở thích, sở trường, ước mơ) và góp một điều tốt về bạn.
  Đồng bộ: bfacc/{a_b} {a,b,an,bn,f,apf,bpf} = lời mời đã được đồng ý, mỗi bên giữ hồ sơ mình chia sẻ cho bên kia. Danh sách bạn và vòng thân thiết chỉ lưu trên máy. */
-SCR.bf=['MH-48','Bạn thân thiết · Sơ đồ bạn thân','Close friends · Friend map'];SCR.bfp=['MH-49','Bạn thân thiết · Hồ sơ một người bạn','Close friends · A friend'];
+SCR.bf=['MH-50','Bạn thân thiết · Sơ đồ bạn thân','Close friends · Friend map'];SCR.bfp=['MH-51','Bạn thân thiết · Hồ sơ một người bạn','Close friends · A friend'];
 POP['PU-45']=['Bạn thân thiết · Thêm / sửa bạn, lời mời bạn thân','Close friends · Add / edit friend, close-friend invite'];
 SCR_NOARG.push('bf');
 Object.assign(I18N.vi,{bf:'Bạn thân thiết',bf_hero_s:'Sơ đồ bạn thân của riêng bạn. Nhắc sinh nhật, nhắc hỏi thăm, giữ kỷ niệm.',
@@ -3826,11 +3826,11 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-bfhome],[
 document.addEventListener('change',async e=>{if(e.target&&e.target.id==='bfmf'&&e.target.files[0]){const u=await alFileUrl(e.target.files[0]);try{bfImg=await alShrink(u,800,.7);const b=$('#bfmp');if(b)b.innerHTML=`<img src="${bfImg}" alt="" style="width:90px;border-radius:10px;margin-top:6px">`}catch(x){}URL.revokeObjectURL(u)}});
 {const _g=go;go=function(v,a){if(v!=='bfp')bfDelQ=null;if(v!=='bfp')bfImg=null;return _g(v,a)}}
 {const _b=cBoot;cBoot=function(ok){_b(ok);if(ok)bfWatch()}}
-/* ===== Đồng nghiệp (MH-50, MH-51, PU-46, PU-47) =====
+/* ===== Đồng nghiệp (MH-52, MH-53, PU-46, PU-47) =====
  Nhóm đồng nghiệp: Trưa nay ăn gì (bình chọn + chọn giúp), Sinh nhật & quỹ (ai đã góp), Đổi ca / nghỉ phép (nhờ người đổi), Lời cảm ơn (theo mục, không có dòng tin trộn),
  Thiệp chung (chia tay, sinh nhật, chào thành viên mới: mỗi người một lời, xem thành thiệp). Bấm vào tên ai cũng xem được hồ sơ người đó chia sẻ (mục “Mọi nhóm”).
  Đồng bộ: teams/{tid} {owner,j:{n}}, teams/{tid}/mem/{máy} {n,bd,pf}, teams/{tid}/items/{id} {k,j} (k: lunch, lv phiếu, fund, fp đã góp, swap, kudo, card, cm lời trong thiệp). */
-SCR.co=['MH-50','Đồng nghiệp','Colleagues'];SCR.cot=['MH-51','Đồng nghiệp · Tiện ích nhóm (ăn trưa, sinh nhật & quỹ, đổi ca, lời cảm ơn, thiệp chung)','Colleagues · Team tools'];
+SCR.co=['MH-52','Đồng nghiệp','Colleagues'];SCR.cot=['MH-53','Đồng nghiệp · Tiện ích nhóm (ăn trưa, sinh nhật & quỹ, đổi ca, lời cảm ơn, thiệp chung)','Colleagues · Team tools'];
 POP['PU-46']=['Đồng nghiệp · Tạo mới (nhóm, bữa trưa, quỹ, đổi ca, lời cảm ơn, thiệp)','Colleagues · New (team, lunch, fund, swap, thanks, card)'];POP['PU-47']=['Đồng nghiệp · Xem thiệp chung','Colleagues · Group card'];
 SCR_NOARG.push('co');ADS.free.push('co','cot');
 const COT=['lunch','fund','swap','kudo','card'],COI={lunch:'🍱',fund:'🎂',swap:'🔁',kudo:'👏',card:'💌'},COKC=['help','idea','care','team'],COWHY=['farewell','bday','welcome','baby','wedding'];
