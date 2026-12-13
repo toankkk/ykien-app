@@ -199,6 +199,19 @@ main>.sid{display:block;width:max-content}
 .row3{display:grid;grid-template-columns:1fr 1.4fr .8fr;gap:8px}.tcseg{grid-template-columns:repeat(4,1fr)}.tcseg button{font-size:12px;padding:8px 4px}
 .tcst{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin:12px 0}.tcst div{background:var(--bg2);border-radius:14px;padding:10px;text-align:center}.tcst b{display:block;font-size:24px;color:var(--co)}.tcst span{font-size:12px;color:var(--mut)}
 .tcrow{border-bottom:1px solid var(--line);padding:8px 0}.tcrow summary{display:flex;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}.tcrow summary b.lo{color:var(--re)}
+/* Quảng cáo: dải nhỏ trên thanh điều hướng, cột hai bên trên máy tính, video ngắn, video có thưởng */
+#adbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));width:100%;max-width:480px;height:62px;z-index:5;background:var(--bg2);border-top:1px solid var(--line);padding:4px 10px 6px;display:flex;flex-direction:column}
+body.hasad .app{padding-bottom:150px}body.hasad #fab{bottom:calc(148px + env(safe-area-inset-bottom))}
+.adtag{display:flex;gap:10px;font-size:10px;line-height:1.2;color:var(--mut)}.adtag button{border:0;background:none;color:var(--mut);font-size:10px;padding:0;cursor:pointer}.adtag button:last-child{margin-left:auto}
+.adc{flex:1;display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:2px 0 0;text-align:left;cursor:pointer;color:var(--ink)}.adx{flex:1;min-width:0;display:flex;flex-direction:column}.adx b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.adx small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adgo{border:1.5px solid var(--co);color:var(--co);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700}.adgs{flex:1;min-height:0}
+.adside{position:fixed;top:90px;width:180px;min-height:420px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px;z-index:1;display:flex;flex-direction:column;gap:8px}#adsideL{left:calc(50% - 240px - 210px)}#adsideR{right:calc(50% - 240px - 210px)}
+.adc.tall{flex-direction:column;align-items:stretch;text-align:center;gap:12px;padding:16px 8px;background:linear-gradient(160deg,var(--co2),var(--bg2));border-radius:14px;min-height:180px;justify-content:center}.adc.tall .adx b{white-space:normal;font-size:17px}.adc.tall .adx small{white-space:normal;font-size:13px}.adc.tall .adgo{align-self:center;padding:6px 20px}
+.adside .adc.tall{flex:1}
+#adin{position:fixed;inset:0;background:rgba(10,8,15,.8);display:none;place-items:center;z-index:25;padding:16px}#adin.on{display:grid}#adin .in{background:var(--bg);border-radius:20px;padding:16px;max-width:400px;width:100%}
+.adtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.advid{position:relative;border-radius:14px;overflow:hidden}.adbarp{position:absolute;left:0;top:0;height:4px;background:var(--co);transition:width 1s linear;z-index:1}
+.adrw{border:1.5px dashed var(--ye);border-radius:16px;padding:12px;margin:10px 0;background:var(--bg2)}.adrw .row .btn{width:100%}
 </style>
 </head>
 <body>
@@ -1162,7 +1175,7 @@ const navH=[];
 function go(v,a=null){if(go.back){go.back=false;while(navH.length&&navH[navH.length-1].v===v)navH.pop()}else if(v!==view||a!==arg){navH.push({v:view,a:arg});if(navH.length>40)navH.shift()}if(v==='home')navH.length=0;view=v;arg=a;if(v==='survey')go.t0=Date.now();render();window.scrollTo(0,0)}
 function render(){renderNav();const vh=(V[view]||V.home)();$('#main').innerHTML=scrTag(V[view]?view:'home')+(view!=='home'&&!vh.includes('class="back"')?`<button class="back" data-goback>${t('back')}</button>`:'')+vh;const fb=$('#fab');if(fb){fb.textContent='⚡ '+t('qk');fb.classList.toggle('on',['home','quick','friends','me'].includes(view))}
  if(view==='qnew'&&qd)qd.pics.forEach((p,i)=>{const s=document.querySelector(`[data-slot="${i}"]`);if(s)s.prepend(p.c)});
- if(view==='picker')drawWheel();if(view==='shopres'){if(sp&&sp.photo&&!spImg){spImg=new Image();spImg.onload=spDraw;spImg.src=sp.photo}spDraw()}if(view==='group'){const c=$('#live');if(c)c.scrollTop=c.scrollHeight}}
+ if(view==='picker')drawWheel();if(view==='shopres'){if(sp&&sp.photo&&!spImg){spImg=new Image();spImg.onload=spDraw;spImg.src=sp.photo}spDraw()}if(view==='group'){const c=$('#live');if(c)c.scrollTop=c.scrollHeight}adsAfter()}
 function refreshLive(){const e=$('#live');if(!e)return;if(view==='group'){const g=S.social.groups.find(x=>x.id===arg);if(!g)return;const near=e.scrollHeight-e.scrollTop-e.clientHeight<80;e.innerHTML=chatHtml(g);if(near)e.scrollTop=e.scrollHeight;return}if(view==='qa'){const q=S.qa.find(x=>x.id===arg);if(q)e.innerHTML=qkLive(q);return}if(view==='poll'){const p=S.polls.find(x=>x.id===arg);if(p)e.innerHTML=pollLive(p)}else if(view==='res'){const s=S.surveys.find(x=>x.id===arg);if(s)e.innerHTML=resLive(s)}}
 
 document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data-cat],[data-addq],[data-rmq],[data-publish],[data-rmp],[data-unblur],[data-ai],[data-qpub],[data-vote],[data-cmt],[data-gift],[data-dored],[data-predict],[data-share],[data-asktpl],[data-askopt],[data-askadd],[data-askrm],[data-asksend],[data-csend],[data-vshare],[data-ggopen],[data-ggv],[data-ggc],[data-gpc],[data-fadd],[data-ci],[data-dq],[data-grnew],[data-grvote],[data-gv],[data-grspin],[data-ref],[data-qzf],[data-qza],[data-qzshare],[data-guest],[data-gvote],[data-grinv],[data-close],[data-copy],[data-topup],[data-saveprof],[data-reset],[data-doreset],[data-spin],[data-pksug],[data-wait]');if(!el)return;const d=el.dataset;
@@ -3299,6 +3312,102 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(!clArPick){clArPick=id;clArLast=null;clArDraw();const n=$('#clwrap').previousElementSibling;const c=CL();if(n&&n.classList.contains('note'))n.textContent=t('cn_arrow_pick',{x:(clP(c,id)||{}).n||''});return}
  const a=clArPick;clArPop(a,id)},true);
 
+/* ===== Quảng cáo (PU-38..PU-40): banner nhỏ ở tiện ích miễn phí, video có thưởng do người dùng tự chọn, video ngắn khi chuyển tiện ích (tối đa 2 lần/ngày)
+   Nguyên tắc: lịch sự, không làm phiền. KHÔNG bao giờ hiện ở Gói Gia đình (bình an, lịch giỗ, quỹ, chăm bố mẹ, album, người đã khuất), Họ hàng / gia phả,
+   tiện ích giáo viên và trang học sinh làm bài. Người dùng Gói không quảng cáo không thấy gì cả.
+   Chưa có tài khoản quảng cáo thật nên đang hiện "quảng cáo mẫu" (có nhãn rõ). Điền mã AdSense / AdMob vào ADS bên dưới là chạy thật (xem ADS.md). ===== */
+const ADS={
+ web:{client:null,bottom:null,side:null}, // AdSense: client 'ca-pub-…', mã ô (data-ad-slot) cho thanh cuối và cột bên. null = quảng cáo mẫu
+ app:{banner:null,interstitial:null,rewarded:null}, // AdMob (bản app đóng gói Capacitor): 'ca-app-pub-…/…'. null = quảng cáo mẫu
+ free:['home','survey','res','create','quick','qnew','poll','qask','qa','picker','rent','ritem','rmine','friends','quiz','rewards','me','shop','shopres','guest','qguest','gguest'], // nơi có banner
+ noInter:['guest','qguest','gguest','survey','create','qnew','qask','rnew'], // không chen video khi đang trả lời / soạn / là khách web
+ interPerDay:2,interGapMin:4,interFirstMin:2,interSkipSec:5, // video ngắn: tối đa 2 lần/ngày, cách nhau ≥ 4 phút, không trong 2 phút đầu, bỏ qua sau 5 giây
+ rewardPerDay:5,rewardSec:15,rewardPts:20, // video có thưởng: tối đa 5 lần/ngày
+ sideMinW:1100, // màn hình rộng hơn mức này (máy tính) mới hiện cột quảng cáo hai bên
+ price:29000 // Gói không quảng cáo mỗi tháng (mô phỏng)
+};
+POP['PU-38']=['Quảng cáo · Vì sao thấy, ẩn quảng cáo','Ads · Why this ad, remove ads'];POP['PU-39']=['Quảng cáo · Video có thưởng','Ads · Rewarded video'];POP['PU-40']=['Quảng cáo · Video ngắn khi chuyển tiện ích','Ads · Short video between tools'];
+Object.assign(I18N.vi,{ad_tag:'Quảng cáo',ad_hide:'Ẩn',ad_mock:'Quảng cáo mẫu. Khi nối mạng quảng cáo thật, bấm vào sẽ mở trang của nhà quảng cáo.',
+ad_c_tet:'🧧 Giỏ quà Tết sang trọng',ad_c_tet_s:'Giao tận nhà bố mẹ, kèm thiệp viết tay',ad_c_gio:'🍊 Mâm ngũ quả, hoa tươi',ad_c_gio_s:'Đặt trước ngày giỗ, giao tận nơi',ad_c_care:'💊 Máy đo huyết áp cho bố mẹ',ad_c_care_s:'Chính hãng, bảo hành 5 năm',
+ad_c_food:'🍜 Giảm 30% món ngon gần bạn',ad_c_food_s:'Đặt ngay, giao trong 25 phút',ad_c_fash:'👗 Thời trang mùa mới',ad_c_fash_s:'Giảm đến 50% cuối tuần này',ad_c_trip:'✈️ Vé máy bay giá tốt',ad_c_trip_s:'Về quê, du lịch cùng hội bạn',ad_c_send:'💸 Chuyển tiền về Việt Nam',ad_c_send_s:'Phí thấp, nhận trong 10 phút',ad_cta:'Xem',
+ad_why_t:'Vì sao bạn thấy quảng cáo?',ad_why_1:'Quảng cáo giúp các tiện ích như khảo sát, Hỏi nhanh, vòng quay, rủ đi ăn được miễn phí cho mọi người.',ad_why_2:'Chúng mình giữ quảng cáo lịch sự: chỉ một dải nhỏ phía dưới, video ngắn tối đa {n} lần một ngày và bỏ qua được sau {s} giây.',
+ad_why_3:'Không bao giờ có quảng cáo trong Gói Gia đình, lịch giỗ, album người đã khuất, Họ hàng và gia phả, hay trang học sinh làm bài.',ad_why_4:'Quảng cáo chọn theo dịp (gần Tết, gần ngày giỗ, việc chăm bố mẹ), không dùng nội dung tin nhắn hay ảnh của bạn.',
+ad_plan:'Gói không quảng cáo · {x}/tháng',ad_plan_on:'✓ Bạn đang dùng Gói không quảng cáo',ad_plan_off:'Tắt gói (mô phỏng)',ad_plan_done:'Đã bật Gói không quảng cáo (mô phỏng, chưa trừ tiền)',ad_plan_s:'Tắt mọi quảng cáo, kể cả video. Thanh toán thật sẽ có khi app lên chợ ứng dụng.',
+ad_rw_t:'🎬 Xem video, nhận quà',ad_rw_s:'Bạn tự chọn xem 1 video {s} giây. Hôm nay còn {n} lượt.',ad_rw_pts:'+{n} điểm',ad_rw_ai:'+1 ảnh AI miễn phí',ad_rw_none:'Hôm nay hết lượt rồi, mai quay lại nhé.',
+ad_rw_play:'Video quảng cáo mẫu đang chạy…',ad_rw_left:'Còn {s} giây để nhận quà',ad_rw_close:'Đóng (không nhận quà)',ad_rw_get:'🎁 Nhận quà',ad_rw_got_pts:'Đã cộng {n} điểm',ad_rw_got_ai:'Bạn có thêm 1 lượt ảnh AI miễn phí (đang có {n})',ad_ai_n:'Lượt ảnh AI miễn phí: {n}',ad_h_rw:'Xem video có thưởng',
+ad_in_t:'Video ngắn',ad_in_skip:'Bỏ qua ›',ad_in_wait:'Bỏ qua sau {s}s',ad_in_s:'Video quảng cáo mẫu. Tối đa {n} lần một ngày.',ad_in_noads:'Không muốn xem? Gói không quảng cáo'});
+Object.assign(I18N.en,{ad_tag:'Ad',ad_hide:'Hide',ad_mock:'Sample ad. With a real ad network, tapping opens the advertiser’s page.',
+ad_c_tet:'🧧 Premium Tết gift baskets',ad_c_tet_s:'Delivered to your parents, with a handwritten card',ad_c_gio:'🍊 Fruit trays & fresh flowers',ad_c_gio_s:'Order before the memorial day, delivered',ad_c_care:'💊 Blood pressure monitor for parents',ad_c_care_s:'Genuine, 5-year warranty',
+ad_c_food:'🍜 30% off great food nearby',ad_c_food_s:'Order now, delivered in 25 min',ad_c_fash:'👗 New season fashion',ad_c_fash_s:'Up to 50% off this weekend',ad_c_trip:'✈️ Cheap flights',ad_c_trip_s:'Go home or travel with friends',ad_c_send:'💸 Send money to Vietnam',ad_c_send_s:'Low fees, arrives in 10 minutes',ad_cta:'Open',
+ad_why_t:'Why am I seeing ads?',ad_why_1:'Ads keep tools like surveys, Quick ask, the random picker and outing votes free for everyone.',ad_why_2:'We keep ads polite: one small strip at the bottom, short videos at most {n} times a day, skippable after {s} seconds.',
+ad_why_3:'Never any ads in the Family pack, memorial calendar, album of loved ones who passed, Clan & family tree, or student quiz pages.',ad_why_4:'Ads are picked by occasion (Tết, memorial days, caring for parents), never from your messages or photos.',
+ad_plan:'Ad-free plan · {x}/month',ad_plan_on:'✓ You are on the ad-free plan',ad_plan_off:'Turn off (simulated)',ad_plan_done:'Ad-free plan on (simulated, nothing charged)',ad_plan_s:'Removes all ads, videos included. Real payment comes with the app store release.',
+ad_rw_t:'🎬 Watch a video, get a gift',ad_rw_s:'Your choice: watch one {s}-second video. {n} left today.',ad_rw_pts:'+{n} points',ad_rw_ai:'+1 free AI photo',ad_rw_none:'No more today, come back tomorrow.',
+ad_rw_play:'Sample ad video playing…',ad_rw_left:'{s}s left to get your gift',ad_rw_close:'Close (no gift)',ad_rw_get:'🎁 Get gift',ad_rw_got_pts:'{n} points added',ad_rw_got_ai:'1 more free AI photo (you have {n})',ad_ai_n:'Free AI photos: {n}',ad_h_rw:'Rewarded video',
+ad_in_t:'Short video',ad_in_skip:'Skip ›',ad_in_wait:'Skip in {s}s',ad_in_s:'Sample video ad. At most {n} times a day.',ad_in_noads:'Rather not? Ad-free plan'});
+const AD=()=>{const a=S.ads||(S.ads={premium:false,day:'',inter:0,lastInter:0,rw:0,aiFree:0});const d=new Date().toDateString();if(a.day!==d){a.day=d;a.inter=0;a.rw=0}return a};
+const adApp=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const adMob=()=>adApp()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob;
+const adT0=Date.now();
+const adGroup=v=>({survey:'home',res:'home',create:'home',qnew:'quick',poll:'quick',qask:'quick',qa:'quick',shopres:'shop',ritem:'rent',rmine:'rent',group:'friends',quiz:'friends'})[v]||v;
+const adOn=v=>!AD().premium&&ADS.free.includes(v);
+/* Chọn nội dung theo dịp: gần Tết, gần ngày giỗ trong lịch gia đình, có lịch chăm bố mẹ, ở nước ngoài; còn lại theo tiện ích đang dùng */
+function adPick(v){try{const td=fDay(),ly=lunarOf(td)[2],tet=[ly,ly+1].map(y=>LN.l2s(1,1,y)).filter(a=>a[0]).map(a=>dDiff(td,ymd(a))).find(n=>n>=0);
+ if(tet!=null&&tet<=45)return 'tet';const F=S.fam;if(F&&F.fid){if(evSorted().some(x=>x.ev.ty==='gio'&&x.n<=10))return 'gio';if((F.care||[]).length&&Math.random()<.5)return 'care'}}catch(e){}
+ if(S.lang!=='vi'&&Math.random()<.5)return 'send';
+ return {picker:'food',quick:'food',qa:'food',qask:'food',rent:'fash',ritem:'fash',rmine:'fash',shop:'fash',shopres:'fash',poll:'fash',qnew:'fash',friends:'trip',quiz:'trip'}[v]||['food','fash','trip'][Math.floor(Date.now()/36e5)%3]}
+const adCard=(k,cls)=>`<button class="adc ${cls||''}" data-adclick><span class="adx"><b>${t('ad_c_'+k)}</b><small>${t('ad_c_'+k+'_s')}</small></span><span class="adgo">${t('ad_cta')}</span></button>`;
+const adTag=()=>`<span class="adtag"><button data-adwhy>${t('ad_tag')} ⓘ</button><button data-adwhy>${t('ad_hide')} ✕</button></span>`;
+let adBarK=null,adBarT=0,adSideK=null,adGsLoaded=false,adPrev=null,adMobBanner=false;
+function adGs(){if(adGsLoaded||!ADS.web.client)return;adGsLoaded=true;const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(ADS.web.client);document.head.appendChild(s)}
+const adIns=(slot,fmt)=>`<ins class="adsbygoogle" style="display:block;width:100%;height:100%" data-ad-client="${esc(ADS.web.client)}" data-ad-slot="${esc(slot)}" ${fmt?`data-ad-format="${fmt}"`:''}></ins>`;
+const adPush=el=>{try{el.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(()=>(window.adsbygoogle=window.adsbygoogle||[]).push({}))}catch(e){}};
+/* Dải banner nhỏ phía trên thanh điều hướng: giữ nguyên khi chuyển màn trong cùng tiện ích, đổi nội dung tối đa mỗi 60 giây */
+function adBar(){let b=$('#adbar');if(!b){b=document.createElement('div');b.id='adbar';document.body.appendChild(b)}const on=adOn(view);document.body.classList.toggle('hasad',on);
+ if(adMob()&&ADS.app.banner){b.style.display='none';const P=window.Capacitor.Plugins.AdMob;if(on&&!adMobBanner){adMobBanner=true;P.showBanner({adId:ADS.app.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:64}).catch(()=>{})}else if(!on&&adMobBanner){adMobBanner=false;P.hideBanner().catch(()=>{})}return}
+ b.style.display=on?'':'none';if(!on)return;
+ if(ADS.web.client&&ADS.web.bottom&&!adApp()){if(adBarK!=='gs'){adBarK='gs';adGs();b.innerHTML=adTag()+`<div class="adgs">${adIns(ADS.web.bottom,'horizontal')}</div>`;adPush(b)}return}
+ const k=adPick(view);if(k!==adBarK&&(Date.now()-adBarT>6e4||adBarK==null)||!b.firstChild){adBarK=k;adBarT=Date.now();b.innerHTML=adTag()+adCard(k)}}
+/* Cột quảng cáo hai bên khi xem bản web trên máy tính (màn rộng) */
+function adSide(){let L=$('#adsideL'),R=$('#adsideR');if(!L){L=document.createElement('aside');L.id='adsideL';L.className='adside';R=document.createElement('aside');R.id='adsideR';R.className='adside';document.body.append(L,R)}
+ const on=adOn(view)&&!adApp()&&innerWidth>=ADS.sideMinW;L.style.display=R.style.display=on?'':'none';if(!on)return;
+ if(ADS.web.client&&ADS.web.side){if(adSideK!=='gs'){adSideK='gs';adGs();L.innerHTML=adTag()+adIns(ADS.web.side);R.innerHTML=adTag()+adIns(ADS.web.side);adPush(L);adPush(R)}return}
+ const k=adPick(view);if(k!==adSideK){adSideK=k;const o=['food','fash','trip'].concat(S.lang!=='vi'?['send']:[]).filter(x=>x!==k);L.innerHTML=adTag()+adCard(k,'tall');R.innerHTML=adTag()+adCard(o[Math.floor(Date.now()/6e4)%o.length],'tall')}}
+/* Video ngắn khi chuyển từ tiện ích này sang tiện ích khác: tối đa 2 lần/ngày, bỏ qua sau 5 giây */
+function adInter(){const a=AD(),g=adGroup(view),p=adPrev;adPrev=g;if(!p||p===g||a.premium||!adOn(view)||ADS.noInter.includes(view)||!ADS.free.includes(p))return;
+ if(a.inter>=ADS.interPerDay||Date.now()-a.lastInter<ADS.interGapMin*6e4||Date.now()-adT0<ADS.interFirstMin*6e4||$('#modal').classList.contains('on'))return;
+ a.inter++;a.lastInter=Date.now();save();
+ if(adMob()&&ADS.app.interstitial){const P=window.Capacitor.Plugins.AdMob;P.prepareInterstitial({adId:ADS.app.interstitial}).then(()=>P.showInterstitial()).catch(()=>{});return}
+ let o=$('#adin');if(!o){o=document.createElement('div');o.id='adin';document.body.appendChild(o)}let s=ADS.interSkipSec;const k=adPick(view);
+ const draw=()=>{o.innerHTML=`<div class="in">${popTag('PU-40')}<div class="adtop"><span class="adtag"><span>${t('ad_in_t')} · ${t('ad_tag')}</span></span><button class="btn sm ${s>0?'sec':'ink'}" ${s>0?'disabled':'data-adinx'}>${s>0?t('ad_in_wait',{s}):t('ad_in_skip')}</button></div>
+  <div class="advid"><div class="adbarp" style="width:${Math.round((1-Math.max(s,0)/ADS.interSkipSec)*100)}%"></div>${adCard(k,'tall')}</div><p class="mut" style="font-size:13px;margin:8px 0 0">${t('ad_in_s',{n:ADS.interPerDay})} <button class="lnk" data-adwhy>${t('ad_in_noads')}</button></p></div>`};
+ draw();o.classList.add('on');clearInterval(adInter.h);adInter.h=setInterval(()=>{s--;if(s<0){clearInterval(adInter.h);return}draw()},1000)}
+function adsAfter(){try{adBar();adSide();adInter()}catch(e){console.warn('ads',e)}}
+addEventListener('resize',()=>{if(S)adSide()});
+/* Video có thưởng: người dùng tự bấm xem, đủ thời gian mới nhận quà */
+const adRwCard=()=>{const a=AD();if(a.premium)return '';const n=Math.max(0,ADS.rewardPerDay-a.rw);
+ return `<div class="adrw"><b>${t('ad_rw_t')}</b><p class="mut" style="margin:2px 0 8px;font-size:14px">${n?t('ad_rw_s',{s:ADS.rewardSec,n}):t('ad_rw_none')}</p>
+ ${n?`<div class="row" style="gap:8px"><button class="btn sm" data-adrw="pts">${t('ad_rw_pts',{n:ADS.rewardPts})}</button><button class="btn sm sec" data-adrw="ai">${t('ad_rw_ai')}</button></div>`:''}${a.aiFree?`<p class="mut" style="font-size:13px;margin:6px 0 0">${t('ad_ai_n',{n:a.aiFree})}</p>`:''}</div>`};
+function adGive(kind){const a=AD();a.rw++;if(kind==='ai'){a.aiFree++;toast(t('ad_rw_got_ai',{n:a.aiFree}))}else{addPts(ADS.rewardPts,{vi:I18N.vi.ad_h_rw,en:I18N.en.ad_h_rw});toast(t('ad_rw_got_pts',{n:ADS.rewardPts}))}save();render()}
+function adReward(kind){const a=AD();if(a.rw>=ADS.rewardPerDay){toast(t('ad_rw_none'));return}
+ if(adMob()&&ADS.app.rewarded){const P=window.Capacitor.Plugins.AdMob;P.prepareRewardVideoAd({adId:ADS.app.rewarded}).then(()=>P.showRewardVideoAd()).then(r=>{if(r)adGive(kind)}).catch(()=>{});return}
+ let s=ADS.rewardSec;const k=adPick(view);
+ const draw=()=>{if(!$('#modal').classList.contains('on')&&s<ADS.rewardSec){clearInterval(adReward.h);return}
+  modal(`<!--PU-39--><div class="adtop"><span class="adtag"><span>${t('ad_tag')}</span></span><b style="font-size:14px">${s>0?t('ad_rw_left',{s}):'✓'}</b></div><p class="mut" style="font-size:13px;margin:4px 0 8px">${t('ad_rw_play')}</p>
+  <div class="advid"><div class="adbarp" style="width:${Math.round((1-Math.max(s,0)/ADS.rewardSec)*100)}%"></div>${adCard(k,'tall')}</div>
+  ${s>0?`<button class="btn sec" style="margin-top:10px" data-adrwx>${t('ad_rw_close')}</button>`:`<button class="btn" style="margin-top:10px" data-adrwok="${kind}">${t('ad_rw_get')}</button>`}`)};
+ draw();clearInterval(adReward.h);adReward.h=setInterval(()=>{s--;if(s<0){clearInterval(adReward.h);return}draw()},1000)}
+function adWhy(){const a=AD();modal(`<!--PU-38--><h2 style="margin-top:0">${t('ad_why_t')}</h2><p>${t('ad_why_1')}</p><p>${t('ad_why_2',{n:ADS.interPerDay,s:ADS.interSkipSec})}</p><p>${t('ad_why_3')}</p><p class="mut">${t('ad_why_4')}</p>
+ ${a.premium?`<p><b>${t('ad_plan_on')}</b></p><button class="btn sec" data-adplan="0">${t('ad_plan_off')}</button>`:`<button class="btn" data-adplan="1">${t('ad_plan',{x:money(ADS.price)})}</button><p class="mut" style="font-size:13px">${t('ad_plan_s')}</p>`}
+ <button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-adclick],[data-adwhy],[data-adinx],[data-adrw],[data-adrwx],[data-adrwok],[data-adplan]');if(!el)return;e.preventDefault();e.stopPropagation();const d=el.dataset;
+ if(d.adinx!=null||(d.adwhy!=null&&el.closest('#adin'))){$('#adin').classList.remove('on');clearInterval(adInter.h)}
+ if(d.adclick!=null){toast(t('ad_mock'))}else if(d.adwhy!=null)adWhy();else if(d.adrw)adReward(d.adrw);else if(d.adrwx!=null){clearInterval(adReward.h);$('#modal').classList.remove('on')}
+ else if(d.adrwok){clearInterval(adReward.h);$('#modal').classList.remove('on');adGive(d.adrwok)}
+ else if(d.adplan){AD().premium=d.adplan==='1';save();$('#modal').classList.remove('on');if(AD().premium)toast(t('ad_plan_done'));render()}},true);
+{const _m=V.me;V.me=()=>{const h=_m(),c=adRwCard();const i=h.indexOf('<h2');return c?(i>0?h.slice(0,i)+c+h.slice(i):h+c):h}}
+{const _r=V.rewards;V.rewards=()=>_r().replace('</h1>','</h1>'+adRwCard())}
+if(adMob())window.Capacitor.Plugins.AdMob.initialize({initializeForTesting:false}).catch(()=>{});
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
