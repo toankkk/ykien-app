@@ -41,6 +41,8 @@ Dữ liệu của mục chính nằm trong trường `j` (chuỗi JSON) vì Fire
 | `families/{id}/log/{auto}` | nhật ký chỉ thêm: `k` = ok/tired/help (bố mẹ báo), med (đã uống), call (con đã gọi); `d` = ngày theo giờ nhà bố mẹ |
 | `families/{id}/items/{id}` | lịch giỗ / ngày lễ (`k=ev`, ngày âm hoặc dương, việc + chi phí theo từng năm), việc chăm bố mẹ (`k=care`), danh sách quỹ (`k=fundc`); dữ liệu trong `j` |
 | `families/{id}/fund/{auto}` | sổ quỹ chỉ thêm: `f` quỹ, `k` = in/out/void, `amt`, `who`, `x`, `img` (ảnh hóa đơn nén, < 400 KB), `ref` (dòng bị hủy) |
+| `families/{id}/items/{id}` (`k=albp`) | album gia đình: người thân ở xa / đã khuất (`kind` far/mem, tên, quan hệ, nơi ở, năm, `evId` = ngày giỗ, trang phục hay mặc, `cover` = ảnh dùng để ghép) |
+| `families/{id}/pics/{id}` | ảnh album: `pid` (người thân hoặc `fam` = ảnh chung), `ty` img/link, `img` (ảnh nén ≤1024px, < 900 KB), `url` (link video), `comp` (ảnh ghép AI: những ai, AI thật hay thử). Video tải lên chỉ lưu trên máy (IndexedDB) vì gói Spark không có Storage |
 
 Luật bảo mật: `firestore.rules` (dán vào Firebase Console → Firestore → Rules).
 

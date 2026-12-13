@@ -76,8 +76,16 @@ service cloud.firestore {
     // Lịch giỗ, việc chăm bố mẹ, danh sách quỹ: người trong nhà thêm / sửa / xóa.
     match /families/{f}/items/{i} {
       allow read, delete: if famMem(f);
-      allow create, update: if famMem(f) && request.resource.data.k in ['ev', 'care', 'fundc']
+      allow create, update: if famMem(f) && request.resource.data.k in ['ev', 'care', 'fundc', 'albp']
         && request.resource.data.j.size() < 200000;
+    }
+    // Album gia đình: ảnh người thân, ảnh chung, ảnh ghép AI. Chỉ người trong nhà xem / thêm / xóa.
+    match /families/{f}/pics/{p} {
+      allow read, delete: if famMem(f);
+      allow create, update: if famMem(f) && request.resource.data.by == me()
+        && request.resource.data.ty in ['img', 'link'] && request.resource.data.size() < 14
+        && (!('img' in request.resource.data) || request.resource.data.img.size() < 900000)
+        && (!('url' in request.resource.data) || request.resource.data.url.size() <= 500);
     }
     // Sổ quỹ chung: chỉ thêm, không sửa, không xóa (ghi nhầm thì thêm dòng hủy 'void').
     match /families/{f}/fund/{e} {
