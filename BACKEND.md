@@ -36,6 +36,9 @@ Dữ liệu của mục chính nằm trong trường `j` (chuỗi JSON) vì Fire
 | `polls/{id}/votes/{uid}`, `polls/{id}/cmts/{auto}` | phiếu, bình luận |
 | `surveys/{id}`, `surveys/{id}/resp/{uid}` | khảo sát, câu trả lời |
 | `groups/{id}`, `groups/{id}/mem/{uid}`, `groups/{id}/msgs/{auto}` | nhóm chat, thành viên, tin nhắn |
+| `families/{id}` | Nhà mình bình an: cài đặt chung trong `j` (tên nhà, giờ hẹn, múi giờ nhà bố mẹ, thuốc, lịch gọi) |
+| `families/{id}/mem/{uid}` | người trong nhà `n, role(parent/child), ph` |
+| `families/{id}/log/{auto}` | nhật ký chỉ thêm: `k` = ok/tired/help (bố mẹ báo), med (đã uống), call (con đã gọi); `d` = ngày theo giờ nhà bố mẹ |
 
 Luật bảo mật: `firestore.rules` (dán vào Firebase Console → Firestore → Rules).
 
@@ -46,6 +49,7 @@ npx firebase-tools emulators:start --only firestore,auth --project demo-ykien
 rồi trong trình duyệt: `localStorage.setItem('ykien-fb', JSON.stringify({projectId:'demo-ykien', apiKey:'x', emu:'localhost'}))` và tải lại trang.
 
 ## Việc nên làm tiếp
+- Nhà mình bình an: báo cho các con khi app đang đóng (quá giờ chưa báo khỏe, bố mẹ bấm "Muốn các con gọi") cần Firebase Cloud Messaging + Cloud Functions chạy theo lịch (gói Blaze) hoặc máy chủ riêng. Hiện chỉ báo khi app đang mở.
 - Đăng nhập Google/số điện thoại để một người dùng nhiều máy (hiện mỗi trình duyệt là một tài khoản ẩn danh).
 - Giấu đáp án khỏi học sinh và chấm điểm ở máy chủ (cần Cloud Functions, gói Blaze) hoặc máy chủ riêng.
 - Đếm phiếu ở máy chủ thay vì mỗi máy tự đếm (đỡ tốn lượt đọc khi đông người).

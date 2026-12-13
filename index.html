@@ -1972,6 +1972,234 @@ function cBoot(ok){if(!ok){if(view==='me')render();return}const now=Date.now(),d
  cWatch('feedS','surveys',list=>{let ch=0;list.forEach(d=>{if(d.owner===CLOUD.uid||S.surveys.find(x=>x.id===d._id))return;const o=cP(d.j);if(!o||!Array.isArray(o.qs))return;S.surveys.unshift(svFrom(d._id,d,o));ch=1});if(ch)cRefresh()},{order:['at','desc'],limit:30});
  cRefresh()}
 
+/* ===== Gói Gia đình · Nhà mình bình an (MH-31..MH-33, PU-21..PU-22) =====
+ Bố mẹ bấm 1 nút to mỗi sáng "Bố mẹ khỏe"; các con ở xa thấy dấu xanh. Quá giờ hẹn (mặc định 10:00) chưa bấm thì báo các con gọi về.
+ Nhắc uống thuốc (bố mẹ bấm "Đã uống", các con thấy), lịch chia nhau gọi điện cho bố mẹ, mời cả nhà qua link Zalo.
+ Đồng bộ: families/{fid} (cài đặt, trường j), families/{fid}/mem/{máy} (thành viên), families/{fid}/log/{tự động} (sự kiện, chỉ thêm không sửa).
+ Không có máy chủ: lưu trên máy này, xem thử được cả 2 màn hình trên 1 điện thoại.
+ Báo động chỉ hiện khi app đang mở; báo khi app đóng cần máy chủ gửi thông báo (FCM + Cloud Functions hoặc máy chủ riêng). */
+SCR.famstart=['MH-31','Nhà mình bình an · Bắt đầu / Nhận lời mời','Family safe · Start / Join'];SCR.famp=['MH-32','Nhà mình bình an · Màn hình bố mẹ','Family safe · Parents screen'];SCR.famc=['MH-33','Nhà mình bình an · Cả nhà (con cháu)','Family safe · Family dashboard'];
+POP['PU-21']=['Nhà mình bình an · Mời cả nhà','Family safe · Invite family'];POP['PU-22']=['Nhà mình bình an · Thêm thuốc','Family safe · Add medicine'];
+SCR_NOARG.push('famstart','famp','famc');
+Object.assign(I18N.vi,{fm:'Nhà mình bình an',fm_hero_s:'Bố mẹ bấm 1 nút mỗi sáng, các con ở xa yên tâm. Nhắc thuốc, chia lịch gọi điện.',
+fm_who:'Bạn là ai trong nhà?',fm_i_par:'👵 Tôi là bố / mẹ',fm_i_par_s:'Mỗi sáng bấm 1 nút cho các con yên tâm',fm_i_kid:'👨‍👩‍👧 Tôi là con / cháu',fm_i_kid_s:'Theo dõi bố mẹ, nhắc thuốc, chia lịch gọi',
+fm_intro:'Mỗi sáng bố mẹ chỉ cần bấm một nút to “Bố mẹ khỏe”. Các con ở xa thấy dấu xanh là yên tâm. Quá giờ hẹn chưa thấy bấm, app báo các con gọi về hỏi thăm. Không quảng cáo, không khoe, chỉ người trong nhà thấy.',
+fm_myname:'Tên bạn (cả nhà sẽ thấy)',fm_myname_ph_k:'VD: Anh Hai, Chị Ba, Út',fm_myname_ph_p:'VD: Bố, Mẹ, Ông Năm',fm_home:'Tên nhà',fm_home_def:'Nhà mình',fm_par:'Gọi bố mẹ là',fm_par_def:'Bố mẹ',fm_dl:'Giờ hẹn báo muộn nhất',fm_dl_s:'Quá giờ này chưa thấy bố mẹ bấm, app báo các con.',
+fm_create:'Tạo nhà và mời cả nhà',fm_need_name:'Bạn nhập tên nhé',fm_created:'Đã tạo “{x}”. Giờ mời bố mẹ và anh chị em vào nhé.',
+fm_inv_t:'Bạn được mời vào “{x}”',fm_inv_p:'Các con mời {x} dùng “Nhà mình bình an”',fm_inv_p_s:'Mỗi sáng chỉ cần bấm 1 nút xanh để các con biết bố mẹ khỏe. Bố mẹ là ai ạ?',
+fm_inv_k_s:'Cùng anh chị em theo dõi bố mẹ mỗi ngày và chia lịch gọi điện.',fm_join:'Vào nhà',fm_joined:'Đã vào “{x}”',fm_bo:'Bố',fm_me:'Mẹ',fm_ong:'Ông',fm_ba:'Bà',fm_bome:'Bố mẹ (dùng chung máy)',fm_other_name:'Tên khác',
+fm_hi:'Chào {x}!',fm_ok:'Bố mẹ khỏe',fm_okn:'{x} khỏe',fm_ok_s:'Bấm 1 lần mỗi sáng để các con yên tâm',fm_tired:'😐 Hơi mệt',fm_help:'📞 Muốn các con gọi',
+fm_done_ok:'Đã báo các con lúc {x}',fm_done_ok_s:'Các con yên tâm rồi ạ. Chúc {y} một ngày vui!',fm_done_tired:'Đã báo các con: hơi mệt ({x})',fm_done_help:'Đã nhắn các con gọi về ({x})',fm_done_help_s:'Các con sẽ gọi sớm ạ.',fm_redo:'Bấm nhầm? Chọn lại',
+fm_meds:'💊 Thuốc hôm nay',fm_took:'Đã uống',fm_took_at:'✓ Đã uống {x}',fm_nomeds:'Chưa có thuốc nào. Các con thêm trong phần Cài đặt.',fm_med_due:'Đến giờ uống thuốc: {x}',
+fm_call_will:'📞 Hôm nay {x} sẽ gọi cho {y}',fm_call_did:'📞 {x} đã gọi cho {y} lúc {z}',fm_see_all:'👨‍👩‍👧 Xem cả nhà',
+fm_st_ok:'{x} báo khỏe lúc {y}',fm_st_tired:'{x} báo hơi mệt lúc {y}',fm_st_help:'{x} muốn các con gọi về ({y})',fm_st_help_s:'Gọi ngay cho bố mẹ nhé.',fm_st_wait:'{x} chưa báo hôm nay',fm_st_wait_s:'Bố mẹ thường báo trước {y} (giờ ở nhà).',
+fm_st_late:'Đã {y} mà chưa thấy {x} báo',fm_st_late_s:'Gọi về hỏi thăm bố mẹ nhé.',fm_call:'📞 Gọi điện',fm_zalo:'💬 Mở Zalo',fm_week:'7 ngày qua',fm_by:'bởi {x}',
+fm_med_not:'chưa uống',fm_med_wait:'chưa đến giờ',fm_rota:'📅 Lịch gọi cho bố mẹ',fm_rota_s:'Mỗi ngày một người gọi, ai cũng có lượt, không ai phải nhắc ai.',fm_today:'Hôm nay',fm_i_called:'✓ Mình đã gọi cho bố mẹ hôm nay',fm_called:'{x} đã gọi lúc {y}',fm_no_kids:'Mời anh chị em vào nhà (hoặc thêm tên trong Cài đặt) để chia lịch.',
+fm_mem:'👨‍👩‍👧 Người trong nhà',fm_role_p:'bố mẹ',fm_role_k:'con cháu',fm_you:'bạn',fm_invite:'+ Mời thêm người',fm_preview:'👀 Xem màn hình của bố mẹ',fm_preview_bar:'Bạn đang xem thử màn hình của bố mẹ.',fm_preview_cloud:'Đây là bản xem thử. Chỉ bố mẹ bấm trên máy của bố mẹ mới tính.',
+fm_set:'⚙️ Cài đặt',fm_pph:'Số điện thoại của bố mẹ (để gọi nhanh)',fm_myph:'Số điện thoại của bạn (tùy chọn)',fm_extra:'Anh chị em chưa dùng app (mỗi dòng một tên, vẫn có lượt gọi)',fm_save:'Lưu cài đặt',fm_saved:'Đã lưu, cả nhà đều thấy',fm_rm:'Xóa',fm_med_add:'+ Thêm thuốc',
+fm_med_n:'Tên thuốc',fm_med_n_ph:'VD: Thuốc huyết áp',fm_med_t:'Giờ uống',fm_med_w:'Của ai (tùy chọn)',fm_med_w_ph:'VD: Bố',fm_med_ok:'Thêm',fm_med_need:'Nhập tên thuốc nhé',
+fm_notif:'🔔 Bật thông báo trên máy này',fm_notif_on:'🔔 Đã bật thông báo',fm_notif_no:'Máy này chưa cho phép thông báo. Vào Cài đặt của trình duyệt để bật.',
+fm_note:'Lưu ý: hiện app chỉ báo khi đang mở. Muốn báo cả khi tắt app (như tin nhắn Zalo) cần thêm máy chủ gửi thông báo, sẽ làm ở bước sau.',fm_local:'📱 Đang lưu trên máy này. Khi nối máy chủ, cả nhà sẽ thấy cùng lúc trên máy của mình.',fm_sync:'☁️ Cả nhà đang thấy cùng dữ liệu',
+fm_inv_title:'Mời cả nhà vào “{x}”',fm_inv_par:'👵 Mời bố mẹ',fm_inv_par_s:'Gửi vào Zalo của bố mẹ. Bố mẹ bấm link, chọn “Bố” hoặc “Mẹ” là xong.',fm_inv_kid:'👨‍👩‍👧 Mời anh chị em',fm_inv_kid_s:'Cùng theo dõi bố mẹ và chia lịch gọi điện.',
+fm_msg_p:'{x} ơi, con cài giúp bố mẹ “Nhà mình bình an”. Bố mẹ bấm vào link này, chọn Bố hoặc Mẹ. Mỗi sáng chỉ cần bấm nút xanh “Bố mẹ khỏe” là các con yên tâm ạ: {u}',fm_msg_k:'Mình vừa lập “{x}” để anh chị em cùng theo dõi bố mẹ mỗi ngày, nhắc bố mẹ uống thuốc và chia lịch gọi điện. Vào đây nhé: {u}',
+fm_inv_local:'Chưa nối máy chủ nên người nhận chỉ xem được cài đặt, chưa thấy dữ liệu của nhau.',fm_copy:'Chép link',fm_copied:'Đã chép link',fm_inv_tip:'Mẹo: trên điện thoại của bố mẹ, bấm Chia sẻ → “Thêm vào MH chính” để lần sau bố mẹ mở nhanh như app.',
+fm_n_late:'Đã {y} mà {x} chưa báo khỏe. Gọi về hỏi thăm nhé.',fm_n_help:'{x} muốn các con gọi về.',fm_n_tired:'{x} báo hơi mệt hôm nay.',fm_leave:'Rời khỏi nhà này trên máy này',fm_leave_q:'Bấm lần nữa để rời. Dữ liệu trên máy này sẽ bị xóa.',fm_auto:'Mở app là vào thẳng màn hình bố mẹ'});
+Object.assign(I18N.en,{fm:'Family safe',fm_hero_s:'Parents tap one button each morning so faraway kids can relax. Medicine reminders, call rota.',
+fm_who:'Who are you in the family?',fm_i_par:'👵 I am a parent',fm_i_par_s:'Tap one button each morning',fm_i_kid:'👨‍👩‍👧 I am a child / grandchild',fm_i_kid_s:'Check on parents, medicine, call rota',
+fm_intro:'Each morning parents tap one big “We are fine” button. Kids far away see a green tick and relax. No tap by the agreed time and the app tells the kids to call. No ads, no showing off, only family can see it.',
+fm_myname:'Your name (family sees it)',fm_myname_ph_k:'e.g. Anna, Ben',fm_myname_ph_p:'e.g. Dad, Mum, Grandma',fm_home:'Home name',fm_home_def:'Our home',fm_par:'Call parents',fm_par_def:'Mum & Dad',fm_dl:'Latest check-in time',fm_dl_s:'If parents have not tapped by then, the kids get an alert.',
+fm_create:'Create home and invite family',fm_need_name:'Please enter your name',fm_created:'“{x}” created. Now invite parents and siblings.',
+fm_inv_t:'You are invited to “{x}”',fm_inv_p:'Your kids invite {x} to “Family safe”',fm_inv_p_s:'Just tap the green button each morning so the kids know you are well. Who are you?',
+fm_inv_k_s:'Check on parents together and share the call rota.',fm_join:'Join',fm_joined:'Joined “{x}”',fm_bo:'Dad',fm_me:'Mum',fm_ong:'Grandpa',fm_ba:'Grandma',fm_bome:'Both (shared phone)',fm_other_name:'Other name',
+fm_hi:'Hello {x}!',fm_ok:'We are fine',fm_okn:'{x} is fine',fm_ok_s:'Tap once each morning so the kids can relax',fm_tired:'😐 A bit tired',fm_help:'📞 Please call me',
+fm_done_ok:'Kids told at {x}',fm_done_ok_s:'They can relax now. Have a lovely day, {y}!',fm_done_tired:'Kids told: a bit tired ({x})',fm_done_help:'Asked the kids to call ({x})',fm_done_help_s:'They will call soon.',fm_redo:'Wrong button? Choose again',
+fm_meds:'💊 Medicine today',fm_took:'Taken',fm_took_at:'✓ Taken {x}',fm_nomeds:'No medicine yet. The kids can add it in Settings.',fm_med_due:'Time for medicine: {x}',
+fm_call_will:'📞 {x} will call {y} today',fm_call_did:'📞 {x} called {y} at {z}',fm_see_all:'👨‍👩‍👧 See the whole family',
+fm_st_ok:'{x} said fine at {y}',fm_st_tired:'{x} feel a bit tired ({y})',fm_st_help:'{x} want a call ({y})',fm_st_help_s:'Call your parents now.',fm_st_wait:'{x} have not checked in today',fm_st_wait_s:'They usually check in before {y} (home time).',
+fm_st_late:'It is {y} and no check-in from {x}',fm_st_late_s:'Give them a call.',fm_call:'📞 Call',fm_zalo:'💬 Open Zalo',fm_week:'Last 7 days',fm_by:'by {x}',
+fm_med_not:'not taken',fm_med_wait:'not yet',fm_rota:'📅 Who calls parents',fm_rota_s:'One person a day, everyone gets a turn, nobody has to remind anyone.',fm_today:'Today',fm_i_called:'✓ I called our parents today',fm_called:'{x} called at {y}',fm_no_kids:'Invite siblings (or add names in Settings) to share the rota.',
+fm_mem:'👨‍👩‍👧 Family members',fm_role_p:'parent',fm_role_k:'child',fm_you:'you',fm_invite:'+ Invite someone',fm_preview:'👀 See the parents screen',fm_preview_bar:'You are previewing the parents screen.',fm_preview_cloud:'This is a preview. Only taps on the parents’ phone count.',
+fm_set:'⚙️ Settings',fm_pph:'Parents’ phone number (quick call)',fm_myph:'Your phone number (optional)',fm_extra:'Siblings not on the app yet (one per line, they still get turns)',fm_save:'Save settings',fm_saved:'Saved for the whole family',fm_rm:'Remove',fm_med_add:'+ Add medicine',
+fm_med_n:'Medicine',fm_med_n_ph:'e.g. Blood pressure pill',fm_med_t:'Time',fm_med_w:'For whom (optional)',fm_med_w_ph:'e.g. Dad',fm_med_ok:'Add',fm_med_need:'Enter the medicine name',
+fm_notif:'🔔 Turn on notifications here',fm_notif_on:'🔔 Notifications on',fm_notif_no:'This device has not allowed notifications. Turn them on in browser settings.',
+fm_note:'Note: alerts only show while the app is open. Alerts with the app closed need a push server, coming in a later step.',fm_local:'📱 Saved on this device. Once a server is connected, the whole family sees the same data on their phones.',fm_sync:'☁️ The whole family sees the same data',
+fm_inv_title:'Invite family to “{x}”',fm_inv_par:'👵 Invite parents',fm_inv_par_s:'Send to their Zalo. They tap the link and pick “Dad” or “Mum”.',fm_inv_kid:'👨‍👩‍👧 Invite siblings',fm_inv_kid_s:'Check on parents together and share the call rota.',
+fm_msg_p:'{x}, I set up “Family safe” for you. Tap this link and pick Dad or Mum. Each morning just tap the green “We are fine” button so we know you are well: {u}',fm_msg_k:'I set up “{x}” so we can check on our parents every day, remind them about medicine and share who calls when. Join here: {u}',
+fm_inv_local:'No server yet, so people who join see the settings but not each other’s updates.',fm_copy:'Copy link',fm_copied:'Link copied',fm_inv_tip:'Tip: on the parents’ phone, tap Share → “Add to Home Screen” so it opens like an app next time.',
+fm_n_late:'It is {y} and {x} have not checked in. Give them a call.',fm_n_help:'{x} want you to call.',fm_n_tired:'{x} feel a bit tired today.',fm_leave:'Leave this home on this device',fm_leave_q:'Tap again to leave. Data on this device will be removed.',fm_auto:'Open straight to the parents screen'});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.qkhero.fam{background:#1f9d6b;color:#fff}.qkhero.fam .z{background:#fff}
+.fp{text-align:center}.fp .fpdate{font-size:20px;color:var(--mut);margin:4px 0 0}.fp .fphi{font-size:34px;margin:4px 0 14px}
+.fpbig{display:block;width:100%;min-height:200px;border:0;border-radius:28px;background:#1f9d6b;color:#fff;font-size:40px;font-weight:800;cursor:pointer;box-shadow:0 8px 0 #137a52;margin:6px 0 14px;line-height:1.15}
+.fpbig:active{transform:translateY(4px);box-shadow:0 4px 0 #137a52}.fpbig .ic{display:block;font-size:64px}
+.fp .fps{font-size:19px;color:var(--mut);margin:0 0 14px}.fprow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fpsm{border:0;border-radius:20px;min-height:84px;font-size:21px;font-weight:700;cursor:pointer;padding:10px}.fpsm.y{background:#ffe9a8;color:#5c4400}.fpsm.o{background:#ffd9cc;color:#8a2a12}
+.fpdone{border-radius:24px;padding:22px 14px;font-size:27px;font-weight:800;margin:6px 0 6px;line-height:1.3}.fpdone small{display:block;font-size:19px;font-weight:600;margin-top:6px}
+.fpdone.ok{background:#d5f2e5;color:#0d6b47}.fpdone.tired{background:#fff1c2;color:#5c4400}.fpdone.help{background:#ffe0d6;color:#8a2a12}
+.fp .lnk{font-size:17px;padding:10px}.fph2{font-size:26px;text-align:left;margin:22px 0 8px}
+.fpmed{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg2);border-radius:20px;padding:14px;margin:8px 0;text-align:left;font-size:22px}
+.fpmed b{font-size:24px}.fpmed button{border:0;border-radius:16px;background:var(--co);color:#fff;font-size:22px;font-weight:800;min-height:64px;padding:8px 18px;cursor:pointer;flex:none}
+.fpmed .tk{color:#0d6b47;font-weight:800;flex:none}.fpmed.due{outline:3px solid var(--co)}
+.fpcall{background:var(--bg2);border-radius:20px;padding:16px;font-size:21px;font-weight:600;margin:14px 0}
+.fmst{border-radius:20px;padding:16px;margin:10px 0;color:#fff}.fmst h2{margin:0;font-size:22px;line-height:1.3}.fmst p{margin:6px 0 0;opacity:.92}
+.fmst.ok{background:#1f9d6b}.fmst.tired{background:#e0a100}.fmst.help{background:#e8590c}.fmst.wait{background:var(--bg2);color:var(--ink)}.fmst.late{background:#d6336c}
+.fmst .row{margin-top:12px}.fmst a.btn{display:grid;place-items:center;text-decoration:none;background:#fff;color:#1d1a2b}.fmst.wait a.btn{background:var(--ink);color:var(--bg)}
+.fmwk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px;color:var(--mut)}.fmwk i{display:block;width:26px;height:26px;border-radius:50%;margin:4px auto 0;background:var(--line)}
+.fmwk i.ok{background:#1f9d6b}.fmwk i.tired{background:#e0a100}.fmwk i.help{background:#e8590c}.fmwk i.miss{background:none;border:2px dashed #d6336c;box-sizing:border-box}
+.fmrota{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px}.fmrota div{background:var(--bg);border-radius:10px;padding:6px 2px;overflow:hidden}.fmrota div.on{background:#1f9d6b;color:#fff;font-weight:700}
+.fmrota b{display:block;font-size:11px;opacity:.7}.fmbig{display:flex;gap:12px;align-items:center;width:100%;border:2px solid var(--line);border-radius:20px;padding:18px;background:var(--bg);text-align:left;cursor:pointer;margin:10px 0;font-size:16px}
+.fmbig b{display:block;font-size:20px}.fmbig small{color:var(--mut)}.fmbig.on{border-color:#1f9d6b;background:#e9f8f1;color:#1d1a2b}
+.fmpick{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fmpick button{min-height:90px;font-size:26px;font-weight:800;border-radius:20px;border:0;background:#1f9d6b;color:#fff;cursor:pointer}
+.fmpick button.w{grid-column:1/-1;min-height:70px;font-size:21px;background:var(--bg2);color:var(--ink)}
+.fmf label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}.fmf input,.fmf select,.fmf textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+</style>`);
+const FM=()=>S.fam||(S.fam={role:null,me:'',fid:null,name:'',par:'',dl:'10:00',tz:'Asia/Ho_Chi_Minh',meds:[],rota:{},extra:[],pph:'',ph:'',members:[],log:[],cl:0,auto:true});
+const myTZ=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Ho_Chi_Minh'}catch(e){return 'Asia/Ho_Chi_Minh'}};
+const fTZ=()=>(S.fam&&S.fam.tz)||'Asia/Ho_Chi_Minh';
+const fDay=(ms=Date.now())=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:fTZ(),year:'numeric',month:'2-digit',day:'2-digit'}).format(ms)}catch(e){return new Date(ms).toISOString().slice(0,10)}};
+const fHM=(ms=Date.now())=>{try{return new Intl.DateTimeFormat('en-GB',{timeZone:fTZ(),hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ms)}catch(e){return new Date(ms).toTimeString().slice(0,5)}};
+const fDow=d=>new Date(d+'T12:00:00Z').getUTCDay();
+const fWd=(d,f='short')=>new Date(d+'T12:00:00Z').toLocaleDateString(LOCALE[S.lang].loc,{weekday:f,timeZone:'UTC'});
+const fParN=()=>{const F=FM();return F.par||t('fm_par_def')};
+const fCfg=()=>{const F=FM();return {n:F.name,par:F.par,dl:F.dl,tz:F.tz,meds:F.meds,rota:F.rota,extra:F.extra,pph:F.pph,s:F.since}};
+function fApply(o){const F=FM();if(!o)return;if(o.n!=null)F.name=String(o.n).slice(0,40);if(o.par!=null)F.par=String(o.par).slice(0,30);if(/^\d\d:\d\d$/.test(o.dl))F.dl=o.dl;if(o.tz)F.tz=String(o.tz);
+ if(Array.isArray(o.meds))F.meds=o.meds.slice(0,12).map(m=>({id:String(m.id),n:String(m.n||'').slice(0,40),t:/^\d\d:\d\d$/.test(m.t)?m.t:'08:00',w:String(m.w||'').slice(0,20)}));
+ if(o.rota&&typeof o.rota==='object'){F.rota={};for(const k in o.rota)if(/^[0-6]$/.test(k))F.rota[k]=String(o.rota[k]).slice(0,30)}if(Array.isArray(o.extra))F.extra=o.extra.slice(0,10).map(x=>String(x).slice(0,30));if(o.pph!=null)F.pph=String(o.pph).slice(0,20);if(/^\d{4}-\d\d-\d\d$/.test(o.s))F.since=o.s}
+const fKids=()=>{const F=FM(),a=[];F.members.forEach(m=>{if(m.role!=='parent'&&!a.includes(m.n))a.push(m.n)});F.extra.forEach(n=>{if(n&&!a.includes(n))a.push(n)});return a};
+const fRotaWho=d=>{const F=FM(),k=fKids(),w=fDow(d),r=F.rota[w];if(r&&r!=='-')return r;if(r==='-'||!k.length)return '';return k[(w+6)%7%k.length]};
+const fToday=()=>FM().log.filter(e=>e.d===fDay());
+const fLast=(evs,ks)=>evs.filter(e=>ks.includes(e.k)).sort((a,b)=>a.at-b.at).pop();
+const fState=d=>{const F=FM(),ev=fLast(F.log.filter(e=>e.d===d),['ok','tired','help']);if(ev)return ev.k;if(d<fDay())return F.since&&d<F.since?'':'miss';return fHM()>=F.dl?'late':'wait'};
+const fTel=p=>String(p||'').replace(/[^\d+]/g,'');
+const fMedAt=(d,id)=>{const e=fLast(FM().log.filter(x=>x.d===d&&x.k==='med'&&x.m===id),['med']);return e&&e.at};
+function fEv(k,x={}){const F=FM(),ev={k,d:fDay(),n:x.n||F.me,...x,at:Date.now()};if(F.cl===2&&CLOUD.on){cAdd('families/'+F.fid+'/log',ev)}else{ev.id=uid();F.log.push(ev)}
+ const old=fDay(Date.now()-14*864e5);F.log=F.log.filter(e=>e.d>=old);save()}
+function fSet(){const F=FM();save();if(F.cl===2&&CLOUD.on)CLOUD.be.set('families/'+F.fid,{j:cJ(fCfg()),at:Date.now()},true).catch(e=>console.warn('cloud fam set',e))}
+let fRT=0;function fR(){clearTimeout(fRT);fRT=setTimeout(()=>{save();if(!['famc','famp'].includes(view))return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('#main').contains(a))return;render()},150)}
+function fNotify(txt){toast(txt);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+ try{if(window.Notification&&Notification.permission==='granted')new Notification(t('fm'),{body:txt,tag:'fam'})}catch(e){}}
+const fLink=r=>{const F=FM();return liveLink('f',F.fid+'~'+r,F.cl===2?{n:F.name,par:F.par,c:1}:{...fCfg(),c:0})};
+/* Hiện / ẩn theo vai: bố mẹ mở app là vào thẳng màn hình bố mẹ */
+let fs={role:null},fInv=null,fPrev=false,fLeave=false;
+V.famstart=()=>{const F=FM();
+ if(fInv){const nm=esc(fInv.n||t('fm_home_def'));
+  if(fInv.r==='p')return `<div class="fp"><div style="font-size:64px">🏡</div><h1 style="font-size:28px;margin:6px 0">${t('fm_inv_p',{x:esc(fInv.par||t('fm_par_def'))})}</h1><p class="fps">${t('fm_inv_p_s')}</p>
+   <div class="fmpick">${['fm_bo','fm_me','fm_ong','fm_ba'].map(k=>`<button data-fjoinp="${esc(t(k))}">${t(k)}</button>`).join('')}<button class="w" data-fjoinp="${esc(fInv.par||t('fm_par_def'))}">${t('fm_bome')}</button></div>
+   <div class="fmf box"><label>${t('fm_other_name')}</label><input id="fmjn" maxlength="30" placeholder="${esc(t('fm_myname_ph_p'))}"><button class="btn" style="margin-top:10px" data-fjoinp="">${t('fm_join')}</button></div></div>`;
+  return `<h1>🏡 ${t('fm_inv_t',{x:nm})}</h1><p class="mut">${t('fm_inv_k_s')}</p><p class="mut" style="font-size:14px">${t('fm_intro')}</p><div class="fmf box"><label>${t('fm_myname')}</label><input id="fmjn" maxlength="30" placeholder="${esc(t('fm_myname_ph_k'))}" value="${esc(F.me||S.user.name||'')}">
+   <button class="btn" style="margin-top:12px" data-fjoink>${t('fm_join')}</button></div>`}
+ const r=fs.role;
+ return `<h1>🏡 ${t('fm')}</h1><p class="mut">${t('fm_intro')}</p><h2>${t('fm_who')}</h2>
+ <button class="fmbig ${r==='child'?'on':''}" data-frole="child"><span style="font-size:34px">👨‍👩‍👧</span><span><b>${t('fm_i_kid').replace(/^\S+\s/,'')}</b><small>${t('fm_i_kid_s')}</small></span></button>
+ <button class="fmbig ${r==='parent'?'on':''}" data-frole="parent"><span style="font-size:34px">👵</span><span><b>${t('fm_i_par').replace(/^\S+\s/,'')}</b><small>${t('fm_i_par_s')}</small></span></button>
+ ${r?`<div class="fmf box"><label>${t('fm_myname')}</label><input id="fmn" maxlength="30" placeholder="${esc(t(r==='parent'?'fm_myname_ph_p':'fm_myname_ph_k'))}" value="${esc(r==='child'?(S.user.name||''):'')}">
+ <label>${t('fm_home')}</label><input id="fmh" maxlength="40" value="${esc(t('fm_home_def'))}">
+ ${r==='child'?`<label>${t('fm_par')}</label><input id="fmp" maxlength="30" value="${esc(t('fm_par_def'))}">`:''}
+ <label>${t('fm_dl')}</label><select id="fmdl">${['07:00','08:00','09:00','10:00','11:00','12:00'].map(x=>`<option ${x==='10:00'?'selected':''}>${x}</option>`).join('')}</select><p class="note">${t('fm_dl_s')}</p>
+ <button class="btn" style="margin-top:12px" data-fcreate>${t('fm_create')}</button></div>`:''}`};
+V.famp=()=>{const F=FM();if(!F.fid)return V.famstart();const d=fDay(),now=fHM(),ev=fLast(fToday(),['ok','tired','help']),who=F.role==='parent'?F.me:fParN();
+ const wd=new Date().toLocaleDateString(LOCALE[S.lang].loc,{weekday:'long',day:'numeric',month:'numeric',timeZone:fTZ()});
+ const top=(ev&&!fs.redo)?`<div class="fpdone ${ev.k}">${ev.k==='ok'?'✓ '+t('fm_done_ok',{x:fHM(ev.at)})+`<small>${esc(t('fm_done_ok_s',{y:who}))}</small>`:ev.k==='tired'?t('fm_done_tired',{x:fHM(ev.at)}):t('fm_done_help',{x:fHM(ev.at)})+`<small>${t('fm_done_help_s')}</small>`}</div><button class="lnk" data-fredo>${t('fm_redo')}</button>`
+  :`<button class="fpbig" data-fok="ok"><span class="ic">✅</span>${esc(F.role==='parent'&&F.me&&F.me!==fParN()?t('fm_okn',{x:F.me}):t('fm_ok'))}</button><p class="fps">${t('fm_ok_s')}</p><div class="fprow"><button class="fpsm y" data-fok="tired">${t('fm_tired')}</button><button class="fpsm o" data-fok="help">${t('fm_help')}</button></div>`;
+ const meds=F.meds.slice().sort((a,b)=>a.t<b.t?-1:1).map(m=>{const at=fMedAt(d,m.id);return `<div class="fpmed ${!at&&m.t<=now?'due':''}"><span><b>${m.t}</b> ${esc(m.n)}${m.w?` <span class="mut">(${esc(m.w)})</span>`:''}</span>${at?`<span class="tk">${t('fm_took_at',{x:fHM(at)})}</span>`:`<button data-fmed="${m.id}">${t('fm_took')}</button>`}</div>`}).join('');
+ const call=fLast(fToday(),['call']),rw=fRotaWho(d);
+ return `${fPrev||F.role!=='parent'?`<p class="pill" style="display:block;white-space:normal;margin:0 0 8px">👀 ${t('fm_preview_bar')}${F.cl===2?' '+t('fm_preview_cloud'):''}</p>`:''}<div class="fp"><p class="fpdate">${esc(wd)}</p><h1 class="fphi">${esc(t('fm_hi',{x:who}))}</h1>${top}
+ ${F.meds.length?`<h2 class="fph2">${t('fm_meds')}</h2>${meds}`:''}
+ ${call?`<div class="fpcall">${esc(t('fm_call_did',{x:call.n,y:who,z:fHM(call.at)}))}</div>`:rw?`<div class="fpcall">${esc(t('fm_call_will',{x:rw,y:who}))}</div>`:''}
+ <button class="btn sec" style="margin-top:18px;min-height:60px;font-size:19px" data-go="famc">${t('fm_see_all')}</button></div>`};
+V.famc=()=>{const F=FM();if(!F.fid)return V.famstart();const d=fDay(),now=fHM(),par=fParN(),st=fState(d),ev=fLast(fToday(),['ok','tired','help']),tel=fTel(F.pph);
+ const head=st==='ok'?t('fm_st_ok',{x:par,y:fHM(ev.at)}):st==='tired'?t('fm_st_tired',{x:par,y:fHM(ev.at)}):st==='help'?t('fm_st_help',{x:par,y:fHM(ev.at)}):st==='late'?t('fm_st_late',{x:par,y:now}):t('fm_st_wait',{x:par});
+ const sub=st==='help'?t('fm_st_help_s'):st==='late'?t('fm_st_late_s'):st==='wait'?t('fm_st_wait_s',{y:F.dl}):ev&&ev.n&&ev.n!==par?t('fm_by',{x:ev.n}):'';
+ const callBtns=['help','late','tired','wait'].includes(st)&&tel?`<div class="row"><a class="btn" href="tel:${esc(tel)}">${t('fm_call')}</a><a class="btn" href="https://zalo.me/${esc(tel.replace(/^\+84/,'0'))}" target="_blank" rel="noopener">${t('fm_zalo')}</a></div>`:'';
+ const days=[...Array(7)].map((_,i)=>fDay(Date.now()-(6-i)*864e5));
+ const wk=`<div class="fmwk">${days.map(x=>{const s=fState(x);return `<div>${esc(x===d?t('fm_today'):fWd(x))}<i class="${['ok','tired','help','miss'].includes(s)?s:''}" title="${s}"></i></div>`}).join('')}</div>`;
+ const meds=F.meds.length?F.meds.slice().sort((a,b)=>a.t<b.t?-1:1).map(m=>{const at=fMedAt(d,m.id),late=!at&&m.t<=now;return `<div class="hist"><span><b>${m.t}</b> ${esc(m.n)}${m.w?` · ${esc(m.w)}`:''}</span>${at?`<b class="p">${t('fm_took_at',{x:fHM(at)})}</b>`:late?`<b class="n">${t('fm_med_not')}</b>`:`<span class="mut">${t('fm_med_wait')}</span>`}</div>`}).join(''):`<p class="mut">${t('fm_nomeds')}</p>`;
+ const kids=fKids(),call=fLast(fToday(),['call']);
+ const rota=kids.length?`<div class="fmrota">${[...Array(7)].map((_,i)=>{const x=fDay(Date.now()+(i)*864e5);const w=fRotaWho(x);return `<div class="${i===0?'on':''}"><b>${esc(i===0?t('fm_today'):fWd(x))}</b>${esc(w||'–')}</div>`}).join('')}</div>`:`<p class="mut">${t('fm_no_kids')}</p>`;
+ const mem=F.members.map(m=>`<div class="hist"><span>${m.role==='parent'?'👵':'🧑'} ${esc(m.n)}${m.id===CLOUD.uid||m.id==='me'?` <span class="mut">(${t('fm_you')})</span>`:''}</span><span class="mut">${t(m.role==='parent'?'fm_role_p':'fm_role_k')}</span></div>`).join('')+F.extra.map(n=>`<div class="hist"><span>🧑 ${esc(n)}</span><span class="mut">${t('fm_role_k')}</span></div>`).join('');
+ const np=window.Notification?Notification.permission:'na';
+ return `<h1>🏡 ${esc(F.name||t('fm_home_def'))}</h1><p class="pill ${F.cl===2?'g':''}" style="display:inline-block;margin:0 0 4px;white-space:normal">${t(F.cl===2?'fm_sync':'fm_local')}</p>
+ <div class="fmst ${st==='miss'?'late':st}"><h2>${esc(head)}</h2>${sub?`<p>${esc(sub)}</p>`:''}${callBtns}</div>
+ <div class="box"><b>${t('fm_week')}</b><div style="margin-top:8px">${wk}</div></div>
+ <div class="box"><b>${t('fm_meds')}</b><div style="margin-top:6px">${meds}</div></div>
+ <div class="box"><b>${t('fm_rota')}</b><p class="note" style="margin:2px 0 8px">${t('fm_rota_s')}</p>${rota}
+  <div style="margin-top:10px">${call?`<p class="pill g" style="display:block;white-space:normal">✓ ${esc(t('fm_called',{x:call.n,y:fHM(call.at)}))}</p>`:`<button class="btn" data-fcalled>${t('fm_i_called')}</button>`}</div></div>
+ <div class="box"><b>${t('fm_mem')}</b><div style="margin-top:6px">${mem}</div><button class="btn sec" style="margin-top:10px" data-finv>${t('fm_invite')}</button></div>
+ <button class="btn sec" data-fprev>${t('fm_preview')}</button>
+ <button class="btn sec" style="margin-top:10px" data-fnotif ${np==='granted'?'disabled':''}>${t(np==='granted'?'fm_notif_on':'fm_notif')}</button>
+ <details class="box fmf"${fs.open?' open':''}><summary style="cursor:pointer;font-weight:700" data-fsetopen>${t('fm_set')}</summary>
+  <label>${t('fm_home')}</label><input id="fsn" maxlength="40" value="${esc(F.name)}"><label>${t('fm_par')}</label><input id="fsp" maxlength="30" value="${esc(par)}">
+  <label>${t('fm_dl')}</label><select id="fsdl">${['07:00','08:00','09:00','10:00','11:00','12:00'].map(x=>`<option ${x===F.dl?'selected':''}>${x}</option>`).join('')}</select>
+  <label>${t('fm_pph')}</label><input id="fsph" type="tel" maxlength="20" value="${esc(F.pph)}" placeholder="09xx xxx xxx">
+  <label>${t('fm_meds')}</label>${F.meds.map(m=>`<div class="hist"><span><b>${m.t}</b> ${esc(m.n)}${m.w?` · ${esc(m.w)}`:''}</span><button class="lnk" data-fmedrm="${m.id}">${t('fm_rm')}</button></div>`).join('')}<button class="btn sec sm" style="margin-top:8px" data-fmednew>${t('fm_med_add')}</button>
+  <label>${t('fm_extra')}</label><textarea id="fsx" rows="3">${esc(F.extra.join('\n'))}</textarea>
+  <label>${t('fm_rota')}</label>${[1,2,3,4,5,6,0].map(w=>`<div class="hist" style="align-items:center"><span>${esc(fWd(days.find(x=>fDow(x)===w),'long'))}</span><select data-frw="${w}" style="width:55%">${['',...kids,'-'].map(n=>`<option value="${esc(n)}" ${(F.rota[w]||'')===n?'selected':''}>${n===''?'Auto':n==='-'?'–':esc(n)}</option>`).join('')}</select></div>`).join('')}
+  ${F.role!=='parent'?`<label>${t('fm_myph')}</label><input id="fsmy" type="tel" maxlength="20" value="${esc(F.ph)}">`:`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fsauto" style="width:auto" ${F.auto!==false?'checked':''}> ${t('fm_auto')}</label>`}
+  <button class="btn" style="margin-top:12px" data-fsave>${t('fm_save')}</button>
+  <button class="lnk" style="margin-top:14px;color:var(--re)" data-fleave>${t(fLeave?'fm_leave_q':'fm_leave')}</button></details>
+ <p class="note">${t('fm_note')}</p><p class="note">${t('fm_inv_tip')}</p>`};
+function fInvite(){const F=FM(),lp=fLink('p'),lc=fLink('c');shorten(lp);shorten(lc);
+ modal(`<!--PU-21--><h2 style="margin-top:0">${esc(t('fm_inv_title',{x:F.name||t('fm_home_def')}))}</h2>
+ <button class="fmbig" data-finvgo="p"><span style="font-size:34px">👵</span><span><b>${t('fm_inv_par').replace(/^\S+\s/,'')}</b><small>${t('fm_inv_par_s')}</small></span></button>
+ <button class="fmbig" data-finvgo="c"><span style="font-size:34px">👨‍👩‍👧</span><span><b>${t('fm_inv_kid').replace(/^\S+\s/,'')}</b><small>${t('fm_inv_kid_s')}</small></span></button>
+ ${F.cl===2?'':`<p class="note">${t('fm_inv_local')}</p>`}<p class="note">${t('fm_inv_tip')}</p><button class="btn sec" data-close>${t('close')}</button>`)}
+function fMedNew(){modal(`<!--PU-22--><h2 style="margin-top:0">${t('fm_med_add').replace('+ ','')}</h2><div class="fmf"><label>${t('fm_med_n')}</label><input id="fmn1" maxlength="40" placeholder="${esc(t('fm_med_n_ph'))}">
+ <label>${t('fm_med_t')}</label><input id="fmt1" type="time" value="08:00"><label>${t('fm_med_w')}</label><input id="fmw1" maxlength="20" placeholder="${esc(t('fm_med_w_ph'))}"></div>
+ <div class="row" style="margin-top:14px"><button class="btn sec" data-close>${t('cancel')}</button><button class="btn" data-fmedadd>${t('fm_med_ok')}</button></div>`)}
+async function fCreate(){const F=FM(),n=($('#fmn')?.value||'').trim();if(!n){toast(t('fm_need_name'));$('#fmn')?.focus();return}
+ Object.assign(F,{role:fs.role,me:n.slice(0,30),fid:uid()+uid(),name:(($('#fmh')?.value||'').trim()||t('fm_home_def')).slice(0,40),par:fs.role==='parent'?n.slice(0,30):(($('#fmp')?.value||'').trim()||t('fm_par_def')).slice(0,30),dl:$('#fmdl')?.value||'10:00',
+  tz:fs.role==='parent'?myTZ():'Asia/Ho_Chi_Minh',meds:[],rota:{},extra:[],members:[{id:'me',n:n.slice(0,30),role:fs.role}],log:[],cl:0,auto:true,since:fDay()});
+ if(fs.role==='child'&&myTZ()!=='Asia/Ho_Chi_Minh'&&!/^Asia\/(Saigon|Ho_Chi_Minh|Bangkok|Jakarta)$/.test(myTZ()))F.tz='Asia/Ho_Chi_Minh';
+ save();toast(t('fm_created',{x:F.name}));go(fs.role==='parent'?'famp':'famc');fUp();fInvite()}
+async function fUp(){const F=FM();if(!CLOUD.on||F.cl||!F.fid)return;F.cl=1;
+ try{await CLOUD.be.set('families/'+F.fid,{owner:CLOUD.uid,at:Date.now(),j:cJ(fCfg())});await CLOUD.be.set('families/'+F.fid+'/mem/'+CLOUD.uid,{n:F.me,role:F.role,ph:F.ph||'',by:CLOUD.uid,at:Date.now()},true);
+  const loc=F.log.slice();F.cl=2;save();loc.forEach(e=>{const {id,...x}=e;cAdd('families/'+F.fid+'/log',x)});fWatch()}catch(e){F.cl=0;console.warn('cloud fam',e)}}
+function fWatch(){const F=FM();if(!CLOUD.on||F.cl!==2)return;const id=F.fid;
+ if(!CLOUD.w['fd'+id])CLOUD.w['fd'+id]=CLOUD.be.watchDoc('families/'+id,d=>{if(d){fApply(cP(d.j));fR()}});
+ cWatch('fm'+id,'families/'+id+'/mem',list=>{F.members=list.map(x=>({id:x._id,n:String(x.n||'?').slice(0,30),role:x.role==='parent'?'parent':'child',ph:String(x.ph||'').slice(0,20)}));fR()});
+ cWatch('fl'+id,'families/'+id+'/log',list=>{F.log=list.filter(x=>['ok','tired','help','med','call'].includes(x.k)&&/^\d{4}-\d\d-\d\d$/.test(x.d)).map(x=>({id:x._id,k:x.k,d:x.d,n:String(x.n||'?').slice(0,30),m:x.m?String(x.m):undefined,at:+x.at||0}));fSeen();fR()},{where:['d','>=',fDay(Date.now()-8*864e5)]})}
+async function fJoin(name,role){const F=FM(),inv=fInv;if(!inv)return;name=String(name||'').trim().slice(0,30);if(!name){toast(t('fm_need_name'));$('#fmjn')?.focus();return}
+ Object.assign(F,{role,me:name,fid:inv.fid,members:[{id:'me',n:name,role}],log:[],cl:0,auto:true,since:inv.s||fDay()});fApply(inv);if(role==='parent'){F.tz=myTZ();if(!inv.par)F.par=name}
+ fInv=null;save();toast(t('fm_joined',{x:F.name||t('fm_home_def')}));history.replaceState(null,'',location.pathname+location.search);go(role==='parent'?'famp':'famc');
+ if(CLOUD.on&&inv.c){try{await CLOUD.be.set('families/'+F.fid+'/mem/'+CLOUD.uid,{n:name,role,ph:'',by:CLOUD.uid,at:Date.now()},true);F.cl=2;save();fWatch();if(role==='parent')setTimeout(fSet,1500)}catch(e){console.warn('cloud fam join',e)}}}
+/* Báo cho các con khi bố mẹ chọn "Muốn các con gọi" / "Hơi mệt" (khi app đang mở) */
+function fSeen(){const F=FM();if(F.role==='parent')return;const ev=fLast(fToday(),['ok','tired','help']);if(!ev||ev.k==='ok')return;const k=ev.d+ev.k+ev.at;if(F.seen===k)return;const first=F.seen==null;F.seen=k;save();if(!first||Date.now()-ev.at<36e5)fNotify(t(ev.k==='help'?'fm_n_help':'fm_n_tired',{x:fParN()}))}
+function fTick(){const F=S&&S.fam;if(!F||!F.fid)return;const d=fDay(),now=fHM();
+ if(F.role!=='parent'){if(fState(d)==='late'&&F.alerted!==d){F.alerted=d;save();fNotify(t('fm_n_late',{x:fParN(),y:F.dl}))}}
+ else F.meds.forEach(m=>{const k=d+m.id;if(m.t<=now&&!fMedAt(d,m.id)&&(F.medN||{})[k]==null){F.medN=Object.fromEntries(Object.entries(F.medN||{}).filter(([x])=>x.startsWith(d)));F.medN[k]=1;save();fNotify(t('fm_med_due',{x:m.n}))}});
+ fR()}
+function fGrab(){const F=FM();if(!$('#fsn'))return;F.name=($('#fsn').value.trim()||F.name).slice(0,40);F.par=($('#fsp').value.trim()||F.par).slice(0,30);F.dl=$('#fsdl').value;F.pph=$('#fsph').value.trim().slice(0,20);
+ F.extra=$('#fsx').value.split('\n').map(x=>x.trim().slice(0,30)).filter(Boolean).slice(0,10);document.querySelectorAll('[data-frw]').forEach(s=>{if(s.value)F.rota[s.dataset.frw]=s.value;else delete F.rota[s.dataset.frw]});
+ if($('#fsauto'))F.auto=$('#fsauto').checked;if($('#fsmy')){const ph=$('#fsmy').value.trim().slice(0,20);if(ph!==F.ph){F.ph=ph;if(F.cl===2)cMy('families/'+F.fid+'/mem',{n:F.me,role:F.role,ph:F.ph})}}}
+setInterval(fTick,30000);
+document.addEventListener('click',e=>{const el=e.target.closest('[data-frole],[data-fcreate],[data-fok],[data-fredo],[data-fmed],[data-fcalled],[data-finv],[data-finvgo],[data-fprev],[data-fnotif],[data-fsave],[data-fmednew],[data-fmedadd],[data-fmedrm],[data-fsetopen],[data-fleave],[data-fjoinp],[data-fjoink],[data-fhome]');if(!el)return;const d=el.dataset,F=FM();
+ if(d.fhome!=null){go(F.fid?(F.role==='parent'?'famp':'famc'):'famstart');return}
+ if(d.frole){fs.role=d.frole;render();setTimeout(()=>$('#fmn')?.focus(),50);return}
+ if('fcreate' in d){fCreate();return}
+ if(d.fjoinp!=null){fJoin(d.fjoinp||$('#fmjn')?.value,'parent');return}
+ if('fjoink' in d){fJoin($('#fmjn')?.value,'child');return}
+ if(d.fok){if(F.role!=='parent'&&F.cl===2){toast(t('fm_preview_cloud'));return}fs.redo=false;fEv(d.fok,F.role!=='parent'?{n:fParN()}:{});try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}render();return}
+ if('fredo' in d){fs.redo=true;render();return}
+ if(d.fmed){if(F.role!=='parent'&&F.cl===2){toast(t('fm_preview_cloud'));return}fEv('med',{m:d.fmed,...(F.role!=='parent'?{n:fParN()}:{})});render();return}
+ if('fcalled' in d){fEv('call');render();return}
+ if('finv' in d){fInvite();return}
+ if(d.finvgo){const r=d.finvgo,long=fLink(r),u=lk(long),txt=r==='p'?t('fm_msg_p',{x:fParN(),u}):t('fm_msg_k',{x:F.name||t('fm_home_def'),u});shTxt=txt;appShare('fam',txt,u);return}
+ if('fprev' in d){fPrev=true;go('famp');return}
+ if('fnotif' in d){if(!window.Notification){toast(t('fm_notif_no'));return}Notification.requestPermission().then(p=>{if(p!=='granted')toast(t('fm_notif_no'));render()});return}
+ if('fsetopen' in d){fs.open=!el.parentElement.open;return}
+ if('fsave' in d){fGrab();fSet();fs.open=false;toast(t('fm_saved'));render();return}
+ if('fmednew' in d){fMedNew();return}
+ if('fmedadd' in d){fGrab();const n=($('#fmn1').value||'').trim();if(!n){toast(t('fm_med_need'));return}F.meds.push({id:uid(),n:n.slice(0,40),t:$('#fmt1').value||'08:00',w:($('#fmw1').value||'').trim().slice(0,20)});fSet();closeModal();fs.open=true;render();return}
+ if(d.fmedrm){fGrab();F.meds=F.meds.filter(m=>m.id!==d.fmedrm);fSet();render();return}
+ if('fleave' in d){if(!fLeave){fLeave=true;render();return}fLeave=false;delete S.fam;fs={role:null};save();go('home');return}});
+{const _g=go;go=function(v,a){if(v!=='famp')fPrev=false;if(v!=='famc')fLeave=false;return _g(v,a)}}
+{const _l=load;load=function(){_l();if(S.fam&&S.fam.fid&&S.fam.role==='parent'&&S.fam.auto!==false&&!location.hash)view='famp'}}
+{const _b=cBoot;cBoot=function(ok){_b(ok);if(ok&&S.fam&&S.fam.fid){if(S.fam.cl===2)fWatch();else if(!S.fam.cl)fUp()}}}
+{const _o=openHash;openHash=async function(){const h=decodeURIComponent(location.hash.slice(1)),m=/^f-([^.~]+)~([pc])(?:\.(.+))?$/.exec(h);if(!m)return _o();
+ let p={};try{p=m[3]?b64d(m[3]):{}}catch(e){}const F=FM();if(F.fid===m[1]){go(F.role==='parent'?'famp':'famc');return}
+ fInv={...p,fid:m[1],r:m[2],c:p.c?1:0};if(CLOUD.cfg())await CLOUD.p;go('famstart')}}
+{const _h=V.home;V.home=()=>_h().replace('<button class="qkhero tch"',`<button class="qkhero fam" data-fhome><span class="z">🏡</span><span><b>${t('fm')}</b><small>${t('fm_hero_s')}</small></span></button><button class="qkhero tch"`)}
+
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>

@@ -51,5 +51,27 @@ service cloud.firestore {
         && exists(/databases/$(db)/documents/groups/$(g)/mem/$(me()))
         && (!('x' in request.resource.data) || request.resource.data.x.size() <= 300);
     }
+
+    // Nhà mình bình an: chỉ người trong nhà (có link mời và đã vào nhà) đọc được.
+    function famMem(f) { return signed() && exists(/databases/$(db)/documents/families/$(f)/mem/$(me())); }
+    match /families/{f} {
+      allow read: if famMem(f);
+      allow create: if signed() && request.resource.data.owner == me();
+      allow update: if famMem(f) && request.resource.data.owner == resource.data.owner
+        && request.resource.data.j.size() < 50000;
+      allow delete: if signed() && resource.data.owner == me();
+    }
+    match /families/{f}/mem/{u} {
+      allow read: if famMem(f);
+      allow create, update: if signed() && u == me() && request.resource.data.n.size() <= 30
+        && request.resource.data.role in ['parent', 'child'];
+      allow delete: if signed() && u == me();
+    }
+    // Nhật ký: bố mẹ báo khỏe, uống thuốc, con đã gọi. Chỉ thêm, không sửa / xóa.
+    match /families/{f}/log/{e} {
+      allow read: if famMem(f);
+      allow create: if famMem(f) && request.resource.data.by == me() && request.resource.data.size() < 12
+        && request.resource.data.k in ['ok', 'tired', 'help', 'med', 'call'];
+    }
   }
 }
