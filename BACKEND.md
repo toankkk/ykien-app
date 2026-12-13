@@ -58,3 +58,13 @@ rồi trong trình duyệt: `localStorage.setItem('ykien-fb', JSON.stringify({pr
 - Giấu đáp án khỏi học sinh và chấm điểm ở máy chủ (cần Cloud Functions, gói Blaze) hoặc máy chủ riêng.
 - Đếm phiếu ở máy chủ thay vì mỗi máy tự đếm (đỡ tốn lượt đọc khi đông người).
 - Thuê đồ, điểm thưởng, ví vẫn là dữ liệu mẫu trên máy.
+
+## Nhật ký yêu thương, Bạn thân thiết, Đồng nghiệp, Hồ sơ (PR nhật ký)
+
+- `families/{fid}/jr/{id}`, `clans/{cid}/jr/{id}`: bài nhật ký `{by, at, cat, x, to, anon, n, pics[]}` (ảnh nén ≤800px nằm trong tài liệu, tối đa 3). Bài ẩn danh có `n` rỗng nhưng vẫn có `by` (tài khoản người viết) để xử lý khi bị báo cáo.
+- `.../jrrep/{bài_máy}` báo cáo, `.../jrlv/{bài_máy}` thả tim. Đủ `JR_HIDE` (mặc định 2) báo cáo thì bài tự ẩn với cả nhóm (trừ người viết).
+- Kiểm duyệt: lọc từ khóa trên máy (`MOD_HARD`, `MOD_FOLD`, `MOD_SOFT`), thêm AI nếu đặt `JR_AI_URL` (máy chủ của mình nhận `{text, lang}`, trả `{ok, why, suggest}`, giữ khóa API ở máy chủ). Muốn chặn chắc chắn (kể cả người sửa app) cần Cloud Function kiểm tra khi ghi.
+- Hồ sơ: mỗi người tự chọn ai xem từng mục. Hồ sơ được ghi vào `families/{fid}/mem/{máy}.pf` (mục người thân & bạn thân), `teams/{tid}/mem/{máy}.pf` (chỉ mục "Mọi nhóm"), trường `fav` của ô mình trong sơ đồ họ, và `bfacc`.
+- `pfc/{id}` `{to, by, n, k, x, ok}`: lời bạn bè góp vào hồ sơ; chủ hồ sơ duyệt rồi mới chép vào hồ sơ công bố.
+- `bfacc/{a_b}` `{a, b, an, bn, f, apf, bpf}`: lời mời bạn thân đã được b đồng ý. Danh sách bạn và vòng thân thiết chỉ lưu trên máy, không gửi lên máy chủ.
+- `teams/{tid}` `{owner, j:{n}}`, `teams/{tid}/mem/{máy}` `{n, bd, pf}`, `teams/{tid}/items/{id}` `{k, j}` với k = lunch, lv (phiếu), fund, fp (đã góp), swap, kudo, card, cm (lời trong thiệp).
