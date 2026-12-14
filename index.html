@@ -273,6 +273,21 @@ nav button.on svg{background:color-mix(in srgb,var(--rc) 16%,transparent);border
 .sfdream{font-size:18px;font-weight:700;color:light-dark(#2f7a4a,#9fd3b0);margin:4px 0}
 .sfgoal{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}.sfgoal input{width:22px;height:22px;accent-color:#2f7a4a}.sfgoal.dn{color:var(--mut);text-decoration:line-through}
 :root[data-ring=s]{--co:#2f7a4a;--co2:light-dark(#e6f3ea,#1d3125)}
+.drladder{position:relative;margin-top:6px}
+.drtier{position:relative;margin:0 0 10px calc(var(--i)*6px);padding:8px 10px 8px 14px;border-left:4px solid color-mix(in srgb,#2f7a4a calc(100% - var(--i)*12%),#c9a227);border-radius:4px 14px 14px 4px;background:color-mix(in srgb,#2f7a4a calc(4% + var(--i)*1.5%),var(--bg))}
+.drtier.today{--i:0;border-left-color:#f2b830;background:light-dark(#fff8e6,#2b2618)}
+.drhd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:2px}.drhd b{font-size:16.5px}.drhd small{color:var(--mut);font-size:13px}
+.drit{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line)}
+.drit input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:#2f7a4a;flex:none}.drst{font-size:20px;flex:none}
+.drx{flex:1}.drx b{display:block;font-weight:600;line-height:1.35}.drx small{display:block;font-size:13px;color:var(--mut)}.drx .drfor{color:light-dark(#2f7a4a,#9fd3b0)}
+.drit.dn .drx b{text-decoration:line-through;color:var(--mut)}
+.drmeta{display:block;margin-top:3px}.drvis{border:1px solid var(--line);background:var(--bg);border-radius:99px;font-size:12.5px;padding:3px 9px;cursor:pointer;min-height:30px}
+.dradd{border:1.5px dashed color-mix(in srgb,#2f7a4a 50%,var(--line));background:none;border-radius:10px;padding:6px 12px;font-weight:600;color:light-dark(#2f7a4a,#9fd3b0);cursor:pointer;min-height:40px;margin-top:4px}
+.drform{padding:6px 0}.drform input,.drform select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px;background:var(--bg);font-size:16px}.drform label{display:block;font-size:13px;color:var(--mut);margin:6px 0 2px}
+.drrv{background:light-dark(#fff8e6,#2b2618);border:1.5px solid light-dark(#f1dfbf,#3c3424);border-radius:14px;padding:10px 12px;margin:8px 0}
+.drnote{background:light-dark(#eef0fa,#22253a);border-radius:12px;padding:8px 12px;font-weight:600}
+.drvisl{display:grid;gap:6px}.drvisl label{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px;cursor:pointer}
+.sfchips button.on{background:#2f7a4a;color:#fff;border-color:#2f7a4a}
 </style>
 </head>
 <body>
@@ -4563,6 +4578,102 @@ document.addEventListener('change',e=>{const el=e.target.closest('[data-sfgoal]'
  if(!d.ck)out.push({r:'s',o:-0.5,ic:'🌱',x:t('rg_t_ck'),go:'data-go="self"'});
  SF().meds.forEach(m=>{if(!(d.med||{})[m.id]&&m.t<=now)out.push({r:'s',o:-0.4,ic:'💊',x:t('rg_t_med',{x:m.n,y:m.t}),go:'data-go="self"',warn:1})});
  if(h>=19&&!d.gr)out.push({r:'s',o:0.5,ic:'🙏',x:t('rg_t_gr'),go:'data-go="self"'});
+ return out.sort((a,b)=>a.o-b.o)}}
+/* ===== Ước mơ & việc nhỏ: bậc thang từ xa đến gần (trong MH-57 Bản thân, PU-49 người đồng hành)
+ Điều mình muốn để lại (cả đời) → Thanh xuân (đến 35 tuổi) → Năm → Tháng → Tuần → Ngày mai. Mỗi tầng tối đa 3 việc.
+ Việc ở tầng dưới ghi "phục vụ ước mơ: …" của tầng trên. Mặc định chỉ mình xem; có thể mời người đồng hành và chọn ai được thấy. */
+POP['PU-49']=['Bản thân · Người đồng hành ước mơ','Myself · Dream companion'];
+Object.assign(I18N.vi,{dr_t:'Ước mơ & việc nhỏ',dr_s:'Ước mơ lớn ở trên, chia dần xuống thành việc nhỏ làm được ngay ngày mai. Mỗi tầng tối đa 3 việc, ít mà chất.',
+ dr_life:'Điều mình muốn để lại',dr_life_s:'Cả đời',dr_youth:'Thanh xuân',dr_youth_s:'Đến năm 35 tuổi · còn {n} năm',dr_youth_s0:'Đến năm 35 tuổi',dr_youth_bd:'Ghi ngày sinh trong Hồ sơ để app tự tính',dr_youth_past:'Những năm tháng sung sức nhất',
+ dr_year:'Năm {x}',dr_month:'Tháng {x}',dr_week:'Tuần này',dr_week_s:'{a} → {b}',dr_tmr:'Ngày mai',dr_today:'Hôm nay',
+ dr_add:'+ Thêm',dr_ph:'Viết ngắn gọn…',dr_ph_life:'VD: Một gia đình yêu thương, con cháu sống tử tế',dr_ph_tmr:'VD: Đi bộ 20 phút, gọi cho mẹ',
+ dr_for:'Phục vụ ước mơ',dr_for_none:'(không gắn)',dr_serves:'↳ phục vụ: {x}',dr_full:'Tầng này đã đủ {n} việc. Ít mà chất nhé!',dr_steps:'{a}/{b} việc nhỏ đã xong',
+ dr_from_pf:'Lấy từ Hồ sơ: “{x}”',dr_save:'Lưu',dr_del:'Xóa',dr_edit:'Sửa',
+ dr_vis_me:'🔒 Chỉ mình tôi',dr_vis_bud:'👥 Mình và người đồng hành',dr_vis_all:'👪 Người thân, bạn thân cùng thấy',
+ dr_bud:'Đồng hành',dr_bud_t:'Người đồng hành',dr_bud_s:'Chọn một người thân hoặc bạn thân cùng theo dõi ước mơ này, động viên bạn khi chùn bước.',dr_bud_pick:'Chọn người',dr_bud_other:'Hoặc gõ tên',dr_bud_vis:'Ai được thấy ước mơ này?',
+ dr_bud_inv:'Gửi lời mời qua Zalo',dr_bud_msg:'Mình đang theo đuổi một ước mơ: "{x}". Bạn đồng hành cùng mình nhé, thỉnh thoảng hỏi thăm mình đi được bao xa rồi 🌱',dr_bud_ok:'Đã lưu người đồng hành',dr_bud_rm:'Bỏ người đồng hành',dr_bud_note:'Bản thử: lời mời gửi qua Zalo. Khi app có máy chủ, người đồng hành sẽ thấy ước mơ và tiến độ ngay trong app.',
+ dr_eve:'Tối rồi, chọn 1–3 việc nhỏ cho ngày mai nhé',dr_eve_btn:'➡️ Chọn việc cho ngày mai',
+ dr_rv_week:'Cuối tuần rồi. Tuần này bạn đã đi được bao xa?',dr_rv_month:'Cuối tháng rồi. Tháng này bạn đã đi được bao xa?',dr_rv_year:'Cuối năm rồi. Năm nay bạn đã đi được bao xa?',
+ dr_rv_s:'Xong {a}/{b} việc nhỏ.',dr_rv_1:'🌱 Mới bắt đầu',dr_rv_2:'🌿 Đang lớn dần',dr_rv_3:'🌳 Vững vàng',dr_rv_ok:'Cảm ơn bạn đã nhìn lại. Mỗi bước nhỏ đều đáng quý 🌿'});
+Object.assign(I18N.en,{dr_t:'Dreams & small steps',dr_s:'Big dreams on top, broken down into small steps you can do tomorrow. At most 3 per level: few but meaningful.',
+ dr_life:'What I want to leave behind',dr_life_s:'Lifetime',dr_youth:'My prime years',dr_youth_s:'Until age 35 · {n} years left',dr_youth_s0:'Until age 35',dr_youth_bd:'Add your birthday in My profile so the app can count',dr_youth_past:'The years I’m strongest',
+ dr_year:'Year {x}',dr_month:'Month {x}',dr_week:'This week',dr_week_s:'{a} → {b}',dr_tmr:'Tomorrow',dr_today:'Today',
+ dr_add:'+ Add',dr_ph:'Keep it short…',dr_ph_life:'e.g. A loving family, kids who live kindly',dr_ph_tmr:'e.g. Walk 20 min, call Mum',
+ dr_for:'Serves the dream',dr_for_none:'(none)',dr_serves:'↳ serves: {x}',dr_full:'This level already has {n}. Few but meaningful!',dr_steps:'{a}/{b} small steps done',
+ dr_from_pf:'From my profile: “{x}”',dr_save:'Save',dr_del:'Delete',dr_edit:'Edit',
+ dr_vis_me:'🔒 Only me',dr_vis_bud:'👥 Me and my companion',dr_vis_all:'👪 Family & close friends',
+ dr_bud:'Companion',dr_bud_t:'Dream companion',dr_bud_s:'Pick a family member or close friend to follow this dream with you and cheer you on.',dr_bud_pick:'Choose someone',dr_bud_other:'Or type a name',dr_bud_vis:'Who can see this dream?',
+ dr_bud_inv:'Send invite via Zalo',dr_bud_msg:'I’m chasing a dream: "{x}". Will you walk with me and ask now and then how far I’ve come? 🌱',dr_bud_ok:'Companion saved',dr_bud_rm:'Remove companion',dr_bud_note:'Prototype: the invite goes via Zalo. With a server, your companion will see the dream and progress in the app.',
+ dr_eve:'Evening: pick 1–3 small steps for tomorrow',dr_eve_btn:'➡️ Pick tomorrow’s steps',
+ dr_rv_week:'End of the week. How far did you come?',dr_rv_month:'End of the month. How far did you come?',dr_rv_year:'End of the year. How far did you come?',
+ dr_rv_s:'{a}/{b} small steps done.',dr_rv_1:'🌱 Just started',dr_rv_2:'🌿 Growing',dr_rv_3:'🌳 Steady',dr_rv_ok:'Thanks for looking back. Every small step counts 🌿'});
+const DR_LV=['life','youth','year','month','week','tmr'];
+const drKey=lv=>{const d=fDay();return lv==='year'?d.slice(0,4):lv==='month'?d.slice(0,7):lv==='week'?sfWeek():lv==='tmr'?dAdd(d,1):lv==='today'?d:''};
+function DRS(){const s=SF();if(!s.dreams){s.dreams=[];(s.goals||[]).forEach(g=>s.dreams.push({id:g.id,lv:'week',per:g.wk,x:g.x,ok:g.ok,vis:'me'}))}if(!s.drrv)s.drrv={};return s.dreams}
+/* Việc của "Ngày mai" hôm qua thành việc của hôm nay */
+const drAt=(lv,per)=>DRS().filter(x=>x.lv===(lv==='today'?'tmr':lv)&&(x.per||'')===(per??drKey(lv)));
+const drTitle=x=>{const y=DRS().find(z=>z.id===x.for);return y?y.x:''};
+const drKids=x=>DRS().filter(z=>z.for===x.id);
+function drYouth(){const bd=PF().bd;if(!/^\d{4}-/.test(bd||''))return t('dr_youth_s0');const y=35-(new Date(fDay()).getFullYear()-(+bd.slice(0,4)));return y>0?t('dr_youth_s',{n:y}):t('dr_youth_past')}
+const drLbl=lv=>{const d=fDay();return lv==='year'?t('dr_year',{x:d.slice(0,4)}):lv==='month'?t('dr_month',{x:+d.slice(5,7)+'/'+d.slice(0,4)}):t('dr_'+lv)};
+const drSub=lv=>lv==='life'?t('dr_life_s'):lv==='youth'?drYouth():lv==='week'?t('dr_week_s',{a:dLabel(sfWeek()),b:dLabel(dAdd(sfWeek(),6))}):lv==='tmr'?dLabel(drKey('tmr')):'';
+let drEd=null;// {lv} đang thêm hoặc {id} đang sửa
+function drRow(x,lv){const k=drKids(x),kd=k.filter(z=>z.ok).length,big=['life','youth','year','month'].includes(lv),bud=x.bud;
+ return `<div class="drit ${x.ok?'dn':''}">${lv==='life'?'<span class="drst">✨</span>':`<input type="checkbox" data-drok="${x.id}" ${x.ok?'checked':''} aria-label="${esc(x.x)}">`}
+ <div class="drx"><b>${esc(x.x)}</b>${x.for&&drTitle(x)?`<small class="drfor">${esc(t('dr_serves',{x:drTitle(x)}))}</small>`:''}${k.length?`<small>${t('dr_steps',{a:kd,b:k.length})}</small>`:''}
+ ${big?`<span class="drmeta"><button class="drvis" data-drbud="${x.id}">${x.vis==='all'?t('dr_vis_all'):x.vis==='bud'?t('dr_vis_bud'):t('dr_vis_me')}${bud?' · 👥 '+esc(bud):''}</button></span>`:''}</div>
+ <button class="lnk" data-dred="${x.id}" aria-label="${esc(t('dr_edit'))}">✏️</button></div>`}
+function drForm(lv,x){const up=DR_LV.slice(0,DR_LV.indexOf(lv)),opts=DRS().filter(z=>up.includes(z.lv)&&(z.lv==='life'||z.lv==='youth'||(z.per||'')===drKey(z.lv)));
+ return `<div class="drform"><input id="drx" maxlength="120" value="${esc(x?x.x:'')}" placeholder="${esc(t(lv==='life'?'dr_ph_life':lv==='tmr'?'dr_ph_tmr':'dr_ph'))}">
+ ${opts.length?`<label for="drfor">${t('dr_for')}</label><select id="drfor"><option value="">${t('dr_for_none')}</option>${opts.map(z=>`<option value="${z.id}" ${(x?x.for:(opts.find(o=>o.lv===up[up.length-1])||{}).id)===z.id?'selected':''}>${esc(drLbl(z.lv))}: ${esc(z.x)}</option>`).join('')}</select>`:''}
+ <div class="row" style="margin-top:6px"><button class="btn sm" data-drsave="${x?x.id:'+'+lv}">${t('dr_save')}</button>${x?`<button class="btn sm sec" data-drdel="${x.id}">${t('dr_del')}</button>`:''}<button class="btn sm sec" data-drcancel>${t('close')}</button></div></div>`}
+function drReview(){const d=fDay(),dt=new Date(d+'T12:00'),dow=dt.getDay(),last=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate(),r=SF().drrv||{};
+ const c=dt.getMonth()===11&&dt.getDate()>=26?['year',d.slice(0,4)]:dt.getDate()>=last-1?['month',d.slice(0,7)]:dow===0||dow===6?['week',sfWeek()]:null;
+ if(!c||r[c[0]+c[1]])return null;const its=DRS().filter(x=>x.lv!=='life'&&x.lv!=='youth'&&(c[0]==='week'?(x.lv==='week'&&x.per===c[1])||(x.lv==='tmr'&&x.per>=c[1]):(x.per||'').startsWith(c[1])));return {k:c[0]+c[1],lv:c[0],a:its.filter(x=>x.ok).length,b:its.length}}
+function sfLadder(){DRS();const p=PF(),rv=drReview(),h=new Date().getHours(),td=drAt('today',fDay());
+ const tier=lv=>{const its=lv==='life'||lv==='youth'?DRS().filter(x=>x.lv===lv):drAt(lv),max=3,ed=drEd&&drEd.lv===lv;
+  return `<div class="drtier" id="dr_${lv}" style="--i:${DR_LV.indexOf(lv)}"><div class="drhd"><b>${drLbl(lv)}</b><small>${esc(drSub(lv))}</small></div>
+  ${its.map(x=>drEd&&drEd.id===x.id?drForm(lv,x):drRow(x,lv)).join('')}
+  ${lv==='life'&&!its.length&&p.mo?`<button class="lnk" data-drpf>${esc(t('dr_from_pf',{x:p.mo}))}</button>`:''}
+  ${lv==='youth'&&!/^\d{4}-/.test(p.bd||'')?`<button class="lnk" data-go="pf" style="font-size:13px">${t('dr_youth_bd')}</button>`:''}
+  ${ed?drForm(lv):its.length<max?`<button class="dradd" data-dradd="${lv}">${t('dr_add')}</button>`:`<small class="mut">${t('dr_full',{n:max})}</small>`}</div>`};
+ return `<section class="sfbox" id="sfdream"><h2>✨ ${t('dr_t')}</h2><p class="mut">${t('dr_s')}</p>
+ ${rv?`<div class="drrv"><b>${t('dr_rv_'+rv.lv)}</b>${rv.b?`<p style="margin:2px 0">${t('dr_rv_s',{a:rv.a,b:rv.b})}</p>`:''}<div class="sfchips">${[1,2,3].map(i=>`<button data-drrv="${rv.k}|${i}">${t('dr_rv_'+i)}</button>`).join('')}</div></div>`:''}
+ ${td.length?`<div class="drtier today"><div class="drhd"><b>☀️ ${t('dr_today')}</b><small>${esc(dLabel(fDay()))}</small></div>${td.map(x=>drRow(x,'today')).join('')}</div>`:''}
+ <div class="drladder">${DR_LV.map(tier).join('')}</div>${h>=17&&!drAt('tmr').length?`<p class="drnote">🌙 ${t('dr_eve')}</p>`:''}</section>`}
+{const _s=V.self;V.self=()=>_s().replace(/<section class="sfbox"><h2>✨[\s\S]*?<\/section>/,sfLadder())}
+/* Buổi tối, ngay dưới lời biết ơn: lối tắt chọn việc ngày mai */
+{const _s=V.self;V.self=()=>{const h=_s();return new Date().getHours()>=17?h.replace('<p class="mut" style="margin:12px 0 4px">'+t('sf_week'),`<button class="lnk" style="display:block;margin-top:8px" data-drjump>${t('dr_eve_btn')}</button><p class="mut" style="margin:12px 0 4px">${t('sf_week')}`):h}}
+function drBudPop(id){const x=DRS().find(z=>z.id===id);if(!x)return;const F=FM(),ppl=[...new Set([...(F.fid?F.members.map(m=>m.n).concat(F.extra||[]):[]),...BF().list.map(f=>f.n)])].filter(n=>n&&n!==F.me);
+ modal(`<!--PU-49--><h2 style="margin-top:0">👥 ${t('dr_bud_t')}</h2><p class="sfdream" style="font-size:16px">“${esc(x.x)}”</p><p class="mut">${t('dr_bud_s')}</p>
+ ${ppl.length?`<label class="sfl">${t('dr_bud_pick')}</label><div class="sfchips">${ppl.slice(0,16).map(n=>`<button class="${x.bud===n?'on':''}" data-drbn="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
+ <label class="sfl" for="drbn">${t('dr_bud_other')}</label><input id="drbn" maxlength="40" value="${esc(x.bud||'')}" style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)">
+ <label class="sfl">${t('dr_bud_vis')}</label><div class="drvisl">${['me','bud','all'].map(v=>`<label><input type="radio" name="drv" value="${v}" ${(x.vis||'me')===v?'checked':''}> ${t('dr_vis_'+v)}</label>`).join('')}</div>
+ <button class="btn" style="margin-top:12px" data-drbsave="${x.id}">${t('dr_save')}</button><button class="btn sec" style="margin-top:8px" data-drbinv="${x.id}">💬 ${t('dr_bud_inv')}</button>
+ ${x.bud?`<button class="btn sec" style="margin-top:8px" data-drbrm="${x.id}">${t('dr_bud_rm')}</button>`:''}<p class="note" style="font-size:13px">${t('dr_bud_note')}</p>`)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-dradd],[data-dred],[data-drsave],[data-drdel],[data-drcancel],[data-drpf],[data-drbud],[data-drbn],[data-drbsave],[data-drbinv],[data-drbrm],[data-drrv],[data-drjump]');if(!el)return;const d=el.dataset,L_=DRS();
+ if('drjump' in d){drEd={lv:'tmr'};if(view!=='self')go('self');else render();setTimeout(()=>{$('#dr_tmr')?.scrollIntoView({block:'center'});$('#drx')?.focus()},50);return}
+ if('dradd' in d){drEd={lv:d.dradd};render();setTimeout(()=>$('#drx')?.focus(),30);return}
+ if('dred' in d){const x=L_.find(z=>z.id===d.dred);drEd={id:d.dred,lv:x&&x.lv};render();return}
+ if('drcancel' in d){drEd=null;render();return}
+ if('drsave' in d){const tx=($('#drx')?.value||'').trim().slice(0,120),fr=$('#drfor')?.value||'';if(!tx)return;
+  if(d.drsave[0]==='+'){const lv=d.drsave.slice(1);if(drAt(lv).length>=3&&!['life','youth'].includes(lv)||(['life','youth'].includes(lv)&&L_.filter(z=>z.lv===lv).length>=3)){toast(t('dr_full',{n:3}));return}
+   L_.push({id:'d'+uid(),lv,per:drKey(lv),x:tx,for:fr||null,ok:0,vis:'me'})}
+  else{const x=L_.find(z=>z.id===d.drsave);if(x){x.x=tx;x.for=fr||null}}drEd=null;save();render();return}
+ if('drdel' in d){SF().dreams=L_.filter(z=>z.id!==d.drdel);SF().dreams.forEach(z=>{if(z.for===d.drdel)z.for=null});drEd=null;save();render();return}
+ if('drpf' in d){L_.push({id:'d'+uid(),lv:'life',per:'',x:PF().mo.slice(0,120),for:null,ok:0,vis:(PF().vis||{}).mo==='me'?'me':'all'});save();render();return}
+ if('drbud' in d){drBudPop(d.drbud);return}
+ if('drbn' in d){const i=$('#drbn');if(i)i.value=d.drbn;document.querySelectorAll('[data-drbn]').forEach(b=>b.classList.toggle('on',b===el));return}
+ if('drbsave' in d){const x=L_.find(z=>z.id===d.drbsave);if(!x)return;x.bud=($('#drbn')?.value||'').trim().slice(0,40)||null;x.vis=document.querySelector('input[name=drv]:checked')?.value||'me';if(x.vis==='bud'&&!x.bud)x.vis='me';save();closeModal();render();toast(t('dr_bud_ok'));return}
+ if('drbinv' in d){const x=L_.find(z=>z.id===d.drbinv);if(!x)return;const n=($('#drbn')?.value||'').trim();if(n){x.bud=n.slice(0,40);if((x.vis||'me')==='me')x.vis='bud';save()}appShare('zalo',t('dr_bud_msg',{x:x.x}));return}
+ if('drbrm' in d){const x=L_.find(z=>z.id===d.drbrm);if(x){x.bud=null;if(x.vis==='bud')x.vis='me'}save();closeModal();render();return}
+ if('drrv' in d){const [k,v]=d.drrv.split('|');SF().drrv[k]=+v;save();render();toast(t('dr_rv_ok'));return}});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-drok]');if(!el)return;const x=DRS().find(z=>z.id===el.dataset.drok);if(x){x.ok=el.checked?1:0;save();render()}});
+/* Trang chủ "Hôm nay": việc nhỏ của hôm nay, tối nhắc chọn việc ngày mai, cuối tuần/tháng/năm nhắc nhìn lại */
+{const _t=rgToday;rgToday=function(){const out=_t(),h=new Date().getHours();
+ drAt('today',fDay()).filter(x=>!x.ok).forEach(x=>out.push({r:'s',o:-0.3,ic:'✅',x:x.x,w:x.for&&drTitle(x)?t('dr_serves',{x:drTitle(x)}):'',go:'data-go="self"'}));
+ if(h>=19&&!drAt('tmr').length)out.push({r:'s',o:0.6,ic:'🌙',x:t('dr_eve'),go:'data-drjump'});
+ const rv=drReview();if(rv)out.push({r:'s',o:0.7,ic:'🪜',x:t('dr_rv_'+rv.lv),go:'data-go="self"'});
  return out.sort((a,b)=>a.o-b.o)}}
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
