@@ -4004,9 +4004,9 @@ async function coUp(tm){if(!CLOUD.on||tm.cl||tm.demo)return;tm.cl=1;
 function coMeSet(tm){if(tm.cl===2&&CLOUD.on){const p=PF();cMy('teams/'+tm.id+'/mem',{n:String(coMe(tm)).slice(0,40),bd:p.vis.bd==='all'?p.bd:'',pf:cJ(pfPub('all'))})}}
 function coWatch(tm){if(!CLOUD.on||tm.cl!==2)return;const id=tm.id;
  if(!CLOUD.w['td'+id])CLOUD.w['td'+id]=CLOUD.be.watchDoc('teams/'+id,d=>{const o=d&&cP(d.j);if(o&&o.n){tm.name=String(o.n).slice(0,60);coR()}});
- cWatch('ti'+id,'teams/'+id+'/items',list=>{tm.items=list.filter(x=>[...COT,'lv','fp','cm'].includes(x.k)).map(x=>({...(cP(x.j)||{}),id:x._id,k:x.k}));coR()});
+ cWatch('ti'+id,'teams/'+id+'/items',list=>{tm.items=list.filter(x=>[...COT,'lv','fp','cm',...(self.CO_XK||[])].includes(x.k)).map(x=>({...(cP(x.j)||{}),id:x._id,k:x.k}));coR()});
  cWatch('tm'+id,'teams/'+id+'/mem',list=>{tm.mem=list.map(x=>({id:x._id,n:String(x.n||'?').slice(0,40),bd:String(x.bd||'').slice(0,10),pf:cP(x.pf||'null')||{},me:x._id===CLOUD.uid?1:0}));coR()})}
-let coRT=0;function coR(){save();if(!['co','cot'].includes(view))return;clearTimeout(coRT);coRT=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if($('#modal').classList.contains('on'))return;render()},250)}
+let coRT=0;function coR(){save();if(!['co','cot','wk','wkm'].includes(view))return;clearTimeout(coRT);coRT=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if($('#modal').classList.contains('on'))return;render()},250)}
 const coMem=tm=>{const m=(tm.mem||[]).slice();if(!m.some(x=>x.me))m.unshift({id:'me',n:coMe(tm),me:1});return m};
 function coWhoO(tm,n){const m=coMem(tm).find(x=>x.n===n);if(!m)return {n,pf:{}};if(m.me)return {n,pf:pfPub('all'),me:1,sub:'👔 '+esc(tm.name)};const pf={...(m.pf||{})};if(m.bd&&!pf.bd)pf.bd=m.bd;return {n,pf,uid:m.id!=='me'&&tm.cl===2?m.id:'',demo:tm.demo,sub:'👔 '+esc(tm.name)}}
 const coWho=(tm,n)=>n?pfWho('co:'+tm.id+':'+n,()=>coWhoO(tm,n),n):'';
@@ -6786,6 +6786,297 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-ctpinpop]
  if(d.ctdel){C.posts=C.posts.filter(p=>p.id!==d.ctdel);delete C.sv[d.ctdel];save();render();toast(t('ct_del_ok'));return}
  if(d.ctmetab){C.meTab=d.ctmetab;save();render();return}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-ctback]'))setTimeout(()=>$('#ctbox')?.scrollIntoView({block:'start'}),60)});
+/* ===== Làm việc cùng nhau trong nhóm Đồng nghiệp (MH-84, MH-85, PU-65..68) =====
+ Công cụ nhẹ cho nhóm nhỏ, cửa hàng, việc kinh doanh gia đình, không thay Slack/Jira:
+ Bảng việc (cần làm / đang làm / xong, người làm, hạn), Hôm nay làm gì (mỗi người 1 dòng/ngày), Họp nhóm (giờ, nội dung, biên bản → việc),
+ Ghi chú & tài liệu chung (link Drive/ảnh, ghim), Xin nghỉ phép (người duyệt đồng ý / chưa đồng ý), Chấm công & lịch ca (vào ca / tan ca, giờ tuần).
+ Giờ nghỉ (PU-66): ngoài giờ làm và cuối tuần không báo việc, trang chủ không hiện việc; việc tạo lúc đó chờ tới giờ làm mới báo. "Gấp" tối đa 2 lần/tháng/người.
+ Dữ liệu: dùng chung teams/{tid}/items (k: task, day, meet, doc, leave, shf, ck, wset), lưu trên máy khi chưa nối máy chủ. */
+SCR.wk=['MH-84','Đồng nghiệp · Làm việc cùng nhau (bảng việc, hôm nay làm gì, họp, tài liệu, nghỉ phép, chấm công)','Colleagues · Work together (tasks, daily update, meetings, docs, leave, timesheet)'];
+SCR.wkm=['MH-85','Đồng nghiệp · Cuộc họp: nội dung, biên bản, việc sau họp','Colleagues · Meeting: agenda, notes, follow-ups'];
+POP['PU-65']=['Làm việc cùng nhau · Tạo mới (việc, họp, tài liệu, xin nghỉ, ca)','Work together · New (task, meeting, doc, leave, shift)'];
+POP['PU-66']=['Làm việc cùng nhau · Giờ nghỉ, người duyệt','Work together · Quiet hours, approvers'];POP['PU-67']=['Làm việc cùng nhau · Xem ghi chú / tài liệu','Work together · View note / doc'];
+ADS.free.push('wk','wkm');RG_V.wk='w';RG_V.wkm='w';self.CO_XK=['task','day','meet','doc','leave','shf','ck','wset','cash'];
+const WKT=['task','day','meet','doc','leave','time','cash'],WKI={task:'📋',day:'☀️',meet:'🗓️',doc:'📎',leave:'🌴',time:'⏱️',cash:'💰'},WKLV=['year','sick','own','wfh'];
+Object.assign(I18N.vi,{wk_h:'💼 Làm việc cùng nhau',wk_fun:'🎉 Gắn kết',wk_h_s:'Việc nhỏ của nhóm nhỏ: ai làm gì, hạn nào, họp gì. Hết giờ thì nghỉ.',
+ wk_t_task:'Bảng việc',wk_t_task_s:'Cần làm · Đang làm · Xong',wk_t_day:'Hôm nay làm gì',wk_t_day_s:'Mỗi người 1 dòng',wk_t_meet:'Họp nhóm',wk_t_meet_s:'Giờ họp, biên bản',
+ wk_t_doc:'Ghi chú & tài liệu',wk_t_doc_s:'Quy trình, link file',wk_t_leave:'Xin nghỉ phép',wk_t_leave_s:'Gửi, chờ duyệt',wk_t_time:'Chấm công & ca',wk_t_time_s:'Vào ca, tan ca',
+ wk_sum:'Bạn có <b>{a}</b> việc đang mở{b}',wk_sum_dl:', <b>{n}</b> việc sắp tới hạn',wk_sum_meet:'Họp hôm nay: {x}',wk_sum_ap:'<b>{n}</b> đơn nghỉ chờ bạn duyệt',
+ wk_q_on:'🌙 Đang giờ nghỉ của nhóm ({a}–{b}{c}). Việc mới sẽ được báo lúc {d}. Nghỉ ngơi đi bạn!',wk_q_wk:', cả cuối tuần',wk_q_set:'⚙️ Giờ nghỉ & người duyệt',
+ wk_q_saved:'Đã lưu. Đang giờ nghỉ nên mọi người sẽ được báo lúc {x}.',wk_q_urgent:'⚡ Gấp: báo ngay cả trong giờ nghỉ (còn {n} lần tháng này)',wk_q_urgent0:'⚡ Bạn đã dùng hết 2 lần “Gấp” tháng này',
+ wk_q_t:'Giờ nghỉ của nhóm',wk_q_s:'Ngoài giờ làm, app không báo việc, trang chủ không hiện việc. Mọi người vẫn mở xem được nếu muốn.',wk_q_from:'Làm từ',wk_q_to:'đến',wk_q_wkd:'Nghỉ cả thứ Bảy, Chủ nhật',wk_q_mgr:'Người duyệt nghỉ phép',wk_q_mgr_s:'Chọn 1–3 người (trưởng nhóm, chủ cửa hàng…).',
+ wk_q_off:'Tắt giờ nghỉ (nhóm làm theo ca, 24/7)',wk_q_now:'Bây giờ: {x}',wk_q_work:'đang giờ làm',wk_q_rest:'đang giờ nghỉ',
+ wk_st0:'Cần làm',wk_st1:'Đang làm',wk_st2:'Xong',wk_new_task:'+ Thêm việc',wk_task_x:'Việc cần làm',wk_task_ph:'VD: Gửi báo giá cho khách Minh Phát',wk_who:'Người làm',wk_dl:'Hạn',wk_nobody:'Chưa giao',
+ wk_mine:'Việc của tôi',wk_all:'Cả nhóm',wk_next:'→ {x}',wk_back:'← {x}',wk_late:'Quá hạn {n} ngày',wk_due:'Hạn {x}',wk_none_task:'Chưa có việc nào. Thêm việc đầu tiên nhé.',wk_done_hide:'Ẩn việc xong quá 7 ngày',
+ wk_day_y:'Hôm qua đã xong',wk_day_t:'Hôm nay sẽ làm',wk_day_b:'Đang vướng (cần giúp)',wk_day_ph_t:'VD: Gọi 5 khách cũ, soạn hợp đồng',wk_day_save:'Lưu dòng của tôi',wk_day_mine:'Dòng của bạn hôm nay',
+ wk_day_team:'Cả nhóm hôm nay',wk_day_not:'Chưa cập nhật: {x}',wk_day_note:'Không chấm điểm, không xếp hạng. Chỉ để cả nhóm biết nhau đang làm gì và ai cần giúp.',wk_day_help:'🙋 Mình giúp được',wk_day_helped:'{x} sẽ giúp',
+ wk_new_meet:'+ Đặt lịch họp',wk_m_t:'Tên cuộc họp',wk_m_t_ph:'VD: Họp đầu tuần',wk_m_d:'Ngày',wk_m_h:'Giờ',wk_m_dur:'Bao lâu (phút)',wk_m_at:'Ở đâu / link',wk_m_at_ph:'Phòng họp, quán cà phê, hoặc link Meet/Zoom',
+ wk_m_ag:'Nội dung cần bàn',wk_m_ag_ph:'Mỗi dòng một ý',wk_m_out:'Giờ này ngoài giờ làm hoặc cuối tuần. Bạn chắc chứ? Bấm Lưu lần nữa để vẫn đặt.',wk_m_none:'Chưa có cuộc họp nào sắp tới.',wk_m_old:'Đã họp',
+ wk_m_go:'✓ Mình đến',wk_m_no:'Mình bận',wk_m_cnt:'{a} đến · {b} bận',wk_m_notes:'Biên bản họp',wk_m_notes_ph:'Ghi lại kết luận. Dòng bắt đầu bằng “-” sẽ thành việc cần làm.\nVD: - Lan gửi báo giá trước thứ Sáu',
+ wk_m_save:'Lưu biên bản',wk_m_mk:'📋 Tạo việc từ dòng “-”',wk_m_mk_ok:'Đã tạo {n} việc trên Bảng việc',wk_m_mk0:'Chưa có dòng nào bắt đầu bằng “-”',wk_m_share:'📨 Gửi biên bản',wk_m_open:'Mở',wk_m_min:'{n} phút',
+ wk_new_doc:'+ Thêm ghi chú / tài liệu',wk_doc_t:'Tiêu đề',wk_doc_t_ph:'VD: Quy trình mở cửa hàng buổi sáng',wk_doc_x:'Nội dung',wk_doc_l:'Link file (Google Drive, ảnh…)',wk_doc_pin:'📌 Ghim lên đầu',
+ wk_doc_none:'Chưa có tài liệu nào. Gợi ý: quy trình, bảng giá, số điện thoại nhà cung cấp, mật khẩu wifi khách.',wk_doc_by:'{x} · {d}',wk_doc_note:'📎 File lớn để trên Google Drive / OneDrive rồi dán link, app chỉ giữ ghi chú và đường link.',wk_doc_edit:'Sửa',
+ wk_new_lv:'+ Xin nghỉ',wk_lv_ty:'Loại nghỉ',wk_lv_year:'🌴 Nghỉ phép năm',wk_lv_sick:'🤒 Nghỉ ốm',wk_lv_own:'🏠 Việc riêng / việc nhà',wk_lv_wfh:'💻 Làm ở nhà',wk_lv_from:'Từ ngày',wk_lv_to:'Đến ngày',wk_lv_half:'Chỉ nửa ngày',wk_lv_why:'Lý do (không bắt buộc)',
+ wk_lv_st0:'⏳ Chờ duyệt',wk_lv_st1:'✓ Đã đồng ý',wk_lv_st2:'✗ Chưa đồng ý',wk_lv_ok:'Đồng ý',wk_lv_no:'Chưa đồng ý',wk_lv_by:'{x} · {n} ngày',wk_lv_ap:'{x} đã duyệt',wk_lv_mine:'Đơn của tôi',wk_lv_wait:'Chờ tôi duyệt',wk_lv_cal:'Ai nghỉ 14 ngày tới',
+ wk_lv_used:'Năm nay bạn đã nghỉ phép {n} ngày',wk_lv_none:'Chưa có đơn nào.',wk_lv_nomgr:'Nhóm chưa có người duyệt. Vào ⚙️ Giờ nghỉ & người duyệt để chọn.',wk_lv_cover:'🔁 Nhờ người làm thay',wk_lv_bad:'Ngày kết thúc phải sau ngày bắt đầu',wk_lv_cancel:'Rút đơn',
+ wk_ck_in:'▶️ Vào ca',wk_ck_out:'⏹️ Tan ca',wk_ck_on:'Bạn vào ca lúc {x}',wk_ck_week:'Giờ làm tuần này',wk_ck_h:'{h} giờ {m} phút',wk_ck_today:'Hôm nay',wk_ck_note:'Chấm công trong app để cả nhóm tự theo dõi, không thay sổ chấm công chính thức của công ty.',
+ wk_sh_t:'Lịch ca tuần này',wk_sh_add:'+ Xếp ca',wk_sh_n:'Ca',wk_sh_ph:'VD: Sáng 7h–15h',wk_sh_none:'—',wk_sh_swap:'🔁 Đổi ca',wk_ck_list:'Lần chấm gần đây',
+ wk_saved:'Đã lưu',wk_need:'Bạn điền giúp phần còn thiếu nhé',wk_rm:'Xóa',wk_new:'Tạo mới',wk_save:'Lưu',wk_by:'{x} tạo',wk_new_badge:'mới',
+ rg_t_wk_task:'Việc tới hạn: {x}',rg_t_wk_meet:'Họp nhóm: {x}',rg_t_wk_ap:'{n} đơn nghỉ chờ bạn duyệt'});
+Object.assign(I18N.en,{wk_h:'💼 Work together',wk_fun:'🎉 Team spirit',wk_h_s:'Small tools for small teams: who does what, by when, what to discuss. After hours, rest.',
+ wk_t_task:'Task board',wk_t_task_s:'To do · Doing · Done',wk_t_day:'Today’s plan',wk_t_day_s:'One line each',wk_t_meet:'Meetings',wk_t_meet_s:'Time, notes',
+ wk_t_doc:'Notes & docs',wk_t_doc_s:'How-tos, file links',wk_t_leave:'Leave requests',wk_t_leave_s:'Ask, get approved',wk_t_time:'Timesheet & shifts',wk_t_time_s:'Clock in, clock out',
+ wk_sum:'You have <b>{a}</b> open tasks{b}',wk_sum_dl:', <b>{n}</b> due soon',wk_sum_meet:'Meeting today: {x}',wk_sum_ap:'<b>{n}</b> leave requests waiting for you',
+ wk_q_on:'🌙 Team quiet hours ({a}–{b}{c}). New work will be announced at {d}. Go rest!',wk_q_wk:', all weekend',wk_q_set:'⚙️ Quiet hours & approvers',
+ wk_q_saved:'Saved. It’s quiet hours, so people will be told at {x}.',wk_q_urgent:'⚡ Urgent: notify now even in quiet hours ({n} left this month)',wk_q_urgent0:'⚡ You used both “Urgent” passes this month',
+ wk_q_t:'Team quiet hours',wk_q_s:'Outside work hours the app sends no work alerts and Home shows no work. People can still open it if they want.',wk_q_from:'Work from',wk_q_to:'to',wk_q_wkd:'Weekends off',wk_q_mgr:'Leave approvers',wk_q_mgr_s:'Pick 1–3 people (team lead, shop owner…).',
+ wk_q_off:'No quiet hours (shift work, 24/7)',wk_q_now:'Now: {x}',wk_q_work:'work hours',wk_q_rest:'quiet hours',
+ wk_st0:'To do',wk_st1:'Doing',wk_st2:'Done',wk_new_task:'+ Add task',wk_task_x:'Task',wk_task_ph:'e.g. Send the quote to Minh Phat',wk_who:'Assignee',wk_dl:'Due',wk_nobody:'Unassigned',
+ wk_mine:'My tasks',wk_all:'Whole team',wk_next:'→ {x}',wk_back:'← {x}',wk_late:'{n} days late',wk_due:'Due {x}',wk_none_task:'No tasks yet. Add the first one.',wk_done_hide:'Hiding tasks done over 7 days ago',
+ wk_day_y:'Done yesterday',wk_day_t:'Today I will',wk_day_b:'Stuck on (need help)',wk_day_ph_t:'e.g. Call 5 old clients, draft the contract',wk_day_save:'Save my line',wk_day_mine:'Your line today',
+ wk_day_team:'Team today',wk_day_not:'Not updated yet: {x}',wk_day_note:'No scores, no ranking. Just so the team knows what everyone is doing and who needs help.',wk_day_help:'🙋 I can help',wk_day_helped:'{x} will help',
+ wk_new_meet:'+ Schedule a meeting',wk_m_t:'Meeting name',wk_m_t_ph:'e.g. Monday sync',wk_m_d:'Date',wk_m_h:'Time',wk_m_dur:'Length (minutes)',wk_m_at:'Where / link',wk_m_at_ph:'Room, café, or a Meet/Zoom link',
+ wk_m_ag:'Agenda',wk_m_ag_ph:'One point per line',wk_m_out:'This is outside work hours or on a weekend. Sure? Tap Save again to book anyway.',wk_m_none:'No upcoming meetings.',wk_m_old:'Past',
+ wk_m_go:'✓ I’ll come',wk_m_no:'Busy',wk_m_cnt:'{a} coming · {b} busy',wk_m_notes:'Meeting notes',wk_m_notes_ph:'Write the decisions. Lines starting with “-” become tasks.\ne.g. - Lan sends the quote by Friday',
+ wk_m_save:'Save notes',wk_m_mk:'📋 Make tasks from “-” lines',wk_m_mk_ok:'Created {n} tasks on the board',wk_m_mk0:'No lines start with “-” yet',wk_m_share:'📨 Send notes',wk_m_open:'Open',wk_m_min:'{n} min',
+ wk_new_doc:'+ Add note / doc',wk_doc_t:'Title',wk_doc_t_ph:'e.g. Morning shop opening checklist',wk_doc_x:'Content',wk_doc_l:'File link (Google Drive, photo…)',wk_doc_pin:'📌 Pin to top',
+ wk_doc_none:'No docs yet. Ideas: how-tos, price list, supplier phone numbers, guest wifi.',wk_doc_by:'{x} · {d}',wk_doc_note:'📎 Keep big files on Google Drive / OneDrive and paste the link; the app only keeps notes and links.',wk_doc_edit:'Edit',
+ wk_new_lv:'+ Request leave',wk_lv_ty:'Type',wk_lv_year:'🌴 Annual leave',wk_lv_sick:'🤒 Sick leave',wk_lv_own:'🏠 Personal / family',wk_lv_wfh:'💻 Work from home',wk_lv_from:'From',wk_lv_to:'To',wk_lv_half:'Half day only',wk_lv_why:'Reason (optional)',
+ wk_lv_st0:'⏳ Waiting',wk_lv_st1:'✓ Approved',wk_lv_st2:'✗ Not approved',wk_lv_ok:'Approve',wk_lv_no:'Not now',wk_lv_by:'{x} · {n} days',wk_lv_ap:'Approved by {x}',wk_lv_mine:'My requests',wk_lv_wait:'Waiting for me',wk_lv_cal:'Who is off in the next 14 days',
+ wk_lv_used:'You took {n} days of annual leave this year',wk_lv_none:'No requests yet.',wk_lv_nomgr:'The team has no approver yet. Pick one in ⚙️ Quiet hours & approvers.',wk_lv_cover:'🔁 Ask someone to cover',wk_lv_bad:'End date must be after the start date',wk_lv_cancel:'Withdraw',
+ wk_ck_in:'▶️ Clock in',wk_ck_out:'⏹️ Clock out',wk_ck_on:'You clocked in at {x}',wk_ck_week:'Hours this week',wk_ck_h:'{h} h {m} min',wk_ck_today:'Today',wk_ck_note:'In-app clocking helps the team keep track; it doesn’t replace your company’s official timesheet.',
+ wk_sh_t:'Shifts this week',wk_sh_add:'+ Add shift',wk_sh_n:'Shift',wk_sh_ph:'e.g. Morning 7am–3pm',wk_sh_none:'—',wk_sh_swap:'🔁 Swap shift',wk_ck_list:'Recent clock-ins',
+ wk_saved:'Saved',wk_need:'Please fill in what’s missing',wk_rm:'Remove',wk_new:'New',wk_save:'Save',wk_by:'by {x}',wk_new_badge:'new',
+ rg_t_wk_task:'Task due: {x}',rg_t_wk_meet:'Team meeting: {x}',rg_t_wk_ap:'{n} leave requests waiting for you'});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.wkq{background:#eef3fb;color:#1f3b63;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:15px;border-left:5px solid #2563a6}
+.wkq.rest{background:#f3effa;color:#3b2a63;border-left-color:#6c4bb4}
+.wkcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}@media(max-width:560px){.wkcols{grid-template-columns:1fr}}
+.wkcol{background:var(--bg2);border-radius:14px;padding:8px}.wkcol h3{margin:2px 4px 6px;font-size:16px}.wkcol h3 small{color:var(--mut);font-weight:400}
+.wktask{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}.wktask b{display:block;font-size:15px}.wktask small{color:var(--mut)}.wktask.late{border-color:#c92a2a}.wktask.late .dl{color:#c92a2a;font-weight:700}
+.wktask .row{gap:6px;margin-top:6px}.wktask .row button{flex:1;padding:6px 8px;font-size:13px}.wkdone b{text-decoration:line-through;color:var(--mut)}
+.wkurg{display:inline-block;background:#fff4e6;color:#a1460a;border-radius:99px;padding:1px 8px;font-size:12px;margin-left:4px}
+.wkday{background:var(--bg2);border-radius:14px;padding:10px 12px;margin:8px 0}.wkday p{margin:4px 0;font-size:15px}.wkday .blk{color:#a1460a}
+.wktbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.wktbl th,.wktbl td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}.wktbl th{color:var(--mut);font-weight:600}
+.wkbig{font-size:22px;padding:16px}
+</style>`);
+/* ---- dữ liệu, giờ nghỉ ---- */
+const wkSet=tm=>{const s=coIt(tm,'wset')[0];return {id:'wset',k:'wset',on:1,from:'08:00',to:'17:30',wkd:1,mgr:[],...(s||{})}};
+const wkMgr=tm=>{const s=wkSet(tm);return s.mgr.length?s.mgr:[]};
+const wkIsMgr=tm=>wkMgr(tm).includes(coMe(tm));
+const wkMin=s=>{const [h,m]=String(s||'0:0').split(':').map(Number);return (h||0)*60+(m||0)};
+const wkDow=(ms=Date.now())=>new Date(fDay(ms)+'T12:00:00Z').getUTCDay();
+function wkWorkAt(tm,ms){const s=wkSet(tm);if(!s.on)return true;const dw=wkDow(ms);if(s.wkd&&(dw===0||dw===6))return false;const m=wkMin(fHM(ms));return m>=wkMin(s.from)&&m<wkMin(s.to)}
+const wkQuiet=tm=>!wkWorkAt(tm,Date.now());
+function wkNextWork(tm){const s=wkSet(tm);let ms=Date.now();for(let i=0;i<8;i++){const d=fDay(ms+i*864e5),dw=new Date(d+'T12:00:00Z').getUTCDay();if(s.wkd&&(dw===0||dw===6))continue;if(i===0&&wkMin(fHM())>=wkMin(s.from))continue;
+  const vi=S.lang==='vi',lb=i===0?(vi?'hôm nay':'today'):i===1?(vi?'sáng mai':'tomorrow'):new Date(d+'T12:00:00Z').toLocaleDateString(LOCALE[S.lang].loc,{weekday:'long',timeZone:'UTC'});return s.from+' '+lb}return s.from}
+function wkQBar(tm){if(!wkQuiet(tm))return '';const s=wkSet(tm);return `<div class="wkq rest">${t('wk_q_on',{a:s.from,b:s.to,c:s.wkd?t('wk_q_wk'):'',d:wkNextWork(tm)})}</div>`}
+const wkUrgLeft=tm=>{const me=coMe(tm),mo=fDay().slice(0,7);return Math.max(0,2-(tm.items||[]).filter(x=>x.urg&&x.by===me&&String(x.cd||'').slice(0,7)===mo).length)};
+function wkStamp(tm,it,urg){it.cd=fDay();it.at=it.at||Date.now();if(urg&&wkUrgLeft(tm)>0)it.urg=1;return it}
+function wkSavedToast(tm,it){toast(wkQuiet(tm)&&!it.urg?t('wk_q_saved',{x:wkNextWork(tm)}):t('wk_saved'))}
+const wkMemN=tm=>coMem(tm).map(m=>m.n);
+const wkWeek=()=>{const d0=fDay(),dw=(wkDow()+6)%7,out=[];for(let i=0;i<7;i++)out.push(fDay(Date.parse(d0+'T12:00:00Z')+(i-dw)*864e5));return out};
+const wkDn=d=>new Date(d+'T12:00:00Z').toLocaleDateString(LOCALE[S.lang].loc,{weekday:'short',day:'numeric',month:'numeric',timeZone:'UTC'});
+function wkSeed(tm){if(!tm.demo||tm.wkSeed)return;tm.wkSeed=1;const vi=S.lang==='vi',now=Date.now(),D=864e5,me=coMe(tm),d=k=>fDay(now+k*D),P=o=>tm.items.push({cd:fDay(),at:now,...o});
+ P({id:'wset',k:'wset',on:1,from:'08:00',to:'17:30',wkd:1,mgr:[me,'Lan'],rate:{Lan:30000,'Hùng':25000,Trang:28000}});
+ for(let i=1;i<=12;i++){const dd=d(-i),dw=new Date(dd+'T12:00:00Z').getUTCDay();if(dw===0||dw===6||dd.slice(0,7)!==fDay().slice(0,7))continue;const b=Date.parse(dd+'T08:00:00+07:00');[['Lan',0,4.1],['Hùng',5,4.4],['Trang',1,8]].forEach(([n,o,h])=>P({id:'wck'+i+n,k:'ck',n,d:dd,in:b+o*36e5,out:b+(o+h)*36e5,qr:1}))}
+ P({id:'wl3',k:'leave',by:'Quân',ty:'sick',from:d(0),to:d(1),half:0,why:vi?'Sốt, đi khám':'Fever, seeing a doctor',st:1,ap:'Lan'});
+ [['in',1250000,0],['in',680000,0],['out',420000,0],['out',150000,4]].forEach(([ty,amt,c],i)=>P({id:'wcs'+i,k:'cash',ty,amt,cat:t(ty==='in'?'wk_cash_cin':'wk_cash_cout')[c],note:'',d:fDay(),at:now-i*72e5,by:i%2?'Lan':'Hùng'}));
+ [[vi?'Gửi báo giá cho khách Minh Phát':'Send the quote to Minh Phat','Lan',1,d(1)],[vi?'Thiết kế banner khuyến mãi Tết':'Design the Tet promo banner',me,1,d(3)],[vi?'Chốt danh sách quà tặng khách VIP':'Finalise VIP client gifts',me,0,d(-1)],
+  [vi?'Đặt in 500 tờ rơi':'Order 500 flyers','Hùng',0,d(5)],[vi?'Cập nhật bảng giá mới lên Drive':'Upload the new price list to Drive','Trang',2,d(-2)],[vi?'Trả lời email nhà cung cấp':'Reply to the supplier email','',0,'']]
+  .forEach(([x,who,st,dl],i)=>P({id:'wt'+i+uid(),k:'task',x,who,st,dl,by:'Lan',at:now-i*36e5}));
+ P({id:'wd_'+fDay()+'_Lan',k:'day',d:fDay(),n:'Lan',y:vi?'Xong slide họp khách':'Finished the client slides',td:vi?'Gửi báo giá, gọi 3 khách cũ':'Send the quote, call 3 old clients',b:''});
+ P({id:'wd_'+fDay()+'_Hùng',k:'day',d:fDay(),n:'Hùng',y:vi?'Kiểm kho':'Stock check',td:vi?'Đặt in tờ rơi':'Order flyers',b:vi?'Chưa có file thiết kế cuối, ai gửi giúp mình với':'Still waiting for the final design file',help:''});
+ P({id:'wm1',k:'meet',t:vi?'Họp đầu tuần':'Monday sync',d:d(1),h:'09:00',dur:30,at2:vi?'Phòng họp nhỏ':'Small meeting room',ag:vi?'Doanh số tuần trước\nKế hoạch khuyến mãi Tết\nAi nghỉ tuần này':'Last week’s sales\nTet promo plan\nWho is off this week',by:'Lan',go:{Lan:1,Hùng:1,Trang:0,[me]:1},notes:''});
+ P({id:'wm0',k:'meet',t:vi?'Gặp khách Minh Phát':'Minh Phat client meeting',d:d(-3),h:'14:00',dur:45,at2:'meet.google.com/abc-defg-hij',ag:'',by:me,go:{},notes:vi?'Khách đồng ý thử 3 tháng.\n- Lan gửi báo giá trước thứ Sáu\n- Hùng chuẩn bị hàng mẫu':'Client agreed to a 3-month trial.\n- Lan sends the quote by Friday\n- Hung prepares samples'});
+ P({id:'wdoc1',k:'doc',t:vi?'Quy trình mở cửa buổi sáng':'Morning opening checklist',x:vi?'1. Tắt báo động\n2. Bật đèn, điều hòa\n3. Kiểm tiền lẻ trong két\n4. Lau quầy, xếp hàng mới':'1. Turn off the alarm\n2. Lights and AC on\n3. Check the float\n4. Wipe counter, shelve new stock',l:'',pin:1,by:'Lan'});
+ P({id:'wdoc2',k:'doc',t:vi?'Bảng giá 2027':'Price list 2027',x:vi?'Bản mới nhất trên Drive, đừng gửi bản cũ cho khách nhé.':'Latest version on Drive, please don’t send the old one.',l:'https://drive.google.com/',pin:0,by:'Trang'});
+ P({id:'wl1',k:'leave',by:'Hùng',ty:'own',from:d(2),to:d(2),half:1,why:vi?'Đưa con đi tiêm':'Taking my kid for a vaccine',st:0});
+ P({id:'wl2',k:'leave',by:'Trang',ty:'year',from:d(8),to:d(10),half:0,why:vi?'Về quê ăn cưới':'Family wedding back home',st:1,ap:'Lan'});
+ wkWeek().forEach((dd,i)=>{if(i<5){P({id:'ws_'+dd+'_'+me,k:'shf',d:dd,n:me,s:vi?'Hành chính 8h–17h30':'Office 8am–5:30pm'});P({id:'ws_'+dd+'_Lan',k:'shf',d:dd,n:'Lan',s:vi?'Sáng 8h–12h':'8am–12pm'});P({id:'ws_'+dd+'_Hùng',k:'shf',d:dd,n:'Hùng',s:vi?'Chiều 13h–17h30':'1–5:30pm'})}});
+ save()}
+const wkLvDays=l=>l.half?0.5:Math.max(1,dDiff(l.from,l.to)+1);
+const wkTabs=k=>`<div class="clchips">${WKT.map(x=>`<button class="${x===k?'on':''}" data-go="wk" data-arg="${x}">${WKI[x]} ${t('wk_t_'+x)}</button>`).join('')}</div>`;
+let wkMine=false,wkMOut='';
+/* ---- MH-84 ---- */
+V.wk=()=>{const tm=coT(),k=WKT.includes(arg)?arg:'task';if(!tm)return V.co();coWatch(tm);wkSeed(tm);const me=coMe(tm),fd=fDay(),mem=wkMemN(tm);let body='';
+ if(k==='task'){let ts=coIt(tm,'task').filter(x=>!(x.st===2&&x.dd&&dDiff(x.dd,fd)>7));if(wkMine)ts=ts.filter(x=>x.who===me);
+  const card=x=>{const late=x.st!==2&&x.dl&&x.dl<fd,n=x.dl?dDiff(fd,x.dl):0;return `<div class="wktask ${late?'late':''} ${x.st===2?'wkdone':''}"><b>${esc(x.x)}${x.urg?`<span class="wkurg">⚡</span>`:''}</b>
+   <small>${x.who?'👤 '+coWho(tm,x.who):t('wk_nobody')}${x.dl&&x.st!==2?` · <span class="dl">${late?t('wk_late',{n:-n}):t('wk_due',{x:inDays(n)})}</span>`:''}</small>
+   <div class="row">${x.st>0?`<button class="btn sec" data-wkst="${x.id}|${x.st-1}">${t('wk_back',{x:t('wk_st'+(x.st-1))})}</button>`:''}${x.st<2?`<button class="btn" data-wkst="${x.id}|${x.st+1}">${t('wk_next',{x:t('wk_st'+(x.st+1))})}</button>`:''}</div>
+   ${x.who===me&&x.st!==2?`<button class="lnk" data-wktmr="${x.id}">${t('wk_tmr')}</button> `:''}${x.by===me||x.who===me?`<button class="lnk" data-wkrm="${x.id}">${t('wk_rm')}</button>`:''}</div>`};
+  body=`<div class="coch"><button class="${wkMine?'':'on'}" data-wkmine="0">${t('wk_all')}</button><button class="${wkMine?'on':''}" data-wkmine="1">${t('wk_mine')}</button></div><button class="btn" data-wkform="task">${t('wk_new_task')}</button>
+  ${ts.length?`<div class="wkcols">${[0,1,2].map(s=>{const c=ts.filter(x=>(x.st||0)===s).sort((a,b)=>(a.dl||'9')<(b.dl||'9')?-1:1);return `<div class="wkcol"><h3>${t('wk_st'+s)} <small>${c.length}</small></h3>${c.map(card).join('')}</div>`}).join('')}</div><p class="note">${t('wk_done_hide')}</p>`:`<p class="mut">${t('wk_none_task')}</p>`}`}
+ if(k==='day'){const ds=coIt(tm,'day').filter(x=>x.d===fd),mine=ds.find(x=>x.n===me)||{},not=mem.filter(n=>!ds.some(x=>x.n===n));
+  body=`<div class="cocard"><h3>${t('wk_day_mine')}</h3><div class="fmf"><label>${t('wk_day_y')}</label><input id="wdy" maxlength="160" value="${esc(mine.y||'')}"><label>${t('wk_day_t')}</label><input id="wdt" maxlength="160" value="${esc(mine.td||'')}" placeholder="${esc(t('wk_day_ph_t'))}">
+  <label>${t('wk_day_b')}</label><input id="wdb" maxlength="160" value="${esc(mine.b||'')}"></div><button class="btn" style="margin-top:8px" data-wkday>${t('wk_day_save')}</button></div>
+  <h3>${t('wk_day_team')}</h3>${ds.filter(x=>x.n!==me).map(x=>`<div class="wkday"><b>${coWho(tm,x.n)}</b>${x.y?`<p>✅ ${esc(x.y)}</p>`:''}${x.td?`<p>🎯 ${esc(x.td)}</p>`:''}${x.b?`<p class="blk">🧱 ${esc(x.b)}</p>${x.help?`<small>${t('wk_day_helped',{x:esc(x.help)})}</small>`:`<button class="btn sm sec" style="width:auto" data-wkhelp="${x.id}">${t('wk_day_help')}</button>`}`:''}</div>`).join('')}
+  ${not.length?`<p class="mut">${t('wk_day_not',{x:not.map(esc).join(', ')})}</p>`:''}<p class="note">${t('wk_day_note')}</p>`}
+ if(k==='meet'){const ms=coIt(tm,'meet'),up=ms.filter(m=>m.d>=fd).sort((a,b)=>(a.d+a.h)<(b.d+b.h)?-1:1),old=ms.filter(m=>m.d<fd).sort((a,b)=>a.d<b.d?1:-1);
+  const row=m=>{const g=m.go||{},a=Object.values(g).filter(v=>v===1).length,b=Object.values(g).filter(v=>v===0).length;return `<div class="cocard"><h3>🗓️ ${esc(m.t)}${m.urg?`<span class="wkurg">⚡</span>`:''}</h3><small>${wkDn(m.d)} · ${esc(m.h)} · ${t('wk_m_min',{n:m.dur||30})}${m.at2?' · '+esc(m.at2):''}</small>
+   ${m.d>=fd?`<p style="margin:6px 0">${t('wk_m_cnt',{a,b})}</p><div class="row"><button class="btn ${g[me]===1?'':'sec'}" data-wkgo="${m.id}|1">${t('wk_m_go')}</button><button class="btn ${g[me]===0?'':'sec'}" data-wkgo="${m.id}|0">${t('wk_m_no')}</button></div>`:''}
+   <button class="btn sec" style="margin-top:6px" data-go="wkm" data-arg="${m.id}">${t('wk_m_open')} · ${t('wk_m_notes')}${m.notes?' ✓':''}</button></div>`};
+  body=`<button class="btn" data-wkform="meet">${t('wk_new_meet')}</button>${up.length?up.map(row).join(''):`<p class="mut">${t('wk_m_none')}</p>`}${old.length?`<h3>${t('wk_m_old')}</h3>`+old.slice(0,5).map(row).join(''):''}`}
+ if(k==='doc'){const ds=coIt(tm,'doc').sort((a,b)=>(b.pin||0)-(a.pin||0)||(b.at||0)-(a.at||0));
+  body=`<button class="btn" data-wkform="doc">${t('wk_new_doc')}</button>${ds.length?ds.map(x=>`<div class="cocard" style="cursor:pointer" data-wkdoc="${x.id}"><h3>${x.pin?'📌 ':''}${esc(x.t)}</h3><small>${t('wk_doc_by',{x:esc(x.by||''),d:esc(x.cd||'')})}${x.l?' · 🔗':''}</small><p style="margin:6px 0 0;white-space:pre-wrap;max-height:3.2em;overflow:hidden">${esc(x.x||'')}</p></div>`).join(''):`<p class="mut">${t('wk_doc_none')}</p>`}<p class="note">${t('wk_doc_note')}</p>`}
+ if(k==='leave'){const ls=coIt(tm,'leave'),mg=wkMgr(tm),isM=wkIsMgr(tm),y=fd.slice(0,4),used=ls.filter(l=>l.by===me&&l.st===1&&l.ty==='year'&&l.from.slice(0,4)===y).reduce((s,l)=>s+wkLvDays(l),0);
+  const row=l=>`<div class="cocard"><h3>${t('wk_lv_'+l.ty)} · ${coWho(tm,l.by)}</h3><small>${wkDn(l.from)}${l.to!==l.from?' → '+wkDn(l.to):''} · ${t('wk_lv_by',{x:t('wk_lv_st'+(l.st||0)),n:wkLvDays(l)})}${l.ap?' · '+t('wk_lv_ap',{x:esc(l.ap)}):''}</small>${l.why?`<p style="margin:6px 0">${esc(l.why)}</p>`:''}
+   ${!l.st&&isM&&l.by!==me?`<div class="row" style="margin-top:6px"><button class="btn" data-wklv="${l.id}|1">${t('wk_lv_ok')}</button><button class="btn sec" data-wklv="${l.id}|2">${t('wk_lv_no')}</button></div>`:''}
+   ${l.by===me&&l.st===1&&l.ty!=='wfh'?`<button class="btn sm sec" style="width:auto;margin-top:6px" data-go="cot" data-arg="swap">${t('wk_lv_cover')}</button>`:''}${l.by===me&&!l.st?`<button class="lnk" data-wkrm="${l.id}">${t('wk_lv_cancel')}</button>`:''}</div>`;
+  const wait=isM?ls.filter(l=>!l.st&&l.by!==me):[],mine=ls.filter(l=>l.by===me),soon=ls.filter(l=>l.st===1&&l.to>=fd&&dDiff(fd,l.from)<=14).sort((a,b)=>a.from<b.from?-1:1);
+  body=`${wkSick(tm)}${mg.length?'':`<div class="wkq">${t('wk_lv_nomgr')}</div>`}<button class="btn" data-wkform="leave">${t('wk_new_lv')}</button><p class="mut">${t('wk_lv_used',{n:used})}</p>
+  ${wait.length?`<h3>${t('wk_lv_wait')} · ${wait.length}</h3>${wait.map(row).join('')}`:''}<h3>${t('wk_lv_cal')}</h3>${soon.length?soon.map(l=>`<div class="bfcare"><span><b>${esc(l.by)}</b> · ${t('wk_lv_'+l.ty)}</span><small>${wkDn(l.from)}${l.to!==l.from?' → '+wkDn(l.to):''}</small></div>`).join(''):`<p class="mut">—</p>`}
+  <h3>${t('wk_lv_mine')}</h3>${mine.length?mine.sort((a,b)=>a.from<b.from?1:-1).map(row).join(''):`<p class="mut">${t('wk_lv_none')}</p>`}`}
+ if(k==='cash')body=wkCash(tm);
+ if(k==='time'){const cks=coIt(tm,'ck'),open=cks.find(c=>c.n===me&&!c.out),wk=wkWeek(),hm=ms=>{const m=Math.round(ms/6e4);return t('wk_ck_h',{h:Math.floor(m/60),m:m%60})};
+  const tot=n=>cks.filter(c=>c.n===n&&wk.includes(c.d)).reduce((s,c)=>s+((c.out||Date.now())-c.in),0),shf=coIt(tm,'shf');
+  body=`<div class="cocard" style="text-align:center">${open?`<p>${t('wk_ck_on',{x:fHM(open.in)})}</p><button class="btn wkbig" data-wkck="out">${t('wk_ck_out')}</button>`:`<button class="btn wkbig" data-wkck="in">${t('wk_ck_in')}</button><button class="btn sec" style="margin-top:8px" data-wkscan>${t('wk_qr_scan')}</button>`}${wkIsMgr(tm)?`<button class="lnk" style="margin-top:8px" data-wkqr="ck">${t('wk_qr_ck')}</button>`:''}</div>
+  <h3>${t('wk_ck_week')}</h3><table class="wktbl"><tr><th></th><th>${t('wk_ck_week')}</th></tr>${mem.map(n=>`<tr><td>${esc(n)}</td><td>${hm(tot(n))}</td></tr>`).join('')}</table>
+  ${wkPay(tm)}<h3>${t('wk_sh_t')}</h3><div style="overflow-x:auto"><table class="wktbl"><tr><th></th>${wk.map(d=>`<th>${wkDn(d)}</th>`).join('')}</tr>${mem.map(n=>`<tr><td><b>${esc(n)}</b></td>${wk.map(d=>{const s=shf.find(x=>x.n===n&&x.d===d);return `<td>${s?esc(s.s)+(wkIsMgr(tm)||n===me?` <button class="lnk" data-wkrm="${s.id}">✕</button>`:''):t('wk_sh_none')}</td>`}).join('')}</tr>`).join('')}</table></div>
+  <div class="row" style="margin-top:8px"><button class="btn sec" data-wkform="shf">${t('wk_sh_add')}</button><button class="btn sec" data-go="cot" data-arg="swap">${t('wk_sh_swap')}</button></div>
+  <h3>${t('wk_ck_list')}</h3>${cks.filter(c=>c.n===me).sort((a,b)=>b.in-a.in).slice(0,5).map(c=>`<div class="bfcare"><span>${wkDn(c.d)}</span><small>${fHM(c.in)} → ${c.out?fHM(c.out):'…'} · ${hm((c.out||Date.now())-c.in)}</small></div>`).join('')||'<p class="mut">—</p>'}<p class="note">${t('wk_ck_note')}</p>`}
+ return `<h1>${WKI[k]} ${t('wk_t_'+k)}</h1><p class="mut" style="margin:0 0 6px">👔 ${esc(tm.name)} · <button class="lnk" data-wkset>${t('wk_q_set')}</button></p>${wkTabs(k)}${wkQBar(tm)}${body}`};
+/* ---- MH-85 ---- */
+V.wkm=()=>{const tm=coT();if(!tm)return V.co();const m=coIt(tm,'meet').find(x=>x.id===arg);if(!m)return V.wk();const me=coMe(tm),g=m.go||{};
+ return `<h1>🗓️ ${esc(m.t)}</h1><p class="mut">${wkDn(m.d)} · ${esc(m.h)} · ${t('wk_m_min',{n:m.dur||30})}${m.at2?' · '+esc(m.at2):''} · ${t('wk_by',{x:esc(m.by||'')})}</p>
+ ${m.ag?`<h3>${t('wk_m_ag')}</h3><ul>${m.ag.split('\n').filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ <p>${Object.entries(g).map(([n,v])=>`${v===1?'✓':'✗'} ${esc(n)}`).join(' · ')||''}</p>
+ <h3>${t('wk_m_notes')}</h3><div class="fmf"><textarea id="wmn" rows="7" maxlength="3000" placeholder="${esc(t('wk_m_notes_ph'))}">${esc(m.notes||'')}</textarea></div>
+ <div class="row" style="margin-top:8px"><button class="btn" data-wkmn="${m.id}">${t('wk_m_save')}</button><button class="btn sec" data-wkmk="${m.id}">${t('wk_m_mk')}</button></div>
+ <button class="btn sec" style="margin-top:8px" data-wkmsh="${m.id}">${t('wk_m_share')}</button>${m.by===me?`<button class="lnk" style="margin-top:10px" data-wkrm="${m.id}">${t('wk_rm')}</button>`:''}`};
+/* ---- PU-65 ---- */
+function wkForm(k,id){const tm=coT();if(!tm)return;const mem=wkMemN(tm),me=coMe(tm),o=id?(tm.items||[]).find(x=>x.id===id)||{}:{},sel=(i,list,v,blank)=>`<select id="${i}">${blank?`<option value="">${esc(blank)}</option>`:''}${list.map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+ const ul=wkUrgLeft(tm),urg=wkQuiet(tm)&&['task','meet'].includes(k)?`<label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="wurg" ${ul?'':'disabled'}> ${ul?t('wk_q_urgent',{n:ul}):t('wk_q_urgent0')}</label>`:'';let f='',ti='';wkMOut='';
+ if(k==='task'){ti=WKI.task+' '+t('wk_new_task').replace('+ ','');f=`<label>${t('wk_task_x')}</label><input id="wtx" maxlength="120" placeholder="${esc(t('wk_task_ph'))}"><label>${t('wk_who')}</label>${sel('wtw',mem,me,t('wk_nobody'))}<label>${t('wk_dl')}</label><input id="wtd" type="date">`}
+ if(k==='meet'){ti=WKI.meet+' '+t('wk_new_meet').replace('+ ','');const s=wkSet(tm);f=`<label>${t('wk_m_t')}</label><input id="wmt" maxlength="80" placeholder="${esc(t('wk_m_t_ph'))}"><label>${t('wk_m_d')}</label><input id="wmd" type="date" value="${fDay(Date.now()+864e5)}">
+  <label>${t('wk_m_h')}</label><input id="wmh" type="time" value="${s.on?s.from.replace(/^0?8:00$/,'09:00'):'09:00'}"><label>${t('wk_m_dur')}</label><input id="wmu" type="number" min="5" step="5" value="30"><label>${t('wk_m_at')}</label><input id="wma" maxlength="120" placeholder="${esc(t('wk_m_at_ph'))}">
+  <label>${t('wk_m_ag')}</label><textarea id="wmg" rows="3" maxlength="600" placeholder="${esc(t('wk_m_ag_ph'))}"></textarea>`}
+ if(k==='doc'){ti=WKI.doc+' '+t('wk_t_doc');f=`<label>${t('wk_doc_t')}</label><input id="wct" maxlength="80" value="${esc(o.t||'')}" placeholder="${esc(t('wk_doc_t_ph'))}"><label>${t('wk_doc_x')}</label><textarea id="wcx" rows="6" maxlength="3000">${esc(o.x||'')}</textarea>
+  <label>${t('wk_doc_l')}</label><input id="wcl" type="url" maxlength="300" value="${esc(o.l||'')}" placeholder="https://"><label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="wcp" ${o.pin?'checked':''}> ${t('wk_doc_pin')}</label>`}
+ if(k==='leave'){ti=WKI.leave+' '+t('wk_t_leave');f=`<label>${t('wk_lv_ty')}</label><select id="wlt">${WKLV.map(x=>`<option value="${x}">${t('wk_lv_'+x)}</option>`).join('')}</select><label>${t('wk_lv_from')}</label><input id="wlf" type="date" value="${fDay(Date.now()+864e5)}">
+  <label>${t('wk_lv_to')}</label><input id="wlo" type="date" value="${fDay(Date.now()+864e5)}"><label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="wlh"> ${t('wk_lv_half')}</label><label>${t('wk_lv_why')}</label><input id="wlw" maxlength="120">`}
+ if(k==='shf'){ti=WKI.time+' '+t('wk_sh_add').replace('+ ','');f=`<label>${t('wk_who')}</label>${sel('wsn',wkIsMgr(tm)?mem:[me],me)}<label>${t('wk_m_d')}</label><input id="wsd" type="date" value="${fDay()}"><label>${t('wk_sh_n')}</label><input id="wss" maxlength="40" placeholder="${esc(t('wk_sh_ph'))}">`}
+ modal(`<!--PU-65--><h2 style="margin-top:0">${ti}</h2><div class="fmf">${f}</div>${urg}<div id="wkerr"></div><button class="btn" style="margin-top:12px" data-wksave="${k}|${id||''}">${t('wk_save')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
+function wkSave(k,id){const tm=coT();if(!tm)return;const me=coMe(tm),v=i=>($('#'+i)?.value||'').trim(),err=h=>{const e=$('#wkerr');if(e)e.innerHTML=`<div class="jrmsg bad">${h}</div>`},urg=$('#wurg')?.checked,bad=x=>{const m=modCheck(x);if(m.lvl==='hard'){err(t('co_bad',{x:esc(modStar(m.w))}));return true}return false};let it;
+ if(k==='task'){const x=v('wtx');if(!x){err(esc(t('wk_need')));return}if(bad(x))return;it=wkStamp(tm,{id:'wt'+uid(),k:'task',x:x.slice(0,120),who:v('wtw'),dl:v('wtd'),st:0,by:me},urg)}
+ if(k==='meet'){const x=v('wmt'),d=v('wmd'),h=v('wmh');if(!x||!d||!h){err(esc(t('wk_need')));return}const key=d+h,ws=wkSet(tm),dw=new Date(d+'T12:00:00Z').getUTCDay(),inW=!ws.on||(!(ws.wkd&&(dw===0||dw===6))&&wkMin(h)>=wkMin(ws.from)&&wkMin(h)<wkMin(ws.to));
+  if(!inW&&wkMOut!==key){wkMOut=key;err(esc(t('wk_m_out')));return}it=wkStamp(tm,{id:'wm'+uid(),k:'meet',t:x.slice(0,80),d,h,dur:Math.max(5,+v('wmu')||30),at2:v('wma').slice(0,120),ag:v('wmg').slice(0,600),by:me,go:{[me]:1},notes:''},urg)}
+ if(k==='doc'){const x=v('wct');if(!x){err(esc(t('wk_need')));return}if(bad(x+' '+v('wcx')))return;const l=v('wcl');const old=id?(tm.items||[]).find(z=>z.id===id):null;
+  it={...(old||wkStamp(tm,{id:'wc'+uid(),k:'doc',by:me})),t:x.slice(0,80),x:v('wcx').slice(0,3000),l:/^https?:\/\//.test(l)?l.slice(0,300):'',pin:$('#wcp')?.checked?1:0}}
+ if(k==='leave'){const f=v('wlf'),o=v('wlo')||f;if(!f){err(esc(t('wk_need')));return}if(o<f){err(esc(t('wk_lv_bad')));return}it=wkStamp(tm,{id:'wl'+uid(),k:'leave',by:me,ty:v('wlt')||'year',from:f,to:o,half:$('#wlh')?.checked&&f===o?1:0,why:v('wlw').slice(0,120),st:0})}
+ if(k==='shf'){const n=v('wsn')||me,d=v('wsd'),s=v('wss');if(!d||!s){err(esc(t('wk_need')));return}it={id:'ws_'+d+'_'+n,k:'shf',d,n,s:s.slice(0,40),cd:fDay()}}
+ coPut(tm,it);closeModal();wkSavedToast(tm,it);render()}
+/* ---- PU-66 ---- */
+function wkSetPop(){const tm=coT();if(!tm)return;const s=wkSet(tm),mem=wkMemN(tm);
+ modal(`<!--PU-66--><h2 style="margin-top:0">🌙 ${t('wk_q_t')}</h2><p class="mut">${t('wk_q_s')}</p><div class="fmf"><div class="row"><div style="flex:1"><label>${t('wk_q_from')}</label><input id="wqf" type="time" value="${s.from}"></div><div style="flex:1"><label>${t('wk_q_to')}</label><input id="wqt" type="time" value="${s.to}"></div></div>
+ <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="wqw" ${s.wkd?'checked':''}> ${t('wk_q_wkd')}</label><label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="wqo" ${s.on?'':'checked'}> ${t('wk_q_off')}</label>
+ <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="wqfam" ${WKF().on?'checked':''}> ${t('wk_fam_on')}</label><label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" id="wqdet" ${WKF().det?'checked':''}> ${t('wk_fam_det')}</label>
+ <p class="note">${t('wk_q_now',{x:fHM()+' · '+t(wkQuiet(tm)?'wk_q_rest':'wk_q_work')})}</p><h3>${t('wk_q_mgr')}</h3><p class="mut" style="margin:0">${t('wk_q_mgr_s')}</p><div class="coch" id="wqm">${mem.map(n=>`<button class="${s.mgr.includes(n)?'on':''}" data-wqm="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>
+ <button class="btn" style="margin-top:12px" data-wqsave>${t('wk_save')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
+/* ---- PU-67 ---- */
+function wkDocPop(id){const tm=coT(),x=coIt(tm,'doc').find(z=>z.id===id);if(!x)return;const me=coMe(tm);
+ modal(`<!--PU-67--><h2 style="margin-top:0">${x.pin?'📌 ':''}${esc(x.t)}</h2><small class="mut">${t('wk_doc_by',{x:esc(x.by||''),d:esc(x.cd||'')})}</small><p style="white-space:pre-wrap;font-size:16px">${esc(x.x||'')}</p>
+ ${x.l?`<a class="btn sec" href="${esc(x.l)}" target="_blank" rel="noopener">🔗 ${esc(x.l.replace(/^https?:\/\//,'').slice(0,40))}</a>`:''}<div class="row" style="margin-top:10px"><button class="btn sec" data-wkedit="${x.id}">${t('wk_doc_edit')}</button>${x.by===me?`<button class="btn sec" data-wkrm="${x.id}">${t('wk_rm')}</button>`:''}</div>
+ <button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-wkform],[data-wksave],[data-wkst],[data-wkrm],[data-wkmine],[data-wkday],[data-wkhelp],[data-wkgo],[data-wkmn],[data-wkmk],[data-wkmsh],[data-wkdoc],[data-wkedit],[data-wklv],[data-wkck],[data-wkset],[data-wqm],[data-wqsave]');if(!el)return;
+ const d=el.dataset,tm=coT();if(!tm)return;const me=coMe(tm),find=id=>(tm.items||[]).find(x=>x.id===id);
+ if(d.wkform){wkForm(d.wkform);return}
+ if(d.wksave){const [k,id]=d.wksave.split('|');wkSave(k,id);return}
+ if(d.wkst){const [id,s]=d.wkst.split('|'),x=find(id);if(!x)return;coPut(tm,{...x,st:+s,dd:+s===2?fDay():''});render();return}
+ if(d.wkrm){const x=find(d.wkrm);coDel(tm,d.wkrm);closeModal();if(x&&x.k==='meet'&&view==='wkm')go('wk','meet');else render();return}
+ if(d.wkmine){wkMine=d.wkmine==='1';render();return}
+ if('wkday' in d){const y=$('#wdy').value.trim(),td=$('#wdt').value.trim(),b=$('#wdb').value.trim();if(!y&&!td&&!b)return;const m=modCheck(y+' '+td+' '+b);if(m.lvl==='hard'){toast(t('co_bad',{x:modStar(m.w)}));return}
+  const id='wd_'+fDay()+'_'+me,old=find(id);coPut(tm,{...(old||{}),id,k:'day',d:fDay(),n:me,y:y.slice(0,160),td:td.slice(0,160),b:b.slice(0,160),help:old&&old.b===b?old.help||'':''});wkSavedToast(tm,{});render();return}
+ if(d.wkhelp){const x=find(d.wkhelp);if(x){coPut(tm,{...x,help:me});toast(t('wk_day_helped',{x:me}))}render();return}
+ if(d.wkgo){const [id,v]=d.wkgo.split('|'),x=find(id);if(!x)return;const g={...(x.go||{})};if(g[me]===+v)delete g[me];else g[me]=+v;coPut(tm,{...x,go:g});render();return}
+ if(d.wkmn){const x=find(d.wkmn);if(!x)return;coPut(tm,{...x,notes:($('#wmn').value||'').slice(0,3000)});toast(t('wk_saved'));render();return}
+ if(d.wkmk){const x=find(d.wkmk);if(!x)return;const notes=($('#wmn').value||x.notes||''),mem=wkMemN(tm);coPut(tm,{...x,notes:notes.slice(0,3000)});
+  const ls=notes.split('\n').map(s=>s.trim()).filter(s=>/^[-•]\s*\S/.test(s)).map(s=>s.replace(/^[-•]\s*/,'')),done=x.mk||[];let n=0;
+  ls.filter(s=>!done.includes(s)).forEach(s=>{const who=mem.find(m=>s.toLowerCase().startsWith(m.toLowerCase()+' '))||'';coPut(tm,wkStamp(tm,{id:'wt'+uid(),k:'task',x:s.slice(0,120),who,dl:'',st:0,by:me,from:x.id}));n++});
+  coPut(tm,{...find(x.id),mk:done.concat(ls).slice(-50)});toast(ls.length?t('wk_m_mk_ok',{n}):t('wk_m_mk0'));render();return}
+ if(d.wkmsh){const x=find(d.wkmsh);if(!x)return;const tx=`🗓️ ${x.t} · ${x.d} ${x.h}\n\n${($('#wmn')?.value||x.notes||'').trim()}`;shTxt=tx;appShare('zalo',tx);return}
+ if(d.wkdoc){wkDocPop(d.wkdoc);return}
+ if(d.wkedit){wkForm('doc',d.wkedit);return}
+ if(d.wklv){const [id,s]=d.wklv.split('|'),x=find(id);if(!x||!wkIsMgr(tm))return;coPut(tm,{...x,st:+s,ap:me});toast(t('wk_saved'));render();return}
+ if(d.wkck){const fd=fDay();if(d.wkck==='in')coPut(tm,{id:'wk'+uid(),k:'ck',n:me,d:fd,in:Date.now(),out:0});else{const o=coIt(tm,'ck').find(c=>c.n===me&&!c.out);if(o)coPut(tm,{...o,out:Date.now()})}render();return}
+ if('wkset' in d){wkSetPop();return}
+ if(d.wqm){el.classList.toggle('on');const on=[...document.querySelectorAll('#wqm button.on')];if(on.length>3)el.classList.remove('on');return}
+ if('wqsave' in d){WKF().on=$('#wqfam').checked?1:0;WKF().det=$('#wqdet').checked?1:0;const s=wkSet(tm),f=$('#wqf').value||'08:00',to=$('#wqt').value||'17:30';coPut(tm,{...s,from:f,to:to>f?to:'17:30',wkd:$('#wqw').checked?1:0,on:$('#wqo').checked?0:1,mgr:[...document.querySelectorAll('#wqm button.on')].map(b=>b.dataset.wqm)});closeModal();toast(t('wk_saved'));render();return}});
+/* Đặt mục "Làm việc cùng nhau" vào MH-52, ngay dưới tên nhóm và danh sách người */
+{const _v=V.co;V.co=()=>{let h=_v();const tm=coT();if(!tm||!h.includes('class="fxt"'))return h;wkSeed(tm);const me=coMe(tm),fd=fDay(),open=coIt(tm,'task').filter(x=>x.who===me&&x.st!==2),soon=open.filter(x=>x.dl&&dDiff(fd,x.dl)<=2).length,
+  mt=coIt(tm,'meet').filter(m=>m.d===fd).sort((a,b)=>a.h<b.h?-1:1)[0],ap=wkIsMgr(tm)?coIt(tm,'leave').filter(l=>!l.st&&l.by!==me).length:0;
+ const sec=`<h3 style="margin:14px 0 2px">${t('wk_h')}</h3><p class="mut" style="margin:0 0 6px">${t('wk_h_s')}</p>${wkQBar(tm)}
+  <div class="wkq">${t('wk_sum',{a:open.length,b:soon?t('wk_sum_dl',{n:soon}):''})}${mt?'<br>'+t('wk_sum_meet',{x:esc(mt.h+' '+mt.t)}):''}${ap?'<br>'+t('wk_sum_ap',{n:ap}):''}</div>
+  <div class="fxt" style="grid-template-columns:repeat(3,minmax(0,1fr))">${WKT.map(k=>`<button data-go="wk" data-arg="${k}"><i>${WKI[k]}</i><b>${t('wk_t_'+k)}</b><span>${t('wk_t_'+k+'_s')}</span></button>`).join('')}<button data-wkqr="join"><i>🔳</i><b>${t('wk_qr_join')}</b><span>${t('wk_qr_join_s')}</span></button></div>${wkSick(tm)}
+  <h3 style="margin:14px 0 6px">${t('wk_fun')}</h3>`;
+ const i=h.indexOf('<div class="fxt"');return h.slice(0,i)+sec+h.slice(i)}}
+/* "Hôm nay" ở trang chủ: chỉ hiện việc trong giờ làm, ngoài giờ và cuối tuần thì không */
+{const _t=rgToday;rgToday=function(){const out=_t();try{const fd=fDay();CO().teams.forEach(tm=>{if(tm.demo||wkQuiet(tm))return;const me=coMe(tm);
+ coIt(tm,'task').filter(x=>x.who===me&&x.st!==2&&x.dl&&dDiff(fd,x.dl)<=1).slice(0,2).forEach(x=>out.push({r:'w',o:x.dl<fd?-1:1,ic:'📋',x:t('rg_t_wk_task',{x:x.x}),w:x.dl<fd?t('wk_late',{n:dDiff(x.dl,fd)}):inDays(dDiff(fd,x.dl)),go:'data-go="wk" data-arg="task"',warn:x.dl<fd}));
+ coIt(tm,'meet').filter(m=>m.d===fd).forEach(m=>out.push({r:'w',o:0,ic:'🗓️',x:t('rg_t_wk_meet',{x:m.t}),w:m.h,go:`data-go="wkm" data-arg="${m.id}"`}));
+ if(wkIsMgr(tm)){const n=coIt(tm,'leave').filter(l=>!l.st&&l.by!==me).length;if(n)out.push({r:'w',o:1,ic:'🌴',x:t('rg_t_wk_ap',{n}),go:'data-go="wk" data-arg="leave"'})}})}catch(e){}return out}}
+/* ---- Điểm khác Zalo / Base: sổ thu chi, chấm công bằng QR, bảng lương ca, lịch làm vào Lịch gia đình, việc nhỏ ngày mai, hỏi thăm khi ốm ---- */
+Object.assign(I18N.vi,{wk_t_cash:'Sổ thu chi',wk_t_cash_s:'Bán được, chi ra',wk_tmr:'🌱 Thêm vào “Việc nhỏ ngày mai”',wk_tmr_ok:'Đã thêm vào Việc nhỏ ngày mai ở Bản thân',wk_tmr_full:'Ngày mai đã có 3 việc nhỏ rồi, nghỉ ngơi nữa nhé',
+ wk_qr_join:'QR vào nhóm',wk_qr_join_s:'Quét là vào, không cần email',wk_qr_join_t:'Quét mã để vào nhóm “{x}”',wk_qr_join_s2:'Dán ở quầy hoặc gửi ảnh mã này. Người mới quét bằng camera điện thoại là vào nhóm, không cần email công ty, không cần đăng ký.',
+ wk_qr_ck:'🔳 In mã QR chấm công cho cửa hàng',wk_qr_ck_t:'Mã chấm công · {x}',wk_qr_ck_s:'In và dán ở cửa ra vào. Nhân viên quét mã khi đến và khi về: app ghi giờ vào ca / tan ca. Chỉ chấm được khi đứng tại chỗ quét mã.',
+ wk_qr_scan:'📷 Quét QR ở cửa hàng để vào ca',wk_qr_scan_ok:'Đã quét mã cửa hàng. Vào ca lúc {x}',wk_qr_tag:'QR',wk_qr_print:'🖨️ In mã',
+ wk_pay_t:'Bảng lương theo giờ (chỉ người duyệt thấy)',wk_pay_rate:'Lương/giờ',wk_pay_h:'Giờ tháng này',wk_pay_sum:'Tạm tính',wk_pay_tot:'Tổng tháng',wk_pay_note:'Tạm tính theo giờ chấm công. Thưởng, phạt, bảo hiểm tính riêng.',
+ wk_cash_in:'+ Thu',wk_cash_out:'− Chi',wk_cash_amt:'Số tiền',wk_cash_cat:'Mục',wk_cash_note:'Ghi chú',wk_cash_today:'Hôm nay',wk_cash_month:'Tháng này',wk_cash_bal:'Còn lại',wk_cash_none:'Chưa ghi khoản nào hôm nay.',
+ wk_cash_cin:['Bán hàng','Khách trả nợ','Thu khác'],wk_cash_cout:['Nhập hàng','Lương','Mặt bằng','Điện nước','Ship','Chi khác'],wk_cash_s:'Sổ thu chi đơn giản cho hộ kinh doanh: ai bán được ghi vào, cuối ngày biết ngay lãi lỗ. Mọi người cùng ghi, chỉ người duyệt xem tổng tháng.',
+ wk_cash_mine:'Bạn ghi hôm nay: thu {a} · chi {b}',wk_cash_by:'{x} ghi',
+ wk_sick:'🤒 {x} đang nghỉ ốm',wk_sick_ask:'💗 Hỏi thăm',wk_sick_msg:'{x} ơi, cả nhóm nghe tin bạn ốm. Nghỉ ngơi cho khỏe nhé, việc ở nhóm có mọi người lo rồi. Cần gì cứ nhắn! 💗',wk_sick_cover:'🙋 Mình làm thay',
+ wk_fam_on:'Hiện lịch làm (họp, ca, nghỉ phép) của tôi trong Lịch gia đình, để nhà biết lúc nào tôi bận',wk_fam_det:'Hiện cả tên cuộc họp (mặc định chỉ ghi “Bận họp”)',wk_fam_meet:'💼 Bận họp đến {x}',wk_fam_shift:'💼 Đi làm: {x}',wk_fam_lv:'🌴 Nghỉ làm',wk_fam_src:'Công việc'});
+Object.assign(I18N.en,{wk_t_cash:'Cash book',wk_t_cash_s:'Sales, expenses',wk_tmr:'🌱 Add to “Small things for tomorrow”',wk_tmr_ok:'Added to Small things for tomorrow in Myself',wk_tmr_full:'Tomorrow already has 3 small things, leave room to rest',
+ wk_qr_join:'Join by QR',wk_qr_join_s:'Scan to join, no email',wk_qr_join_t:'Scan to join “{x}”',wk_qr_join_s2:'Stick it at the counter or send the picture. New people scan with their phone camera and they are in: no company email, no sign-up.',
+ wk_qr_ck:'🔳 Print the shop clock-in QR',wk_qr_ck_t:'Clock-in code · {x}',wk_qr_ck_s:'Print it and put it by the door. Staff scan it when they arrive and leave; the app records clock-in / clock-out. Only works when you are there to scan.',
+ wk_qr_scan:'📷 Scan the shop QR to clock in',wk_qr_scan_ok:'Shop code scanned. Clocked in at {x}',wk_qr_tag:'QR',wk_qr_print:'🖨️ Print',
+ wk_pay_t:'Hourly pay sheet (approvers only)',wk_pay_rate:'Pay/hour',wk_pay_h:'Hours this month',wk_pay_sum:'Estimate',wk_pay_tot:'Month total',wk_pay_note:'Estimated from clock-ins. Bonuses, deductions and insurance are separate.',
+ wk_cash_in:'+ Income',wk_cash_out:'− Expense',wk_cash_amt:'Amount',wk_cash_cat:'Category',wk_cash_note:'Note',wk_cash_today:'Today',wk_cash_month:'This month',wk_cash_bal:'Balance',wk_cash_none:'Nothing recorded today.',
+ wk_cash_cin:['Sales','Customer paid debt','Other income'],wk_cash_cout:['Stock','Wages','Rent','Utilities','Delivery','Other'],wk_cash_s:'A simple cash book for small shops: whoever sells writes it down, and at day’s end you know where you stand. Everyone records; only approvers see month totals.',
+ wk_cash_mine:'You recorded today: in {a} · out {b}',wk_cash_by:'by {x}',
+ wk_sick:'🤒 {x} is off sick',wk_sick_ask:'💗 Check in on them',wk_sick_msg:'Hi {x}, the team heard you’re unwell. Rest up, we’ve got things covered. Message us if you need anything! 💗',wk_sick_cover:'🙋 I’ll cover',
+ wk_fam_on:'Show my work schedule (meetings, shifts, leave) in the Family calendar so home knows when I’m busy',wk_fam_det:'Show meeting names too (by default just “In a meeting”)',wk_fam_meet:'💼 In a meeting until {x}',wk_fam_shift:'💼 At work: {x}',wk_fam_lv:'🌴 Off work',wk_fam_src:'Work'});
+const WKF=()=>S.wkfam||(S.wkfam={on:1,det:0});
+const wkEnd=m=>{const x=wkMin(m.h)+(+m.dur||30);return String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+/* Sổ thu chi */
+let wkCashTy='in';
+function wkCash(tm){const fd=fDay(),mo=fd.slice(0,7),me=coMe(tm),cs=coIt(tm,'cash'),sum=(l,ty)=>l.filter(x=>x.ty===ty).reduce((s,x)=>s+(+x.amt||0),0),td=cs.filter(x=>x.d===fd),mm=cs.filter(x=>String(x.d).slice(0,7)===mo),isM=wkIsMgr(tm),cats=t(wkCashTy==='in'?'wk_cash_cin':'wk_cash_cout');
+ const box=(lb,l)=>`<div class="cocard" style="flex:1;margin:0"><small>${lb}</small><p style="margin:4px 0;color:#2b8a3e">+ ${money(sum(l,'in'))}</p><p style="margin:4px 0;color:#c92a2a">− ${money(sum(l,'out'))}</p><b>${t('wk_cash_bal')}: ${money(sum(l,'in')-sum(l,'out'))}</b></div>`;
+ return `<p class="mut">${t('wk_cash_s')}</p><div class="cocard"><div class="coch"><button class="${wkCashTy==='in'?'on':''}" data-wkcty="in">${t('wk_cash_in')}</button><button class="${wkCashTy==='out'?'on':''}" data-wkcty="out">${t('wk_cash_out')}</button></div>
+ <div class="fmf"><label>${t('wk_cash_amt')}</label><input id="wca" type="number" inputmode="numeric" min="0" step="1000" placeholder="0"><label>${t('wk_cash_cat')}</label><select id="wcc">${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select><label>${t('wk_cash_note')}</label><input id="wcn" maxlength="80"></div>
+ <button class="btn" style="margin-top:8px" data-wkcash>${t('wk_save')}</button></div>
+ ${isM?`<div class="row" style="gap:8px">${box(t('wk_cash_today'),td)}${box(t('wk_cash_month'),mm)}</div>`:`<p class="mut">${t('wk_cash_mine',{a:money(sum(td.filter(x=>x.by===me),'in')),b:money(sum(td.filter(x=>x.by===me),'out'))})}</p>`}
+ <h3>${t('wk_cash_today')}</h3>${(isM?td:td.filter(x=>x.by===me)).sort((a,b)=>(b.at||0)-(a.at||0)).map(x=>`<div class="bfcare"><span>${x.ty==='in'?'🟢':'🔴'} <b>${esc(x.cat)}</b>${x.note?' · '+esc(x.note):''}<br><small>${t('wk_cash_by',{x:esc(x.by)})} · ${fHM(x.at)}</small></span><b style="color:${x.ty==='in'?'#2b8a3e':'#c92a2a'}">${x.ty==='in'?'+':'−'} ${money(+x.amt||0)}</b>${x.by===me||isM?`<button class="lnk" data-wkrm="${x.id}">✕</button>`:''}</div>`).join('')||`<p class="mut">${t('wk_cash_none')}</p>`}`}
+/* Bảng lương theo giờ */
+function wkPay(tm){if(!wkIsMgr(tm))return '';const s=wkSet(tm),rate=s.rate||{},mo=fDay().slice(0,7),cks=coIt(tm,'ck').filter(c=>String(c.d).slice(0,7)===mo&&c.out),mem=wkMemN(tm);let tot=0;
+ const rows=mem.map(n=>{const h=cks.filter(c=>c.n===n).reduce((a,c)=>a+(c.out-c.in),0)/36e5,r=+rate[n]||0,p=Math.round(h*r/1000)*1000;tot+=p;return `<tr><td>${esc(n)}</td><td><input data-wkrate="${esc(n)}" type="number" min="0" step="1000" value="${r||''}" placeholder="25000" style="width:90px"></td><td>${h.toFixed(1)}</td><td><b>${money(p)}</b></td></tr>`}).join('');
+ return `<h3>💵 ${t('wk_pay_t')}</h3><div style="overflow-x:auto"><table class="wktbl"><tr><th></th><th>${t('wk_pay_rate')}</th><th>${t('wk_pay_h')}</th><th>${t('wk_pay_sum')}</th></tr>${rows}<tr><td colspan="3"><b>${t('wk_pay_tot')}</b></td><td><b>${money(tot)}</b></td></tr></table></div><p class="note">${t('wk_pay_note')}</p>`}
+/* Hỏi thăm khi đồng nghiệp ốm */
+function wkSick(tm){const fd=fDay(),me=coMe(tm),ls=coIt(tm,'leave').filter(l=>l.ty==='sick'&&l.by!==me&&l.st!==2&&l.from<=fd&&l.to>=fd);if(!ls.length)return '';
+ return ls.map(l=>`<div class="cokudo" style="background:#fff0f6;border-left-color:#d6336c;color:#5c1a33"><b>${t('wk_sick',{x:esc(l.by)})}</b><div class="row" style="margin-top:8px"><button class="btn sec" data-wksick="${esc(l.by)}">${t('wk_sick_ask')}</button><button class="btn sec" data-go="cot" data-arg="swap">${t('wk_sick_cover')}</button></div></div>`).join('')}
+function wkQrPop(k){const tm=coT();if(!tm)return;const u=k==='join'?liveLink('w',tm.id,{n:tm.name,o:coMe(tm),m:tm.cl===2?[]:coMem(tm).map(m=>m.n).slice(0,30)}):LINK_BASE+'#wck-'+tm.id,img=qrImg(u,260);
+ modal(`<!--PU-68--><h2 style="margin-top:0">${k==='join'?t('wk_qr_join_t',{x:esc(tm.name)}):t('wk_qr_ck_t',{x:esc(tm.name)})}</h2><div style="text-align:center">${img?`<img src="${img}" alt="QR" style="width:240px;height:240px;border-radius:12px">`:''}</div>
+ <p class="mut">${k==='join'?t('wk_qr_join_s2'):t('wk_qr_ck_s')}</p><button class="btn" data-wkprint>${t('wk_qr_print')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
+POP['PU-68']=['Làm việc cùng nhau · Mã QR vào nhóm / chấm công','Work together · QR to join / clock in'];
+document.addEventListener('click',e=>{const el=e.target.closest('[data-wkcty],[data-wkcash],[data-wktmr],[data-wksick],[data-wkqr],[data-wkscan],[data-wkprint]');if(!el)return;const d=el.dataset,tm=coT();if(!tm)return;const me=coMe(tm);
+ if(d.wkcty){wkCashTy=d.wkcty;render();return}
+ if('wkcash' in d){const a=Math.max(0,+($('#wca').value||0));if(!a){toast(t('wk_need'));return}const it={id:'wcs'+uid(),k:'cash',ty:wkCashTy,amt:a,cat:$('#wcc').value,note:($('#wcn').value||'').trim().slice(0,80),d:fDay(),at:Date.now(),by:me};coPut(tm,it);toast(t('wk_saved'));render();return}
+ if(d.wktmr){const x=(tm.items||[]).find(z=>z.id===d.wktmr);if(!x)return;const L=DRA(),per=drKey('tmr');if(L.filter(z=>(z.sc||'s')==='s'&&!z.who&&z.lv==='tmr'&&z.per===per).length>=3){toast(t('wk_tmr_full'));return}
+  L.push({id:'d'+uid(),sc:'s',lv:'tmr',per,x:('💼 '+x.x).slice(0,120),for:null,ok:0,vis:'me',wk:x.id});save();toast(t('wk_tmr_ok'));return}
+ if(d.wksick){const tx=t('wk_sick_msg',{x:d.wksick});shTxt=tx;appShare('zalo',tx);return}
+ if(d.wkqr){wkQrPop(d.wkqr);return}
+ if('wkscan' in d){if(coIt(tm,'ck').some(c=>c.n===me&&!c.out))return;coPut(tm,{id:'wk'+uid(),k:'ck',n:me,d:fDay(),in:Date.now(),out:0,qr:1});toast(t('wk_qr_scan_ok',{x:fHM()}));render();return}
+ if('wkprint' in d){const im=$('#modalIn img');const w=window.open('');if(w&&im){w.document.write(`<title>QR</title><div style="text-align:center;font-family:sans-serif"><h1>${esc(tm.name)}</h1><img src="${im.src}" style="width:70vw;max-width:500px"></div>`);w.document.close();w.print()}return}});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-wkrate]');if(!el)return;const tm=coT();if(!tm||!wkIsMgr(tm))return;const s=wkSet(tm);coPut(tm,{...s,rate:{...(s.rate||{}),[el.dataset.wkrate]:Math.max(0,+el.value||0)}});render()});
+/* Link chấm công #wck-<tid>: quét mã ở cửa hàng là vào ca / tan ca */
+{const _o=openHash;openHash=async function(){const m=/^wck-(.+)$/.exec(decodeURIComponent(location.hash.slice(1)));if(!m)return _o();const tm=CO().teams.find(x=>x.id===m[1]);if(!tm){go('co');return}
+ CO().cur=tm.id;save();const me=coMe(tm),o=coIt(tm,'ck').find(c=>c.n===me&&!c.out);if(o){coPut(tm,{...o,out:Date.now()});toast(t('wk_ck_out')+' · '+fHM())}else{coPut(tm,{id:'wk'+uid(),k:'ck',n:me,d:fDay(),in:Date.now(),out:0,qr:1});toast(t('wk_qr_scan_ok',{x:fHM()}))}go('wk','time')}}
+/* Lịch làm vào Lịch gia đình: nhà thấy "Bận họp đến 17h", ca làm, ngày nghỉ (tên cuộc họp chỉ hiện khi mình cho phép) */
+{const _l=lgItems;lgItems=function(d){const out=_l(d);try{if(!WKF().on)return out;const who=hhMe();CO().teams.forEach(tm=>{const me=coMe(tm);
+ coIt(tm,'meet').filter(m=>m.d===d&&(m.go||{})[me]!==0&&((m.go||{})[me]===1||m.by===me)).forEach(m=>out.push({t:m.h,t2:wkEnd(m),ic:'💼',x:WKF().det?m.t:t('wk_fam_meet',{x:wkEnd(m)}).replace('💼 ',''),sub:WKF().det?'':esc(tm.name),who,src:t('wk_fam_src'),go:`data-go="wkm" data-arg="${esc(m.id)}"`}));
+ coIt(tm,'shf').filter(x=>x.d===d&&x.n===me).forEach(x=>out.push({t:'',ic:'💼',x:t('wk_fam_shift',{x:x.s}).replace('💼 ',''),who,src:t('wk_fam_src'),go:'data-go="wk" data-arg="time"'}));
+ coIt(tm,'leave').filter(l=>l.by===me&&l.st===1&&l.from<=d&&l.to>=d).forEach(l=>out.push({t:'',ic:'🌴',x:t('wk_fam_lv').replace('🌴 ',''),sub:t('wk_lv_'+l.ty),who,src:t('wk_fam_src')}))})}catch(e){}
+ return out.sort((a,b)=>(lgMin(a.t)??-1)-(lgMin(b.t)??-1))}}
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
