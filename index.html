@@ -212,6 +212,46 @@ body.hasad .app{padding-bottom:150px}body.hasad #fab{bottom:calc(148px + env(saf
 .adtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .advid{position:relative;border-radius:14px;overflow:hidden}.adbarp{position:absolute;left:0;top:0;height:4px;background:var(--co);transition:width 1s linear;z-index:1}
 .adrw{border:1.5px dashed var(--ye);border-radius:16px;padding:12px;margin:10px 0;background:var(--bg2)}.adrw .row .btn{width:100%}
+/* ===== Bảng màu mới: nền kem ấm, chữ đậm dễ đọc cho người lớn tuổi; mỗi vòng một màu (Gia đình đỏ ấm, Họ hàng nâu vàng, Bạn thân cam, Đồng nghiệp xanh dương, Thêm xanh rêu) ===== */
+:root{--bg:light-dark(#fffdf9,#1c1a1f);--bg2:light-dark(#f6f0e8,#26232a);--ink:light-dark(#2a221d,#f5efe8);--mut:light-dark(#6a5f55,#b3aaa0);--line:light-dark(#e8dfd3,#38333c);--back:light-dark(#efe6da,#121014);
+ --co:#4a3b32;--co2:light-dark(#f3ece4,#2a2522);--ye:#f2b830;--gr:#2f7d4f;--re:#b23a2c}
+:root[data-ring=f]{--co:#b23a2c;--co2:light-dark(#fbe9e5,#3a2321)}:root[data-ring=c]{--co:#8a5a12;--co2:light-dark(#f7eedc,#33291a)}
+:root[data-ring=b]{--co:#b0500a;--co2:light-dark(#fdecdc,#38261a)}:root[data-ring=w]{--co:#2563a6;--co2:light-dark(#e4eefa,#1d2a3a)}:root[data-ring=m]{--co:#2b6f61;--co2:light-dark(#e3f1ec,#1b2e29)}
+body{font-size:17px}.mut{font-size:15px}
+header{transition:background .25s}
+nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+nav button{font-size:12px;font-weight:700;white-space:nowrap;letter-spacing:-.2px;color:var(--mut);position:relative;min-height:58px}
+nav button svg{width:26px;height:26px}
+nav button.on{color:light-dark(var(--rc),#fff)}
+nav button.on::before{content:"";position:absolute;top:-6px;left:22%;right:22%;height:4px;border-radius:0 0 4px 4px;background:var(--rc)}
+nav button.on svg{background:color-mix(in srgb,var(--rc) 16%,transparent);border-radius:10px;width:44px;padding:2px 9px}
+.rband{display:flex;align-items:center;gap:8px;width:calc(100% + 32px);margin:-16px -16px 12px;padding:9px 16px;border:0;background:var(--co2);color:light-dark(var(--co),#fff);font-weight:800;font-size:17px;text-align:left;cursor:pointer;border-bottom:3px solid var(--co)}
+.rband span{font-size:20px}
+.rghi h1{font-size:25px;margin-bottom:2px}
+.rgtoday{background:light-dark(#fff8ec,#262119);border:1.5px solid light-dark(#f1dfbf,#3c3424);border-radius:18px;padding:4px 12px 10px;margin-top:14px}
+.rgtoday h2{margin:10px 0 6px;font-size:19px}
+.rgt{display:flex;gap:10px;align-items:center;width:100%;border:0;border-left:5px solid var(--rc);background:var(--bg);border-radius:12px;padding:10px 10px;margin:6px 0;text-align:left;cursor:pointer;min-height:54px;box-shadow:0 1px 0 var(--line)}
+.rgt .ic{font-size:24px;flex:none;width:30px;text-align:center}.rgt .tx{flex:1;font-weight:600;line-height:1.3}.rgt small{display:block;font-weight:500;color:var(--mut);font-size:14px}
+.rgt i{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--rc);border-radius:99px;padding:2px 8px;flex:none}
+.rgt.warn{background:light-dark(#fdeceb,#3a2321)}.rgt.warn .tx{color:light-dark(#8e2a20,#ffb4a8)}
+.rgsvg{display:block;width:100%;max-width:290px;margin:6px auto 4px;user-select:none}
+.rgsvg g{cursor:pointer;outline:none}
+.rgc{fill:color-mix(in srgb,var(--rc) 12%,var(--bg));stroke:var(--rc);stroke-width:2.5;transition:fill .15s}
+.rgc.in{fill:var(--rc)}
+.rgsvg g:hover .rgc,.rgsvg g:focus-visible .rgc{fill:color-mix(in srgb,var(--rc) 26%,var(--bg))}.rgsvg g:hover .rgc.in,.rgsvg g:focus-visible .rgc.in{fill:color-mix(in srgb,var(--rc) 85%,#000)}
+.rgsvg g:focus-visible .rgc{stroke-width:5}
+.rgl{font:700 15px "Be Vietnam Pro",system-ui,sans-serif;fill:light-dark(var(--rc),#fff);pointer-events:none}.rgl.w{fill:#fff;font-size:16px}
+.rgcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.rgcard{border:0;border-top:5px solid var(--rc);background:color-mix(in srgb,var(--rc) 9%,var(--bg));border-radius:16px;padding:12px;text-align:left;cursor:pointer;min-height:112px;display:flex;flex-direction:column;gap:2px}
+.rgcard .ic{font-size:28px}.rgcard b{font-size:18px;color:light-dark(var(--rc),#fff)}.rgcard small{font-size:14px;color:var(--mut);line-height:1.3}
+.rgtools{display:flex;flex-wrap:wrap;gap:8px}
+.rgtools button{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;font-weight:600;font-size:15px;cursor:pointer;min-height:46px}
+.rgtools button span{font-size:19px}
+.motiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.motile{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:12px;text-align:left;cursor:pointer;min-height:118px;display:flex;flex-direction:column;gap:3px}
+.motile .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:24px;margin-bottom:4px;color:#000}
+.motile b{font-size:16px;line-height:1.25}.motile small{font-size:13.5px;color:var(--mut);line-height:1.3}
+@media (prefers-reduced-motion:reduce){header,.rgc{transition:none}}
 </style>
 </head>
 <body>
@@ -4315,6 +4355,118 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-vcj
   if(p.ty==='wk')p.dow=+(vcPF.dow??0);else{if(!/^\d{4}-\d\d-\d\d$/.test(vcPF.d||''))return;p.d=vcPF.d}vcPlanSave(x,vcPlanOf(x).concat(p));vcPF={ty:vcPF.ty};render();return}
  if(d.vcprm!=null){const x=vcCtx(arg);if(!x)return;const l=vcPlanOf(x).slice();l.splice(+d.vcprm,1);vcPlanSave(x,l);render();return}});
 function vcGrab(){const v=s=>$(s)?.value;if($('#vcpn'))vcPF.n=v('#vcpn');if($('#vcpw'))vcPF.dow=+v('#vcpw');if($('#vcpd'))vcPF.d=v('#vcpd');if($('#vcph'))vcPF.h=+v('#vcph');if($('#vcpm'))vcPF.m=v('#vcpm')}
+/* ===== Giao diện 4 vòng quan hệ (MH-01 mới, MH-55 Thêm, MH-56 Khảo sát có thưởng) =====
+ Trang chủ xoay quanh 4 vòng: Gia đình (giữa) → Họ hàng → Bạn thân → Đồng nghiệp. Thanh dưới: 4 vòng + Thêm.
+ Mỗi vòng một màu: thanh trên cùng, nút chính, dải tên vòng đổi theo vòng đang ở. Tiện ích chung (khảo sát, hỏi nhanh, vòng quay, thuê đồ…) nằm trong Thêm
+ và có lối tắt ngay trong từng vòng. Không quảng cáo ở trang chủ và trong 4 vòng. */
+Object.assign(I18N.vi,{rg_f:'Gia đình',rg_c:'Họ hàng',rg_b:'Bạn thân',rg_w:'Đồng nghiệp',rg_m:'Thêm',nav_more:'Thêm',rg_home:'Trang chủ',
+ rg_hi_m:'Chào buổi sáng',rg_hi_a:'Chào buổi chiều',rg_hi_e:'Chào buổi tối',rg_lunar:'âm lịch {d}/{m}',
+ rg_today:'Hôm nay',rg_today_none:'Hôm nay chưa có gì cần nhắc. Mọi người bình an 🌿',rg_today_more:'Xem thêm {n} việc',rg_today_less:'Thu gọn',
+ rg_rings:'4 vòng của bạn',rg_rings_s:'Chạm vào một vòng để vào thế giới của vòng đó.',
+ rg_f_s0:'Tạo nhóm nhà mình, bố mẹ báo khỏe mỗi sáng',rg_c_s0:'Lập sơ đồ họ như gia phả',rg_b_s0:'Vẽ sơ đồ bạn thân của riêng bạn',rg_w_s0:'Tạo nhóm cho phòng, cho ca làm',
+ rg_c_s:'{x} · {n} người',rg_b_s:'{n} bạn thân',rg_w_s:'{n} nhóm · {x}',
+ rg_together:'Cùng nhau làm',rg_all:'Tất cả tiện ích',rg_all_s:'Khảo sát, thuê đồ, chọn mua đồ…',
+ rg_qk_f:'Hỏi nhanh cả nhà',rg_pick_f:'Tối nay ăn gì?',rg_qk_c:'Hỏi nhanh cả họ',rg_pick_c:'Chia việc ngày giỗ',
+ rg_qk_b:'Rủ bạn đi ăn',rg_pick_b:'Cuối tuần đi đâu?',rg_rent_b:'Thuê đồ đi chơi',rg_pick_w:'Trưa nay ăn quán nào?',rg_qk_w:'Hỏi nhanh cả nhóm',
+ rg_tools:'Tiện ích cho vòng này',rg_call_f:'Gọi video cả nhà',
+ rg_t_bd:'Sinh nhật {x}',rg_t_bdw:'Sinh nhật {x} ({w})',rg_t_jr:'{n} lời nhắn mới trong Nhật ký yêu thương',rg_t_hi:'Lâu rồi chưa hỏi thăm {x} ({n} ngày)',
+ rg_t_call:'Gọi video cả nhà: {x}',rg_t_fam0:'Chưa có nhóm gia đình. Tạo nhóm để bố mẹ báo khỏe mỗi sáng',
+ mo_t:'Thêm',mo_s:'Các tiện ích dùng chung cho mọi vòng. Bạn cũng mở được chúng ngay trong từng vòng.',
+ mo_g1:'Hỏi & chọn cùng nhau',mo_g2:'Khảo sát & điểm thưởng',mo_g3:'Mua sắm & thuê đồ',mo_g4:'Tài khoản',
+ mo_sv:'Khảo sát có thưởng',mo_sv_s:'Trả lời khảo sát, nhận điểm đổi quà',mo_create:'Tạo khảo sát',mo_create_s:'Hỏi ý kiến đúng nhóm người',
+ mo_rw:'Đổi quà',mo_rw_s:'Dùng điểm đổi phiếu quà',mo_fr:'Nhóm chat & thử thách',mo_fr_s:'Điểm danh, câu hỏi mỗi ngày, nhóm chat',
+ mo_shop:'Chọn mua đồ',mo_shop_s:'Phối sẵn 3 bộ theo ngân sách',mo_me:'Tôi',mo_me_s:'Điểm, lịch sử, cài đặt',mo_pf:'Hồ sơ của tôi',mo_pf_s:'Sinh nhật, sở thích, ước mơ',
+ sv_t:'Khảo sát có thưởng',fr_t:'Nhóm chat & thử thách'});
+Object.assign(I18N.en,{rg_f:'Family',rg_c:'Clan',rg_b:'Close friends',rg_w:'Colleagues',rg_m:'More',nav_more:'More',rg_home:'Home',
+ rg_hi_m:'Good morning',rg_hi_a:'Good afternoon',rg_hi_e:'Good evening',rg_lunar:'lunar {d}/{m}',
+ rg_today:'Today',rg_today_none:'Nothing to remind today. Everyone is well 🌿',rg_today_more:'Show {n} more',rg_today_less:'Show less',
+ rg_rings:'Your 4 circles',rg_rings_s:'Tap a circle to step into its world.',
+ rg_f_s0:'Create your home group, parents check in each morning',rg_c_s0:'Build your family tree',rg_b_s0:'Draw your own close-friends map',rg_w_s0:'Create a group for your team or shift',
+ rg_c_s:'{x} · {n} people',rg_b_s:'{n} close friends',rg_w_s:'{n} groups · {x}',
+ rg_together:'Do it together',rg_all:'All tools',rg_all_s:'Surveys, rentals, shopping…',
+ rg_qk_f:'Quick ask the family',rg_pick_f:'What’s for dinner?',rg_qk_c:'Quick ask the clan',rg_pick_c:'Split memorial-day tasks',
+ rg_qk_b:'Invite friends to eat',rg_pick_b:'Where this weekend?',rg_rent_b:'Rent an outfit',rg_pick_w:'Where for lunch?',rg_qk_w:'Quick ask the team',
+ rg_tools:'Tools for this circle',rg_call_f:'Family video call',
+ rg_t_bd:'{x}’s birthday',rg_t_bdw:'{x}’s birthday ({w})',rg_t_jr:'{n} new notes in the Loving journal',rg_t_hi:'Haven’t checked on {x} for {n} days',
+ rg_t_call:'Family video call: {x}',rg_t_fam0:'No family group yet. Create one so parents can check in each morning',
+ mo_t:'More',mo_s:'Shared tools for every circle. You can also open them inside each circle.',
+ mo_g1:'Ask & decide together',mo_g2:'Surveys & points',mo_g3:'Shopping & rentals',mo_g4:'Account',
+ mo_sv:'Paid surveys',mo_sv_s:'Answer surveys, earn points for gifts',mo_create:'Create survey',mo_create_s:'Ask exactly the right people',
+ mo_rw:'Rewards',mo_rw_s:'Swap points for vouchers',mo_fr:'Group chats & challenges',mo_fr_s:'Check-in, question of the day, group chats',
+ mo_shop:'Shopping stylist',mo_shop_s:'3 outfits fitted to your budget',mo_me:'Me',mo_me_s:'Points, history, settings',mo_pf:'My profile',mo_pf_s:'Birthday, likes, dreams',
+ sv_t:'Paid surveys',fr_t:'Group chats & challenges'});
+SCR.home=['MH-01','Trang chủ · 4 vòng quan hệ','Home · 4 relationship circles'];SCR.more=['MH-55','Thêm · Tất cả tiện ích','More · All tools'];
+SCR.sv=['MH-56','Khảo sát có thưởng','Paid surveys'];SCR.friends=['MH-12','Nhóm chat & thử thách','Group chats & challenges'];
+SCR_NOARG.push('more','sv');
+/* Quảng cáo: trang chủ mới là trang gia đình nên không có; danh sách khảo sát và Thêm là tiện ích miễn phí nên có. */
+ADS.free.splice(ADS.free.indexOf('home'),1,'sv','more');
+const RG={f:{ic:'🏡',c:'#b23a2c'},c:{ic:'🌳',c:'#8a5a12'},b:{ic:'💛',c:'#b0500a'},w:{ic:'👔',c:'#2563a6'},m:{ic:'🧰',c:'#2b6f61'}};
+const RG_V={famstart:'f',famp:'f',famc:'f',famcal:'f',famev:'f',famfund:'f',famcare:'f',famalb:'f',famper:'f',famcomp:'f',
+ clanstart:'c',clan:'c',clanp:'c',clancal:'c',clanxh:'c',clantet:'c',bf:'b',bfp:'b',co:'w',cot:'w',home:'',pf:''};
+const ringOf=(v=view,a=arg)=>v==='jr'?(String(a||'f').startsWith('c')?'c':'f'):(v==='vcall'||v==='vcplan')?(a==='f'?'f':'c'):(v in RG_V?RG_V[v]:'m');
+const rgGo={f:'data-fhome',c:'data-clhome',b:'data-bfhome',w:'data-cohome',m:'data-go="more"'};
+const RG_ICON={f:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M12 18s-3.5-2-3.5-4.2a1.8 1.8 0 0 1 3.5-.6 1.8 1.8 0 0 1 3.5.6C15.5 16 12 18 12 18z"/>',
+ c:'<path d="M12 21v-7"/><circle cx="12" cy="8" r="5"/><circle cx="6" cy="13" r="3"/><circle cx="18" cy="13" r="3"/>',
+ b:'<circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="8" r="3.2"/><path d="M2.5 19c.8-4.5 10.2-4.5 11 0M10.5 19c.8-4.5 10.2-4.5 11 0"/>',
+ w:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',m:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'};
+{const _n=renderNav;renderNav=function(){_n();const r=ringOf();document.documentElement.dataset.ring=r||'h';
+ $('#nav').innerHTML=['f','c','b','w','m'].map(k=>`<button ${rgGo[k]} class="${r===k?'on':''}" style="--rc:${RG[k].c}" ${r===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${RG_ICON[k]}</svg>${t(k==='m'?'nav_more':'rg_'+k)}</button>`).join('');
+ const city=$('#citySel');if(city&&!['sv','survey','res','create','rent','ritem','rnew','rmine','me'].includes(view))city.remove();
+ const sp=$('#hdr>span');if(sp&&['f','c','b','w'].includes(r))sp.querySelector('.chip.y')?.remove();
+ if(sp&&view!=='home')sp.insertAdjacentHTML('afterbegin',`<button class="chip" data-go="home" aria-label="${esc(t('rg_home'))}">🏠${$('#citySel')?'':' '+t('rg_home')}</button>`);
+ if(sp&&!$('#citySel')&&!['me','pf'].includes(view))sp.querySelector('#langSel')?.insertAdjacentHTML('beforebegin',`<button class="chip" data-go="me" aria-label="${esc(t('mo_me'))}">🙂</button>`)}}
+/* Dải tên vòng ở đầu mỗi màn hình trong vòng: nhìn là biết mình đang ở đâu (tên giống hệt nút ở thanh dưới). */
+{const _r=render;render=function(){_r();const r=ringOf(),m=$('#main');if(r&&r!=='m'&&m)m.insertAdjacentHTML('afterbegin',`<button class="rband" ${rgGo[r]}><span>${RG[r].ic}</span>${t('rg_'+r)}</button>`);
+ const fb=$('#fab');if(fb)fb.classList.toggle('on',['more','sv','quick'].includes(view))}}
+/* Khảo sát có thưởng (trang chủ cũ, bỏ 4 nút vòng vì đã có ở thanh dưới) */
+const _svHome=V.home;
+V.sv=()=>_svHome().replace(/<button class="qkhero[^"]*"[\s\S]*?<\/button>/g,'').replace(/<h2>[^<]*<\/h2><div class="tools">[\s\S]*?<\/button><\/div>/,'').replace('<h1>'+t('hero_t')+'</h1>','<h1>'+t('sv_t')+'</h1><p style="margin:0 0 4px"><b>'+t('hero_t')+'</b></p>');
+/* "Hôm nay": gom nhắc việc từ cả 4 vòng, việc gần nhất lên đầu */
+function rgToday(){const out=[],fd=fDay(),F=FM();
+ if(F.fid){if(F.role!=='parent'){const st=fState(fd),ev=fLast(fToday(),['ok','tired','help']),par=fParN(),x=st==='ok'?t('fm_st_ok',{x:par,y:fHM(ev.at)}):st==='tired'?t('fm_st_tired',{x:par,y:fHM(ev.at)}):st==='help'?t('fm_st_help',{x:par,y:fHM(ev.at)}):st==='late'?t('fm_st_late',{x:par,y:fHM()}):st==='wait'?t('fm_st_wait',{x:par}):'';
+   if(x)out.push({r:'f',o:st==='help'?-3:st==='late'||st==='tired'?-2:-1,ic:st==='ok'?'💚':st==='wait'?'⏳':'❗',x,go:'data-fhome',warn:['help','late','tired'].includes(st)})}
+  try{const {evs,cs}=fxSoon();evs.forEach(e=>out.push({r:'f',o:e.n,ic:fxIcon[e.ev.ty]||'📅',x:e.ev.n,w:inDays(e.n),go:'data-go="famcal"'}));cs.forEach(o=>out.push({r:'f',o:o.s===fd?0:1,ic:careIc[o.c.ty]||'✏️',x:o.c.x+(o.c.time?' · '+o.c.time:''),w:o.s===fd?t('fx_is_today'):t('fx_tmr'),go:'data-go="famcare"'}))}catch(e){}
+  try{const cx=jrCtx('f');if(cx){const n=jrVisible(cx).filter(p=>!p.mine&&Date.now()-(p.at||0)<48*36e5).length;if(n)out.push({r:'f',o:2,ic:'💌',x:t('rg_t_jr',{n}),go:'data-go="jr" data-arg="f"'})}}catch(e){}
+  try{const s=vcSoon(vcCtx('f'));if(s&&s.ms-Date.now()<20*36e5)out.push({r:'f',o:0,ic:'📹',x:t('rg_t_call',{x:new Date(s.ms).toLocaleTimeString(LOCALE[S.lang].loc,{hour:'2-digit',minute:'2-digit'})}),go:'data-go="vcall" data-arg="f"'})}catch(e){}}
+ else out.push({r:'f',o:50,ic:'🏡',x:t('rg_t_fam0'),go:'data-fhome'});
+ CLS().list.forEach(c=>{try{clDates(c).filter(d=>d.dd<=7).forEach(d=>out.push({r:'c',o:d.dd,ic:d.ic,x:d.n+(CLS().list.length>1?' · '+c.name:''),w:inDays(d.dd)+' · '+d.l,go:'data-clhome'}))}catch(e){}});
+ BF().list.forEach(f=>{const bd=bfBd(f);if(bd&&/^\d{4}-\d\d-\d\d$/.test(bd)){const x=pYmd(bd),n=dDiff(fd,evNext({cal:'duong',d:x[2],m:x[1]}).s);if(n<=7)out.push({r:'b',o:n,ic:'🎂',x:t('rg_t_bd',{x:f.n}),w:inDays(n),go:`data-go="bfp" data-arg="${esc(f.id)}"`})}});
+ const lng=BF().list.filter(f=>f.ring===1&&bfDays(f)>30).sort((a,b)=>bfDays(b)-bfDays(a))[0];if(lng)out.push({r:'b',o:20,ic:'👋',x:t('rg_t_hi',{x:lng.n,n:bfDays(lng)}),go:'data-bfhome'});
+ CO().teams.forEach(tm=>{try{coMem(tm).forEach(m=>{if(m.me)return;const bd=m.bd||(m.pf&&m.pf.bd);if(bd&&/^\d{4}-\d\d-\d\d$/.test(bd)){const x=pYmd(bd),n=dDiff(fd,evNext({cal:'duong',d:x[2],m:x[1]}).s);if(n<=7)out.push({r:'w',o:n,ic:'🎂',x:t('rg_t_bd',{x:m.n})+' · '+tm.name,w:inDays(n),go:"data-cohome"})}})}catch(e){}});
+ return out.sort((a,b)=>a.o-b.o)}
+let rgMore=false;
+function rgSvg(){/* 4 vòng tròn đồng tâm, chạm vào vòng nào mở vòng đó */
+ const R=[['w',148,'#2563a6'],['b',114,'#b0500a'],['c',80,'#8a5a12']],lab=(k,r)=>`<text x="160" y="${160-r+26}" text-anchor="middle" class="rgl">${RG[k].ic} ${esc(t('rg_'+k))}</text>`;
+ return `<svg class="rgsvg" viewBox="0 0 320 320" role="group" aria-label="${esc(t('rg_rings'))}">${R.map(([k,r,c])=>`<g ${rgGo[k]} role="button" tabindex="0" aria-label="${esc(t('rg_'+k))}" style="--rc:${c}"><circle cx="160" cy="160" r="${r}" class="rgc"/>${lab(k,r)}</g>`).join('')}
+ <g data-fhome role="button" tabindex="0" aria-label="${esc(t('rg_f'))}" style="--rc:#b23a2c"><circle cx="160" cy="160" r="46" class="rgc in"/><text x="160" y="156" text-anchor="middle" class="rgl w" style="font-size:22px">🏡</text><text x="160" y="180" text-anchor="middle" class="rgl w">${esc(t('rg_f'))}</text></g></svg>`}
+V.home=()=>{const h=new Date().getHours(),nm=pfName()||S.user.name||'',fd=fDay();let lu='';try{const l=lunarOf(fd);lu=' · '+t('rg_lunar',{d:l[0],m:l[1]})}catch(e){}
+ const dt=new Date().toLocaleDateString(LOCALE[S.lang].loc,{weekday:'long',day:'numeric',month:'numeric'});
+ const td=rgToday(),show=rgMore?td:td.slice(0,5),F=FM(),cl=CLS().list,cc=cl.find(x=>x.id===CLS().cur)||cl[0],B=BF().list,T=CO().teams;
+ const famS=F.fid?(F.role==='parent'?(F.name||t('fm_home_def')):(()=>{const st=fState(fd);return (F.name||t('fm_home_def'))+' · '+(st==='ok'?'💚':st==='wait'?'⏳':st?'❗':'')})()):t('rg_f_s0');
+ const sub={f:famS,c:cc?t('rg_c_s',{x:cc.name,n:cc.ps.length}):t('rg_c_s0'),b:B.length?t('rg_b_s',{n:B.length}):t('rg_b_s0'),w:T.length?t('rg_w_s',{n:T.length,x:T.map(x=>x.name).join(', ')}):t('rg_w_s0')};
+ return `<div class="rghi"><h1>${t(h<11?'rg_hi_m':h<18?'rg_hi_a':'rg_hi_e')}${nm?', '+esc(nm):''}</h1><p class="mut" style="margin:0">${esc(dt)}${esc(lu)}</p></div>
+ <section class="rgtoday" aria-label="${esc(t('rg_today'))}"><h2>☀️ ${t('rg_today')}</h2>${td.length?show.map(x=>`<button class="rgt${x.warn?' warn':''}" ${x.go} style="--rc:${RG[x.r].c}"><span class="ic">${x.ic}</span><span class="tx">${esc(x.x)}${x.w?`<small>${esc(x.w)}</small>`:''}</span><i>${esc(t('rg_'+x.r))}</i></button>`).join('')+(td.length>5?`<button class="lnk" data-rgmore>${rgMore?t('rg_today_less'):t('rg_today_more',{n:td.length-5})}</button>`:''):`<p class="mut">${t('rg_today_none')}</p>`}</section>
+ <h2>${t('rg_rings')}</h2><p class="mut" style="margin-top:-4px">${t('rg_rings_s')}</p>${rgSvg()}
+ <div class="rgcards">${['f','c','b','w'].map(k=>`<button class="rgcard" ${rgGo[k]} style="--rc:${RG[k].c}"><span class="ic">${RG[k].ic}</span><b>${t('rg_'+k)}</b><small>${esc(sub[k])}</small></button>`).join('')}</div>
+ <h2>${t('rg_together')}</h2><div class="rgtools"><button data-qkopen><span>⚡</span>${t('qk')}</button><button data-go="picker"><span>🎡</span>${t('tool_picker')}</button>${F.fid?`<button data-go="vcall" data-arg="f"><span>📹</span>${t('rg_call_f')}</button>`:''}<button data-go="more"><span>🧰</span>${t('rg_all')}</button></div>`};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-rgmore]');if(!el)return;rgMore=!rgMore;render()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.rgsvg g[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+/* MH-55 Thêm: mọi tiện ích dùng chung, tên mỗi nút trùng tên màn hình nó mở */
+V.more=()=>{const it=(go,ic,k,c)=>`<button class="motile" ${go}><span class="ic" style="background:${c}">${ic}</span><b>${t(k)}</b><small>${t(k+'_s')}</small></button>`;
+ const tl=(go,ic,n,s,c)=>`<button class="motile" ${go}><span class="ic" style="background:${c}">${ic}</span><b>${n}</b><small>${s}</small></button>`;
+ return `<h1>🧰 ${t('mo_t')}</h1><p class="mut">${t('mo_s')}</p>
+ <h2>${t('mo_g1')}</h2><div class="motiles">${tl('data-qkopen','⚡',t('qk'),t('qk_hero_s'),'#fde8d7')}${tl('data-go="picker"','🎡',t('tool_picker'),t('tool_picker_s'),'#e6f1ee')}${tl('data-go="quick"','👗',t('tool_quick'),t('tool_quick_s'),'#fbe4ea')}${it('data-go="friends"','💬','mo_fr','#e5edf7')}</div>
+ <h2>${t('mo_g2')}</h2><div class="motiles">${it('data-go="sv"','📝','mo_sv','#fff2cc')}${it('data-go="create"','➕','mo_create','#e6f1ee')}${it('data-go="rewards"','🎁','mo_rw','#fde8d7')}${tl('data-go="teach"','🍎',t('tc'),t('tc_hero_s'),'#e3f3ef')}</div>
+ <h2>${t('mo_g3')}</h2><div class="motiles">${tl('data-go="rent"','🧳',t('tool_rent'),t('tool_rent_s'),'#efe7f8')}${it('data-go="shop"','🛍️','mo_shop','#fbe4ea')}</div>
+ <h2>${t('mo_g4')}</h2><div class="motiles">${it('data-go="pf"','🪪','mo_pf','#f3ede4')}${it('data-go="me"','🙂','mo_me','#f3ede4')}</div>`};
+/* Tiện ích chung mở ngay trong từng vòng (lối tắt, không trùng màn hình) */
+const rgStrip=k=>{const b=(go,ic,x)=>`<button ${go}><span>${ic}</span>${x}</button>`;
+ const L_={f:[b('data-qkopen','⚡',t('rg_qk_f')),b('data-go="picker"','🎡',t('rg_pick_f')),FM().fid?b('data-go="vcall" data-arg="f"','📹',t('rg_call_f')):''],
+  c:[b('data-qkopen','⚡',t('rg_qk_c')),b('data-go="picker"','🎡',t('rg_pick_c'))],
+  b:[b('data-qkopen','🍜',t('rg_qk_b')),b('data-go="picker"','🎡',t('rg_pick_b')),b('data-go="rent"','🧳',t('rg_rent_b'))],
+  w:[b('data-go="picker"','🎡',t('rg_pick_w')),b('data-qkopen','⚡',t('rg_qk_w'))]}[k];
+ return `<h2>${t('rg_tools')}</h2><div class="rgtools">${L_.join('')}</div>`};
+[['famp','f'],['famc','f'],['clan','c'],['bf','b'],['co','w']].forEach(([v,k])=>{const _v=V[v];V[v]=()=>{const h=_v();return /data-(fcreate|clcreate|conew)\b/.test(h)?h:h+rgStrip(k)}});
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
