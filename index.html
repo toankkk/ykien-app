@@ -292,6 +292,16 @@ nav button.on svg{background:color-mix(in srgb,var(--rc) 16%,transparent);border
 :root[data-ring=g]{--co:#2f6f94;--co2:light-dark(#e3f0f8,#1b2a35)}
 .sfsm{display:grid;gap:8px;margin-top:12px}.sfsm label{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:600;min-height:50px}.sfsm input{width:22px;height:22px;accent-color:#2f7a4a;flex:none}.sfsm label.on{border-color:#2f7a4a;background:light-dark(#e6f3ea,#1d3125)}
 .sfsmq{font-weight:700;margin:0 0 4px}
+.wsbox{background:light-dark(#fff9e8,#2a2516);border-color:light-dark(#f1dfbf,#3c3424)}
+.wsbig{font-size:40px;font-weight:800;line-height:1.1;color:light-dark(#2f6f94,#9fd0ec)}
+.wscmp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.wscmp>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.wscmp small{display:block;font-size:12px;color:var(--mut);line-height:1.25;min-height:30px}.wscmp span{font-weight:800;font-size:17px}.wscmp .up{color:light-dark(#2f7a4a,#9fd3b0)}.wscmp .dn{color:light-dark(#b23a2c,#ffb4a8)}
+.wdrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.wdrow>span:last-of-type{flex:1}.wdrow b{display:block;line-height:1.3}.wdrow small{display:block;color:var(--mut);font-size:13.5px}
+.wdi{width:28px;height:28px;border-radius:50%;background:#2f6f94;color:#fff;font-weight:800;display:grid;place-items:center;flex:none;font-size:14px}
+.wdbar{display:block;height:6px;border-radius:9px;background:var(--line);margin:4px 0;overflow:hidden}.wdbar i{display:block;height:100%;background:#2f6f94}
+.wdsh{margin-top:8px;border:1.5px dashed color-mix(in srgb,#2f6f94 50%,var(--line));border-radius:12px;padding:8px 10px}.wdsh label{display:flex!important;gap:8px;align-items:center;font-size:14.5px!important;color:var(--ink)!important;margin:4px 0!important}
+.wdsh input[type=checkbox]{width:20px!important;height:20px;flex:none;accent-color:#2f6f94}.wdopt small{display:block;margin:4px 0}
+.wdtag{color:light-dark(#2f6f94,#9fd0ec)!important;font-weight:600}.wdnm{padding:8px 0;border-top:1px solid var(--line);font-weight:600}
 </style>
 </head>
 <body>
@@ -4739,6 +4749,64 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-drwho],[d
 /* Lối vào: đầu "Tiện ích cho vòng này" của mỗi vòng; ô từng người trong sơ đồ họ và bạn thân */
 {const _v=V.clanp;V.clanp=()=>{const h=_v(),c=CL(),p=c&&clP(c,arg);return p&&!p.dead?h+`<button class="btn sec" style="margin-top:12px" data-drto="c|${esc(p.n)}">${t('dm_for_x',{x:esc(p.n)})}</button>`:h}}
 {const _v=V.bfp;V.bfp=()=>{const h=_v(),f=bfF(arg);return f?h+`<button class="btn sec" style="margin-top:12px" data-drto="b|${esc(f.n)}">${t('dm_for_x',{x:esc(f.n)})}</button>`:h}}
+/* ===== Thế giới rộng lớn: nụ cười của thế giới, ước mơ chung (MH-58 arg 'g', PU-50)
+ Chỉ hiện tên ước mơ và số người, không lộ ai. Ai muốn thì tự bật "hiện tên của tôi". Các câu ước mơ được gom về một danh sách chủ đề chung để đếm được.
+ Bản thử dùng số mẫu; khi có máy chủ: worldDreams/{chủ đề}{n}, worldDreams/{chủ đề}/named/{uid}{n,city}, worldSmile/{ngày}{lo,hi} (cộng dồn, xem firestore.rules). */
+POP['PU-50']=['Thế giới · Những người chung ước mơ (hiện tên)','World · People sharing this dream (named)'];
+const WD=[['family_trip','✈️','Cả nhà đi du lịch nước ngoài','A family trip abroad',/du lịch|đi chơi|nhật|hàn|châu âu|trip|travel/i],['parents_health','🧓','Bố mẹ khỏe mạnh, sống lâu','Healthy, long-lived parents',/bố mẹ|ông bà|khỏe|sống lâu|parent/i],
+ ['own_home','🏠','Có ngôi nhà của riêng mình','A home of my own',/nhà riêng|mua nhà|xây nhà|căn hộ|home|house/i],['kids_good','🎓','Con cái học giỏi, sống tử tế','Kind, well-educated kids',/con cái|con cháu|học giỏi|ngoan|kids|children/i],
+ ['small_biz','☕','Mở một quán nhỏ, kinh doanh riêng','Open a small café or business',/quán|kinh doanh|cửa hàng|shop|café|cafe|business/i],['trees','🌳','Trồng thật nhiều cây xanh','Plant many trees',/cây|rừng|môi trường|tree|forest/i],
+ ['kids_highland','📚','Giúp trẻ em vùng cao có sách, có áo ấm','Help highland kids get books and warm clothes',/vùng cao|trẻ em nghèo|sách|áo ấm|từ thiện|charity/i],['language','🗣️','Nói thành thạo một ngoại ngữ','Speak a foreign language fluently',/tiếng|ngoại ngữ|english|language|nhật ngữ/i],
+ ['fin_free','💰','Tự do tài chính','Financial freedom',/tiết kiệm|để dành|tài chính|tiền|saving|money|financ/i],['health_run','🏃','Khỏe mạnh, chạy được marathon','Fit enough to run a marathon',/chạy|marathon|tập|gym|thể dục|run|fit/i],
+ ['clan_hall','🏮','Xây lại nhà thờ họ, giữ gia phả','Rebuild the ancestral hall, keep the family record',/nhà thờ họ|gia phả|dòng họ|ancestral|clan/i],['happy_family','👪','Một gia đình yêu thương, hòa thuận','A loving, peaceful family',/gia đình|yêu thương|hòa thuận|hạnh phúc|family|loving/i],
+ ['homeland','🌾','Góp sức xây dựng quê hương','Help build up my hometown',/quê|làng|xã|hometown|village/i],['peace','🕊️','Thế giới hòa bình, bớt khổ đau','A peaceful world with less suffering',/hòa bình|nhân ái|khổ|peace|kind/i],['other','✨','Ước mơ khác','Another dream',/$^/]];
+const wdN=k=>{const w=WD.find(x=>x[0]===k)||WD[WD.length-1];return w[1]+' '+(S.lang==='vi'?w[2]:w[3])};
+const wdGuess=tx=>(WD.find(w=>w[4].test(tx||''))||WD[WD.length-1])[0];
+const wdH=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const wdMine=()=>DRA().filter(x=>x.wd);
+/* Số người mẫu cho mỗi chủ đề (ổn định theo chủ đề), cộng 1 nếu bạn cũng chia sẻ */
+const wdCount=k=>{const i=WD.findIndex(w=>w[0]===k),base=k==='other'?380:Math.round(52000/(1+i*.55))+wdH(k)%900;return base+wdMine().filter(x=>x.wd===k).length};
+const WD_NAMES=['Minh Anh · Hà Nội','Thu Trang · Đà Nẵng','Quốc Bảo · TP.HCM','Lan Hương · Huế','Đức Thắng · Hải Phòng','Ngọc Mai · Cần Thơ','Hoàng Nam · Osaka','Thanh Hà · Berlin','Bích Ngọc · Vinh','Văn Hùng · Bắc Ninh','Phương Linh · Sydney','Tuấn Kiệt · Nha Trang'];
+const wdNamed=k=>{const h=wdH(k),n=3+h%6,o=[];for(let i=0;i<n;i++)o.push(WD_NAMES[(h+i*5)%WD_NAMES.length]);const me=wdMine().find(x=>x.wd===k&&x.wn);if(me)o.unshift((pfName()||S.user.name||'Bạn')+' · '+t('wd_you'));return [...new Set(o)]};
+/* Nụ cười của thế giới: ô tích "dưới 5 lần" tính 3 nụ cười, "trên 5 lần" tính 6 (ước tính) */
+const wsDay=d=>{const h=wdH('smile'+d),dow=new Date(d+'T12:00').getDay(),lo=30000+h%9000+(dow===0||dow===6?6000:0),hi=42000+(h>>8)%12000+(dow===0||dow===6?9000:0),x=(SF().days[d]||{}).sm;return {lo:lo+(x==='lo'?1:0),hi:hi+(x==='hi'?1:0)}};
+const wsTot=d=>{const x=wsDay(d);return x.lo*3+x.hi*6};
+const wsCmp=(a,b)=>{const p=Math.round((a-b)/b*100);return `<span class="${p>=0?'up':'dn'}">${p>=0?'▲':'▼'} ${Math.abs(p)}%</span>`};
+Object.assign(I18N.vi,{wd_you:'bạn',ws_t:'Nụ cười của thế giới hôm nay',ws_s:'{n} người đã tích ô nụ cười. Ước tính từ ô tích của mọi người: dưới 5 lần tính 3, trên 5 lần tính 6.',ws_y:'So với hôm qua',ws_w:'So với cùng ngày tuần trước',ws_m:'So với cùng ngày tháng trước',ws_me:'Hôm nay bạn đã góp nụ cười 😊',ws_me0:'Bạn chưa tích ô nụ cười hôm nay',ws_go:'Tích ở Bản thân',
+ wd_same:'Những người chung ước mơ với bạn',wd_same_none:'Bạn chưa chia sẻ ước mơ nào lên Thế giới. Khi viết ước mơ ở bất kỳ vòng nào, hãy tích "Chia sẻ lên Thế giới rộng lớn".',wd_same_n:'{n} người cùng ước mơ',wd_named_btn:'Xem những ai chia sẻ danh tính',
+ wd_top:'Ước mơ của thế giới',wd_top_s:'Chỉ hiện tên ước mơ và số người. Không ai biết ai đã ước, trừ người tự bật hiện tên.',wd_people:'{n} người',
+ wd_share:'🌏 Chia sẻ ước mơ lên Thế giới rộng lớn (ẩn danh)',wd_topic:'Ước mơ này thuộc chủ đề',wd_topic_s:'Để đếm được bao nhiêu người chung ước mơ, mình gom các câu ước mơ về chủ đề chung. Câu của bạn vẫn giữ nguyên, không ai đọc được.',wd_name:'Hiện tên của tôi trong danh sách người chung ước mơ',
+ wd_shared:'🌏 Đã chia sẻ ẩn danh · {n} người chung ước mơ',wd_shared_n:'🌏 Đã chia sẻ, hiện tên · {n} người chung ước mơ',
+ wd_named_t:'Những người hiện tên',wd_named_s:'Những người này tự chọn hiện tên trong ước mơ "{x}". Những người khác vẫn ẩn danh.',wd_named_more:'và {n} người ẩn danh khác',wd_demo:'Số liệu mẫu. Khi app có máy chủ, đây sẽ là số thật của mọi người dùng.'});
+Object.assign(I18N.en,{wd_you:'you',ws_t:'The world’s smiles today',ws_s:'{n} people ticked a smile box. Estimated from everyone’s ticks: fewer than 5 counts 3, more than 5 counts 6.',ws_y:'vs yesterday',ws_w:'vs same day last week',ws_m:'vs same day last month',ws_me:'You added your smiles today 😊',ws_me0:'You haven’t ticked a smile box today',ws_go:'Tick it in Myself',
+ wd_same:'People sharing your dreams',wd_same_none:'You haven’t shared a dream with the world yet. When writing a dream in any circle, tick "Share with the wide world".',wd_same_n:'{n} people share this dream',wd_named_btn:'See who shared their name',
+ wd_top:'Dreams of the world',wd_top_s:'Only the dream and how many people. Nobody knows who dreamed it unless they chose to show their name.',wd_people:'{n} people',
+ wd_share:'🌏 Share this dream with the wide world (anonymous)',wd_topic:'This dream is about',wd_topic_s:'To count who shares a dream, similar dreams are grouped into topics. Your own words stay private.',wd_name:'Show my name in the list of people sharing this dream',
+ wd_shared:'🌏 Shared anonymously · {n} people share it',wd_shared_n:'🌏 Shared with my name · {n} people share it',
+ wd_named_t:'People who showed their name',wd_named_s:'These people chose to show their name for "{x}". Everyone else stays anonymous.',wd_named_more:'and {n} others, anonymous',wd_demo:'Sample numbers. With a server these will be real counts from all users.'});
+/* Ô chia sẻ trong khung viết ước mơ (chỉ cho tầng ước mơ: cả đời, thanh xuân, năm) */
+{const _f=drForm;drForm=(lv,x)=>{const h=_f(lv,x);if(!['life','youth','year'].includes(lv))return h;const on=!!(x&&x.wd),g=x&&x.wd||'';
+ return h.replace('<div class="row" style="margin-top:6px"><button class="btn sm" data-drsave',`<div class="wdsh"><label><input type="checkbox" id="drwd" ${on?'checked':''} data-drwdt> ${t('wd_share')}</label>
+ <div class="wdopt" ${on?'':'hidden'}><label for="drwt">${t('wd_topic')}</label><select id="drwt">${WD.map(w=>`<option value="${w[0]}" ${g===w[0]?'selected':''}>${esc(wdN(w[0]))}</option>`).join('')}</select><small class="mut">${t('wd_topic_s')}</small>
+ <label><input type="checkbox" id="drwn" ${x&&x.wn?'checked':''}> ${t('wd_name')}</label></div></div><div class="row" style="margin-top:6px"><button class="btn sm" data-drsave`)}}
+document.addEventListener('change',e=>{if(e.target.id==='drwd'){const o=document.querySelector('.wdopt');if(o)o.hidden=!e.target.checked;const s=$('#drwt');if(s&&e.target.checked&&!drEd?.id)s.value=wdGuess($('#drx')?.value)}});
+/* Lưu lựa chọn chia sẻ: chạy trước nút Lưu (bắt ở pha capture), ghi tạm rồi gắn vào ước mơ vừa lưu */
+let wdPend=null;
+document.addEventListener('click',e=>{const el=e.target.closest('[data-drsave]');if(!el)return;wdPend=$('#drwd')?{on:$('#drwd').checked,k:$('#drwt')?.value||'other',n:!!$('#drwn')?.checked,id:el.dataset.drsave,len:DRA().length}:null},true);
+document.addEventListener('click',e=>{if(!wdPend||!e.target.closest('[data-drsave]'))return;const p=wdPend;wdPend=null;const L_=DRA(),x=p.id[0]==='+'?(L_.length>p.len?L_[L_.length-1]:null):L_.find(z=>z.id===p.id);if(!x)return;
+ if(p.on){x.wd=p.k;x.wn=p.n}else{delete x.wd;delete x.wn}save();render()});
+/* Nhãn "đã chia sẻ" dưới mỗi ước mơ */
+{const _r=drRow;drRow=(x,lv)=>{const h=_r(x,lv);return x.wd?h.replace('<span class="drmeta">',`<small class="wdtag">${esc(t(x.wn?'wd_shared_n':'wd_shared',{n:num(wdCount(x.wd))}))}</small><span class="drmeta">`):h}}
+function wdNamedPop(k){const ns=wdNamed(k);modal(`<!--PU-50--><h2 style="margin-top:0">👥 ${t('wd_named_t')}</h2><p class="mut">${esc(t('wd_named_s',{x:wdN(k)}))}</p>${ns.map(n=>`<div class="wdnm">🙂 ${esc(n)}</div>`).join('')}<p class="mut">${t('wd_named_more',{n:num(wdCount(k)-ns.length)})}</p><p class="note" style="font-size:13px">${t('wd_demo')}</p><button class="btn sec" data-close>${t('close')}</button>`)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-wdnamed]');if(el)wdNamedPop(el.dataset.wdnamed)});
+function wdPanel(){const d=fDay(),now=wsTot(d),y=wsTot(dAdd(d,-1)),w=wsTot(dAdd(d,-7)),m=(()=>{const x=pYmd(d);return wsTot(new Date(Date.UTC(x[0],x[1]-2,Math.min(x[2],28))).toISOString().slice(0,10))})(),dd=wsDay(d),me=(SF().days[d]||{}).sm;
+ const mine=[...new Set(wdMine().map(x=>x.wd))],top=WD.filter(w=>w[0]!=='other').map(w=>({k:w[0],n:wdCount(w[0])})).sort((a,b)=>b.n-a.n).slice(0,10),mx=top[0].n;
+ return `<section class="sfbox wsbox"><h2>😊 ${t('ws_t')}</h2><div class="wsbig">${num(now)}</div><p class="mut" style="margin:0">${t('ws_s',{n:num(dd.lo+dd.hi)})}</p>
+ <div class="wscmp"><div><small>${t('ws_y')}</small>${wsCmp(now,y)}</div><div><small>${t('ws_w')}</small>${wsCmp(now,w)}</div><div><small>${t('ws_m')}</small>${wsCmp(now,m)}</div></div>
+ <p style="margin:8px 0 0">${me?t('ws_me'):`${t('ws_me0')} · <button class="lnk" data-go="self">${t('ws_go')}</button>`}</p></section>
+ <section class="sfbox"><h2>🤝 ${t('wd_same')}</h2>${mine.length?mine.map(k=>`<div class="wdrow"><span><b>${esc(wdN(k))}</b><small>${t('wd_same_n',{n:num(wdCount(k))})}</small><button class="lnk" style="font-size:13.5px" data-wdnamed="${k}">${t('wd_named_btn')}</button></span></div>`).join(''):`<p class="mut">${t('wd_same_none')}</p>`}</section>
+ <section class="sfbox"><h2>🌏 ${t('wd_top')}</h2><p class="mut">${t('wd_top_s')}</p>${top.map((x,i)=>`<div class="wdrow top"><span class="wdi">${i+1}</span><span><b>${esc(wdN(x.k))}</b><i class="wdbar"><i style="width:${Math.round(x.n/mx*100)}%"></i></i><small>${t('wd_people',{n:num(x.n)})}${mine.includes(x.k)?' · 💚 '+t('wd_you'):''}</small><button class="lnk" style="font-size:13.5px" data-wdnamed="${x.k}">${t('wd_named_btn')}</button></span></div>`).join('')}<p class="note" style="font-size:13px">${t('wd_demo')}</p></section>`}
+{const _d=V.dream;V.dream=()=>{const h=_d();return drSc==='g'?h.replace('<section class="sfbox" id="sfdream">',wdPanel()+'<section class="sfbox" id="sfdream">'):h}}
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
