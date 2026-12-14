@@ -219,12 +219,12 @@ body.hasad .app{padding-bottom:150px}body.hasad #fab{bottom:calc(148px + env(saf
 :root[data-ring=b]{--co:#b0500a;--co2:light-dark(#fdecdc,#38261a)}:root[data-ring=w]{--co:#2563a6;--co2:light-dark(#e4eefa,#1d2a3a)}:root[data-ring=m]{--co:#2b6f61;--co2:light-dark(#e3f1ec,#1b2e29)}
 body{font-size:17px}.mut{font-size:15px}
 header{transition:background .25s}
-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
-nav button{font-size:12px;font-weight:700;white-space:nowrap;letter-spacing:-.2px;color:var(--mut);position:relative;min-height:58px}
+nav{grid-template-columns:repeat(6,minmax(0,1fr));padding-left:2px;padding-right:2px}
+nav button{font-size:11.5px;font-weight:700;line-height:1.15;text-align:center;letter-spacing:-.2px;color:var(--mut);position:relative;min-height:58px}
 nav button svg{width:26px;height:26px}
 nav button.on{color:light-dark(var(--rc),#fff)}
 nav button.on::before{content:"";position:absolute;top:-6px;left:22%;right:22%;height:4px;border-radius:0 0 4px 4px;background:var(--rc)}
-nav button.on svg{background:color-mix(in srgb,var(--rc) 16%,transparent);border-radius:10px;width:44px;padding:2px 9px}
+nav button.on svg{background:color-mix(in srgb,var(--rc) 16%,transparent);border-radius:10px;width:40px;padding:2px 7px}
 .rband{display:flex;align-items:center;gap:8px;width:calc(100% + 32px);margin:-16px -16px 12px;padding:9px 16px;border:0;background:var(--co2);color:light-dark(var(--co),#fff);font-weight:800;font-size:17px;text-align:left;cursor:pointer;border-bottom:3px solid var(--co)}
 .rband span{font-size:20px}
 .rghi h1{font-size:25px;margin-bottom:2px}
@@ -240,10 +240,10 @@ nav button.on svg{background:color-mix(in srgb,var(--rc) 16%,transparent);border
 .rgc.in{fill:var(--rc)}
 .rgsvg g:hover .rgc,.rgsvg g:focus-visible .rgc{fill:color-mix(in srgb,var(--rc) 26%,var(--bg))}.rgsvg g:hover .rgc.in,.rgsvg g:focus-visible .rgc.in{fill:color-mix(in srgb,var(--rc) 85%,#000)}
 .rgsvg g:focus-visible .rgc{stroke-width:5}
-.rgl{font:700 15px "Be Vietnam Pro",system-ui,sans-serif;fill:light-dark(var(--rc),#fff);pointer-events:none}.rgl.w{fill:#fff;font-size:16px}
+.rgl{font:700 13.5px "Be Vietnam Pro",system-ui,sans-serif;fill:light-dark(var(--rc),#fff);pointer-events:none}.rgl.w{fill:#fff;font-size:16px}
 .rgcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .rgcard{border:0;border-top:5px solid var(--rc);background:color-mix(in srgb,var(--rc) 9%,var(--bg));border-radius:16px;padding:12px;text-align:left;cursor:pointer;min-height:112px;display:flex;flex-direction:column;gap:2px}
-.rgcard .ic{font-size:28px}.rgcard b{font-size:18px;color:light-dark(var(--rc),#fff)}.rgcard small{font-size:14px;color:var(--mut);line-height:1.3}
+.rgcard.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:12px}.rgcard.wide>span:last-child{display:flex;flex-direction:column}.rgcard .ic{font-size:28px}.rgcard b{font-size:18px;color:light-dark(var(--rc),#fff)}.rgcard small{font-size:14px;color:var(--mut);line-height:1.3}
 .rgtools{display:flex;flex-wrap:wrap;gap:8px}
 .rgtools button{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;font-weight:600;font-size:15px;cursor:pointer;min-height:46px}
 .rgtools button span{font-size:19px}
@@ -252,6 +252,27 @@ nav button.on svg{background:color-mix(in srgb,var(--rc) 16%,transparent);border
 .motile .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:24px;margin-bottom:4px;color:#000}
 .motile b{font-size:16px;line-height:1.25}.motile small{font-size:13.5px;color:var(--mut);line-height:1.3}
 @media (prefers-reduced-motion:reduce){header,.rgc{transition:none}}
+.sfq{font-style:italic;color:light-dark(#2f7a4a,#9fd3b0);margin:0 0 10px;font-weight:600}
+.sfbox{border:1px solid var(--line);border-radius:18px;padding:4px 14px 14px;margin:12px 0;background:var(--bg)}
+.sfbox h2{margin:12px 0 8px}.sfh3{font-size:16px;margin:14px 0 6px}
+.sfck{display:grid;gap:8px}.sfck button{border:0;border-radius:14px;min-height:56px;font-size:18px;font-weight:700;cursor:pointer;color:#fff;background:#2f7a4a}
+.sfck .k-tired{background:#a06a10}.sfck .k-help{background:#b23a2c}
+.sfok{background:light-dark(#e6f3ea,#1d3125);border-radius:12px;padding:10px 12px;font-weight:600}.sfok small{font-weight:500;color:var(--mut)}
+.sfwater{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.sfwater button{width:auto;padding:0;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer;filter:grayscale(1);opacity:.45}
+.sfwater button.on{filter:none;opacity:1;background:light-dark(#e4f0fb,#1d2a3a);border-color:#2563a6}
+.sfstep{display:flex;align-items:center;gap:8px;margin:6px 0}.sfstep span{flex:1;font-weight:600}.sfstep b{min-width:74px;text-align:center}
+.sfstep button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg2);font-size:22px;font-weight:700;cursor:pointer}
+.sfmed{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.sfmed span{flex:1}.sfmed.dn span{color:var(--mut);text-decoration:line-through}
+.sfmood{display:flex;gap:6px}.sfmood button{flex:1;height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:26px;cursor:pointer}
+.sfmood button.on{border-color:#2f7a4a;background:light-dark(#e6f3ea,#1d3125);box-shadow:0 0 0 2px #2f7a4a inset}
+.sfl{display:block;font-weight:700;margin:12px 0 4px}
+#sfgr,#sfkx,#sfgx{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font-size:16px}
+.sfweek{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:22px}.sfweek small{display:block;font-size:12px;color:var(--mut)}
+.sfchips{display:flex;flex-wrap:wrap;gap:6px}.sfchips button{border:1.5px solid var(--line);background:var(--bg2);border-radius:99px;padding:7px 12px;font-size:14px;cursor:pointer;min-height:40px}
+.sfdeed{padding:6px 0;border-top:1px solid var(--line)}.sfdeed small{color:var(--mut)}
+.sfdream{font-size:18px;font-weight:700;color:light-dark(#2f7a4a,#9fd3b0);margin:4px 0}
+.sfgoal{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}.sfgoal input{width:22px;height:22px;accent-color:#2f7a4a}.sfgoal.dn{color:var(--mut);text-decoration:line-through}
+:root[data-ring=s]{--co:#2f7a4a;--co2:light-dark(#e6f3ea,#1d3125)}
 </style>
 </head>
 <body>
@@ -4359,10 +4380,10 @@ function vcGrab(){const v=s=>$(s)?.value;if($('#vcpn'))vcPF.n=v('#vcpn');if($('#
  Trang chủ xoay quanh 4 vòng: Gia đình (giữa) → Họ hàng → Bạn thân → Đồng nghiệp. Thanh dưới: 4 vòng + Thêm.
  Mỗi vòng một màu: thanh trên cùng, nút chính, dải tên vòng đổi theo vòng đang ở. Tiện ích chung (khảo sát, hỏi nhanh, vòng quay, thuê đồ…) nằm trong Thêm
  và có lối tắt ngay trong từng vòng. Không quảng cáo ở trang chủ và trong 4 vòng. */
-Object.assign(I18N.vi,{rg_f:'Gia đình',rg_c:'Họ hàng',rg_b:'Bạn thân',rg_w:'Đồng nghiệp',rg_m:'Thêm',nav_more:'Thêm',rg_home:'Trang chủ',
+Object.assign(I18N.vi,{rg_s:'Bản thân',rg_f:'Gia đình',rg_c:'Họ hàng',rg_b:'Bạn thân',rg_w:'Đồng nghiệp',rg_m:'Thêm',nav_more:'Thêm',rg_home:'Trang chủ',
  rg_hi_m:'Chào buổi sáng',rg_hi_a:'Chào buổi chiều',rg_hi_e:'Chào buổi tối',rg_lunar:'âm lịch {d}/{m}',
  rg_today:'Hôm nay',rg_today_none:'Hôm nay chưa có gì cần nhắc. Mọi người bình an 🌿',rg_today_more:'Xem thêm {n} việc',rg_today_less:'Thu gọn',
- rg_rings:'4 vòng của bạn',rg_rings_s:'Chạm vào một vòng để vào thế giới của vòng đó.',
+ rg_rings:'Các vòng của bạn',rg_rings_s:'Bản thân ở giữa: mình khỏe, mình vui thì mới chăm lo được cho người thân. Chạm vào một vòng để vào vòng đó.',
  rg_f_s0:'Tạo nhóm nhà mình, bố mẹ báo khỏe mỗi sáng',rg_c_s0:'Lập sơ đồ họ như gia phả',rg_b_s0:'Vẽ sơ đồ bạn thân của riêng bạn',rg_w_s0:'Tạo nhóm cho phòng, cho ca làm',
  rg_c_s:'{x} · {n} người',rg_b_s:'{n} bạn thân',rg_w_s:'{n} nhóm · {x}',
  rg_together:'Cùng nhau làm',rg_all:'Tất cả tiện ích',rg_all_s:'Khảo sát, thuê đồ, chọn mua đồ…',
@@ -4375,12 +4396,12 @@ Object.assign(I18N.vi,{rg_f:'Gia đình',rg_c:'Họ hàng',rg_b:'Bạn thân',rg
  mo_g1:'Hỏi & chọn cùng nhau',mo_g2:'Khảo sát & điểm thưởng',mo_g3:'Mua sắm & thuê đồ',mo_g4:'Tài khoản',
  mo_sv:'Khảo sát có thưởng',mo_sv_s:'Trả lời khảo sát, nhận điểm đổi quà',mo_create:'Tạo khảo sát',mo_create_s:'Hỏi ý kiến đúng nhóm người',
  mo_rw:'Đổi quà',mo_rw_s:'Dùng điểm đổi phiếu quà',mo_fr:'Nhóm chat & thử thách',mo_fr_s:'Điểm danh, câu hỏi mỗi ngày, nhóm chat',
- mo_shop:'Chọn mua đồ',mo_shop_s:'Phối sẵn 3 bộ theo ngân sách',mo_me:'Tôi',mo_me_s:'Điểm, lịch sử, cài đặt',mo_pf:'Hồ sơ của tôi',mo_pf_s:'Sinh nhật, sở thích, ước mơ',
+ mo_shop:'Chọn mua đồ',mo_shop_s:'Phối sẵn 3 bộ theo ngân sách',mo_me:'Tài khoản',mo_me_s:'Điểm, ví, lịch sử, cài đặt',mo_pf:'Hồ sơ của tôi',mo_pf_s:'Sinh nhật, sở thích, ước mơ',
  sv_t:'Khảo sát có thưởng',fr_t:'Nhóm chat & thử thách'});
-Object.assign(I18N.en,{rg_f:'Family',rg_c:'Clan',rg_b:'Close friends',rg_w:'Colleagues',rg_m:'More',nav_more:'More',rg_home:'Home',
+Object.assign(I18N.en,{rg_s:'Myself',rg_f:'Family',rg_c:'Clan',rg_b:'Close friends',rg_w:'Colleagues',rg_m:'More',nav_more:'More',rg_home:'Home',
  rg_hi_m:'Good morning',rg_hi_a:'Good afternoon',rg_hi_e:'Good evening',rg_lunar:'lunar {d}/{m}',
  rg_today:'Today',rg_today_none:'Nothing to remind today. Everyone is well 🌿',rg_today_more:'Show {n} more',rg_today_less:'Show less',
- rg_rings:'Your 4 circles',rg_rings_s:'Tap a circle to step into its world.',
+ rg_rings:'Your circles',rg_rings_s:'You are at the centre: when you are well and happy you can care for others. Tap a circle to step in.',
  rg_f_s0:'Create your home group, parents check in each morning',rg_c_s0:'Build your family tree',rg_b_s0:'Draw your own close-friends map',rg_w_s0:'Create a group for your team or shift',
  rg_c_s:'{x} · {n} people',rg_b_s:'{n} close friends',rg_w_s:'{n} groups · {x}',
  rg_together:'Do it together',rg_all:'All tools',rg_all_s:'Surveys, rentals, shopping…',
@@ -4393,28 +4414,28 @@ Object.assign(I18N.en,{rg_f:'Family',rg_c:'Clan',rg_b:'Close friends',rg_w:'Coll
  mo_g1:'Ask & decide together',mo_g2:'Surveys & points',mo_g3:'Shopping & rentals',mo_g4:'Account',
  mo_sv:'Paid surveys',mo_sv_s:'Answer surveys, earn points for gifts',mo_create:'Create survey',mo_create_s:'Ask exactly the right people',
  mo_rw:'Rewards',mo_rw_s:'Swap points for vouchers',mo_fr:'Group chats & challenges',mo_fr_s:'Check-in, question of the day, group chats',
- mo_shop:'Shopping stylist',mo_shop_s:'3 outfits fitted to your budget',mo_me:'Me',mo_me_s:'Points, history, settings',mo_pf:'My profile',mo_pf_s:'Birthday, likes, dreams',
+ mo_shop:'Shopping stylist',mo_shop_s:'3 outfits fitted to your budget',mo_me:'Account',mo_me_s:'Points, wallet, history, settings',mo_pf:'My profile',mo_pf_s:'Birthday, likes, dreams',
  sv_t:'Paid surveys',fr_t:'Group chats & challenges'});
 SCR.home=['MH-01','Trang chủ · 4 vòng quan hệ','Home · 4 relationship circles'];SCR.more=['MH-55','Thêm · Tất cả tiện ích','More · All tools'];
-SCR.sv=['MH-56','Khảo sát có thưởng','Paid surveys'];SCR.friends=['MH-12','Nhóm chat & thử thách','Group chats & challenges'];
-SCR_NOARG.push('more','sv');
+SCR.sv=['MH-56','Khảo sát có thưởng','Paid surveys'];SCR.me=['MH-19','Tài khoản · Điểm, ví, lịch sử','Account · Points, wallet, history'];SCR.self=['MH-57','Bản thân','Myself'];SCR.friends=['MH-12','Nhóm chat & thử thách','Group chats & challenges'];
+SCR_NOARG.push('more','sv','self');
 /* Quảng cáo: trang chủ mới là trang gia đình nên không có; danh sách khảo sát và Thêm là tiện ích miễn phí nên có. */
 ADS.free.splice(ADS.free.indexOf('home'),1,'sv','more');
-const RG={f:{ic:'🏡',c:'#b23a2c'},c:{ic:'🌳',c:'#8a5a12'},b:{ic:'💛',c:'#b0500a'},w:{ic:'👔',c:'#2563a6'},m:{ic:'🧰',c:'#2b6f61'}};
-const RG_V={famstart:'f',famp:'f',famc:'f',famcal:'f',famev:'f',famfund:'f',famcare:'f',famalb:'f',famper:'f',famcomp:'f',
- clanstart:'c',clan:'c',clanp:'c',clancal:'c',clanxh:'c',clantet:'c',bf:'b',bfp:'b',co:'w',cot:'w',home:'',pf:''};
-const ringOf=(v=view,a=arg)=>v==='jr'?(String(a||'f').startsWith('c')?'c':'f'):(v==='vcall'||v==='vcplan')?(a==='f'?'f':'c'):(v in RG_V?RG_V[v]:'m');
-const rgGo={f:'data-fhome',c:'data-clhome',b:'data-bfhome',w:'data-cohome',m:'data-go="more"'};
-const RG_ICON={f:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M12 18s-3.5-2-3.5-4.2a1.8 1.8 0 0 1 3.5-.6 1.8 1.8 0 0 1 3.5.6C15.5 16 12 18 12 18z"/>',
+const RG={s:{ic:'🌱',c:'#2f7a4a'},f:{ic:'🏡',c:'#b23a2c'},c:{ic:'🌳',c:'#8a5a12'},b:{ic:'💛',c:'#b0500a'},w:{ic:'👔',c:'#2563a6'},m:{ic:'🧰',c:'#55606b'}};
+const RG_V={self:'s',pf:'s',famstart:'f',famp:'f',famc:'f',famcal:'f',famev:'f',famfund:'f',famcare:'f',famalb:'f',famper:'f',famcomp:'f',
+ clanstart:'c',clan:'c',clanp:'c',clancal:'c',clanxh:'c',clantet:'c',bf:'b',bfp:'b',co:'w',cot:'w',home:''};
+const ringOf=(v=view,a=arg)=>v==='me'?'m':v==='jr'?(String(a||'f').startsWith('c')?'c':'f'):(v==='vcall'||v==='vcplan')?(a==='f'?'f':'c'):(v in RG_V?RG_V[v]:'m');
+const rgGo={s:'data-go="self"',f:'data-fhome',c:'data-clhome',b:'data-bfhome',w:'data-cohome',m:'data-go="more"'};
+const RG_ICON={s:'<circle cx="12" cy="12" r="8.5"/><path d="M12 16.5v-5M12 11.5c0-2.5 2-4 4.2-4-.1 2.5-1.8 4-4.2 4zM12 13c0-2-1.6-3.2-3.4-3.2.1 2 1.4 3.2 3.4 3.2z"/>',f:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M12 18s-3.5-2-3.5-4.2a1.8 1.8 0 0 1 3.5-.6 1.8 1.8 0 0 1 3.5.6C15.5 16 12 18 12 18z"/>',
  c:'<path d="M12 21v-7"/><circle cx="12" cy="8" r="5"/><circle cx="6" cy="13" r="3"/><circle cx="18" cy="13" r="3"/>',
  b:'<circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="8" r="3.2"/><path d="M2.5 19c.8-4.5 10.2-4.5 11 0M10.5 19c.8-4.5 10.2-4.5 11 0"/>',
  w:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',m:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'};
 {const _n=renderNav;renderNav=function(){_n();const r=ringOf();document.documentElement.dataset.ring=r||'h';
- $('#nav').innerHTML=['f','c','b','w','m'].map(k=>`<button ${rgGo[k]} class="${r===k?'on':''}" style="--rc:${RG[k].c}" ${r===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${RG_ICON[k]}</svg>${t(k==='m'?'nav_more':'rg_'+k)}</button>`).join('');
+ $('#nav').innerHTML=['s','f','c','b','w','m'].map(k=>`<button ${rgGo[k]} class="${r===k?'on':''}" style="--rc:${RG[k].c}" ${r===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${RG_ICON[k]}</svg>${t(k==='m'?'nav_more':'rg_'+k)}</button>`).join('');
  const city=$('#citySel');if(city&&!['sv','survey','res','create','rent','ritem','rnew','rmine','me'].includes(view))city.remove();
- const sp=$('#hdr>span');if(sp&&['f','c','b','w'].includes(r))sp.querySelector('.chip.y')?.remove();
+ const sp=$('#hdr>span');if(sp&&['s','f','c','b','w'].includes(r))sp.querySelector('.chip.y')?.remove();
  if(sp&&view!=='home')sp.insertAdjacentHTML('afterbegin',`<button class="chip" data-go="home" aria-label="${esc(t('rg_home'))}">🏠${$('#citySel')?'':' '+t('rg_home')}</button>`);
- if(sp&&!$('#citySel')&&!['me','pf'].includes(view))sp.querySelector('#langSel')?.insertAdjacentHTML('beforebegin',`<button class="chip" data-go="me" aria-label="${esc(t('mo_me'))}">🙂</button>`)}}
+ if(sp&&!$('#citySel')&&!['self','pf'].includes(view))sp.querySelector('#langSel')?.insertAdjacentHTML('beforebegin',`<button class="chip" data-go="self" aria-label="${esc(t('rg_s'))}">🌱</button>`)}}
 /* Dải tên vòng ở đầu mỗi màn hình trong vòng: nhìn là biết mình đang ở đâu (tên giống hệt nút ở thanh dưới). */
 {const _r=render;render=function(){_r();const r=ringOf(),m=$('#main');if(r&&r!=='m'&&m)m.insertAdjacentHTML('afterbegin',`<button class="rband" ${rgGo[r]}><span>${RG[r].ic}</span>${t('rg_'+r)}</button>`);
  const fb=$('#fab');if(fb)fb.classList.toggle('on',['more','sv','quick'].includes(view))}}
@@ -4436,9 +4457,9 @@ function rgToday(){const out=[],fd=fDay(),F=FM();
  return out.sort((a,b)=>a.o-b.o)}
 let rgMore=false;
 function rgSvg(){/* 4 vòng tròn đồng tâm, chạm vào vòng nào mở vòng đó */
- const R=[['w',148,'#2563a6'],['b',114,'#b0500a'],['c',80,'#8a5a12']],lab=(k,r)=>`<text x="160" y="${160-r+26}" text-anchor="middle" class="rgl">${RG[k].ic} ${esc(t('rg_'+k))}</text>`;
+ const R=[['w',156,'#2563a6'],['b',128,'#b0500a'],['c',100,'#8a5a12'],['f',72,'#b23a2c']],lab=(k,r)=>`<text x="160" y="${160-r+20}" text-anchor="middle" class="rgl">${RG[k].ic} ${esc(t('rg_'+k))}</text>`;
  return `<svg class="rgsvg" viewBox="0 0 320 320" role="group" aria-label="${esc(t('rg_rings'))}">${R.map(([k,r,c])=>`<g ${rgGo[k]} role="button" tabindex="0" aria-label="${esc(t('rg_'+k))}" style="--rc:${c}"><circle cx="160" cy="160" r="${r}" class="rgc"/>${lab(k,r)}</g>`).join('')}
- <g data-fhome role="button" tabindex="0" aria-label="${esc(t('rg_f'))}" style="--rc:#b23a2c"><circle cx="160" cy="160" r="46" class="rgc in"/><text x="160" y="156" text-anchor="middle" class="rgl w" style="font-size:22px">🏡</text><text x="160" y="180" text-anchor="middle" class="rgl w">${esc(t('rg_f'))}</text></g></svg>`}
+ <g data-go="self" role="button" tabindex="0" aria-label="${esc(t('rg_s'))}" style="--rc:#2f7a4a"><circle cx="160" cy="160" r="44" class="rgc in"/><text x="160" y="155" text-anchor="middle" class="rgl w" style="font-size:20px">🌱</text><text x="160" y="177" text-anchor="middle" class="rgl w" style="font-size:14px">${esc(t('rg_s'))}</text></g></svg>`}
 V.home=()=>{const h=new Date().getHours(),nm=pfName()||S.user.name||'',fd=fDay();let lu='';try{const l=lunarOf(fd);lu=' · '+t('rg_lunar',{d:l[0],m:l[1]})}catch(e){}
  const dt=new Date().toLocaleDateString(LOCALE[S.lang].loc,{weekday:'long',day:'numeric',month:'numeric'});
  const td=rgToday(),show=rgMore?td:td.slice(0,5),F=FM(),cl=CLS().list,cc=cl.find(x=>x.id===CLS().cur)||cl[0],B=BF().list,T=CO().teams;
@@ -4447,7 +4468,7 @@ V.home=()=>{const h=new Date().getHours(),nm=pfName()||S.user.name||'',fd=fDay()
  return `<div class="rghi"><h1>${t(h<11?'rg_hi_m':h<18?'rg_hi_a':'rg_hi_e')}${nm?', '+esc(nm):''}</h1><p class="mut" style="margin:0">${esc(dt)}${esc(lu)}</p></div>
  <section class="rgtoday" aria-label="${esc(t('rg_today'))}"><h2>☀️ ${t('rg_today')}</h2>${td.length?show.map(x=>`<button class="rgt${x.warn?' warn':''}" ${x.go} style="--rc:${RG[x.r].c}"><span class="ic">${x.ic}</span><span class="tx">${esc(x.x)}${x.w?`<small>${esc(x.w)}</small>`:''}</span><i>${esc(t('rg_'+x.r))}</i></button>`).join('')+(td.length>5?`<button class="lnk" data-rgmore>${rgMore?t('rg_today_less'):t('rg_today_more',{n:td.length-5})}</button>`:''):`<p class="mut">${t('rg_today_none')}</p>`}</section>
  <h2>${t('rg_rings')}</h2><p class="mut" style="margin-top:-4px">${t('rg_rings_s')}</p>${rgSvg()}
- <div class="rgcards">${['f','c','b','w'].map(k=>`<button class="rgcard" ${rgGo[k]} style="--rc:${RG[k].c}"><span class="ic">${RG[k].ic}</span><b>${t('rg_'+k)}</b><small>${esc(sub[k])}</small></button>`).join('')}</div>
+ <div class="rgcards"><button class="rgcard wide" data-go="self" style="--rc:${RG.s.c}"><span class="ic">${RG.s.ic}</span><span><b>${t('rg_s')}</b><small>${esc(slfSub())}</small></span></button>${['f','c','b','w'].map(k=>`<button class="rgcard" ${rgGo[k]} style="--rc:${RG[k].c}"><span class="ic">${RG[k].ic}</span><b>${t('rg_'+k)}</b><small>${esc(sub[k])}</small></button>`).join('')}</div>
  <h2>${t('rg_together')}</h2><div class="rgtools"><button data-qkopen><span>⚡</span>${t('qk')}</button><button data-go="picker"><span>🎡</span>${t('tool_picker')}</button>${F.fid?`<button data-go="vcall" data-arg="f"><span>📹</span>${t('rg_call_f')}</button>`:''}<button data-go="more"><span>🧰</span>${t('rg_all')}</button></div>`};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-rgmore]');if(!el)return;rgMore=!rgMore;render()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.rgsvg g[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
@@ -4458,7 +4479,7 @@ V.more=()=>{const it=(go,ic,k,c)=>`<button class="motile" ${go}><span class="ic"
  <h2>${t('mo_g1')}</h2><div class="motiles">${tl('data-qkopen','⚡',t('qk'),t('qk_hero_s'),'#fde8d7')}${tl('data-go="picker"','🎡',t('tool_picker'),t('tool_picker_s'),'#e6f1ee')}${tl('data-go="quick"','👗',t('tool_quick'),t('tool_quick_s'),'#fbe4ea')}${it('data-go="friends"','💬','mo_fr','#e5edf7')}</div>
  <h2>${t('mo_g2')}</h2><div class="motiles">${it('data-go="sv"','📝','mo_sv','#fff2cc')}${it('data-go="create"','➕','mo_create','#e6f1ee')}${it('data-go="rewards"','🎁','mo_rw','#fde8d7')}${tl('data-go="teach"','🍎',t('tc'),t('tc_hero_s'),'#e3f3ef')}</div>
  <h2>${t('mo_g3')}</h2><div class="motiles">${tl('data-go="rent"','🧳',t('tool_rent'),t('tool_rent_s'),'#efe7f8')}${it('data-go="shop"','🛍️','mo_shop','#fbe4ea')}</div>
- <h2>${t('mo_g4')}</h2><div class="motiles">${it('data-go="pf"','🪪','mo_pf','#f3ede4')}${it('data-go="me"','🙂','mo_me','#f3ede4')}</div>`};
+ <h2>${t('mo_g4')}</h2><div class="motiles">${it('data-go="self"','🌱','rg_s','#e3f1e6')}${it('data-go="me"','🙂','mo_me','#f3ede4')}</div>`};
 /* Tiện ích chung mở ngay trong từng vòng (lối tắt, không trùng màn hình) */
 const rgStrip=k=>{const b=(go,ic,x)=>`<button ${go}><span>${ic}</span>${x}</button>`;
  const L_={f:[b('data-qkopen','⚡',t('rg_qk_f')),b('data-go="picker"','🎡',t('rg_pick_f')),FM().fid?b('data-go="vcall" data-arg="f"','📹',t('rg_call_f')):''],
@@ -4467,6 +4488,82 @@ const rgStrip=k=>{const b=(go,ic,x)=>`<button ${go}><span>${ic}</span>${x}</butt
   w:[b('data-go="picker"','🎡',t('rg_pick_w')),b('data-qkopen','⚡',t('rg_qk_w'))]}[k];
  return `<h2>${t('rg_tools')}</h2><div class="rgtools">${L_.join('')}</div>`};
 [['famp','f'],['famc','f'],['clan','c'],['bf','b'],['co','w']].forEach(([v,k])=>{const _v=V[v];V[v]=()=>{const h=_v();return /data-(fcreate|clcreate|conew)\b/.test(h)?h:h+rgStrip(k)}});
+/* ===== Bản thân (MH-57): vòng ở giữa. Mình khỏe, mình vui thì mới chăm lo được cho người khác.
+ Sức khỏe (nước, ngủ, đi bộ, thuốc của tôi, báo khỏe 1 chạm), tâm trạng + 1 câu biết ơn mỗi tối, sống tử tế (chỉ mình xem, không xếp hạng),
+ ước mơ (nối với "Ước mơ" trong Hồ sơ của tôi) và việc nhỏ mỗi tuần. Dữ liệu chỉ lưu trên máy. Không quảng cáo. */
+Object.assign(I18N.vi,{sf_quote:'Mình khỏe, mình vui, sống tử tế thì mới chăm lo được cho người thân.',sf_priv:'🔒 Mọi thứ ở đây chỉ mình bạn xem, lưu trên máy này.',
+ sf_ck:'Hôm nay bạn thấy thế nào?',sf_ck_ok:'💚 Tôi khỏe',sf_ck_tired:'😮‍💨 Hơi mệt',sf_ck_help:'🆘 Cần người hỏi thăm',sf_ck_done:'Bạn đã báo: {x} lúc {y}',sf_ck_fam:'Cả nhà "{x}" cũng thấy báo này.',sf_ck_redo:'Báo lại',
+ sf_health:'Sức khỏe hôm nay',sf_water:'Nước',sf_water_u:'{n}/{g} cốc',sf_sleep:'Giấc ngủ đêm qua',sf_sleep_u:'{n} giờ',sf_walk:'Đi bộ, vận động',sf_walk_u:'{n} phút',
+ sf_meds:'Thuốc của tôi',sf_meds_none:'Chưa có. Thêm thuốc hoặc vitamin bạn uống hằng ngày để nhớ uống đúng giờ.',sf_med_add:'+ Thêm thuốc',sf_med_n:'Tên thuốc',sf_med_ph:'VD: Vitamin D, thuốc huyết áp',sf_med_t:'Giờ uống',sf_med_taken:'Đã uống',sf_med_due:'Chưa uống',
+ sf_mood:'Tâm trạng & lòng biết ơn',sf_mood_q:'Cảm xúc hôm nay',sf_gr:'Hôm nay mình biết ơn điều gì?',sf_gr_ph:'VD: Mẹ gọi điện hỏi thăm, trời mát, được đồng nghiệp giúp',sf_gr_save:'Lưu lời biết ơn',sf_gr_ok:'Đã lưu. Cảm ơn bạn đã dừng lại một chút 🌿',sf_week:'7 ngày qua',
+ sf_kind:'Sống tử tế',sf_kind_s:'Gieo nhân lành, gặt quả ngọt. Ghi lại việc tốt nhỏ để thấy mình đang sống tử tế. Không xếp hạng, không ai so sánh.',sf_kind_ph:'Hôm nay mình đã làm điều tốt gì?',sf_kind_add:'Ghi lại',sf_kind_n:'Tuần này bạn đã ghi {n} việc tốt.',sf_kind_none:'Chưa ghi việc nào tuần này.',
+ sf_k_parents:'Gọi bố mẹ',sf_k_help:'Giúp một người',sf_k_patient:'Nhẫn nhịn, không nóng giận',sf_k_share:'Chia sẻ, cho đi',sf_k_green:'Bảo vệ môi trường',sf_k_thanks:'Nói lời cảm ơn',
+ sf_dream:'Ước mơ & việc nhỏ mỗi tuần',sf_dream_none:'Bạn chưa ghi ước mơ.',sf_dream_edit:'Ghi ước mơ trong Hồ sơ của tôi',sf_goal_ph:'Việc nhỏ tuần này, VD: để dành 200 nghìn',sf_goal_add:'Thêm việc',sf_goal_none:'Chia ước mơ thành việc nhỏ làm được trong tuần.',sf_goal_n:'Tuần này: {a}/{b} việc xong',
+ sf_more:'Của riêng tôi',sf_sub:'💧 {w}/{g} cốc · {m}',sf_sub0:'Sức khỏe, tâm trạng, lòng biết ơn, ước mơ',
+ rg_t_ck:'Hôm nay bạn thấy thế nào? Báo 1 chạm',rg_t_med:'Uống {x} lúc {y}',rg_t_gr:'Tối rồi, hôm nay bạn biết ơn điều gì?'});
+Object.assign(I18N.en,{sf_quote:'When you are healthy, happy and kind, you can care for the people you love.',sf_priv:'🔒 Everything here is only for you, saved on this device.',
+ sf_ck:'How are you today?',sf_ck_ok:'💚 I’m fine',sf_ck_tired:'😮‍💨 A bit tired',sf_ck_help:'🆘 Please check on me',sf_ck_done:'You said: {x} at {y}',sf_ck_fam:'Your family "{x}" sees this too.',sf_ck_redo:'Change',
+ sf_health:'Health today',sf_water:'Water',sf_water_u:'{n}/{g} glasses',sf_sleep:'Sleep last night',sf_sleep_u:'{n} h',sf_walk:'Walking, exercise',sf_walk_u:'{n} min',
+ sf_meds:'My medicine',sf_meds_none:'None yet. Add the medicine or vitamins you take daily so you remember on time.',sf_med_add:'+ Add medicine',sf_med_n:'Name',sf_med_ph:'e.g. Vitamin D, blood pressure pill',sf_med_t:'Time',sf_med_taken:'Taken',sf_med_due:'Not yet',
+ sf_mood:'Mood & gratitude',sf_mood_q:'Today’s mood',sf_gr:'What am I grateful for today?',sf_gr_ph:'e.g. Mum called, cool weather, a colleague helped me',sf_gr_save:'Save',sf_gr_ok:'Saved. Thanks for pausing for a moment 🌿',sf_week:'Last 7 days',
+ sf_kind:'Living kindly',sf_kind_s:'Sow kindness, reap good things. Note small good deeds to see yourself living kindly. No ranking, no comparing.',sf_kind_ph:'What good thing did I do today?',sf_kind_add:'Note it',sf_kind_n:'This week you noted {n} good deeds.',sf_kind_none:'Nothing noted this week yet.',
+ sf_k_parents:'Called my parents',sf_k_help:'Helped someone',sf_k_patient:'Stayed patient',sf_k_share:'Shared, gave',sf_k_green:'Cared for nature',sf_k_thanks:'Said thank you',
+ sf_dream:'Dreams & small weekly steps',sf_dream_none:'You haven’t written a dream yet.',sf_dream_edit:'Write it in My profile',sf_goal_ph:'A small step this week, e.g. save 200k',sf_goal_add:'Add',sf_goal_none:'Break your dream into small steps you can do this week.',sf_goal_n:'This week: {a}/{b} done',
+ sf_more:'Just for me',sf_sub:'💧 {w}/{g} glasses · {m}',sf_sub0:'Health, mood, gratitude, dreams',
+ rg_t_ck:'How are you today? One tap',rg_t_med:'Take {x} at {y}',rg_t_gr:'Evening: what are you grateful for today?'});
+const SF=()=>S.self||(S.self={days:{},meds:[],deeds:[],goals:[],wg:8});
+const sfD=(d=fDay())=>{const s=SF();return s.days[d]||(s.days[d]={w:0,sl:null,wk:0,mood:null,gr:'',ck:null,med:{}})};
+const sfWeek=()=>{const d=new Date(fDay()+'T12:00'),k=(d.getDay()+6)%7;return dAdd(fDay(),-k)};
+const SF_MOOD=['😄','🙂','😐','😔','😢'];
+const SF_KIND=['parents','help','patient','share','green','thanks'];
+function slfSub(){const d=SF().days[fDay()];if(!d)return t('sf_sub0');return t('sf_sub',{w:d.w,g:SF().wg,m:d.mood!=null?SF_MOOD[d.mood]:'—'})}
+V.self=()=>{const s=SF(),d=sfD(),F=FM(),fd=fDay(),wk=sfWeek(),p=PF();
+ const ck=d.ck?`<p class="sfok">${t('sf_ck_done',{x:t('sf_ck_'+d.ck.k),y:fHM(d.ck.at)})}${d.ck.fam?'<br><small>'+esc(t('sf_ck_fam',{x:F.name||t('fm_home_def')}))+'</small>':''} <button class="lnk" data-sfck="">${t('sf_ck_redo')}</button></p>`
+  :`<div class="sfck">${['ok','tired','help'].map(k=>`<button data-sfck="${k}" class="k-${k}">${t('sf_ck_'+k)}</button>`).join('')}</div>`;
+ const step=(k,v,u,minus,plus)=>`<div class="sfstep"><span>${t(k)}</span><button data-sfstep="${minus}" aria-label="−">−</button><b>${u}</b><button data-sfstep="${plus}" aria-label="+">+</button></div>`;
+ const week=[];for(let i=6;i>=0;i--){const k=dAdd(fd,-i),x=s.days[k];week.push(`<span title="${esc(k)}${x&&x.gr?': '+esc(x.gr):''}">${x&&x.mood!=null?SF_MOOD[x.mood]:'·'}<small>${pYmd(k)[2]}</small></span>`)}
+ const deeds=s.deeds.filter(x=>x.d>=wk),goals=s.goals.filter(g=>g.wk===wk);
+ return `<h1>🌱 ${t('rg_s')}</h1><p class="sfq">${t('sf_quote')}</p>
+ <section class="sfbox"><h2>${t('sf_ck')}</h2>${ck}</section>
+ <section class="sfbox"><h2>💪 ${t('sf_health')}</h2>
+  <div class="sfwater" aria-label="${esc(t('sf_water'))}">${Array.from({length:s.wg},(_,i)=>`<button data-sfw="${i+1}" class="${i<d.w?'on':''}" aria-label="${i+1}">💧</button>`).join('')}</div><p class="mut" style="margin:2px 0 8px">${t('sf_water')}: ${t('sf_water_u',{n:d.w,g:s.wg})}</p>
+  ${step('sf_sleep','sl',t('sf_sleep_u',{n:d.sl==null?'—':d.sl}),'sl|-0.5','sl|0.5')}${step('sf_walk','wk',t('sf_walk_u',{n:d.wk}),'wk|-10','wk|10')}
+  <h3 class="sfh3">💊 ${t('sf_meds')}</h3>${s.meds.length?s.meds.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(m=>`<div class="sfmed ${d.med[m.id]?'dn':''}"><span><b>${esc(m.t)}</b> · ${esc(m.n)}</span><button class="btn sm ${d.med[m.id]?'sec':''}" style="width:auto" data-sfmed="${m.id}">${d.med[m.id]?'✓ '+t('sf_med_taken'):t('sf_med_due')}</button><button class="lnk" data-sfmedrm="${m.id}" aria-label="✕">✕</button></div>`).join(''):`<p class="mut">${t('sf_meds_none')}</p>`}
+  <button class="btn sec sm" data-sfmedadd>${t('sf_med_add')}</button></section>
+ <section class="sfbox"><h2>🌤️ ${t('sf_mood')}</h2><p class="mut" style="margin:0 0 6px">${t('sf_mood_q')}</p><div class="sfmood">${SF_MOOD.map((m,i)=>`<button data-sfmood="${i}" class="${d.mood===i?'on':''}">${m}</button>`).join('')}</div>
+  <label class="sfl" for="sfgr">🙏 ${t('sf_gr')}</label><textarea id="sfgr" rows="2" maxlength="200" placeholder="${esc(t('sf_gr_ph'))}">${esc(d.gr)}</textarea><button class="btn sm" style="margin-top:6px" data-sfgr>${t('sf_gr_save')}</button>
+  <p class="mut" style="margin:12px 0 4px">${t('sf_week')}</p><div class="sfweek">${week.join('')}</div></section>
+ <section class="sfbox"><h2>🤲 ${t('sf_kind')}</h2><p class="mut">${t('sf_kind_s')}</p><div class="sfchips">${SF_KIND.map(k=>`<button data-sfkind="${k}">${t('sf_k_'+k)}</button>`).join('')}</div>
+  <div class="row" style="margin-top:8px"><input id="sfkx" maxlength="140" placeholder="${esc(t('sf_kind_ph'))}"><button class="btn sm" style="width:auto" data-sfkind="">${t('sf_kind_add')}</button></div>
+  <p class="mut">${deeds.length?t('sf_kind_n',{n:deeds.length}):t('sf_kind_none')}</p>${deeds.slice(0,6).map(x=>`<div class="sfdeed">🌼 ${esc(x.x)} <small>${esc(dLabel(x.d))}</small></div>`).join('')}</section>
+ <section class="sfbox"><h2>✨ ${t('sf_dream')}</h2>${p.mo?`<p class="sfdream">“${esc(p.mo)}”</p>`:`<p class="mut">${t('sf_dream_none')}</p>`}<button class="lnk" data-go="pf">${p.mo?'✏️ '+t('pf'):t('sf_dream_edit')}</button>
+  ${goals.length?`<p class="mut" style="margin:8px 0 4px">${t('sf_goal_n',{a:goals.filter(g=>g.ok).length,b:goals.length})}</p>`+goals.map(g=>`<label class="sfgoal ${g.ok?'dn':''}"><input type="checkbox" data-sfgoal="${g.id}" ${g.ok?'checked':''}> ${esc(g.x)}</label>`).join(''):`<p class="mut">${t('sf_goal_none')}</p>`}
+  <div class="row" style="margin-top:6px"><input id="sfgx" maxlength="100" placeholder="${esc(t('sf_goal_ph'))}"><button class="btn sm" style="width:auto" data-sfgadd>${t('sf_goal_add')}</button></div></section>
+ <h2>${t('sf_more')}</h2><div class="rgtools"><button data-go="pf"><span>🪪</span>${t('pf')}</button>${FM().fid?`<button data-go="jr" data-arg="f"><span>💌</span>${t('jr')}</button>`:''}<button data-go="me"><span>🙂</span>${t('mo_me')}</button></div>
+ <p class="note">${t('sf_priv')}</p>`};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-sfck],[data-sfw],[data-sfstep],[data-sfmed],[data-sfmedrm],[data-sfmedadd],[data-sfmedok],[data-sfmood],[data-sfgr],[data-sfkind],[data-sfgadd]');if(!el)return;const x=el.dataset,s=SF(),d=sfD();
+ if('sfck' in x){if(!x.sfck){d.ck=null;save();render();return}const F=FM();let fam=0;
+  /* Bố mẹ báo khỏe ở đây cũng là báo cho cả nhà (dùng đúng nút "Bố mẹ khỏe" của Nhà mình bình an). Con cháu báo thì chỉ lưu cho mình, để không che mất báo của bố mẹ. */
+  if(F.fid&&F.role==='parent'){try{fEv(x.sfck);fam=1}catch(er){}}
+  d.ck={k:x.sfck,at:Date.now(),fam};save();render();return}
+ if('sfw' in x){const n=+x.sfw;d.w=d.w===n?n-1:n;save();render();return}
+ if('sfstep' in x){const [k,v]=x.sfstep.split('|');if(k==='sl')d.sl=Math.max(0,Math.min(14,(d.sl==null?7:d.sl)+(+v)));else d.wk=Math.max(0,Math.min(300,d.wk+(+v)));save();render();return}
+ if('sfmed' in x){d.med[x.sfmed]=d.med[x.sfmed]?0:Date.now();save();render();return}
+ if('sfmedrm' in x){s.meds=s.meds.filter(m=>m.id!==x.sfmedrm);save();render();return}
+ if('sfmedadd' in x){modal(`<h2 style="margin-top:0">💊 ${t('sf_meds')}</h2><div class="fmf"><label for="sfmn">${t('sf_med_n')}</label><input id="sfmn" maxlength="60" placeholder="${esc(t('sf_med_ph'))}"><label for="sfmt">${t('sf_med_t')}</label><input id="sfmt" type="time" value="08:00"></div>
+  <button class="btn" style="margin-top:12px" data-sfmedok>${t('sf_med_add').replace('+ ','')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`);return}
+ if('sfmedok' in x){const n=($('#sfmn')?.value||'').trim(),tm=$('#sfmt')?.value||'08:00';if(!n)return;s.meds.push({id:'m'+uid(),n:n.slice(0,60),t:tm});save();closeModal();render();return}
+ if('sfmood' in x){const i=+x.sfmood;d.mood=d.mood===i?null:i;save();render();return}
+ if('sfgr' in x){d.gr=($('#sfgr')?.value||'').trim().slice(0,200);save();toast(t('sf_gr_ok'));return}
+ if('sfkind' in x){const tx=x.sfkind?t('sf_k_'+x.sfkind):($('#sfkx')?.value||'').trim();if(!tx)return;s.deeds.unshift({id:'k'+uid(),x:tx.slice(0,140),d:fDay()});s.deeds=s.deeds.slice(0,400);save();render();toast('🌼');return}
+ if('sfgadd' in x){const tx=($('#sfgx')?.value||'').trim();if(!tx)return;s.goals.push({id:'g'+uid(),x:tx.slice(0,100),wk:sfWeek(),ok:0});save();render();return}});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-sfgoal]');if(!el)return;const g=SF().goals.find(z=>z.id===el.dataset.sfgoal);if(g){g.ok=el.checked?1:0;save();render()}});
+/* "Hôm nay" trên trang chủ: thêm nhắc của vòng Bản thân */
+{const _t=rgToday;rgToday=function(){const out=_t(),d=SF().days[fDay()]||{},now=fHM(),h=new Date().getHours();
+ if(!d.ck)out.push({r:'s',o:-0.5,ic:'🌱',x:t('rg_t_ck'),go:'data-go="self"'});
+ SF().meds.forEach(m=>{if(!(d.med||{})[m.id]&&m.t<=now)out.push({r:'s',o:-0.4,ic:'💊',x:t('rg_t_med',{x:m.n,y:m.t}),go:'data-go="self"',warn:1})});
+ if(h>=19&&!d.gr)out.push({r:'s',o:0.5,ic:'🙏',x:t('rg_t_gr'),go:'data-go="self"'});
+ return out.sort((a,b)=>a.o-b.o)}}
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
