@@ -43,6 +43,9 @@ Dữ liệu của mục chính nằm trong trường `j` (chuỗi JSON) vì Fire
 | `families/{id}/fund/{auto}` | sổ quỹ chỉ thêm: `f` quỹ, `k` = in/out/void, `amt`, `who`, `x`, `img` (ảnh hóa đơn nén, < 400 KB), `ref` (dòng bị hủy) |
 | `families/{id}/items/{id}` (`k=albp`) | album gia đình: người thân ở xa / đã khuất (`kind` far/mem, tên, quan hệ, nơi ở, năm, `evId` = ngày giỗ, trang phục hay mặc, `cover` = ảnh dùng để ghép) |
 | `families/{id}/pics/{id}` | ảnh album: `pid` (người thân hoặc `fam` = ảnh chung), `ty` img/link, `img` (ảnh nén ≤1024px, < 900 KB), `url` (link video), `comp` (ảnh ghép AI: những ai, AI thật hay thử). Video tải lên chỉ lưu trên máy (IndexedDB) vì gói Spark không có Storage |
+| `families/{id}/rtc/{uid}`, `clans/{id}/rtc/{uid}` | gọi video: ai đang trong phòng `n, pid, tz, role, cam, mic, j(lúc vào), at` (cập nhật mỗi 25 giây, rời phòng thì xóa) |
+| `…/rtcsig/{auto}` | báo hiệu WebRTC gửi riêng từng máy `to, by, ty(offer/answer/ice), d`; người nhận đọc xong thì xóa |
+| `…/rtcx/room`, `…/rtcx/plan`, `…/rtcx/tz` | trạng thái phòng (`show` đang cùng xem, `snap` chụp ảnh, `rec` đang ghi, `ring` lời gọi), lịch hẹn gọi (`j`), múi giờ từng người (`z_{uid}` = "tên|múi giờ") |
 
 Luật bảo mật: `firestore.rules` (dán vào Firebase Console → Firestore → Rules).
 
@@ -53,6 +56,7 @@ npx firebase-tools emulators:start --only firestore,auth --project demo-ykien
 rồi trong trình duyệt: `localStorage.setItem('ykien-fb', JSON.stringify({projectId:'demo-ykien', apiKey:'x', emu:'localhost'}))` và tải lại trang.
 
 ## Việc nên làm tiếp
+- Gọi video: thêm máy chủ TURN (VD Cloudflare TURN, 0,05 USD/GB, 1.000 GB đầu mỗi tháng miễn phí) cho ~15-20% cuộc gọi bị mạng chặn nối thẳng; cần một hàm nhỏ trên máy chủ cấp mật khẩu TURN tạm thời rồi điền vào `VC_ICE`. Họp họ trên 6 người cần SFU (LiveKit Cloud hoặc LiveKit tự chạy). Đổ chuông khi app đang đóng cần FCM (như phần báo bố mẹ).
 - Nhà mình bình an: báo cho các con khi app đang đóng (quá giờ chưa báo khỏe, bố mẹ bấm "Muốn các con gọi") cần Firebase Cloud Messaging + Cloud Functions chạy theo lịch (gói Blaze) hoặc máy chủ riêng. Hiện chỉ báo khi app đang mở.
 - Đăng nhập Google/số điện thoại để một người dùng nhiều máy (hiện mỗi trình duyệt là một tài khoản ẩn danh).
 - Giấu đáp án khỏi học sinh và chấm điểm ở máy chủ (cần Cloud Functions, gói Blaze) hoặc máy chủ riêng.
