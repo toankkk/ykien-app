@@ -302,6 +302,30 @@ nav button.on svg{background:color-mix(in srgb,var(--rc) 16%,transparent);border
 .wdsh{margin-top:8px;border:1.5px dashed color-mix(in srgb,#2f6f94 50%,var(--line));border-radius:12px;padding:8px 10px}.wdsh label{display:flex!important;gap:8px;align-items:center;font-size:14.5px!important;color:var(--ink)!important;margin:4px 0!important}
 .wdsh input[type=checkbox]{width:20px!important;height:20px;flex:none;accent-color:#2f6f94}.wdopt small{display:block;margin:4px 0}
 .wdtag{color:light-dark(#2f6f94,#9fd0ec)!important;font-weight:600}.wdnm{padding:8px 0;border-top:1px solid var(--line);font-weight:600}
+.whdr{font-size:19px;font-weight:800;color:light-dark(#2f6f94,#9fd0ec);margin:0}.whtabs{margin:6px 0 10px}.whform textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font-size:16px;margin-bottom:8px}
+.whp{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--bg)}.whh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.whh small{color:var(--mut);font-size:12.5px}.whp p{margin:6px 0;line-height:1.5}
+.whact{display:flex;gap:8px}.whact button{border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:5px 12px;font-size:13.5px;cursor:pointer;min-height:36px}.whact button.on{background:#e6f3ea;border-color:#2f7a4a;color:#1f5a33}
+.ctgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:8px 0}@media(min-width:720px){.ctgrid{grid-template-columns:repeat(4,1fr)}}
+.cttile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1.5px solid color-mix(in srgb,var(--tc) 35%,var(--line));border-radius:16px;padding:12px;min-height:108px;cursor:pointer;
+ background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 14%,var(--bg)),var(--bg));color:var(--ink)}
+.cttile .ctic{font-size:30px;line-height:1}.cttile b{font-size:16.5px;line-height:1.25;color:light-dark(color-mix(in srgb,var(--tc) 80%,#000),color-mix(in srgb,var(--tc) 45%,#fff))}.cttile small{color:var(--mut);font-size:13px;line-height:1.3}
+.cttile.pin{border-width:2px;border-color:var(--tc)}.cttile .ctpin{position:absolute;top:8px;right:9px;font-style:normal;font-size:14px}
+.cthint{background:var(--bg2);border-radius:12px;padding:8px 12px;font-size:14.5px}
+.ctbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.ctbar .btn{width:auto}
+.ctsubs{margin:4px 0 6px}
+.ctp{border:1px solid var(--line);border-left:4px solid var(--tc);border-radius:14px;padding:10px 12px;margin:12px 0;background:var(--bg)}.ctp h3{margin:6px 0 4px;font-size:17.5px;line-height:1.3}.ctp p{margin:6px 0;line-height:1.55}
+.cttags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.cttags span{font-size:12.5px;border-radius:99px;padding:2px 9px;background:color-mix(in srgb,var(--tc) 12%,var(--bg2));color:var(--ink)}.cttags .aud{background:var(--bg2);color:var(--mut)}
+.ctpic{font-size:54px;text-align:center;padding:14px 0;border-radius:12px;margin:6px 0;background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 22%,var(--bg)),color-mix(in srgb,var(--tc) 6%,var(--bg)))}
+.ctimgs{display:flex;gap:6px;overflow-x:auto;margin:6px 0}.ctimgs img{height:150px;max-width:80%;border-radius:10px;object-fit:cover}.ctimgs.edit span{position:relative}.ctimgs.edit img{height:90px}
+.ctimgs.edit button{position:absolute;top:2px;right:2px;border:0;border-radius:99px;background:#0009;color:#fff;width:26px;height:26px;cursor:pointer}
+.ctend{text-align:center;border:1.5px dashed #2f7a4a;border-radius:18px;padding:16px 14px;margin:18px 0 10px;background:light-dark(#f1f8f2,#1d2a20)}.ctend h2{margin:4px 0;color:light-dark(#1f5a33,#a9dcb6)}.ctend p{margin:6px 0}.ctleaf{font-size:40px}
+.ctpick{display:flex;flex-wrap:wrap;gap:7px}.ctpick button{border:1.5px solid color-mix(in srgb,var(--tc) 40%,var(--line));background:var(--bg);border-radius:99px;padding:8px 13px;font-size:15px;cursor:pointer;min-height:42px;color:var(--ink)}
+.ctpick button.on{background:var(--tc);border-color:var(--tc);color:#fff}
+.ctin{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font-size:16px;margin-bottom:8px}
+.ctown{display:block;font-size:14.5px;margin:8px 0;background:var(--bg2);border-radius:10px;padding:8px 10px}
+.ctrp label{display:block;padding:8px 0;border-top:1px solid var(--line)}
+.clchips.ctc button.on{background:var(--tc,#2f6f94);border-color:var(--tc,#2f6f94);color:#fff}
+.clchips.ctc.wrap{flex-wrap:wrap;overflow:visible}
 </style>
 </head>
 <body>
@@ -4453,7 +4477,7 @@ ADS.free.splice(ADS.free.indexOf('home'),1,'sv','more');
 const RG={s:{ic:'🌱',c:'#2f7a4a'},f:{ic:'🏡',c:'#b23a2c'},c:{ic:'🌳',c:'#8a5a12'},b:{ic:'💛',c:'#b0500a'},w:{ic:'👔',c:'#2563a6'},m:{ic:'🧰',c:'#55606b'}};
 const RG_V={self:'s',pf:'s',famstart:'f',famp:'f',famc:'f',famcal:'f',famev:'f',famfund:'f',famcare:'f',famalb:'f',famper:'f',famcomp:'f',
  clanstart:'c',clan:'c',clanp:'c',clancal:'c',clanxh:'c',clantet:'c',bf:'b',bfp:'b',co:'w',cot:'w',home:''};
-const ringOf=(v=view,a=arg)=>v==='wish'?(['f','c','b','w'].includes(a)?a:'f'):v==='dream'?String(a||'g').split('|')[0]:v==='me'?'m':v==='jr'?(String(a||'f').startsWith('c')?'c':'f'):(v==='vcall'||v==='vcplan')?(a==='f'?'f':'c'):(v in RG_V?RG_V[v]:'m');
+const ringOf=(v=view,a=arg)=>v==='wdh'?'g':v==='wish'?(['f','c','b','w'].includes(a)?a:'f'):v==='dream'?String(a||'g').split('|')[0]:v==='me'?'m':v==='jr'?(String(a||'f').startsWith('c')?'c':'f'):(v==='vcall'||v==='vcplan')?(a==='f'?'f':'c'):(v in RG_V?RG_V[v]:'m');
 const rgGo={s:'data-go="self"',f:'data-fhome',c:'data-clhome',b:'data-bfhome',w:'data-cohome',m:'data-go="more"'};
 const RG_ICON={s:'<circle cx="12" cy="12" r="8.5"/><path d="M12 16.5v-5M12 11.5c0-2.5 2-4 4.2-4-.1 2.5-1.8 4-4.2 4zM12 13c0-2-1.6-3.2-3.4-3.2.1 2 1.4 3.2 3.4 3.2z"/>',f:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M12 18s-3.5-2-3.5-4.2a1.8 1.8 0 0 1 3.5-.6 1.8 1.8 0 0 1 3.5.6C15.5 16 12 18 12 18z"/>',
  c:'<path d="M12 21v-7"/><circle cx="12" cy="8" r="5"/><circle cx="6" cy="13" r="3"/><circle cx="18" cy="13" r="3"/>',
@@ -4769,7 +4793,7 @@ const wdCount=k=>{const i=WD.findIndex(w=>w[0]===k),base=k==='other'?380:Math.ro
 const WD_NAMES=['Minh Anh · Hà Nội','Thu Trang · Đà Nẵng','Quốc Bảo · TP.HCM','Lan Hương · Huế','Đức Thắng · Hải Phòng','Ngọc Mai · Cần Thơ','Hoàng Nam · Osaka','Thanh Hà · Berlin','Bích Ngọc · Vinh','Văn Hùng · Bắc Ninh','Phương Linh · Sydney','Tuấn Kiệt · Nha Trang'];
 const wdNamed=k=>{const h=wdH(k),n=3+h%6,o=[];for(let i=0;i<n;i++)o.push(WD_NAMES[(h+i*5)%WD_NAMES.length]);const me=wdMine().find(x=>x.wd===k&&x.wn);if(me)o.unshift((pfName()||S.user.name||'Bạn')+' · '+t('wd_you'));return [...new Set(o)]};
 /* Nụ cười của thế giới: ô tích "dưới 5 lần" tính 3 nụ cười, "trên 5 lần" tính 6 (ước tính) */
-const wsDay=d=>{const h=wdH('smile'+d),dow=new Date(d+'T12:00').getDay(),lo=30000+h%9000+(dow===0||dow===6?6000:0),hi=42000+(h>>8)%12000+(dow===0||dow===6?9000:0),x=(SF().days[d]||{}).sm;return {lo:lo+(x==='lo'?1:0),hi:hi+(x==='hi'?1:0)}};
+const wsDay=d=>{const h=wdH('smile'+d),dow=new Date(d+'T12:00').getDay(),lo=30000+h%9000+(dow===0||dow===6?6000:0),hi=42000+(h>>>8)%12000+(dow===0||dow===6?9000:0),x=(SF().days[d]||{}).sm;return {lo:lo+(x==='lo'?1:0),hi:hi+(x==='hi'?1:0)}};
 const wsTot=d=>{const x=wsDay(d);return x.lo*3+x.hi*6};
 const wsCmp=(a,b)=>{const p=Math.round((a-b)/b*100);return `<span class="${p>=0?'up':'dn'}">${p>=0?'▲':'▼'} ${Math.abs(p)}%</span>`};
 Object.assign(I18N.vi,{wd_you:'bạn',ws_t:'Nụ cười của thế giới hôm nay',ws_s:'{n} người đã tích ô nụ cười. Ước tính từ ô tích của mọi người: dưới 5 lần tính 3, trên 5 lần tính 6.',ws_y:'So với hôm qua',ws_w:'So với cùng ngày tuần trước',ws_m:'So với cùng ngày tháng trước',ws_me:'Hôm nay bạn đã góp nụ cười 😊',ws_me0:'Bạn chưa tích ô nụ cười hôm nay',ws_go:'Tích ở Bản thân',
@@ -4804,8 +4828,8 @@ function wdPanel(){const d=fDay(),now=wsTot(d),y=wsTot(dAdd(d,-1)),w=wsTot(dAdd(
  return `<section class="sfbox wsbox"><h2>😊 ${t('ws_t')}</h2><div class="wsbig">${num(now)}</div><p class="mut" style="margin:0">${t('ws_s',{n:num(dd.lo+dd.hi)})}</p>
  <div class="wscmp"><div><small>${t('ws_y')}</small>${wsCmp(now,y)}</div><div><small>${t('ws_w')}</small>${wsCmp(now,w)}</div><div><small>${t('ws_m')}</small>${wsCmp(now,m)}</div></div>
  <p style="margin:8px 0 0">${me?t('ws_me'):`${t('ws_me0')} · <button class="lnk" data-go="self">${t('ws_go')}</button>`}</p></section>
- <section class="sfbox"><h2>🤝 ${t('wd_same')}</h2>${mine.length?mine.map(k=>`<div class="wdrow"><span><b>${esc(wdN(k))}</b><small>${t('wd_same_n',{n:num(wdCount(k))})}</small><button class="lnk" style="font-size:13.5px" data-wdnamed="${k}">${t('wd_named_btn')}</button></span></div>`).join(''):`<p class="mut">${t('wd_same_none')}</p>`}</section>
- <section class="sfbox"><h2>🌏 ${t('wd_top')}</h2><p class="mut">${t('wd_top_s')}</p>${top.map((x,i)=>`<div class="wdrow top"><span class="wdi">${i+1}</span><span><b>${esc(wdN(x.k))}</b><i class="wdbar"><i style="width:${Math.round(x.n/mx*100)}%"></i></i><small>${t('wd_people',{n:num(x.n)})}${mine.includes(x.k)?' · 💚 '+t('wd_you'):''}</small><button class="lnk" style="font-size:13.5px" data-wdnamed="${x.k}">${t('wd_named_btn')}</button></span></div>`).join('')}<p class="note" style="font-size:13px">${t('wd_demo')}</p></section>`}
+ <section class="sfbox"><h2>🤝 ${t('wd_same')}</h2>${mine.length?mine.map(k=>`<div class="wdrow"><span><b>${esc(wdN(k))}</b><small>${t('wd_same_n',{n:num(wdCount(k))})}</small><button class="lnk" style="font-size:13.5px" data-go="wdh" data-arg="${k}">💡 ${t('wh_t')}</button></span></div>`).join(''):`<p class="mut">${t('wd_same_none')}</p>`}</section>
+ <section class="sfbox"><h2>🌏 ${t('wd_top')}</h2><p class="mut">${t('wd_top_s')}</p>${top.map((x,i)=>`<div class="wdrow top"><span class="wdi">${i+1}</span><span><b>${esc(wdN(x.k))}</b><i class="wdbar"><i style="width:${Math.round(x.n/mx*100)}%"></i></i><small>${t('wd_people',{n:num(x.n)})}${mine.includes(x.k)?' · 💚 '+t('wd_you'):''}</small><button class="lnk" style="font-size:13.5px" data-go="wdh" data-arg="${x.k}">💡 ${t('wh_t')}</button></span></div>`).join('')}<p class="note" style="font-size:13px">${t('wd_demo')}</p></section>`}
 {const _d=V.dream;V.dream=()=>{const h=_d();return drSc==='g'?h.replace('<section class="sfbox" id="sfdream">',wdPanel()+'<section class="sfbox" id="sfdream">'):h}}
 /* ===== Tết cả nhà trên tivi (MH-59..MH-66, PU-51..PU-54) =====
  1) Ảnh gia đình trong khung ngôi nhà trên gia phả: mỗi gia đình (người đứng đầu + vợ / chồng + các con) có một ảnh chung, chụp hoặc chọn từ máy.
@@ -6557,6 +6581,211 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-mvty],[da
 setInterval(()=>{lgTick();if(view==='flich'&&!$('#modal').classList.contains('on')){const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()}},120000);
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-clme]');if(!el||view!=='clanvcnew')return;const c=CL();if(!c)return;e.stopPropagation();c.myPid=el.dataset.clme;save();clMem(c);closeModal();toast(t('cn_claimed'));render()},true);
 
+/* ===== Chia sẻ cách thực hiện ước mơ (MH-72, arg = chủ đề ước mơ của thế giới)
+ 3 mục riêng cho từng ước mơ, không trộn: cách thực hiện · đã đạt được · người công khai danh tính.
+ Người đăng chọn công khai (hiện tên) hoặc ẩn danh. Lọc từ ngữ như Nhật ký yêu thương; báo cáo đủ JR_HIDE lần thì tự ẩn. */
+SCR.wdh=['MH-72','Chia sẻ cách thực hiện ước mơ','Share how to reach the dream'];
+Object.assign(I18N.vi,{wh_t:'Chia sẻ cách thực hiện ước mơ',wh_how:'Cách làm',wh_done:'Đã đạt được',wh_named:'Người công khai',
+ wh_how_s:'Bạn đã làm gì, từng bước nhỏ nào, để đến gần ước mơ này? Kinh nghiệm của bạn có thể giúp người khác.',wh_done_s:'Bạn đã đạt được ước mơ này? Kể lại để tiếp thêm niềm tin cho những người đang cố gắng.',
+ wh_named_s:'Những người tự chọn công khai danh tính trong ước mơ này. Những người khác vẫn ẩn danh.',
+ wh_ph_how:'VD: Mỗi tháng mình để dành 2 triệu ngay khi nhận lương…',wh_ph_done:'VD: Sau 3 năm, tháng trước cả nhà mình đã đi Nhật…',
+ wh_pub:'🙂 Công khai (hiện tên: {x})',wh_anon:'🕶️ Ẩn danh',wh_post:'Đăng chia sẻ',wh_none:'Chưa có chia sẻ nào. Bạn là người đầu tiên nhé!',
+ wh_thx:'💚 Cảm ơn',wh_rep:'🚩 Báo cáo',wh_rep_ok:'Đã báo cáo. Bài này sẽ ẩn với bạn.',wh_del:'Xóa',wh_anon_n:'Người ẩn danh',wh_bad:'Bài có từ ngữ không phù hợp ({x}). Bạn sửa lại giúp mình nhé.',wh_soft:'Lời lẽ hơi nặng ({x}). Mình vẫn đăng, nhưng bạn cân nhắc sửa nhẹ nhàng hơn nhé.',
+ wh_ok:'Đã đăng. Cảm ơn bạn đã chia sẻ 🌱',wh_n:'{n} chia sẻ',wh_only:'Chỉ hiện chia sẻ của ước mơ này, không lẫn với ước mơ khác.'});
+Object.assign(I18N.en,{wh_t:'Share how to reach the dream',wh_how:'How to do it',wh_done:'Achieved',wh_named:'Public names',
+ wh_how_s:'What did you do, step by step, to get closer to this dream? Your experience can help others.',wh_done_s:'Did you reach this dream? Tell your story to give hope to people still trying.',
+ wh_named_s:'People who chose to show their identity for this dream. Everyone else stays anonymous.',
+ wh_ph_how:'e.g. I save 2 million every month as soon as I get paid…',wh_ph_done:'e.g. After 3 years, last month our family finally went to Japan…',
+ wh_pub:'🙂 Public (show name: {x})',wh_anon:'🕶️ Anonymous',wh_post:'Post',wh_none:'No posts yet. Be the first!',
+ wh_thx:'💚 Thanks',wh_rep:'🚩 Report',wh_rep_ok:'Reported. This post is now hidden for you.',wh_del:'Delete',wh_anon_n:'Anonymous',wh_bad:'This contains inappropriate words ({x}). Please edit it.',wh_soft:'Some words are a bit harsh ({x}). Posted, but consider softening it.',
+ wh_ok:'Posted. Thanks for sharing 🌱',wh_n:'{n} posts',wh_only:'Only posts about this dream, never mixed with other dreams.'});
+const WH=()=>S.wdp||(S.wdp={p:{},hide:{},thx:{},tab:'how',seed:{}});
+function whSeed(k){const W=WH();if(W.seed[k])return;W.seed[k]=1;const vi=S.lang==='vi',h=wdH(k),now=Date.now(),D=864e5,N=i=>WD_NAMES[(h+i*7)%WD_NAMES.length].split(' · ')[0];
+ const how=vi?['Mình chia ước mơ thành việc nhỏ mỗi tuần, tối nào cũng tích 1 việc. Một năm sau nhìn lại thấy mình đi được xa lắm.','Mình rủ một người thân cùng đồng hành, mỗi tháng hỏi nhau đi được bao xa. Có người nhắc thì đỡ bỏ cuộc hẳn.','Mỗi tháng mình để riêng một khoản nhỏ ngay khi nhận lương, coi như khoản bắt buộc phải trả.']
+  :['I split the dream into small weekly steps and tick one every evening. A year later I was amazed how far I had come.','I asked a family member to walk with me; we check each other’s progress every month. Having someone ask keeps me going.','I set aside a small amount every month right when I get paid, as if it were a bill.'];
+ const done=vi?['Sau 3 năm cố gắng, tháng trước mình đã làm được. Cảm ơn gia đình luôn ở bên cạnh! 🎉','Không nhanh như mình nghĩ, nhưng từng bước nhỏ đã đưa mình tới đích. Ai đang cố gắng thì đừng bỏ cuộc nhé.']
+  :['After 3 years of trying, I made it last month. Thank you to my family for always being there! 🎉','Not as fast as I hoped, but small steps got me there. If you are still trying, don’t give up.'];
+ W.p[k]=how.map((x,i)=>({id:'s'+uid(),tab:'how',x,anon:i===1?1:0,n:i===1?'':N(i),at:now-(i+1)*3.3*D,thx:8+(h>>>i)%40,demo:1})).concat(done.map((x,i)=>({id:'s'+uid(),tab:'done',x,anon:i,n:i?'':N(i+4),at:now-(i+2)*9*D,thx:20+(h>>>(i+3))%60,demo:1})))}
+V.wdh=()=>{const k=String(arg||'');if(!WD.find(w=>w[0]===k))return V.dream();whSeed(k);const W=WH(),tab=['how','done','named'].includes(W.tab)?W.tab:'how',me=pfName()||S.user.name||'';
+ const all=(W.p[k]||[]).filter(p=>!W.hide[p.id]),posts=all.filter(p=>p.tab===tab).sort((a,b)=>b.at-a.at),cnt=x=>all.filter(p=>p.tab===x).length;
+ const tabs=`<div class="clchips whtabs">${[['how',cnt('how')],['done',cnt('done')],['named',wdNamed(k).length]].map(([x,n])=>`<button class="${tab===x?'on':''}" data-whtab="${x}">${t('wh_'+x)} · ${n}</button>`).join('')}</div>`;
+ let body;
+ if(tab==='named'){const ns=wdNamed(k);body=`<p class="mut">${t('wh_named_s')}</p>${ns.map(n=>`<div class="wdnm">🙂 ${esc(n)}</div>`).join('')}<p class="mut">${t('wd_named_more',{n:num(wdCount(k)-ns.length)})}</p>`}
+ else body=`<p class="mut">${t('wh_'+tab+'_s')}</p><div class="whform"><textarea id="whx" rows="3" maxlength="600" placeholder="${esc(t('wh_ph_'+tab))}"></textarea>
+  <div class="drvisl"><label><input type="radio" name="wha" value="0" ${me?'checked':'disabled'}> ${esc(t('wh_pub',{x:me||'—'}))}</label><label><input type="radio" name="wha" value="1" ${me?'':'checked'}> ${t('wh_anon')}</label></div>
+  <button class="btn" style="margin-top:8px" data-whpost="${tab}">${t('wh_post')}</button></div>
+  ${posts.length?posts.map(p=>`<div class="whp"><div class="whh"><b>${p.anon?'🕶️ '+t('wh_anon_n'):'🙂 '+esc(p.n)}</b><small>${esc(dLabel(new Date(p.at).toISOString().slice(0,10)))}</small></div><p>${esc(p.x)}</p>
+   <div class="whact"><button class="${W.thx[p.id]?'on':''}" data-whthx="${p.id}">${t('wh_thx')} · ${(p.thx||0)+(W.thx[p.id]?1:0)}</button>${p.mine?`<button data-whdel="${p.id}">${t('wh_del')}</button>`:`<button data-whrep="${p.id}">${t('wh_rep')}</button>`}</div></div>`).join(''):`<p class="mut">${t('wh_none')}</p>`}`;
+ return `<h1>💡 ${t('wh_t')}</h1><p class="whdr">${esc(wdN(k))}</p><p class="mut" style="margin:0 0 8px">${t('wd_same_n',{n:num(wdCount(k))})} · ${t('wh_only')}</p>${tabs}${body}<p class="note" style="font-size:13px">${t('wd_demo')}</p>`};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-whtab],[data-whpost],[data-whthx],[data-whrep],[data-whdel]');if(!el)return;const d=el.dataset,W=WH(),k=String(arg||''),L_=W.p[k]||(W.p[k]=[]);
+ if(d.whtab){W.tab=d.whtab;save();render();return}
+ if(d.whpost){const x=($('#whx')?.value||'').trim();if(!x)return;const m=modCheck(x);if(m.lvl==='hard'){toast(t('wh_bad',{x:modStar(m.w)}));return}
+  const anon=(document.querySelector('input[name=wha]:checked')?.value||'1')==='1';L_.push({id:'s'+uid(),tab:d.whpost,x:x.slice(0,600),anon:anon?1:0,n:anon?'':(pfName()||S.user.name||''),at:Date.now(),thx:0,mine:1});save();render();toast(m.lvl==='soft'?t('wh_soft',{x:modStar(m.w)}):t('wh_ok'));return}
+ if(d.whthx){W.thx[d.whthx]=W.thx[d.whthx]?0:1;save();render();return}
+ if(d.whrep){W.hide[d.whrep]=1;save();render();toast(t('wh_rep_ok'));return}
+ if(d.whdel){W.p[k]=L_.filter(p=>p.id!==d.whdel);save();render();return}});
+/* ===== Chủ đề sáng tạo trong Thế giới rộng lớn (MH-81..MH-83, PU-63..PU-64)
+ Không có bảng tin trộn lẫn, không cuộn vô tận. Người xem chọn chủ đề trước, mỗi chủ đề có mục nhỏ;
+ mỗi lần xem tối đa CT_MAX bài, hết thì "Bạn đã xem hết hôm nay 🌿".
+ Người đăng bắt buộc chọn chủ đề, chọn ai được xem (gia đình, họ hàng, bạn thân, đồng nghiệp, cả thế giới), công khai tên hoặc ẩn danh, tối đa 3 ảnh.
+ Không hiện số lượt thích công khai: chỉ có nút 💚 Cảm ơn, số người cảm ơn chỉ người đăng thấy.
+ Lọc từ ngữ bằng modCheck (như Nhật ký yêu thương), báo cáo có lý do (kể cả vi phạm bản quyền ảnh / video); báo cáo xong bài ẩn với người báo cáo.
+ Bản thử lưu trên máy (S.ct) kèm bài mẫu; khi có máy chủ: worldPosts/{id} (xem firestore.rules), đủ JR_HIDE báo cáo thì tự ẩn chờ người duyệt. */
+SCR.ctt=['MH-81','Chủ đề sáng tạo · Xem một chủ đề','Creative topics · One topic'];SCR.ctnew=['MH-82','Chủ đề sáng tạo · Đăng bài','Creative topics · New post'];SCR.ctme=['MH-83','Chủ đề sáng tạo · Bài của tôi, đã lưu','Creative topics · My posts, saved'];
+POP['PU-63']=['Chủ đề sáng tạo · Ghim chủ đề yêu thích','Creative topics · Pin favourite topics'];POP['PU-64']=['Chủ đề sáng tạo · Báo cáo bài viết','Creative topics · Report a post'];
+Object.assign(RG_V,{ctt:'g',ctnew:'g',ctme:'g'});SCR_NOARG.push('ctme');ADS.free.push('ctt','ctme');ADS.noInter.push('ctt','ctnew','ctme');
+const CT_MAX=10;
+/* [mã, biểu tượng, tên vi, tên en, màu, các mục nhỏ [mã, vi, en]] */
+const CT=[['explore','🌏','Khám phá thế giới','Explore the world','#2f6f94',[['vn','Du lịch trong nước','Travel in Vietnam'],['abroad','Nước ngoài','Abroad'],['culture','Văn hóa các nước','World cultures'],['nature','Thiên nhiên','Nature']]],
+ ['learn','📚','Học tập','Learning','#5b4bb7',[['lang','Ngoại ngữ','Languages'],['skill','Kỹ năng sống','Life skills'],['book','Sách hay','Good books'],['exam','Ôn thi','Exam prep']]],
+ ['cook','🍲','Nấu ăn','Cooking','#c2571a',[['bac','Món Bắc','Northern dishes'],['trung','Món Trung','Central dishes'],['nam','Món Nam','Southern dishes'],['chay','Món chay','Vegetarian'],['be','Món cho bé','For little ones'],['banh','Bánh','Baking']]],
+ ['beauty','💄','Làm đẹp','Beauty','#b8326a',[['skin','Chăm da','Skincare'],['hair','Tóc','Hair'],['makeup','Trang điểm nhẹ','Light makeup'],['style','Mặc đẹp','Dressing well']]],
+ ['kids','👶','Nuôi dạy con','Raising kids','#b0500a',[['k03','Bé 0–3 tuổi','Ages 0–3'],['pre','Mầm non','Preschool'],['pri','Tiểu học','Primary school'],['teen','Tuổi teen','Teens']]],
+ ['elders','🧓','Chăm bố mẹ','Caring for parents','#8a5a12',[['health','Sức khỏe','Health'],['meal','Ăn uống','Meals'],['talk','Trò chuyện','Talking together'],['doctor','Đi khám','Doctor visits']]],
+ ['green','🌱','Sống xanh','Green living','#2f7a4a',[['plant','Trồng cây','Growing plants'],['waste','Giảm rác','Less waste'],['save','Tiết kiệm điện nước','Saving power & water']]],
+ ['craft','🎨','Sáng tạo','Creating','#7a3fa0',[['draw','Vẽ','Drawing'],['hand','Đồ handmade','Handmade'],['photo','Chụp ảnh','Photography'],['music','Âm nhạc','Music']]]];
+const ctT=k=>CT.find(c=>c[0]===k);const ctN=k=>{const c=ctT(k);return c?(S.lang==='vi'?c[2]:c[3]):''};
+const ctSubN=(k,s)=>{const c=ctT(k),x=c&&c[5].find(z=>z[0]===s);return x?(S.lang==='vi'?x[1]:x[2]):''};
+const CT_AUD=['f','c','b','w','g'];
+/* Bài mẫu: [chủ đề, mục nhỏ, tên (rỗng = ẩn danh), giờ trước, ảnh minh họa (biểu tượng), tiêu đề vi, nội dung vi, tiêu đề en, nội dung en] */
+const CT_SEED=[
+ ['explore','vn','Thu Trang',3,'🏞️','Hà Giang mùa tam giác mạch','Đi tháng 10 là đẹp nhất. Nên thuê xe máy có người lái nếu chưa quen đèo, mang áo ấm vì tối xuống khoảng 12 độ. Nhớ mua mật ong bạc hà của bà con ở chợ phiên Đồng Văn.','Hà Giang in buckwheat season','October is best. Hire a motorbike with a local driver if you are not used to mountain passes, and bring warm clothes: nights drop to about 12°C. Try the mint honey at the Đồng Văn market.'],
+ ['explore','abroad','Hoàng Nam',9,'🗾','Ở Osaka 5 năm, mấy điều mình ước biết sớm hơn','Mua thẻ ICOCA ngay ở sân bay, đi đâu cũng chạm. Siêu thị giảm giá đồ ăn sau 8 giờ tối. Người Nhật rất ngại ồn trên tàu, nghe điện thoại thì xuống ga hãy nói.','5 years in Osaka: what I wish I had known','Get an ICOCA card at the airport and tap everywhere. Supermarkets discount food after 8 pm. People value quiet on trains, so take calls after you get off.'],
+ ['explore','culture','',30,'🏮','Tết của người Hàn khác mình thế nào?','Người Hàn gọi Tết là Seollal, cũng về quê, cúng tổ tiên và mừng tuổi. Trẻ con cúi lạy người lớn (sebae) rồi mới được lì xì. Món chính là canh bánh gạo tteokguk, ăn xong coi như thêm một tuổi.','How is Korean New Year different?','Koreans call it Seollal: they also go home, honour ancestors and give lucky money. Children bow deeply (sebae) before receiving it. The main dish is tteokguk rice cake soup: eat it and you are a year older.'],
+ ['learn','lang','Minh Anh',2,'🗣️','Mỗi ngày 15 phút tiếng Anh, sau 1 năm','Mình không học ngữ pháp nữa mà nghe một podcast ngắn lúc đi làm, tối chép lại 5 câu hay nhất. Sau một năm mình đã họp được với khách nước ngoài mà không run.','15 minutes of English a day, one year later','I stopped drilling grammar. I listen to a short podcast on the commute and write down the 5 best sentences at night. A year later I can meet foreign clients without shaking.'],
+ ['learn','book','Lan Hương',20,'📖','Ba cuốn sách nhỏ mà thay đổi cách mình sống','"Nhà giả kim" cho mình can đảm theo đuổi điều mình muốn. "Đắc nhân tâm" giúp mình bớt nóng với đồng nghiệp. "Tuổi trẻ đáng giá bao nhiêu" đọc năm 20 tuổi là vừa.','Three small books that changed how I live','"The Alchemist" gave me courage to follow what I want. "How to Win Friends" made me calmer with colleagues. And a Vietnamese classic about youth, best read at 20.'],
+ ['learn','skill','',50,'🧾','Dạy con 10 tuổi quản lý tiền tiêu vặt','Mỗi tuần cho con 50 nghìn, chia ba lọ: tiêu, để dành, cho đi. Cuối tháng cả nhà ngồi xem lọ để dành được bao nhiêu. Con tự biết cân nhắc trước khi mua đồ chơi.','Teaching a 10-year-old to manage pocket money','50k a week, split into three jars: spend, save, give. At month end the family counts the savings jar together. Now my child thinks before buying toys.'],
+ ['cook','bac','Bích Ngọc',1,'🍜','Phở bò nấu ở nhà cho cả nhà 6 người','Xương ống chần qua nước sôi rồi mới ninh 5 tiếng, lửa nhỏ để nước trong. Gừng và hành nướng cháy vỏ, quế hồi rang thơm cho vào túi vải. Nêm nước mắm ở cuối, đừng cho sớm.','Home-made beef phở for a family of six','Blanch the bones first, then simmer 5 hours on low heat for a clear broth. Char the ginger and onion, toast cinnamon and star anise in a cloth bag. Add fish sauce at the very end.'],
+ ['cook','chay','',6,'🥗','Đậu hũ sốt cà chua chay mà cả nhà vẫn tranh nhau','Đậu chiên vàng, sốt cà chua với chút nấm hương băm và hạt nêm chay. Bí quyết là cho một thìa nhỏ đường thốt nốt để vị tròn hơn.','Vegetarian tofu in tomato sauce everyone fights over','Fry the tofu golden, make the tomato sauce with minced shiitake and vegetarian seasoning. The trick is a small spoon of palm sugar to round it out.'],
+ ['cook','be','Phương Linh',26,'🥣','Cháo bí đỏ thịt bằm cho bé 1 tuổi','Bí đỏ hấp chín nghiền mịn, thịt nạc băm nhỏ xào sơ với dầu ăn dặm, cho vào cháo trắng đã nhừ. Không nêm muối cho bé dưới 1 tuổi.','Pumpkin and minced pork porridge for 1-year-olds','Steam and mash the pumpkin, stir-fry finely minced lean pork with baby oil, add to well-cooked rice porridge. No salt for babies under one.'],
+ ['cook','nam','Quốc Bảo',70,'🍲','Canh chua cá lóc kiểu miền Tây','Me chua dằm lấy nước, thêm thơm, cà chua, đậu bắp, bạc hà. Cá lóc cho vào khi nước sôi mạnh để không tanh. Rắc ngò om và tỏi phi cuối cùng.','Mekong-style sour fish soup','Mash tamarind for the broth, add pineapple, tomato, okra and taro stem. Add the snakehead fish when boiling hard so it isn’t fishy. Finish with rice paddy herb and fried garlic.'],
+ ['beauty','skin','Ngọc Mai',4,'🧴','Chăm da đơn giản cho người bận rộn','Chỉ ba bước: rửa mặt dịu nhẹ, kem dưỡng ẩm, kem chống nắng mỗi sáng. Uống đủ nước và ngủ trước 11 giờ còn hiệu quả hơn mọi loại serum đắt tiền.','Simple skincare for busy people','Just three steps: gentle cleanser, moisturiser, sunscreen every morning. Enough water and sleep before 11 pm beat any expensive serum.'],
+ ['beauty','style','',40,'👔','Mặc đẹp đi làm với 10 món đồ','Hai quần âu, một chân váy, ba áo sơ mi trơn, một áo len, một blazer, một đôi giày đen, một đôi giày be. Phối được hơn 20 bộ khác nhau, sáng không mất công nghĩ.','Dressing well for work with 10 pieces','Two trousers, one skirt, three plain shirts, a sweater, a blazer, black shoes and beige shoes. Over 20 outfits, no morning stress.'],
+ ['kids','pre','Thanh Hà',5,'🧸','Con 4 tuổi khóc khi đi học, mình đã làm thế này','Mình kể trước cho con nghe ở lớp sẽ có gì, cho con mang theo một con gấu nhỏ, và hứa chiều đón đúng giờ (và giữ lời). Một tuần sau con tự chào cô rồi chạy vào.','My 4-year-old cried at school drop-off: what worked','I told her beforehand what happens at school, let her bring a small teddy, and promised to pick her up on time (and kept it). A week later she waved and ran in.'],
+ ['kids','teen','',22,'💬','Nói chuyện với con tuổi teen mà không cãi nhau','Mình hỏi con trong lúc lái xe hoặc rửa bát, không nhìn thẳng mặt con dễ mở lòng hơn. Nghe hết rồi mới nói, và không kể lại chuyện của con cho người khác.','Talking with teens without fighting','I ask while driving or washing dishes: no eye contact makes it easier for them to open up. I listen fully before speaking, and never retell their stories to others.'],
+ ['kids','k03','Văn Hùng',60,'🍼','Bố bỉm sữa: những đêm đầu tiên','Vợ cho con bú, mình thay tã và ru. Chia ca ngủ: mình thức đến 2 giờ, vợ thức từ 2 giờ. Cả hai đều được ngủ một mạch 4 tiếng, đỡ cáu nhau hẳn.','Dad life: the first nights','My wife feeds, I change and rock. We split shifts: I’m up until 2 am, she’s up after. We each get 4 straight hours of sleep and argue far less.'],
+ ['elders','talk','Đức Thắng',8,'☎️','Gọi cho bố mẹ mỗi tối 5 phút','Mình đặt nhắc 8 giờ tối, gọi video 5 phút, hỏi bố mẹ ăn gì, đi đâu, có đau ở đâu không. Ít thôi nhưng đều, bố mẹ bảo như con đang ở nhà.','Calling parents for 5 minutes every evening','I set an 8 pm reminder and video call for 5 minutes: what did you eat, where did you go, any aches? Short but every day. My parents say it feels like I’m home.'],
+ ['elders','health','',45,'🩺','Đo huyết áp cho bố mẹ đúng cách','Ngồi nghỉ 5 phút, không uống cà phê trước 30 phút, đo cùng một tay, cùng giờ mỗi ngày. Ghi lại vào sổ để mang theo khi đi khám.','Measuring parents’ blood pressure properly','Rest 5 minutes, no coffee 30 minutes before, same arm and same time every day. Write it down and bring the log to the doctor.'],
+ ['green','waste','Tuấn Kiệt',12,'♻️','Một tháng không túi nilon','Để sẵn 3 túi vải trong cốp xe, mang hộp khi mua đồ ăn sáng. Tháng đầu hay quên, tháng thứ hai thành thói quen. Cả xóm giờ cũng làm theo.','A month without plastic bags','Three cloth bags live in the car, and I bring a box for breakfast takeaway. Forgot often the first month; by the second it was habit. Now the neighbours do it too.']];
+const CTS=()=>S.ct||(S.ct={pin:[],posts:[],thx:{},sv:{},hide:{},rep:{},seen:{},sub:{}});
+const ctSeedPosts=(()=>{let c=null,day='';return ()=>{const d=fDay();if(c&&day===d)return c;day=d;const now=Date.now(),vi=S.lang==='vi';
+ c=CT_SEED.map((s,i)=>({id:'cs'+i,k:s[0],sub:s[1],anon:s[2]?0:1,n:s[2],at:now-s[3]*36e5,pic:s[4],ti:vi?s[5]:s[7],x:vi?s[6]:s[8],aud:['g'],demo:1}));return c}})();
+const ctAll=()=>{const C=CTS();return C.posts.concat(ctSeedPosts()).filter(p=>!C.hide[p.id])};
+const ctDay0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+const ctNew=k=>{const t0=ctDay0();return ctAll().filter(p=>p.k===k&&p.at>=t0).length};
+const ctCount=k=>ctAll().filter(p=>p.k===k).length;
+function ctAgo(at){const m=Math.round((Date.now()-at)/6e4);if(m<60)return t('ct_min',{n:Math.max(1,m)});const h=Math.round(m/60);if(h<24)return t('ct_hr',{n:h});return dLabel(new Date(at).toISOString().slice(0,10))}
+Object.assign(I18N.vi,{ct_t:'Khám phá theo chủ đề',ct_s:'Ở đây không có bảng tin lan man. Bạn chọn chủ đề mình muốn xem, mỗi lần tối đa {n} bài, xem hết là dừng.',
+ ct_pins:'📌 Chủ đề của bạn',ct_more:'Các chủ đề khác',ct_pin_hint:'Ghim 3 đến 5 chủ đề bạn thích để luôn thấy trước.',ct_pin_btn:'📌 Ghim chủ đề',ct_new_btn:'✍️ Đăng bài sáng tạo',ct_me_btn:'🗂️ Bài của tôi, đã lưu',
+ ct_new_n:'{n} bài mới hôm nay',ct_new0:'Chưa có bài mới hôm nay',ct_soon:'Đang mở dần · mời bạn đăng bài đầu tiên',ct_done_today:'✓ Đã xem hết hôm nay',
+ ct_pin_t:'Ghim chủ đề yêu thích',ct_pin_s:'Chọn 3 đến 5 chủ đề. Chủ đề đã ghim luôn nằm trên cùng.',ct_pin_max:'Tối đa {n} chủ đề thôi nhé',ct_pin_ok:'Đã ghim {n} chủ đề',ct_pin_few:'Bạn mới chọn {n} chủ đề. Chọn thêm để có nhiều điều hay hơn nhé (vẫn lưu được).',ct_save:'Lưu',
+ ct_pin1:'📌 Ghim chủ đề này',ct_unpin1:'📌 Bỏ ghim',ct_all_sub:'Tất cả',ct_post_here:'✍️ Đăng bài vào chủ đề này',ct_order:'Bài mới nhất ở trên. Không chen bài của chủ đề khác.',
+ ct_end_t:'Bạn đã xem hết hôm nay 🌿',ct_end_s:'Mai sẽ có bài mới. Giờ mình đứng dậy vươn vai, uống cốc nước, hoặc gọi cho bố mẹ một chút nhé.',ct_end_other:'Xem chủ đề khác',ct_end_post:'Chia sẻ điều bạn biết',ct_end_cap:'Đã hiện {n} bài, mỗi lần xem tối đa {m} bài.',
+ ct_empty:'Mục này chưa có bài. Bạn là người đầu tiên nhé!',ct_anon:'Người ẩn danh',ct_min:'{n} phút trước',ct_hr:'{n} giờ trước',
+ ct_thx:'💚 Cảm ơn',ct_thx_on:'💚 Đã cảm ơn',ct_sv:'🔖 Lưu',ct_sv_on:'🔖 Đã lưu',ct_rep:'🚩 Báo cáo',ct_del:'Xóa',ct_thx_mine:'💚 {n} người cảm ơn bài của bạn (chỉ bạn thấy)',ct_del_ok:'Đã xóa bài',ct_thx_mine0:'💚 Lời cảm ơn của mọi người sẽ hiện ở đây, chỉ bạn thấy',
+ ct_aud_f:'👪 Gia đình',ct_aud_c:'🌳 Họ hàng',ct_aud_b:'💛 Bạn thân',ct_aud_w:'👔 Đồng nghiệp',ct_aud_g:'🌏 Cả thế giới',ct_only:'🔒 Chỉ {x}',
+ ct_nw_t:'Đăng bài sáng tạo',ct_nw_k:'1. Bài của bạn thuộc chủ đề nào?',ct_nw_sub:'Mục nhỏ',ct_nw_ti:'2. Tiêu đề',ct_nw_ti_ph:'VD: Phở bò nấu ở nhà cho cả nhà 6 người',ct_nw_x:'Nội dung',ct_nw_x_ph:'Chia sẻ điều bạn biết, từng bước cụ thể để người khác làm theo được…',
+ ct_nw_img:'Ảnh (tối đa 3)',ct_nw_img_add:'📷 Thêm ảnh',ct_nw_own:'Ảnh do tôi chụp, hoặc tôi được phép dùng (không lấy ảnh của người khác khi chưa xin phép)',
+ ct_nw_aud:'3. Chia sẻ cho ai?',ct_nw_aud_s:'Chọn một hoặc nhiều. Chỉ "Cả thế giới" thì người lạ mới thấy.',ct_nw_id:'4. Hiện tên hay ẩn danh?',ct_nw_pub:'🙂 Công khai (hiện tên: {x})',ct_nw_anon:'🕶️ Ẩn danh',
+ ct_nw_go:'Đăng bài',ct_nw_need_k:'Bạn chọn chủ đề cho bài nhé',ct_nw_need_ti:'Bạn viết tiêu đề và nội dung nhé',ct_nw_need_aud:'Bạn chọn ít nhất một nhóm người xem',ct_nw_need_own:'Bạn xác nhận quyền dùng ảnh nhé',
+ ct_nw_ok:'Đã đăng vào {x} 🌱',ct_nw_bad:'Bài có từ ngữ không phù hợp ({x}). Bạn sửa lại giúp mình nhé.',ct_nw_soft:'Lời lẽ hơi nặng ({x}). Mình vẫn đăng, nhưng bạn cân nhắc sửa nhẹ nhàng hơn nhé.',
+ ct_nw_rule:'Không quảng cáo bán hàng, không xin chuyển tiền, không tin chưa kiểm chứng. Bài vi phạm sẽ bị ẩn.',ct_nw_link:'Bài có đường link. Xin đừng dẫn tới trang bán hàng hay trang lạ nhé.',
+ ct_rp_t:'Báo cáo bài viết',ct_rp_s:'Bài sẽ ẩn với bạn ngay. Khi đủ nhiều người báo cáo, bài tự ẩn và người duyệt sẽ xem lại.',ct_rp_scam:'Lừa đảo, xin tiền',ct_rp_ad:'Quảng cáo trá hình',ct_rp_fake:'Thông tin sai, tin giả',ct_rp_rude:'Xúc phạm, thô tục',ct_rp_copy:'Vi phạm bản quyền ảnh / video (ảnh của tôi hoặc của người khác)',ct_rp_other:'Lý do khác',ct_rp_go:'Gửi báo cáo',ct_rp_ok:'Cảm ơn bạn. Bài đã ẩn với bạn.',
+ ct_me_t:'Bài của tôi và bài đã lưu',ct_me_mine:'Bài của tôi',ct_me_sv:'Đã lưu',ct_me_none:'Bạn chưa đăng bài nào.',ct_me_sv_none:'Bạn chưa lưu bài nào. Bấm 🔖 Lưu ở bài hay để đọc lại sau.',
+ ct_demo:'Bài mẫu để xem thử. Khi app có máy chủ, đây sẽ là bài thật của mọi người.',rg_g_s:'Ước mơ lớn và chủ đề sáng tạo'});
+Object.assign(I18N.en,{ct_t:'Explore by topic',ct_s:'No endless feed here. Pick the topic you want; at most {n} posts each time, then you are done.',
+ ct_pins:'📌 Your topics',ct_more:'Other topics',ct_pin_hint:'Pin 3 to 5 topics you like to always see them first.',ct_pin_btn:'📌 Pin topics',ct_new_btn:'✍️ New creative post',ct_me_btn:'🗂️ My posts, saved',
+ ct_new_n:'{n} new today',ct_new0:'No new posts today',ct_soon:'Opening soon · be the first to post',ct_done_today:'✓ All caught up today',
+ ct_pin_t:'Pin favourite topics',ct_pin_s:'Choose 3 to 5 topics. Pinned topics stay on top.',ct_pin_max:'At most {n} topics',ct_pin_ok:'Pinned {n} topics',ct_pin_few:'Only {n} chosen. Pick a few more for more good stuff (saved anyway).',ct_save:'Save',
+ ct_pin1:'📌 Pin this topic',ct_unpin1:'📌 Unpin',ct_all_sub:'All',ct_post_here:'✍️ Post in this topic',ct_order:'Newest first. Never mixed with other topics.',
+ ct_end_t:'You’re all caught up today 🌿',ct_end_s:'New posts tomorrow. Time to stretch, drink some water, or give your parents a quick call.',ct_end_other:'Other topics',ct_end_post:'Share what you know',ct_end_cap:'Showed {n} posts; at most {m} each time.',
+ ct_empty:'Nothing here yet. Be the first!',ct_anon:'Anonymous',ct_min:'{n} min ago',ct_hr:'{n} h ago',
+ ct_thx:'💚 Thanks',ct_thx_on:'💚 Thanked',ct_sv:'🔖 Save',ct_sv_on:'🔖 Saved',ct_rep:'🚩 Report',ct_del:'Delete',ct_thx_mine:'💚 {n} people thanked you (only you see this)',ct_del_ok:'Post deleted',ct_thx_mine0:'💚 Thanks from others will show here, only to you',
+ ct_aud_f:'👪 Family',ct_aud_c:'🌳 Clan',ct_aud_b:'💛 Close friends',ct_aud_w:'👔 Colleagues',ct_aud_g:'🌏 The whole world',ct_only:'🔒 Only {x}',
+ ct_nw_t:'New creative post',ct_nw_k:'1. Which topic is it?',ct_nw_sub:'Sub-topic',ct_nw_ti:'2. Title',ct_nw_ti_ph:'e.g. Home-made beef phở for a family of six',ct_nw_x:'Content',ct_nw_x_ph:'Share what you know, step by step so others can follow…',
+ ct_nw_img:'Photos (up to 3)',ct_nw_img_add:'📷 Add photo',ct_nw_own:'I took these photos or have permission to use them',
+ ct_nw_aud:'3. Who can see it?',ct_nw_aud_s:'Pick one or more. Strangers only see it with "The whole world".',ct_nw_id:'4. Show your name or stay anonymous?',ct_nw_pub:'🙂 Public (name: {x})',ct_nw_anon:'🕶️ Anonymous',
+ ct_nw_go:'Post',ct_nw_need_k:'Please pick a topic',ct_nw_need_ti:'Please write a title and content',ct_nw_need_aud:'Pick at least one audience',ct_nw_need_own:'Please confirm you may use the photos',
+ ct_nw_ok:'Posted in {x} 🌱',ct_nw_bad:'This contains inappropriate words ({x}). Please edit it.',ct_nw_soft:'Some words are a bit harsh ({x}). Posted, but consider softening it.',
+ ct_nw_rule:'No sales ads, no asking for money, no unverified news. Breaking posts get hidden.',ct_nw_link:'Your post has a link. Please don’t link to shops or unknown sites.',
+ ct_rp_t:'Report post',ct_rp_s:'The post is hidden for you right away. With enough reports it hides for everyone until a reviewer checks it.',ct_rp_scam:'Scam, asking for money',ct_rp_ad:'Hidden advertising',ct_rp_fake:'False information',ct_rp_rude:'Insulting, vulgar',ct_rp_copy:'Photo / video copyright violation (mine or someone else’s)',ct_rp_other:'Other reason',ct_rp_go:'Send report',ct_rp_ok:'Thanks. The post is hidden for you.',
+ ct_me_t:'My posts and saved posts',ct_me_mine:'My posts',ct_me_sv:'Saved',ct_me_none:'You haven’t posted yet.',ct_me_sv_none:'Nothing saved yet. Tap 🔖 Save on a good post to read it later.',
+ ct_demo:'Sample posts for preview. With a server these will be real posts from everyone.',rg_g_s:'Big dreams & creative topics'});
+const ctAudL=a=>{const L_=(a||['g']);return L_.includes('g')?t('ct_aud_g'):t('ct_only',{x:L_.map(x=>t('ct_aud_'+x).replace(/^\S+\s/,'')).join(', ')})};
+function ctTile(c,pinned){const k=c[0],n=ctNew(k),tot=ctCount(k),seen=CTS().seen[k]===fDay();
+ return `<button class="cttile${pinned?' pin':''}" style="--tc:${c[4]}" data-go="ctt" data-arg="${k}"><span class="ctic">${c[1]}</span><b>${esc(S.lang==='vi'?c[2]:c[3])}</b>
+ <small>${seen?t('ct_done_today'):tot?(n?t('ct_new_n',{n}):t('ct_new0')):t('ct_soon')}</small>${pinned?'<i class="ctpin">📌</i>':''}</button>`}
+function ctPanel(){const C=CTS(),pins=C.pin.map(ctT).filter(Boolean),rest=CT.filter(c=>!C.pin.includes(c[0]));
+ return `<section class="sfbox ctbox" id="ctbox"><h2>🧭 ${t('ct_t')}</h2><p class="mut">${t('ct_s',{n:CT_MAX})}</p>
+ ${pins.length?`<h3 class="sfh3">${t('ct_pins')}</h3><div class="ctgrid">${pins.map(c=>ctTile(c,1)).join('')}</div><h3 class="sfh3">${t('ct_more')}</h3>`:`<p class="cthint">${t('ct_pin_hint')}</p>`}
+ <div class="ctgrid">${rest.map(c=>ctTile(c,0)).join('')}</div>
+ <div class="ctbar"><button class="btn" data-go="ctnew">${t('ct_new_btn')}</button><button class="btn sec" data-ctpinpop>${t('ct_pin_btn')}</button><button class="btn sec" data-go="ctme">${t('ct_me_btn')}</button></div></section>`}
+{const _w=wdPanel;wdPanel=()=>_w()+ctPanel()}
+function ctPost(p,o={}){const C=CTS(),c=ctT(p.k),mine=!!p.mine;
+ return `<article class="ctp" style="--tc:${c?c[4]:'#2f6f94'}"><div class="whh"><b>${p.anon?'🕶️ '+t('ct_anon'):'🙂 '+esc(p.n)}</b><small>${esc(ctAgo(p.at))}</small></div>
+ <div class="cttags">${o.topic?`<span>${c?c[1]:''} ${esc(ctN(p.k))}</span>`:''}${p.sub?`<span>${esc(ctSubN(p.k,p.sub))}</span>`:''}<span class="aud">${esc(ctAudL(p.aud))}</span></div>
+ <h3>${esc(p.ti)}</h3>${p.pic?`<div class="ctpic" aria-hidden="true">${p.pic}</div>`:''}${(p.imgs||[]).length?`<div class="ctimgs">${p.imgs.map(u=>`<img src="${u}" alt="" loading="lazy">`).join('')}</div>`:''}<p>${esc(p.x)}</p>
+ ${mine?`<p class="mut" style="font-size:13.5px;margin:4px 0">${p.thxN?t('ct_thx_mine',{n:p.thxN}):t('ct_thx_mine0')}</p>`:''}
+ <div class="whact">${mine?'':`<button class="${C.thx[p.id]?'on':''}" data-ctthx="${p.id}">${t(C.thx[p.id]?'ct_thx_on':'ct_thx')}</button>`}<button class="${C.sv[p.id]?'on':''}" data-ctsv="${p.id}">${t(C.sv[p.id]?'ct_sv_on':'ct_sv')}</button>${mine?`<button data-ctdel="${p.id}">${t('ct_del')}</button>`:`<button data-ctrep="${p.id}">${t('ct_rep')}</button>`}</div></article>`}
+V.ctt=()=>{const [k,s0]=String(arg||'').split('|'),c=ctT(k);if(!c)return V.dream();const C=CTS(),sub=s0&&c[5].some(z=>z[0]===s0)?s0:'',pin=C.pin.includes(k);
+ const L_=ctAll().filter(p=>p.k===k&&(!sub||p.sub===sub)).sort((a,b)=>b.at-a.at),show=L_.slice(0,CT_MAX);C.seen[k]=fDay();
+ return `<h1>${c[1]} ${esc(ctN(k))}</h1><p class="mut" style="margin:0 0 8px">${t('ct_order')}</p>
+ <div class="clchips ctc ctsubs" style="--tc:${c[4]}"><button class="${sub?'':'on'}" data-go="ctt" data-arg="${k}">${t('ct_all_sub')}</button>${c[5].map(z=>`<button class="${sub===z[0]?'on':''}" data-go="ctt" data-arg="${k}|${z[0]}">${esc(S.lang==='vi'?z[1]:z[2])}</button>`).join('')}</div>
+ <div class="ctbar"><button class="btn sm" data-go="ctnew" data-arg="${k}${sub?'|'+sub:''}">${t('ct_post_here')}</button><button class="btn sm sec" data-ctpin1="${k}">${t(pin?'ct_unpin1':'ct_pin1')}</button></div>
+ ${show.length?show.map(p=>ctPost(p)).join(''):`<p class="mut">${t('ct_empty')}</p>`}
+ <section class="ctend"><div class="ctleaf">🌿</div><h2>${t('ct_end_t')}</h2><p>${t('ct_end_s')}</p>${show.length?`<small class="mut">${t('ct_end_cap',{n:show.length,m:CT_MAX})}</small>`:''}
+ <div class="ctbar" style="justify-content:center"><button class="btn sec" data-go="dream" data-arg="g" data-ctback>${t('ct_end_other')}</button><button class="btn" data-go="ctnew" data-arg="${k}${sub?'|'+sub:''}">${t('ct_end_post')}</button></div></section>
+ ${show.some(p=>p.demo)?`<p class="note" style="font-size:13px">${t('ct_demo')}</p>`:''}`};
+/* Soạn bài: giữ bản nháp trong bộ nhớ (ctD) để chọn chủ đề / ảnh không mất chữ đang gõ */
+let ctD=null;const ctDraft=()=>ctD||(ctD={k:'',sub:'',ti:'',x:'',imgs:[],aud:['g'],anon:0,own:false});
+V.ctnew=()=>{const D=ctDraft(),[ak,as]=String(arg||'').split('|');if(ak&&ctT(ak)&&!D.k&&!D.ti&&!D.x){D.k=ak;D.sub=as||''}const me=pfName()||S.user.name||'';if(!me)D.anon=1;const c=ctT(D.k);
+ return `<h1>✍️ ${t('ct_nw_t')}</h1><p class="note" style="margin-top:0">${t('ct_nw_rule')}</p>
+ <h3 class="sfh3">${t('ct_nw_k')}</h3><div class="ctpick">${CT.map(z=>`<button class="${D.k===z[0]?'on':''}" style="--tc:${z[4]}" data-ctk="${z[0]}">${z[1]} ${esc(S.lang==='vi'?z[2]:z[3])}</button>`).join('')}</div>
+ ${c?`<label class="sfh3" style="display:block;margin-top:10px">${t('ct_nw_sub')}</label><div class="clchips ctc wrap" style="--tc:${c[4]}">${c[5].map(z=>`<button class="${D.sub===z[0]?'on':''}" data-ctsub="${z[0]}">${esc(S.lang==='vi'?z[1]:z[2])}</button>`).join('')}</div>`:''}
+ <h3 class="sfh3">${t('ct_nw_ti')}</h3><div class="whform"><input id="ctti" maxlength="100" value="${esc(D.ti)}" placeholder="${esc(t('ct_nw_ti_ph'))}" class="ctin">
+ <label class="mut" for="ctx">${t('ct_nw_x')}</label><textarea id="ctx" rows="6" maxlength="2000" placeholder="${esc(t('ct_nw_x_ph'))}">${esc(D.x)}</textarea></div>
+ <div class="ctimgs edit">${D.imgs.map((u,i)=>`<span><img src="${u}" alt=""><button data-ctimgdel="${i}" aria-label="${esc(t('ct_del'))}">✕</button></span>`).join('')}</div>
+ ${D.imgs.length<3?`<label class="btn sm sec" style="display:inline-flex;cursor:pointer">${t('ct_nw_img_add')}<input type="file" accept="image/*" id="ctimg" hidden></label> <small class="mut">${t('ct_nw_img')}</small>`:''}
+ ${D.imgs.length?`<label class="ctown"><input type="checkbox" id="ctown" ${D.own?'checked':''}> ${t('ct_nw_own')}</label>`:''}
+ <h3 class="sfh3">${t('ct_nw_aud')}</h3><p class="mut" style="margin:0 0 6px">${t('ct_nw_aud_s')}</p><div class="clchips ctc wrap">${CT_AUD.map(a=>`<button class="${D.aud.includes(a)?'on':''}" data-ctaud="${a}">${t('ct_aud_'+a)}</button>`).join('')}</div>
+ <h3 class="sfh3">${t('ct_nw_id')}</h3><div class="drvisl"><label><input type="radio" name="ctid" value="0" ${!D.anon?'checked':''} ${me?'':'disabled'}> ${esc(t('ct_nw_pub',{x:me||'—'}))}</label><label><input type="radio" name="ctid" value="1" ${D.anon?'checked':''}> ${t('ct_nw_anon')}</label></div>
+ <button class="btn" style="margin-top:14px;width:100%" data-ctgo>${t('ct_nw_go')}</button>`};
+const ctSync=()=>{if(view!=='ctnew'||!ctD)return;const a=$('#ctti'),b=$('#ctx'),o=$('#ctown'),r=document.querySelector('input[name=ctid]:checked');if(a)ctD.ti=a.value;if(b)ctD.x=b.value;if(o)ctD.own=o.checked;if(r)ctD.anon=r.value==='1'?1:0};
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#ctti,#ctx'))ctSync()});
+document.addEventListener('change',e=>{if(view!=='ctnew')return;if(e.target.id==='ctown'||e.target.name==='ctid'){ctSync();return}
+ if(e.target.id==='ctimg'){const f=e.target.files&&e.target.files[0];if(!f)return;ctSync();const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const sc=Math.min(1,900/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);const D=ctDraft();if(D.imgs.length<3)D.imgs.push(cv.toDataURL('image/jpeg',.72));render()};img.src=u}});
+function ctPinPop(){const C=CTS();ctPinSel=[...C.pin];ctPinDraw()}
+let ctPinSel=[];
+function ctPinDraw(){modal(`<!--PU-63--><h2 style="margin-top:0">📌 ${t('ct_pin_t')}</h2><p class="mut">${t('ct_pin_s')}</p><div class="ctpick">${CT.map(c=>`<button class="${ctPinSel.includes(c[0])?'on':''}" style="--tc:${c[4]}" data-ctpk="${c[0]}">${c[1]} ${esc(S.lang==='vi'?c[2]:c[3])}${ctPinSel.includes(c[0])?' ✓':''}</button>`).join('')}</div>
+ <p class="mut" style="font-size:14px">${ctPinSel.length}/5</p><div class="row"><button class="btn" data-ctpinsave>${t('ct_save')}</button><button class="btn sec" data-close>${t('close')}</button></div>`)}
+function ctRepPop(id){modal(`<!--PU-64--><h2 style="margin-top:0">🚩 ${t('ct_rp_t')}</h2><p class="mut">${t('ct_rp_s')}</p><div class="ctrp">${['scam','ad','fake','rude','copy','other'].map((r,i)=>`<label><input type="radio" name="ctrp" value="${r}" ${i?'':'checked'}> ${t('ct_rp_'+r)}</label>`).join('')}</div>
+ <div class="row" style="margin-top:10px"><button class="btn" data-ctrepgo="${id}">${t('ct_rp_go')}</button><button class="btn sec" data-close>${t('close')}</button></div>`)}
+V.ctme=()=>{const C=CTS(),tab=C.meTab==='sv'?'sv':'mine',L_=tab==='mine'?C.posts.slice().sort((a,b)=>b.at-a.at):ctAll().filter(p=>C.sv[p.id]).sort((a,b)=>b.at-a.at);
+ return `<h1>🗂️ ${t('ct_me_t')}</h1><div class="clchips ctc whtabs"><button class="${tab==='mine'?'on':''}" data-ctmetab="mine">${t('ct_me_mine')} · ${C.posts.length}</button><button class="${tab==='sv'?'on':''}" data-ctmetab="sv">${t('ct_me_sv')} · ${ctAll().filter(p=>C.sv[p.id]).length}</button></div>
+ ${L_.length?L_.map(p=>ctPost(p,{topic:1})).join(''):`<p class="mut">${t(tab==='mine'?'ct_me_none':'ct_me_sv_none')}</p>`}
+ <button class="btn" style="margin-top:10px" data-go="ctnew">${t('ct_new_btn')}</button>`};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-ctpinpop],[data-ctpk],[data-ctpinsave],[data-ctpin1],[data-ctk],[data-ctsub],[data-ctaud],[data-ctimgdel],[data-ctgo],[data-ctthx],[data-ctsv],[data-ctrep],[data-ctrepgo],[data-ctdel],[data-ctmetab]');if(!el)return;const d=el.dataset,C=CTS();
+ if('ctpinpop' in d){ctPinPop();return}
+ if(d.ctpk){const k=d.ctpk;if(ctPinSel.includes(k))ctPinSel=ctPinSel.filter(x=>x!==k);else{if(ctPinSel.length>=5){toast(t('ct_pin_max',{n:5}));return}ctPinSel.push(k)}ctPinDraw();return}
+ if('ctpinsave' in d){C.pin=[...ctPinSel];save();closeModal();render();toast(C.pin.length&&C.pin.length<3?t('ct_pin_few',{n:C.pin.length}):t('ct_pin_ok',{n:C.pin.length}));return}
+ if(d.ctpin1){const k=d.ctpin1;if(C.pin.includes(k))C.pin=C.pin.filter(x=>x!==k);else{if(C.pin.length>=5){toast(t('ct_pin_max',{n:5}));return}C.pin.push(k)}save();render();return}
+ if(d.ctk){ctSync();const D=ctDraft();if(D.k!==d.ctk){D.k=d.ctk;D.sub=''}render();return}
+ if(d.ctsub){ctSync();const D=ctDraft();D.sub=D.sub===d.ctsub?'':d.ctsub;render();return}
+ if(d.ctaud){ctSync();const D=ctDraft(),a=d.ctaud;D.aud=D.aud.includes(a)?D.aud.filter(x=>x!==a):D.aud.concat(a);render();return}
+ if(d.ctimgdel){ctSync();const D=ctDraft();D.imgs.splice(+d.ctimgdel,1);if(!D.imgs.length)D.own=false;render();return}
+ if('ctgo' in d){ctSync();const D=ctDraft(),ti=D.ti.trim(),x=D.x.trim();
+  if(!D.k){toast(t('ct_nw_need_k'));return}if(!ti||!x){toast(t('ct_nw_need_ti'));return}if(!D.aud.length){toast(t('ct_nw_need_aud'));return}if(D.imgs.length&&!D.own){toast(t('ct_nw_need_own'));return}
+  const m=modCheck(ti+' '+x);if(m.lvl==='hard'){toast(t('ct_nw_bad',{x:modStar(m.w)}));return}
+  const me=pfName()||S.user.name||'',anon=D.anon||!me;
+  C.posts.push({id:'cp'+uid(),k:D.k,sub:D.sub,ti:ti.slice(0,100),x:x.slice(0,2000),imgs:D.imgs.slice(0,3),aud:CT_AUD.filter(a=>D.aud.includes(a)),anon:anon?1:0,n:anon?'':me,at:Date.now(),mine:1,thxN:0});
+  const k=D.k;ctD=null;save();go('ctt',k);toast(m.lvl==='soft'?t('ct_nw_soft',{x:modStar(m.w)}):/https?:\/\/|www\./i.test(x)?t('ct_nw_link'):t('ct_nw_ok',{x:ctN(k)}));return}
+ if(d.ctthx){C.thx[d.ctthx]=C.thx[d.ctthx]?0:1;save();render();return}
+ if(d.ctsv){C.sv[d.ctsv]=C.sv[d.ctsv]?0:1;save();render();return}
+ if(d.ctrep){ctRepPop(d.ctrep);return}
+ if(d.ctrepgo){const r=document.querySelector('input[name=ctrp]:checked')?.value||'other';C.rep[d.ctrepgo]=r;C.hide[d.ctrepgo]=1;save();closeModal();render();toast(t('ct_rp_ok'));return}
+ if(d.ctdel){C.posts=C.posts.filter(p=>p.id!==d.ctdel);delete C.sv[d.ctdel];save();render();toast(t('ct_del_ok'));return}
+ if(d.ctmetab){C.meTab=d.ctmetab;save();render();return}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-ctback]'))setTimeout(()=>$('#ctbox')?.scrollIntoView({block:'start'}),60)});
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
