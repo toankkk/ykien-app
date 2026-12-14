@@ -214,7 +214,7 @@ service cloud.firestore {
     }
     match /teams/{t}/items/{i} {
       allow read, delete: if teamMem(t);
-      allow create, update: if teamMem(t) && request.resource.data.k in ['lunch', 'lv', 'fund', 'fp', 'swap', 'kudo', 'card', 'cm']
+      allow create, update: if teamMem(t) && request.resource.data.k in ['lunch', 'lv', 'fund', 'fp', 'swap', 'kudo', 'card', 'cm', 'task', 'day', 'meet', 'doc', 'leave', 'shf', 'ck', 'wset', 'cash']
         && request.resource.data.j.size() < 20000;
     }
 
