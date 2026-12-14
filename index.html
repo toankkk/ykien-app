@@ -302,6 +302,9 @@ nav button.on svg{background:color-mix(in srgb,var(--rc) 16%,transparent);border
 .wdsh{margin-top:8px;border:1.5px dashed color-mix(in srgb,#2f6f94 50%,var(--line));border-radius:12px;padding:8px 10px}.wdsh label{display:flex!important;gap:8px;align-items:center;font-size:14.5px!important;color:var(--ink)!important;margin:4px 0!important}
 .wdsh input[type=checkbox]{width:20px!important;height:20px;flex:none;accent-color:#2f6f94}.wdopt small{display:block;margin:4px 0}
 .wdtag{color:light-dark(#2f6f94,#9fd0ec)!important;font-weight:600}.wdnm{padding:8px 0;border-top:1px solid var(--line);font-weight:600}
+.whdr{font-size:19px;font-weight:800;color:light-dark(#2f6f94,#9fd0ec);margin:0}.whtabs{margin:6px 0 10px}.whform textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font-size:16px;margin-bottom:8px}
+.whp{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--bg)}.whh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.whh small{color:var(--mut);font-size:12.5px}.whp p{margin:6px 0;line-height:1.5}
+.whact{display:flex;gap:8px}.whact button{border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:5px 12px;font-size:13.5px;cursor:pointer;min-height:36px}.whact button.on{background:#e6f3ea;border-color:#2f7a4a;color:#1f5a33}
 </style>
 </head>
 <body>
@@ -4453,7 +4456,7 @@ ADS.free.splice(ADS.free.indexOf('home'),1,'sv','more');
 const RG={s:{ic:'🌱',c:'#2f7a4a'},f:{ic:'🏡',c:'#b23a2c'},c:{ic:'🌳',c:'#8a5a12'},b:{ic:'💛',c:'#b0500a'},w:{ic:'👔',c:'#2563a6'},m:{ic:'🧰',c:'#55606b'}};
 const RG_V={self:'s',pf:'s',famstart:'f',famp:'f',famc:'f',famcal:'f',famev:'f',famfund:'f',famcare:'f',famalb:'f',famper:'f',famcomp:'f',
  clanstart:'c',clan:'c',clanp:'c',clancal:'c',clanxh:'c',clantet:'c',bf:'b',bfp:'b',co:'w',cot:'w',home:''};
-const ringOf=(v=view,a=arg)=>v==='dream'?String(a||'g').split('|')[0]:v==='me'?'m':v==='jr'?(String(a||'f').startsWith('c')?'c':'f'):(v==='vcall'||v==='vcplan')?(a==='f'?'f':'c'):(v in RG_V?RG_V[v]:'m');
+const ringOf=(v=view,a=arg)=>v==='wdh'?'g':v==='dream'?String(a||'g').split('|')[0]:v==='me'?'m':v==='jr'?(String(a||'f').startsWith('c')?'c':'f'):(v==='vcall'||v==='vcplan')?(a==='f'?'f':'c'):(v in RG_V?RG_V[v]:'m');
 const rgGo={s:'data-go="self"',f:'data-fhome',c:'data-clhome',b:'data-bfhome',w:'data-cohome',m:'data-go="more"'};
 const RG_ICON={s:'<circle cx="12" cy="12" r="8.5"/><path d="M12 16.5v-5M12 11.5c0-2.5 2-4 4.2-4-.1 2.5-1.8 4-4.2 4zM12 13c0-2-1.6-3.2-3.4-3.2.1 2 1.4 3.2 3.4 3.2z"/>',f:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M12 18s-3.5-2-3.5-4.2a1.8 1.8 0 0 1 3.5-.6 1.8 1.8 0 0 1 3.5.6C15.5 16 12 18 12 18z"/>',
  c:'<path d="M12 21v-7"/><circle cx="12" cy="8" r="5"/><circle cx="6" cy="13" r="3"/><circle cx="18" cy="13" r="3"/>',
@@ -4769,7 +4772,7 @@ const wdCount=k=>{const i=WD.findIndex(w=>w[0]===k),base=k==='other'?380:Math.ro
 const WD_NAMES=['Minh Anh · Hà Nội','Thu Trang · Đà Nẵng','Quốc Bảo · TP.HCM','Lan Hương · Huế','Đức Thắng · Hải Phòng','Ngọc Mai · Cần Thơ','Hoàng Nam · Osaka','Thanh Hà · Berlin','Bích Ngọc · Vinh','Văn Hùng · Bắc Ninh','Phương Linh · Sydney','Tuấn Kiệt · Nha Trang'];
 const wdNamed=k=>{const h=wdH(k),n=3+h%6,o=[];for(let i=0;i<n;i++)o.push(WD_NAMES[(h+i*5)%WD_NAMES.length]);const me=wdMine().find(x=>x.wd===k&&x.wn);if(me)o.unshift((pfName()||S.user.name||'Bạn')+' · '+t('wd_you'));return [...new Set(o)]};
 /* Nụ cười của thế giới: ô tích "dưới 5 lần" tính 3 nụ cười, "trên 5 lần" tính 6 (ước tính) */
-const wsDay=d=>{const h=wdH('smile'+d),dow=new Date(d+'T12:00').getDay(),lo=30000+h%9000+(dow===0||dow===6?6000:0),hi=42000+(h>>8)%12000+(dow===0||dow===6?9000:0),x=(SF().days[d]||{}).sm;return {lo:lo+(x==='lo'?1:0),hi:hi+(x==='hi'?1:0)}};
+const wsDay=d=>{const h=wdH('smile'+d),dow=new Date(d+'T12:00').getDay(),lo=30000+h%9000+(dow===0||dow===6?6000:0),hi=42000+(h>>>8)%12000+(dow===0||dow===6?9000:0),x=(SF().days[d]||{}).sm;return {lo:lo+(x==='lo'?1:0),hi:hi+(x==='hi'?1:0)}};
 const wsTot=d=>{const x=wsDay(d);return x.lo*3+x.hi*6};
 const wsCmp=(a,b)=>{const p=Math.round((a-b)/b*100);return `<span class="${p>=0?'up':'dn'}">${p>=0?'▲':'▼'} ${Math.abs(p)}%</span>`};
 Object.assign(I18N.vi,{wd_you:'bạn',ws_t:'Nụ cười của thế giới hôm nay',ws_s:'{n} người đã tích ô nụ cười. Ước tính từ ô tích của mọi người: dưới 5 lần tính 3, trên 5 lần tính 6.',ws_y:'So với hôm qua',ws_w:'So với cùng ngày tuần trước',ws_m:'So với cùng ngày tháng trước',ws_me:'Hôm nay bạn đã góp nụ cười 😊',ws_me0:'Bạn chưa tích ô nụ cười hôm nay',ws_go:'Tích ở Bản thân',
@@ -4804,9 +4807,52 @@ function wdPanel(){const d=fDay(),now=wsTot(d),y=wsTot(dAdd(d,-1)),w=wsTot(dAdd(
  return `<section class="sfbox wsbox"><h2>😊 ${t('ws_t')}</h2><div class="wsbig">${num(now)}</div><p class="mut" style="margin:0">${t('ws_s',{n:num(dd.lo+dd.hi)})}</p>
  <div class="wscmp"><div><small>${t('ws_y')}</small>${wsCmp(now,y)}</div><div><small>${t('ws_w')}</small>${wsCmp(now,w)}</div><div><small>${t('ws_m')}</small>${wsCmp(now,m)}</div></div>
  <p style="margin:8px 0 0">${me?t('ws_me'):`${t('ws_me0')} · <button class="lnk" data-go="self">${t('ws_go')}</button>`}</p></section>
- <section class="sfbox"><h2>🤝 ${t('wd_same')}</h2>${mine.length?mine.map(k=>`<div class="wdrow"><span><b>${esc(wdN(k))}</b><small>${t('wd_same_n',{n:num(wdCount(k))})}</small><button class="lnk" style="font-size:13.5px" data-wdnamed="${k}">${t('wd_named_btn')}</button></span></div>`).join(''):`<p class="mut">${t('wd_same_none')}</p>`}</section>
- <section class="sfbox"><h2>🌏 ${t('wd_top')}</h2><p class="mut">${t('wd_top_s')}</p>${top.map((x,i)=>`<div class="wdrow top"><span class="wdi">${i+1}</span><span><b>${esc(wdN(x.k))}</b><i class="wdbar"><i style="width:${Math.round(x.n/mx*100)}%"></i></i><small>${t('wd_people',{n:num(x.n)})}${mine.includes(x.k)?' · 💚 '+t('wd_you'):''}</small><button class="lnk" style="font-size:13.5px" data-wdnamed="${x.k}">${t('wd_named_btn')}</button></span></div>`).join('')}<p class="note" style="font-size:13px">${t('wd_demo')}</p></section>`}
+ <section class="sfbox"><h2>🤝 ${t('wd_same')}</h2>${mine.length?mine.map(k=>`<div class="wdrow"><span><b>${esc(wdN(k))}</b><small>${t('wd_same_n',{n:num(wdCount(k))})}</small><button class="lnk" style="font-size:13.5px" data-go="wdh" data-arg="${k}">💡 ${t('wh_t')}</button></span></div>`).join(''):`<p class="mut">${t('wd_same_none')}</p>`}</section>
+ <section class="sfbox"><h2>🌏 ${t('wd_top')}</h2><p class="mut">${t('wd_top_s')}</p>${top.map((x,i)=>`<div class="wdrow top"><span class="wdi">${i+1}</span><span><b>${esc(wdN(x.k))}</b><i class="wdbar"><i style="width:${Math.round(x.n/mx*100)}%"></i></i><small>${t('wd_people',{n:num(x.n)})}${mine.includes(x.k)?' · 💚 '+t('wd_you'):''}</small><button class="lnk" style="font-size:13.5px" data-go="wdh" data-arg="${x.k}">💡 ${t('wh_t')}</button></span></div>`).join('')}<p class="note" style="font-size:13px">${t('wd_demo')}</p></section>`}
 {const _d=V.dream;V.dream=()=>{const h=_d();return drSc==='g'?h.replace('<section class="sfbox" id="sfdream">',wdPanel()+'<section class="sfbox" id="sfdream">'):h}}
+/* ===== Chia sẻ cách thực hiện ước mơ (MH-72, arg = chủ đề ước mơ của thế giới)
+ 3 mục riêng cho từng ước mơ, không trộn: cách thực hiện · đã đạt được · người công khai danh tính.
+ Người đăng chọn công khai (hiện tên) hoặc ẩn danh. Lọc từ ngữ như Nhật ký yêu thương; báo cáo đủ JR_HIDE lần thì tự ẩn. */
+SCR.wdh=['MH-72','Chia sẻ cách thực hiện ước mơ','Share how to reach the dream'];
+Object.assign(I18N.vi,{wh_t:'Chia sẻ cách thực hiện ước mơ',wh_how:'Cách làm',wh_done:'Đã đạt được',wh_named:'Người công khai',
+ wh_how_s:'Bạn đã làm gì, từng bước nhỏ nào, để đến gần ước mơ này? Kinh nghiệm của bạn có thể giúp người khác.',wh_done_s:'Bạn đã đạt được ước mơ này? Kể lại để tiếp thêm niềm tin cho những người đang cố gắng.',
+ wh_named_s:'Những người tự chọn công khai danh tính trong ước mơ này. Những người khác vẫn ẩn danh.',
+ wh_ph_how:'VD: Mỗi tháng mình để dành 2 triệu ngay khi nhận lương…',wh_ph_done:'VD: Sau 3 năm, tháng trước cả nhà mình đã đi Nhật…',
+ wh_pub:'🙂 Công khai (hiện tên: {x})',wh_anon:'🕶️ Ẩn danh',wh_post:'Đăng chia sẻ',wh_none:'Chưa có chia sẻ nào. Bạn là người đầu tiên nhé!',
+ wh_thx:'💚 Cảm ơn',wh_rep:'🚩 Báo cáo',wh_rep_ok:'Đã báo cáo. Bài này sẽ ẩn với bạn.',wh_del:'Xóa',wh_anon_n:'Người ẩn danh',wh_bad:'Bài có từ ngữ không phù hợp ({x}). Bạn sửa lại giúp mình nhé.',wh_soft:'Lời lẽ hơi nặng ({x}). Mình vẫn đăng, nhưng bạn cân nhắc sửa nhẹ nhàng hơn nhé.',
+ wh_ok:'Đã đăng. Cảm ơn bạn đã chia sẻ 🌱',wh_n:'{n} chia sẻ',wh_only:'Chỉ hiện chia sẻ của ước mơ này, không lẫn với ước mơ khác.'});
+Object.assign(I18N.en,{wh_t:'Share how to reach the dream',wh_how:'How to do it',wh_done:'Achieved',wh_named:'Public names',
+ wh_how_s:'What did you do, step by step, to get closer to this dream? Your experience can help others.',wh_done_s:'Did you reach this dream? Tell your story to give hope to people still trying.',
+ wh_named_s:'People who chose to show their identity for this dream. Everyone else stays anonymous.',
+ wh_ph_how:'e.g. I save 2 million every month as soon as I get paid…',wh_ph_done:'e.g. After 3 years, last month our family finally went to Japan…',
+ wh_pub:'🙂 Public (show name: {x})',wh_anon:'🕶️ Anonymous',wh_post:'Post',wh_none:'No posts yet. Be the first!',
+ wh_thx:'💚 Thanks',wh_rep:'🚩 Report',wh_rep_ok:'Reported. This post is now hidden for you.',wh_del:'Delete',wh_anon_n:'Anonymous',wh_bad:'This contains inappropriate words ({x}). Please edit it.',wh_soft:'Some words are a bit harsh ({x}). Posted, but consider softening it.',
+ wh_ok:'Posted. Thanks for sharing 🌱',wh_n:'{n} posts',wh_only:'Only posts about this dream, never mixed with other dreams.'});
+const WH=()=>S.wdp||(S.wdp={p:{},hide:{},thx:{},tab:'how',seed:{}});
+function whSeed(k){const W=WH();if(W.seed[k])return;W.seed[k]=1;const vi=S.lang==='vi',h=wdH(k),now=Date.now(),D=864e5,N=i=>WD_NAMES[(h+i*7)%WD_NAMES.length].split(' · ')[0];
+ const how=vi?['Mình chia ước mơ thành việc nhỏ mỗi tuần, tối nào cũng tích 1 việc. Một năm sau nhìn lại thấy mình đi được xa lắm.','Mình rủ một người thân cùng đồng hành, mỗi tháng hỏi nhau đi được bao xa. Có người nhắc thì đỡ bỏ cuộc hẳn.','Mỗi tháng mình để riêng một khoản nhỏ ngay khi nhận lương, coi như khoản bắt buộc phải trả.']
+  :['I split the dream into small weekly steps and tick one every evening. A year later I was amazed how far I had come.','I asked a family member to walk with me; we check each other’s progress every month. Having someone ask keeps me going.','I set aside a small amount every month right when I get paid, as if it were a bill.'];
+ const done=vi?['Sau 3 năm cố gắng, tháng trước mình đã làm được. Cảm ơn gia đình luôn ở bên cạnh! 🎉','Không nhanh như mình nghĩ, nhưng từng bước nhỏ đã đưa mình tới đích. Ai đang cố gắng thì đừng bỏ cuộc nhé.']
+  :['After 3 years of trying, I made it last month. Thank you to my family for always being there! 🎉','Not as fast as I hoped, but small steps got me there. If you are still trying, don’t give up.'];
+ W.p[k]=how.map((x,i)=>({id:'s'+uid(),tab:'how',x,anon:i===1?1:0,n:i===1?'':N(i),at:now-(i+1)*3.3*D,thx:8+(h>>>i)%40,demo:1})).concat(done.map((x,i)=>({id:'s'+uid(),tab:'done',x,anon:i,n:i?'':N(i+4),at:now-(i+2)*9*D,thx:20+(h>>>(i+3))%60,demo:1})))}
+V.wdh=()=>{const k=String(arg||'');if(!WD.find(w=>w[0]===k))return V.dream();whSeed(k);const W=WH(),tab=['how','done','named'].includes(W.tab)?W.tab:'how',me=pfName()||S.user.name||'';
+ const all=(W.p[k]||[]).filter(p=>!W.hide[p.id]),posts=all.filter(p=>p.tab===tab).sort((a,b)=>b.at-a.at),cnt=x=>all.filter(p=>p.tab===x).length;
+ const tabs=`<div class="clchips whtabs">${[['how',cnt('how')],['done',cnt('done')],['named',wdNamed(k).length]].map(([x,n])=>`<button class="${tab===x?'on':''}" data-whtab="${x}">${t('wh_'+x)} · ${n}</button>`).join('')}</div>`;
+ let body;
+ if(tab==='named'){const ns=wdNamed(k);body=`<p class="mut">${t('wh_named_s')}</p>${ns.map(n=>`<div class="wdnm">🙂 ${esc(n)}</div>`).join('')}<p class="mut">${t('wd_named_more',{n:num(wdCount(k)-ns.length)})}</p>`}
+ else body=`<p class="mut">${t('wh_'+tab+'_s')}</p><div class="whform"><textarea id="whx" rows="3" maxlength="600" placeholder="${esc(t('wh_ph_'+tab))}"></textarea>
+  <div class="drvisl"><label><input type="radio" name="wha" value="0" ${me?'checked':'disabled'}> ${esc(t('wh_pub',{x:me||'—'}))}</label><label><input type="radio" name="wha" value="1" ${me?'':'checked'}> ${t('wh_anon')}</label></div>
+  <button class="btn" style="margin-top:8px" data-whpost="${tab}">${t('wh_post')}</button></div>
+  ${posts.length?posts.map(p=>`<div class="whp"><div class="whh"><b>${p.anon?'🕶️ '+t('wh_anon_n'):'🙂 '+esc(p.n)}</b><small>${esc(dLabel(new Date(p.at).toISOString().slice(0,10)))}</small></div><p>${esc(p.x)}</p>
+   <div class="whact"><button class="${W.thx[p.id]?'on':''}" data-whthx="${p.id}">${t('wh_thx')} · ${(p.thx||0)+(W.thx[p.id]?1:0)}</button>${p.mine?`<button data-whdel="${p.id}">${t('wh_del')}</button>`:`<button data-whrep="${p.id}">${t('wh_rep')}</button>`}</div></div>`).join(''):`<p class="mut">${t('wh_none')}</p>`}`;
+ return `<h1>💡 ${t('wh_t')}</h1><p class="whdr">${esc(wdN(k))}</p><p class="mut" style="margin:0 0 8px">${t('wd_same_n',{n:num(wdCount(k))})} · ${t('wh_only')}</p>${tabs}${body}<p class="note" style="font-size:13px">${t('wd_demo')}</p>`};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-whtab],[data-whpost],[data-whthx],[data-whrep],[data-whdel]');if(!el)return;const d=el.dataset,W=WH(),k=String(arg||''),L_=W.p[k]||(W.p[k]=[]);
+ if(d.whtab){W.tab=d.whtab;save();render();return}
+ if(d.whpost){const x=($('#whx')?.value||'').trim();if(!x)return;const m=modCheck(x);if(m.lvl==='hard'){toast(t('wh_bad',{x:modStar(m.w)}));return}
+  const anon=(document.querySelector('input[name=wha]:checked')?.value||'1')==='1';L_.push({id:'s'+uid(),tab:d.whpost,x:x.slice(0,600),anon:anon?1:0,n:anon?'':(pfName()||S.user.name||''),at:Date.now(),thx:0,mine:1});save();render();toast(m.lvl==='soft'?t('wh_soft',{x:modStar(m.w)}):t('wh_ok'));return}
+ if(d.whthx){W.thx[d.whthx]=W.thx[d.whthx]?0:1;save();render();return}
+ if(d.whrep){W.hide[d.whrep]=1;save();render();toast(t('wh_rep_ok'));return}
+ if(d.whdel){W.p[k]=L_.filter(p=>p.id!==d.whdel);save();render();return}});
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
