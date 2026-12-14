@@ -1,0 +1,15 @@
+{
+    "id": "app.ykien.tv",
+    "version": "1.0.0",
+    "vendor": "Ykien",
+    "type": "web",
+    "main": "index.html",
+    "title": "Ýkiến · Tết trên tivi",
+    "icon": "icon.png",
+    "largeIcon": "largeIcon.png",
+    "splashBackground": "splash.png",
+    "bgColor": "#8c1d14",
+    "resolution": "1920x1080",
+    "disableBackHistoryAPI": true,
+    "requiredACG": []
+}

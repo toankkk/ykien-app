@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Samsung Smart TV (Tizen): ứng dụng web đóng gói sẵn (index.html nằm trong gói .wgt).
+     Samsung gần như không nhận app "chỉ mở một trang web" (hosted app), nên app được đóng gói đầy đủ; dữ liệu cả nhà đi qua máy chủ (Firebase).
+     Thay XXXXXXXXXX bằng mã gói Tizen Studio cấp khi tạo chứng chỉ (Certificate Manager). -->
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="http://ykien.app/tv" version="1.0.0" viewmodes="maximized">
+    <tizen:application id="XXXXXXXXXX.YkienTV" package="XXXXXXXXXX" required_version="3.0"/>
+    <content src="index.html"/>
+    <name>Ýkiến · Tết trên tivi</name>
+    <icon src="icon.png"/>
+    <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+    <tizen:profile name="tv-samsung"/>
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+    <access origin="https://www.gstatic.com" subdomains="true"/>
+    <access origin="https://firestore.googleapis.com" subdomains="true"/>
+    <access origin="https://identitytoolkit.googleapis.com" subdomains="true"/>
+    <access origin="https://securetoken.googleapis.com" subdomains="true"/>
+    <access origin="https://is.gd" subdomains="false"/>
+    <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+    <tizen:metadata key="http://samsung.com/tv/metadata/use.preview" value="bg_service"/>
+</widget>

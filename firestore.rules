@@ -230,5 +230,31 @@ service cloud.firestore {
       allow read: if signed() && u == me();
       allow create: if signed() && u == me() && request.resource.data.k in ['lo', 'hi'];
     }
+
+    // Tết trên tivi: ai đã đến chúc Tết (mỗi người một tài liệu theo năm âm lịch), lời chúc theo dịp (Gia đình, Họ hàng).
+    match /clans/{c}/tet/{k} {
+      allow read, delete: if clanMem(c);
+      allow create, update: if clanMem(c) && request.resource.data.s in ['den', 'gui'] && request.resource.data.y is int
+        && request.resource.data.pid is string && k == string(request.resource.data.y) + '_' + request.resource.data.pid && request.resource.data.size() < 8;
+    }
+    function wishOk(d) { return d.by == me() && d.o in ['tet', 'sn', 'tho', 'pn', 'vui'] && d.x is string && d.x.size() <= 300 && d.size() < 12; }
+    match /clans/{c}/wish/{w} {
+      allow read: if clanMem(c);
+      allow create: if clanMem(c) && wishOk(request.resource.data);
+      allow delete: if clanMem(c) && resource.data.by == me();
+    }
+    match /families/{f}/wish/{w} {
+      allow read: if famMem(f);
+      allow create: if famMem(f) && wishOk(request.resource.data);
+      allow delete: if famMem(f) && resource.data.by == me();
+    }
+    // Điện thoại làm điều khiển tivi: mã 8 ký tự ngẫu nhiên do tivi tạo, chỉ chứa lệnh phím và danh sách nhà / họ cho tivi xem.
+    // Tivi chỉ vào được họ / nhà khi tự tạo tài liệu mem của mình (như người được mời), nên ai không có mã thì không thấy gì.
+    match /tvr/{code} {
+      allow read: if signed() && code.size() == 8;
+      allow create, update: if signed() && code.size() == 8 && request.resource.data.keys().hasOnly(['n', 'k', 'p', 'at'])
+        && request.resource.data.k is string && request.resource.data.k.size() <= 40
+        && (!('p' in request.resource.data) || request.resource.data.p.size() < 4000);
+    }
   }
 }
