@@ -306,5 +306,23 @@ service cloud.firestore {
         && request.resource.data.k is string && request.resource.data.k.size() <= 40
         && (!('p' in request.resource.data) || request.resource.data.p.size() < 4000);
     }
+    // Chủ đề sáng tạo (Thế giới rộng lớn): bài bắt buộc có chủ đề và người xem; chỉ bài có 'g' (cả thế giới) thì người lạ mới đọc được.
+    // Bài cho gia đình / họ hàng / bạn thân / đồng nghiệp sẽ được ghi thêm vào nhóm tương ứng khi có máy chủ. Báo cáo: worldPosts/{p}/rep/{uid}.
+    match /worldPosts/{p} {
+      allow read: if signed() && ('g' in resource.data.aud || resource.data.by == me());
+      allow create: if signed() && request.resource.data.by == me()
+        && request.resource.data.k in ['explore', 'learn', 'cook', 'beauty', 'kids', 'elders', 'green', 'craft']
+        && request.resource.data.aud is list && request.resource.data.aud.size() > 0 && request.resource.data.aud.hasOnly(['f', 'c', 'b', 'w', 'g'])
+        && request.resource.data.ti is string && request.resource.data.ti.size() <= 100
+        && request.resource.data.x is string && request.resource.data.x.size() <= 2000
+        && (!('imgs' in request.resource.data) || request.resource.data.imgs.size() <= 3) && request.resource.data.size() < 14;
+      allow delete: if signed() && resource.data.by == me();
+    }
+    match /worldPosts/{p}/rep/{u} {
+      allow create: if signed() && u == me() && request.resource.data.r in ['scam', 'ad', 'fake', 'rude', 'copy', 'other'];
+    }
+    match /worldPosts/{p}/thx/{u} {
+      allow create, delete: if signed() && u == me();
+    }
   }
 }
