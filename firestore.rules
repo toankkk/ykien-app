@@ -100,8 +100,11 @@ service cloud.firestore {
     match /clans/{c} {
       allow read: if clanMem(c);
       allow create: if signed() && request.resource.data.owner == me();
+      // Người trong họ sửa được cấu hình chung (tên, ngày giỗ); chỉ người giữ gia phả đổi được keep / gov (người giữ, kế nhiệm, xác nhận).
+      // Tự chuyển vai, kết quả bầu, gộp hai gia phả do Cloud Function làm (bỏ qua luật này).
       allow update: if clanMem(c) && request.resource.data.owner == resource.data.owner
-        && request.resource.data.j.size() < 100000;
+        && request.resource.data.j.size() < 100000
+        && (clanKeep(c) || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['keep', 'gov']));
       allow delete: if signed() && resource.data.owner == me();
     }
     match /clans/{c}/mem/{u} {
@@ -110,10 +113,44 @@ service cloud.firestore {
       allow delete: if signed() && u == me();
     }
     // Mỗi người trong sơ đồ là một mục (tên, năm sinh, ngày giỗ, ảnh nhỏ, chuyện kể).
+    // Người giữ gia phả: uid nằm trong clans/{c}.keep. Chưa có ai giữ thì người lập (owner) tạm giữ.
+    function clanKeep(c) { let d = get(/databases/$(db)/documents/clans/$(c)).data;
+      return signed() && (me() in d.get('keep', []) || (d.get('keep', []).size() == 0 && d.owner == me())); }
+    function myPid(c) { return get(/databases/$(db)/documents/clans/$(c)/mem/$(me())).data.get('pid', ''); }
+    // Mỗi người là một mục. Chỉ người giữ ghi thẳng; người khác gửi vào pend/ chờ duyệt.
+    // Ngoại lệ: tự sửa ô của mình (ảnh, điện thoại, sở thích) nhưng không đổi tên, bố mẹ, vợ / chồng.
     match /clans/{c}/items/{i} {
-      allow read, delete: if clanMem(c);
-      allow create, update: if clanMem(c) && request.resource.data.k == 'p'
-        && request.resource.data.j.size() < 400000;
+      allow read: if clanMem(c);
+      allow delete: if clanKeep(c);
+      allow create, update: if clanMem(c) && request.resource.data.k == 'p' && request.resource.data.j.size() < 400000
+        && (clanKeep(c) || (i == myPid(c) && resource != null && request.resource.data.n == resource.data.n
+          && request.resource.data.pa == resource.data.get('pa', '') && request.resource.data.sp == resource.data.get('sp', '')));
+    }
+    // Thay đổi chờ duyệt: ai trong họ cũng gửi được; người giữ duyệt (ghi items rồi xóa) hoặc người gửi rút lại.
+    match /clans/{c}/pend/{p} {
+      allow read: if clanMem(c);
+      allow create: if clanMem(c) && request.resource.data.by == me() && request.resource.data.j.size() < 400000;
+      allow delete: if clanKeep(c) || (clanMem(c) && resource.data.by == me());
+    }
+    // Lịch sử sửa: chỉ thêm, không ai sửa hay xóa.
+    match /clans/{c}/log/{l} {
+      allow read: if clanMem(c);
+      allow create: if clanMem(c) && request.resource.data.by == me() && request.resource.data.j.size() < 2000;
+    }
+    // Báo tin người giữ đã mất: mỗi tài khoản một tin (id = uid). Đủ 3 tin thì Cloud Function chuyển vai.
+    match /clans/{c}/rep/{u} {
+      allow read: if clanMem(c);
+      allow create, update, delete: if clanMem(c) && u == me() && request.resource.data.pid is string;
+    }
+    // Bầu người giữ: ai đã nhận ô của mình mới mở cuộc bầu / bỏ phiếu; mỗi tài khoản một phiếu (id = uid), đổi được tới hạn.
+    match /clans/{c}/el/{e} {
+      allow read: if clanMem(c);
+      allow create, update: if clanMem(c) && myPid(c) != '' && request.resource.data.j.size() < 20000;
+    }
+    match /clans/{c}/el/{e}/b/{u} {
+      allow read: if clanMem(c);
+      allow create, update: if clanMem(c) && u == me() && request.resource.data.pid == myPid(c)
+        && request.resource.data.c is string && request.time.toMillis() < get(/databases/$(db)/documents/clans/$(c)/el/$(e)).data.at + 21 * 86400000;
     }
     // Lời nhắn & kỷ niệm dành cho một người trong sơ đồ: người trong họ thêm, người viết tự xóa.
     match /clans/{c}/notes/{n} {

@@ -72,3 +72,21 @@ rồi trong trình duyệt: `localStorage.setItem('ykien-fb', JSON.stringify({pr
 - `pfc/{id}` `{to, by, n, k, x, ok}`: lời bạn bè góp vào hồ sơ; chủ hồ sơ duyệt rồi mới chép vào hồ sơ công bố.
 - `bfacc/{a_b}` `{a, b, an, bn, f, apf, bpf}`: lời mời bạn thân đã được b đồng ý. Danh sách bạn và vòng thân thiết chỉ lưu trên máy, không gửi lên máy chủ.
 - `teams/{tid}` `{owner, j:{n}}`, `teams/{tid}/mem/{máy}` `{n, bd, pf}`, `teams/{tid}/items/{id}` `{k, j}` với k = lunch, lv (phiếu), fund, fp (đã góp), swap, kudo, card, cm (lời trong thiệp).
+
+
+## Gia phả chung: người giữ gia phả, chờ duyệt, truyền vai, bầu chọn
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `clans/{c}.keep` | danh sách uid người giữ gia phả (luật dùng để cho ghi `items`) |
+| `clans/{c}.gov` | JSON: người giữ `{u,n,pid,br,st,how,since,last}`, kế nhiệm `succ`, số tháng vắng `idle` (3/6/12), lịch sử các đời `hist`, xác nhận `vf`, truyền vai `ho` |
+| `clans/{c}/pend/{id}` | thay đổi chờ duyệt `{j:{n,u,pid,at,br,ops:[{op,p,old}]}}` |
+| `clans/{c}/log/{id}` | lịch sử sửa, chỉ thêm |
+| `clans/{c}/rep/{uid}` | báo tin người giữ đã mất `{pid,n}` |
+| `clans/{c}/el/{e}`, `el/{e}/b/{uid}` | cuộc bầu (ứng viên, hạn) và phiếu `{pid người bầu, c ứng viên}` |
+
+Cloud Function chạy mỗi ngày (`clanSuccession`, chưa viết):
+1. Người giữ chính không vào app quá `idle` tháng (theo `mem/{uid}.at`) và có người kế nhiệm đã nhận lời: ghi `gov.ho`, sau 14 ngày chuyển vai (ghi `keep`, `gov.hist`).
+2. Đủ 3 tin báo mất (hoặc 1 người giữ khác báo): chuyển ngay cho người kế nhiệm; không có thì để cả họ bầu.
+3. Cuộc bầu hết hạn: đếm phiếu (chỉ phiếu của người đã nhận ô, còn sống, từ 16 tuổi), cần ≥ 1/3 số người, thiếu thì kéo dài 7 ngày một lần; bằng phiếu thì người vai trên; thêm người thắng vào `gov.keep` ở trạng thái chờ nhận vai.
+4. Gộp hai gia phả trùng khi người giữ của cả hai bên đồng ý (`clanMerge`).
