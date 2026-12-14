@@ -290,6 +290,8 @@ nav button.on svg{background:color-mix(in srgb,var(--rc) 16%,transparent);border
 .sfchips button.on{background:#2f7a4a;color:#fff;border-color:#2f7a4a}
 .dmbtn{border-color:color-mix(in srgb,var(--co) 45%,var(--line))!important;background:var(--co2)!important;font-weight:700!important}
 :root[data-ring=g]{--co:#2f6f94;--co2:light-dark(#e3f0f8,#1b2a35)}
+.sfsm{display:grid;gap:8px;margin-top:12px}.sfsm label{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:600;min-height:50px}.sfsm input{width:22px;height:22px;accent-color:#2f7a4a;flex:none}.sfsm label.on{border-color:#2f7a4a;background:light-dark(#e6f3ea,#1d3125)}
+.sfsmq{font-weight:700;margin:0 0 4px}
 </style>
 </head>
 <body>
@@ -4513,7 +4515,7 @@ Object.assign(I18N.vi,{sf_quote:'Mình khỏe, mình vui, sống tử tế thì 
  sf_health:'Sức khỏe hôm nay',sf_water:'Nước',sf_water_u:'{n}/{g} cốc',sf_sleep:'Giấc ngủ đêm qua',sf_sleep_u:'{n} giờ',sf_walk:'Đi bộ, vận động',sf_walk_u:'{n} phút',
  sf_meds:'Thuốc của tôi',sf_meds_none:'Chưa có. Thêm thuốc hoặc vitamin bạn uống hằng ngày để nhớ uống đúng giờ.',sf_med_add:'+ Thêm thuốc',sf_med_n:'Tên thuốc',sf_med_ph:'VD: Vitamin D, thuốc huyết áp',sf_med_t:'Giờ uống',sf_med_taken:'Đã uống',sf_med_due:'Chưa uống',
  sf_mood:'Tâm trạng & lòng biết ơn',sf_mood_q:'Cảm xúc hôm nay',sf_gr:'Hôm nay mình biết ơn điều gì?',sf_gr_ph:'VD: Mẹ gọi điện hỏi thăm, trời mát, được đồng nghiệp giúp',sf_gr_save:'Lưu lời biết ơn',sf_gr_ok:'Đã lưu. Cảm ơn bạn đã dừng lại một chút 🌿',sf_week:'7 ngày qua',
- sf_kind:'Sống tử tế',sf_kind_s:'Gieo nhân lành, gặt quả ngọt. Ghi lại việc tốt nhỏ để thấy mình đang sống tử tế. Không xếp hạng, không ai so sánh.',sf_kind_ph:'Hôm nay mình đã làm điều tốt gì?',sf_kind_add:'Ghi lại',sf_kind_n:'Tuần này bạn đã ghi {n} việc tốt.',sf_kind_none:'Chưa ghi việc nào tuần này.',
+ sf_kind:'Cho đi để thấy mình sống ý nghĩa',sf_kind_smile:'😊 Đôi khi bạn cười cũng làm thế giới tốt đẹp hơn. Hôm nay bạn cười bao nhiêu lần?',sf_kind_s:'Gieo nhân lành, gặt quả ngọt. Ghi lại những điều nhỏ bạn đã cho đi. Không xếp hạng, không ai so sánh.',sf_sm_lo:'Nay bạn cười dưới 5 lần',sf_sm_hi:'Nay bạn cười trên 5 lần',sf_sm_lo_m:'Cố lên bạn nhé, ngày mai bạn cười nhiều hơn nhé. Nụ cười của bạn làm thế giới tốt đẹp hơn.',sf_sm_hi_m:'Chúc mừng bạn và cảm ơn bạn đã cho thế giới 1 ngày vui vẻ.',sf_kind_ph:'Hôm nay mình đã làm điều tốt gì?',sf_kind_add:'Ghi lại',sf_kind_n:'Tuần này bạn đã ghi {n} việc tốt.',sf_kind_none:'Chưa ghi việc nào tuần này.',
  sf_k_parents:'Gọi bố mẹ',sf_k_help:'Giúp một người',sf_k_patient:'Nhẫn nhịn, không nóng giận',sf_k_share:'Chia sẻ, cho đi',sf_k_green:'Bảo vệ môi trường',sf_k_thanks:'Nói lời cảm ơn',
  sf_dream:'Ước mơ & việc nhỏ mỗi tuần',sf_dream_none:'Bạn chưa ghi ước mơ.',sf_dream_edit:'Ghi ước mơ trong Hồ sơ của tôi',sf_goal_ph:'Việc nhỏ tuần này, VD: để dành 200 nghìn',sf_goal_add:'Thêm việc',sf_goal_none:'Chia ước mơ thành việc nhỏ làm được trong tuần.',sf_goal_n:'Tuần này: {a}/{b} việc xong',
  sf_more:'Của riêng tôi',sf_sub:'💧 {w}/{g} cốc · {m}',sf_sub0:'Sức khỏe, tâm trạng, lòng biết ơn, ước mơ',
@@ -4523,7 +4525,7 @@ Object.assign(I18N.en,{sf_quote:'When you are healthy, happy and kind, you can c
  sf_health:'Health today',sf_water:'Water',sf_water_u:'{n}/{g} glasses',sf_sleep:'Sleep last night',sf_sleep_u:'{n} h',sf_walk:'Walking, exercise',sf_walk_u:'{n} min',
  sf_meds:'My medicine',sf_meds_none:'None yet. Add the medicine or vitamins you take daily so you remember on time.',sf_med_add:'+ Add medicine',sf_med_n:'Name',sf_med_ph:'e.g. Vitamin D, blood pressure pill',sf_med_t:'Time',sf_med_taken:'Taken',sf_med_due:'Not yet',
  sf_mood:'Mood & gratitude',sf_mood_q:'Today’s mood',sf_gr:'What am I grateful for today?',sf_gr_ph:'e.g. Mum called, cool weather, a colleague helped me',sf_gr_save:'Save',sf_gr_ok:'Saved. Thanks for pausing for a moment 🌿',sf_week:'Last 7 days',
- sf_kind:'Living kindly',sf_kind_s:'Sow kindness, reap good things. Note small good deeds to see yourself living kindly. No ranking, no comparing.',sf_kind_ph:'What good thing did I do today?',sf_kind_add:'Note it',sf_kind_n:'This week you noted {n} good deeds.',sf_kind_none:'Nothing noted this week yet.',
+ sf_kind:'Give, and feel your life is meaningful',sf_kind_smile:'😊 Sometimes a smile makes the world better. How many times did you smile today?',sf_kind_s:'Sow kindness, reap good things. Note the small things you gave. No ranking, no comparing.',sf_sm_lo:'I smiled fewer than 5 times today',sf_sm_hi:'I smiled more than 5 times today',sf_sm_lo_m:'Keep going, smile a bit more tomorrow. Your smile makes the world better.',sf_sm_hi_m:'Congratulations, and thank you for giving the world a happy day.',sf_kind_ph:'What good thing did I do today?',sf_kind_add:'Note it',sf_kind_n:'This week you noted {n} good deeds.',sf_kind_none:'Nothing noted this week yet.',
  sf_k_parents:'Called my parents',sf_k_help:'Helped someone',sf_k_patient:'Stayed patient',sf_k_share:'Shared, gave',sf_k_green:'Cared for nature',sf_k_thanks:'Said thank you',
  sf_dream:'Dreams & small weekly steps',sf_dream_none:'You haven’t written a dream yet.',sf_dream_edit:'Write it in My profile',sf_goal_ph:'A small step this week, e.g. save 200k',sf_goal_add:'Add',sf_goal_none:'Break your dream into small steps you can do this week.',sf_goal_n:'This week: {a}/{b} done',
  sf_more:'Just for me',sf_sub:'💧 {w}/{g} glasses · {m}',sf_sub0:'Health, mood, gratitude, dreams',
@@ -4541,7 +4543,7 @@ V.self=()=>{const s=SF(),d=sfD(),F=FM(),fd=fDay(),wk=sfWeek(),p=PF();
  const week=[];for(let i=6;i>=0;i--){const k=dAdd(fd,-i),x=s.days[k];week.push(`<span title="${esc(k)}${x&&x.gr?': '+esc(x.gr):''}">${x&&x.mood!=null?SF_MOOD[x.mood]:'·'}<small>${pYmd(k)[2]}</small></span>`)}
  const deeds=s.deeds.filter(x=>x.d>=wk),goals=s.goals.filter(g=>g.wk===wk);
  return `<h1>🌱 ${t('rg_s')}</h1><p class="sfq">${t('sf_quote')}</p>
- <section class="sfbox"><h2>${t('sf_ck')}</h2>${ck}</section>
+ <section class="sfbox"><h2>${t('sf_ck')}</h2>${ck}<div class="sfsm">${['lo','hi'].map(k=>`<label class="${d.sm===k?'on':''}"><input type="checkbox" data-sfsm="${k}" ${d.sm===k?'checked':''}> 😊 ${t('sf_sm_'+k)}</label>`).join('')}</div></section>
  <section class="sfbox"><h2>💪 ${t('sf_health')}</h2>
   <div class="sfwater" aria-label="${esc(t('sf_water'))}">${Array.from({length:s.wg},(_,i)=>`<button data-sfw="${i+1}" class="${i<d.w?'on':''}" aria-label="${i+1}">💧</button>`).join('')}</div><p class="mut" style="margin:2px 0 8px">${t('sf_water')}: ${t('sf_water_u',{n:d.w,g:s.wg})}</p>
   ${step('sf_sleep','sl',t('sf_sleep_u',{n:d.sl==null?'—':d.sl}),'sl|-0.5','sl|0.5')}${step('sf_walk','wk',t('sf_walk_u',{n:d.wk}),'wk|-10','wk|10')}
@@ -4550,7 +4552,7 @@ V.self=()=>{const s=SF(),d=sfD(),F=FM(),fd=fDay(),wk=sfWeek(),p=PF();
  <section class="sfbox"><h2>🌤️ ${t('sf_mood')}</h2><p class="mut" style="margin:0 0 6px">${t('sf_mood_q')}</p><div class="sfmood">${SF_MOOD.map((m,i)=>`<button data-sfmood="${i}" class="${d.mood===i?'on':''}">${m}</button>`).join('')}</div>
   <label class="sfl" for="sfgr">🙏 ${t('sf_gr')}</label><textarea id="sfgr" rows="2" maxlength="200" placeholder="${esc(t('sf_gr_ph'))}">${esc(d.gr)}</textarea><button class="btn sm" style="margin-top:6px" data-sfgr>${t('sf_gr_save')}</button>
   <p class="mut" style="margin:12px 0 4px">${t('sf_week')}</p><div class="sfweek">${week.join('')}</div></section>
- <section class="sfbox"><h2>🤲 ${t('sf_kind')}</h2><p class="mut">${t('sf_kind_s')}</p><div class="sfchips">${SF_KIND.map(k=>`<button data-sfkind="${k}">${t('sf_k_'+k)}</button>`).join('')}</div>
+ <section class="sfbox"><h2>🤲 ${t('sf_kind')}</h2><p class="sfsmq">${t('sf_kind_smile')}</p><p class="mut">${t('sf_kind_s')}</p><div class="sfchips">${SF_KIND.map(k=>`<button data-sfkind="${k}">${t('sf_k_'+k)}</button>`).join('')}</div>
   <div class="row" style="margin-top:8px"><input id="sfkx" maxlength="140" placeholder="${esc(t('sf_kind_ph'))}"><button class="btn sm" style="width:auto" data-sfkind="">${t('sf_kind_add')}</button></div>
   <p class="mut">${deeds.length?t('sf_kind_n',{n:deeds.length}):t('sf_kind_none')}</p>${deeds.slice(0,6).map(x=>`<div class="sfdeed">🌼 ${esc(x.x)} <small>${esc(dLabel(x.d))}</small></div>`).join('')}</section>
  <section class="sfbox"><h2>✨ ${t('sf_dream')}</h2>${p.mo?`<p class="sfdream">“${esc(p.mo)}”</p>`:`<p class="mut">${t('sf_dream_none')}</p>`}<button class="lnk" data-go="pf">${p.mo?'✏️ '+t('pf'):t('sf_dream_edit')}</button>
@@ -4574,7 +4576,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-sfck],[da
  if('sfgr' in x){d.gr=($('#sfgr')?.value||'').trim().slice(0,200);save();toast(t('sf_gr_ok'));return}
  if('sfkind' in x){const tx=x.sfkind?t('sf_k_'+x.sfkind):($('#sfkx')?.value||'').trim();if(!tx)return;s.deeds.unshift({id:'k'+uid(),x:tx.slice(0,140),d:fDay()});s.deeds=s.deeds.slice(0,400);save();render();toast('🌼');return}
  if('sfgadd' in x){const tx=($('#sfgx')?.value||'').trim();if(!tx)return;s.goals.push({id:'g'+uid(),x:tx.slice(0,100),wk:sfWeek(),ok:0});save();render();return}});
-document.addEventListener('change',e=>{const el=e.target.closest('[data-sfgoal]');if(!el)return;const g=SF().goals.find(z=>z.id===el.dataset.sfgoal);if(g){g.ok=el.checked?1:0;save();render()}});
+document.addEventListener('change',e=>{const m=e.target.closest('[data-sfsm]');if(m){const d=sfD(),k=m.dataset.sfsm;d.sm=m.checked?k:null;save();render();if(d.sm)modal(`<div style="text-align:center"><div style="font-size:56px">${k==='hi'?'🎉':'😊'}</div><p style="font-size:19px;font-weight:700;line-height:1.45">${t('sf_sm_'+k+'_m')}</p><button class="btn" data-close>${t('close')}</button></div>`);return}
+ const el=e.target.closest('[data-sfgoal]');if(!el)return;const g=SF().goals.find(z=>z.id===el.dataset.sfgoal);if(g){g.ok=el.checked?1:0;save();render()}});
 /* "Hôm nay" trên trang chủ: thêm nhắc của vòng Bản thân */
 {const _t=rgToday;rgToday=function(){const out=_t(),d=SF().days[fDay()]||{},now=fHM(),h=new Date().getHours();
  if(!d.ck)out.push({r:'s',o:-0.5,ic:'🌱',x:t('rg_t_ck'),go:'data-go="self"'});
