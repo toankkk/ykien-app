@@ -234,13 +234,13 @@ nav button.on svg{background:color-mix(in srgb,var(--rc) 16%,transparent);border
 .rgt .ic{font-size:24px;flex:none;width:30px;text-align:center}.rgt .tx{flex:1;font-weight:600;line-height:1.3}.rgt small{display:block;font-weight:500;color:var(--mut);font-size:14px}
 .rgt i{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--rc);border-radius:99px;padding:2px 8px;flex:none}
 .rgt.warn{background:light-dark(#fdeceb,#3a2321)}.rgt.warn .tx{color:light-dark(#8e2a20,#ffb4a8)}
-.rgsvg{display:block;width:100%;max-width:290px;margin:6px auto 4px;user-select:none}
+.rgsvg{display:block;width:100%;max-width:320px;margin:6px auto 4px;user-select:none}
 .rgsvg g{cursor:pointer;outline:none}
 .rgc{fill:color-mix(in srgb,var(--rc) 12%,var(--bg));stroke:var(--rc);stroke-width:2.5;transition:fill .15s}
 .rgc.in{fill:var(--rc)}
 .rgsvg g:hover .rgc,.rgsvg g:focus-visible .rgc{fill:color-mix(in srgb,var(--rc) 26%,var(--bg))}.rgsvg g:hover .rgc.in,.rgsvg g:focus-visible .rgc.in{fill:color-mix(in srgb,var(--rc) 85%,#000)}
 .rgsvg g:focus-visible .rgc{stroke-width:5}
-.rgl{font:700 13.5px "Be Vietnam Pro",system-ui,sans-serif;fill:light-dark(var(--rc),#fff);pointer-events:none}.rgl.w{fill:#fff;font-size:16px}
+.rgl{font:700 15px "Be Vietnam Pro",system-ui,sans-serif;fill:light-dark(var(--rc),#fff);pointer-events:none}.rgl.w{fill:#fff;font-size:16px}
 .rgcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .rgcard{border:0;border-top:5px solid var(--rc);background:color-mix(in srgb,var(--rc) 9%,var(--bg));border-radius:16px;padding:12px;text-align:left;cursor:pointer;min-height:112px;display:flex;flex-direction:column;gap:2px}
 .rgcard.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:12px}.rgcard.wide>span:last-child{display:flex;flex-direction:column}.rgcard .ic{font-size:28px}.rgcard b{font-size:18px;color:light-dark(var(--rc),#fff)}.rgcard small{font-size:14px;color:var(--mut);line-height:1.3}
@@ -288,6 +288,8 @@ nav button.on svg{background:color-mix(in srgb,var(--rc) 16%,transparent);border
 .drnote{background:light-dark(#eef0fa,#22253a);border-radius:12px;padding:8px 12px;font-weight:600}
 .drvisl{display:grid;gap:6px}.drvisl label{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px;cursor:pointer}
 .sfchips button.on{background:#2f7a4a;color:#fff;border-color:#2f7a4a}
+.dmbtn{border-color:color-mix(in srgb,var(--co) 45%,var(--line))!important;background:var(--co2)!important;font-weight:700!important}
+:root[data-ring=g]{--co:#2f6f94;--co2:light-dark(#e3f0f8,#1b2a35)}
 </style>
 </head>
 <body>
@@ -4398,7 +4400,7 @@ function vcGrab(){const v=s=>$(s)?.value;if($('#vcpn'))vcPF.n=v('#vcpn');if($('#
 Object.assign(I18N.vi,{rg_s:'Bản thân',rg_f:'Gia đình',rg_c:'Họ hàng',rg_b:'Bạn thân',rg_w:'Đồng nghiệp',rg_m:'Thêm',nav_more:'Thêm',rg_home:'Trang chủ',
  rg_hi_m:'Chào buổi sáng',rg_hi_a:'Chào buổi chiều',rg_hi_e:'Chào buổi tối',rg_lunar:'âm lịch {d}/{m}',
  rg_today:'Hôm nay',rg_today_none:'Hôm nay chưa có gì cần nhắc. Mọi người bình an 🌿',rg_today_more:'Xem thêm {n} việc',rg_today_less:'Thu gọn',
- rg_rings:'Các vòng của bạn',rg_rings_s:'Bản thân ở giữa: mình khỏe, mình vui thì mới chăm lo được cho người thân. Chạm vào một vòng để vào vòng đó.',
+ rg_rings:'Các vòng của bạn',rg_rings_s:'Bản thân ở giữa: mình khỏe, mình vui thì mới chăm lo được cho người thân, rồi lan ra tới thế giới rộng lớn. Chạm vào một vòng để vào vòng đó.',
  rg_f_s0:'Tạo nhóm nhà mình, bố mẹ báo khỏe mỗi sáng',rg_c_s0:'Lập sơ đồ họ như gia phả',rg_b_s0:'Vẽ sơ đồ bạn thân của riêng bạn',rg_w_s0:'Tạo nhóm cho phòng, cho ca làm',
  rg_c_s:'{x} · {n} người',rg_b_s:'{n} bạn thân',rg_w_s:'{n} nhóm · {x}',
  rg_together:'Cùng nhau làm',rg_all:'Tất cả tiện ích',rg_all_s:'Khảo sát, thuê đồ, chọn mua đồ…',
@@ -4439,7 +4441,7 @@ ADS.free.splice(ADS.free.indexOf('home'),1,'sv','more');
 const RG={s:{ic:'🌱',c:'#2f7a4a'},f:{ic:'🏡',c:'#b23a2c'},c:{ic:'🌳',c:'#8a5a12'},b:{ic:'💛',c:'#b0500a'},w:{ic:'👔',c:'#2563a6'},m:{ic:'🧰',c:'#55606b'}};
 const RG_V={self:'s',pf:'s',famstart:'f',famp:'f',famc:'f',famcal:'f',famev:'f',famfund:'f',famcare:'f',famalb:'f',famper:'f',famcomp:'f',
  clanstart:'c',clan:'c',clanp:'c',clancal:'c',clanxh:'c',clantet:'c',bf:'b',bfp:'b',co:'w',cot:'w',home:''};
-const ringOf=(v=view,a=arg)=>v==='me'?'m':v==='jr'?(String(a||'f').startsWith('c')?'c':'f'):(v==='vcall'||v==='vcplan')?(a==='f'?'f':'c'):(v in RG_V?RG_V[v]:'m');
+const ringOf=(v=view,a=arg)=>v==='dream'?String(a||'g').split('|')[0]:v==='me'?'m':v==='jr'?(String(a||'f').startsWith('c')?'c':'f'):(v==='vcall'||v==='vcplan')?(a==='f'?'f':'c'):(v in RG_V?RG_V[v]:'m');
 const rgGo={s:'data-go="self"',f:'data-fhome',c:'data-clhome',b:'data-bfhome',w:'data-cohome',m:'data-go="more"'};
 const RG_ICON={s:'<circle cx="12" cy="12" r="8.5"/><path d="M12 16.5v-5M12 11.5c0-2.5 2-4 4.2-4-.1 2.5-1.8 4-4.2 4zM12 13c0-2-1.6-3.2-3.4-3.2.1 2 1.4 3.2 3.4 3.2z"/>',f:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M12 18s-3.5-2-3.5-4.2a1.8 1.8 0 0 1 3.5-.6 1.8 1.8 0 0 1 3.5.6C15.5 16 12 18 12 18z"/>',
  c:'<path d="M12 21v-7"/><circle cx="12" cy="8" r="5"/><circle cx="6" cy="13" r="3"/><circle cx="18" cy="13" r="3"/>',
@@ -4448,7 +4450,7 @@ const RG_ICON={s:'<circle cx="12" cy="12" r="8.5"/><path d="M12 16.5v-5M12 11.5c
 {const _n=renderNav;renderNav=function(){_n();const r=ringOf();document.documentElement.dataset.ring=r||'h';
  $('#nav').innerHTML=['s','f','c','b','w','m'].map(k=>`<button ${rgGo[k]} class="${r===k?'on':''}" style="--rc:${RG[k].c}" ${r===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${RG_ICON[k]}</svg>${t(k==='m'?'nav_more':'rg_'+k)}</button>`).join('');
  const city=$('#citySel');if(city&&!['sv','survey','res','create','rent','ritem','rnew','rmine','me'].includes(view))city.remove();
- const sp=$('#hdr>span');if(sp&&['s','f','c','b','w'].includes(r))sp.querySelector('.chip.y')?.remove();
+ const sp=$('#hdr>span');if(sp&&['s','f','c','b','w','g'].includes(r))sp.querySelector('.chip.y')?.remove();
  if(sp&&view!=='home')sp.insertAdjacentHTML('afterbegin',`<button class="chip" data-go="home" aria-label="${esc(t('rg_home'))}">🏠${$('#citySel')?'':' '+t('rg_home')}</button>`);
  if(sp&&!$('#citySel')&&!['self','pf'].includes(view))sp.querySelector('#langSel')?.insertAdjacentHTML('beforebegin',`<button class="chip" data-go="self" aria-label="${esc(t('rg_s'))}">🌱</button>`)}}
 /* Dải tên vòng ở đầu mỗi màn hình trong vòng: nhìn là biết mình đang ở đâu (tên giống hệt nút ở thanh dưới). */
@@ -4473,8 +4475,8 @@ function rgToday(){const out=[],fd=fDay(),F=FM();
 let rgMore=false;
 function rgSvg(){/* 4 vòng tròn đồng tâm, chạm vào vòng nào mở vòng đó */
  const R=[['w',156,'#2563a6'],['b',128,'#b0500a'],['c',100,'#8a5a12'],['f',72,'#b23a2c']],lab=(k,r)=>`<text x="160" y="${160-r+20}" text-anchor="middle" class="rgl">${RG[k].ic} ${esc(t('rg_'+k))}</text>`;
- return `<svg class="rgsvg" viewBox="0 0 320 320" role="group" aria-label="${esc(t('rg_rings'))}">${R.map(([k,r,c])=>`<g ${rgGo[k]} role="button" tabindex="0" aria-label="${esc(t('rg_'+k))}" style="--rc:${c}"><circle cx="160" cy="160" r="${r}" class="rgc"/>${lab(k,r)}</g>`).join('')}
- <g data-go="self" role="button" tabindex="0" aria-label="${esc(t('rg_s'))}" style="--rc:#2f7a4a"><circle cx="160" cy="160" r="44" class="rgc in"/><text x="160" y="155" text-anchor="middle" class="rgl w" style="font-size:20px">🌱</text><text x="160" y="177" text-anchor="middle" class="rgl w" style="font-size:14px">${esc(t('rg_s'))}</text></g></svg>`}
+ return `<svg class="rgsvg" viewBox="-26 -26 372 372" role="group" aria-label="${esc(t('rg_rings'))}"><defs><radialGradient id="rgsky"><stop offset="78%" stop-color="#9fd0ec" stop-opacity=".05"/><stop offset="100%" stop-color="#6fb2dc" stop-opacity=".35"/></radialGradient></defs><g data-go="dream" data-arg="g" role="button" tabindex="0" aria-label="${esc(t('rg_g'))}" style="--rc:#2f6f94"><circle cx="160" cy="160" r="184" fill="url(#rgsky)" stroke="#6fa9cc" stroke-width="1.5" stroke-dasharray="3 5"/><text x="160" y="-6" text-anchor="middle" class="rgl">🌏 ${esc(t('rg_g'))}</text></g>${R.map(([k,r,c])=>`<g ${rgGo[k]} role="button" tabindex="0" aria-label="${esc(t('rg_'+k))}" style="--rc:${c}"><circle cx="160" cy="160" r="${r}" class="rgc"/>${lab(k,r)}</g>`).join('')}
+ <g data-go="self" role="button" tabindex="0" aria-label="${esc(t('rg_s'))}" style="--rc:#2f7a4a"><circle cx="160" cy="160" r="44" class="rgc in"/><text x="160" y="155" text-anchor="middle" class="rgl w" style="font-size:20px">🌱</text><text x="160" y="178" text-anchor="middle" class="rgl w" style="font-size:15px">${esc(t('rg_s'))}</text></g></svg>`}
 V.home=()=>{const h=new Date().getHours(),nm=pfName()||S.user.name||'',fd=fDay();let lu='';try{const l=lunarOf(fd);lu=' · '+t('rg_lunar',{d:l[0],m:l[1]})}catch(e){}
  const dt=new Date().toLocaleDateString(LOCALE[S.lang].loc,{weekday:'long',day:'numeric',month:'numeric'});
  const td=rgToday(),show=rgMore?td:td.slice(0,5),F=FM(),cl=CLS().list,cc=cl.find(x=>x.id===CLS().cur)||cl[0],B=BF().list,T=CO().teams;
@@ -4483,7 +4485,7 @@ V.home=()=>{const h=new Date().getHours(),nm=pfName()||S.user.name||'',fd=fDay()
  return `<div class="rghi"><h1>${t(h<11?'rg_hi_m':h<18?'rg_hi_a':'rg_hi_e')}${nm?', '+esc(nm):''}</h1><p class="mut" style="margin:0">${esc(dt)}${esc(lu)}</p></div>
  <section class="rgtoday" aria-label="${esc(t('rg_today'))}"><h2>☀️ ${t('rg_today')}</h2>${td.length?show.map(x=>`<button class="rgt${x.warn?' warn':''}" ${x.go} style="--rc:${RG[x.r].c}"><span class="ic">${x.ic}</span><span class="tx">${esc(x.x)}${x.w?`<small>${esc(x.w)}</small>`:''}</span><i>${esc(t('rg_'+x.r))}</i></button>`).join('')+(td.length>5?`<button class="lnk" data-rgmore>${rgMore?t('rg_today_less'):t('rg_today_more',{n:td.length-5})}</button>`:''):`<p class="mut">${t('rg_today_none')}</p>`}</section>
  <h2>${t('rg_rings')}</h2><p class="mut" style="margin-top:-4px">${t('rg_rings_s')}</p>${rgSvg()}
- <div class="rgcards"><button class="rgcard wide" data-go="self" style="--rc:${RG.s.c}"><span class="ic">${RG.s.ic}</span><span><b>${t('rg_s')}</b><small>${esc(slfSub())}</small></span></button>${['f','c','b','w'].map(k=>`<button class="rgcard" ${rgGo[k]} style="--rc:${RG[k].c}"><span class="ic">${RG[k].ic}</span><b>${t('rg_'+k)}</b><small>${esc(sub[k])}</small></button>`).join('')}</div>
+ <div class="rgcards"><button class="rgcard wide" data-go="self" style="--rc:${RG.s.c}"><span class="ic">${RG.s.ic}</span><span><b>${t('rg_s')}</b><small>${esc(slfSub())}</small></span></button>${['f','c','b','w'].map(k=>`<button class="rgcard" ${rgGo[k]} style="--rc:${RG[k].c}"><span class="ic">${RG[k].ic}</span><b>${t('rg_'+k)}</b><small>${esc(sub[k])}</small></button>`).join('')}<button class="rgcard wide" data-go="dream" data-arg="g" style="--rc:${RG.g.c}"><span class="ic">${RG.g.ic}</span><span><b>${t('rg_g')}</b><small>${t('rg_g_s')}</small></span></button></div>
  <h2>${t('rg_together')}</h2><div class="rgtools"><button data-qkopen><span>⚡</span>${t('qk')}</button><button data-go="picker"><span>🎡</span>${t('tool_picker')}</button>${F.fid?`<button data-go="vcall" data-arg="f"><span>📹</span>${t('rg_call_f')}</button>`:''}<button data-go="more"><span>🧰</span>${t('rg_all')}</button></div>`};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-rgmore]');if(!el)return;rgMore=!rgMore;render()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.rgsvg g[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
@@ -4501,7 +4503,7 @@ const rgStrip=k=>{const b=(go,ic,x)=>`<button ${go}><span>${ic}</span>${x}</butt
   c:[b('data-qkopen','⚡',t('rg_qk_c')),b('data-go="picker"','🎡',t('rg_pick_c'))],
   b:[b('data-qkopen','🍜',t('rg_qk_b')),b('data-go="picker"','🎡',t('rg_pick_b')),b('data-go="rent"','🧳',t('rg_rent_b'))],
   w:[b('data-go="picker"','🎡',t('rg_pick_w')),b('data-qkopen','⚡',t('rg_qk_w'))]}[k];
- return `<h2>${t('rg_tools')}</h2><div class="rgtools">${L_.join('')}</div>`};
+ return `<h2>${t('rg_tools')}</h2><div class="rgtools"><button class="dmbtn" data-go="dream" data-arg="${k}"><span>✨</span>${t('dm_'+k)}</button>${L_.join('')}</div>`};
 [['famp','f'],['famc','f'],['clan','c'],['bf','b'],['co','w']].forEach(([v,k])=>{const _v=V[v];V[v]=()=>{const h=_v();return /data-(fcreate|clcreate|conew)\b/.test(h)?h:h+rgStrip(k)}});
 /* ===== Bản thân (MH-57): vòng ở giữa. Mình khỏe, mình vui thì mới chăm lo được cho người khác.
  Sức khỏe (nước, ngủ, đi bộ, thuốc của tôi, báo khỏe 1 chạm), tâm trạng + 1 câu biết ơn mỗi tối, sống tử tế (chỉ mình xem, không xếp hạng),
@@ -4609,7 +4611,10 @@ Object.assign(I18N.en,{dr_t:'Dreams & small steps',dr_s:'Big dreams on top, brok
  dr_rv_s:'{a}/{b} small steps done.',dr_rv_1:'🌱 Just started',dr_rv_2:'🌿 Growing',dr_rv_3:'🌳 Steady',dr_rv_ok:'Thanks for looking back. Every small step counts 🌿'});
 const DR_LV=['life','youth','year','month','week','tmr'];
 const drKey=lv=>{const d=fDay();return lv==='year'?d.slice(0,4):lv==='month'?d.slice(0,7):lv==='week'?sfWeek():lv==='tmr'?dAdd(d,1):lv==='today'?d:''};
-function DRS(){const s=SF();if(!s.dreams){s.dreams=[];(s.goals||[]).forEach(g=>s.dreams.push({id:g.id,lv:'week',per:g.wk,x:g.x,ok:g.ok,vis:'me'}))}if(!s.drrv)s.drrv={};return s.dreams}
+let drSc='s',drWho=null;// vòng đang xem ước mơ: s bản thân, f gia đình, c họ hàng, b bạn thân, w đồng nghiệp, g thế giới
+function DRA(){const s=SF();if(!s.dreams){s.dreams=[];(s.goals||[]).forEach(g=>s.dreams.push({id:g.id,lv:'week',per:g.wk,x:g.x,ok:g.ok,vis:'me'}))}if(!s.drrv)s.drrv={};return s.dreams}
+const drScOf=x=>x.sc||'s';
+function DRS(){return DRA().filter(x=>drScOf(x)===drSc&&!x.who)}
 /* Việc của "Ngày mai" hôm qua thành việc của hôm nay */
 const drAt=(lv,per)=>DRS().filter(x=>x.lv===(lv==='today'?'tmr':lv)&&(x.per||'')===(per??drKey(lv)));
 const drTitle=x=>{const y=DRS().find(z=>z.id===x.for);return y?y.x:''};
@@ -4620,46 +4625,48 @@ const drSub=lv=>lv==='life'?t('dr_life_s'):lv==='youth'?drYouth():lv==='week'?t(
 let drEd=null;// {lv} đang thêm hoặc {id} đang sửa
 function drRow(x,lv){const k=drKids(x),kd=k.filter(z=>z.ok).length,big=['life','youth','year','month'].includes(lv),bud=x.bud;
  return `<div class="drit ${x.ok?'dn':''}">${lv==='life'?'<span class="drst">✨</span>':`<input type="checkbox" data-drok="${x.id}" ${x.ok?'checked':''} aria-label="${esc(x.x)}">`}
- <div class="drx"><b>${esc(x.x)}</b>${x.for&&drTitle(x)?`<small class="drfor">${esc(t('dr_serves',{x:drTitle(x)}))}</small>`:''}${k.length?`<small>${t('dr_steps',{a:kd,b:k.length})}</small>`:''}
- ${big?`<span class="drmeta"><button class="drvis" data-drbud="${x.id}">${x.vis==='all'?t('dr_vis_all'):x.vis==='bud'?t('dr_vis_bud'):t('dr_vis_me')}${bud?' · 👥 '+esc(bud):''}</button></span>`:''}</div>
+ <div class="drx"><b>${esc(x.x)}</b>${x.for&&drTitle(x)?`<small class="drfor">${esc(t('dr_serves',{x:drTitle(x)}))}</small>`:''}${x.by?`<small>👤 ${esc(x.by)}</small>`:''}${x.cat?`<small>🏷️ ${esc(t('dr_cat_'+x.cat))}</small>`:''}${k.length?`<small>${t('dr_steps',{a:kd,b:k.length})}</small>`:''}
+ ${big?`<span class="drmeta"><button class="drvis" data-drbud="${x.id}">${drVisL(x.vis||'me')}${bud?' · 👥 '+esc(bud):''}</button></span>`:''}</div>
  <button class="lnk" data-dred="${x.id}" aria-label="${esc(t('dr_edit'))}">✏️</button></div>`}
 function drForm(lv,x){const up=DR_LV.slice(0,DR_LV.indexOf(lv)),opts=DRS().filter(z=>up.includes(z.lv)&&(z.lv==='life'||z.lv==='youth'||(z.per||'')===drKey(z.lv)));
  return `<div class="drform"><input id="drx" maxlength="120" value="${esc(x?x.x:'')}" placeholder="${esc(t(lv==='life'?'dr_ph_life':lv==='tmr'?'dr_ph_tmr':'dr_ph'))}">
  ${opts.length?`<label for="drfor">${t('dr_for')}</label><select id="drfor"><option value="">${t('dr_for_none')}</option>${opts.map(z=>`<option value="${z.id}" ${(x?x.for:(opts.find(o=>o.lv===up[up.length-1])||{}).id)===z.id?'selected':''}>${esc(drLbl(z.lv))}: ${esc(z.x)}</option>`).join('')}</select>`:''}
+ ${drSc!=='s'&&drSc!=='g'&&!['life','youth'].includes(lv)?`<label for="drby">${t('dr_by')}</label><input id="drby" list="drppl" maxlength="40" value="${esc(x&&x.by||'')}" placeholder="${esc(t('dr_by_ph'))}"><datalist id="drppl">${drPeople(drSc).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`:''}
+ ${drSc==='g'?`<label for="drcat">${t('dr_cat')}</label><select id="drcat">${DR_CAT.map(c=>`<option value="${c}" ${(x&&x.cat||'')===c?'selected':''}>${t('dr_cat_'+c)}</option>`).join('')}</select>`:''}
  <div class="row" style="margin-top:6px"><button class="btn sm" data-drsave="${x?x.id:'+'+lv}">${t('dr_save')}</button>${x?`<button class="btn sm sec" data-drdel="${x.id}">${t('dr_del')}</button>`:''}<button class="btn sm sec" data-drcancel>${t('close')}</button></div></div>`}
 function drReview(){const d=fDay(),dt=new Date(d+'T12:00'),dow=dt.getDay(),last=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate(),r=SF().drrv||{};
  const c=dt.getMonth()===11&&dt.getDate()>=26?['year',d.slice(0,4)]:dt.getDate()>=last-1?['month',d.slice(0,7)]:dow===0||dow===6?['week',sfWeek()]:null;
  if(!c||r[c[0]+c[1]])return null;const its=DRS().filter(x=>x.lv!=='life'&&x.lv!=='youth'&&(c[0]==='week'?(x.lv==='week'&&x.per===c[1])||(x.lv==='tmr'&&x.per>=c[1]):(x.per||'').startsWith(c[1])));return {k:c[0]+c[1],lv:c[0],a:its.filter(x=>x.ok).length,b:its.length}}
-function sfLadder(){DRS();const p=PF(),rv=drReview(),h=new Date().getHours(),td=drAt('today',fDay());
+function sfLadder(){DRA();const me=drSc==='s',p=PF(),rv=me?drReview():null,h=new Date().getHours(),td=drAt('today',fDay()),LV=me?DR_LV:DR_LV.filter(l=>l!=='youth');
  const tier=lv=>{const its=lv==='life'||lv==='youth'?DRS().filter(x=>x.lv===lv):drAt(lv),max=3,ed=drEd&&drEd.lv===lv;
-  return `<div class="drtier" id="dr_${lv}" style="--i:${DR_LV.indexOf(lv)}"><div class="drhd"><b>${drLbl(lv)}</b><small>${esc(drSub(lv))}</small></div>
+  return `<div class="drtier" id="dr_${lv}" style="--i:${LV.indexOf(lv)}"><div class="drhd"><b>${drLbl(lv)}</b><small>${esc(drSub(lv))}</small></div>
   ${its.map(x=>drEd&&drEd.id===x.id?drForm(lv,x):drRow(x,lv)).join('')}
-  ${lv==='life'&&!its.length&&p.mo?`<button class="lnk" data-drpf>${esc(t('dr_from_pf',{x:p.mo}))}</button>`:''}
+  ${me&&lv==='life'&&!its.length&&p.mo?`<button class="lnk" data-drpf>${esc(t('dr_from_pf',{x:p.mo}))}</button>`:''}
   ${lv==='youth'&&!/^\d{4}-/.test(p.bd||'')?`<button class="lnk" data-go="pf" style="font-size:13px">${t('dr_youth_bd')}</button>`:''}
   ${ed?drForm(lv):its.length<max?`<button class="dradd" data-dradd="${lv}">${t('dr_add')}</button>`:`<small class="mut">${t('dr_full',{n:max})}</small>`}</div>`};
- return `<section class="sfbox" id="sfdream"><h2>✨ ${t('dr_t')}</h2><p class="mut">${t('dr_s')}</p>
+ return `<section class="sfbox" id="sfdream">${me?`<h2>✨ ${t('dr_t')}</h2><p class="mut">${t('dr_s')}</p>`:`<h2>🪜 ${t('dr_lad')}</h2>`}
  ${rv?`<div class="drrv"><b>${t('dr_rv_'+rv.lv)}</b>${rv.b?`<p style="margin:2px 0">${t('dr_rv_s',{a:rv.a,b:rv.b})}</p>`:''}<div class="sfchips">${[1,2,3].map(i=>`<button data-drrv="${rv.k}|${i}">${t('dr_rv_'+i)}</button>`).join('')}</div></div>`:''}
  ${td.length?`<div class="drtier today"><div class="drhd"><b>☀️ ${t('dr_today')}</b><small>${esc(dLabel(fDay()))}</small></div>${td.map(x=>drRow(x,'today')).join('')}</div>`:''}
- <div class="drladder">${DR_LV.map(tier).join('')}</div>${h>=17&&!drAt('tmr').length?`<p class="drnote">🌙 ${t('dr_eve')}</p>`:''}</section>`}
-{const _s=V.self;V.self=()=>_s().replace(/<section class="sfbox"><h2>✨[\s\S]*?<\/section>/,sfLadder())}
+ <div class="drladder">${LV.map(tier).join('')}</div>${me&&h>=17&&!drAt('tmr').length?`<p class="drnote">🌙 ${t('dr_eve')}</p>`:''}</section>`}
+{const _s=V.self;V.self=()=>{drSc='s';return _s().replace(/<section class="sfbox"><h2>✨[\s\S]*?<\/section>/,sfLadder())}}
 /* Buổi tối, ngay dưới lời biết ơn: lối tắt chọn việc ngày mai */
 {const _s=V.self;V.self=()=>{const h=_s();return new Date().getHours()>=17?h.replace('<p class="mut" style="margin:12px 0 4px">'+t('sf_week'),`<button class="lnk" style="display:block;margin-top:8px" data-drjump>${t('dr_eve_btn')}</button><p class="mut" style="margin:12px 0 4px">${t('sf_week')}`):h}}
-function drBudPop(id){const x=DRS().find(z=>z.id===id);if(!x)return;const F=FM(),ppl=[...new Set([...(F.fid?F.members.map(m=>m.n).concat(F.extra||[]):[]),...BF().list.map(f=>f.n)])].filter(n=>n&&n!==F.me);
+function drBudPop(id){const x=DRS().find(z=>z.id===id);if(!x)return;const F=FM(),ppl=[...new Set([...drPeople(drSc==='s'||drSc==='g'?'f':drSc),...BF().list.map(f=>f.n)])].filter(n=>n&&n!==F.me);
  modal(`<!--PU-49--><h2 style="margin-top:0">👥 ${t('dr_bud_t')}</h2><p class="sfdream" style="font-size:16px">“${esc(x.x)}”</p><p class="mut">${t('dr_bud_s')}</p>
  ${ppl.length?`<label class="sfl">${t('dr_bud_pick')}</label><div class="sfchips">${ppl.slice(0,16).map(n=>`<button class="${x.bud===n?'on':''}" data-drbn="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
  <label class="sfl" for="drbn">${t('dr_bud_other')}</label><input id="drbn" maxlength="40" value="${esc(x.bud||'')}" style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)">
- <label class="sfl">${t('dr_bud_vis')}</label><div class="drvisl">${['me','bud','all'].map(v=>`<label><input type="radio" name="drv" value="${v}" ${(x.vis||'me')===v?'checked':''}> ${t('dr_vis_'+v)}</label>`).join('')}</div>
+ <label class="sfl">${t('dr_bud_vis')}</label><div class="drvisl">${['me','bud','all'].map(v=>`<label><input type="radio" name="drv" value="${v}" ${(x.vis||'me')===v?'checked':''}> ${drVisL(v)}</label>`).join('')}</div>
  <button class="btn" style="margin-top:12px" data-drbsave="${x.id}">${t('dr_save')}</button><button class="btn sec" style="margin-top:8px" data-drbinv="${x.id}">💬 ${t('dr_bud_inv')}</button>
  ${x.bud?`<button class="btn sec" style="margin-top:8px" data-drbrm="${x.id}">${t('dr_bud_rm')}</button>`:''}<p class="note" style="font-size:13px">${t('dr_bud_note')}</p>`)}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-dradd],[data-dred],[data-drsave],[data-drdel],[data-drcancel],[data-drpf],[data-drbud],[data-drbn],[data-drbsave],[data-drbinv],[data-drbrm],[data-drrv],[data-drjump]');if(!el)return;const d=el.dataset,L_=DRS();
- if('drjump' in d){drEd={lv:'tmr'};if(view!=='self')go('self');else render();setTimeout(()=>{$('#dr_tmr')?.scrollIntoView({block:'center'});$('#drx')?.focus()},50);return}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-dradd],[data-dred],[data-drsave],[data-drdel],[data-drcancel],[data-drpf],[data-drbud],[data-drbn],[data-drbsave],[data-drbinv],[data-drbrm],[data-drrv],[data-drjump]');if(!el)return;const d=el.dataset,L_=DRA();
+ if('drjump' in d){drSc='s';drEd={lv:'tmr'};if(view!=='self')go('self');else render();setTimeout(()=>{$('#dr_tmr')?.scrollIntoView({block:'center'});$('#drx')?.focus()},50);return}
  if('dradd' in d){drEd={lv:d.dradd};render();setTimeout(()=>$('#drx')?.focus(),30);return}
  if('dred' in d){const x=L_.find(z=>z.id===d.dred);drEd={id:d.dred,lv:x&&x.lv};render();return}
  if('drcancel' in d){drEd=null;render();return}
  if('drsave' in d){const tx=($('#drx')?.value||'').trim().slice(0,120),fr=$('#drfor')?.value||'';if(!tx)return;
-  if(d.drsave[0]==='+'){const lv=d.drsave.slice(1);if(drAt(lv).length>=3&&!['life','youth'].includes(lv)||(['life','youth'].includes(lv)&&L_.filter(z=>z.lv===lv).length>=3)){toast(t('dr_full',{n:3}));return}
-   L_.push({id:'d'+uid(),lv,per:drKey(lv),x:tx,for:fr||null,ok:0,vis:'me'})}
-  else{const x=L_.find(z=>z.id===d.drsave);if(x){x.x=tx;x.for=fr||null}}drEd=null;save();render();return}
+  if(d.drsave[0]==='+'){const lv=d.drsave.slice(1);const by=($('#drby')?.value||'').trim().slice(0,40)||null,cat=$('#drcat')?.value||null;if(drAt(lv).length>=3&&!['life','youth'].includes(lv)||(['life','youth'].includes(lv)&&DRS().filter(z=>z.lv===lv).length>=3)){toast(t('dr_full',{n:3}));return}
+   L_.push({id:'d'+uid(),sc:drSc,lv,per:drKey(lv),x:tx,for:fr||null,ok:0,vis:['f','c','b','w'].includes(drSc)?'all':'me',by,cat})}
+  else{const x=L_.find(z=>z.id===d.drsave);if(x){x.x=tx;x.for=fr||null;if($('#drby'))x.by=($('#drby').value||'').trim().slice(0,40)||null;if($('#drcat'))x.cat=$('#drcat').value||null}}drEd=null;save();render();return}
  if('drdel' in d){SF().dreams=L_.filter(z=>z.id!==d.drdel);SF().dreams.forEach(z=>{if(z.for===d.drdel)z.for=null});drEd=null;save();render();return}
  if('drpf' in d){L_.push({id:'d'+uid(),lv:'life',per:'',x:PF().mo.slice(0,120),for:null,ok:0,vis:(PF().vis||{}).mo==='me'?'me':'all'});save();render();return}
  if('drbud' in d){drBudPop(d.drbud);return}
@@ -4670,11 +4677,65 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-dradd],[d
  if('drrv' in d){const [k,v]=d.drrv.split('|');SF().drrv[k]=+v;save();render();toast(t('dr_rv_ok'));return}});
 document.addEventListener('change',e=>{const el=e.target.closest('[data-drok]');if(!el)return;const x=DRS().find(z=>z.id===el.dataset.drok);if(x){x.ok=el.checked?1:0;save();render()}});
 /* Trang chủ "Hôm nay": việc nhỏ của hôm nay, tối nhắc chọn việc ngày mai, cuối tuần/tháng/năm nhắc nhìn lại */
-{const _t=rgToday;rgToday=function(){const out=_t(),h=new Date().getHours();
+{const _t=rgToday;rgToday=function(){const out=_t(),h=new Date().getHours(),sc0=drSc;drSc='s';
  drAt('today',fDay()).filter(x=>!x.ok).forEach(x=>out.push({r:'s',o:-0.3,ic:'✅',x:x.x,w:x.for&&drTitle(x)?t('dr_serves',{x:drTitle(x)}):'',go:'data-go="self"'}));
  if(h>=19&&!drAt('tmr').length)out.push({r:'s',o:0.6,ic:'🌙',x:t('dr_eve'),go:'data-drjump'});
- const rv=drReview();if(rv)out.push({r:'s',o:0.7,ic:'🪜',x:t('dr_rv_'+rv.lv),go:'data-go="self"'});
+ const rv=drReview();if(rv)out.push({r:'s',o:0.7,ic:'🪜',x:t('dr_rv_'+rv.lv),go:'data-go="self"'});drSc=sc0;
  return out.sort((a,b)=>a.o-b.o)}}
+/* ===== Ước mơ cho từng vòng (MH-58) + vòng ngoài cùng "Thế giới rộng lớn"
+ Gia đình, Họ hàng: ước mơ chung (bậc thang cả đời → ngày mai, ai làm việc nhỏ) + ước mơ cho từng người.
+ Bạn thân, Đồng nghiệp: ước mơ chung của nhóm + lời chúc ước mơ cho từng người.
+ Thế giới rộng lớn: ước mơ lớn cho cộng đồng; chỉ mình xem hoặc chia sẻ theo danh mục, không có bảng tin lẫn lộn. */
+Object.assign(I18N.vi,{rg_g:'Thế giới rộng lớn',dr_lad:'Ước mơ chung và việc nhỏ',
+ dm_f:'Ước mơ cho gia đình',dm_c:'Ước mơ cho họ hàng',dm_b:'Ước mơ cho bạn thân',dm_w:'Ước mơ cho đồng nghiệp',dm_g:'Ước mơ cho thế giới',
+ dm_f_s:'Ước mơ chung của cả nhà, như "cả nhà đi du lịch một lần", và ước mơ cho từng người. Ai cũng góp được việc nhỏ.',
+ dm_c_s:'Ước mơ chung của cả họ, như "xây lại nhà thờ họ", "lập quỹ khuyến học", và ước mơ cho từng người trong họ.',
+ dm_b_s:'Ước mơ chung của nhóm bạn, như một chuyến đi, và lời chúc ước mơ cho từng bạn.',
+ dm_w_s:'Ước mơ chung của nhóm, như một dự án, và lời chúc ước mơ cho từng đồng nghiệp.',
+ dm_g_s:'Ước mơ lớn cho cộng đồng, như "trồng 100 cây", "giúp trẻ vùng cao có sách đọc". Mặc định chỉ mình xem; nếu chia sẻ thì theo danh mục, không lẫn lộn.',
+ dm_pp_f:'Ước mơ cho từng người',dm_pp_c:'Ước mơ cho từng người trong họ',dm_pp_b:'Lời chúc ước mơ cho từng bạn',dm_pp_w:'Lời chúc ước mơ cho từng đồng nghiệp',
+ dm_pp_none:'Chưa có ai trong vòng này. Thêm người ở màn của vòng trước nhé.',dm_pp_pick:'Chạm vào tên một người để viết ước mơ cho người ấy.',dm_pp_ph:'Mình mong {x}…',dm_pp_add:'Lưu ước mơ cho {x}',dm_pp_list:'Ước mơ cho {x}',dm_pp_empty:'Chưa có ước mơ nào cho {x}.',
+ dm_for_x:'✨ Ước mơ cho {x}',
+ dr_by:'Ai làm',dr_by_ph:'Tên người nhận việc (không bắt buộc)',dr_cat:'Danh mục',
+ dr_cat_green:'Môi trường, cây xanh',dr_cat_edu:'Giáo dục, sách vở',dr_cat_care:'Sức khỏe, người già, trẻ em',dr_cat_comm:'Cộng đồng, quê hương',dr_cat_cult:'Văn hóa, truyền thống',dr_cat_peace:'Hòa bình, nhân ái',
+ dr_vis_f:'👪 Cả nhà cùng thấy',dr_vis_c:'🌳 Cả họ cùng thấy',dr_vis_b:'💛 Nhóm bạn thân cùng thấy',dr_vis_w:'👔 Cả nhóm cùng thấy',dr_vis_g:'🌏 Chia sẻ theo danh mục',
+ rg_g_s:'Ước mơ lớn cho cộng đồng'});
+Object.assign(I18N.en,{rg_g:'The wide world',dr_lad:'Shared dreams & small steps',
+ dm_f:'Dreams for my family',dm_c:'Dreams for my clan',dm_b:'Dreams for close friends',dm_w:'Dreams for colleagues',dm_g:'Dreams for the world',
+ dm_f_s:'Shared family dreams, like "one big family trip", and a dream for each person. Everyone can add small steps.',
+ dm_c_s:'Shared clan dreams, like "rebuild the ancestral hall", "a study fund", and a dream for each relative.',
+ dm_b_s:'Your friend group’s shared dreams, like a trip, and dream wishes for each friend.',
+ dm_w_s:'Your team’s shared dreams, like a project, and dream wishes for each colleague.',
+ dm_g_s:'Big dreams for the community, like "plant 100 trees". Private by default; if shared, only by category, never a mixed feed.',
+ dm_pp_f:'A dream for each person',dm_pp_c:'A dream for each relative',dm_pp_b:'Dream wishes for each friend',dm_pp_w:'Dream wishes for each colleague',
+ dm_pp_none:'Nobody in this circle yet. Add people in that circle first.',dm_pp_pick:'Tap a name to write a dream for that person.',dm_pp_ph:'I wish {x}…',dm_pp_add:'Save dream for {x}',dm_pp_list:'Dreams for {x}',dm_pp_empty:'No dreams for {x} yet.',
+ dm_for_x:'✨ Dreams for {x}',
+ dr_by:'Who does it',dr_by_ph:'Person taking it on (optional)',dr_cat:'Category',
+ dr_cat_green:'Nature, trees',dr_cat_edu:'Education, books',dr_cat_care:'Health, elders, children',dr_cat_comm:'Community, hometown',dr_cat_cult:'Culture, tradition',dr_cat_peace:'Peace, kindness',
+ dr_vis_f:'👪 Whole family sees',dr_vis_c:'🌳 Whole clan sees',dr_vis_b:'💛 Close friends see',dr_vis_w:'👔 Whole team sees',dr_vis_g:'🌏 Share by category',
+ rg_g_s:'Big dreams for the community'});
+SCR.dream=['MH-58','Ước mơ cho từng vòng','Dreams for each circle'];
+RG.g={ic:'🌏',c:'#2f6f94'};rgGo.g='data-go="dream" data-arg="g"';
+const DR_CAT=['green','edu','care','comm','cult','peace'];
+const drVisL=v=>v==='all'&&drSc!=='s'?t('dr_vis_'+drSc):t('dr_vis_'+v);
+function drPeople(sc){try{const F=FM();if(sc==='f')return F.fid?[...new Set(F.members.map(m=>m.n).concat(F.extra||[]))].filter(n=>n&&n!==F.me):[];
+ if(sc==='c'){const c=CL();return c?c.ps.filter(p=>!p.dead&&p.id!==c.myPid).map(p=>p.n).filter(Boolean):[]}
+ if(sc==='b')return BF().list.map(f=>f.n);if(sc==='w'){const tm=coT();return tm?coMem(tm).filter(m=>!m.me).map(m=>m.n):[]}}catch(e){}return []}
+V.dream=()=>{const sc=String(arg||'g').split('|')[0];if(!['f','c','b','w','g'].includes(sc))return V.home();drSc=sc;const pre=String(arg||'').split('|')[1];if(pre)drWho=pre;
+ const ppl=sc==='g'?[]:drPeople(sc);if(drWho&&!ppl.includes(drWho))drWho=null;
+ const mine=drWho?DRA().filter(x=>drScOf(x)===sc&&x.who===drWho):[];
+ const pp=sc==='g'?'':`<section class="sfbox"><h2>💞 ${t('dm_pp_'+sc)}</h2>${ppl.length?`<p class="mut">${t('dm_pp_pick')}</p><div class="sfchips">${ppl.slice(0,40).map(n=>{const k=DRA().filter(x=>drScOf(x)===sc&&x.who===n).length;return `<button class="${drWho===n?'on':''}" data-drwho="${esc(n)}">${esc(n)}${k?' ✨'+k:''}</button>`}).join('')}</div>
+  ${drWho?`<h3 class="sfh3">${t('dm_pp_list',{x:esc(drWho)})}</h3>${mine.length?mine.map(x=>`<div class="drit"><span class="drst">🌟</span><div class="drx"><b>${esc(x.x)}</b><span class="drmeta"><button class="drvis" data-drbud="${x.id}">${drVisL(x.vis||'me')}${x.bud?' · 👥 '+esc(x.bud):''}</button></span></div><button class="lnk" data-drpdel="${x.id}" aria-label="${esc(t('dr_del'))}">✕</button></div>`).join(''):`<p class="mut">${t('dm_pp_empty',{x:esc(drWho)})}</p>`}
+  ${mine.length<3?`<div class="drform"><input id="drpx" maxlength="120" placeholder="${esc(t('dm_pp_ph',{x:drWho}))}"><button class="btn sm" style="margin-top:6px" data-drpadd>${t('dm_pp_add',{x:esc(drWho)})}</button></div>`:`<small class="mut">${t('dr_full',{n:3})}</small>`}`:''}`:`<p class="mut">${t('dm_pp_none')}</p>`}</section>`;
+ return `<h1>${RG[sc].ic} ${t('dm_'+sc)}</h1><p class="mut">${t('dm_'+sc+'_s')}</p>${sfLadder()}${pp}<p class="note">${sc==='g'?t('dr_vis_g')+'. ':''}${t('dr_bud_note')}</p>`};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-drwho],[data-drpadd],[data-drpdel],[data-drto]');if(!el)return;const d=el.dataset;
+ if('drto' in d){const [sc,n]=d.drto.split('|');drWho=n||null;go('dream',sc);return}
+ if('drwho' in d){drWho=drWho===d.drwho?null:d.drwho;render();return}
+ if('drpadd' in d){const tx=($('#drpx')?.value||'').trim().slice(0,120);if(!tx||!drWho)return;DRA().push({id:'d'+uid(),sc:drSc,who:drWho,lv:'life',per:'',x:tx,ok:0,vis:'all'});save();render();return}
+ if('drpdel' in d){SF().dreams=DRA().filter(z=>z.id!==d.drpdel);save();render();return}});
+/* Lối vào: đầu "Tiện ích cho vòng này" của mỗi vòng; ô từng người trong sơ đồ họ và bạn thân */
+{const _v=V.clanp;V.clanp=()=>{const h=_v(),c=CL(),p=c&&clP(c,arg);return p&&!p.dead?h+`<button class="btn sec" style="margin-top:12px" data-drto="c|${esc(p.n)}">${t('dm_for_x',{x:esc(p.n)})}</button>`:h}}
+{const _v=V.bfp;V.bfp=()=>{const h=_v(),f=bfF(arg);return f?h+`<button class="btn sec" style="margin-top:12px" data-drto="b|${esc(f.n)}">${t('dm_for_x',{x:esc(f.n)})}</button>`:h}}
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
