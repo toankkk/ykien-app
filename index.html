@@ -2429,6 +2429,340 @@ setInterval(fxTick,30000);
 {const _r=fR;fR=function(){_r();if(['famcal','famev','famfund','famcare'].includes(view)){clearTimeout(fR.h);fR.h=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('#main').contains(a))return;if(!$('#modal').classList.contains('on'))render()},200)}}}
 document.addEventListener('change',e=>{const el=e.target.closest('[data-fxtw]');if(!el||view!=='famev')return;const F=FX(),ev=F.evs.find(x=>x.id===arg);if(!ev)return;const z=fxOcc(ev).tasks.find(x=>x.id===el.dataset.fxtw);if(z){z.who=el.value;fxPut('ev',ev);render()}});
 
+/* ===== Gói Gia đình phần 3: Album gia đình · Chụp / ghép ảnh cùng người thân ở xa, người đã khuất (MH-38..MH-40, PU-27..PU-31) =====
+ Hai mục: người thân ở xa, người thân đã khuất (gắn với ngày giỗ ở MH-34). Thêm mục ảnh chung cả nhà (có cả ảnh ghép).
+ Ghép ảnh: (a) chụp selfie bằng camera, (b) chọn ảnh chung có sẵn, rồi chọn gợi ý vị trí / dáng, bối cảnh, trang phục.
+ AI thật: đặt ALB_AI_URL = địa chỉ máy chủ của mình (giữ khóa API, xem ALBUM_AI.md). Chưa có thì ghép thử ngay trên máy:
+ tách người bằng MediaPipe (nếu tải được, không thì cắt khung oval mềm), đặt đúng chỗ, chỉnh màu cho hợp; dáng, cảnh, trang phục chỉ AI thật làm được.
+ Tôn trọng: chỉ người trong nhà tạo được, mọi ảnh ghép luôn có dấu "Ảnh ghép AI" vẽ vào ảnh, mặc định chỉ chia sẻ trong nhà.
+ Lưu: ảnh / video nằm trong IndexedDB của máy (không làm đầy localStorage). Có máy chủ: người thân = families/{fid}/items {k:'albp'},
+ ảnh = families/{fid}/pics/{id} (ảnh nén ≤1024px, nằm ngay trong tài liệu vì gói Spark không có Storage). Video chỉ lưu trên máy này. */
+const ALB_AI_URL=null; // VD: 'https://ykien-album-ai.<tên>.workers.dev' (xem ALBUM_AI.md). null = ghép thử trên máy.
+SCR.famalb=['MH-38','Gia đình · Chụp ảnh và lưu album gia đình','Family · Take photos & keep the family album'];SCR.famper=['MH-39','Gia đình · Ảnh của một người thân','Family · A loved one’s photos'];SCR.famcomp=['MH-40','Gia đình · Chụp / ghép ảnh cùng người thân','Family · Photo together with a loved one'];
+POP['PU-27']=['Gia đình · Thêm / sửa người thân trong album','Family · Add / edit loved one'];POP['PU-28']=['Gia đình · Xem ảnh / video','Family · View photo / video'];POP['PU-29']=['Gia đình · Camera chụp selfie cùng người thân','Family · Selfie camera'];POP['PU-30']=['Gia đình · Ghép ảnh AI thật cần gì','Family · What real AI compositing needs'];POP['PU-31']=['Gia đình · Thêm link video','Family · Add video link'];
+SCR_NOARG.push('famalb','famcomp');
+Object.assign(I18N.vi,{al:'Chụp ảnh và lưu album gia đình',al_tile:'Chụp ảnh và lưu album gia đình',al_s:'Ảnh người ở xa, người đã khuất, ghép ảnh chung',al_priv:'🔒 Chỉ người trong nhà xem được. Không công khai, không ai ngoài nhà tìm thấy.',
+al_t_far:'🌏 Ở xa',al_t_mem:'🕯️ Đã khuất',al_t_fam:'👨‍👩‍👧 Ảnh chung',al_cta_selfie:'📸 Chụp ảnh cùng người thân',al_cta_selfie_s:'Selfie bằng camera, AI ghép người thân vào',al_cta_photo:'🖼️ Ghép vào ảnh có sẵn',al_cta_photo_s:'Chọn ảnh chung, AI thêm người thân vào',
+al_add_far:'+ Thêm người thân ở xa',al_add_mem:'+ Thêm người thân đã khuất',al_none_far:'Chưa có ai. Thêm ông bà, bố mẹ, anh chị em đang ở xa và lưu ảnh của họ ở đây.',al_none_mem:'Chưa có ai. Lưu ảnh người thân đã khuất để cả nhà cùng giữ, và để ghép vào ảnh chung khi cả nhà sum họp.',
+al_none_fam:'Chưa có ảnh chung. Tải ảnh cả nhà lên, sau này chọn ảnh để ghép người thân vào.',al_n_pics:'{n} ảnh',al_up:'📷 Thêm ảnh / video',al_up_fam:'📷 Thêm ảnh chung',al_link:'🔗 Thêm link video',al_ai_badge:'Ảnh ghép AI',
+al_far:'Ở xa',al_mem:'Đã khuất',al_name:'Tên gọi trong nhà',al_name_ph:'VD: Bà nội, Bác Hai, Út Lan',al_rel:'Là gì của bạn',al_rel_ph:'VD: Bà nội',al_where:'Đang ở đâu',al_where_ph:'VD: Đức, TP.HCM',al_years:'Năm sinh – năm mất (tùy chọn)',al_years_ph:'VD: 1938 – 2021',
+al_gio:'Ngày giỗ',al_gio_none:'— Chưa gắn —',al_gio_new:'+ Ngày giỗ mới (âm lịch)',al_gio_of:'Giỗ {x}',al_note:'Kỷ niệm, lời nhắn (tùy chọn)',al_note_ph:'VD: Bà hay kể chuyện ngày xưa, thích hoa cúc',al_outfit:'Trang phục hay mặc',al_outfit_ph:'VD: Áo bà ba nâu, khăn rằn',
+al_save:'Lưu',al_need_n:'Nhập tên nhé',al_del:'Xóa người này khỏi album',al_del_q:'Bấm lần nữa để xóa (cả ảnh của người này)',al_edit:'✏️ Sửa',al_gio_go:'🕯️ {x} · {y}',al_gio_link:'+ Gắn ngày giỗ',
+al_pics:'Ảnh và video',al_cover_tip:'⭐ là ảnh rõ mặt dùng để ghép. Ảnh chính diện, đủ sáng thì ghép đẹp hơn.',al_photo_with:'📸 Chụp ảnh cùng {x}',al_comp_with:'🖼️ Ghép {x} vào ảnh có sẵn',al_outfit_ai:'✨ AI xem ảnh và gợi ý trang phục',al_outfit_mock:'Chưa nối AI nên đây là gợi ý mẫu. Bấm chọn hoặc tự gõ.',al_outfit_set:'Đã lưu trang phục',
+al_vid_local:'Video chỉ lưu trên máy này (gói miễn phí chưa có chỗ chứa video cho cả nhà). Muốn cả nhà xem, dùng “Thêm link video” (Google Photos, YouTube…).',al_big:'Tệp quá lớn (tối đa {x} MB)',al_added:'Đã thêm {n} ảnh',al_by:'{x} thêm · {d}',
+al_use_cover:'⭐ Dùng ảnh này để ghép',al_is_cover:'⭐ Đang dùng ảnh này để ghép',al_use_base:'🖼️ Ghép người thân vào ảnh này',al_dl:'⬇️ Tải về máy',al_rm:'🗑️ Xóa',al_rm_q:'Bấm lần nữa để xóa',al_open:'▶️ Mở video',al_link_u:'Link (Google Photos, YouTube, Drive…)',al_link_c:'Ghi chú',al_link_bad:'Link phải bắt đầu bằng https://',
+al_c_title:'Chụp / ghép ảnh cùng người thân',al_c_1:'1. Ghép ai vào ảnh',al_c_1s:'Chọn tối đa 3 người',al_c_nopic:'chưa có ảnh',al_c_nobody:'Chưa có người thân nào có ảnh. Thêm người và ảnh của họ trước nhé.',al_c_2:'2. Ảnh của cả nhà',al_c_selfie:'📸 Chụp selfie',al_c_pick:'🖼️ Chọn ảnh chung',al_c_file:'📁 Ảnh từ máy',al_c_change:'Đổi ảnh',
+al_c_3:'3. Chọn gợi ý',al_c_pos:'Đứng ở đâu',al_c_pose:'Dáng',al_c_scene:'Bối cảnh',al_c_out:'Trang phục của {x}',al_c_rec:'Gợi ý',al_c_ai_only:'cần AI thật',
+al_p_trai:'⬅️ Bên trái mọi người',al_p_phai:'➡️ Bên phải mọi người',al_p_sau:'⬆️ Phía sau, ở giữa',al_po_canh:'Đứng cạnh tự nhiên',al_po_khoac:'Khoác vai, nắm tay',al_po_ngoi:'Ngồi ở giữa, con cháu đứng quanh',al_po_cuoi:'Cười hiền như ngày thường',
+al_s_giu:'Giữ nguyên ảnh',al_s_hoaico:'Ảnh xưa hoài cổ',al_s_am:'Ấm áp như ảnh studio',al_s_tet:'Ngày Tết sum vầy',al_s_vuon:'Vườn nhà, quê nhà',al_s_com:'Bữa cơm gia đình',
+al_o_nhu:'Như trong ảnh đã lưu',al_o_quen:'Đồ hay mặc: {x}',al_o_aodai:'Áo dài truyền thống',al_o_hop:'Hợp với mọi người trong ảnh',al_o_tet:'Đồ Tết',
+al_go:'✨ Tạo ảnh ghép',al_busy:'Đang ghép ảnh…',al_busy_seg:'Đang tách người khỏi nền (lần đầu hơi lâu)…',al_need_p:'Chọn người thân trước nhé',al_need_b:'Chụp hoặc chọn ảnh cả nhà trước nhé',
+al_mock_bar:'Đang ghép thử trên máy (chưa nối AI thật): đặt đúng chỗ và chỉnh màu được; dáng, bối cảnh, trang phục cần AI thật.',al_real_bar:'AI thật đã nối. Mỗi ảnh tốn khoảng 1.200–1.800đ.',al_why:'AI thật cần gì?',al_oval:'Chưa tải được bộ tách người nên dùng khung oval mềm.',
+al_adj:'Chỉnh vị trí',al_bigger:'＋ To hơn',al_smaller:'− Nhỏ hơn',al_res_save:'💾 Lưu vào album nhà mình',al_res_dl:'⬇️ Tải về máy',al_res_share:'📤 Gửi cho người trong nhà',al_res_share_q:'Ảnh tưởng nhớ chỉ nên gửi trong nhóm gia đình. Bấm lần nữa để gửi.',al_res_again:'🔄 Thử gợi ý khác',
+al_saved:'Đã lưu vào album, cả nhà cùng xem được',al_mark_note:'Ảnh luôn có dấu “Ảnh ghép AI” để không ai nhầm là ảnh chụp thật.',al_resp:'Ảnh ghép để tưởng nhớ và sum họp trong nhà. Chỉ người trong nhà tạo được, không đăng công khai.',
+al_cap:'Ảnh ghép cùng {x}',al_ai_fail:'AI thật chưa tạo được ảnh ({x}). Đã ghép thử trên máy thay thế.',al_dl_fail:'Trình duyệt chặn tải về. Nhấn giữ vào ảnh để lưu.',
+al_cam_t:'Chụp selfie cùng {x}',al_cam_tip:'Hình mờ là chỗ {x} sẽ đứng. Chừa chỗ đó trống rồi bấm chụp.',al_cam_shot:'📸 Chụp',al_cam_flip:'🔄 Đổi camera',al_cam_file:'📁 Hoặc chọn / chụp bằng app camera',al_cam_no:'Không mở được camera ở đây. Bấm nút bên dưới để chụp bằng app camera của máy.',
+al_ai_t:'Ghép ảnh bằng AI thật cần gì',al_ai_1:'Bản này ghép thử ngay trên máy: tách người, đặt đúng chỗ, chỉnh màu. Để AI vẽ lại dáng ngồi, khoác vai, thay bối cảnh, mặc đúng bộ đồ người thân hay mặc (như Gemini làm), cần gọi một mô hình ảnh của Google qua máy chủ riêng.',
+al_ai_2:'Máy chủ nhỏ giữ khóa API (không để khóa trong app), ví dụ Cloudflare Worker miễn phí. Hướng dẫn và mã có sẵn trong tệp ALBUM_AI.md.',al_ai_3:'Giá: mô hình Gemini 3.1 Flash Image khoảng 0,045–0,067 USD một ảnh (khoảng 1.200–1.800đ). Nên giới hạn số ảnh mỗi ngày cho mỗi nhà.',
+al_ai_4:'Riêng tư: ảnh chỉ gửi đi để tạo ảnh rồi trả về, không công khai. Ảnh tạo ra vẫn có dấu “Ảnh ghép AI”. Google cũng gắn dấu SynthID vô hình.',al_ai_on:'✅ Đã nối AI thật',al_ai_off:'⏳ Chưa nối AI thật'});
+Object.assign(I18N.en,{al:'Take photos & keep the family album',al_tile:'Take photos & keep the family album',al_s:'Far-away and departed loved ones, photos together',al_priv:'🔒 Only family can see this. Never public.',
+al_t_far:'🌏 Far away',al_t_mem:'🕯️ Departed',al_t_fam:'👨‍👩‍👧 Family photos',al_cta_selfie:'📸 Photo with a loved one',al_cta_selfie_s:'Take a selfie, AI adds your loved one',al_cta_photo:'🖼️ Add to an existing photo',al_cta_photo_s:'Pick a family photo, AI adds your loved one',
+al_add_far:'+ Add a far-away loved one',al_add_mem:'+ Add a departed loved one',al_none_far:'Nobody yet. Add grandparents, parents or siblings who live far away and keep their photos here.',al_none_mem:'Nobody yet. Keep photos of departed loved ones together, and add them to family photos when everyone gathers.',
+al_none_fam:'No family photos yet. Upload some, then pick one to add a loved one into.',al_n_pics:'{n} photos',al_up:'📷 Add photos / videos',al_up_fam:'📷 Add family photos',al_link:'🔗 Add video link',al_ai_badge:'AI composite',
+al_far:'Far away',al_mem:'Departed',al_name:'Name in the family',al_name_ph:'e.g. Grandma, Uncle Ben',al_rel:'Relation to you',al_rel_ph:'e.g. Grandmother',al_where:'Where they live',al_where_ph:'e.g. Germany',al_years:'Years (optional)',al_years_ph:'e.g. 1938 – 2021',
+al_gio:'Memorial day',al_gio_none:'— Not linked —',al_gio_new:'+ New memorial day (lunar)',al_gio_of:'{x} memorial',al_note:'Memories, a note (optional)',al_note_ph:'e.g. Loved telling old stories, loved chrysanthemums',al_outfit:'What they usually wore',al_outfit_ph:'e.g. Brown blouse, checked scarf',
+al_save:'Save',al_need_n:'Enter a name',al_del:'Remove from album',al_del_q:'Tap again to remove (with their photos)',al_edit:'✏️ Edit',al_gio_go:'🕯️ {x} · {y}',al_gio_link:'+ Link memorial day',
+al_pics:'Photos and videos',al_cover_tip:'⭐ marks the clear face photo used for compositing. Front-facing, well-lit photos work best.',al_photo_with:'📸 Photo with {x}',al_comp_with:'🖼️ Add {x} to a photo',al_outfit_ai:'✨ AI suggests an outfit from photos',al_outfit_mock:'AI not connected, these are sample ideas. Pick one or type your own.',al_outfit_set:'Outfit saved',
+al_vid_local:'Videos stay on this device (the free plan has no shared video storage). To share with family, use “Add video link” (Google Photos, YouTube…).',al_big:'File too large (max {x} MB)',al_added:'Added {n}',al_by:'Added by {x} · {d}',
+al_use_cover:'⭐ Use this photo for compositing',al_is_cover:'⭐ Used for compositing',al_use_base:'🖼️ Add a loved one to this photo',al_dl:'⬇️ Download',al_rm:'🗑️ Delete',al_rm_q:'Tap again to delete',al_open:'▶️ Open video',al_link_u:'Link (Google Photos, YouTube, Drive…)',al_link_c:'Caption',al_link_bad:'Link must start with https://',
+al_c_title:'Photo together with a loved one',al_c_1:'1. Who to add',al_c_1s:'Up to 3 people',al_c_nopic:'no photo',al_c_nobody:'No loved ones with photos yet. Add someone and their photos first.',al_c_2:'2. The family photo',al_c_selfie:'📸 Take a selfie',al_c_pick:'🖼️ Pick a family photo',al_c_file:'📁 From device',al_c_change:'Change photo',
+al_c_3:'3. Pick suggestions',al_c_pos:'Where they stand',al_c_pose:'Pose',al_c_scene:'Scene',al_c_out:'{x}’s outfit',al_c_rec:'Suggested',al_c_ai_only:'needs real AI',
+al_p_trai:'⬅️ Left of everyone',al_p_phai:'➡️ Right of everyone',al_p_sau:'⬆️ Behind, in the middle',al_po_canh:'Standing naturally beside',al_po_khoac:'Arm around shoulders, holding hands',al_po_ngoi:'Seated in the middle, family around',al_po_cuoi:'Gentle everyday smile',
+al_s_giu:'Keep the photo',al_s_hoaico:'Vintage photo',al_s_am:'Warm studio look',al_s_tet:'Lunar New Year gathering',al_s_vuon:'Home garden, hometown',al_s_com:'Family dinner',
+al_o_nhu:'As in their saved photos',al_o_quen:'Usual outfit: {x}',al_o_aodai:'Traditional áo dài',al_o_hop:'Matching everyone in the photo',al_o_tet:'New Year clothes',
+al_go:'✨ Create photo',al_busy:'Creating…',al_busy_seg:'Separating people from background (slow the first time)…',al_need_p:'Pick a loved one first',al_need_b:'Take or pick a family photo first',
+al_mock_bar:'Trial compositing on this device (real AI not connected): placement and colour work; pose, scene and outfit need real AI.',al_real_bar:'Real AI connected. About $0.05–0.07 per photo.',al_why:'What does real AI need?',al_oval:'Person cutout could not load, using a soft oval frame.',
+al_adj:'Adjust position',al_bigger:'＋ Bigger',al_smaller:'− Smaller',al_res_save:'💾 Save to family album',al_res_dl:'⬇️ Download',al_res_share:'📤 Send to family',al_res_share_q:'Memorial photos are best kept within the family. Tap again to send.',al_res_again:'🔄 Try other suggestions',
+al_saved:'Saved to the album for the whole family',al_mark_note:'Every photo carries an “AI composite” mark so nobody mistakes it for a real photo.',al_resp:'Composites are for remembering and gathering as a family. Only family can create them, never posted publicly.',
+al_cap:'Photo with {x}',al_ai_fail:'Real AI could not make the photo ({x}). Made a trial composite on this device instead.',al_dl_fail:'Download blocked. Long-press the photo to save.',
+al_cam_t:'Selfie with {x}',al_cam_tip:'The faded figure shows where {x} will stand. Leave that space empty and take the photo.',al_cam_shot:'📸 Take photo',al_cam_flip:'🔄 Switch camera',al_cam_file:'📁 Or use the camera app',al_cam_no:'Camera cannot open here. Use the button below to take a photo with the camera app.',
+al_ai_t:'What real AI compositing needs',al_ai_1:'This version composites on the device: cutout, placement, colour. For AI to redraw poses, change the scene or dress them in their usual clothes (like Gemini does), the app calls a Google image model through a small server.',
+al_ai_2:'A small server holds the API key (never inside the app), e.g. a free Cloudflare Worker. Steps and code are in ALBUM_AI.md.',al_ai_3:'Cost: Gemini 3.1 Flash Image is about $0.045–0.067 per photo. Set a daily cap per family.',
+al_ai_4:'Privacy: photos are only sent to create the image and come back, never public. Results still carry the “AI composite” mark, plus Google’s invisible SynthID.',al_ai_on:'✅ Real AI connected',al_ai_off:'⏳ Real AI not connected'});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.fxt.al4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.alcta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.alcta button{border:0;border-radius:18px;padding:14px 12px;text-align:left;cursor:pointer;background:#1f9d6b;color:#fff;min-height:92px}.alcta button+button{background:#3b5bdb}
+.alcta b{display:block;font-size:16px;line-height:1.25}.alcta small{display:block;opacity:.9;margin-top:4px;font-size:12px}
+.seg.s3{grid-template-columns:repeat(3,1fr)}.alpp{display:flex;gap:12px;align-items:center;width:100%;border:0;background:var(--bg2);border-radius:16px;padding:10px;margin:8px 0;text-align:left;cursor:pointer;color:var(--ink)}
+.alpp .av{flex:none;width:64px;height:64px;border-radius:14px;object-fit:cover;background:var(--bg);display:grid;place-items:center;font-size:30px}.alpp h3{margin:0;font-size:16px}.alpp p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.alpp.mem .av{filter:grayscale(.15)}.algrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0}.algrid>button{position:relative;border:0;padding:0;background:var(--bg2);aspect-ratio:1;border-radius:10px;overflow:hidden;cursor:pointer;color:var(--ink)}
+.algrid img,.algrid video{width:100%;height:100%;object-fit:cover;display:block}.algrid .st{position:absolute;top:4px;left:4px;font-size:16px}.algrid .ai{position:absolute;bottom:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;border-radius:6px;padding:1px 5px}
+.algrid .lk{display:grid;place-items:center;height:100%;font-size:12px;padding:6px;text-align:center}.algrid.on>button.sel{outline:3px solid var(--co)}
+.alhero{text-align:center}.alhero img{width:132px;height:132px;border-radius:24px;object-fit:cover}.alhero .av{width:132px;height:132px;border-radius:24px;background:var(--bg2);display:inline-grid;place-items:center;font-size:60px}
+.alhero h1{margin:8px 0 2px}.alhero p{margin:2px 0;color:var(--mut)}.alup{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}.alup input{display:none}
+.alopt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.alopt button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 10px;font-size:13px;cursor:pointer;text-align:left}
+.alopt button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.alopt i{font-style:normal;font-size:10px;font-weight:700;border-radius:6px;padding:1px 5px;margin-left:4px;background:var(--ye);color:#1d1a2b}.alopt i.ai{background:var(--line);color:var(--mut)}
+.albase{position:relative}.albase img{width:100%;border-radius:14px;display:block}.albase button{position:absolute;top:8px;right:8px}.albar{font-size:13px;background:var(--bg2);border-radius:12px;padding:10px;margin:10px 0}
+.alres img{width:100%;border-radius:14px;display:block}.aladj{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0}.aladj button{border:0;border-radius:10px;background:var(--bg2);color:var(--ink);min-height:40px;font-size:15px;cursor:pointer}
+.alcam{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:3/4}.alcam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.alcam .gh{position:absolute;bottom:0;height:78%;opacity:.42;pointer-events:none;border-radius:40% 40% 0 0;object-fit:cover;width:38%;filter:grayscale(1) brightness(1.4)}.alcam .gh.trai{left:2%}.alcam .gh.phai{right:2%}.alcam .gh.sau{left:31%;bottom:22%;height:58%;width:38%}
+.alview img,.alview video{width:100%;border-radius:12px;display:block;max-height:65vh;object-fit:contain;background:#000}.albusy{text-align:center;padding:30px 10px;color:var(--mut)}
+</style>`);
+/* --- Kho ảnh trên máy (IndexedDB) --- */
+const PIX={d:null,o(){return this.d||(this.d=new Promise((r,j)=>{const q=indexedDB.open('ykien-pix',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)}))},
+ async tx(m,f){const db=await this.o();return new Promise((r,j)=>{const x=db.transaction('p',m),s=x.objectStore('p'),q=f(s);x.oncomplete=()=>r(q&&q.result);x.onerror=()=>j(x.error)})},
+ put(k,v){return this.tx('readwrite',s=>s.put(v,k)).catch(e=>console.warn('pix put',e))},get(k){return this.tx('readonly',s=>s.get(k)).catch(()=>null)},del(k){return this.tx('readwrite',s=>s.delete(k)).catch(()=>null)}};
+const pixC={};
+async function pixUrl(id){if(pixC[id])return pixC[id];const v=await PIX.get(id);if(!v)return null;pixC[id]=v instanceof Blob?URL.createObjectURL(v):v;return pixC[id]}
+function pixHydrate(){document.querySelectorAll('[data-pix]:not([data-pixok])').forEach(async el=>{const u=await pixUrl(el.dataset.pix);if(u&&el.isConnected){el.src=u;el.dataset.pixok=1}})}
+{const _r=render;render=function(){_r();setTimeout(pixHydrate,0)}}
+{const _m=modal;modal=function(h){_m(h);setTimeout(pixHydrate,0)}}
+const AL=()=>{const F=FX();F.albP=F.albP||[];F.albPics=F.albPics||[];return F};
+const alPics=pid=>AL().albPics.filter(p=>p.pid===pid).sort((a,b)=>b.at-a.at);
+const alCover=p=>{const ps=alPics(p.id).filter(x=>x.ty==='img');return ps.find(x=>x.id===p.cover)||ps[ps.length-1]||null};
+const alLoad=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src});
+const alCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+async function alShrink(src,max,q){const i=await alLoad(src),sc=Math.min(1,max/Math.max(i.width,i.height)),c=alCanvas(i.width*sc,i.height*sc);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
+const alFileUrl=f=>new Promise(r=>{const u=URL.createObjectURL(f);r(u)});
+/* Lưu người thân (items k:'albp') và ảnh (pics) */
+function alPutP(o){const F=AL(),i=F.albP.findIndex(x=>x.id===o.id);if(i<0)F.albP.push(o);else F.albP[i]=o;save();if(F.cl===2&&CLOUD.on)CLOUD.be.set('families/'+F.fid+'/items/'+o.id,{k:'albp',j:cJ(o),by:CLOUD.uid,at:Date.now()}).catch(e=>console.warn('cloud albp',e))}
+function alDelP(id){const F=AL();alPics(id).forEach(p=>alDelPic(p.id));F.albP=F.albP.filter(x=>x.id!==id);save();if(F.cl===2&&CLOUD.on)CLOUD.be.del('families/'+F.fid+'/items/'+id).catch(e=>console.warn('cloud albp del',e))}
+function alCloudPic(m,img){const F=AL();if(F.cl!==2||!CLOUD.on||m.lo)return;const {id,...x}=m;CLOUD.be.set('families/'+F.fid+'/pics/'+id,{...x,img:img||'',by:CLOUD.uid,at:m.at}).catch(e=>console.warn('cloud pic',e))}
+async function alAddPic(m,data){const F=AL();m.id=m.id||'p'+uid()+uid();m.at=m.at||Date.now();m.n=m.n||F.me;if(data){await PIX.put(m.id,data);pixC[m.id]=data instanceof Blob?URL.createObjectURL(data):data}
+ F.albPics.push(m);save();alCloudPic(m,typeof data==='string'?data:'');return m}
+function alDelPic(id){const F=AL();F.albPics=F.albPics.filter(x=>x.id!==id);PIX.del(id);delete pixC[id];save();if(F.cl===2&&CLOUD.on)CLOUD.be.del('families/'+F.fid+'/pics/'+id).catch(()=>{})}
+async function alUpload(files,pid){let n=0,vid=0;for(const f of files){if(f.type.startsWith('image/')){if(f.size>25e6){toast(t('al_big',{x:25}));continue}const u=await alFileUrl(f);try{const d=await alShrink(u,1024,.72);await alAddPic({pid,ty:'img'},d);n++}catch(e){}URL.revokeObjectURL(u)}
+ else if(f.type.startsWith('video/')){if(f.size>80e6){toast(t('al_big',{x:80}));continue}await alAddPic({pid,ty:'vid',lo:1},f);n++;vid++}}
+ if(n)toast(t('al_added',{n}));if(vid)setTimeout(()=>toast(t('al_vid_local')),2700);render()}
+/* MH-38 Album */
+let alTab='far',alDelQ=null,alPicQ=null,alShQ=false;
+const alAv=p=>{const c=alCover(p);return c?`<img class="av" data-pix="${c.id}" alt="">`:`<span class="av">${p.kind==='mem'?'🕯️':'🧓'}</span>`};
+const alGio=p=>{const ev=p.evId&&FX().evs.find(e=>e.id===p.evId);if(!ev)return null;const nx=evNext(ev);return {ev,n:dDiff(fDay(),nx.s),s:nx.s}};
+const alTile=m=>`<button data-alpic="${m.id}">${m.ty==='img'?`<img data-pix="${m.id}" alt="">`:m.ty==='vid'?`<video data-pix="${m.id}" muted playsinline preload="metadata"></video><span class="st">▶️</span>`:`<span class="lk">🔗 ${esc(m.cap||'Video')}</span>`}${m.comp?`<span class="ai">${t('al_ai_badge')}</span>`:''}</button>`;
+V.famalb=()=>{const F=AL();if(!F.fid)return V.famstart();const ps=F.albP.filter(p=>p.kind===alTab);
+ return `<h1>🖼️ ${t('al')}</h1><p class="mut" style="margin-top:0">${t('al_priv')}</p>
+ <div class="alcta"><button data-alnew="selfie"><b>${t('al_cta_selfie')}</b><small>${t('al_cta_selfie_s')}</small></button><button data-alnew="photo"><b>${t('al_cta_photo')}</b><small>${t('al_cta_photo_s')}</small></button></div>
+ <div class="seg s3">${['far','mem','fam'].map(k=>`<button class="${alTab===k?'on':''}" data-altab="${k}">${t('al_t_'+k)}</button>`).join('')}</div>
+ ${alTab==='fam'?`<label class="btn alup">${t('al_up_fam')}<input type="file" accept="image/*,video/*" multiple data-alup="fam"></label>
+  ${alPics('fam').length?`<div class="algrid">${alPics('fam').map(alTile).join('')}</div>`:`<p class="mut">${t('al_none_fam')}</p>`}`
+ :`${ps.map(p=>{const g=alGio(p),np=alPics(p.id).length;return `<button class="alpp ${p.kind}" data-go="famper" data-arg="${p.id}">${alAv(p)}<span style="flex:1;min-width:0"><h3>${esc(p.n)}${p.rel&&p.rel!==p.n?` <span class="mut" style="font-weight:400">· ${esc(p.rel)}</span>`:''}</h3>
+  <p>${p.kind==='far'?(p.where?'📍 '+esc(p.where)+' · ':''):(p.years?esc(p.years)+' · ':'')}${t('al_n_pics',{n:np})}</p>${g?`<p>🕯️ ${esc(t('al_gio_of',{x:''}).trim())} ${t('fx_al',{d:g.ev.d,m:g.ev.m})} · <b>${inDays(g.n)}</b></p>`:''}</span></button>`}).join('')||`<p class="mut">${t(alTab==='far'?'al_none_far':'al_none_mem')}</p>`}
+  <button class="btn sec" style="margin-top:6px" data-alpnew="${alTab}">${t(alTab==='far'?'al_add_far':'al_add_mem')}</button>`}`};
+/* MH-39 Một người thân */
+V.famper=()=>{const F=AL(),p=F.albP.find(x=>x.id===arg);if(!p)return V.famalb();const pics=alPics(p.id),g=alGio(p),cv=alCover(p);
+ return `<div class="alhero">${cv?`<img data-pix="${cv.id}" alt="">`:`<span class="av">${p.kind==='mem'?'🕯️':'🧓'}</span>`}<h1>${esc(p.n)}</h1><p>${esc(p.rel||'')}${p.rel?' · ':''}${t(p.kind==='mem'?'al_mem':'al_far')}${p.where?' · 📍 '+esc(p.where):''}${p.years?' · '+esc(p.years):''}</p></div>
+ ${p.kind==='mem'?(g?`<button class="btn sec" style="margin-top:10px" data-go="famev" data-arg="${g.ev.id}">${esc(t('al_gio_go',{x:g.ev.n,y:t('fx_al',{d:g.ev.d,m:g.ev.m})+' · '+inDays(g.n)}))}</button>`:`<button class="btn sec" style="margin-top:10px" data-aledit="${p.id}">${t('al_gio_link')}</button>`):''}
+ ${p.note?`<div class="box" style="font-style:italic">“${esc(p.note)}”</div>`:''}
+ <div class="alcta"><button data-alnew="selfie" data-alp="${p.id}"><b>${esc(t('al_photo_with',{x:p.n}))}</b></button><button data-alnew="photo" data-alp="${p.id}"><b>${esc(t('al_comp_with',{x:p.n}))}</b></button></div>
+ <div class="box"><b>${t('al_pics')}</b><p class="note" style="margin-top:2px">${t('al_cover_tip')}</p>
+  ${pics.length?`<div class="algrid">${pics.map(m=>alTile(m).replace('</button>',(cv&&m.id===cv.id?'<span class="st">⭐</span>':'')+'</button>')).join('')}</div>`:''}
+  <div class="row"><label class="btn sm alup" style="flex:1">${t('al_up')}<input type="file" accept="image/*,video/*" multiple data-alup="${p.id}"></label><button class="btn sm sec" style="flex:1" data-allink="${p.id}">${t('al_link')}</button></div></div>
+ <div class="box"><b>👕 ${t('al_outfit')}</b><div class="fxadd"><input id="alout" maxlength="80" value="${esc(p.outfit||'')}" placeholder="${esc(t('al_outfit_ph'))}"><button class="btn sm" data-aloutsave="${p.id}">${t('al_save')}</button></div>
+  <div id="aloutsug">${alOutSug[p.id]?alOutSugHtml(p.id):''}</div><button class="lnk" data-aloutai="${p.id}">${t('al_outfit_ai')}</button></div>
+ <div class="row" style="margin-top:10px"><button class="btn sec" data-aledit="${p.id}">${t('al_edit')}</button><button class="btn sec" style="color:var(--re)" data-alpdel="${p.id}">${t(alDelQ===p.id?'al_del_q':'al_del')}</button></div>`};
+/* Gợi ý trang phục từ ảnh: AI thật (sample) nếu có, không thì gợi ý mẫu */
+const alOutSug={};
+const alOutSugHtml=pid=>{const s=alOutSug[pid];return `${s.mock?`<p class="note">${t('al_outfit_mock')}</p>`:''}<div class="alopt">${s.list.map((x,i)=>`<button data-aloutpick="${pid}|${i}">${esc(x)}</button>`).join('')}</div>`};
+async function alOutfitAI(p){const box=$('#aloutsug');if(box)box.innerHTML=`<p class="mut">${t('al_busy')}</p>`;let list=null,mock=false;
+ try{const sample=sampleP?await Promise.race([sampleP,new Promise(r=>setTimeout(()=>r(null),4000))]):null;const ims=alPics(p.id).filter(x=>x.ty==='img').slice(0,3);
+  if(sample&&ims.length&&(await sample.limits?.())?.images!==false){const blobs=[];for(const m of ims){const u=await pixUrl(m.id);if(u)blobs.push(await (await fetch(u)).blob())}
+   const lang=S.lang==='vi'?'Vietnamese':'English';
+   const r=await sample(`These photos show one family member (${p.rel||p.n}). Describe up to 4 outfits this person typically wears in the photos, each as a short phrase (colour, garment, accessory) in ${lang}, most frequent first. Reply only JSON {"outfits":["..."]}.`,{images:blobs,modelTier:'quick'});
+   list=(JSON.parse(r.text.match(/\{[\s\S]*\}/)[0]).outfits||[]).map(String).filter(Boolean).slice(0,4)}}catch(e){console.warn('outfit ai',e)}
+ if(!list||!list.length){mock=true;list=S.lang==='vi'?['Áo sơ mi trắng, quần tây sẫm','Áo bà ba nâu, khăn rằn','Áo dài nhung, khăn vấn','Áo len cardigan, kính lão']:['White shirt, dark trousers','Brown blouse, checked scarf','Velvet áo dài with head wrap','Cardigan and reading glasses']}
+ alOutSug[p.id]={list,mock};const b=$('#aloutsug');if(b)b.innerHTML=alOutSugHtml(p.id)}
+/* PU-27 Thêm / sửa người thân */
+let alE=null;
+function alPPop(id,kind){const F=AL(),p=id?F.albP.find(x=>x.id===id):null;alE=p?{...p}:{kind:kind||'far',n:'',rel:'',where:'',years:'',note:'',outfit:'',evId:''};alPDraw()}
+function alPDraw(){const e=alE,gios=FX().evs.filter(x=>x.ty==='gio');
+ modal(`<!--PU-27--><h2 style="margin-top:0">${e.id?t('al_edit'):t(e.kind==='far'?'al_add_far':'al_add_mem').replace('+ ','')}</h2>
+ <div class="seg"><button class="${e.kind==='far'?'on':''}" data-alkind="far">${t('al_t_far')}</button><button class="${e.kind==='mem'?'on':''}" data-alkind="mem">${t('al_t_mem')}</button></div>
+ <div class="fmf"><label>${t('al_name')}</label><input id="alen" maxlength="40" value="${esc(e.n)}" placeholder="${esc(t('al_name_ph'))}">
+ <label>${t('al_rel')}</label><input id="aler" maxlength="30" value="${esc(e.rel)}" placeholder="${esc(t('al_rel_ph'))}">
+ ${e.kind==='far'?`<label>${t('al_where')}</label><input id="alew" maxlength="40" value="${esc(e.where)}" placeholder="${esc(t('al_where_ph'))}">`
+ :`<label>${t('al_years')}</label><input id="aley" maxlength="20" value="${esc(e.years)}" placeholder="${esc(t('al_years_ph'))}">
+  <label>${t('al_gio')}</label><select id="aleg"><option value="">${t('al_gio_none')}</option>${gios.map(g=>`<option value="${g.id}" ${g.id===e.evId?'selected':''}>${esc(g.n)} (${t('fx_al',{d:g.d,m:g.m})})</option>`).join('')}<option value="new" ${e.evId==='new'?'selected':''}>${t('al_gio_new')}</option></select>
+  <div id="algnew" class="row" style="${e.evId==='new'?'':'display:none'}"><div><label>${t('fx_day')}</label><select id="algd">${[...Array(30)].map((_,i)=>`<option ${i+1===(e.gd||1)?'selected':''}>${i+1}</option>`).join('')}</select></div><div><label>${t('fx_month')}</label><select id="algm">${[...Array(12)].map((_,i)=>`<option ${i+1===(e.gm||1)?'selected':''}>${i+1}</option>`).join('')}</select></div></div>`}
+ <label>${t('al_outfit')}</label><input id="aleo" maxlength="80" value="${esc(e.outfit||'')}" placeholder="${esc(t('al_outfit_ph'))}">
+ <label>${t('al_note')}</label><input id="alet" maxlength="120" value="${esc(e.note||'')}" placeholder="${esc(t('al_note_ph'))}"></div>
+ <div class="row" style="margin-top:14px"><button class="btn sec" data-close>${t('cancel')}</button><button class="btn" data-alpsave>${t('al_save')}</button></div>`)}
+const alPGrab=()=>{if(!$('#alen'))return;const v=s=>$(s)?$(s).value:undefined;Object.assign(alE,{n:v('#alen'),rel:v('#aler'),outfit:v('#aleo'),note:v('#alet')});if(alE.kind==='far')alE.where=v('#alew');else{alE.years=v('#aley');alE.evId=v('#aleg');if($('#algd')){alE.gd=+v('#algd');alE.gm=+v('#algm')}}};
+/* PU-28 Xem ảnh / video */
+function alPicPop(id){const F=AL(),m=F.albPics.find(x=>x.id===id);if(!m)return;const p=F.albP.find(x=>x.id===m.pid),isCv=p&&alCover(p)&&alCover(p).id===m.id;
+ modal(`<!--PU-28--><div class="alview">${m.ty==='img'?`<img data-pix="${m.id}" alt="">`:m.ty==='vid'?`<video data-pix="${m.id}" controls playsinline></video>`:`<div class="box">🔗 ${esc(m.url)}</div>`}</div>
+ ${m.cap?`<p style="margin:8px 0 0"><b>${esc(m.cap)}</b></p>`:''}<p class="mut" style="margin:4px 0">${esc(t('al_by',{x:m.n||'?',d:dLabel(new Date(m.at).toISOString().slice(0,10))}))}${m.comp?' · '+t('al_ai_badge'):''}</p>
+ ${m.ty==='link'?`<a class="btn" style="display:grid;place-items:center;text-decoration:none" href="${esc(m.url)}" target="_blank" rel="noopener">${t('al_open')}</a>`:''}
+ ${p&&m.ty==='img'&&!m.comp?`<button class="btn ${isCv?'sec':''}" data-alcover="${m.id}">${t(isCv?'al_is_cover':'al_use_cover')}</button>`:''}
+ ${m.pid==='fam'&&m.ty==='img'?`<button class="btn" data-albase="${m.id}">${t('al_use_base')}</button>`:''}
+ <div class="row" style="margin-top:8px">${m.ty!=='link'?`<button class="btn sec" data-aldl="${m.id}">${t('al_dl')}</button>`:''}<button class="btn sec" style="color:var(--re)" data-alrm="${m.id}">${t(alPicQ===m.id?'al_rm_q':'al_rm')}</button></div>
+ <button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
+function alLinkPop(pid){modal(`<!--PU-31--><h2 style="margin-top:0">${t('al_link')}</h2><div class="fmf"><label>${t('al_link_u')}</label><input id="allu" type="url" placeholder="https://"><label>${t('al_link_c')}</label><input id="allc" maxlength="60"></div>
+ <div class="row" style="margin-top:12px"><button class="btn sec" data-close>${t('cancel')}</button><button class="btn" data-allinkok="${pid}">${t('al_save')}</button></div>`)}
+function alDownload(url,name){try{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){toast(t('al_dl_fail'))}}
+/* MH-40 Chụp / ghép ảnh */
+let cp=null;
+const newCp=(src,pid)=>({src,pids:pid?[pid]:[],base:null,pos:'phai',pose:'canh',scene:'giu',out:'nhu',adj:{},res:null,busy:0,msg:'',pick:false,real:false});
+const AL_POS=['trai','phai','sau'],AL_POSE=['canh','khoac','ngoi','cuoi'],AL_SCENE=['giu','hoaico','am','tet','vuon','com'],AL_OUT=['nhu','quen','aodai','hop','tet'];
+const alLocalOk={pos:AL_POS,pose:['canh'],scene:['giu','hoaico','am'],out:['nhu']};
+const alGray={};
+async function alIsGray(id){if(id in alGray)return alGray[id];const u=await pixUrl(id);if(!u)return false;try{const i=await alLoad(u),c=alCanvas(32,32),x=c.getContext('2d');x.drawImage(i,0,0,32,32);const d=x.getImageData(0,0,32,32).data;let s=0;
+ for(let k=0;k<d.length;k+=4){const mx=Math.max(d[k],d[k+1],d[k+2]),mn=Math.min(d[k],d[k+1],d[k+2]);s+=mx?(mx-mn)/mx:0}alGray[id]=s/1024<.08}catch(e){alGray[id]=false}return alGray[id]}
+const alOptBtns=(key,list,lab,rec)=>`<div class="alopt">${list.map(k=>{const ai=!ALB_AI_URL&&!alLocalOk[key].includes(k);return `<button class="${cp[key]===k?'on':''}" data-alopt="${key}|${k}">${esc(lab(k))}${rec===k?`<i>${t('al_c_rec')}</i>`:''}${ai?`<i class="ai">${t('al_c_ai_only')}</i>`:''}</button>`}).join('')}</div>`;
+V.famcomp=()=>{const F=AL();if(!F.fid)return V.famstart();if(!cp)cp=newCp('photo');const ppl=F.albP,with_=ppl.filter(p=>alCover(p)),first=ppl.find(p=>p.id===cp.pids[0]);
+ if(cp.res)return `<h1>${t('al_c_title')}</h1><div class="alres"><img src="${cp.res}" alt=""></div>
+  ${cp.real?'':`<b style="display:block;margin-top:10px">${t('al_adj')}</b><div class="aladj"><button data-aladj="x|-1">⬅️</button><button data-aladj="x|1">➡️</button><button data-aladj="y|-1">⬆️</button><button data-aladj="y|1">⬇️</button><button data-aladj="s|1">＋</button><button data-aladj="s|-1">−</button></div>`}
+  ${cp.msg?`<p class="note">${esc(cp.msg)}</p>`:''}<p class="note">${t('al_mark_note')}</p>
+  <button class="btn" data-alsave>${t('al_res_save')}</button><div class="row" style="margin-top:8px"><button class="btn sec" data-alresdl>${t('al_res_dl')}</button><button class="btn sec" data-alshare>${t(alShQ?'al_res_share_q':'al_res_share')}</button></div>
+  <button class="btn sec" style="margin-top:8px" data-alagain>${t('al_res_again')}</button>`;
+ if(cp.busy)return `<h1>${t('al_c_title')}</h1><div class="albusy"><div style="font-size:44px">✨</div><p>${t(cp.busy===2?'al_busy_seg':'al_busy')}</p></div>`;
+ const nm=first?first.n:'…',cv=first&&alCover(first);
+ return `<h1>${t('al_c_title')}</h1><p class="mut" style="margin-top:0">${t('al_resp')}</p>
+ <div class="albar">${ALB_AI_URL?t('al_real_bar'):t('al_mock_bar')} <button class="lnk" data-alwhy>${t('al_why')}</button></div>
+ <b>${t('al_c_1')}</b> <span class="mut" style="font-size:13px">${t('al_c_1s')}</span>
+ ${ppl.length?`<div class="alopt">${ppl.map(p=>{const ok=alCover(p);return `<button class="${cp.pids.includes(p.id)?'on':''}" ${ok?`data-alwho="${p.id}"`:'disabled style="opacity:.5"'}>${p.kind==='mem'?'🕯️':'🌏'} ${esc(p.n)}${ok?'':` <i class="ai">${t('al_c_nopic')}</i>`}</button>`}).join('')}</div>`:''}
+ ${with_.length?'':`<p class="mut">${t('al_c_nobody')}</p><button class="btn sec" data-go="famalb">${t('al')}</button>`}
+ <b style="display:block;margin-top:6px">${t('al_c_2')}</b>
+ ${cp.base?`<div class="albase"><img src="${cp.base}" alt=""><button class="btn sm sec" data-albasex>${t('al_c_change')}</button></div>`
+  :`<div class="row" style="margin:6px 0"><button class="btn sm" data-alcam>${t('al_c_selfie')}</button><button class="btn sm sec" data-alpickb>${t('al_c_pick')}</button><label class="btn sm sec alup">${t('al_c_file')}<input type="file" accept="image/*" data-albfile></label></div>
+  ${cp.pick?(alPics('fam').filter(m=>m.ty==='img').length?`<div class="algrid">${alPics('fam').filter(m=>m.ty==='img').map(m=>`<button data-albpick="${m.id}"><img data-pix="${m.id}" alt="">${m.comp?`<span class="ai">${t('al_ai_badge')}</span>`:''}</button>`).join('')}</div>`:`<p class="mut">${t('al_none_fam')}</p>`):''}`}
+ <b style="display:block;margin-top:12px">${t('al_c_3')}</b>
+ <p class="note" style="margin:4px 0 0">${t('al_c_pos')}</p>${alOptBtns('pos',AL_POS,k=>t('al_p_'+k),cp.src==='selfie'?'phai':'sau')}
+ <p class="note" style="margin:0">${t('al_c_pose')}</p>${alOptBtns('pose',AL_POSE,k=>t('al_po_'+k),first&&first.kind==='mem'?'cuoi':'canh')}
+ <p class="note" style="margin:0">${t('al_c_scene')}</p>${alOptBtns('scene',AL_SCENE,k=>t('al_s_'+k),cv&&alGray[cv.id]?'hoaico':'')}
+ <p class="note" style="margin:0">${esc(t('al_c_out',{x:nm}))}</p>${alOptBtns('out',AL_OUT.filter(k=>k!=='quen'||(first&&first.outfit)),k=>k==='quen'?t('al_o_quen',{x:first.outfit}):t('al_o_'+k),first&&first.outfit?'quen':'')}
+ <button class="btn" style="margin-top:6px" data-algo>${t('al_go')}</button>`};
+/* --- Tách người: MediaPipe (tải lười từ CDN), không được thì null --- */
+let alSegP=null;
+function alSeg(){if(alSegP)return alSegP;const V_='0.10.14',B='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+V_;
+ alSegP=Promise.race([(async()=>{const m=await import(B+'/vision_bundle.mjs');const fs=await m.FilesetResolver.forVisionTasks(B+'/wasm');
+  return await m.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite'},runningMode:'IMAGE',outputConfidenceMasks:true,outputCategoryMask:false})})(),
+  new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),20000))]).catch(e=>{console.warn('segmenter',e);return null});return alSegP}
+/* Mặt nạ người (canvas alpha) cho một canvas; null nếu không tách được hoặc không thấy người */
+function alMask(seg,src){if(!seg)return null;let r;try{r=seg.segment(src)}catch(e){console.warn('seg',e);return null}const mk=r.confidenceMasks&&r.confidenceMasks[0];if(!mk){r.close&&r.close();return null}
+ const w=mk.width,h=mk.height,a=mk.getAsFloat32Array();r.close&&r.close();
+ let cIn=0,cOut=0,nI=0,nO=0;for(let y=0;y<h;y+=4)for(let x=0;x<w;x+=4){const v=a[y*w+x],ctr=Math.abs(x-w/2)<w*.2&&y>h*.3;if(ctr){cIn+=v;nI++}else if(x<w*.08||x>w*.92){cOut+=v;nO++}}
+ const inv=(cIn/(nI||1))<(cOut/(nO||1));const m=alCanvas(w,h),x=m.getContext('2d'),id=x.createImageData(w,h);let cnt=0;
+ for(let i=0;i<w*h;i++){const v=inv?1-a[i]:a[i];id.data[i*4+3]=Math.max(0,Math.min(255,(v-.25)*1.6*255));if(v>.5)cnt++}x.putImageData(id,0,0);
+ if(cnt<w*h*.02)return null;const o=alCanvas(src.width,src.height),ox=o.getContext('2d');ox.filter='blur(1.5px)';ox.drawImage(m,0,0,o.width,o.height);return o}
+const alBBox=m=>{const w=m.width,h=m.height,s=Math.max(1,Math.floor(Math.max(w,h)/256)),d=m.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+ for(let y=0;y<h;y+=s)for(let x=0;x<w;x+=s)if(d[(y*w+x)*4+3]>128){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return x1>x0?{x:x0,y:y0,w:x1-x0,h:y1-y0}:null};
+const alMean=(c,mask)=>{const s=48,t_=alCanvas(s,s),x=t_.getContext('2d');x.drawImage(c,0,0,s,s);const d=x.getImageData(0,0,s,s).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){const a=mask?d[i+3]/255:1;r+=d[i]*a;g+=d[i+1]*a;b+=d[i+2]*a;n+=a}return [r/n,g/n,b/n]};
+/* Cắt người thân ra khỏi ảnh của họ (đã chỉnh màu cho hợp với ảnh nền) */
+async function alCut(img,seg,baseMean){let c=alCanvas(img.width,img.height),x=c.getContext('2d');x.drawImage(img,0,0);let m=alMask(seg,c),oval=false;
+ if(!m){oval=true;m=alCanvas(c.width,c.height);const mx=m.getContext('2d'),rx=c.width*.42,ry=c.height*.48;mx.translate(c.width/2,c.height*.5);mx.scale(1,ry/rx);const g=mx.createRadialGradient(0,0,rx*.7,0,0,rx);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');mx.fillStyle=g;mx.fillRect(-rx,-rx,rx*2,rx*2)}
+ x.globalCompositeOperation='destination-in';x.drawImage(m,0,0);x.globalCompositeOperation='source-over';
+ const bb=alBBox(c)||{x:0,y:0,w:c.width,h:c.height},o=alCanvas(bb.w,bb.h);o.getContext('2d').drawImage(c,bb.x,bb.y,bb.w,bb.h,0,0,bb.w,bb.h);
+ if(baseMean){const cm=alMean(o,true),gn=cm.map((v,i)=>Math.max(.78,Math.min(1.28,Math.sqrt((baseMean[i]+1)/(v+1))))),ox=o.getContext('2d'),d=ox.getImageData(0,0,o.width,o.height);
+  for(let i=0;i<d.data.length;i+=4){d.data[i]=Math.min(255,d.data[i]*gn[0]);d.data[i+1]=Math.min(255,d.data[i+1]*gn[1]);d.data[i+2]=Math.min(255,d.data[i+2]*gn[2])}ox.putImageData(d,0,0)}
+ return {c:o,oval}}
+function alMark(c){const x=c.getContext('2d'),fs=Math.max(12,Math.round(c.width*.026)),txt='✦ '+t('al_ai_badge')+' · '+(FM().name||t('fm_home_def'));x.font=`700 ${fs}px system-ui,sans-serif`;
+ const w=x.measureText(txt).width+fs*1.2,h=fs*1.8,px=c.width-w-fs*.6,py=c.height-h-fs*.6;x.fillStyle='rgba(0,0,0,.5)';x.beginPath();x.roundRect?x.roundRect(px,py,w,h,h/2):x.rect(px,py,w,h);x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.fillText(txt,px+fs*.6,py+h/2)}
+/* Ghép thử trên máy */
+async function alLocal(){const F=AL(),base=await alLoad(cp.base),sc=Math.min(1,1280/Math.max(base.width,base.height)),W=Math.round(base.width*sc),H=Math.round(base.height*sc);
+ const c=alCanvas(W,H),x=c.getContext('2d');x.drawImage(base,0,0,W,H);const seg=await alSeg();let oval=false;
+ const bm=alMask(seg,c),bb=(bm&&alBBox(bm))||{x:W*.25,y:H*.3,w:W*.5,h:H*.7},mean=alMean(c,false);
+ let people=null;if(bm){people=alCanvas(W,H);const px=people.getContext('2d');px.drawImage(c,0,0);px.globalCompositeOperation='destination-in';px.drawImage(bm,0,0)}
+ const order=[cp.pos,...AL_POS.filter(p=>p!==cp.pos)];let behind=false;
+ for(let i=0;i<cp.pids.length;i++){const p=F.albP.find(z=>z.id===cp.pids[i]),cv=p&&alCover(p);if(!cv)continue;const u=await pixUrl(cv.id);if(!u)continue;
+  const cut=await alCut(await alLoad(u),seg,mean);oval=oval||cut.oval;const pos=order[i%3],a=cp.adj[i]||{x:0,y:0,s:0};
+  const full=cut.c.height>cut.c.width*1.6;let h=bb.h*(pos==='sau'?.82:(full?1:.92));h=Math.min(h,H*.98)*(1+a.s*.08);const w=h*cut.c.width/cut.c.height;
+  let X=pos==='trai'?bb.x-w*.72:pos==='phai'?bb.x+bb.w-w*.28:bb.x+bb.w/2-w/2,Y=pos==='sau'?bb.y-h*.14:Math.min(H-h*.97,bb.y+bb.h-h);
+  X=Math.max(-w*.15,Math.min(W-w*.85,X))+a.x*W*.04;Y=Math.max(-h*.05,Y)+a.y*H*.04;
+  x.save();x.shadowColor='rgba(0,0,0,.28)';x.shadowBlur=W*.02;x.shadowOffsetY=W*.006;x.drawImage(cut.c,X,Y,w,h);x.restore();if(pos==='sau')behind=true}
+ if(behind&&people)x.drawImage(people,0,0);
+ if(cp.scene==='hoaico'){const t2=alCanvas(W,H),tx=t2.getContext('2d');tx.filter='sepia(.8) contrast(.92) saturate(.75) brightness(1.03)';tx.drawImage(c,0,0);x.drawImage(t2,0,0)}
+ if(cp.scene==='am'){x.fillStyle='rgba(255,170,90,.09)';x.fillRect(0,0,W,H)}
+ if(cp.scene==='hoaico'||cp.scene==='am'){const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(40,20,0,.35)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+ alMark(c);cp.msg=(seg?'':t('al_oval'))+(oval&&seg?t('al_oval'):'');return c.toDataURL('image/jpeg',.86)}
+/* AI thật qua máy chủ riêng (ALB_AI_URL). Máy chủ giữ khóa, gọi mô hình ảnh, trả {image:'data:image/...'} */
+function alPrompt(){const F=AL(),ps=cp.pids.map(id=>F.albP.find(z=>z.id===id)).filter(Boolean),P={trai:'on the left side of the group',phai:'on the right side of the group',sau:'standing just behind the group, in the middle'},
+ PO={canh:'standing naturally beside the others',khoac:'with an arm around the shoulder of the nearest person, or holding hands',ngoi:'seated in the middle with the family gathered around',cuoi:'with a gentle, warm everyday smile'},
+ SC={giu:'keep the original background and setting',hoaico:'make the whole photo look like a warm vintage film print',am:'warm, soft studio-style lighting',tet:'a Vietnamese Lunar New Year (Tết) family gathering at home, peach blossoms, warm light',vuon:'a Vietnamese home garden in the countryside',com:'a family dinner around the table at home'};
+ let n=1;const refs=ps.map(p=>{const k=Math.min(3,alPics(p.id).filter(m=>m.ty==='img'&&!m.comp).length),s=n+1;n+=k;
+  const out=cp.out==='quen'&&p.outfit?'wearing '+p.outfit:cp.out==='aodai'?'wearing a traditional Vietnamese áo dài':cp.out==='hop'?'wearing clothes that match the style of the others':cp.out==='tet'?'wearing festive Tết clothes':'wearing clothes like in the reference photos';
+  return `"${p.rel||p.n}" (reference images ${s}${k>1?'-'+(s+k-1):''}), ${out}`});
+ return `Edit image 1 (a family photo). Add the following family member(s) from the reference photos into it so it looks like one real photo taken together: ${refs.join('; ')}. Place them ${P[cp.pos]}, ${PO[cp.pose]}. Scene: ${SC[cp.scene]}. Keep every person already in image 1 exactly as they are: same faces, bodies, expressions and clothes. Keep each added person's face, age and features faithful to their reference photos; do not beautify or alter identity. Match lighting, colour, perspective, focus and grain. Do not add any text or watermark. This is a respectful family remembrance photo.`}
+async function alReal(){const F=AL(),b64=s=>s.split(',')[1],imgs=[b64(await alShrink(cp.base,1280,.85))];
+ for(const id of cp.pids){for(const m of alPics(id).filter(m=>m.ty==='img'&&!m.comp).slice(0,3)){const u=await pixUrl(m.id);if(u)imgs.push(b64(await alShrink(u,768,.82)))}}
+ const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),90000);
+ const r=await fetch(ALB_AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt:alPrompt(),images:imgs,fid:F.fid,by:(CLOUD.on&&CLOUD.uid)||F.me}),signal:ctl.signal});clearTimeout(to);
+ const j=await r.json().catch(()=>({}));if(!r.ok||!j.image)throw new Error(j.error||('HTTP '+r.status));
+ const im=await alLoad(j.image.startsWith('data:')?j.image:'data:image/png;base64,'+j.image),c=alCanvas(im.width,im.height);c.getContext('2d').drawImage(im,0,0);alMark(c);return c.toDataURL('image/jpeg',.88)}
+async function alGo(){if(!cp.pids.length){toast(t('al_need_p'));return}if(!cp.base){toast(t('al_need_b'));return}cp.busy=alSegP?1:2;cp.msg='';render();
+ try{if(ALB_AI_URL){try{cp.res=await alReal();cp.real=true}catch(e){console.warn('real ai',e);cp.real=false;cp.res=await alLocal();cp.msg=t('al_ai_fail',{x:String(e.message||e).slice(0,80)})}}else{cp.real=false;cp.res=await alLocal()}}
+ catch(e){console.warn('compose',e);toast(String(e.message||e))}cp.busy=0;render()}
+/* PU-29 Camera selfie */
+let alStream=null,alFace='user';
+function alCamStop(){if(alStream){alStream.getTracks().forEach(k=>k.stop());alStream=null}}
+{const _c=closeModal;closeModal=function(){alCamStop();_c()}}
+async function alCam(){const F=AL(),p=F.albP.find(z=>z.id===cp.pids[0]),cv=p&&alCover(p),nm=p?p.n:'';
+ modal(`<!--PU-29--><h2 style="margin-top:0">${esc(t('al_cam_t',{x:nm||'…'}))}</h2><div class="alcam"><video id="alv" playsinline autoplay muted></video>${cv?`<img class="gh ${cp.pos}" data-pix="${cv.id}" alt="">`:''}</div>
+ <p class="note" id="alcamn">${esc(t('al_cam_tip',{x:nm}))}</p><div class="row"><button class="btn" data-alshot>${t('al_cam_shot')}</button><button class="btn sec" data-alflip>${t('al_cam_flip')}</button></div>
+ <label class="btn sec alup" style="margin-top:8px">${t('al_cam_file')}<input type="file" accept="image/*" capture="user" data-albfile></label><button class="btn sec" style="margin-top:8px" data-close>${t('cancel')}</button>`);
+ alCamStop();try{alStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:alFace,width:{ideal:1280},height:{ideal:1280}},audio:false});const v=$('#alv');if(v){v.srcObject=alStream;v.style.transform=alFace==='user'?'scaleX(-1)':'none'}else alCamStop()}
+ catch(e){const n=$('#alcamn');if(n)n.textContent=t('al_cam_no')}}
+function alShot(){const v=$('#alv');if(!v||!v.videoWidth){toast(t('al_cam_no'));return}const c=alCanvas(v.videoWidth,v.videoHeight),x=c.getContext('2d');if(alFace==='user'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(v,0,0);
+ cp.base=c.toDataURL('image/jpeg',.9);cp.src='selfie';closeModal();render()}
+async function alStart(src,pid){cp=newCp(src,pid);if(view!=='famcomp')go('famcomp');else render();const p=pid&&AL().albP.find(z=>z.id===pid),cv=p&&alCover(p);
+ if(cv){await alIsGray(cv.id);if(alGray[cv.id]&&cp.scene==='giu')cp.scene='hoaico';if(view==='famcomp'&&!cp.res)render()}if(src==='selfie')alCam();else{cp.pos='sau';cp.pick=true;render()}}
+async function alSaveRes(){const F=AL(),names=cp.pids.map(id=>(F.albP.find(z=>z.id===id)||{}).n).filter(Boolean).join(', ');
+ await alAddPic({pid:'fam',ty:'img',comp:{pids:cp.pids,real:cp.real?1:0},cap:t('al_cap',{x:names})},cp.res);cp=null;alTab='fam';toast(t('al_saved'));go('famalb')}
+async function alShare(){try{const b=await (await fetch(cp.res)).blob(),f=new File([b],'anh-ghep-ai.jpg',{type:'image/jpeg'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}alDownload(cp.res,'anh-ghep-ai.jpg')}
+function alWhy(){modal(`<!--PU-30--><h2 style="margin-top:0">${t('al_ai_t')}</h2><p><b>${t(ALB_AI_URL?'al_ai_on':'al_ai_off')}</b></p><p>${t('al_ai_1')}</p><p>${t('al_ai_2')}</p><p>${t('al_ai_3')}</p><p class="mut">${t('al_ai_4')}</p><button class="btn sec" data-close>${t('close')}</button>`)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-altab],[data-alpnew],[data-alkind],[data-alpsave],[data-aledit],[data-alpdel],[data-alpic],[data-alcover],[data-albase],[data-aldl],[data-alrm],[data-allink],[data-allinkok],[data-aloutsave],[data-aloutai],[data-aloutpick],[data-alnew],[data-alwho],[data-alopt],[data-alcam],[data-alpickb],[data-albpick],[data-albasex],[data-algo],[data-aladj],[data-alsave],[data-alresdl],[data-alshare],[data-alagain],[data-alwhy],[data-alshot],[data-alflip]');if(!el)return;const d=el.dataset,F=AL();
+ if(d.altab){alTab=d.altab;render();return}
+ if(d.alpnew){alPPop(null,d.alpnew);return}
+ if(d.aledit){alPPop(d.aledit);return}
+ if(d.alkind){alPGrab();alE.kind=d.alkind;alPDraw();return}
+ if('alpsave' in d){alPGrab();const e=alE;e.n=String(e.n||'').trim().slice(0,40);if(!e.n){toast(t('al_need_n'));return}const nw=!e.id;if(nw)e.id='a'+uid();
+  if(e.kind==='mem'&&e.evId==='new'){const ev={id:uid(),ty:'gio',n:t('al_gio_of',{x:e.n}),cal:'am',d:e.gd||1,m:e.gm||1,rem:7,note:''};fxOcc(ev);fxPut('ev',ev);e.evId=ev.id}
+  if(e.kind!=='mem')e.evId='';delete e.gd;delete e.gm;alPutP(e);closeModal();if(nw)go('famper',e.id);else render();return}
+ if(d.alpdel){if(alDelQ!==d.alpdel){alDelQ=d.alpdel;render();return}alDelQ=null;alDelP(d.alpdel);go('famalb');return}
+ if(d.alpic){alPicQ=null;alPicPop(d.alpic);return}
+ if(d.alcover){const m=F.albPics.find(x=>x.id===d.alcover),p=m&&F.albP.find(x=>x.id===m.pid);if(p){p.cover=m.id;alPutP(p);closeModal();render()}return}
+ if(d.albase){const m=d.albase;closeModal();pixUrl(m).then(u=>{cp=newCp('photo');cp.base=u;cp.pos='sau';go('famcomp')});return}
+ if(d.aldl){const m=F.albPics.find(x=>x.id===d.aldl);pixUrl(d.aldl).then(u=>u&&alDownload(u,(m&&m.comp?'anh-ghep-ai':'anh-gia-dinh')+(m&&m.ty==='vid'?'.mp4':'.jpg')));return}
+ if(d.alrm){if(alPicQ!==d.alrm){alPicQ=d.alrm;alPicPop(d.alrm);return}alPicQ=null;alDelPic(d.alrm);closeModal();render();return}
+ if(d.allink){alLinkPop(d.allink);return}
+ if(d.allinkok){const u=($('#allu').value||'').trim();if(!/^https:\/\/\S+$/.test(u)){toast(t('al_link_bad'));return}alAddPic({pid:d.allinkok,ty:'link',url:u.slice(0,500),cap:($('#allc').value||'').trim().slice(0,60)});closeModal();render();return}
+ if(d.aloutsave){const p=F.albP.find(x=>x.id===d.aloutsave);if(p){p.outfit=($('#alout').value||'').trim().slice(0,80);alPutP(p);toast(t('al_outfit_set'))}return}
+ if(d.aloutai){const p=F.albP.find(x=>x.id===d.aloutai);if(p)alOutfitAI(p);return}
+ if(d.aloutpick){const [pid,i]=d.aloutpick.split('|'),p=F.albP.find(x=>x.id===pid),s=alOutSug[pid];if(p&&s){p.outfit=s.list[+i];alPutP(p);toast(t('al_outfit_set'));render()}return}
+ if(d.alnew){alStart(d.alnew,d.alp||null);return}
+ if(d.alwho){const i=cp.pids.indexOf(d.alwho);if(i>=0)cp.pids.splice(i,1);else{if(cp.pids.length>=3)cp.pids.shift();cp.pids.push(d.alwho)}const p=F.albP.find(x=>x.id===cp.pids[0]),cv=p&&alCover(p);
+  if(cp.out==='quen'&&!(p&&p.outfit))cp.out='nhu';if(cv&&!(cv.id in alGray))alIsGray(cv.id).then(()=>{if(alGray[cv.id]&&cp.scene==='giu')cp.scene='hoaico';if(view==='famcomp')render()});render();return}
+ if(d.alopt){const [k,v]=d.alopt.split('|');cp[k]=v;render();return}
+ if('alcam' in d){if(!cp.pids.length){toast(t('al_need_p'));return}alCam();return}
+ if('alpickb' in d){cp.pick=!cp.pick;render();return}
+ if(d.albpick){pixUrl(d.albpick).then(u=>{cp.base=u;cp.src='photo';cp.pick=false;render()});return}
+ if('albasex' in d){cp.base=null;render();return}
+ if('algo' in d){alGo();return}
+ if(d.aladj){const [k,v]=d.aladj.split('|'),i=0;cp.adj[i]=cp.adj[i]||{x:0,y:0,s:0};cp.adj[i][k]+=+v;alGo();return}
+ if('alsave' in d){alSaveRes();return}
+ if('alresdl' in d){alDownload(cp.res,'anh-ghep-ai.jpg');return}
+ if('alshare' in d){if(!alShQ){alShQ=true;render();return}alShQ=false;alShare();render();return}
+ if('alagain' in d){cp.res=null;cp.adj={};cp.msg='';alShQ=false;render();return}
+ if('alwhy' in d){alWhy();return}
+ if('alshot' in d){alShot();return}
+ if('alflip' in d){alFace=alFace==='user'?'environment':'user';alCam();return}});
+document.addEventListener('change',e=>{const el=e.target;
+ if(el.dataset&&el.dataset.alup&&el.files&&el.files.length){const f=[...el.files];el.value='';alUpload(f,el.dataset.alup);return}
+ if(el.dataset&&'albfile' in el.dataset&&el.files&&el.files[0]){const f=el.files[0];el.value='';alFileUrl(f).then(async u=>{try{cp.base=await alShrink(u,1600,.9);cp.src=el.hasAttribute('capture')?'selfie':'photo'}catch(x){}URL.revokeObjectURL(u);closeModal();render()});return}
+ if(el.id==='aleg'){const n=$('#algnew');if(n)n.style.display=el.value==='new'?'':'none'}});
+/* Gắn vào màn hình cả nhà (MH-33), màn hình bố mẹ (MH-32), chi tiết ngày giỗ (MH-35) */
+{const _c=V.famc;V.famc=()=>_c().replace('<div class="fxt">',`<div class="fxt al4"><button data-go="famalb"><i>🖼️</i><b>${t('al_tile')}</b><span>${t('al_s')}</span></button>`)}
+{const _p=V.famp;V.famp=()=>{const h=_p(),k='<button class="btn sec" style="margin-top:18px';return h.includes(k)&&S.fam&&S.fam.fid?h.replace(k,`<button class="btn sec" style="margin-top:14px;min-height:64px;font-size:20px" data-go="famalb">🖼️ ${t('al')}</button>`+k):h}}
+{const _e=V.famev;V.famev=()=>{const h=_e(),k='<button class="btn" data-fxremind=';const ps=AL().albP.filter(p=>p.evId&&p.evId===arg);return ps.length&&h.includes(k)?h.replace(k,ps.map(p=>`<button class="btn sec" style="margin-bottom:8px" data-go="famper" data-arg="${p.id}">🖼️ ${esc(t('al'))}: ${esc(p.n)}</button>`).join('')+k):h}}
+/* Máy chủ: người thân + ảnh */
+{const _w=fWatch;fWatch=function(){_w();const F=AL();if(!CLOUD.on||F.cl!==2)return;const id=F.fid;
+ cWatch('fa'+id,'families/'+id+'/items',list=>{F.albP=list.map(x=>cP(x.j)).filter(o=>o&&o.id&&o.n).map(o=>({...o,n:String(o.n).slice(0,40)}));alR()},{where:['k','==','albp']});
+ cWatch('fp'+id,'families/'+id+'/pics',list=>{const lo=F.albPics.filter(m=>m.lo);F.albPics=lo.concat(list.filter(x=>['img','link'].includes(x.ty)).map(x=>{const m={id:x._id,pid:String(x.pid||'fam'),ty:x.ty,cap:String(x.cap||'').slice(0,80),n:String(x.n||'?').slice(0,30),at:+x.at||0};
+  if(x.ty==='link'&&/^https:\/\//.test(x.url||''))m.url=String(x.url).slice(0,500);if(x.comp)m.comp={pids:Array.isArray(x.comp.pids)?x.comp.pids.map(String).slice(0,3):[],real:x.comp.real?1:0};
+  if(typeof x.img==='string'&&x.img.startsWith('data:image/')&&!pixC[m.id]){pixC[m.id]=x.img;PIX.put(m.id,x.img)}return m}));alR()})}}
+{const _u=fUp;fUp=async function(){const F=AL(),ps=F.albP.slice(),pics=F.albPics.slice();await _u();if(F.cl!==2)return;ps.forEach(alPutP);for(const m of pics){if(m.lo)continue;const u=m.ty==='img'?await pixUrl(m.id):'';alCloudPic(m,u&&u.startsWith('data:')?u:'')}}}
+let alRT=0;function alR(){save();if(!['famalb','famper','famcomp','famev','famc'].includes(view))return;clearTimeout(alRT);alRT=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('#main').contains(a))return;if($('#modal').classList.contains('on'))return;if(view==='famcomp'&&cp&&(cp.busy||cp.res))return;render()},250)}
+
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
