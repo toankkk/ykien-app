@@ -76,7 +76,7 @@ service cloud.firestore {
     // Lịch giỗ, việc chăm bố mẹ, danh sách quỹ, quy tắc nhà mình, chăm con, bữa ăn: người trong nhà thêm / sửa / xóa.
     match /families/{f}/items/{i} {
       allow read, delete: if famMem(f);
-      allow create, update: if famMem(f) && request.resource.data.k in ['ev', 'care', 'fundc', 'albp', 'nr', 'kid', 'dav', 'dsk', 'menu', 'shop', 'vote']
+      allow create, update: if famMem(f) && request.resource.data.k in ['ev', 'care', 'fundc', 'albp', 'nr', 'kid', 'dav', 'dsk', 'menu', 'shop', 'vote', 'cal']
         && request.resource.data.j.size() < 200000;
     }
     // Album gia đình: ảnh người thân, ảnh chung, ảnh ghép AI. Chỉ người trong nhà xem / thêm / xóa.
@@ -153,6 +153,19 @@ service cloud.firestore {
         && request.resource.data.c is string && request.time.toMillis() < get(/databases/$(db)/documents/clans/$(c)/el/$(e)).data.at + 21 * 86400000;
     }
     // Lời nhắn & kỷ niệm dành cho một người trong sơ đồ: người trong họ thêm, người viết tự xóa.
+    // Nhà mình có việc: lời mời trong họ (cưới, tân gia, khao…). Người trong họ tạo; chỉ người tạo sửa / hủy.
+    match /clans/{c}/mv/{m} {
+      allow read: if clanMem(c);
+      allow create: if clanMem(c) && request.resource.data.by == me() && request.resource.data.j.size() < 60000;
+      allow update, delete: if clanMem(c) && resource.data.by == me() && (request.resource == null || request.resource.data.by == me());
+    }
+    // Trả lời lời mời: mỗi nhà / người một phiếu (id = lờimời_người), ai trong nhà đó cũng đổi được.
+    match /clans/{c}/mvr/{r} {
+      allow read: if clanMem(c);
+      allow create, update: if clanMem(c) && request.resource.data.by == me() && request.resource.data.size() < 12
+        && request.resource.data.s in ['yes', 'no', 'maybe'] && request.resource.data.msg.size() <= 200;
+      allow delete: if clanMem(c) && resource.data.by == me();
+    }
     match /clans/{c}/notes/{n} {
       allow read: if clanMem(c);
       allow create: if clanMem(c) && request.resource.data.by == me() && request.resource.data.pid is string

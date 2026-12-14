@@ -90,3 +90,10 @@ Cloud Function chạy mỗi ngày (`clanSuccession`, chưa viết):
 2. Đủ 3 tin báo mất (hoặc 1 người giữ khác báo): chuyển ngay cho người kế nhiệm; không có thì để cả họ bầu.
 3. Cuộc bầu hết hạn: đếm phiếu (chỉ phiếu của người đã nhận ô, còn sống, từ 16 tuổi), cần ≥ 1/3 số người, thiếu thì kéo dài 7 ngày một lần; bằng phiếu thì người vai trên; thêm người thắng vào `gov.keep` ở trạng thái chờ nhận vai.
 4. Gộp hai gia phả trùng khi người giữ của cả hai bên đồng ý (`clanMerge`).
+
+## Nhà mình có việc (lời mời trong họ) và Lịch gia đình
+- `clans/{c}/mv/{id}`: lời mời `{j, by, at}`; `j` gồm loại việc, của ai, địa điểm, các ngày + bữa (giờ), danh sách mời `inv: [{pid, m: 'h' (cả nhà) | 'p' (riêng)}]`, nhắc trước `rem {w, d, h}`.
+- `clans/{c}/mvr/{lờimời_pid}`: trả lời `{v, k, s: yes|no|maybe, n (số người), nm, msg (lời chúc), by, at}`. Một nhà một phiếu.
+- `families/{f}/items` với `k = 'cal'`: lịch làm việc (lặp theo thứ), việc riêng, cỗ / sinh nhật, xin phép đi chơi (`st: wait|ok|talk|home`, `ap` = người được hỏi, `rp` = ai trả lời, về trước mấy giờ).
+- Thông báo khi app đang mở: app tự nhắc (lời mời mới, nhắc trước 1 tuần / 1 ngày / 5 tiếng, xin phép mới, đã đồng ý, đã về nhà).
+- Việc cần làm khi có máy chủ: Cloud Function `mvNotify` (onCreate `mv`: gửi FCM tới thành viên thuộc các nhà / người được mời), `mvRemind` (chạy mỗi 15 phút, gửi nhắc theo `rem`, bỏ qua nhà đã trả lời "bận"), `calNotify` (onWrite `items` k='cal': báo người được hỏi xin phép, báo lại người xin khi đã trả lời). Cần lưu FCM token theo `families/{f}/mem/{u}` và `clans/{c}/mem/{u}`.
