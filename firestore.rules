@@ -73,10 +73,10 @@ service cloud.firestore {
       allow create: if famMem(f) && request.resource.data.by == me() && request.resource.data.size() < 12
         && request.resource.data.k in ['ok', 'tired', 'help', 'med', 'call'];
     }
-    // Lịch giỗ, việc chăm bố mẹ, danh sách quỹ: người trong nhà thêm / sửa / xóa.
+    // Lịch giỗ, việc chăm bố mẹ, danh sách quỹ, quy tắc nhà mình, chăm con, bữa ăn: người trong nhà thêm / sửa / xóa.
     match /families/{f}/items/{i} {
       allow read, delete: if famMem(f);
-      allow create, update: if famMem(f) && request.resource.data.k in ['ev', 'care', 'fundc', 'albp']
+      allow create, update: if famMem(f) && request.resource.data.k in ['ev', 'care', 'fundc', 'albp', 'nr', 'kid', 'dav', 'dsk', 'menu', 'shop', 'vote']
         && request.resource.data.j.size() < 200000;
     }
     // Album gia đình: ảnh người thân, ảnh chung, ảnh ghép AI. Chỉ người trong nhà xem / thêm / xóa.

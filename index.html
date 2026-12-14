@@ -5721,6 +5721,400 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .gvdemo{margin:8px 0;border-style:dashed}.gvdemo summary{cursor:pointer;font-weight:700}.gvdemo .clchips button.on{background:#8a5a12;color:#fff;border-color:#8a5a12}
 </style>`);
 
+/* ===== Chăm lo nhà mình: Quy tắc nhà mình (MH-73) · Cùng chăm con (MH-74, MH-75) · Bữa ăn nhà mình (MH-76), PU-58..PU-60 =====
+ Ba tiện ích trong vòng Gia đình, không quảng cáo. Ai trong nhà cũng xem và ghi được; ghi rõ ai ghi, lúc nào.
+ Quy tắc: các cột Chung · Chồng · Vợ · Bố · Mẹ · từng con. Mỗi quy tắc có 👍 đồng ý của từng người, quy tắc của con kèm phần thưởng và ⭐ mỗi ngày,
+ viết theo hướng tích cực (gợi ý khi viết "không / cấm / đừng"), mỗi tháng nhắc cả nhà xem lại nhẹ nhàng.
+ Chăm con: mỗi con một trang: hôm nay (đổi món, mặc gì, ai đón), giờ ăn, thích / không thích, pha sữa, lịch học, ngoại khóa, tiêm chủng, cân nặng chiều cao,
+ dị ứng / thuốc, khám bệnh, số khẩn cấp, ghi chú cho ông bà / người trông. Gửi tóm tắt hôm nay qua Zalo.
+ Bữa ăn: kiêng lâu dài / dị ứng theo người, ai đang ốm kiêng gì đến ngày nào (ai cũng điền được), thực đơn hôm nay + đổi món + ai nấu,
+ tự cảnh báo khi món ăn trùng thứ ai đó phải kiêng, bình chọn tối nay ăn gì, danh sách đi chợ lấy từ thực đơn.
+ Đồng bộ: families/{fid}/items/{id} với k = 'nr' (quy tắc) | 'kid' (con) | 'dav' (kiêng lâu dài) | 'dsk' (đang ốm) | 'menu' | 'shop' | 'vote'.
+ Chưa tạo nhóm gia đình: vẫn dùng được, lưu trên máy này. */
+SCR.nr=['MH-73','Quy tắc nhà mình','Our family rules'];SCR.ck=['MH-74','Cùng chăm con','Raising kids together'];SCR.ckk=['MH-75','Cùng chăm con · Trang của một bé','Raising kids · One child'];SCR.meal=['MH-76','Bữa ăn nhà mình','Our family meals'];
+POP['PU-58']=['Quy tắc nhà mình · Thêm / sửa quy tắc','Family rules · Add / edit rule'];POP['PU-59']=['Cùng chăm con · Thêm / sửa thông tin bé','Raising kids · Add / edit child'];POP['PU-60']=['Bữa ăn nhà mình · Kiêng lâu dài / Ai đang ốm','Family meals · Avoid list / Who is sick'];
+SCR_NOARG.push('nr','ck','meal');Object.assign(RG_V,{nr:'f',ck:'f',ckk:'f',meal:'f'});
+Object.assign(I18N.vi,{hh_sec:'Chăm lo nhà mình',hh_sec_s:'Ai trong nhà cũng xem và ghi được, ghi rõ ai ghi lúc nào.',hh_local:'Đang lưu trên máy này. Tạo nhóm “Nhà mình bình an” để cả nhà cùng thấy.',
+ nr:'Quy tắc nhà mình',nr_s:'Chung, chồng, vợ, bố, mẹ, từng con',ck:'Cùng chăm con',ck_s:'Giờ ăn, pha sữa, lịch học, ai đón',meal:'Bữa ăn nhà mình',meal_s:'Ai kiêng gì, ai đang ốm, nay ăn gì',
+ hh_me:'Tôi',hh_by:'{x} ghi lúc {y}',hh_save:'Lưu',hh_saved:'Đã lưu, cả nhà đều thấy',hh_saved_lo:'Đã lưu trên máy này',hh_del:'Xóa',hh_del_q:'Bấm lần nữa để xóa',hh_cancel:'Đóng',hh_add:'+ Thêm',hh_who:'Ai',hh_other:'Người khác…',hh_send:'📤 Gửi qua Zalo / Messenger',
+ nr_intro:'Quy tắc là lời hứa cả nhà cùng giữ, không phải để phạt. Viết ngắn, viết điều nên làm, và ai cũng bấm 👍 đồng ý thì mới thành quy tắc.',
+ nr_c_all:'Chung cả nhà',nr_c_hus:'Chồng',nr_c_wife:'Vợ',nr_c_dad:'Bố',nr_c_mom:'Mẹ',nr_c_kid:'Con {x}',nr_c_kid0:'Các con',nr_kid0:'Thêm tên các con trong “Cùng chăm con” để mỗi con có một cột riêng.',nr_kid0_btn:'+ Thêm con',
+ nr_empty:'Chưa có quy tắc nào.',nr_add:'+ Thêm quy tắc',nr_new:'Thêm quy tắc',nr_edit:'Sửa quy tắc',nr_col:'Quy tắc của',nr_x:'Quy tắc',nr_x_ph:'VD: Ăn cơm cùng nhau, cất điện thoại khi ngồi vào mâm',
+ nr_rw:'🎁 Phần thưởng khi làm được (tùy chọn)',nr_rw_ph:'VD: Đủ 10 ⭐ được đi công viên',nr_sug:'Gợi ý',nr_neg:'💡 Thử viết điều nên làm thay vì điều cấm. VD “Không la hét” → “Nói nhỏ nhẹ khi ở trong nhà”. Trẻ nhớ và làm theo dễ hơn.',
+ nr_ok:'👍 Đồng ý',nr_okd:'👍 Mình đã đồng ý',nr_all_ok:'✓ Cả nhà đã đồng ý',nr_ok_n:'{n}/{m} người đồng ý',nr_star:'+⭐ Hôm nay con làm được',nr_star_done:'⭐ Hôm nay đã có sao',nr_stars:'{n} ⭐',nr_star_ok:'Thêm 1 ⭐ cho {x}. Giỏi quá!',
+ nr_rv:'🌿 Đã hơn một tháng. Cả nhà ngồi lại xem quy tắc nào giữ tốt, quy tắc nào cần sửa cho nhẹ nhàng hơn nhé.',nr_rv_btn:'✓ Cả nhà đã cùng xem lại',nr_rv_ok:'Đã ghi: cả nhà xem lại hôm nay. Tháng sau app nhắc tiếp.',nr_rv_last:'Lần xem lại gần nhất: {x}',
+ ck_intro:'Mỗi bé một trang, bố mẹ, ông bà, người trông bé cùng xem một chỗ: hôm nay ăn gì, mặc gì, ai đón, pha sữa thế nào.',ck_add:'+ Thêm con',ck_new:'Thêm con',ck_editk:'Sửa thông tin bé',ck_n:'Tên ở nhà',ck_n_ph:'VD: Na, Bin, Su',ck_bd:'Ngày sinh',ck_ic:'Hình đại diện',
+ ck_need_n:'Nhập tên bé nhé',ck_empty:'Chưa có bé nào. Thêm con để bắt đầu.',ck_age_m:'{m} tháng',ck_age_y:'{y} tuổi',ck_age_ym:'{y} tuổi {m} tháng',ck_age_d:'{d} ngày tuổi',ck_bd_in:'🎂 Sinh nhật {w}',ck_bd_today:'🎂 Hôm nay sinh nhật {x}!',
+ ck_t_td:'Hôm nay',ck_t_an:'Ăn & sữa',ck_t_hoc:'Học & ngoại khóa',ck_t_sk:'Sức khỏe',ck_t_lh:'Liên hệ & ghi chú',
+ ck_meals:'🍚 Giờ ăn trong ngày',ck_meal_t:'Giờ',ck_meal_x:'Ăn gì',ck_meal_ph:'VD: Cháo thịt bò, nửa bát',ck_next:'Bữa tới',ck_chg:'🔄 Hôm nay đổi món',ck_chg_ph:'VD: Trưa đổi sang cháo cá vì bé hơi ho',ck_cloth:'👕 Hôm nay mặc',ck_cloth_ph:'VD: Áo dài tay, mang thêm áo khoác mỏng',
+ ck_pick:'🚗 Hôm nay ai đón',ck_pick_t:'Giờ đón',ck_pick_none:'Chưa ai nhận đón',ck_pick_by:'{x} đón lúc {y}',ck_like:'😋 Bé thích ăn',ck_like_ph:'VD: Trứng hấp, bí đỏ, chuối',ck_dis:'🙅 Bé không thích / không ăn',ck_dis_ph:'VD: Hành, rau đắng',
+ ck_milk:'🍼 Cách pha sữa',ck_milk_br:'Loại sữa',ck_milk_tc:'Nước bao nhiêu độ (°C)',ck_milk_ml:'Bao nhiêu ml nước',ck_milk_sc:'Bao nhiêu thìa gạt',ck_milk_n:'Mấy lần mỗi ngày',ck_milk_note:'Lưu ý khác',ck_milk_note_ph:'VD: Lắc đều, thử lên cổ tay trước khi cho bé bú',
+ ck_milk_card:'{ml} ml nước · {tc}°C · {sc} thìa gạt',ck_milk_tip:'Luôn làm theo hướng dẫn trên hộp sữa và lời dặn của bác sĩ.',
+ ck_school:'🏫 Trường / lớp',ck_school_ph:'VD: Mầm non Hoa Sen, lớp Chồi 2',ck_tin:'Giờ vào',ck_tout:'Giờ tan',ck_teacher:'Cô giáo',ck_teacher_ph:'Tên cô',ck_tph:'Số điện thoại cô',ck_tt:'📚 Thời khóa biểu',ck_tt_ph:'Môn học / hoạt động',
+ ck_ex:'⚽ Hoạt động ngoại khóa',ck_ex_n:'Hoạt động',ck_ex_n_ph:'VD: Bơi, vẽ, tiếng Anh',ck_ex_t:'Giờ',ck_ex_pl:'Ở đâu',ck_today_cls:'📚 Hôm nay học',ck_today_ex:'⚽ Hôm nay có',ck_nothing:'Không có',
+ ck_allg:'⚠️ Dị ứng (thức ăn, thuốc)',ck_allg_ph:'VD: Tôm, cua, sữa bò, kháng sinh Amoxicillin',ck_med:'💊 Thuốc đang dùng',ck_med_ph:'VD: Siro ho 5ml sau ăn tối, đến hết thứ Sáu',
+ ck_vac:'💉 Lịch tiêm chủng',ck_vac_n:'Mũi tiêm',ck_vac_age:'Khi nào',ck_vac_d:'Ngày tiêm',ck_vac_done:'Đã tiêm',ck_vac_fill:'Điền lịch gợi ý',ck_vac_tip:'Lịch gợi ý chỉ để tham khảo. Luôn tiêm theo lịch của bác sĩ hoặc trạm y tế.',ck_vac_next:'💉 Mũi tiêm tới: {x}',
+ ck_gr:'📏 Chiều cao, cân nặng',ck_gr_d:'Ngày đo',ck_gr_h:'Cao (cm)',ck_gr_w:'Nặng (kg)',ck_gr_last:'Lần đo gần nhất: {h} cm, {w} kg ({d})',ck_gr_chg:'So với lần trước: {h} cm, {w} kg',
+ ck_doc:'🩺 Lần khám bệnh',ck_doc_d:'Ngày',ck_doc_x:'Khám gì, bác sĩ dặn gì',ck_doc_ph:'VD: Viêm họng, uống thuốc 5 ngày, tái khám 20/12',
+ ck_sos:'📞 Số khẩn cấp',ck_sos_n:'Ai',ck_sos_n_ph:'VD: Bố, Bà nội, Bác sĩ Lan',ck_sos_ph:'Số điện thoại',ck_note:'📝 Ghi chú cho ông bà / người trông bé',ck_note_ph:'VD: Bé ngủ trưa 12h, cần gấu bông. Không cho xem điện thoại quá 30 phút.',
+ ck_share:'📤 Gửi tóm tắt hôm nay cho ông bà / người trông',ck_sh_t:'Hôm nay của {x} ({d})',ck_rm_row:'Xóa dòng',ck_dw:'T2,T3,T4,T5,T6,T7,CN',
+ ml_intro:'Cả nhà cùng biết ai kiêng gì, ai đang ốm, hôm nay ăn gì. Món nào trùng thứ ai đó phải kiêng, app nhắc ngay.',
+ ml_today:'🍽️ Thực đơn hôm nay',ml_s:'Sáng',ml_tr:'Trưa',ml_t:'Tối',ml_ph:'Món, cách nhau bằng dấu phẩy',ml_cook:'👩‍🍳 Ai nấu',ml_chg:'🔄 Đổi món / ghi chú',ml_chg_ph:'VD: Tối đổi canh cua thành canh bí vì bé Na đang ho',ml_save:'Lưu thực đơn',
+ ml_warn:'⚠️ Cần để ý',ml_warn_x:'“{d}” có {i}: {w} đang kiêng ({r})',ml_warn_none:'✓ Thực đơn hôm nay không trùng thứ ai phải kiêng.',
+ ml_sick:'🤒 Ai đang ốm, cần kiêng',ml_sick_s:'Ai trong nhà cũng điền được. Hết hạn sẽ tự ẩn.',ml_sick_add:'+ Ai đang ốm?',ml_sick_x:'{w} · kiêng {x}',ml_eat:'Nên ăn: {x}',ml_until:'đến hết {d} ({n})',ml_well:'✓ Đã khỏi',ml_well_ok:'Mừng quá, {x} đã khỏi!',ml_sick_none:'Cả nhà khỏe, không ai phải kiêng.',
+ ml_av:'🚫 Kiêng lâu dài & dị ứng',ml_av_s:'Món ai đó không ăn được, dị ứng, ăn chay hay kiêng theo bệnh.',ml_av_add:'+ Thêm',ml_av_none:'Chưa ghi ai kiêng gì.',ml_kid_allg:'dị ứng (trong Cùng chăm con)',
+ ml_f_av:'Thêm món kiêng lâu dài',ml_f_sick:'Ai đang ốm, cần kiêng gì',ml_f_x:'Kiêng món / thứ gì',ml_f_x_ph:'VD: Hải sản, đồ cay, đồ lạnh',ml_f_r:'Vì sao',ml_f_why:'Ốm gì (tùy chọn)',ml_f_why_ph:'VD: Ho, sốt, đau dạ dày',ml_f_eat:'Nên ăn (tùy chọn)',ml_f_eat_ph:'VD: Cháo, canh rau, nước cam',ml_f_until:'Kiêng đến hết ngày',ml_need:'Nhập người và món kiêng nhé',
+ ml_r_allg:'Dị ứng',ml_r_no:'Không ăn được',ml_r_veg:'Ăn chay',ml_r_dis:'Theo bệnh (tiểu đường, gút…)',ml_r_dl:'Không thích',ml_r_sick:'đang ốm',
+ ml_vote:'🗳️ Tối nay ăn gì?',ml_vote_s:'Ai cũng thêm món và bấm chọn. Chốt xong món tự vào thực đơn tối.',ml_vote_ph:'Thêm một món',ml_vote_n:'{n} phiếu',ml_vote_fin:'Chốt món này',ml_vote_done:'✓ Đã chốt: {x}',ml_vote_spin:'🎡 Quay ngẫu nhiên',ml_vote_ok:'Đã chốt “{x}” cho bữa tối',
+ ml_shop:'🧺 Đi chợ',ml_shop_from:'Lấy nguyên liệu từ thực đơn hôm nay',ml_shop_ph:'Thêm thứ cần mua',ml_shop_clr:'Bỏ những thứ đã mua',ml_shop_none:'Danh sách trống.',ml_shop_added:'Đã thêm {n} thứ vào danh sách',ml_shop_same:'Danh sách đã có đủ rồi',ml_shop_for:'đồ nấu {x}',ml_shop_sh:'Đi chợ hôm nay ({d}):'});
+Object.assign(I18N.en,{hh_sec:'Caring for our home',hh_sec_s:'Everyone at home can read and write here. Each entry shows who wrote it and when.',hh_local:'Saved on this device. Create a “Family safe” home so everyone sees it.',
+ nr:'Our family rules',nr_s:'Shared, husband, wife, dad, mum, each child',ck:'Raising kids together',ck_s:'Meals, formula, school, pick-up',meal:'Our family meals',meal_s:'Who avoids what, who is sick, today’s menu',
+ hh_me:'Me',hh_by:'{x} at {y}',hh_save:'Save',hh_saved:'Saved, the whole family sees it',hh_saved_lo:'Saved on this device',hh_del:'Delete',hh_del_q:'Tap again to delete',hh_cancel:'Close',hh_add:'+ Add',hh_who:'Who',hh_other:'Someone else…',hh_send:'📤 Send via Zalo / Messenger',
+ nr_intro:'Rules are promises the family keeps together, not punishments. Keep them short, say what to do, and a rule counts once everyone taps 👍.',
+ nr_c_all:'Whole family',nr_c_hus:'Husband',nr_c_wife:'Wife',nr_c_dad:'Dad',nr_c_mom:'Mum',nr_c_kid:'{x}',nr_c_kid0:'Kids',nr_kid0:'Add your children in “Raising kids together” and each one gets a column.',nr_kid0_btn:'+ Add child',
+ nr_empty:'No rules yet.',nr_add:'+ Add rule',nr_new:'Add rule',nr_edit:'Edit rule',nr_col:'Rule for',nr_x:'Rule',nr_x_ph:'e.g. Eat together, phones away at the table',
+ nr_rw:'🎁 Reward (optional)',nr_rw_ph:'e.g. 10 ⭐ = a trip to the park',nr_sug:'Ideas',nr_neg:'💡 Try saying what to do instead of what not to do. “No shouting” → “Use a quiet voice indoors”. Kids remember it better.',
+ nr_ok:'👍 Agree',nr_okd:'👍 I agreed',nr_all_ok:'✓ Everyone agreed',nr_ok_n:'{n}/{m} agreed',nr_star:'+⭐ Did it today',nr_star_done:'⭐ Star given today',nr_stars:'{n} ⭐',nr_star_ok:'One more ⭐ for {x}. Well done!',
+ nr_rv:'🌿 It has been over a month. Sit down together: which rules work, which need to be gentler?',nr_rv_btn:'✓ We reviewed them together',nr_rv_ok:'Noted. The app will remind you again next month.',nr_rv_last:'Last review: {x}',
+ ck_intro:'One page per child, so parents, grandparents and the babysitter see the same thing: what to eat, what to wear, who picks up, how to make the formula.',ck_add:'+ Add child',ck_new:'Add child',ck_editk:'Edit child',ck_n:'Nickname',ck_n_ph:'e.g. Na, Bin, Su',ck_bd:'Birthday',ck_ic:'Picture',
+ ck_need_n:'Please enter a name',ck_empty:'No children yet. Add one to start.',ck_age_m:'{m} months',ck_age_y:'{y} years',ck_age_ym:'{y} y {m} m',ck_age_d:'{d} days old',ck_bd_in:'🎂 Birthday {w}',ck_bd_today:'🎂 It is {x}’s birthday today!',
+ ck_t_td:'Today',ck_t_an:'Food & milk',ck_t_hoc:'School & clubs',ck_t_sk:'Health',ck_t_lh:'Contacts & notes',
+ ck_meals:'🍚 Meal times',ck_meal_t:'Time',ck_meal_x:'What',ck_meal_ph:'e.g. Beef porridge, half a bowl',ck_next:'Next meal',ck_chg:'🔄 Menu change today',ck_chg_ph:'e.g. Fish porridge at lunch, a bit of a cough',ck_cloth:'👕 Wear today',ck_cloth_ph:'e.g. Long sleeves, bring a light jacket',
+ ck_pick:'🚗 Who picks up today',ck_pick_t:'Pick-up time',ck_pick_none:'Nobody yet',ck_pick_by:'{x} at {y}',ck_like:'😋 Likes',ck_like_ph:'e.g. Steamed egg, pumpkin, banana',ck_dis:'🙅 Dislikes / won’t eat',ck_dis_ph:'e.g. Onion, bitter greens',
+ ck_milk:'🍼 How to make the formula',ck_milk_br:'Formula',ck_milk_tc:'Water temperature (°C)',ck_milk_ml:'Water (ml)',ck_milk_sc:'Level scoops',ck_milk_n:'Times a day',ck_milk_note:'Other notes',ck_milk_note_ph:'e.g. Shake well, test on your wrist first',
+ ck_milk_card:'{ml} ml water · {tc}°C · {sc} level scoops',ck_milk_tip:'Always follow the instructions on the tin and your doctor’s advice.',
+ ck_school:'🏫 School / class',ck_school_ph:'e.g. Lotus kindergarten, class B2',ck_tin:'Starts',ck_tout:'Ends',ck_teacher:'Teacher',ck_teacher_ph:'Name',ck_tph:'Teacher’s phone',ck_tt:'📚 Timetable',ck_tt_ph:'Subjects / activities',
+ ck_ex:'⚽ Clubs & activities',ck_ex_n:'Activity',ck_ex_n_ph:'e.g. Swimming, drawing, English',ck_ex_t:'Time',ck_ex_pl:'Where',ck_today_cls:'📚 School today',ck_today_ex:'⚽ Today',ck_nothing:'Nothing',
+ ck_allg:'⚠️ Allergies (food, medicine)',ck_allg_ph:'e.g. Shrimp, crab, cow’s milk, amoxicillin',ck_med:'💊 Current medicine',ck_med_ph:'e.g. Cough syrup 5ml after dinner until Friday',
+ ck_vac:'💉 Vaccinations',ck_vac_n:'Vaccine',ck_vac_age:'When',ck_vac_d:'Date',ck_vac_done:'Done',ck_vac_fill:'Fill a suggested schedule',ck_vac_tip:'The suggested schedule is only a guide. Always follow your doctor or health centre.',ck_vac_next:'💉 Next vaccine: {x}',
+ ck_gr:'📏 Height & weight',ck_gr_d:'Date',ck_gr_h:'Height (cm)',ck_gr_w:'Weight (kg)',ck_gr_last:'Latest: {h} cm, {w} kg ({d})',ck_gr_chg:'Since last time: {h} cm, {w} kg',
+ ck_doc:'🩺 Doctor visits',ck_doc_d:'Date',ck_doc_x:'What and advice',ck_doc_ph:'e.g. Sore throat, medicine 5 days, check again 20/12',
+ ck_sos:'📞 Emergency contacts',ck_sos_n:'Who',ck_sos_n_ph:'e.g. Dad, Grandma, Dr Lan',ck_sos_ph:'Phone',ck_note:'📝 Notes for grandparents / babysitter',ck_note_ph:'e.g. Naps at 12 with teddy. Max 30 minutes of phone.',
+ ck_share:'📤 Send today’s summary to grandparents / babysitter',ck_sh_t:'{x} today ({d})',ck_rm_row:'Remove row',ck_dw:'Mo,Tu,We,Th,Fr,Sa,Su',
+ ml_intro:'Everyone knows who avoids what, who is sick and what we eat today. If a dish clashes with someone’s list, the app says so.',
+ ml_today:'🍽️ Today’s menu',ml_s:'Breakfast',ml_tr:'Lunch',ml_t:'Dinner',ml_ph:'Dishes, separated by commas',ml_cook:'👩‍🍳 Who cooks',ml_chg:'🔄 Changes / notes',ml_chg_ph:'e.g. Swapped crab soup for squash soup, Na has a cough',ml_save:'Save menu',
+ ml_warn:'⚠️ Heads up',ml_warn_x:'“{d}” has {i}: {w} avoids it ({r})',ml_warn_none:'✓ Today’s menu clashes with nobody’s list.',
+ ml_sick:'🤒 Who is sick and must avoid',ml_sick_s:'Anyone at home can fill this in. It hides itself when it ends.',ml_sick_add:'+ Who is sick?',ml_sick_x:'{w} · avoid {x}',ml_eat:'Good to eat: {x}',ml_until:'until {d} ({n})',ml_well:'✓ Better now',ml_well_ok:'So glad {x} is better!',ml_sick_none:'Everyone is well, no one needs to avoid anything.',
+ ml_av:'🚫 Long-term avoid & allergies',ml_av_s:'What someone cannot eat, allergies, vegetarian, or diet for an illness.',ml_av_add:'+ Add',ml_av_none:'Nothing noted yet.',ml_kid_allg:'allergy (from Raising kids)',
+ ml_f_av:'Add a long-term avoid',ml_f_sick:'Who is sick, what to avoid',ml_f_x:'Avoid what',ml_f_x_ph:'e.g. Seafood, spicy, cold food',ml_f_r:'Why',ml_f_why:'Illness (optional)',ml_f_why_ph:'e.g. Cough, fever, stomach ache',ml_f_eat:'Good to eat (optional)',ml_f_eat_ph:'e.g. Porridge, vegetable soup, orange juice',ml_f_until:'Avoid until',ml_need:'Enter a person and what to avoid',
+ ml_r_allg:'Allergy',ml_r_no:'Cannot eat',ml_r_veg:'Vegetarian',ml_r_dis:'For an illness (diabetes, gout…)',ml_r_dl:'Dislikes',ml_r_sick:'sick',
+ ml_vote:'🗳️ What’s for dinner?',ml_vote_s:'Anyone can add dishes and vote. Once decided, it goes into tonight’s menu.',ml_vote_ph:'Add a dish',ml_vote_n:'{n} votes',ml_vote_fin:'Pick this',ml_vote_done:'✓ Decided: {x}',ml_vote_spin:'🎡 Spin for it',ml_vote_ok:'“{x}” set for dinner',
+ ml_shop:'🧺 Shopping list',ml_shop_from:'Add ingredients from today’s menu',ml_shop_ph:'Add something to buy',ml_shop_clr:'Remove bought items',ml_shop_none:'The list is empty.',ml_shop_added:'Added {n} items',ml_shop_same:'Everything is already on the list',ml_shop_for:'for {x}',ml_shop_sh:'Shopping today ({d}):'});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.hhsec h2{margin:18px 0 2px}.hhsec .mut{margin:0 0 6px;font-size:14px}
+.nrintro,.hhlo{font-size:15px;line-height:1.5}.hhlo{background:var(--bg2);border-radius:12px;padding:8px 12px;color:var(--mut);font-size:13.5px}
+.nrboard{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;margin:0 -4px}
+.nrcol{flex:0 0 84%;max-width:340px;scroll-snap-align:start;background:var(--bg2);border-radius:18px;padding:12px;border-top:5px solid var(--cc,#b23a2c)}
+@media(min-width:900px){.nrcol{flex-basis:300px}}
+.nrcol h3{margin:0 0 8px;font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:6px}.nrcol h3 small{font-size:13px;color:var(--mut);font-weight:600}
+.nrr{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}.nrr p{margin:0 0 6px;font-size:17.5px;line-height:1.45;font-weight:600}
+.nrr .by{font-size:12.5px;color:var(--mut)}.nrr .rw{font-size:15px;background:#fff6dc;color:#5c4400;border-radius:10px;padding:6px 8px;margin:6px 0}
+.nrr .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.nrr .acts button{border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:99px;padding:8px 12px;font-size:15px;min-height:44px;cursor:pointer}
+.nrr .acts button.on{background:#fbe6e3;border-color:#b23a2c;color:#8a2219}.nrr .ok{font-size:13.5px;color:var(--mut);margin-top:4px}.nrr .ok.all{color:#2f7a4a;font-weight:700}
+.nrr .stars{font-size:20px;letter-spacing:1px}.nrcol .nraddb{width:100%;border:2px dashed var(--line);background:none;border-radius:14px;min-height:52px;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer}
+.nrrv{background:#eef7ef;border:1.5px solid #2f7a4a;color:#1f5a33;border-radius:16px;padding:12px 14px;margin:10px 0;font-size:16px;line-height:1.45}.nrrv .btn{margin-top:10px}
+.nrsug{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.nrsug button{border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:12px;padding:8px 10px;font-size:14px;text-align:left;cursor:pointer}
+.nrneg{background:#fff6dc;color:#5c4400;border-radius:12px;padding:8px 10px;font-size:14px;margin:6px 0;display:none}.nrneg.on{display:block}
+.hhf label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}.hhf input,.hhf select,.hhf textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px}
+.hhf textarea{min-height:70px;line-height:1.4}.hhf .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hhf .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hhic{display:flex;gap:8px}.hhic button{font-size:30px;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:6px 10px;cursor:pointer}.hhic button.on{border-color:#b23a2c;background:#fbe6e3}
+.ckcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:var(--bg2);border-radius:18px;padding:14px;margin:10px 0;cursor:pointer;color:var(--ink);font-size:15px}
+.ckcard .ckav{font-size:44px;flex:none}.ckcard b{font-size:21px;display:block}.ckcard small{display:block;color:var(--mut);font-size:14px;margin-top:2px;line-height:1.4}.ckcard .hot{color:#b23a2c;font-weight:700}
+.ckhead{display:flex;gap:12px;align-items:center;margin:4px 0 8px}.ckhead .ckav{font-size:52px}.ckhead h1{margin:0}.ckhead small{color:var(--mut);font-size:15px}
+.cktabs{display:flex;gap:6px;overflow:auto;margin:6px 0 10px;padding-bottom:2px}.cktabs button{flex:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:10px 14px;font-size:15px;min-height:44px;cursor:pointer}.cktabs button.on{background:#b23a2c;border-color:#b23a2c;color:#fff;font-weight:700}
+.cksec{background:var(--bg2);border-radius:16px;padding:14px;margin:12px 0}.cksec h3{margin:0 0 8px;font-size:18px}.cksec .big{font-size:20px;font-weight:700;line-height:1.4}
+.ckrow{display:grid;grid-template-columns:124px 1fr 40px;gap:6px;align-items:center;margin:6px 0}.ckrow.r4{grid-template-columns:1fr 1fr 1fr 40px}.ckrow.r3{grid-template-columns:120px 1fr 40px}
+.ckrow input,.ckrow select{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;min-width:0}
+.ckrow .rm{border:0;background:none;font-size:20px;cursor:pointer;color:var(--mut);min-height:40px}
+.ckdw{display:flex;gap:4px;flex-wrap:wrap;margin:-2px 0 8px}.ckdw label{display:flex;align-items:center;gap:2px;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+.ckmilk{background:#fff;border:3px solid #b23a2c;border-radius:18px;padding:14px;text-align:center;font-size:24px;font-weight:800;color:#2a221d;line-height:1.35}.ckmilk small{display:block;font-size:15px;font-weight:600;color:var(--mut);margin-top:4px}
+.ckalert{background:#fde7e4;color:#8a2219;border-radius:14px;padding:10px 12px;font-size:16px;font-weight:700;margin:10px 0;line-height:1.4}
+.cktt{display:grid;grid-template-columns:52px 1fr;gap:6px;align-items:center;margin:4px 0}.cktt b{font-size:15px}.cktt input{padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.cktt.today b{color:#b23a2c}.cktt.today input{border-color:#b23a2c}
+.ckvac{display:grid;grid-template-columns:1fr 90px 130px 44px 34px;gap:6px;align-items:center;margin:6px 0}.ckvac input{width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;min-width:0}.ckvac input[type=checkbox]{width:26px;height:26px}
+.ckvac.done input[type=text]{text-decoration:line-through;opacity:.7}
+@media(max-width:520px){.ckvac{grid-template-columns:1fr 1fr 44px 34px}.ckvac .age{grid-column:1/-1;order:5}}
+.mlbox{background:var(--bg2);border-radius:18px;padding:14px;margin:12px 0}.mlbox h2{margin:0 0 4px;font-size:21px}.mlbox>.mut{margin:0 0 8px;font-size:14px}
+.mlmeal{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center;margin:8px 0}.mlmeal b{font-size:16px}.mlmeal input{padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px}
+.mlwarn{background:#fde7e4;color:#8a2219;border-radius:14px;padding:10px 12px;margin:10px 0;font-size:16px;line-height:1.45}.mlwarn div{margin:4px 0}.mlok{background:#e6f3ea;color:#1f5a33;border-radius:14px;padding:10px 12px;margin:10px 0;font-size:15.5px}
+.mlp{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;font-size:16.5px;line-height:1.45}.mlp b{font-size:18px}.mlp small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.mlp .acts{display:flex;gap:8px;margin-top:8px}.mlp .acts button{border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:44px;font-size:15px;cursor:pointer}
+.mlvo{display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}.mlvo.on{border-color:#b23a2c;background:#fbe6e3}
+.mlvo .nm{flex:1;font-size:18px;font-weight:700}.mlvo .nm small{display:block;font-size:13px;color:var(--mut);font-weight:500}.mlvo button{border:0;border-radius:12px;padding:10px 12px;min-height:44px;font-size:15px;cursor:pointer;background:var(--bg2);color:var(--ink)}
+.mlvo .v.on{background:#b23a2c;color:#fff}.mlbar{height:8px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}.mlbar i{display:block;height:100%;background:#b23a2c}
+.mlsh{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:17px}.mlsh input{width:26px;height:26px;flex:none}.mlsh.done span{text-decoration:line-through;color:var(--mut)}.mlsh small{color:var(--mut);font-size:13px}
+.mlsh .rm{margin-left:auto;border:0;background:none;font-size:18px;color:var(--mut);cursor:pointer}
+.hhadd{display:flex;gap:6px;margin-top:8px}.hhadd input{flex:1;min-width:0;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px}.hhadd .btn{flex:none;width:auto}
+</style>`);
+/* --- Dữ liệu, đồng bộ --- */
+const HHK={nr:'nr',kid:'kids',dav:'dav',dsk:'dsk',menu:'menu',shop:'shop',vote:'vote'};
+const HH=()=>{const F=FM();for(const k in HHK)F[HHK[k]]=F[HHK[k]]||[];return F};
+const hhCloud=()=>{const F=FM();return F.fid&&F.cl===2&&CLOUD.on};
+function hhPut(k,o){const F=HH(),arr=F[HHK[k]],i=arr.findIndex(x=>x.id===o.id);if(i<0)arr.push(o);else arr[i]=o;save();
+ if(hhCloud())CLOUD.be.set('families/'+F.fid+'/items/'+o.id,{k,j:cJ(o),by:CLOUD.uid,at:Date.now()}).catch(e=>console.warn('cloud hh put',e))}
+function hhDel(k,id){const F=HH();F[HHK[k]]=F[HHK[k]].filter(x=>x.id!==id);save();if(hhCloud())CLOUD.be.del('families/'+F.fid+'/items/'+id).catch(e=>console.warn('cloud hh del',e))}
+let hhRT=0;function hhR(){save();if(!['nr','ck','ckk','meal','famc','famstart','home'].includes(view))return;clearTimeout(hhRT);hhRT=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('#main').contains(a))return;if($('#modal').classList.contains('on'))return;render()},250)}
+{const _w=fWatch;fWatch=function(){_w();const F=HH();if(!CLOUD.on||F.cl!==2)return;const id=F.fid;
+ Object.keys(HHK).forEach(k=>cWatch('fh'+k+id,'families/'+id+'/items',list=>{F[HHK[k]]=list.map(x=>cP(x.j)).filter(o=>o&&o.id);hhR()},{where:['k','==',k]}))}}
+{const _u=fUp;fUp=async function(){const F=HH(),loc={};for(const k in HHK)loc[k]=F[HHK[k]].slice();await _u();if(F.cl!==2)return;for(const k in loc)loc[k].forEach(o=>hhPut(k,o))}}
+const hhMe=()=>pfName()||t('hh_me');
+const hhToday=()=>fDay();
+const hhNow=()=>fHM();
+const hhBy=o=>o&&o.by?`<small class="by">${esc(t('hh_by',{x:o.by,y:o.at?new Date(o.at).toLocaleString(LOCALE[S.lang].loc,{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'}):''}))}</small>`:'';
+function hhPeople(){const F=HH(),a=[];const add=n=>{n=String(n||'').trim();if(n&&!a.includes(n))a.push(n)};add(hhMe());F.members.forEach(m=>add(m.n));F.extra.forEach(add);F.kids.forEach(k=>add(k.n));return a}
+const hhSel=(id,v,extra)=>{const ps=hhPeople();if(v&&!ps.includes(v))ps.push(v);return `<select id="${id}" ${extra||''}>${ps.map(p=>`<option ${p===v?'selected':''}>${esc(p)}</option>`).join('')}<option value="__o">${t('hh_other')}</option></select>`};
+const hhSelVal=id=>{const s=$('#'+id);return s&&s.value!=='__o'?s.value:''};
+const hhNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ').trim();
+const hhSaved=()=>toast(t(hhCloud()?'hh_saved':'hh_saved_lo'));
+const hhLo=()=>hhCloud()?'':`<p class="hhlo">📱 ${t('hh_local')}</p>`;
+let hhDelQ=null;const hhConfirm=id=>{if(hhDelQ===id){hhDelQ=null;return true}hhDelQ=id;toast(t('hh_del_q'));setTimeout(()=>{if(hhDelQ===id)hhDelQ=null},4000);return false};
+/* Lối vào: ô trong màn hình Cả nhà và màn hình bắt đầu */
+const hhTiles=()=>`<div class="hhsec"><h2>${t('hh_sec')}</h2><p class="mut">${t('hh_sec_s')}</p><div class="fxt"><button data-go="nr"><i>📜</i><b>${t('nr')}</b><span>${t('nr_s')}</span></button><button data-go="ck"><i>👶</i><b>${t('ck')}</b><span>${t('ck_s')}</span></button><button data-go="meal"><i>🍲</i><b>${t('meal')}</b><span>${t('meal_s')}</span></button></div></div>`;
+{const _c=V.famc;V.famc=()=>{const h=_c(),k='<div class="box"><b>'+t('fm_week')+'</b>';return h.includes(k)?h.replace(k,hhTiles()+k):h+hhTiles()}}
+{const _s=V.famstart;V.famstart=()=>{const h=_s();return fInv?h:h+hhTiles()}}
+
+/* ===== MH-73 Quy tắc nhà mình ===== */
+const NR_SUG={all:['Ăn cơm cùng nhau, cất điện thoại khi ngồi vào mâm','Đi đâu, về muộn thì nhắn cả nhà một câu','Có chuyện gì cùng ngồi lại nói nhẹ nhàng','Tối Chủ nhật cả nhà dọn nhà 30 phút','Chào nhau khi đi và khi về'],
+ hus:['Rửa bát buổi tối','Gọi điện hỏi thăm bố mẹ hai bên mỗi tuần','Về muộn thì báo trước 17h','Mỗi tháng một buổi hẹn hò riêng hai vợ chồng'],
+ wife:['Lên thực đơn cả tuần vào Chủ nhật','Mỗi tuần dành một buổi tối cho riêng mình','Có gì không vui thì nói ngay trong ngày','Mỗi tháng một buổi hẹn hò riêng hai vợ chồng'],
+ dad:['Đọc truyện cho con trước khi ngủ','Chơi với con 30 phút, không cầm điện thoại','Đón con thứ 3 và thứ 5','Kèm con học Toán'],
+ mom:['Ôm và hỏi con hôm nay vui không','Kèm con học Tiếng Việt','Cùng con chuẩn bị đồ đi học tối hôm trước','Đưa con đi học buổi sáng'],
+ kid:['Tự cất đồ chơi sau khi chơi xong','Đánh răng trước khi đi ngủ','Làm xong bài tập rồi mới xem tivi','Xem tivi, điện thoại tối đa 1 giờ mỗi ngày','Chào ông bà, bố mẹ khi đi học về','Tự dọn bát của mình sau khi ăn']};
+const NR_SUG_EN={all:['Eat together, phones away at the table','Text the family if you will be late','Talk things over calmly together','Tidy the house together for 30 minutes on Sunday evening','Say hello and goodbye'],
+ hus:['Wash up after dinner','Call both sets of parents every week','Say by 5pm if coming home late','A date night just for the two of us each month'],
+ wife:['Plan the week’s menu on Sunday','One evening a week just for me','Say what is bothering me the same day','A date night just for the two of us each month'],
+ dad:['Read a story at bedtime','Play for 30 minutes without the phone','Pick up the kids on Tuesday and Thursday','Help with maths homework'],
+ mom:['A hug and “was today fun?”','Help with reading','Pack the school bag together the night before','School run in the morning'],
+ kid:['Put toys away after playing','Brush teeth before bed','Homework first, then TV','TV and phone at most 1 hour a day','Greet grandparents and parents after school','Clear my own bowl after eating']};
+const NR_RW=['1 hình dán ⭐','Đủ 7 ⭐: chọn món ăn tối Chủ nhật','Đủ 10 ⭐: đi công viên','Đủ 20 ⭐: một cuốn truyện mới'],NR_RW_EN=['1 ⭐ sticker','7 ⭐: pick Sunday dinner','10 ⭐: a trip to the park','20 ⭐: a new book'];
+const NR_CC={all:'#b23a2c',hus:'#2563a6',wife:'#c2417a',dad:'#2f6f94',mom:'#b0500a'},NR_KC=['#2f7a4a','#8a5a12','#7048a8','#0f7b83','#a33b5c'];
+function nrCols(){const ks=HH().kids;return [['all',t('nr_c_all'),NR_CC.all],['hus',t('nr_c_hus'),NR_CC.hus],['wife',t('nr_c_wife'),NR_CC.wife],['dad',t('nr_c_dad'),NR_CC.dad],['mom',t('nr_c_mom'),NR_CC.mom]]
+ .concat(ks.length?ks.map((k,i)=>['k:'+k.id,(k.ic||'🧒')+' '+t('nr_c_kid',{x:k.n}),NR_KC[i%NR_KC.length]]):[['k:',t('nr_c_kid0'),NR_KC[0]]])}
+const nrNeg=s=>/^(không|ko|k|cấm|đừng|chớ|no|don'?t|never|stop)\b/i.test(String(s||'').trim());
+const nrRvLast=()=>HH().nr.reduce((m,r)=>Math.max(m,r.rv||r.at||0),0);
+V.nr=()=>{const F=HH(),me=hhMe(),ps=hhPeople(),d=hhToday();
+ const last=nrRvLast(),due=F.nr.length&&Date.now()-last>30*864e5;
+ const cols=nrCols().map(([c,n,cc])=>{const rs=F.nr.filter(r=>r.col===c).sort((a,b)=>a.at-b.at);const kid=c.startsWith('k:');
+  const body=c==='k:'?`<p class="mut">${t('nr_kid0')}</p><button class="nraddb" data-ckaddk>${t('nr_kid0_btn')}</button>`
+  :(rs.length?rs.map(r=>{const ok=(r.ok||[]),mine=ok.includes(me),need=kid?ps:ps.filter(p=>!F.kids.some(k=>k.n===p)),all=need.length>1&&need.every(p=>ok.includes(p));
+   return `<div class="nrr"><p>${esc(r.x)}</p>${r.rw?`<div class="rw">🎁 ${esc(r.rw)}</div>`:''}${kid&&r.st?`<div class="stars">${'⭐'.repeat(Math.min(r.st,10))}${r.st>10?` <small>${t('nr_stars',{n:r.st})}</small>`:''}</div>`:''}
+    <div class="ok ${all?'all':''}">${all?t('nr_all_ok'):t('nr_ok_n',{n:ok.filter(p=>need.includes(p)).length,m:need.length})}${ok.length?' · '+esc(ok.join(', ')):''}</div>${hhBy(r)}
+    <div class="acts"><button class="${mine?'on':''}" data-nrok="${r.id}">${t(mine?'nr_okd':'nr_ok')}</button>${kid?(r.sd===d?`<button disabled>${t('nr_star_done')}</button>`:`<button data-nrst="${r.id}">${t('nr_star')}</button>`):''}<button data-nredit="${r.id}">✏️</button></div></div>`}).join(''):`<p class="mut">${t('nr_empty')}</p>`)
+   +(c==='k:'?'':`<button class="nraddb" data-nradd="${esc(c)}">${t('nr_add')}</button>`);
+  return `<section class="nrcol" style="--cc:${cc}"><h3>${esc(n)}<small>${rs.length||''}</small></h3>${body}</section>`}).join('');
+ return `<h1>📜 ${t('nr')}</h1><p class="nrintro mut">${t('nr_intro')}</p>${hhLo()}
+ ${due?`<div class="nrrv">${t('nr_rv')}<button class="btn" data-nrrv>${t('nr_rv_btn')}</button></div>`:''}
+ <div class="nrboard">${cols}</div>${last&&F.nr.length?`<p class="note">${t('nr_rv_last',{x:new Date(last).toLocaleDateString(LOCALE[S.lang].loc)})}</p>`:''}`};
+function nrPop(col,id){const F=HH(),r=id?F.nr.find(x=>x.id===id):null;col=r?r.col:col;const kid=String(col).startsWith('k:'),en=S.lang==='en';
+ const sug=(en?NR_SUG_EN:NR_SUG)[kid?'kid':col]||[],rw=en?NR_RW_EN:NR_RW;
+ modal(`<!--PU-58--><h2>${t(r?'nr_edit':'nr_new')}</h2><div class="hhf"><label>${t('nr_col')}</label><select id="nrc">${nrCols().filter(c=>c[0]!=='k:').map(([c,n])=>`<option value="${esc(c)}" ${c===col?'selected':''}>${esc(n)}</option>`).join('')}</select>
+ <label>${t('nr_x')}</label><textarea id="nrx" maxlength="160" placeholder="${esc(t('nr_x_ph'))}">${esc(r?r.x:'')}</textarea><div class="nrneg ${r&&nrNeg(r.x)?'on':''}" id="nrneg">${t('nr_neg')}</div>
+ ${!r&&sug.length?`<div class="mut" style="font-size:14px;margin-top:6px">${t('nr_sug')}</div><div class="nrsug">${sug.map(s=>`<button data-nrsug="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
+ <div id="nrrwbox" style="${kid?'':'display:none'}"><label>${t('nr_rw')}</label><input id="nrrw" maxlength="80" placeholder="${esc(t('nr_rw_ph'))}" value="${esc(r&&r.rw||'')}"><div class="nrsug">${rw.map(s=>`<button data-nrrws="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
+ <button class="btn" style="margin-top:14px" data-nrsave="${r?r.id:''}">${t('hh_save')}</button>${r?`<button class="btn sec" style="margin-top:8px" data-nrdel="${r.id}">${t('hh_del')}</button>`:''}<button class="btn sec" style="margin-top:8px" data-hhclose>${t('hh_cancel')}</button></div>`)}
+document.addEventListener('input',e=>{if(e.target.id==='nrx'){const n=$('#nrneg');if(n)n.classList.toggle('on',nrNeg(e.target.value))}});
+document.addEventListener('change',e=>{if(e.target.id==='nrc'){const b=$('#nrrwbox');if(b)b.style.display=e.target.value.startsWith('k:')?'':'none'}});
+
+/* ===== MH-74 / MH-75 Cùng chăm con ===== */
+const CK_IC=['👶','👧','👦','🧒'];
+const CK_VAC=[['Viêm gan B (sơ sinh)','24 giờ đầu'],['Lao (BCG)','Sơ sinh'],['6 trong 1 · mũi 1','2 tháng'],['Phế cầu · mũi 1','2 tháng'],['Rota · liều 1','2 tháng'],['6 trong 1 · mũi 2','3 tháng'],['6 trong 1 · mũi 3','4 tháng'],['Cúm mùa','Từ 6 tháng'],['Sởi','9 tháng'],['Thủy đậu','12 tháng'],['Viêm não Nhật Bản · mũi 1','12 tháng'],['Sởi, quai bị, Rubella','12 tháng'],['6 trong 1 · nhắc lại','16–18 tháng']];
+const CK_VAC_EN=[['Hepatitis B (birth)','First 24 h'],['BCG (TB)','Birth'],['6-in-1 · dose 1','2 months'],['Pneumococcal · dose 1','2 months'],['Rotavirus · dose 1','2 months'],['6-in-1 · dose 2','3 months'],['6-in-1 · dose 3','4 months'],['Flu','From 6 months'],['Measles','9 months'],['Chickenpox','12 months'],['Japanese encephalitis · dose 1','12 months'],['MMR','12 months'],['6-in-1 · booster','16–18 months']];
+const ckKid=id=>HH().kids.find(k=>k.id===id);
+const ckClean=k=>{k.meals=k.meals||[];k.milk=k.milk||{};k.sch=k.sch||{d:{}};k.sch.d=k.sch.d||{};k.ex=k.ex||[];k.vac=k.vac||[];k.gr=k.gr||[];k.doc=k.doc||[];k.sos=k.sos||[];k.day=k.day||{};return k};
+function ckAge(bd){if(!/^\d{4}-\d\d-\d\d$/.test(bd||''))return '';const d=hhToday(),n=dDiff(bd,d);if(n<0)return '';if(n<61)return t('ck_age_d',{d:n});const a=pYmd(bd),b=pYmd(d);let m=(b[0]-a[0])*12+b[1]-a[1]-(b[2]<a[2]?1:0);const y=Math.floor(m/12);m%=12;return y?(m&&y<6?t('ck_age_ym',{y,m}):t('ck_age_y',{y})):t('ck_age_m',{m})}
+function ckBdIn(bd){if(!/^\d{4}-\d\d-\d\d$/.test(bd||''))return null;const x=pYmd(bd);return dDiff(hhToday(),evNext({cal:'duong',d:x[2],m:x[1]}).s)}
+const ckDay=k=>(k.day&&k.day.d===hhToday())?k.day:{};
+const ckDow=()=>{const w=fDow(hhToday());return w};/* 0 = Chủ nhật */
+const ckNextMeal=k=>{const now=hhNow(),ms=k.meals.filter(m=>m.t).slice().sort((a,b)=>a.t<b.t?-1:1);return ms.find(m=>m.t>=now)||null};
+const ckExToday=k=>k.ex.filter(x=>x.n&&x['w'+ckDow()]);
+function ckSummary(k){const dy=ckDay(k),L_=[t('ck_sh_t',{x:k.n,d:dLabel(hhToday())})],w=ckDow();
+ if(k.allg)L_.push('⚠️ '+t('ck_allg').replace(/^\S+\s/,'')+': '+k.allg);if(k.med)L_.push('💊 '+k.med);
+ if(k.meals.length)L_.push('🍚 '+k.meals.filter(m=>m.t||m.x).map(m=>(m.t?m.t+' ':'')+m.x).join(' · '));
+ if(dy.menu)L_.push('🔄 '+dy.menu);if(dy.cloth)L_.push('👕 '+dy.cloth);if(k.milk.ml)L_.push('🍼 '+(k.milk.br?k.milk.br+': ':'')+t('ck_milk_card',{ml:k.milk.ml,tc:k.milk.tc||'?',sc:k.milk.sc||'?'})+(k.milk.n?' · '+k.milk.n+'×':''));
+ const cls=k.sch.d[w];if(cls)L_.push('📚 '+cls);ckExToday(k).forEach(x=>L_.push('⚽ '+x.n+(x.t?' '+x.t:'')+(x.pl?' · '+x.pl:'')));
+ if(dy.pick)L_.push('🚗 '+t('ck_pick_by',{x:dy.pick,y:dy.pickT||'?'}));if(k.note)L_.push('📝 '+k.note);
+ const sos=k.sos.filter(s=>s.ph);if(sos.length)L_.push('📞 '+sos.map(s=>s.n+' '+s.ph).join(' · '));return L_.join('\n')}
+V.ck=()=>{const F=HH(),ks=F.kids.map(ckClean);
+ return `<h1>👶 ${t('ck')}</h1><p class="mut">${t('ck_intro')}</p>${hhLo()}
+ ${ks.length?ks.map(k=>{const dy=ckDay(k),n=ckBdIn(k.bd),nm=ckNextMeal(k),ex=ckExToday(k);
+  const bits=[ckAge(k.bd),nm?`${t('ck_next')}: ${nm.t} ${nm.x||''}`:'',dy.pick?t('ck_pick_by',{x:dy.pick,y:dy.pickT||'?'}):'',ex.length?ex.map(x=>'⚽ '+x.n+(x.t?' '+x.t:'')).join(', '):''].filter(Boolean);
+  return `<button class="ckcard" data-go="ckk" data-arg="${k.id}"><span class="ckav">${k.ic||'🧒'}</span><span><b>${esc(k.n)}</b><small>${esc(bits.join(' · '))}</small>
+  ${n===0?`<small class="hot">${esc(t('ck_bd_today',{x:k.n}))}</small>`:n!=null&&n<=30?`<small class="hot">${esc(t('ck_bd_in',{w:inDays(n)}))}</small>`:''}${dy.menu?`<small>🔄 ${esc(dy.menu)}</small>`:''}${k.allg?`<small class="hot">⚠️ ${esc(k.allg)}</small>`:''}</span></button>`}).join(''):`<p class="mut">${t('ck_empty')}</p>`}
+ <button class="btn" style="margin-top:8px" data-ckaddk>${t('ck_add')}</button>
+ <div class="rgtools" style="margin-top:14px"><button data-go="nr"><span>📜</span>${t('nr')}</button><button data-go="meal"><span>🍲</span>${t('meal')}</button></div>`};
+let ckTab='td';
+const ckIn=(f,v,ph,ty='text',ex='')=>`<input type="${ty}" data-ckf="${f}" value="${esc(v??'')}" ${ph?`placeholder="${esc(ph)}"`:''} ${ex}>`;
+const ckTa=(f,v,ph)=>`<textarea data-ckf="${f}" placeholder="${esc(ph||'')}" maxlength="500">${esc(v||'')}</textarea>`;
+const ckRm=p=>`<button class="rm" data-ckrm="${p}" aria-label="${esc(t('ck_rm_row'))}">✕</button>`;
+const ckSave=()=>`<button class="btn" style="margin-top:12px" data-cksave>${t('hh_save')}</button>`;
+V.ckk=()=>{const k0=ckKid(arg);if(!k0)return V.ck();const k=ckClean(k0),dy=ckDay(k),w=ckDow(),dw=t('ck_dw').split(','),dwIdx=[1,2,3,4,5,6,0];
+ const tabs=`<div class="cktabs">${['td','an','hoc','sk','lh'].map(x=>`<button class="${ckTab===x?'on':''}" data-cktab="${x}">${t('ck_t_'+x)}</button>`).join('')}</div>`;
+ const n=ckBdIn(k.bd),head=`<div class="ckhead"><span class="ckav">${k.ic||'🧒'}</span><div><h1>${esc(k.n)}</h1><small>${esc([ckAge(k.bd),k.bd?dLabel(k.bd):''].filter(Boolean).join(' · '))}</small> <button class="lnk" data-ckeditk="${k.id}">✏️</button></div></div>
+  ${n===0?`<div class="ckalert" style="background:#fff3cd;color:#5c4400">${esc(t('ck_bd_today',{x:k.n}))}</div>`:''}${k.allg?`<div class="ckalert">⚠️ ${esc(k.allg)}</div>`:''}`;
+ const milkCard=k.milk.ml?`<div class="ckmilk">🍼 ${esc(t('ck_milk_card',{ml:k.milk.ml,tc:k.milk.tc||'?',sc:k.milk.sc||'?'}))}${k.milk.br||k.milk.n?`<small>${esc([k.milk.br,k.milk.n?k.milk.n+'×/'+(S.lang==='en'?'day':'ngày'):''].filter(Boolean).join(' · '))}</small>`:''}${k.milk.note?`<small>${esc(k.milk.note)}</small>`:''}</div>`:'';
+ const mealRows=()=>k.meals.map((m,i)=>`<div class="ckrow">${ckIn('meals.'+i+'.t',m.t,'','time')}${ckIn('meals.'+i+'.x',m.x,t('ck_meal_ph'))}${ckRm('meals.'+i)}</div>`).join('')+`<button class="lnk" data-ckaddrow="meals">${t('hh_add')}</button>`;
+ let body='';
+ if(ckTab==='td'){const nm=ckNextMeal(k),ex=ckExToday(k),cls=k.sch.d[w];const vn=k.vac.find(v=>!v.done&&v.n);
+  body=`<div class="cksec"><h3>${t('ck_meals')}</h3>${k.meals.length?k.meals.filter(m=>m.t||m.x).slice().sort((a,b)=>(a.t||'')<(b.t||'')?-1:1).map(m=>`<div class="hist" style="font-size:17px"><span><b>${esc(m.t||'')}</b> ${esc(m.x||'')}</span>${nm&&m===nm?`<b class="p">${t('ck_next')}</b>`:''}</div>`).join(''):`<p class="mut">—</p>`}
+   <div class="hhf"><label>${t('ck_chg')}</label>${ckTa('day.menu',dy.menu,t('ck_chg_ph'))}<label>${t('ck_cloth')}</label>${ckIn('day.cloth',dy.cloth,t('ck_cloth_ph'))}
+   <label>${t('ck_pick')}</label><div class="row2">${hhSel('ckpick',dy.pick||'','data-ckf="day.pick"').replace('<select','<select data-cksel')}${ckIn('day.pickT',dy.pickT||k.sch.tout||'','', 'time')}</div></div>${dy.by?hhBy(dy):''}${ckSave()}</div>
+   ${milkCard}
+   <div class="cksec"><h3>${t('ck_today_cls')}</h3><p class="big">${esc(cls||t('ck_nothing'))}${k.sch.tin?` <small class="mut">(${esc(k.sch.tin)}–${esc(k.sch.tout||'')})</small>`:''}</p><h3 style="margin-top:10px">${t('ck_today_ex')}</h3><p class="big">${ex.length?ex.map(x=>esc(x.n+(x.t?' '+x.t:'')+(x.pl?' · '+x.pl:''))).join('<br>'):t('ck_nothing')}</p></div>
+   ${k.med?`<div class="cksec"><h3>${t('ck_med')}</h3><p class="big">${esc(k.med)}</p></div>`:''}${vn?`<p class="mut">${esc(t('ck_vac_next',{x:vn.n+(vn.d?' · '+dLabel(vn.d):vn.age?' · '+vn.age:'')}))}</p>`:''}
+   <button class="btn sec" style="margin-top:8px" data-ckshare="${k.id}">${t('ck_share')}</button>`}
+ else if(ckTab==='an')body=`<div class="cksec"><h3>${t('ck_meals')}</h3>${mealRows()}</div>
+   <div class="cksec hhf"><label style="margin-top:0">${t('ck_like')}</label>${ckTa('like',k.like,t('ck_like_ph'))}<label>${t('ck_dis')}</label>${ckTa('dis',k.dis,t('ck_dis_ph'))}</div>
+   <div class="cksec hhf"><h3>${t('ck_milk')}</h3>${milkCard}<label>${t('ck_milk_br')}</label>${ckIn('milk.br',k.milk.br,'')}<div class="row3"><div><label>${t('ck_milk_tc')}</label>${ckIn('milk.tc',k.milk.tc,'40','number','min="0" max="100" inputmode="numeric"')}</div><div><label>${t('ck_milk_ml')}</label>${ckIn('milk.ml',k.milk.ml,'120','number','min="0" max="400" inputmode="numeric"')}</div><div><label>${t('ck_milk_sc')}</label>${ckIn('milk.sc',k.milk.sc,'4','number','min="0" max="20" step="0.5" inputmode="decimal"')}</div></div>
+   <label>${t('ck_milk_n')}</label>${ckIn('milk.n',k.milk.n,'6','number','min="0" max="15" inputmode="numeric"')}<label>${t('ck_milk_note')}</label>${ckTa('milk.note',k.milk.note,t('ck_milk_note_ph'))}<p class="note">${t('ck_milk_tip')}</p></div>${ckSave()}`;
+ else if(ckTab==='hoc')body=`<div class="cksec hhf"><label style="margin-top:0">${t('ck_school')}</label>${ckIn('sch.school',k.sch.school,t('ck_school_ph'))}<div class="row2"><div><label>${t('ck_tin')}</label>${ckIn('sch.tin',k.sch.tin,'','time')}</div><div><label>${t('ck_tout')}</label>${ckIn('sch.tout',k.sch.tout,'','time')}</div></div>
+   <div class="row2"><div><label>${t('ck_teacher')}</label>${ckIn('sch.gv',k.sch.gv,t('ck_teacher_ph'))}</div><div><label>${t('ck_tph')}</label>${ckIn('sch.gvph',k.sch.gvph,'','tel')}</div></div></div>
+   <div class="cksec"><h3>${t('ck_tt')}</h3>${dwIdx.map((d,i)=>`<div class="cktt ${d===w?'today':''}"><b>${esc(dw[i])}</b>${ckIn('sch.d.'+d,k.sch.d[d],t('ck_tt_ph'))}</div>`).join('')}</div>
+   <div class="cksec"><h3>${t('ck_ex')}</h3>${k.ex.map((x,i)=>`<div class="ckrow r4">${ckIn('ex.'+i+'.n',x.n,t('ck_ex_n_ph'))}${ckIn('ex.'+i+'.t',x.t,'','time')}${ckIn('ex.'+i+'.pl',x.pl,t('ck_ex_pl'))}${ckRm('ex.'+i)}</div><div class="ckdw">${dwIdx.map((d,j)=>`<label><input type="checkbox" data-ckf="ex.${i}.w${d}" ${x['w'+d]?'checked':''}>${esc(dw[j])}</label>`).join('')}</div>`).join('')}<button class="lnk" data-ckaddrow="ex">${t('hh_add')}</button></div>${ckSave()}`;
+ else if(ckTab==='sk'){const g=k.gr.filter(x=>x.d&&(x.h||x.w)).slice().sort((a,b)=>a.d<b.d?-1:1),gl=g[g.length-1],gp=g[g.length-2],df=(a,b)=>{const v=Math.round((+a-+b)*10)/10;return (v>0?'+':'')+v};
+  body=`<div class="cksec hhf"><label style="margin-top:0">${t('ck_allg')}</label>${ckTa('allg',k.allg,t('ck_allg_ph'))}<label>${t('ck_med')}</label>${ckTa('med',k.med,t('ck_med_ph'))}</div>
+   <div class="cksec"><h3>${t('ck_vac')}</h3>${k.vac.map((v,i)=>`<div class="ckvac ${v.done?'done':''}">${ckIn('vac.'+i+'.n',v.n,t('ck_vac_n'))}<span class="age">${ckIn('vac.'+i+'.age',v.age,t('ck_vac_age'))}</span>${ckIn('vac.'+i+'.d',v.d,'','date')}<input type="checkbox" data-ckf="vac.${i}.done" ${v.done?'checked':''} title="${esc(t('ck_vac_done'))}">${ckRm('vac.'+i)}</div>`).join('')}
+    <button class="lnk" data-ckaddrow="vac">${t('hh_add')}</button>${k.vac.length?'':` · <button class="lnk" data-ckvac>${t('ck_vac_fill')}</button>`}<p class="note">${t('ck_vac_tip')}</p></div>
+   <div class="cksec"><h3>${t('ck_gr')}</h3>${gl?`<p class="big" style="font-size:17px">${esc(t('ck_gr_last',{h:gl.h||'?',w:gl.w||'?',d:dLabel(gl.d)}))}</p>${gp&&gl.h&&gp.h&&gl.w&&gp.w?`<p class="mut">${esc(t('ck_gr_chg',{h:df(gl.h,gp.h),w:df(gl.w,gp.w)}))}</p>`:''}`:''}
+    ${k.gr.map((x,i)=>`<div class="ckrow r4">${ckIn('gr.'+i+'.d',x.d,'','date')}${ckIn('gr.'+i+'.h',x.h,t('ck_gr_h'),'number','step="0.1" inputmode="decimal"')}${ckIn('gr.'+i+'.w',x.w,t('ck_gr_w'),'number','step="0.1" inputmode="decimal"')}${ckRm('gr.'+i)}</div>`).join('')}<button class="lnk" data-ckaddrow="gr">${t('hh_add')}</button></div>
+   <div class="cksec"><h3>${t('ck_doc')}</h3>${k.doc.map((x,i)=>`<div class="ckrow r3">${ckIn('doc.'+i+'.d',x.d,'','date')}${ckIn('doc.'+i+'.x',x.x,t('ck_doc_ph'))}${ckRm('doc.'+i)}</div>`).join('')}<button class="lnk" data-ckaddrow="doc">${t('hh_add')}</button></div>${ckSave()}`}
+ else body=`<div class="cksec"><h3>${t('ck_sos')}</h3>${k.sos.map((x,i)=>`<div class="ckrow r4">${ckIn('sos.'+i+'.n',x.n,t('ck_sos_n_ph'))}${ckIn('sos.'+i+'.ph',x.ph,t('ck_sos_ph'),'tel')}${x.ph?`<a class="btn sec" style="display:grid;place-items:center;text-decoration:none;min-height:40px;padding:0" href="tel:${esc(fTel(x.ph))}">📞</a>`:'<span></span>'}${ckRm('sos.'+i)}</div>`).join('')}<button class="lnk" data-ckaddrow="sos">${t('hh_add')}</button>
+   ${k.sch.gvph?`<div class="hist"><span>🏫 ${esc(k.sch.gv||t('ck_teacher'))}</span><a href="tel:${esc(fTel(k.sch.gvph))}">${esc(k.sch.gvph)}</a></div>`:''}</div>
+   <div class="cksec hhf"><label style="margin-top:0">${t('ck_note')}</label>${ckTa('note',k.note,t('ck_note_ph'))}</div>${ckSave()}<button class="btn sec" style="margin-top:8px" data-ckshare="${k.id}">${t('ck_share')}</button>`;
+ return head+hhLo()+tabs+body};
+function ckSet(o,p,v){const ks=p.split('.');let x=o;for(let i=0;i<ks.length-1;i++){const kk=ks[i];if(x[kk]==null)x[kk]=/^\d+$/.test(ks[i+1])?[]:{};x=x[kk]}x[ks[ks.length-1]]=v}
+function ckCollect(k){let dayTouched=false;document.querySelectorAll('#main [data-ckf]').forEach(el=>{const p=el.dataset.ckf;let v=el.type==='checkbox'?el.checked:String(el.value||'').slice(0,500);
+  if(el.tagName==='SELECT'&&v==='__o')return;if(p.startsWith('day.')){dayTouched=true;if(k.day.d!==hhToday())k.day={d:hhToday()}}ckSet(k,p,v)});
+ if(dayTouched){const dy=k.day;if(dy.menu||dy.cloth||dy.pick){dy.by=hhMe();dy.at=Date.now()}}return k}
+function ckPop(id){const k=id?ckKid(id):null,ic=k?k.ic||'🧒':'👶';
+ modal(`<!--PU-59--><h2>${t(k?'ck_editk':'ck_new')}</h2><div class="hhf"><label>${t('ck_n')}</label><input id="ckn" maxlength="24" placeholder="${esc(t('ck_n_ph'))}" value="${esc(k?k.n:'')}">
+ <label>${t('ck_bd')}</label><input id="ckbd" type="date" value="${esc(k&&k.bd||'')}"><label>${t('ck_ic')}</label><div class="hhic">${CK_IC.map(x=>`<button class="${x===ic?'on':''}" data-ckic="${x}">${x}</button>`).join('')}</div><input type="hidden" id="ckic" value="${ic}">
+ <button class="btn" style="margin-top:14px" data-cksavek="${k?k.id:''}">${t('hh_save')}</button>${k?`<button class="btn sec" style="margin-top:8px" data-ckdelk="${k.id}">${t('hh_del')}</button>`:''}<button class="btn sec" style="margin-top:8px" data-hhclose>${t('hh_cancel')}</button></div>`)}
+
+/* ===== MH-76 Bữa ăn nhà mình ===== */
+const ML_SYN={'hải sản':['tôm','cua','mực','cá','nghêu','ngao','sò','ốc','ghẹ','hàu','bạch tuộc','hải sản'],'đồ tanh':['cá','tôm','cua','mực','ốc','ghẹ'],'đồ cay':['ớt','cay','sa tế'],'đồ lạnh':['đá','kem','lạnh','sinh tố'],
+ 'thịt đỏ':['bò','lợn','heo','dê','cừu'],'đồ ngọt':['chè','bánh ngọt','kem','nước ngọt'],'đồ chiên':['chiên','rán','quay'],'đồ nếp':['xôi','nếp','bánh chưng','bánh tét'],'sữa':['sữa','phô mai','bơ sữa'],
+ 'thịt':['thịt','bò','gà','lợn','heo','vịt','sườn','chả','nem'],'cá':['cá','canh chua'],'seafood':['shrimp','crab','squid','fish','clam','oyster','prawn','seafood'],'spicy':['chili','spicy','pepper'],'meat':['beef','pork','chicken','lamb','meat'],'dairy':['milk','cheese','butter','yogurt'],'egg':['egg']};
+const ML_DISH=[['cơm rang',['cơm nguội','trứng','hành']],['cơm',['gạo']],['canh chua',['cá','me','cà chua','dứa','giá','rau thơm']],['thịt kho',['thịt ba chỉ','trứng','nước dừa']],['cá kho',['cá','nước màu','tiêu']],['phở',['bánh phở','thịt bò','hành','rau thơm']],['bún chả',['bún','thịt lợn','rau sống','nước mắm']],
+ ['bún riêu',['bún','cua đồng','cà chua','đậu phụ']],['canh cua',['cua đồng','rau đay','mồng tơi']],['rau muống',['rau muống','tỏi']],['đậu sốt',['đậu phụ','cà chua','hành']],['gà luộc',['gà','lá chanh']],['gà rang',['gà','gừng','sả']],
+ ['tôm rang',['tôm','hành']],['tôm',['tôm']],['trứng rán',['trứng','hành']],['trứng',['trứng']],['canh bí',['bí xanh','tôm khô']],['canh rau ngót',['rau ngót','thịt băm']],['cháo',['gạo','thịt băm','hành']],['bò xào',['thịt bò','hành tây','tỏi']],
+ ['mực',['mực','cần tây','hành tây']],['sườn',['sườn','cà chua','dứa']],['lẩu',['nước dùng','rau','nấm','thịt']],['nem',['thịt băm','miến','mộc nhĩ','bánh đa nem']],['cá rán',['cá','dầu ăn']],['đậu rán',['đậu phụ']],['canh',['rau']],['salad',['rau xà lách','cà chua','dưa chuột']]];
+const mlLow=s=>String(s||'').normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
+const mlHas=(hay,k)=>{const plain=hhNorm(k)===k;const h=plain?hhNorm(hay):hay;return new RegExp('(^|[^\\p{L}])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\p{L}])','u').test(h)};
+const mlDishIng=d=>{const n=mlLow(d);const hit=ML_DISH.find(([k])=>mlHas(n,k));return hit?hit[1]:[]};
+const mlDishes=m=>['s','tr','t'].flatMap(x=>String((m&&m[x])||'').split(/[,;\n+]/).map(s=>s.trim()).filter(Boolean));
+const mlMenu=d=>HH().menu.find(m=>m.d===(d||hhToday()));
+const mlSickNow=()=>HH().dsk.filter(s=>!s.ok&&(!s.until||s.until>=hhToday()));
+function mlAvoids(){const F=HH(),a=[],rl={allg:t('ml_r_allg'),no:t('ml_r_no'),veg:t('ml_r_veg'),dis:t('ml_r_dis'),dl:t('ml_r_dl')};
+ F.dav.forEach(x=>a.push({w:x.w,x:x.x,r:rl[x.r]||x.r||''}));mlSickNow().forEach(x=>a.push({w:x.w,x:x.x,r:t('ml_r_sick')+(x.why?' · '+x.why:'')}));
+ F.kids.forEach(k=>{if(k.allg)a.push({w:k.n,x:k.allg,r:t('ml_kid_allg')})});return a}
+const mlTerms=x=>String(x||'').split(/[,;\n/]|\bvà\b|\band\b/).map(s=>s.trim()).filter(s=>s.length>=2);
+function mlWarn(m){const out=[],ds=mlDishes(m);if(!ds.length)return out;const av=mlAvoids();
+ ds.forEach(d=>{const hay=mlLow(d+' , '+mlDishIng(d).join(' , '));av.forEach(a=>mlTerms(a.x).forEach(term=>{const lt=mlLow(term),keys=(ML_SYN[lt]||[]).concat([lt]);
+  const hit=keys.find(k=>mlHas(hay,k));if(hit&&!out.some(o=>o.d===d&&o.w===a.w&&o.i===term))out.push({d,i:term,w:a.w,r:a.r})}))});return out}
+let mlVoteX='';
+V.meal=()=>{const F=HH(),d=hhToday(),m=mlMenu(d)||{},me=hhMe(),wr=mlWarn(m),sick=mlSickNow(),vt=F.vote.find(v=>v.d===d)||{o:[]};
+ const tv=vt.o.reduce((s,o)=>s+(o.v||[]).length,0)||1;
+ const avBy={};F.dav.forEach(x=>{(avBy[x.w]=avBy[x.w]||[]).push(x)});F.kids.forEach(k=>{if(k.allg)(avBy[k.n]=avBy[k.n]||[]).push({kid:1,x:k.allg,r:'allg'})});
+ const rl={allg:t('ml_r_allg'),no:t('ml_r_no'),veg:t('ml_r_veg'),dis:t('ml_r_dis'),dl:t('ml_r_dl')};
+ const shop=F.shop.slice().sort((a,b)=>(a.done?1:0)-(b.done?1:0)||a.at-b.at);
+ return `<h1>🍲 ${t('meal')}</h1><p class="mut">${t('ml_intro')}</p>${hhLo()}
+ <section class="mlbox"><h2>${t('ml_today')}</h2><p class="mut">${esc(dLabel(d))}</p>
+  ${['s','tr','t'].map(x=>`<div class="mlmeal"><b>${t('ml_'+x)}</b><input id="ml_${x}" maxlength="200" placeholder="${esc(t('ml_ph'))}" value="${esc(m[x]||'')}"></div>`).join('')}
+  <div class="hhf"><label>${t('ml_cook')}</label>${hhSel('mlcook',m.cook||'')}<label>${t('ml_chg')}</label><textarea id="mlchg" maxlength="300" placeholder="${esc(t('ml_chg_ph'))}">${esc(m.chg||'')}</textarea></div>
+  ${hhBy(m)}<button class="btn" style="margin-top:10px" data-mlsave>${t('ml_save')}</button>
+  ${mlDishes(m).length?(wr.length?`<div class="mlwarn"><b>${t('ml_warn')}</b>${wr.map(w=>`<div>• ${esc(t('ml_warn_x',{d:w.d,i:w.i,w:w.w,r:w.r}))}</div>`).join('')}</div>`:`<div class="mlok">${t('ml_warn_none')}</div>`):''}</section>
+ <section class="mlbox"><h2>${t('ml_sick')}</h2><p class="mut">${t('ml_sick_s')}</p>
+  ${sick.length?sick.map(s=>{const n=s.until?dDiff(d,s.until):null;return `<div class="mlp"><b>🤒 ${esc(t('ml_sick_x',{w:s.w,x:s.x}))}</b>${s.why?` <span class="mut">(${esc(s.why)})</span>`:''}${s.eat?`<div>🥣 ${esc(t('ml_eat',{x:s.eat}))}</div>`:''}${s.until?`<div class="mut">${esc(t('ml_until',{d:dLabel(s.until),n:inDays(n)}))}</div>`:''}${hhBy(s)}
+   <div class="acts"><button data-mlwell="${s.id}">${t('ml_well')}</button><button data-mledit="dsk|${s.id}">✏️</button></div></div>`}).join(''):`<p class="mut">${t('ml_sick_none')}</p>`}
+  <button class="btn sec" data-mlpop="dsk">${t('ml_sick_add')}</button></section>
+ <section class="mlbox"><h2>${t('ml_av')}</h2><p class="mut">${t('ml_av_s')}</p>
+  ${Object.keys(avBy).length?Object.entries(avBy).map(([w,xs])=>`<div class="mlp"><b>${esc(w)}</b>${xs.map(x=>`<div>🚫 ${esc(x.x)} <span class="mut">· ${esc(x.kid?t('ml_kid_allg'):rl[x.r]||'')}</span>${x.kid?'':` <button class="lnk" data-mledit="dav|${x.id}">✏️</button>`}</div>`).join('')}</div>`).join(''):`<p class="mut">${t('ml_av_none')}</p>`}
+  <button class="btn sec" data-mlpop="dav">${t('ml_av_add')}</button></section>
+ <section class="mlbox"><h2>${t('ml_vote')}</h2><p class="mut">${t('ml_vote_s')}</p>
+  ${vt.fin?`<div class="mlok">${esc(t('ml_vote_done',{x:vt.fin}))}</div>`:''}
+  ${vt.o.map((o,i)=>{const on=(o.v||[]).includes(me),n=(o.v||[]).length;return `<div class="mlvo ${vt.fin===o.x?'on':''}"><span class="nm">${esc(o.x)}<small>${t('ml_vote_n',{n})}${n?' · '+esc(o.v.join(', ')):''}</small><span class="mlbar"><i style="width:${Math.round(n/tv*100)}%"></i></span></span>
+   <button class="v ${on?'on':''}" data-mlvote="${i}">👍</button>${vt.fin?'':`<button data-mlfin="${i}">${t('ml_vote_fin')}</button>`}</div>`}).join('')}
+  <div class="hhadd"><input id="mlvx" maxlength="60" placeholder="${esc(t('ml_vote_ph'))}" value="${esc(mlVoteX)}"><button class="btn" data-mlvadd>${t('hh_add').replace('+ ','+')}</button></div>
+  <button class="lnk" style="margin-top:8px" data-go="picker">${t('ml_vote_spin')}</button></section>
+ <section class="mlbox"><h2>${t('ml_shop')}</h2>${mlDishes(m).length?`<button class="btn sec" data-mlfrom>${t('ml_shop_from')}</button>`:''}
+  ${shop.length?shop.map(s=>`<label class="mlsh ${s.done?'done':''}"><input type="checkbox" data-mlsh="${s.id}" ${s.done?'checked':''}><span>${esc(s.x)}${s.for?` <small>· ${esc(t('ml_shop_for',{x:s.for}))}</small>`:''}</span><button class="rm" data-mlshrm="${s.id}">✕</button></label>`).join(''):`<p class="mut">${t('ml_shop_none')}</p>`}
+  <div class="hhadd"><input id="mlshx" maxlength="60" placeholder="${esc(t('ml_shop_ph'))}"><button class="btn" data-mlshadd>${t('hh_add').replace('+ ','+')}</button></div>
+  ${shop.length?`<div class="row" style="margin-top:10px"><button class="btn sec" data-mlshclr>${t('ml_shop_clr')}</button><button class="btn sec" data-mlshsend>${t('hh_send')}</button></div>`:''}</section>
+ <div class="rgtools"><button data-go="ck"><span>👶</span>${t('ck')}</button><button data-go="nr"><span>📜</span>${t('nr')}</button></div>`};
+function mlPop(k,id){const F=HH(),o=id?F[HHK[k]].find(x=>x.id===id):null,sick=k==='dsk';
+ modal(`<!--PU-60--><h2>${t(sick?'ml_f_sick':'ml_f_av')}</h2><div class="hhf"><label>${t('hh_who')}</label>${hhSel('mlw',o?o.w:'')}
+ <label>${t('ml_f_x')}</label><input id="mlx" maxlength="120" placeholder="${esc(t('ml_f_x_ph'))}" value="${esc(o?o.x:'')}">
+ ${sick?`<label>${t('ml_f_why')}</label><input id="mlwhy" maxlength="60" placeholder="${esc(t('ml_f_why_ph'))}" value="${esc(o&&o.why||'')}"><label>${t('ml_f_eat')}</label><input id="mleat" maxlength="120" placeholder="${esc(t('ml_f_eat_ph'))}" value="${esc(o&&o.eat||'')}">
+  <label>${t('ml_f_until')}</label><input id="mlun" type="date" value="${esc(o&&o.until||dAdd(hhToday(),3))}">`
+ :`<label>${t('ml_f_r')}</label><select id="mlr">${['allg','no','veg','dis','dl'].map(r=>`<option value="${r}" ${o&&o.r===r?'selected':''}>${t('ml_r_'+r)}</option>`).join('')}</select>`}
+ <button class="btn" style="margin-top:14px" data-mlpsave="${k}|${o?o.id:''}">${t('hh_save')}</button>${o?`<button class="btn sec" style="margin-top:8px" data-mlpdel="${k}|${o.id}">${t('hh_del')}</button>`:''}<button class="btn sec" style="margin-top:8px" data-hhclose>${t('hh_cancel')}</button></div>`)}
+
+/* --- Bấm nút --- */
+document.addEventListener('click',e=>{const el=e.target.closest('[data-hhclose],[data-nradd],[data-nredit],[data-nrsave],[data-nrdel],[data-nrok],[data-nrst],[data-nrrv],[data-nrsug],[data-nrrws],[data-ckaddk],[data-ckeditk],[data-cksavek],[data-ckdelk],[data-ckic],[data-cktab],[data-cksave],[data-ckaddrow],[data-ckrm],[data-ckvac],[data-ckshare],[data-mlsave],[data-mlpop],[data-mledit],[data-mlpsave],[data-mlpdel],[data-mlwell],[data-mlvote],[data-mlfin],[data-mlvadd],[data-mlfrom],[data-mlsh],[data-mlshrm],[data-mlshadd],[data-mlshclr],[data-mlshsend]');if(!el)return;
+ const d=el.dataset,F=HH(),me=hhMe(),today=hhToday();
+ if('hhclose' in d){closeModal();return}
+ /* Quy tắc */
+ if(d.nradd!=null){nrPop(d.nradd||'all');return}
+ if(d.nredit){nrPop(null,d.nredit);return}
+ if(d.nrsug){const x=$('#nrx');if(x){x.value=d.nrsug;$('#nrneg')?.classList.toggle('on',nrNeg(d.nrsug))}return}
+ if(d.nrrws){const x=$('#nrrw');if(x)x.value=d.nrrws;return}
+ if(d.nrsave!=null){const x=($('#nrx').value||'').trim();if(!x){$('#nrx').focus();return}const col=$('#nrc').value,old=d.nrsave?F.nr.find(r=>r.id===d.nrsave):null;
+  const r=old?{...old,x:x.slice(0,160),col}:{id:'nr'+uid(),col,x:x.slice(0,160),by:me,at:Date.now(),ok:[me],st:0};r.rw=col.startsWith('k:')?($('#nrrw').value||'').trim().slice(0,80):'';
+  hhPut('nr',r);closeModal();render();hhSaved();return}
+ if(d.nrdel){if(!hhConfirm(d.nrdel))return;hhDel('nr',d.nrdel);closeModal();render();return}
+ if(d.nrok){const r=F.nr.find(x=>x.id===d.nrok);if(!r)return;r.ok=r.ok||[];r.ok=r.ok.includes(me)?r.ok.filter(n=>n!==me):r.ok.concat(me);hhPut('nr',r);render();return}
+ if(d.nrst){const r=F.nr.find(x=>x.id===d.nrst);if(!r||r.sd===today)return;r.st=(r.st||0)+1;r.sd=today;hhPut('nr',r);const k=ckKid(r.col.slice(2));render();toast(t('nr_star_ok',{x:k?k.n:''}));return}
+ if('nrrv' in d){const n=Date.now();F.nr.forEach(r=>{r.rv=n;hhPut('nr',r)});render();toast(t('nr_rv_ok'));return}
+ /* Chăm con */
+ if('ckaddk' in d){ckPop(null);return}
+ if(d.ckeditk){ckPop(d.ckeditk);return}
+ if(d.ckic){document.querySelectorAll('.hhic button').forEach(b=>b.classList.toggle('on',b===el));$('#ckic').value=d.ckic;return}
+ if(d.cksavek!=null){const n=($('#ckn').value||'').trim();if(!n){toast(t('ck_need_n'));$('#ckn').focus();return}const old=d.cksavek?ckKid(d.cksavek):null;
+  const k=old?{...old}:{id:'kid'+uid(),by:me,at:Date.now()};k.n=n.slice(0,24);k.bd=$('#ckbd').value||'';k.ic=$('#ckic').value||'🧒';ckClean(k);hhPut('kid',k);closeModal();
+  if(!old&&view!=='nr'){ckTab='td';go('ckk',k.id)}else render();hhSaved();return}
+ if(d.ckdelk){if(!hhConfirm(d.ckdelk))return;hhDel('kid',d.ckdelk);F.nr.filter(r=>r.col==='k:'+d.ckdelk).forEach(r=>hhDel('nr',r.id));closeModal();go('ck');return}
+ if(d.cktab){const k=ckKid(arg);if(k&&document.querySelector('#main [data-ckf]')){ckCollect(k);save()}ckTab=d.cktab;render();return}
+ if('cksave' in d){const k=ckKid(arg);if(!k)return;ckCollect(ckClean(k));['meals','ex','vac','gr','doc','sos'].forEach(f=>k[f]=k[f].filter(x=>x&&Object.values(x).some(v=>v&&v!==false)));hhPut('kid',k);render();hhSaved();return}
+ if(d.ckaddrow){const k=ckKid(arg);if(!k)return;ckCollect(ckClean(k));const f=d.ckaddrow;k[f].push(f==='gr'||f==='doc'?{d:today}:f==='meals'?{t:'',x:''}:{});save();render();return}
+ if(d.ckrm){const k=ckKid(arg);if(!k)return;ckCollect(ckClean(k));const [f,i]=d.ckrm.split('.');k[f].splice(+i,1);hhPut('kid',k);render();return}
+ if('ckvac' in d){const k=ckKid(arg);if(!k)return;ckCollect(ckClean(k));k.vac=(S.lang==='en'?CK_VAC_EN:CK_VAC).map(([n,age])=>({n,age,d:'',done:false}));hhPut('kid',k);render();return}
+ if(d.ckshare){const k=ckKid(d.ckshare);if(!k)return;if(document.querySelector('#main [data-ckf]')){ckCollect(ckClean(k));hhPut('kid',k)}appShare('zalo',ckSummary(ckClean(k)));return}
+ /* Bữa ăn */
+ if('mlsave' in d){const old=mlMenu(today),m={...(old||{}),id:old?old.id:'mn'+today.replace(/-/g,''),d:today};['s','tr','t'].forEach(x=>m[x]=($('#ml_'+x).value||'').trim().slice(0,200));
+  const ck=hhSelVal('mlcook');if(ck)m.cook=ck;m.chg=($('#mlchg').value||'').trim().slice(0,300);m.by=me;m.at=Date.now();hhPut('menu',m);
+  const old2=F.menu.filter(x=>x.d<dAdd(today,-30));old2.forEach(x=>hhDel('menu',x.id));render();hhSaved();return}
+ if(d.mlpop){mlPop(d.mlpop);return}
+ if(d.mledit){const [k,id]=d.mledit.split('|');mlPop(k,id);return}
+ if(d.mlpsave){const [k,id]=d.mlpsave.split('|'),w=hhSelVal('mlw'),x=($('#mlx').value||'').trim();if(!w||!x){toast(t('ml_need'));return}
+  const old=id?F[HHK[k]].find(o=>o.id===id):null,o={...(old||{id:k+uid()}),w:w.slice(0,30),x:x.slice(0,120),by:me,at:Date.now()};
+  if(k==='dsk'){o.why=($('#mlwhy').value||'').trim().slice(0,60);o.eat=($('#mleat').value||'').trim().slice(0,120);o.until=$('#mlun').value||''}else o.r=$('#mlr').value;
+  hhPut(k,o);closeModal();render();hhSaved();return}
+ if(d.mlpdel){const [k,id]=d.mlpdel.split('|');if(!hhConfirm(id))return;hhDel(k,id);closeModal();render();return}
+ if(d.mlwell){const s=F.dsk.find(x=>x.id===d.mlwell);if(!s)return;hhDel('dsk',s.id);render();toast(t('ml_well_ok',{x:s.w}));return}
+ if(d.mlvote!=null||'mlvadd' in d||d.mlfin!=null){const old=F.vote.find(v=>v.d===today),v=old?{...old,o:old.o.map(o=>({...o,v:(o.v||[]).slice()}))}:{id:'vt'+today.replace(/-/g,''),d:today,o:[]};
+  if('mlvadd' in d){const x=($('#mlvx').value||'').trim().slice(0,60);if(!x)return;if(!v.o.some(o=>hhNorm(o.x)===hhNorm(x)))v.o.push({x,v:[me],by:me});mlVoteX=''}
+  else if(d.mlvote!=null){const o=v.o[+d.mlvote];if(!o)return;o.v=o.v.includes(me)?o.v.filter(n=>n!==me):o.v.concat(me)}
+  else{const o=v.o[+d.mlfin];if(!o)return;v.fin=o.x;const mo=mlMenu(today),m={...(mo||{}),id:mo?mo.id:'mn'+today.replace(/-/g,''),d:today};m.t=m.t?(hhNorm(m.t).includes(hhNorm(o.x))?m.t:m.t+', '+o.x):o.x;m.by=me;m.at=Date.now();hhPut('menu',m);toast(t('ml_vote_ok',{x:o.x}))}
+  F.vote.filter(x=>x.d<today).forEach(x=>hhDel('vote',x.id));hhPut('vote',v);render();return}
+ if('mlfrom' in d){const m=mlMenu(today);if(!m)return;let n=0;const have=F.shop.filter(s=>!s.done).map(s=>hhNorm(s.x));
+  mlDishes(m).forEach(dsh=>{const ing=mlDishIng(dsh);(ing.length?ing:[dsh]).forEach(x=>{if(have.includes(hhNorm(x)))return;have.push(hhNorm(x));n++;hhPut('shop',{id:'sh'+uid(),x,for:ing.length?dsh:'',by:me,at:Date.now()+n})})});
+  render();toast(n?t('ml_shop_added',{n}):t('ml_shop_same'));return}
+ if(d.mlsh){const s=F.shop.find(x=>x.id===d.mlsh);if(!s)return;s.done=el.checked;hhPut('shop',s);render();return}
+ if(d.mlshrm){e.preventDefault();hhDel('shop',d.mlshrm);render();return}
+ if('mlshadd' in d){const x=($('#mlshx').value||'').trim().slice(0,60);if(!x)return;hhPut('shop',{id:'sh'+uid(),x,by:me,at:Date.now()});render();setTimeout(()=>$('#mlshx')?.focus(),50);return}
+ if('mlshclr' in d){F.shop.filter(s=>s.done).forEach(s=>hhDel('shop',s.id));render();return}
+ if('mlshsend' in d){const L_=F.shop.filter(s=>!s.done).map(s=>'☐ '+s.x+(s.for?' ('+s.for+')':''));appShare('zalo',t('ml_shop_sh',{d:dLabel(today)})+'\n'+L_.join('\n'));return}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;if(id==='mlvx'){e.preventDefault();document.querySelector('[data-mlvadd]')?.click()}else if(id==='mlshx'){e.preventDefault();document.querySelector('[data-mlshadd]')?.click()}});
+document.addEventListener('input',e=>{if(e.target.id==='mlvx')mlVoteX=e.target.value});
+document.addEventListener('change',e=>{const s=e.target;if(s.tagName!=='SELECT'||s.value!=='__o'||!(s.id==='ckpick'||s.id==='mlcook'||s.id==='mlw'))return;const n=(prompt(t('hh_who'))||'').trim().slice(0,30);if(!n){s.selectedIndex=0;return}const o=document.createElement('option');o.textContent=n;s.insertBefore(o,s.lastElementChild);s.value=n});
+/* "Hôm nay" ở trang chủ: sinh nhật con, ai đang ốm, ai đón con */
+{const _t=rgToday;rgToday=function(){const out=_t();try{const F=HH(),fd=hhToday();
+ F.kids.forEach(k=>{const n=ckBdIn(k.bd);if(n!=null&&n<=7)out.push({r:'f',o:n,ic:'🎂',x:t('rg_t_bd',{x:k.n}),w:inDays(n),go:`data-go="ckk" data-arg="${esc(k.id)}"`});
+  const dy=ckDay(k);if(dy.pick)out.push({r:'f',o:1,ic:'🚗',x:k.n+': '+t('ck_pick_by',{x:dy.pick,y:dy.pickT||'?'}),go:`data-go="ckk" data-arg="${esc(k.id)}"`})});
+ mlSickNow().forEach(s=>out.push({r:'f',o:1,ic:'🤒',x:t('ml_sick_x',{w:s.w,x:s.x}),go:'data-go="meal"'}));
+ const wr=mlWarn(mlMenu(fd));if(wr.length)out.push({r:'f',o:0,ic:'⚠️',x:t('ml_warn_x',{d:wr[0].d,i:wr[0].i,w:wr[0].w,r:wr[0].r}),go:'data-go="meal"',warn:true});
+ }catch(e){console.warn('hh today',e)}return out.sort((a,b)=>a.o-b.o)}}
+
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
