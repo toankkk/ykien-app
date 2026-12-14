@@ -212,6 +212,99 @@ body.hasad .app{padding-bottom:150px}body.hasad #fab{bottom:calc(148px + env(saf
 .adtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .advid{position:relative;border-radius:14px;overflow:hidden}.adbarp{position:absolute;left:0;top:0;height:4px;background:var(--co);transition:width 1s linear;z-index:1}
 .adrw{border:1.5px dashed var(--ye);border-radius:16px;padding:12px;margin:10px 0;background:var(--bg2)}.adrw .row .btn{width:100%}
+/* ===== Bảng màu mới: nền kem ấm, chữ đậm dễ đọc cho người lớn tuổi; mỗi vòng một màu (Gia đình đỏ ấm, Họ hàng nâu vàng, Bạn thân cam, Đồng nghiệp xanh dương, Thêm xanh rêu) ===== */
+:root{--bg:light-dark(#fffdf9,#1c1a1f);--bg2:light-dark(#f6f0e8,#26232a);--ink:light-dark(#2a221d,#f5efe8);--mut:light-dark(#6a5f55,#b3aaa0);--line:light-dark(#e8dfd3,#38333c);--back:light-dark(#efe6da,#121014);
+ --co:#4a3b32;--co2:light-dark(#f3ece4,#2a2522);--ye:#f2b830;--gr:#2f7d4f;--re:#b23a2c}
+:root[data-ring=f]{--co:#b23a2c;--co2:light-dark(#fbe9e5,#3a2321)}:root[data-ring=c]{--co:#8a5a12;--co2:light-dark(#f7eedc,#33291a)}
+:root[data-ring=b]{--co:#b0500a;--co2:light-dark(#fdecdc,#38261a)}:root[data-ring=w]{--co:#2563a6;--co2:light-dark(#e4eefa,#1d2a3a)}:root[data-ring=m]{--co:#2b6f61;--co2:light-dark(#e3f1ec,#1b2e29)}
+body{font-size:17px}.mut{font-size:15px}
+header{transition:background .25s}
+nav{grid-template-columns:repeat(6,minmax(0,1fr));padding-left:2px;padding-right:2px}
+nav button{font-size:11.5px;font-weight:700;line-height:1.15;text-align:center;letter-spacing:-.2px;color:var(--mut);position:relative;min-height:58px}
+nav button svg{width:26px;height:26px}
+nav button.on{color:light-dark(var(--rc),#fff)}
+nav button.on::before{content:"";position:absolute;top:-6px;left:22%;right:22%;height:4px;border-radius:0 0 4px 4px;background:var(--rc)}
+nav button.on svg{background:color-mix(in srgb,var(--rc) 16%,transparent);border-radius:10px;width:40px;padding:2px 7px}
+.rband{display:flex;align-items:center;gap:8px;width:calc(100% + 32px);margin:-16px -16px 12px;padding:9px 16px;border:0;background:var(--co2);color:light-dark(var(--co),#fff);font-weight:800;font-size:17px;text-align:left;cursor:pointer;border-bottom:3px solid var(--co)}
+.rband span{font-size:20px}
+.rghi h1{font-size:25px;margin-bottom:2px}
+.rgtoday{background:light-dark(#fff8ec,#262119);border:1.5px solid light-dark(#f1dfbf,#3c3424);border-radius:18px;padding:4px 12px 10px;margin-top:14px}
+.rgtoday h2{margin:10px 0 6px;font-size:19px}
+.rgt{display:flex;gap:10px;align-items:center;width:100%;border:0;border-left:5px solid var(--rc);background:var(--bg);border-radius:12px;padding:10px 10px;margin:6px 0;text-align:left;cursor:pointer;min-height:54px;box-shadow:0 1px 0 var(--line)}
+.rgt .ic{font-size:24px;flex:none;width:30px;text-align:center}.rgt .tx{flex:1;font-weight:600;line-height:1.3}.rgt small{display:block;font-weight:500;color:var(--mut);font-size:14px}
+.rgt i{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--rc);border-radius:99px;padding:2px 8px;flex:none}
+.rgt.warn{background:light-dark(#fdeceb,#3a2321)}.rgt.warn .tx{color:light-dark(#8e2a20,#ffb4a8)}
+.rgsvg{display:block;width:100%;max-width:320px;margin:6px auto 4px;user-select:none}
+.rgsvg g{cursor:pointer;outline:none}
+.rgc{fill:color-mix(in srgb,var(--rc) 12%,var(--bg));stroke:var(--rc);stroke-width:2.5;transition:fill .15s}
+.rgc.in{fill:var(--rc)}
+.rgsvg g:hover .rgc,.rgsvg g:focus-visible .rgc{fill:color-mix(in srgb,var(--rc) 26%,var(--bg))}.rgsvg g:hover .rgc.in,.rgsvg g:focus-visible .rgc.in{fill:color-mix(in srgb,var(--rc) 85%,#000)}
+.rgsvg g:focus-visible .rgc{stroke-width:5}
+.rgl{font:700 15px "Be Vietnam Pro",system-ui,sans-serif;fill:light-dark(var(--rc),#fff);pointer-events:none}.rgl.w{fill:#fff;font-size:16px}
+.rgcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.rgcard{border:0;border-top:5px solid var(--rc);background:color-mix(in srgb,var(--rc) 9%,var(--bg));border-radius:16px;padding:12px;text-align:left;cursor:pointer;min-height:112px;display:flex;flex-direction:column;gap:2px}
+.rgcard.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:12px}.rgcard.wide>span:last-child{display:flex;flex-direction:column}.rgcard .ic{font-size:28px}.rgcard b{font-size:18px;color:light-dark(var(--rc),#fff)}.rgcard small{font-size:14px;color:var(--mut);line-height:1.3}
+.rgtools{display:flex;flex-wrap:wrap;gap:8px}
+.rgtools button{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;font-weight:600;font-size:15px;cursor:pointer;min-height:46px}
+.rgtools button span{font-size:19px}
+.motiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.motile{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:12px;text-align:left;cursor:pointer;min-height:118px;display:flex;flex-direction:column;gap:3px}
+.motile .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:24px;margin-bottom:4px;color:#000}
+.motile b{font-size:16px;line-height:1.25}.motile small{font-size:13.5px;color:var(--mut);line-height:1.3}
+@media (prefers-reduced-motion:reduce){header,.rgc{transition:none}}
+.sfq{font-style:italic;color:light-dark(#2f7a4a,#9fd3b0);margin:0 0 10px;font-weight:600}
+.sfbox{border:1px solid var(--line);border-radius:18px;padding:4px 14px 14px;margin:12px 0;background:var(--bg)}
+.sfbox h2{margin:12px 0 8px}.sfh3{font-size:16px;margin:14px 0 6px}
+.sfck{display:grid;gap:8px}.sfck button{border:0;border-radius:14px;min-height:56px;font-size:18px;font-weight:700;cursor:pointer;color:#fff;background:#2f7a4a}
+.sfck .k-tired{background:#a06a10}.sfck .k-help{background:#b23a2c}
+.sfok{background:light-dark(#e6f3ea,#1d3125);border-radius:12px;padding:10px 12px;font-weight:600}.sfok small{font-weight:500;color:var(--mut)}
+.sfwater{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.sfwater button{width:auto;padding:0;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer;filter:grayscale(1);opacity:.45}
+.sfwater button.on{filter:none;opacity:1;background:light-dark(#e4f0fb,#1d2a3a);border-color:#2563a6}
+.sfstep{display:flex;align-items:center;gap:8px;margin:6px 0}.sfstep span{flex:1;font-weight:600}.sfstep b{min-width:74px;text-align:center}
+.sfstep button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg2);font-size:22px;font-weight:700;cursor:pointer}
+.sfmed{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.sfmed span{flex:1}.sfmed.dn span{color:var(--mut);text-decoration:line-through}
+.sfmood{display:flex;gap:6px}.sfmood button{flex:1;height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:26px;cursor:pointer}
+.sfmood button.on{border-color:#2f7a4a;background:light-dark(#e6f3ea,#1d3125);box-shadow:0 0 0 2px #2f7a4a inset}
+.sfl{display:block;font-weight:700;margin:12px 0 4px}
+#sfgr,#sfkx,#sfgx{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font-size:16px}
+.sfweek{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:22px}.sfweek small{display:block;font-size:12px;color:var(--mut)}
+.sfchips{display:flex;flex-wrap:wrap;gap:6px}.sfchips button{border:1.5px solid var(--line);background:var(--bg2);border-radius:99px;padding:7px 12px;font-size:14px;cursor:pointer;min-height:40px}
+.sfdeed{padding:6px 0;border-top:1px solid var(--line)}.sfdeed small{color:var(--mut)}
+.sfdream{font-size:18px;font-weight:700;color:light-dark(#2f7a4a,#9fd3b0);margin:4px 0}
+.sfgoal{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}.sfgoal input{width:22px;height:22px;accent-color:#2f7a4a}.sfgoal.dn{color:var(--mut);text-decoration:line-through}
+:root[data-ring=s]{--co:#2f7a4a;--co2:light-dark(#e6f3ea,#1d3125)}
+.drladder{position:relative;margin-top:6px}
+.drtier{position:relative;margin:0 0 10px calc(var(--i)*6px);padding:8px 10px 8px 14px;border-left:4px solid color-mix(in srgb,#2f7a4a calc(100% - var(--i)*12%),#c9a227);border-radius:4px 14px 14px 4px;background:color-mix(in srgb,#2f7a4a calc(4% + var(--i)*1.5%),var(--bg))}
+.drtier.today{--i:0;border-left-color:#f2b830;background:light-dark(#fff8e6,#2b2618)}
+.drhd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:2px}.drhd b{font-size:16.5px}.drhd small{color:var(--mut);font-size:13px}
+.drit{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line)}
+.drit input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:#2f7a4a;flex:none}.drst{font-size:20px;flex:none}
+.drx{flex:1}.drx b{display:block;font-weight:600;line-height:1.35}.drx small{display:block;font-size:13px;color:var(--mut)}.drx .drfor{color:light-dark(#2f7a4a,#9fd3b0)}
+.drit.dn .drx b{text-decoration:line-through;color:var(--mut)}
+.drmeta{display:block;margin-top:3px}.drvis{border:1px solid var(--line);background:var(--bg);border-radius:99px;font-size:12.5px;padding:3px 9px;cursor:pointer;min-height:30px}
+.dradd{border:1.5px dashed color-mix(in srgb,#2f7a4a 50%,var(--line));background:none;border-radius:10px;padding:6px 12px;font-weight:600;color:light-dark(#2f7a4a,#9fd3b0);cursor:pointer;min-height:40px;margin-top:4px}
+.drform{padding:6px 0}.drform input,.drform select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px;background:var(--bg);font-size:16px}.drform label{display:block;font-size:13px;color:var(--mut);margin:6px 0 2px}
+.drrv{background:light-dark(#fff8e6,#2b2618);border:1.5px solid light-dark(#f1dfbf,#3c3424);border-radius:14px;padding:10px 12px;margin:8px 0}
+.drnote{background:light-dark(#eef0fa,#22253a);border-radius:12px;padding:8px 12px;font-weight:600}
+.drvisl{display:grid;gap:6px}.drvisl label{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px;cursor:pointer}
+.sfchips button.on{background:#2f7a4a;color:#fff;border-color:#2f7a4a}
+.dmbtn{border-color:color-mix(in srgb,var(--co) 45%,var(--line))!important;background:var(--co2)!important;font-weight:700!important}
+:root[data-ring=g]{--co:#2f6f94;--co2:light-dark(#e3f0f8,#1b2a35)}
+.sfsm{display:grid;gap:8px;margin-top:12px}.sfsm label{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:600;min-height:50px}.sfsm input{width:22px;height:22px;accent-color:#2f7a4a;flex:none}.sfsm label.on{border-color:#2f7a4a;background:light-dark(#e6f3ea,#1d3125)}
+.sfsmq{font-weight:700;margin:0 0 4px}
+.wsbox{background:light-dark(#fff9e8,#2a2516);border-color:light-dark(#f1dfbf,#3c3424)}
+.wsbig{font-size:40px;font-weight:800;line-height:1.1;color:light-dark(#2f6f94,#9fd0ec)}
+.wscmp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.wscmp>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.wscmp small{display:block;font-size:12px;color:var(--mut);line-height:1.25;min-height:30px}.wscmp span{font-weight:800;font-size:17px}.wscmp .up{color:light-dark(#2f7a4a,#9fd3b0)}.wscmp .dn{color:light-dark(#b23a2c,#ffb4a8)}
+.wdrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.wdrow>span:last-of-type{flex:1}.wdrow b{display:block;line-height:1.3}.wdrow small{display:block;color:var(--mut);font-size:13.5px}
+.wdi{width:28px;height:28px;border-radius:50%;background:#2f6f94;color:#fff;font-weight:800;display:grid;place-items:center;flex:none;font-size:14px}
+.wdbar{display:block;height:6px;border-radius:9px;background:var(--line);margin:4px 0;overflow:hidden}.wdbar i{display:block;height:100%;background:#2f6f94}
+.wdsh{margin-top:8px;border:1.5px dashed color-mix(in srgb,#2f6f94 50%,var(--line));border-radius:12px;padding:8px 10px}.wdsh label{display:flex!important;gap:8px;align-items:center;font-size:14.5px!important;color:var(--ink)!important;margin:4px 0!important}
+.wdsh input[type=checkbox]{width:20px!important;height:20px;flex:none;accent-color:#2f6f94}.wdopt small{display:block;margin:4px 0}
+.wdtag{color:light-dark(#2f6f94,#9fd0ec)!important;font-weight:600}.wdnm{padding:8px 0;border-top:1px solid var(--line);font-weight:600}
+.whdr{font-size:19px;font-weight:800;color:light-dark(#2f6f94,#9fd0ec);margin:0}.whtabs{margin:6px 0 10px}.whform textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font-size:16px;margin-bottom:8px}
+.whp{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--bg)}.whh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.whh small{color:var(--mut);font-size:12.5px}.whp p{margin:6px 0;line-height:1.5}
+.whact{display:flex;gap:8px}.whact button{border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:5px 12px;font-size:13.5px;cursor:pointer;min-height:36px}.whact button.on{background:#e6f3ea;border-color:#2f7a4a;color:#1f5a33}
 </style>
 </head>
 <body>
@@ -4008,6 +4101,758 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-cojoin]')
 {const _b=cBoot;cBoot=function(ok){_b(ok);if(ok)CO().teams.forEach(tm=>{if(tm.demo)return;if(tm.cl===2){coWatch(tm);coMeSet(tm)}else if(!tm.cl)coUp(tm)})}}
 /* Nút ở MH-01: "Bạn thân thiết" ngay dưới "Họ hàng đoàn kết", rồi "Đồng nghiệp" */
 {const _h=V.home;V.home=()=>_h().replace('<button class="qkhero tch"',`<button class="qkhero bf" data-bfhome><span class="z">💛</span><span><b>${t('bf')}</b><small>${t('bf_hero_s')}</small></span></button><button class="qkhero co" data-cohome><span class="z">👔</span><span><b>${t('co')}</b><small>${t('co_hero_s')}</small></span></button><button class="qkhero tch"`)}
+/* ===== Gọi video cả nhà & Họp họ online (MH-47, MH-48, PU-38..PU-40) =====
+ Khác Zalo / Facebook: không đổ chuông cả nhóm, không bộ lọc làm đẹp, không quảng cáo trong cuộc gọi.
+ - "Phòng nhà mình" luôn mở: vào là ngồi cùng, ai ở nhà khác thấy "Anh Hai đang trong phòng" và vào khi rảnh.
+ - Bố mẹ: 1 nút to "Gặp các con"; con gọi thì màn hình bố mẹ hiện 1 nút xanh thật to để gặp.
+ - "Bữa cơm online" hẹn hằng tuần theo giờ nhà bố mẹ, mỗi người thấy giờ ở nơi mình sống (người đi làm xa, ở nước ngoài).
+ - Trong cuộc gọi: cùng xem ảnh album / sơ đồ họ / chuyện của một người trong họ, thẻ "Gợi chuyện" để ông bà kể chuyện xưa,
+   chụp ảnh cả nhà (đếm 3-2-1 trên mọi máy, đóng khung có ngày âm lịch, lưu vào album), ghi lại lời kể vào album (mọi người thấy chấm đỏ).
+ - Họp họ: dưới mỗi ô hình hiện cách mình gọi người đó (bác, chú, cô…) theo sơ đồ họ, và giờ ở nơi người đó sống.
+ - Gọi xong với bố mẹ: tự đánh dấu "đã gọi cho bố mẹ hôm nay" trong lịch gọi.
+ Kỹ thuật: WebRTC nối thẳng giữa các máy (mesh, hợp 2-6 người), báo hiệu qua Firestore: {nhà|họ}/rtc/{máy} (ai đang trong phòng),
+ {nhà|họ}/rtcsig/{tự động} (offer/answer/ICE gửi riêng từng máy), {nhà|họ}/rtcx/room (đang cùng xem, chụp, ghi, gọi mời), rtcx/plan (lịch hẹn), rtcx/tz (múi giờ từng người).
+ Mạng chặn nối thẳng (~15-20% cuộc gọi) cần máy chủ TURN: điền VC_ICE (VD Cloudflare TURN, cần máy chủ nhỏ cấp mật khẩu tạm). Họp họ đông (>6) nên dùng SFU (LiveKit).
+ Không có máy chủ: phòng mô phỏng với người thân giả lập để xem thử cách dùng. */
+const VC_ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]; // thêm {urls:'turn:…',username,credential} khi có TURN
+const VC_MAX=6;
+SCR.vcall=['MH-47','Gọi video · Phòng gọi cả nhà / Họp họ','Video call · Family room / Clan meeting'];SCR.vcplan=['MH-48','Gọi video · Lịch hẹn gọi (Bữa cơm online, họp họ)','Video call · Call schedule'];
+POP['PU-38']=['Gọi video · Ảnh cả nhà vừa chụp','Video call · Family photo'];POP['PU-39']=['Gọi video · Cùng xem','Video call · Show together'];POP['PU-40']=['Gọi video · Có người đang gọi','Video call · Incoming call'];
+Object.assign(I18N.vi,{vc:'Gọi video cả nhà',vc_c:'Họp họ online',vc_room:'Phòng {x}',vc_in:'🟢 Đang trong phòng: {x}',vc_empty:'Phòng đang trống. Vào trước, ai rảnh sẽ vào cùng.',vc_join:'📹 Vào phòng',vc_join_with:'📹 Vào cùng',
+vc_call_par:'📹 Gọi video {x}',vc_meet_kids:'Gặp các con',vc_meet_kids_s:'Bấm để gọi video cho các con',vc_ringing:'📹 {x} đang gọi video',vc_ring_tap:'Bấm để gặp',vc_later:'Để sau',vc_kids_wait:'📹 {x} đang chờ trong phòng gọi video',
+vc_plan:'🗓️ Lịch hẹn gọi',vc_next:'{x}: {y}',vc_your_time:'giờ của bạn',vc_home_time:'giờ nhà',vc_mock:'Mô phỏng',vc_mock_s:'Chưa nối máy chủ nên đây là phòng mô phỏng với người thân giả lập. Khi cả nhà đã đồng bộ (Firebase), các máy gọi thẳng cho nhau.',
+vc_mic:'Mic',vc_cam:'Camera',vc_flip:'Đổi cam',vc_save:'Tiết kiệm mạng',vc_show:'Cùng xem',vc_snap:'Chụp ảnh cả nhà',vc_rec:'Ghi lại',vc_rec_stop:'Dừng ghi',vc_leave:'Rời phòng',vc_you:'Bạn',
+vc_nocam:'Không mở được camera / mic. Bạn vẫn nghe nhìn được mọi người; kiểm tra quyền camera trong trình duyệt.',vc_alone:'Chỉ có bạn trong phòng. Mọi người trong nhà sẽ thấy bạn đang ở đây và vào cùng.',vc_alone_c:'Chỉ có bạn trong phòng. Bấm 📨 để báo cả họ vào cùng.',
+vc_bell:'📣 Báo cả nhà vào',vc_bell_c:'📣 Báo cả họ vào',vc_belled:'Đã báo mọi người',vc_conn:'đang nối…',vc_weak:'mạng yếu',vc_full:'Phòng đã đủ {n} người. Họp họ đông hơn cần máy chủ chuyển tiếp (SFU).',
+vc_snap_cd:'Cười lên nào!',vc_snap_t:'📸 Ảnh cả nhà',vc_snap_save:'Lưu vào album nhà mình',vc_snap_dl:'Tải ảnh về máy',vc_snap_saved:'Đã lưu vào album · Ảnh chung',vc_rec_on:'🔴 {x} đang ghi lại cuộc gọi (tối đa 2 phút)',vc_rec_saved:'Đã lưu đoạn ghi vào album · Ảnh chung (chỉ trên máy này)',vc_rec_dl:'Đã tải đoạn ghi về máy',
+vc_show_t:'Cùng xem trên màn hình mọi người',vc_show_pics:'🖼️ Ảnh trong album',vc_show_q:'💬 Gợi chuyện cho ông bà, bố mẹ kể',vc_show_tree:'🌳 Sơ đồ họ',vc_show_p:'📖 Chuyện của một người trong họ',vc_show_gio:'🕯️ Ngày giỗ, ngày họ sắp tới',vc_show_none:'Chưa có ảnh. Thêm ảnh ở Album gia đình.',vc_show_close:'Đóng',vc_show_by:'{x} đang cho cả nhà xem',
+vc_q:['Hồi nhỏ ông bà, bố mẹ hay chơi trò gì?','Bố mẹ quen nhau thế nào? Ai để ý ai trước?','Tết ngày xưa nhà mình ăn món gì nhớ nhất?','Ngày xưa nhà mình ở đâu, nhà trông thế nào?','Công việc đầu tiên của bố / mẹ là gì?','Kỷ niệm nhớ nhất với ông bà nội, ngoại?','Ngày cưới của bố mẹ ra sao?','Bố mẹ muốn dặn con cháu điều gì?'],
+vc_q_tip:'Mẹo: bấm 🔴 Ghi lại để giữ lời kể vào album.',vc_q_next:'Câu khác',
+vc_plan_t:'Lịch hẹn gọi',vc_plan_s:'Hẹn giờ cố định để cả nhà cùng vào, khỏi nhắn qua nhắn lại. Giờ hẹn theo giờ nhà; ai ở xa (kể cả nước ngoài) thấy giờ nơi mình sống.',vc_plan_c_s:'Hẹn cả họ cùng vào ngày giỗ, Tết, họp họ. Ai ở xa thấy giờ nơi mình sống.',
+vc_p_wk:'Hằng tuần',vc_p_day:'Một ngày',vc_p_n:'Tên buổi gọi',vc_p_n_def:'Bữa cơm online',vc_p_n_def_c:'Họp họ online',vc_p_dow:'Thứ',vc_p_hm:'Giờ (giờ nhà)',vc_p_date:'Ngày',vc_p_add:'Thêm lịch',vc_p_none:'Chưa có lịch hẹn nào.',vc_p_rm:'Xóa',vc_p_from:'Từ ngày họ sắp tới:',
+vc_p_host:'Người mở phòng: {x} (theo lịch gọi bố mẹ)',vc_p_tz:'Giờ ở từng nơi',vc_p_soon:'🍚 {x} bắt đầu lúc {y}. Vào phòng nhé!',vc_p_now:'Đang diễn ra',vc_p_bell:'🔔 Nhắc trước 10 phút khi app đang mở',
+vc_auto_called:'Đã đánh dấu: bạn đã gọi cho {x} hôm nay',vc_tile_title:'Phòng {x}',vc_back_call:'📹 Đang gọi · Quay lại phòng',vc_ring_sent:'Đã gọi {x}. Màn hình của {x} sẽ hiện nút to để vào.',vc_call_p:'📹 Gọi video',vc_call_p_s:'Mời {x} vào phòng họp họ',vc_not_mem:'{x} chưa vào app. Bấm 📨 Mời vào họ để gửi link.',
+vc_why:'Không đổ chuông cả nhóm, không làm đẹp, không quảng cáo trong cuộc gọi. Chỉ người trong nhà vào được.',vc_why_c:'Dưới mỗi ô hình là cách bạn gọi người đó theo sơ đồ họ, và giờ ở nơi người đó sống.'});
+Object.assign(I18N.en,{vc:'Family video call',vc_c:'Clan video meeting',vc_room:'{x} room',vc_in:'🟢 In the room: {x}',vc_empty:'The room is empty. Go in first, others join when free.',vc_join:'📹 Enter room',vc_join_with:'📹 Join them',
+vc_call_par:'📹 Video call {x}',vc_meet_kids:'See the kids',vc_meet_kids_s:'Tap to video call your children',vc_ringing:'📹 {x} is video calling',vc_ring_tap:'Tap to see them',vc_later:'Later',vc_kids_wait:'📹 {x} is waiting in the video room',
+vc_plan:'🗓️ Call schedule',vc_next:'{x}: {y}',vc_your_time:'your time',vc_home_time:'home time',vc_mock:'Demo',vc_mock_s:'Not connected to a server, so this is a demo room with simulated relatives. Once the family syncs (Firebase), phones call each other directly.',
+vc_mic:'Mic',vc_cam:'Camera',vc_flip:'Flip',vc_save:'Data saver',vc_show:'Show',vc_snap:'Family photo',vc_rec:'Record',vc_rec_stop:'Stop',vc_leave:'Leave',vc_you:'You',
+vc_nocam:'Could not open camera / mic. You can still see and hear everyone; check the browser camera permission.',vc_alone:'Only you are here. The family will see you are in and join.',vc_alone_c:'Only you are here. Tap 📨 to tell the clan.',
+vc_bell:'📣 Tell the family',vc_bell_c:'📣 Tell the clan',vc_belled:'Everyone has been told',vc_conn:'connecting…',vc_weak:'weak network',vc_full:'The room has {n} people. Bigger clan meetings need a relay server (SFU).',
+vc_snap_cd:'Smile!',vc_snap_t:'📸 Family photo',vc_snap_save:'Save to family album',vc_snap_dl:'Download photo',vc_snap_saved:'Saved to album · Family photos',vc_rec_on:'🔴 {x} is recording the call (max 2 min)',vc_rec_saved:'Recording saved to album · Family photos (this device only)',vc_rec_dl:'Recording downloaded',
+vc_show_t:'Show on everyone\'s screen',vc_show_pics:'🖼️ Album photos',vc_show_q:'💬 Story prompts for grandparents & parents',vc_show_tree:'🌳 Family tree',vc_show_p:'📖 A relative\'s story',vc_show_gio:'🕯️ Upcoming memorials & dates',vc_show_none:'No photos yet. Add some in the family album.',vc_show_close:'Close',vc_show_by:'{x} is showing everyone',
+vc_q:['What games did you play as a child?','How did you two meet? Who noticed whom first?','What Tết dish do you remember most?','Where did our family live back then, what was the house like?','What was your first job?','Your best memory of your grandparents?','What was your wedding day like?','What would you like to tell the grandchildren?'],
+vc_q_tip:'Tip: tap 🔴 Record to keep the story in the album.',vc_q_next:'Another',
+vc_plan_t:'Call schedule',vc_plan_s:'A fixed time for everyone to join, no back-and-forth. Times are in home time; those far away (even abroad) see their own local time.',vc_plan_c_s:'Gather the clan on memorial days, Tết, meetings. Everyone sees their local time.',
+vc_p_wk:'Weekly',vc_p_day:'One day',vc_p_n:'Call name',vc_p_n_def:'Online family dinner',vc_p_n_def_c:'Clan meeting',vc_p_dow:'Day',vc_p_hm:'Time (home)',vc_p_date:'Date',vc_p_add:'Add',vc_p_none:'No calls scheduled.',vc_p_rm:'Delete',vc_p_from:'From upcoming clan dates:',
+vc_p_host:'Opens the room: {x} (from the call rota)',vc_p_tz:'Time in each place',vc_p_soon:'🍚 {x} starts at {y}. Join the room!',vc_p_now:'Happening now',vc_p_bell:'🔔 Reminder 10 minutes before while the app is open',
+vc_auto_called:'Marked: you called {x} today',vc_tile_title:'{x} room',vc_back_call:'📹 In a call · Back to room',vc_ring_sent:'Called {x}. Their screen shows a big button to join.',vc_call_p:'📹 Video call',vc_call_p_s:'Invite {x} to the clan room',vc_not_mem:'{x} is not in the app yet. Use 📨 Invite to send a link.',
+vc_why:'No group ringing, no beauty filters, no ads in calls. Only family can enter.',vc_why_c:'Under each video is what you call that person (from the tree) and their local time.'});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.vcbox{border-radius:20px;padding:14px;margin:10px 0;background:#13294b;color:#fff}.vcbox h3{margin:0 0 4px;font-size:18px}.vcbox p{margin:4px 0;opacity:.92;font-size:14px}
+.vcbox .row{margin-top:10px}.vcbox .btn{background:#fff;color:#13294b}.vcbox .btn.sec{background:rgba(255,255,255,.14);color:#fff}.vcbox.live{background:#0f6b4a}
+.vcbig{display:block;width:100%;min-height:120px;border:0;border-radius:28px;background:#1c64d6;color:#fff;font-size:32px;font-weight:800;cursor:pointer;box-shadow:0 8px 0 #134a9f;margin:6px 0 14px;line-height:1.15}
+.vcbig small{display:block;font-size:18px;font-weight:600;opacity:.9;margin-top:4px}.vcbig.ring{background:#1f9d6b;box-shadow:0 8px 0 #137a52;animation:vcpulse 1.2s infinite}
+@keyframes vcpulse{50%{transform:scale(1.02)}}
+.vcwrap{background:#0e0d13;color:#fff;margin:-8px -16px 0;padding:10px 10px 16px;min-height:calc(100vh - 150px);border-radius:0 0 20px 20px}
+.vcwrap h1{font-size:18px;margin:0;color:#fff}.vcwrap .mut{color:#b7b2c4}.vchead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.vcgrid{display:grid;gap:6px}.vcgrid.n1{grid-template-columns:1fr}.vcgrid.n2{grid-template-columns:1fr}.vcgrid.n3,.vcgrid.n4{grid-template-columns:1fr 1fr}.vcgrid.n5,.vcgrid.n6{grid-template-columns:1fr 1fr}
+.vcgrid.strip{grid-template-columns:repeat(6,1fr)!important}.vcgrid.strip .vct{aspect-ratio:1}.vcgrid.strip .vcl{font-size:10px;padding:2px 4px}.vcgrid.strip .vcl small{display:none}
+.vct{position:relative;background:#26232f;border-radius:16px;overflow:hidden;aspect-ratio:4/3}.vcgrid.n2 .vct{aspect-ratio:16/10}
+.vct video{width:100%;height:100%;object-fit:cover;display:block;background:#26232f}.vct.me video{transform:scaleX(-1)}.vct.off video{visibility:hidden}
+.vct .vcav{position:absolute;inset:0;display:none;place-items:center;font-size:42px;font-weight:800}.vct.off .vcav{display:grid}
+.vcl{position:absolute;left:6px;bottom:6px;right:6px;background:rgba(0,0,0,.55);border-radius:10px;padding:4px 8px;font-size:14px;font-weight:700;line-height:1.25}
+.vcl small{display:block;font-weight:500;font-size:11px;opacity:.85}.vct .vcm{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.55);border-radius:20px;padding:2px 8px;font-size:12px}
+.vct.talk{outline:3px solid #3ddc97;outline-offset:-3px}
+.vcbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.vcbar button{border:0;border-radius:16px;background:#2c2937;color:#fff;padding:10px 4px;font-size:12px;font-weight:700;cursor:pointer;min-height:62px}
+.vcbar button i{display:block;font-style:normal;font-size:22px}.vcbar button.off{background:#5a2330}.vcbar button.on{background:#1c64d6}.vcbar button.end{background:#d6336c}
+.vcbar.big{grid-template-columns:1fr 1fr}.vcbar.big button{min-height:86px;font-size:18px}.vcbar.big button i{font-size:30px}
+.vcstage{position:relative;background:#f6efe2;color:#2b2118;border-radius:18px;padding:12px;margin-bottom:8px;text-align:center}.vcstage img{max-width:100%;max-height:46vh;border-radius:12px;display:block;margin:0 auto}
+.vcstage .x{position:absolute;top:6px;right:8px;border:0;background:rgba(0,0,0,.08);border-radius:20px;padding:4px 10px;cursor:pointer;color:#2b2118}.vcstage .by{font-size:12px;opacity:.7;margin:0 0 6px}
+.vcstage .q{font-size:22px;font-weight:800;line-height:1.35;padding:14px 6px}.vcstage .gl div{padding:6px 0;border-bottom:1px solid #e6dccb;text-align:left}
+.vcnote{background:#2c2937;border-radius:12px;padding:8px 10px;font-size:13px;margin:6px 0}.vcnote.rec{background:#5a2330}
+.vccd{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35);z-index:80;color:#fff;font-size:120px;font-weight:900;text-shadow:0 4px 20px rgba(0,0,0,.5);pointer-events:none}
+.vccd small{display:block;font-size:26px;text-align:center}
+#vcpill{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:70;border:0;border-radius:30px;background:#0f6b4a;color:#fff;font-weight:800;padding:10px 16px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+.vcplan .it{display:flex;gap:10px;align-items:flex-start;background:var(--bg2);border-radius:16px;padding:12px;margin:8px 0}.vcplan .it h3{margin:0;font-size:16px}.vcplan .it p{margin:3px 0;font-size:14px}
+.vctz{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.vctz span{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:3px 9px;font-size:12px}
+.vcpick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.vcpick img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:pointer}
+</style>`);
+/* --- Múi giờ: giờ hẹn theo giờ nhà, hiện theo giờ từng nơi --- */
+const VC_TZN={'Asia/Ho_Chi_Minh':['Việt Nam','Vietnam'],'Asia/Saigon':['Việt Nam','Vietnam'],'Asia/Bangkok':['Thái Lan','Thailand'],'Asia/Tokyo':['Nhật','Japan'],'Asia/Seoul':['Hàn Quốc','Korea'],'Asia/Taipei':['Đài Loan','Taiwan'],
+ 'Asia/Singapore':['Singapore','Singapore'],'Asia/Kuala_Lumpur':['Malaysia','Malaysia'],'Asia/Shanghai':['Trung Quốc','China'],'Europe/Berlin':['Đức','Germany'],'Europe/Prague':['Séc','Czechia'],'Europe/Warsaw':['Ba Lan','Poland'],
+ 'Europe/London':['Anh','UK'],'Europe/Paris':['Pháp','France'],'Europe/Moscow':['Nga','Russia'],'America/New_York':['Mỹ (bờ Đông)','US East'],'America/Chicago':['Mỹ (miền Trung)','US Central'],'America/Los_Angeles':['Mỹ (bờ Tây)','US West'],
+ 'America/Toronto':['Canada','Canada'],'Australia/Sydney':['Úc (Sydney)','Australia'],'Australia/Melbourne':['Úc (Melbourne)','Australia']};
+const vcTzN=tz=>{const x=VC_TZN[tz];return x?x[S.lang==='vi'?0:1]:String(tz||'').split('/').pop().replace(/_/g,' ')};
+function vcOff(tz,ms){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(ms);const g=k=>+p.find(x=>x.type===k).value;
+ return Date.UTC(g('year'),g('month')-1,g('day'),g('hour')%24,g('minute'),g('second'))-Math.floor(ms/1000)*1000}catch(e){return 0}}
+function vcMs(d,hm,tz){const [y,m,dd]=d.split('-').map(Number),[h,mi]=hm.split(':').map(Number),g=Date.UTC(y,m-1,dd,h,mi);let ms=g-vcOff(tz,g);return g-vcOff(tz,ms)}
+const vcAt=(ms,tz,wd)=>{try{return new Intl.DateTimeFormat(LOCALE[S.lang].loc,{timeZone:tz,...(wd?{weekday:'short'}:{}),hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ms)}catch(e){return ''}};
+const vcDayIn=(ms,tz)=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(ms)}catch(e){return new Date(ms).toISOString().slice(0,10)}};
+/* --- Phòng: 'f' = nhà mình (Nhà mình bình an), 'c' = họ đang chọn (Họ hàng đoàn kết) --- */
+function vcCtx(k){if(k==='f'){const F=S.fam;if(!F||!F.fid)return null;return {k,id:F.fid,base:'families/'+F.fid,name:F.name||t('fm_home_def'),cloud:F.cl===2&&CLOUD.on,me:F.me||S.user.name||'?',role:F.role||'child',pid:'',tz:fTZ()}}
+ const c=CL();if(!c)return null;return {k:'c',id:c.id,base:'clans/'+c.id,name:c.name,cloud:c.cl===2&&CLOUD.on&&!c.demo,me:c.me||S.user.name||'?',role:'',pid:c.myPid||'',tz:c.tz||'Asia/Ho_Chi_Minh'}}
+const VCL={};// theo phòng: {peers:[{id,n,pid,tz,cam,mic,j,at,role}], room:{}, plan:[], tz:{}}
+const vcL=x=>VCL[x.base]||(VCL[x.base]={peers:[],room:{},plan:null,tz:{}});
+const vcLive=x=>vcL(x).peers.filter(p=>p.id!==CLOUD.uid&&Date.now()-p.at<70e3);
+/* Theo dõi phòng khi app mở (ai đang trong phòng, lời gọi, lịch hẹn): gắn vào phần đồng bộ của nhà / họ */
+function vcLobby(x){if(!x||!x.cloud)return;const L=vcL(x),b=x.base;
+ cWatch('vr'+b,b+'/rtc',list=>{L.peers=list.map(p=>({id:p._id,n:String(p.n||'?').slice(0,40),pid:String(p.pid||''),tz:String(p.tz||''),cam:p.cam!==false,mic:p.mic!==false,j:+p.j||0,at:+p.at||0,role:p.role==='parent'?'parent':''}));vcOnPeers(x);vcRefresh()});
+ cWatch('vx'+b,b+'/rtcx',list=>{const g=k=>list.find(d=>d._id===k)||{};const r=g('room');L.room={show:r.show||null,snap:+r.snap||0,rec:r.rec||null,ring:r.ring||null,bell:r.bell||null};
+  const pl=cP(g('plan').j||'null');L.plan=Array.isArray(pl)?pl.slice(0,20):null;const tz=g('tz');L.tz={};for(const k in tz)if(k.startsWith('z_'))L.tz[k.slice(2)]=String(tz[k]).slice(0,80);vcOnRoom(x);vcRefresh()});
+ CLOUD.be.set(b+'/rtcx/tz',{['z_'+CLOUD.uid]:String(x.me).slice(0,40)+'|'+myTZ(),at:Date.now()},true).catch(()=>{})}
+{const _w=fWatch;fWatch=function(){_w();vcLobby(vcCtx('f'))}}
+{const _w=clWatch;clWatch=function(c){_w(c);if(CL()===c)vcLobby(vcCtx('c'))}}
+let vcRT=0;function vcRefresh(){clearTimeout(vcRT);vcRT=setTimeout(()=>{if(view==='vcall'){vcMount();return}if(!['famc','famp','clan','clanp','vcplan'].includes(view))return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('#main').contains(a))return;if(!$('#modal').classList.contains('on'))render()},200)}
+/* --- Cuộc gọi --- */
+const VCA={on:false,x:null,local:null,pcs:{},rs:{},sig:new Set(),uns:[],hb:0,j:0,mock:false,fake:[],cam:true,mic:true,save:false,face:'user',show:null,rec:null,parents:false,t0:0,snapAt:0,talk:{}};
+async function vcMedia(){const v={width:{ideal:640},height:{ideal:480},facingMode:VCA.face,frameRate:{ideal:24,max:24}},a={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+ try{return await navigator.mediaDevices.getUserMedia({video:v,audio:a})}catch(e){}try{VCA.cam=false;return await navigator.mediaDevices.getUserMedia({audio:a})}catch(e){}VCA.mic=false;toast(t('vc_nocam'));return new MediaStream()}
+async function vcJoin(k,ring){if(VCA.on){if(VCA.x.k===k){go('vcall',k);return}await vcLeave(true)}const x=vcCtx(k);if(!x)return;
+ Object.assign(VCA,{on:true,x,pcs:{},rs:{},sig:new Set(),uns:[],j:Date.now(),t0:Date.now(),mock:!x.cloud,fake:[],cam:true,mic:true,save:false,show:null,rec:null,parents:x.role==='parent',snapAt:0,talk:{}});
+ go('vcall',k);VCA.local=await (navigator.mediaDevices?vcMedia():Promise.resolve(new MediaStream()));if(!VCA.on)return vcStop(VCA.local);
+ if(VCA.mock){vcMockStart(x);vcMount();if(ring)toast(t('vc_ring_sent',{x:ring.lab}));return}
+ const b=x.base,L=vcL(x);vcLobby(x);
+ await vcPres();VCA.hb=setInterval(vcPres,25e3);
+ VCA.uns.push(CLOUD.be.watch(b+'/rtcsig',vcOnSig,{where:['to','==',CLOUD.uid]}));
+ if(ring)vcRoom({ring:{to:ring.to,n:x.me,by:CLOUD.uid,at:Date.now()}}).then(()=>toast(t('vc_ring_sent',{x:ring.lab})));
+ L.room.snap&&(VCA.snapAt=L.room.snap);vcOnPeers(x);vcMount()}
+function vcPres(){const x=VCA.x;if(!VCA.on||!x||VCA.mock)return Promise.resolve();return CLOUD.be.set(x.base+'/rtc/'+CLOUD.uid,{n:String(x.me).slice(0,40),pid:x.pid||'',tz:myTZ(),role:x.role==='parent'?'parent':'',cam:VCA.cam&&!VCA.save,mic:VCA.mic,j:VCA.j,at:Date.now()}).catch(e=>console.warn('vc pres',e))}
+const vcRoom=o=>VCA.x&&!VCA.mock?CLOUD.be.set(VCA.x.base+'/rtcx/room',{...o,at:Date.now()},true).catch(e=>console.warn('vc room',e)):Promise.resolve(vcMockRoom(o));
+function vcSend(to,ty,d){return CLOUD.be.add(VCA.x.base+'/rtcsig',{to,ty,d:typeof d==='string'?d:JSON.stringify(d),by:CLOUD.uid,at:Date.now()}).catch(e=>console.warn('vc sig',e))}
+function vcPc(id,j){let o=VCA.pcs[id];if(o&&o.j!==j&&j){o.pc.close();delete VCA.pcs[id];o=null}if(o)return o;
+ const pc=new RTCPeerConnection({iceServers:VC_ICE});o=VCA.pcs[id]={pc,j,q:[],st:'new'};VCA.local.getTracks().forEach(tr=>pc.addTrack(tr,VCA.local));
+ pc.ontrack=e=>{VCA.rs[id]=e.streams[0]||new MediaStream([e.track]);vcMount()};
+ pc.onicecandidate=e=>{if(e.candidate)vcSend(id,'ice',e.candidate.toJSON())};
+ pc.onconnectionstatechange=()=>{o.st=pc.connectionState;if(pc.connectionState==='failed'&&CLOUD.uid<id){pc.restartIce();vcOffer(id,true)}vcMount()};
+ return o}
+async function vcOffer(id,restart){const o=VCA.pcs[id];if(!o)return;try{const of=await o.pc.createOffer(restart?{iceRestart:true}:{});await o.pc.setLocalDescription(of);vcSend(id,'offer',{sdp:of.sdp,j:VCA.j})}catch(e){console.warn('vc offer',e)}}
+function vcOnPeers(x){if(!VCA.on||VCA.mock||VCA.x.base!==x.base)return;const live=vcLive(x).slice(0,VC_MAX-1),ids=new Set(live.map(p=>p.id));
+ live.forEach(p=>{const had=VCA.pcs[p.id];if(had&&had.j===p.j)return;if(CLOUD.uid<p.id){vcPc(p.id,p.j);vcOffer(p.id)}});
+ for(const id in VCA.pcs)if(!ids.has(id)){VCA.pcs[id].pc.close();delete VCA.pcs[id];delete VCA.rs[id]}vcMount()}
+async function vcOnSig(list){for(const s of list){if(VCA.sig.has(s._id))continue;VCA.sig.add(s._id);CLOUD.be.del(VCA.x.base+'/rtcsig/'+s._id).catch(()=>{});if(+s.at<VCA.j-5e3)continue;
+ const d=cP(s.d)||{};try{if(s.ty==='offer'){const o=vcPc(s.by,d.j);await o.pc.setRemoteDescription({type:'offer',sdp:d.sdp});const an=await o.pc.createAnswer();await o.pc.setLocalDescription(an);vcSend(s.by,'answer',{sdp:an.sdp});vcFlush(o)}
+  else if(s.ty==='answer'){const o=VCA.pcs[s.by];if(o&&o.pc.signalingState==='have-local-offer'){await o.pc.setRemoteDescription({type:'answer',sdp:d.sdp});vcFlush(o)}}
+  else if(s.ty==='ice'){const o=VCA.pcs[s.by];if(!o)continue;if(o.pc.remoteDescription)await o.pc.addIceCandidate(d);else o.q.push(d)}}catch(e){console.warn('vc sig in',s.ty,e)}}}
+function vcFlush(o){const q=o.q.splice(0);q.forEach(c=>o.pc.addIceCandidate(c).catch(()=>{}))}
+const vcStop=s=>s&&s.getTracks().forEach(tr=>tr.stop());
+async function vcLeave(quiet){if(!VCA.on)return;const x=VCA.x,dur=Date.now()-VCA.t0,hadPar=VCA.mock?x.k==='f':Object.keys(VCA.rs).some(id=>(vcLive(x).find(p=>p.id===id)||{}).role==='parent');
+ if(VCA.rec)vcRecStop();clearInterval(VCA.hb);VCA.uns.forEach(u=>{try{u()}catch(e){}});for(const id in VCA.pcs)VCA.pcs[id].pc.close();vcStop(VCA.local);VCA.fake.forEach(f=>{clearInterval(f.iv)});
+ if(!VCA.mock)await CLOUD.be.del(x.base+'/rtc/'+CLOUD.uid).catch(()=>{});
+ Object.assign(VCA,{on:false,pcs:{},rs:{},uns:[],local:null,fake:[],show:null});$('#vcpill')?.remove();
+ if(x.k==='f'&&x.role!=='parent'&&hadPar&&dur>60e3&&!fLast(fToday(),['call'])){fEv('call');toast(t('vc_auto_called',{x:fParN()}))}
+ if(!quiet){if(view==='vcall')go(x.k==='f'?'famc':'clan');}}
+window.addEventListener('pagehide',()=>{if(VCA.on&&!VCA.mock&&CLOUD.on)CLOUD.be.del(VCA.x.base+'/rtc/'+CLOUD.uid).catch(()=>{})});
+/* --- Phòng mô phỏng (chưa có máy chủ): người thân giả lập là hình vẽ chuyển động, để xem thử cách dùng --- */
+const VC_FTZ=['Asia/Tokyo','Europe/Berlin','Asia/Ho_Chi_Minh','America/Los_Angeles'];
+function vcMockStart(x){let ppl=[];
+ if(x.k==='f'){const F=FM(),par=fParN();if(x.role!=='parent')ppl.push({n:par,role:'parent',tz:fTZ()});fKids().filter(n=>n!==x.me).slice(0,2).forEach((n,i)=>ppl.push({n,tz:VC_FTZ[i]}));if(!ppl.length||ppl.length<2&&x.role==='parent')ppl.push({n:S.lang==='vi'?'Anh Hai':'Big brother',tz:VC_FTZ[0]})}
+ else{const c=CL(),me=clP(c,c.myPid);ppl=c.ps.filter(p=>!p.dead&&p!==me&&p.n).map(p=>({p,k:me?clKin(c,me,p):null})).sort((a,b)=>((a.k&&a.k.t)?0:1)-((b.k&&b.k.t)?0:1)).slice(0,3).map((o,i)=>({n:o.p.n,pid:o.p.id,tz:VC_FTZ[i]}))}
+ VCA.fake=ppl.slice(0,3).map((p,i)=>{const cv=document.createElement('canvas');cv.width=320;cv.height=240;const col=['#3b5bdb','#c2255c','#2b8a3e','#e8590c'][i%4];
+  const f={id:'mock'+i,...p,cam:true,mic:true,cv,ph:Math.random()*6};const draw=()=>{const g=cv.getContext('2d'),tm=Date.now()/1000+f.ph,talk=VCA.talk[f.id];g.fillStyle=col;g.fillRect(0,0,320,240);
+   g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(160,250,120,0,7);g.fill();const y=110+Math.sin(tm*1.3)*4;g.fillStyle='#ffe3c4';g.beginPath();g.arc(160+Math.sin(tm*.7)*6,y,52,0,7);g.fill();
+   g.fillStyle='#2b2118';g.beginPath();g.arc(140+Math.sin(tm*.7)*6,y-8,5,0,7);g.arc(180+Math.sin(tm*.7)*6,y-8,5,0,7);g.fill();g.beginPath();g.ellipse(160+Math.sin(tm*.7)*6,y+20,14,talk?6+Math.abs(Math.sin(tm*9))*6:3,0,0,7);g.fill();
+   g.fillStyle='rgba(255,255,255,.85)';g.font='bold 15px system-ui';g.fillText(t('vc_mock'),10,22)};draw();f.iv=setInterval(draw,80);f.stream=cv.captureStream?cv.captureStream(12):new MediaStream();VCA.rs[f.id]=f.stream;return f});
+ clearInterval(VCA.tk);VCA.tk=setInterval(()=>{if(!VCA.on||!VCA.mock){clearInterval(VCA.tk);return}VCA.talk={};if(VCA.fake.length&&Math.random()<.7)VCA.talk[rnd(VCA.fake).id]=1;document.querySelectorAll('.vct[data-vid]').forEach(el=>el.classList.toggle('talk',!!VCA.talk[el.dataset.vid]))},2200)}
+function vcMockRoom(o){const L=vcL(VCA.x);Object.assign(L.room,o);vcOnRoom(VCA.x);vcMount()}
+/* --- Người trong phòng, nhãn dưới ô hình --- */
+function vcPeople(){const x=VCA.x,out=[{id:'me',n:x.me,pid:x.pid,tz:myTZ(),cam:VCA.cam&&!VCA.save,mic:VCA.mic,me:1,s:VCA.local}];
+ if(VCA.mock)VCA.fake.forEach(f=>out.push({...f,s:f.stream}));else vcLive(x).forEach(p=>{if(VCA.pcs[p.id]||VCA.rs[p.id])out.push({...p,s:VCA.rs[p.id],st:(VCA.pcs[p.id]||{}).st})});return out.slice(0,VC_MAX)}
+function vcLabel(p){const x=VCA.x;let top=p.me?t('vc_you'):p.n;
+ if(x.k==='c'&&!p.me&&p.pid){const c=CL(),me=clP(c,c.myPid),P=clP(c,p.pid);if(me&&P&&me!==P){const k=clKin(c,me,P);if(k&&k.t){const tm=clRT(k.t,P);top=(tm.charAt(0).toUpperCase()+tm.slice(1))+' '+clShort(P.n)}}}
+ const tz=p.tz||'',loc=tz&&tz!==myTZ()?vcTzN(tz)+' · '+vcAt(Date.now(),tz):'';return {top,loc}}
+const vcInit=n=>String(n||'?').trim().split(/\s+/).pop().charAt(0).toUpperCase();
+/* --- MH-47 Phòng gọi --- */
+V.vcall=()=>{if(!VCA.on||VCA.x.k!==arg){const x=vcCtx(arg);if(!x)return `<p class="mut">${t('vc_empty')}</p>`;
+  return `<h1>📹 ${t(arg==='f'?'vc':'vc_c')}</h1><p class="mut">${esc(t('vc_room',{x:x.name}))}</p><button class="btn" data-vcjoin="${arg}">${t('vc_join')}</button>`}
+ return `<div class="vcwrap"><div class="vchead"><h1 style="flex:1">📹 ${esc(t('vc_room',{x:VCA.x.name}))}</h1>${VCA.mock?`<span class="pill">${t('vc_mock')}</span>`:''}</div><div id="vcin"></div></div>`};
+let vcMT=0;function vcMount(){if(view!=='vcall'){vcPill();return}const box=$('#vcin');if(!box||!VCA.on)return;$('#vcpill')?.remove();
+ const ppl=vcPeople(),x=VCA.x,L=vcL(x),R=L.room||{},sh=R.show,big=VCA.parents;
+ const stage=sh?vcStage(sh):'';const grid=$('#vcgrid')||document.createElement('div');grid.id='vcgrid';grid.className='vcgrid n'+ppl.length+(stage?' strip':'');
+ const seen=new Set();ppl.forEach(p=>{seen.add(p.id);let el=grid.querySelector(`.vct[data-vid="${p.id}"]`);if(!el){el=document.createElement('div');el.className='vct'+(p.me&&VCA.face==='user'?' me':'');el.dataset.vid=p.id;el.innerHTML='<video autoplay playsinline></video><span class="vcav"></span><span class="vcm"></span><div class="vcl"></div>';grid.appendChild(el)}
+  const v=el.querySelector('video');if(p.s&&v.srcObject!==p.s){v.srcObject=p.s;v.muted=!!p.me;v.play().catch(()=>{})}
+  const lb=vcLabel(p);el.classList.toggle('off',!p.cam||!p.s||!(p.s.getVideoTracks().length));el.querySelector('.vcav').textContent=vcInit(p.n);
+  el.querySelector('.vcl').innerHTML=esc(lb.top)+(lb.loc?`<small>🕒 ${esc(lb.loc)}</small>`:'');
+  el.querySelector('.vcm').textContent=(!p.mic?'🔇 ':'')+(p.st&&p.st!=='connected'?(p.st==='failed'||p.st==='disconnected'?t('vc_weak'):t('vc_conn')):'');el.querySelector('.vcm').style.display=el.querySelector('.vcm').textContent?'':'none'});
+ grid.querySelectorAll('.vct').forEach(el=>{if(!seen.has(el.dataset.vid))el.remove()});
+ const others=ppl.length-1,b=(i,k,a,c='')=>`<button class="${c}" ${a}><i>${i}</i>${t(k)}</button>`;
+ const bar=big?`<div class="vcbar big">${b(VCA.mic?'🎤':'🔇','vc_mic','data-vcmic',VCA.mic?'':'off')}${b('📸','vc_snap','data-vcsnap')}${b(VCA.cam?'📷':'🚫','vc_cam','data-vccam',VCA.cam?'':'off')}${b('📞','vc_leave','data-vcleave','end')}</div>`
+  :`<div class="vcbar">${b(VCA.mic?'🎤':'🔇','vc_mic','data-vcmic',VCA.mic?'':'off')}${b(VCA.cam?'📷':'🚫','vc_cam','data-vccam',VCA.cam?'':'off')}${b('🔄','vc_flip','data-vcflip')}${b('📶','vc_save','data-vcsave',VCA.save?'on':'')}
+   ${b('🖼️','vc_show','data-vcshow',sh?'on':'')}${b('📸','vc_snap','data-vcsnap')}${b(VCA.rec?'⏹':'🔴',VCA.rec?'vc_rec_stop':'vc_rec','data-vcrec',VCA.rec?'off':'')}${b('📞','vc_leave','data-vcleave','end')}</div>`;
+ const notes=`${R.rec&&R.rec.at>Date.now()-130e3?`<div class="vcnote rec">${esc(t('vc_rec_on',{x:R.rec.n||'?'}))}</div>`:''}${!others?`<div class="vcnote">${t(x.k==='f'?'vc_alone':'vc_alone_c')} <button class="lnk" style="color:#9cc3ff" data-vcbell>${t(x.k==='f'?'vc_bell':'vc_bell_c')}</button></div>`:''}
+  ${vcLive(x).length>=VC_MAX?`<div class="vcnote">${t('vc_full',{n:VC_MAX})}</div>`:''}${VCA.mock?`<div class="vcnote">${t('vc_mock_s')}</div>`:''}<p class="mut" style="font-size:12px;margin:8px 2px 0">${t(x.k==='f'?'vc_why':'vc_why_c')}</p>`;
+ let st=$('#vcst');if(!st){box.innerHTML='<div id="vcst"></div>';st=$('#vcst');box.appendChild(grid);box.insertAdjacentHTML('beforeend','<div id="vcbt"></div><div id="vcnt"></div>')}else if(!grid.isConnected)st.after(grid);
+ if(st.dataset.k!==JSON.stringify(sh||null)+S.lang){st.innerHTML=stage;st.dataset.k=JSON.stringify(sh||null)+S.lang;setTimeout(pixHydrate,0)}
+ $('#vcbt').innerHTML=bar;$('#vcnt').innerHTML=notes}
+function vcPill(){if(!VCA.on){$('#vcpill')?.remove();return}if(!$('#vcpill'))document.body.insertAdjacentHTML('beforeend',`<button id="vcpill" data-go="vcall" data-arg="${VCA.x.k}">${t('vc_back_call')}</button>`)}
+{const _r=render;render=function(){_r();if(view==='vcall')vcMount();else vcPill()}}
+/* --- Cùng xem: ảnh album, gợi chuyện, sơ đồ họ, chuyện một người, ngày giỗ --- */
+function vcStage(sh){const x=VCA.x,by=sh.n&&sh.n!==x.me?`<p class="by">${esc(t('vc_show_by',{x:sh.n}))}</p>`:'',cl=`<button class="x" data-vcunshow>✕ ${t('vc_show_close')}</button>`;let h='';
+ if(sh.k==='pic')h=`<img data-pix="${esc(sh.id)}" alt="">`;
+ else if(sh.k==='q'){const q=t('vc_q');h=`<div class="q">“${esc(q[(+sh.i||0)%q.length])}”</div><button class="btn sec sm" style="width:auto" data-vcq="${((+sh.i||0)+1)%q.length}">${t('vc_q_next')}</button><p class="by" style="margin-top:8px">${t('vc_q_tip')}</p>`}
+ else if(sh.k==='tree'){const c=CL();try{h=`<img src="${clDraw(c).toDataURL('image/jpeg',.85)}" alt="">`}catch(e){h=''}}
+ else if(sh.k==='p'){const c=CL(),p=c&&clP(c,sh.pid);if(p)h=`${p.img?`<img src="${p.img}" alt="" style="max-height:30vh">`:''}<h3 style="margin:8px 0 2px">${p.dead?'🕯️ ':''}${esc(p.n)}</h3><p class="by">${esc(clYears(p))}</p>${p.note?`<p style="text-align:left;white-space:pre-wrap">${esc(p.note)}</p>`:''}`}
+ else if(sh.k==='gio')h=`<div class="gl">${vcDates().map(d=>`<div>${d}</div>`).join('')||'–'}</div>`;
+ return `<div class="vcstage">${cl}${by}${h}</div>`}
+function vcDates(){if(VCA.x.k==='f')return evSorted().slice(0,6).map(o=>`${fxIcon[o.ev.ty]||'📅'} <b>${esc(o.ev.n)}</b> · ${inDays(o.n)}${o.ev.cal==='am'?` (${t('fx_al',{d:o.ev.d,m:o.ev.m})})`:''}`);
+ const c=CL();return clDates(c).slice(0,6).map(o=>`${o.ic} <b>${esc(o.n)}</b> · ${inDays(o.dd)}`)}
+function vcShowPick(){const x=VCA.x,pics=x.k==='f'?(AL().albPics||[]).filter(p=>p.ty==='img').sort((a,b)=>b.at-a.at).slice(0,12):[];const c=x.k==='c'?CL():null;
+ const ps=c?c.ps.filter(p=>p.note||p.img).slice(0,12):[];
+ modal(`<!--PU-39--><h2 style="margin-top:0">🖼️ ${t('vc_show_t')}</h2>
+ <button class="fmbig" data-vcq="${Math.floor(Math.random()*8)}"><span style="font-size:30px">💬</span><span><b>${t('vc_show_q').replace(/^\S+\s/,'')}</b><small>${t('vc_q_tip')}</small></span></button>
+ ${x.k==='c'?`<button class="fmbig" data-vcshowk="tree"><span style="font-size:30px">🌳</span><span><b>${t('vc_show_tree').replace(/^\S+\s/,'')}</b></span></button>`:''}
+ <button class="fmbig" data-vcshowk="gio"><span style="font-size:30px">🕯️</span><span><b>${t('vc_show_gio').replace(/^\S+\s/,'')}</b></span></button>
+ ${x.k==='f'?`<h3>${t('vc_show_pics')}</h3>${pics.length?`<div class="vcpick">${pics.map(p=>`<img data-pix="${p.id}" data-vcpic="${p.id}" alt="">`).join('')}</div>`:`<p class="mut">${t('vc_show_none')}</p>`}`
+  :ps.length?`<h3>${t('vc_show_p')}</h3>${ps.map(p=>`<button class="btn sec" style="margin:4px 0;text-align:left" data-vcshowp="${p.id}">${p.dead?'🕯️ ':''}${esc(p.n)}</button>`).join('')}`:''}
+ <button class="btn sec" style="margin-top:12px" data-close>${t('close')}</button>`)}
+/* --- Chụp ảnh cả nhà: đếm 3-2-1 trên mọi máy, ghép các ô hình vào khung có ngày dương / âm --- */
+function vcOnRoom(x){if(!VCA.on||VCA.x.base!==x.base)return;const R=vcL(x).room;if(R.snap&&R.snap>VCA.snapAt&&R.snap>Date.now()-15e3){VCA.snapAt=R.snap;vcCountdown()}
+ if(R.rec&&R.rec.by!==CLOUD.uid&&R.rec.at>Date.now()-130e3&&!VCA.recSeen){VCA.recSeen=R.rec.at;toast(t('vc_rec_on',{x:R.rec.n}))}}
+function vcCountdown(){let n=3;const el=document.createElement('div');el.className='vccd';document.body.appendChild(el);const step=()=>{if(n>0){el.innerHTML=n+`<small>${t('vc_snap_cd')}</small>`;n--;setTimeout(step,900)}else{el.remove();vcSnap()}};step()}
+function vcCompose(W,H,frame){const cv=alCanvas(W,H),g=cv.getContext('2d'),ppl=vcPeople(),n=ppl.length,pad=frame?Math.round(W*.04):0,top=frame?Math.round(H*.12):0,bot=frame?Math.round(H*.06):0;
+ g.fillStyle=frame?'#f6efe2':'#0e0d13';g.fillRect(0,0,W,H);const cols=n<=1?1:n<=4?2:3,rows=Math.ceil(n/cols),gw=W-pad*2,gh=H-top-bot-pad,cw=(gw-(cols-1)*8)/cols,ch=(gh-(rows-1)*8)/rows;
+ ppl.forEach((p,i)=>{const r=Math.floor(i/cols),cI=i%cols,inRow=Math.min(cols,n-r*cols),off=(cols-inRow)*(cw+8)/2,X=pad+off+cI*(cw+8),Y=top+r*(ch+8);const el=document.querySelector(`.vct[data-vid="${p.id}"] video`);
+  g.save();g.beginPath();g.roundRect?g.roundRect(X,Y,cw,ch,14):g.rect(X,Y,cw,ch);g.clip();g.fillStyle='#3a3546';g.fillRect(X,Y,cw,ch);
+  if(el&&el.readyState>=2&&p.cam&&el.videoWidth){const vw=el.videoWidth,vh=el.videoHeight,s=Math.max(cw/vw,ch/vh),dw=vw*s,dh=vh*s;if(p.me){g.translate(X+cw,0);g.scale(-1,1);g.drawImage(el,(cw-dw)/2,Y+(ch-dh)/2,dw,dh)}else g.drawImage(el,X+(cw-dw)/2,Y+(ch-dh)/2,dw,dh)}
+  else{g.fillStyle='#fff';g.font=`bold ${Math.round(ch*.35)}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(vcInit(p.n),X+cw/2,Y+ch/2)}
+  g.restore();g.fillStyle='rgba(0,0,0,.5)';const fs=Math.max(12,Math.round(ch*.07));g.font=`bold ${fs}px system-ui`;g.textAlign='left';g.textBaseline='alphabetic';const lb=vcLabel(p).top,tw=g.measureText(lb).width;g.fillRect(X+8,Y+ch-fs*1.8,tw+16,fs*1.5);g.fillStyle='#fff';g.fillText(lb,X+16,Y+ch-fs*.7)});
+ if(frame){const l=lunarOf(fDay()),d=new Date().toLocaleDateString(LOCALE[S.lang].loc,{day:'numeric',month:'numeric',year:'numeric'});g.fillStyle='#2b2118';g.textAlign='center';g.textBaseline='middle';
+  g.font=`bold ${Math.round(top*.36)}px system-ui`;g.fillText(VCA.x.name,W/2,top*.42);g.font=`${Math.round(top*.22)}px system-ui`;g.fillStyle='#7a6a55';g.fillText(`${d} · ${t('fx_al',{d:l[0],m:l[1]})}`,W/2,top*.8);
+  g.font=`${Math.round(bot*.4)}px system-ui`;g.fillText('📹 '+t(VCA.x.k==='f'?'vc':'vc_c')+' · Ýkiến',W/2,H-bot*.55)}return cv}
+let vcShot=null;function vcSnap(){if(!VCA.on)return;const cv=vcCompose(1280,1000,true);vcShot=cv.toDataURL('image/jpeg',.86);
+ modal(`<!--PU-38--><h2 style="margin-top:0">${t('vc_snap_t')}</h2><img src="${vcShot}" alt="" style="width:100%;border-radius:12px">
+ <div class="row" style="margin-top:12px">${S.fam&&S.fam.fid?`<button class="btn" data-vcsnapsave>${t('vc_snap_save')}</button>`:''}<a class="btn sec" style="display:grid;place-items:center;text-decoration:none" href="${vcShot}" download="ca-nha-${fDay()}.jpg">${t('vc_snap_dl')}</a></div><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
+/* --- Ghi lại (tối đa 2 phút): vẽ các ô hình vào khung + trộn tiếng mọi người; lưu vào album trên máy này --- */
+function vcRecStart(){if(!window.MediaRecorder)return;const cv=alCanvas(960,720),g=cv.getContext('2d'),iv=setInterval(()=>{const f=vcCompose(960,720,false);g.drawImage(f,0,0)},90);
+ let ac=null,dst=null;try{ac=new AudioContext();dst=ac.createMediaStreamDestination();vcPeople().forEach(p=>{if(p.s&&p.s.getAudioTracks().length)ac.createMediaStreamSource(p.s).connect(dst)})}catch(e){}
+ const st=new MediaStream([...cv.captureStream(12).getVideoTracks(),...(dst?dst.stream.getAudioTracks():[])]);let mr;try{mr=new MediaRecorder(st,{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')?'video/webm;codecs=vp8,opus':'video/webm'})}catch(e){mr=new MediaRecorder(st)}
+ const ch=[];mr.ondataavailable=e=>e.data.size&&ch.push(e.data);mr.onstop=async()=>{clearInterval(iv);ac&&ac.close();const blob=new Blob(ch,{type:'video/webm'});
+  if(S.fam&&S.fam.fid){await alAddPic({pid:'fam',ty:'vid',lo:1,cap:t('vc_rec')+' · '+fDay()},blob);toast(t('vc_rec_saved'))}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='goi-video-'+fDay()+'.webm';a.click();toast(t('vc_rec_dl'))}};
+ mr.start(1000);VCA.rec={mr,to:setTimeout(vcRecStop,120e3)};vcRoom({rec:{by:CLOUD.uid||'me',n:VCA.x.me,at:Date.now()}});vcMount()}
+function vcRecStop(){const r=VCA.rec;if(!r)return;VCA.rec=null;clearTimeout(r.to);try{r.mr.stop()}catch(e){}vcRoom({rec:null});if(VCA.on)vcMount()}
+/* --- Bật / tắt mic, camera, tiết kiệm mạng (chỉ gửi tiếng), đổi camera trước / sau --- */
+async function vcFlip(){VCA.face=VCA.face==='user'?'environment':'user';let s;try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:VCA.face,width:{ideal:640},height:{ideal:480}}})}catch(e){return}const tr=s.getVideoTracks()[0];if(!tr)return;
+ const old=VCA.local.getVideoTracks()[0];if(old){VCA.local.removeTrack(old);old.stop()}VCA.local.addTrack(tr);tr.enabled=VCA.cam&&!VCA.save;for(const id in VCA.pcs){const sd=VCA.pcs[id].pc.getSenders().find(x=>x.track&&x.track.kind==='video'||(!x.track&&old));sd&&sd.replaceTrack(tr)}
+ const me=document.querySelector('.vct.me');if(me){me.classList.toggle('me',VCA.face==='user');const v=me.querySelector('video');v.srcObject=null;v.srcObject=VCA.local}vcMount()}
+function vcTracks(){VCA.local&&VCA.local.getAudioTracks().forEach(tr=>tr.enabled=VCA.mic);VCA.local&&VCA.local.getVideoTracks().forEach(tr=>tr.enabled=VCA.cam&&!VCA.save);vcPres();vcMount()}
+/* --- Lời gọi: con gọi bố mẹ (màn hình bố mẹ hiện nút to), bố mẹ "Gặp các con", mời một người trong họ --- */
+let vcRingSeen=0;function vcRingFor(x){const R=vcL(x).room||{},r=R.ring;if(!r||!r.at||r.at<Date.now()-90e3||r.at<=vcRingSeen)return null;if(VCA.on&&VCA.x.base===x.base)return null;if(r.by&&r.by===CLOUD.uid)return null;
+ if(x.k==='f')return (r.to==='p'&&x.role==='parent')||(r.to==='k'&&x.role!=='parent')?r:null;return r.to==='*'||(r.to&&r.to===x.pid)?r:null}
+function vcRingCheck(){if(VCA.on)return;['f','c'].forEach(k=>{const x=vcCtx(k);if(!x)return;const r=vcRingFor(x);if(!r||$('#modal').classList.contains('on'))return;vcRingSeen=r.at;
+ fNotify(t('vc_ringing',{x:r.n}));modal(`<!--PU-40--><div class="fp"><div style="font-size:64px">📹</div><h1 style="font-size:28px;margin:6px 0">${esc(t('vc_ringing',{x:r.n}))}</h1>
+ <button class="vcbig ring" data-vcjoin="${k}">${t('vc_ring_tap')}</button><button class="btn sec" data-close>${t('vc_later')}</button></div>`)})}
+setInterval(vcRingCheck,3000);
+/* --- Lịch hẹn: hằng tuần (thứ + giờ nhà) hoặc một ngày (giỗ, Tết, họp họ) --- */
+const vcPlanOf=x=>{if(x.cloud){const p=vcL(x).plan;return p||[]}if(x.k==='f')return FM().vcPlan||(FM().vcPlan=[]);const c=CL();return c.vcPlan||(c.vcPlan=[])};
+function vcPlanSave(x,list){if(x.cloud){vcL(x).plan=list;CLOUD.be.set(x.base+'/rtcx/plan',{j:cJ(list),at:Date.now()},true).catch(e=>console.warn('vc plan',e))}else{if(x.k==='f')FM().vcPlan=list;else CL().vcPlan=list;save()}}
+function vcNext(x,p,now=Date.now()){const tz=x.tz;if(p.ty==='day'){const ms=vcMs(p.d,p.hm,tz);return ms>now-2*3600e3?ms:null}
+ for(let i=0;i<8;i++){const d=vcDayIn(now+i*864e5,tz);if(fDow(d)!==+p.dow)continue;const ms=vcMs(d,p.hm,tz);if(ms>now-90*60e3)return ms}return null}
+function vcSoon(x){const now=Date.now();return vcPlanOf(x).map(p=>({p,ms:vcNext(x,p)})).filter(o=>o.ms).sort((a,b)=>a.ms-b.ms)[0]||null}
+function vcTzs(x){const L=vcL(x),m={};m[x.tz]=[t('vc_home_time')];const my=myTZ();(m[my]=m[my]||[]).push(t('vc_you'));for(const k in L.tz){if(k===CLOUD.uid)continue;const [n,tz]=L.tz[k].split('|');if(tz)(m[tz]=m[tz]||[]).push(n)}return m}
+const vcWhen=(x,ms)=>{const mine=myTZ(),h=vcAt(ms,x.tz,true);return mine===x.tz?h:`${h} (${t('vc_home_time')}) · ${vcAt(ms,mine,true)} (${t('vc_your_time')})`};
+V.vcplan=()=>{const x=vcCtx(arg);if(!x)return V.home();const list=vcPlanOf(x),tzs=vcTzs(x),now=Date.now();const dows=[1,2,3,4,5,6,0],wd=w=>fWd(dows.map(i=>vcDayIn(now+i*864e5,x.tz)).find(d=>fDow(d)===w)||fDay(),'long');
+ const items=list.map((p,i)=>{const ms=vcNext(x,p),live=ms&&ms<=now&&now-ms<90*60e3;const host=x.k==='f'&&ms?fRotaWho(vcDayIn(ms,x.tz)):'';
+  return `<div class="it"><span style="font-size:28px">${x.k==='f'?'🍚':'🏯'}</span><span style="flex:1;min-width:0"><h3>${esc(p.n)}</h3><p>${p.ty==='wk'?esc(t('vc_p_wk')+' · '+wd(+p.dow)+' '+p.hm):esc(p.d.split('-').reverse().join('/')+' · '+p.hm)} (${t('vc_home_time')})</p>
+  ${ms?`<p><b>${live?t('vc_p_now'):esc(vcWhen(x,ms))}</b></p><div class="vctz">${Object.keys(tzs).map(tz=>`<span>${esc(vcTzN(tz))} ${esc(vcAt(ms,tz,true))}${tzs[tz].length?' · '+esc(tzs[tz].slice(0,3).join(', ')):''}</span>`).join('')}</div>`:''}
+  ${host?`<p class="mut">${esc(t('vc_p_host',{x:host}))}</p>`:''}</span><span style="display:flex;flex-direction:column;gap:4px">${live?`<button class="btn sm" style="width:auto" data-vcjoin="${x.k}">📹</button>`:''}<button class="btn sec sm" style="width:auto" data-vcprm="${i}">✕</button></span></div>`}).join('');
+ const opt=(a,b,v)=>{let o='';for(let i=a;i<=b;i++)o+=`<option ${i===v?'selected':''}>${String(i).padStart(2,'0')}</option>`;return o};
+ const quick=x.k==='c'?clDates(CL()).slice(0,5):x.k==='f'?evSorted().slice(0,4).map(o=>({n:o.ev.n,s:o.s,ic:fxIcon[o.ev.ty]||'📅'})):[];
+ return `<div class="vcplan"><h1>🗓️ ${t('vc_plan_t')}</h1><p class="mut">${esc(t(x.k==='f'?'vc_plan_s':'vc_plan_c_s'))}</p>
+ ${items||`<p class="mut">${t('vc_p_none')}</p>`}
+ <div class="box fmf"><b>${t('vc_p_add')}</b><div class="seg" style="margin-top:8px"><button class="${vcPF.ty==='wk'?'on':''}" data-vcpty="wk">${t('vc_p_wk')}</button><button class="${vcPF.ty==='day'?'on':''}" data-vcpty="day">${t('vc_p_day')}</button></div>
+ <label>${t('vc_p_n')}</label><input id="vcpn" maxlength="40" value="${esc(vcPF.n||t(x.k==='f'?'vc_p_n_def':'vc_p_n_def_c'))}">
+ ${vcPF.ty==='wk'?`<label>${t('vc_p_dow')}</label><select id="vcpw">${dows.map(w=>`<option value="${w}" ${w===(vcPF.dow??0)?'selected':''}>${esc(wd(w))}</option>`).join('')}</select>`
+  :`<label>${t('vc_p_date')}</label><input id="vcpd" type="date" value="${esc(vcPF.d||fDay())}">${quick.length?`<p class="note">${t('vc_p_from')}</p><div class="fxchips">${quick.map(o=>`<button data-vcpq="${esc(o.s+'|'+o.n)}">${o.ic} ${esc(o.n)}</button>`).join('')}</div>`:''}`}
+ <label>${t('vc_p_hm')} · ${esc(vcTzN(x.tz))}</label><div class="row"><select id="vcph">${opt(5,23,vcPF.h??20)}</select><select id="vcpm">${['00','15','30','45'].map(m=>`<option ${m===(vcPF.m||'00')?'selected':''}>${m}</option>`).join('')}</select></div>
+ <button class="btn" style="margin-top:10px" data-vcpadd>${t('vc_p_add')}</button><p class="note">${t('vc_p_bell')}</p></div></div>`};
+let vcPF={ty:'wk'};
+const vcNoted={};setInterval(()=>{['f','c'].forEach(k=>{const x=vcCtx(k);if(!x)return;const o=vcSoon(x);if(!o)return;const dt=o.ms-Date.now(),key=k+o.ms;
+ if(dt<=10*60e3&&dt>-5*60e3&&!vcNoted[key]&&!(VCA.on&&VCA.x.k===k)){vcNoted[key]=1;fNotify(t('vc_p_soon',{x:o.p.n,y:vcAt(o.ms,myTZ())}))}})},30000);
+/* --- Gắn vào màn hình: cả nhà (MH-33), bố mẹ (MH-32), sơ đồ họ (MH-42), hồ sơ một người (MH-43) --- */
+function vcBox(k){const x=vcCtx(k);if(!x)return '';const live=vcLive(x),so=vcSoon(x),inMe=VCA.on&&VCA.x.k===k;
+ const who=live.map(p=>p.n).join(', ');
+ const call=k==='f'&&x.role!=='parent'?`<button class="btn" data-vcring="p">${esc(t('vc_call_par',{x:fParN()}))}</button>`:`<button class="btn" data-vcjoin="${k}">${live.length?t('vc_join_with'):t('vc_join')}</button>`;
+ return `<div class="vcbox ${live.length||inMe?'live':''}"><h3>📹 ${t(k==='f'?'vc':'vc_c')}</h3><p>${inMe?t('vc_back_call'):live.length?esc(t('vc_in',{x:who})):t('vc_empty')}</p>
+ ${so?`<p>🗓️ ${esc(so.p.n)}: <b>${esc(vcWhen(x,so.ms))}</b></p>`:''}<div class="row">${inMe?`<button class="btn" data-go="vcall" data-arg="${k}">${t('vc_join')}</button>`:k==='f'&&x.role!=='parent'&&live.length?`<button class="btn" data-vcjoin="f">${t('vc_join_with')}</button>`:call}<button class="btn sec" data-go="vcplan" data-arg="${k}">${t('vc_plan')}</button></div></div>`}
+{const _c=V.famc;V.famc=()=>{const h=_c();const k='<div class="box"><b>'+t('fm_week')+'</b>';return h.includes(k)?h.replace(k,vcBox('f')+k):h}}
+{const _p=V.famp;V.famp=()=>{const h=_p(),x=vcCtx('f');if(!x)return h;const live=vcLive(x),k='<button class="btn sec" style="margin-top:18px';
+ const btn=live.length?`<button class="vcbig ring" data-vcjoin="f">${esc(t('vc_kids_wait',{x:live.map(p=>p.n).join(', ')}))}<small>${t('vc_ring_tap')}</small></button>`:`<button class="vcbig" data-vcring="k">📹 ${t('vc_meet_kids')}<small>${t('vc_meet_kids_s')}</small></button>`;
+ return h.includes(k)?h.replace(k,btn+k):h}}
+{const _v=V.clan;V.clan=()=>{const h=_v(),c=CL();if(!c)return h;const k='<div class="fxt"';const i=h.indexOf(k);return i<0?h:h.slice(0,i)+vcBox('c')+h.slice(i)}}
+{const _v=V.clanp;V.clanp=()=>{const h=_v(),c=CL();if(!c)return h;const p=clP(c,arg);if(!p||p.dead||p.id===c.myPid)return h;const k='<div class="row" style="margin-top:14px">';
+ const btn=`<button class="btn" style="margin:6px 0;background:#1c64d6" data-vcringp="${p.id}">${t('vc_call_p')} · ${esc(clShort(p.n))}</button>`;return h.includes(k)?h.replace(k,btn+k):h}}
+/* --- Bấm nút --- */
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-vcjoin],[data-vcring],[data-vcringp],[data-vcmic],[data-vccam],[data-vcflip],[data-vcsave],[data-vcshow],[data-vcshowk],[data-vcshowp],[data-vcpic],[data-vcq],[data-vcunshow],[data-vcsnap],[data-vcsnapsave],[data-vcrec],[data-vcleave],[data-vcbell],[data-vcpty],[data-vcpq],[data-vcpadd],[data-vcprm]');if(!el)return;const d=el.dataset;
+ if(d.vcjoin){closeModal();vcJoin(d.vcjoin);return}
+ if(d.vcring){const k=d.vcring;vcJoin('f',{to:k,lab:k==='p'?fParN():(S.lang==='vi'?'các con':'the kids')});return}
+ if(d.vcringp){const c=CL(),p=clP(c,d.vcringp);if(!p)return;if(c.cl===2&&!(c.mem||[]).some(m=>m.pid===p.id)){toast(t('vc_not_mem',{x:p.n}));return}vcJoin('c',{to:p.id,lab:p.n});return}
+ if(!VCA.on&&!d.vcpty&&!d.vcpq&&!('vcpadd' in d)&&d.vcprm==null)return;
+ if('vcmic' in d){VCA.mic=!VCA.mic;vcTracks();return}
+ if('vccam' in d){VCA.cam=!VCA.cam;vcTracks();return}
+ if('vcsave' in d){VCA.save=!VCA.save;vcTracks();return}
+ if('vcflip' in d){vcFlip();return}
+ if('vcshow' in d){if(vcL(VCA.x).room.show){vcRoom({show:null});return}vcShowPick();return}
+ if(d.vcshowk){closeModal();vcRoom({show:{k:d.vcshowk,n:VCA.x.me}});return}
+ if(d.vcshowp){closeModal();vcRoom({show:{k:'p',pid:d.vcshowp,n:VCA.x.me}});return}
+ if(d.vcpic){closeModal();vcRoom({show:{k:'pic',id:d.vcpic,n:VCA.x.me}});return}
+ if(d.vcq!=null){closeModal();vcRoom({show:{k:'q',i:+d.vcq,n:VCA.x.me}});return}
+ if('vcunshow' in d){vcRoom({show:null});return}
+ if('vcsnap' in d){const at=Date.now();if(VCA.mock){VCA.snapAt=at;vcCountdown()}else vcRoom({snap:at});return}
+ if('vcsnapsave' in d){if(vcShot){await alAddPic({pid:'fam',ty:'img'},vcShot);toast(t('vc_snap_saved'));closeModal()}return}
+ if('vcrec' in d){VCA.rec?vcRecStop():vcRecStart();return}
+ if('vcleave' in d){vcLeave();return}
+ if('vcbell' in d){vcRoom({ring:{to:VCA.x.k==='f'?(VCA.x.role==='parent'?'k':'p'):'*',n:VCA.x.me,by:CLOUD.uid||'me',at:Date.now()},bell:{n:VCA.x.me,at:Date.now()}});toast(t('vc_belled'));return}
+ if(d.vcpty){vcGrab();vcPF.ty=d.vcpty;render();return}
+ if(d.vcpq){vcGrab();const [s,n]=d.vcpq.split('|');vcPF.d=s;vcPF.n=n;render();return}
+ if('vcpadd' in d){const x=vcCtx(arg);if(!x)return;vcGrab();const p={id:uid(),ty:vcPF.ty,n:(vcPF.n||'').trim()||t(x.k==='f'?'vc_p_n_def':'vc_p_n_def_c'),hm:String(vcPF.h??20).padStart(2,'0')+':'+(vcPF.m||'00')};
+  if(p.ty==='wk')p.dow=+(vcPF.dow??0);else{if(!/^\d{4}-\d\d-\d\d$/.test(vcPF.d||''))return;p.d=vcPF.d}vcPlanSave(x,vcPlanOf(x).concat(p));vcPF={ty:vcPF.ty};render();return}
+ if(d.vcprm!=null){const x=vcCtx(arg);if(!x)return;const l=vcPlanOf(x).slice();l.splice(+d.vcprm,1);vcPlanSave(x,l);render();return}});
+function vcGrab(){const v=s=>$(s)?.value;if($('#vcpn'))vcPF.n=v('#vcpn');if($('#vcpw'))vcPF.dow=+v('#vcpw');if($('#vcpd'))vcPF.d=v('#vcpd');if($('#vcph'))vcPF.h=+v('#vcph');if($('#vcpm'))vcPF.m=v('#vcpm')}
+/* ===== Giao diện 4 vòng quan hệ (MH-01 mới, MH-55 Thêm, MH-56 Khảo sát có thưởng) =====
+ Trang chủ xoay quanh 4 vòng: Gia đình (giữa) → Họ hàng → Bạn thân → Đồng nghiệp. Thanh dưới: 4 vòng + Thêm.
+ Mỗi vòng một màu: thanh trên cùng, nút chính, dải tên vòng đổi theo vòng đang ở. Tiện ích chung (khảo sát, hỏi nhanh, vòng quay, thuê đồ…) nằm trong Thêm
+ và có lối tắt ngay trong từng vòng. Không quảng cáo ở trang chủ và trong 4 vòng. */
+Object.assign(I18N.vi,{rg_s:'Bản thân',rg_f:'Gia đình',rg_c:'Họ hàng',rg_b:'Bạn thân',rg_w:'Đồng nghiệp',rg_m:'Thêm',nav_more:'Thêm',rg_home:'Trang chủ',
+ rg_hi_m:'Chào buổi sáng',rg_hi_a:'Chào buổi chiều',rg_hi_e:'Chào buổi tối',rg_lunar:'âm lịch {d}/{m}',
+ rg_today:'Hôm nay',rg_today_none:'Hôm nay chưa có gì cần nhắc. Mọi người bình an 🌿',rg_today_more:'Xem thêm {n} việc',rg_today_less:'Thu gọn',
+ rg_rings:'Các vòng của bạn',rg_rings_s:'Bản thân ở giữa: mình khỏe, mình vui thì mới chăm lo được cho người thân, rồi lan ra tới thế giới rộng lớn. Chạm vào một vòng để vào vòng đó.',
+ rg_f_s0:'Tạo nhóm nhà mình, bố mẹ báo khỏe mỗi sáng',rg_c_s0:'Lập sơ đồ họ như gia phả',rg_b_s0:'Vẽ sơ đồ bạn thân của riêng bạn',rg_w_s0:'Tạo nhóm cho phòng, cho ca làm',
+ rg_c_s:'{x} · {n} người',rg_b_s:'{n} bạn thân',rg_w_s:'{n} nhóm · {x}',
+ rg_together:'Cùng nhau làm',rg_all:'Tất cả tiện ích',rg_all_s:'Khảo sát, thuê đồ, chọn mua đồ…',
+ rg_qk_f:'Hỏi nhanh cả nhà',rg_pick_f:'Tối nay ăn gì?',rg_qk_c:'Hỏi nhanh cả họ',rg_pick_c:'Chia việc ngày giỗ',
+ rg_qk_b:'Rủ bạn đi ăn',rg_pick_b:'Cuối tuần đi đâu?',rg_rent_b:'Thuê đồ đi chơi',rg_pick_w:'Trưa nay ăn quán nào?',rg_qk_w:'Hỏi nhanh cả nhóm',
+ rg_tools:'Tiện ích cho vòng này',rg_call_f:'Gọi video cả nhà',
+ rg_t_bd:'Sinh nhật {x}',rg_t_bdw:'Sinh nhật {x} ({w})',rg_t_jr:'{n} lời nhắn mới trong Nhật ký yêu thương',rg_t_hi:'Lâu rồi chưa hỏi thăm {x} ({n} ngày)',
+ rg_t_call:'Gọi video cả nhà: {x}',rg_t_fam0:'Chưa có nhóm gia đình. Tạo nhóm để bố mẹ báo khỏe mỗi sáng',
+ mo_t:'Thêm',mo_s:'Các tiện ích dùng chung cho mọi vòng. Bạn cũng mở được chúng ngay trong từng vòng.',
+ mo_g1:'Hỏi & chọn cùng nhau',mo_g2:'Khảo sát & điểm thưởng',mo_g3:'Mua sắm & thuê đồ',mo_g4:'Tài khoản',
+ mo_sv:'Khảo sát có thưởng',mo_sv_s:'Trả lời khảo sát, nhận điểm đổi quà',mo_create:'Tạo khảo sát',mo_create_s:'Hỏi ý kiến đúng nhóm người',
+ mo_rw:'Đổi quà',mo_rw_s:'Dùng điểm đổi phiếu quà',mo_fr:'Nhóm chat & thử thách',mo_fr_s:'Điểm danh, câu hỏi mỗi ngày, nhóm chat',
+ mo_shop:'Chọn mua đồ',mo_shop_s:'Phối sẵn 3 bộ theo ngân sách',mo_me:'Tài khoản',mo_me_s:'Điểm, ví, lịch sử, cài đặt',mo_pf:'Hồ sơ của tôi',mo_pf_s:'Sinh nhật, sở thích, ước mơ',
+ sv_t:'Khảo sát có thưởng',fr_t:'Nhóm chat & thử thách'});
+Object.assign(I18N.en,{rg_s:'Myself',rg_f:'Family',rg_c:'Clan',rg_b:'Close friends',rg_w:'Colleagues',rg_m:'More',nav_more:'More',rg_home:'Home',
+ rg_hi_m:'Good morning',rg_hi_a:'Good afternoon',rg_hi_e:'Good evening',rg_lunar:'lunar {d}/{m}',
+ rg_today:'Today',rg_today_none:'Nothing to remind today. Everyone is well 🌿',rg_today_more:'Show {n} more',rg_today_less:'Show less',
+ rg_rings:'Your circles',rg_rings_s:'You are at the centre: when you are well and happy you can care for others. Tap a circle to step in.',
+ rg_f_s0:'Create your home group, parents check in each morning',rg_c_s0:'Build your family tree',rg_b_s0:'Draw your own close-friends map',rg_w_s0:'Create a group for your team or shift',
+ rg_c_s:'{x} · {n} people',rg_b_s:'{n} close friends',rg_w_s:'{n} groups · {x}',
+ rg_together:'Do it together',rg_all:'All tools',rg_all_s:'Surveys, rentals, shopping…',
+ rg_qk_f:'Quick ask the family',rg_pick_f:'What’s for dinner?',rg_qk_c:'Quick ask the clan',rg_pick_c:'Split memorial-day tasks',
+ rg_qk_b:'Invite friends to eat',rg_pick_b:'Where this weekend?',rg_rent_b:'Rent an outfit',rg_pick_w:'Where for lunch?',rg_qk_w:'Quick ask the team',
+ rg_tools:'Tools for this circle',rg_call_f:'Family video call',
+ rg_t_bd:'{x}’s birthday',rg_t_bdw:'{x}’s birthday ({w})',rg_t_jr:'{n} new notes in the Loving journal',rg_t_hi:'Haven’t checked on {x} for {n} days',
+ rg_t_call:'Family video call: {x}',rg_t_fam0:'No family group yet. Create one so parents can check in each morning',
+ mo_t:'More',mo_s:'Shared tools for every circle. You can also open them inside each circle.',
+ mo_g1:'Ask & decide together',mo_g2:'Surveys & points',mo_g3:'Shopping & rentals',mo_g4:'Account',
+ mo_sv:'Paid surveys',mo_sv_s:'Answer surveys, earn points for gifts',mo_create:'Create survey',mo_create_s:'Ask exactly the right people',
+ mo_rw:'Rewards',mo_rw_s:'Swap points for vouchers',mo_fr:'Group chats & challenges',mo_fr_s:'Check-in, question of the day, group chats',
+ mo_shop:'Shopping stylist',mo_shop_s:'3 outfits fitted to your budget',mo_me:'Account',mo_me_s:'Points, wallet, history, settings',mo_pf:'My profile',mo_pf_s:'Birthday, likes, dreams',
+ sv_t:'Paid surveys',fr_t:'Group chats & challenges'});
+SCR.home=['MH-01','Trang chủ · 4 vòng quan hệ','Home · 4 relationship circles'];SCR.more=['MH-55','Thêm · Tất cả tiện ích','More · All tools'];
+SCR.sv=['MH-56','Khảo sát có thưởng','Paid surveys'];SCR.me=['MH-19','Tài khoản · Điểm, ví, lịch sử','Account · Points, wallet, history'];SCR.self=['MH-57','Bản thân','Myself'];SCR.friends=['MH-12','Nhóm chat & thử thách','Group chats & challenges'];
+SCR_NOARG.push('more','sv','self');
+/* Quảng cáo: trang chủ mới là trang gia đình nên không có; danh sách khảo sát và Thêm là tiện ích miễn phí nên có. */
+ADS.free.splice(ADS.free.indexOf('home'),1,'sv','more');
+const RG={s:{ic:'🌱',c:'#2f7a4a'},f:{ic:'🏡',c:'#b23a2c'},c:{ic:'🌳',c:'#8a5a12'},b:{ic:'💛',c:'#b0500a'},w:{ic:'👔',c:'#2563a6'},m:{ic:'🧰',c:'#55606b'}};
+const RG_V={self:'s',pf:'s',famstart:'f',famp:'f',famc:'f',famcal:'f',famev:'f',famfund:'f',famcare:'f',famalb:'f',famper:'f',famcomp:'f',
+ clanstart:'c',clan:'c',clanp:'c',clancal:'c',clanxh:'c',clantet:'c',bf:'b',bfp:'b',co:'w',cot:'w',home:''};
+const ringOf=(v=view,a=arg)=>v==='wdh'?'g':v==='dream'?String(a||'g').split('|')[0]:v==='me'?'m':v==='jr'?(String(a||'f').startsWith('c')?'c':'f'):(v==='vcall'||v==='vcplan')?(a==='f'?'f':'c'):(v in RG_V?RG_V[v]:'m');
+const rgGo={s:'data-go="self"',f:'data-fhome',c:'data-clhome',b:'data-bfhome',w:'data-cohome',m:'data-go="more"'};
+const RG_ICON={s:'<circle cx="12" cy="12" r="8.5"/><path d="M12 16.5v-5M12 11.5c0-2.5 2-4 4.2-4-.1 2.5-1.8 4-4.2 4zM12 13c0-2-1.6-3.2-3.4-3.2.1 2 1.4 3.2 3.4 3.2z"/>',f:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M12 18s-3.5-2-3.5-4.2a1.8 1.8 0 0 1 3.5-.6 1.8 1.8 0 0 1 3.5.6C15.5 16 12 18 12 18z"/>',
+ c:'<path d="M12 21v-7"/><circle cx="12" cy="8" r="5"/><circle cx="6" cy="13" r="3"/><circle cx="18" cy="13" r="3"/>',
+ b:'<circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="8" r="3.2"/><path d="M2.5 19c.8-4.5 10.2-4.5 11 0M10.5 19c.8-4.5 10.2-4.5 11 0"/>',
+ w:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',m:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'};
+{const _n=renderNav;renderNav=function(){_n();const r=ringOf();document.documentElement.dataset.ring=r||'h';
+ $('#nav').innerHTML=['s','f','c','b','w','m'].map(k=>`<button ${rgGo[k]} class="${r===k?'on':''}" style="--rc:${RG[k].c}" ${r===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${RG_ICON[k]}</svg>${t(k==='m'?'nav_more':'rg_'+k)}</button>`).join('');
+ const city=$('#citySel');if(city&&!['sv','survey','res','create','rent','ritem','rnew','rmine','me'].includes(view))city.remove();
+ const sp=$('#hdr>span');if(sp&&['s','f','c','b','w','g'].includes(r))sp.querySelector('.chip.y')?.remove();
+ if(sp&&view!=='home')sp.insertAdjacentHTML('afterbegin',`<button class="chip" data-go="home" aria-label="${esc(t('rg_home'))}">🏠${$('#citySel')?'':' '+t('rg_home')}</button>`);
+ if(sp&&!$('#citySel')&&!['self','pf'].includes(view))sp.querySelector('#langSel')?.insertAdjacentHTML('beforebegin',`<button class="chip" data-go="self" aria-label="${esc(t('rg_s'))}">🌱</button>`)}}
+/* Dải tên vòng ở đầu mỗi màn hình trong vòng: nhìn là biết mình đang ở đâu (tên giống hệt nút ở thanh dưới). */
+{const _r=render;render=function(){_r();const r=ringOf(),m=$('#main');if(r&&r!=='m'&&m)m.insertAdjacentHTML('afterbegin',`<button class="rband" ${rgGo[r]}><span>${RG[r].ic}</span>${t('rg_'+r)}</button>`);
+ const fb=$('#fab');if(fb)fb.classList.toggle('on',['more','sv','quick'].includes(view))}}
+/* Khảo sát có thưởng (trang chủ cũ, bỏ 4 nút vòng vì đã có ở thanh dưới) */
+const _svHome=V.home;
+V.sv=()=>_svHome().replace(/<button class="qkhero[^"]*"[\s\S]*?<\/button>/g,'').replace(/<h2>[^<]*<\/h2><div class="tools">[\s\S]*?<\/button><\/div>/,'').replace('<h1>'+t('hero_t')+'</h1>','<h1>'+t('sv_t')+'</h1><p style="margin:0 0 4px"><b>'+t('hero_t')+'</b></p>');
+/* "Hôm nay": gom nhắc việc từ cả 4 vòng, việc gần nhất lên đầu */
+function rgToday(){const out=[],fd=fDay(),F=FM();
+ if(F.fid){if(F.role!=='parent'){const st=fState(fd),ev=fLast(fToday(),['ok','tired','help']),par=fParN(),x=st==='ok'?t('fm_st_ok',{x:par,y:fHM(ev.at)}):st==='tired'?t('fm_st_tired',{x:par,y:fHM(ev.at)}):st==='help'?t('fm_st_help',{x:par,y:fHM(ev.at)}):st==='late'?t('fm_st_late',{x:par,y:fHM()}):st==='wait'?t('fm_st_wait',{x:par}):'';
+   if(x)out.push({r:'f',o:st==='help'?-3:st==='late'||st==='tired'?-2:-1,ic:st==='ok'?'💚':st==='wait'?'⏳':'❗',x,go:'data-fhome',warn:['help','late','tired'].includes(st)})}
+  try{const {evs,cs}=fxSoon();evs.forEach(e=>out.push({r:'f',o:e.n,ic:fxIcon[e.ev.ty]||'📅',x:e.ev.n,w:inDays(e.n),go:'data-go="famcal"'}));cs.forEach(o=>out.push({r:'f',o:o.s===fd?0:1,ic:careIc[o.c.ty]||'✏️',x:o.c.x+(o.c.time?' · '+o.c.time:''),w:o.s===fd?t('fx_is_today'):t('fx_tmr'),go:'data-go="famcare"'}))}catch(e){}
+  try{const cx=jrCtx('f');if(cx){const n=jrVisible(cx).filter(p=>!p.mine&&Date.now()-(p.at||0)<48*36e5).length;if(n)out.push({r:'f',o:2,ic:'💌',x:t('rg_t_jr',{n}),go:'data-go="jr" data-arg="f"'})}}catch(e){}
+  try{const s=vcSoon(vcCtx('f'));if(s&&s.ms-Date.now()<20*36e5)out.push({r:'f',o:0,ic:'📹',x:t('rg_t_call',{x:new Date(s.ms).toLocaleTimeString(LOCALE[S.lang].loc,{hour:'2-digit',minute:'2-digit'})}),go:'data-go="vcall" data-arg="f"'})}catch(e){}}
+ else out.push({r:'f',o:50,ic:'🏡',x:t('rg_t_fam0'),go:'data-fhome'});
+ CLS().list.forEach(c=>{try{clDates(c).filter(d=>d.dd<=7).forEach(d=>out.push({r:'c',o:d.dd,ic:d.ic,x:d.n+(CLS().list.length>1?' · '+c.name:''),w:inDays(d.dd)+' · '+d.l,go:'data-clhome'}))}catch(e){}});
+ BF().list.forEach(f=>{const bd=bfBd(f);if(bd&&/^\d{4}-\d\d-\d\d$/.test(bd)){const x=pYmd(bd),n=dDiff(fd,evNext({cal:'duong',d:x[2],m:x[1]}).s);if(n<=7)out.push({r:'b',o:n,ic:'🎂',x:t('rg_t_bd',{x:f.n}),w:inDays(n),go:`data-go="bfp" data-arg="${esc(f.id)}"`})}});
+ const lng=BF().list.filter(f=>f.ring===1&&bfDays(f)>30).sort((a,b)=>bfDays(b)-bfDays(a))[0];if(lng)out.push({r:'b',o:20,ic:'👋',x:t('rg_t_hi',{x:lng.n,n:bfDays(lng)}),go:'data-bfhome'});
+ CO().teams.forEach(tm=>{try{coMem(tm).forEach(m=>{if(m.me)return;const bd=m.bd||(m.pf&&m.pf.bd);if(bd&&/^\d{4}-\d\d-\d\d$/.test(bd)){const x=pYmd(bd),n=dDiff(fd,evNext({cal:'duong',d:x[2],m:x[1]}).s);if(n<=7)out.push({r:'w',o:n,ic:'🎂',x:t('rg_t_bd',{x:m.n})+' · '+tm.name,w:inDays(n),go:"data-cohome"})}})}catch(e){}});
+ return out.sort((a,b)=>a.o-b.o)}
+let rgMore=false;
+function rgSvg(){/* 4 vòng tròn đồng tâm, chạm vào vòng nào mở vòng đó */
+ const R=[['w',156,'#2563a6'],['b',128,'#b0500a'],['c',100,'#8a5a12'],['f',72,'#b23a2c']],lab=(k,r)=>`<text x="160" y="${160-r+20}" text-anchor="middle" class="rgl">${RG[k].ic} ${esc(t('rg_'+k))}</text>`;
+ return `<svg class="rgsvg" viewBox="-26 -26 372 372" role="group" aria-label="${esc(t('rg_rings'))}"><defs><radialGradient id="rgsky"><stop offset="78%" stop-color="#9fd0ec" stop-opacity=".05"/><stop offset="100%" stop-color="#6fb2dc" stop-opacity=".35"/></radialGradient></defs><g data-go="dream" data-arg="g" role="button" tabindex="0" aria-label="${esc(t('rg_g'))}" style="--rc:#2f6f94"><circle cx="160" cy="160" r="184" fill="url(#rgsky)" stroke="#6fa9cc" stroke-width="1.5" stroke-dasharray="3 5"/><text x="160" y="-6" text-anchor="middle" class="rgl">🌏 ${esc(t('rg_g'))}</text></g>${R.map(([k,r,c])=>`<g ${rgGo[k]} role="button" tabindex="0" aria-label="${esc(t('rg_'+k))}" style="--rc:${c}"><circle cx="160" cy="160" r="${r}" class="rgc"/>${lab(k,r)}</g>`).join('')}
+ <g data-go="self" role="button" tabindex="0" aria-label="${esc(t('rg_s'))}" style="--rc:#2f7a4a"><circle cx="160" cy="160" r="44" class="rgc in"/><text x="160" y="155" text-anchor="middle" class="rgl w" style="font-size:20px">🌱</text><text x="160" y="178" text-anchor="middle" class="rgl w" style="font-size:15px">${esc(t('rg_s'))}</text></g></svg>`}
+V.home=()=>{const h=new Date().getHours(),nm=pfName()||S.user.name||'',fd=fDay();let lu='';try{const l=lunarOf(fd);lu=' · '+t('rg_lunar',{d:l[0],m:l[1]})}catch(e){}
+ const dt=new Date().toLocaleDateString(LOCALE[S.lang].loc,{weekday:'long',day:'numeric',month:'numeric'});
+ const td=rgToday(),show=rgMore?td:td.slice(0,5),F=FM(),cl=CLS().list,cc=cl.find(x=>x.id===CLS().cur)||cl[0],B=BF().list,T=CO().teams;
+ const famS=F.fid?(F.role==='parent'?(F.name||t('fm_home_def')):(()=>{const st=fState(fd);return (F.name||t('fm_home_def'))+' · '+(st==='ok'?'💚':st==='wait'?'⏳':st?'❗':'')})()):t('rg_f_s0');
+ const sub={f:famS,c:cc?t('rg_c_s',{x:cc.name,n:cc.ps.length}):t('rg_c_s0'),b:B.length?t('rg_b_s',{n:B.length}):t('rg_b_s0'),w:T.length?t('rg_w_s',{n:T.length,x:T.map(x=>x.name).join(', ')}):t('rg_w_s0')};
+ return `<div class="rghi"><h1>${t(h<11?'rg_hi_m':h<18?'rg_hi_a':'rg_hi_e')}${nm?', '+esc(nm):''}</h1><p class="mut" style="margin:0">${esc(dt)}${esc(lu)}</p></div>
+ <section class="rgtoday" aria-label="${esc(t('rg_today'))}"><h2>☀️ ${t('rg_today')}</h2>${td.length?show.map(x=>`<button class="rgt${x.warn?' warn':''}" ${x.go} style="--rc:${RG[x.r].c}"><span class="ic">${x.ic}</span><span class="tx">${esc(x.x)}${x.w?`<small>${esc(x.w)}</small>`:''}</span><i>${esc(t('rg_'+x.r))}</i></button>`).join('')+(td.length>5?`<button class="lnk" data-rgmore>${rgMore?t('rg_today_less'):t('rg_today_more',{n:td.length-5})}</button>`:''):`<p class="mut">${t('rg_today_none')}</p>`}</section>
+ <h2>${t('rg_rings')}</h2><p class="mut" style="margin-top:-4px">${t('rg_rings_s')}</p>${rgSvg()}
+ <div class="rgcards"><button class="rgcard wide" data-go="self" style="--rc:${RG.s.c}"><span class="ic">${RG.s.ic}</span><span><b>${t('rg_s')}</b><small>${esc(slfSub())}</small></span></button>${['f','c','b','w'].map(k=>`<button class="rgcard" ${rgGo[k]} style="--rc:${RG[k].c}"><span class="ic">${RG[k].ic}</span><b>${t('rg_'+k)}</b><small>${esc(sub[k])}</small></button>`).join('')}<button class="rgcard wide" data-go="dream" data-arg="g" style="--rc:${RG.g.c}"><span class="ic">${RG.g.ic}</span><span><b>${t('rg_g')}</b><small>${t('rg_g_s')}</small></span></button></div>
+ <h2>${t('rg_together')}</h2><div class="rgtools"><button data-qkopen><span>⚡</span>${t('qk')}</button><button data-go="picker"><span>🎡</span>${t('tool_picker')}</button>${F.fid?`<button data-go="vcall" data-arg="f"><span>📹</span>${t('rg_call_f')}</button>`:''}<button data-go="more"><span>🧰</span>${t('rg_all')}</button></div>`};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-rgmore]');if(!el)return;rgMore=!rgMore;render()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.rgsvg g[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+/* MH-55 Thêm: mọi tiện ích dùng chung, tên mỗi nút trùng tên màn hình nó mở */
+V.more=()=>{const it=(go,ic,k,c)=>`<button class="motile" ${go}><span class="ic" style="background:${c}">${ic}</span><b>${t(k)}</b><small>${t(k+'_s')}</small></button>`;
+ const tl=(go,ic,n,s,c)=>`<button class="motile" ${go}><span class="ic" style="background:${c}">${ic}</span><b>${n}</b><small>${s}</small></button>`;
+ return `<h1>🧰 ${t('mo_t')}</h1><p class="mut">${t('mo_s')}</p>
+ <h2>${t('mo_g1')}</h2><div class="motiles">${tl('data-qkopen','⚡',t('qk'),t('qk_hero_s'),'#fde8d7')}${tl('data-go="picker"','🎡',t('tool_picker'),t('tool_picker_s'),'#e6f1ee')}${tl('data-go="quick"','👗',t('tool_quick'),t('tool_quick_s'),'#fbe4ea')}${it('data-go="friends"','💬','mo_fr','#e5edf7')}</div>
+ <h2>${t('mo_g2')}</h2><div class="motiles">${it('data-go="sv"','📝','mo_sv','#fff2cc')}${it('data-go="create"','➕','mo_create','#e6f1ee')}${it('data-go="rewards"','🎁','mo_rw','#fde8d7')}${tl('data-go="teach"','🍎',t('tc'),t('tc_hero_s'),'#e3f3ef')}</div>
+ <h2>${t('mo_g3')}</h2><div class="motiles">${tl('data-go="rent"','🧳',t('tool_rent'),t('tool_rent_s'),'#efe7f8')}${it('data-go="shop"','🛍️','mo_shop','#fbe4ea')}</div>
+ <h2>${t('mo_g4')}</h2><div class="motiles">${it('data-go="self"','🌱','rg_s','#e3f1e6')}${it('data-go="me"','🙂','mo_me','#f3ede4')}</div>`};
+/* Tiện ích chung mở ngay trong từng vòng (lối tắt, không trùng màn hình) */
+const rgStrip=k=>{const b=(go,ic,x)=>`<button ${go}><span>${ic}</span>${x}</button>`;
+ const L_={f:[b('data-qkopen','⚡',t('rg_qk_f')),b('data-go="picker"','🎡',t('rg_pick_f')),FM().fid?b('data-go="vcall" data-arg="f"','📹',t('rg_call_f')):''],
+  c:[b('data-qkopen','⚡',t('rg_qk_c')),b('data-go="picker"','🎡',t('rg_pick_c'))],
+  b:[b('data-qkopen','🍜',t('rg_qk_b')),b('data-go="picker"','🎡',t('rg_pick_b')),b('data-go="rent"','🧳',t('rg_rent_b'))],
+  w:[b('data-go="picker"','🎡',t('rg_pick_w')),b('data-qkopen','⚡',t('rg_qk_w'))]}[k];
+ return `<h2>${t('rg_tools')}</h2><div class="rgtools"><button class="dmbtn" data-go="dream" data-arg="${k}"><span>✨</span>${t('dm_'+k)}</button>${L_.join('')}</div>`};
+[['famp','f'],['famc','f'],['clan','c'],['bf','b'],['co','w']].forEach(([v,k])=>{const _v=V[v];V[v]=()=>{const h=_v();return /data-(fcreate|clcreate|conew)\b/.test(h)?h:h+rgStrip(k)}});
+/* ===== Bản thân (MH-57): vòng ở giữa. Mình khỏe, mình vui thì mới chăm lo được cho người khác.
+ Sức khỏe (nước, ngủ, đi bộ, thuốc của tôi, báo khỏe 1 chạm), tâm trạng + 1 câu biết ơn mỗi tối, sống tử tế (chỉ mình xem, không xếp hạng),
+ ước mơ (nối với "Ước mơ" trong Hồ sơ của tôi) và việc nhỏ mỗi tuần. Dữ liệu chỉ lưu trên máy. Không quảng cáo. */
+Object.assign(I18N.vi,{sf_quote:'Mình khỏe, mình vui, sống tử tế thì mới chăm lo được cho người thân.',sf_priv:'🔒 Mọi thứ ở đây chỉ mình bạn xem, lưu trên máy này.',
+ sf_ck:'Hôm nay bạn thấy thế nào?',sf_ck_ok:'💚 Tôi khỏe',sf_ck_tired:'😮‍💨 Hơi mệt',sf_ck_help:'🆘 Cần người hỏi thăm',sf_ck_done:'Bạn đã báo: {x} lúc {y}',sf_ck_fam:'Cả nhà "{x}" cũng thấy báo này.',sf_ck_redo:'Báo lại',
+ sf_health:'Sức khỏe hôm nay',sf_water:'Nước',sf_water_u:'{n}/{g} cốc',sf_sleep:'Giấc ngủ đêm qua',sf_sleep_u:'{n} giờ',sf_walk:'Đi bộ, vận động',sf_walk_u:'{n} phút',
+ sf_meds:'Thuốc của tôi',sf_meds_none:'Chưa có. Thêm thuốc hoặc vitamin bạn uống hằng ngày để nhớ uống đúng giờ.',sf_med_add:'+ Thêm thuốc',sf_med_n:'Tên thuốc',sf_med_ph:'VD: Vitamin D, thuốc huyết áp',sf_med_t:'Giờ uống',sf_med_taken:'Đã uống',sf_med_due:'Chưa uống',
+ sf_mood:'Tâm trạng & lòng biết ơn',sf_mood_q:'Cảm xúc hôm nay',sf_gr:'Hôm nay mình biết ơn điều gì?',sf_gr_ph:'VD: Mẹ gọi điện hỏi thăm, trời mát, được đồng nghiệp giúp',sf_gr_save:'Lưu lời biết ơn',sf_gr_ok:'Đã lưu. Cảm ơn bạn đã dừng lại một chút 🌿',sf_week:'7 ngày qua',
+ sf_kind:'Cho đi để thấy mình sống ý nghĩa',sf_kind_smile:'😊 Đôi khi bạn cười cũng làm thế giới tốt đẹp hơn. Hôm nay bạn cười bao nhiêu lần?',sf_kind_s:'Gieo nhân lành, gặt quả ngọt. Ghi lại những điều nhỏ bạn đã cho đi. Không xếp hạng, không ai so sánh.',sf_sm_lo:'Nay bạn cười dưới 5 lần',sf_sm_hi:'Nay bạn cười trên 5 lần',sf_sm_lo_m:'Cố lên bạn nhé, ngày mai bạn cười nhiều hơn nhé. Nụ cười của bạn làm thế giới tốt đẹp hơn.',sf_sm_hi_m:'Chúc mừng bạn và cảm ơn bạn đã cho thế giới 1 ngày vui vẻ.',sf_kind_ph:'Hôm nay mình đã làm điều tốt gì?',sf_kind_add:'Ghi lại',sf_kind_n:'Tuần này bạn đã ghi {n} việc tốt.',sf_kind_none:'Chưa ghi việc nào tuần này.',
+ sf_k_parents:'Gọi bố mẹ',sf_k_help:'Giúp một người',sf_k_patient:'Nhẫn nhịn, không nóng giận',sf_k_share:'Chia sẻ, cho đi',sf_k_green:'Bảo vệ môi trường',sf_k_thanks:'Nói lời cảm ơn',
+ sf_dream:'Ước mơ & việc nhỏ mỗi tuần',sf_dream_none:'Bạn chưa ghi ước mơ.',sf_dream_edit:'Ghi ước mơ trong Hồ sơ của tôi',sf_goal_ph:'Việc nhỏ tuần này, VD: để dành 200 nghìn',sf_goal_add:'Thêm việc',sf_goal_none:'Chia ước mơ thành việc nhỏ làm được trong tuần.',sf_goal_n:'Tuần này: {a}/{b} việc xong',
+ sf_more:'Của riêng tôi',sf_sub:'💧 {w}/{g} cốc · {m}',sf_sub0:'Sức khỏe, tâm trạng, lòng biết ơn, ước mơ',
+ rg_t_ck:'Hôm nay bạn thấy thế nào? Báo 1 chạm',rg_t_med:'Uống {x} lúc {y}',rg_t_gr:'Tối rồi, hôm nay bạn biết ơn điều gì?'});
+Object.assign(I18N.en,{sf_quote:'When you are healthy, happy and kind, you can care for the people you love.',sf_priv:'🔒 Everything here is only for you, saved on this device.',
+ sf_ck:'How are you today?',sf_ck_ok:'💚 I’m fine',sf_ck_tired:'😮‍💨 A bit tired',sf_ck_help:'🆘 Please check on me',sf_ck_done:'You said: {x} at {y}',sf_ck_fam:'Your family "{x}" sees this too.',sf_ck_redo:'Change',
+ sf_health:'Health today',sf_water:'Water',sf_water_u:'{n}/{g} glasses',sf_sleep:'Sleep last night',sf_sleep_u:'{n} h',sf_walk:'Walking, exercise',sf_walk_u:'{n} min',
+ sf_meds:'My medicine',sf_meds_none:'None yet. Add the medicine or vitamins you take daily so you remember on time.',sf_med_add:'+ Add medicine',sf_med_n:'Name',sf_med_ph:'e.g. Vitamin D, blood pressure pill',sf_med_t:'Time',sf_med_taken:'Taken',sf_med_due:'Not yet',
+ sf_mood:'Mood & gratitude',sf_mood_q:'Today’s mood',sf_gr:'What am I grateful for today?',sf_gr_ph:'e.g. Mum called, cool weather, a colleague helped me',sf_gr_save:'Save',sf_gr_ok:'Saved. Thanks for pausing for a moment 🌿',sf_week:'Last 7 days',
+ sf_kind:'Give, and feel your life is meaningful',sf_kind_smile:'😊 Sometimes a smile makes the world better. How many times did you smile today?',sf_kind_s:'Sow kindness, reap good things. Note the small things you gave. No ranking, no comparing.',sf_sm_lo:'I smiled fewer than 5 times today',sf_sm_hi:'I smiled more than 5 times today',sf_sm_lo_m:'Keep going, smile a bit more tomorrow. Your smile makes the world better.',sf_sm_hi_m:'Congratulations, and thank you for giving the world a happy day.',sf_kind_ph:'What good thing did I do today?',sf_kind_add:'Note it',sf_kind_n:'This week you noted {n} good deeds.',sf_kind_none:'Nothing noted this week yet.',
+ sf_k_parents:'Called my parents',sf_k_help:'Helped someone',sf_k_patient:'Stayed patient',sf_k_share:'Shared, gave',sf_k_green:'Cared for nature',sf_k_thanks:'Said thank you',
+ sf_dream:'Dreams & small weekly steps',sf_dream_none:'You haven’t written a dream yet.',sf_dream_edit:'Write it in My profile',sf_goal_ph:'A small step this week, e.g. save 200k',sf_goal_add:'Add',sf_goal_none:'Break your dream into small steps you can do this week.',sf_goal_n:'This week: {a}/{b} done',
+ sf_more:'Just for me',sf_sub:'💧 {w}/{g} glasses · {m}',sf_sub0:'Health, mood, gratitude, dreams',
+ rg_t_ck:'How are you today? One tap',rg_t_med:'Take {x} at {y}',rg_t_gr:'Evening: what are you grateful for today?'});
+const SF=()=>S.self||(S.self={days:{},meds:[],deeds:[],goals:[],wg:8});
+const sfD=(d=fDay())=>{const s=SF();return s.days[d]||(s.days[d]={w:0,sl:null,wk:0,mood:null,gr:'',ck:null,med:{}})};
+const sfWeek=()=>{const d=new Date(fDay()+'T12:00'),k=(d.getDay()+6)%7;return dAdd(fDay(),-k)};
+const SF_MOOD=['😄','🙂','😐','😔','😢'];
+const SF_KIND=['parents','help','patient','share','green','thanks'];
+function slfSub(){const d=SF().days[fDay()];if(!d)return t('sf_sub0');return t('sf_sub',{w:d.w,g:SF().wg,m:d.mood!=null?SF_MOOD[d.mood]:'—'})}
+V.self=()=>{const s=SF(),d=sfD(),F=FM(),fd=fDay(),wk=sfWeek(),p=PF();
+ const ck=d.ck?`<p class="sfok">${t('sf_ck_done',{x:t('sf_ck_'+d.ck.k),y:fHM(d.ck.at)})}${d.ck.fam?'<br><small>'+esc(t('sf_ck_fam',{x:F.name||t('fm_home_def')}))+'</small>':''} <button class="lnk" data-sfck="">${t('sf_ck_redo')}</button></p>`
+  :`<div class="sfck">${['ok','tired','help'].map(k=>`<button data-sfck="${k}" class="k-${k}">${t('sf_ck_'+k)}</button>`).join('')}</div>`;
+ const step=(k,v,u,minus,plus)=>`<div class="sfstep"><span>${t(k)}</span><button data-sfstep="${minus}" aria-label="−">−</button><b>${u}</b><button data-sfstep="${plus}" aria-label="+">+</button></div>`;
+ const week=[];for(let i=6;i>=0;i--){const k=dAdd(fd,-i),x=s.days[k];week.push(`<span title="${esc(k)}${x&&x.gr?': '+esc(x.gr):''}">${x&&x.mood!=null?SF_MOOD[x.mood]:'·'}<small>${pYmd(k)[2]}</small></span>`)}
+ const deeds=s.deeds.filter(x=>x.d>=wk),goals=s.goals.filter(g=>g.wk===wk);
+ return `<h1>🌱 ${t('rg_s')}</h1><p class="sfq">${t('sf_quote')}</p>
+ <section class="sfbox"><h2>${t('sf_ck')}</h2>${ck}<div class="sfsm">${['lo','hi'].map(k=>`<label class="${d.sm===k?'on':''}"><input type="checkbox" data-sfsm="${k}" ${d.sm===k?'checked':''}> 😊 ${t('sf_sm_'+k)}</label>`).join('')}</div></section>
+ <section class="sfbox"><h2>💪 ${t('sf_health')}</h2>
+  <div class="sfwater" aria-label="${esc(t('sf_water'))}">${Array.from({length:s.wg},(_,i)=>`<button data-sfw="${i+1}" class="${i<d.w?'on':''}" aria-label="${i+1}">💧</button>`).join('')}</div><p class="mut" style="margin:2px 0 8px">${t('sf_water')}: ${t('sf_water_u',{n:d.w,g:s.wg})}</p>
+  ${step('sf_sleep','sl',t('sf_sleep_u',{n:d.sl==null?'—':d.sl}),'sl|-0.5','sl|0.5')}${step('sf_walk','wk',t('sf_walk_u',{n:d.wk}),'wk|-10','wk|10')}
+  <h3 class="sfh3">💊 ${t('sf_meds')}</h3>${s.meds.length?s.meds.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(m=>`<div class="sfmed ${d.med[m.id]?'dn':''}"><span><b>${esc(m.t)}</b> · ${esc(m.n)}</span><button class="btn sm ${d.med[m.id]?'sec':''}" style="width:auto" data-sfmed="${m.id}">${d.med[m.id]?'✓ '+t('sf_med_taken'):t('sf_med_due')}</button><button class="lnk" data-sfmedrm="${m.id}" aria-label="✕">✕</button></div>`).join(''):`<p class="mut">${t('sf_meds_none')}</p>`}
+  <button class="btn sec sm" data-sfmedadd>${t('sf_med_add')}</button></section>
+ <section class="sfbox"><h2>🌤️ ${t('sf_mood')}</h2><p class="mut" style="margin:0 0 6px">${t('sf_mood_q')}</p><div class="sfmood">${SF_MOOD.map((m,i)=>`<button data-sfmood="${i}" class="${d.mood===i?'on':''}">${m}</button>`).join('')}</div>
+  <label class="sfl" for="sfgr">🙏 ${t('sf_gr')}</label><textarea id="sfgr" rows="2" maxlength="200" placeholder="${esc(t('sf_gr_ph'))}">${esc(d.gr)}</textarea><button class="btn sm" style="margin-top:6px" data-sfgr>${t('sf_gr_save')}</button>
+  <p class="mut" style="margin:12px 0 4px">${t('sf_week')}</p><div class="sfweek">${week.join('')}</div></section>
+ <section class="sfbox"><h2>🤲 ${t('sf_kind')}</h2><p class="sfsmq">${t('sf_kind_smile')}</p><p class="mut">${t('sf_kind_s')}</p><div class="sfchips">${SF_KIND.map(k=>`<button data-sfkind="${k}">${t('sf_k_'+k)}</button>`).join('')}</div>
+  <div class="row" style="margin-top:8px"><input id="sfkx" maxlength="140" placeholder="${esc(t('sf_kind_ph'))}"><button class="btn sm" style="width:auto" data-sfkind="">${t('sf_kind_add')}</button></div>
+  <p class="mut">${deeds.length?t('sf_kind_n',{n:deeds.length}):t('sf_kind_none')}</p>${deeds.slice(0,6).map(x=>`<div class="sfdeed">🌼 ${esc(x.x)} <small>${esc(dLabel(x.d))}</small></div>`).join('')}</section>
+ <section class="sfbox"><h2>✨ ${t('sf_dream')}</h2>${p.mo?`<p class="sfdream">“${esc(p.mo)}”</p>`:`<p class="mut">${t('sf_dream_none')}</p>`}<button class="lnk" data-go="pf">${p.mo?'✏️ '+t('pf'):t('sf_dream_edit')}</button>
+  ${goals.length?`<p class="mut" style="margin:8px 0 4px">${t('sf_goal_n',{a:goals.filter(g=>g.ok).length,b:goals.length})}</p>`+goals.map(g=>`<label class="sfgoal ${g.ok?'dn':''}"><input type="checkbox" data-sfgoal="${g.id}" ${g.ok?'checked':''}> ${esc(g.x)}</label>`).join(''):`<p class="mut">${t('sf_goal_none')}</p>`}
+  <div class="row" style="margin-top:6px"><input id="sfgx" maxlength="100" placeholder="${esc(t('sf_goal_ph'))}"><button class="btn sm" style="width:auto" data-sfgadd>${t('sf_goal_add')}</button></div></section>
+ <h2>${t('sf_more')}</h2><div class="rgtools"><button data-go="pf"><span>🪪</span>${t('pf')}</button>${FM().fid?`<button data-go="jr" data-arg="f"><span>💌</span>${t('jr')}</button>`:''}<button data-go="me"><span>🙂</span>${t('mo_me')}</button></div>
+ <p class="note">${t('sf_priv')}</p>`};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-sfck],[data-sfw],[data-sfstep],[data-sfmed],[data-sfmedrm],[data-sfmedadd],[data-sfmedok],[data-sfmood],[data-sfgr],[data-sfkind],[data-sfgadd]');if(!el)return;const x=el.dataset,s=SF(),d=sfD();
+ if('sfck' in x){if(!x.sfck){d.ck=null;save();render();return}const F=FM();let fam=0;
+  /* Bố mẹ báo khỏe ở đây cũng là báo cho cả nhà (dùng đúng nút "Bố mẹ khỏe" của Nhà mình bình an). Con cháu báo thì chỉ lưu cho mình, để không che mất báo của bố mẹ. */
+  if(F.fid&&F.role==='parent'){try{fEv(x.sfck);fam=1}catch(er){}}
+  d.ck={k:x.sfck,at:Date.now(),fam};save();render();return}
+ if('sfw' in x){const n=+x.sfw;d.w=d.w===n?n-1:n;save();render();return}
+ if('sfstep' in x){const [k,v]=x.sfstep.split('|');if(k==='sl')d.sl=Math.max(0,Math.min(14,(d.sl==null?7:d.sl)+(+v)));else d.wk=Math.max(0,Math.min(300,d.wk+(+v)));save();render();return}
+ if('sfmed' in x){d.med[x.sfmed]=d.med[x.sfmed]?0:Date.now();save();render();return}
+ if('sfmedrm' in x){s.meds=s.meds.filter(m=>m.id!==x.sfmedrm);save();render();return}
+ if('sfmedadd' in x){modal(`<h2 style="margin-top:0">💊 ${t('sf_meds')}</h2><div class="fmf"><label for="sfmn">${t('sf_med_n')}</label><input id="sfmn" maxlength="60" placeholder="${esc(t('sf_med_ph'))}"><label for="sfmt">${t('sf_med_t')}</label><input id="sfmt" type="time" value="08:00"></div>
+  <button class="btn" style="margin-top:12px" data-sfmedok>${t('sf_med_add').replace('+ ','')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`);return}
+ if('sfmedok' in x){const n=($('#sfmn')?.value||'').trim(),tm=$('#sfmt')?.value||'08:00';if(!n)return;s.meds.push({id:'m'+uid(),n:n.slice(0,60),t:tm});save();closeModal();render();return}
+ if('sfmood' in x){const i=+x.sfmood;d.mood=d.mood===i?null:i;save();render();return}
+ if('sfgr' in x){d.gr=($('#sfgr')?.value||'').trim().slice(0,200);save();toast(t('sf_gr_ok'));return}
+ if('sfkind' in x){const tx=x.sfkind?t('sf_k_'+x.sfkind):($('#sfkx')?.value||'').trim();if(!tx)return;s.deeds.unshift({id:'k'+uid(),x:tx.slice(0,140),d:fDay()});s.deeds=s.deeds.slice(0,400);save();render();toast('🌼');return}
+ if('sfgadd' in x){const tx=($('#sfgx')?.value||'').trim();if(!tx)return;s.goals.push({id:'g'+uid(),x:tx.slice(0,100),wk:sfWeek(),ok:0});save();render();return}});
+document.addEventListener('change',e=>{const m=e.target.closest('[data-sfsm]');if(m){const d=sfD(),k=m.dataset.sfsm;d.sm=m.checked?k:null;save();render();if(d.sm)modal(`<div style="text-align:center"><div style="font-size:56px">${k==='hi'?'🎉':'😊'}</div><p style="font-size:19px;font-weight:700;line-height:1.45">${t('sf_sm_'+k+'_m')}</p><button class="btn" data-close>${t('close')}</button></div>`);return}
+ const el=e.target.closest('[data-sfgoal]');if(!el)return;const g=SF().goals.find(z=>z.id===el.dataset.sfgoal);if(g){g.ok=el.checked?1:0;save();render()}});
+/* "Hôm nay" trên trang chủ: thêm nhắc của vòng Bản thân */
+{const _t=rgToday;rgToday=function(){const out=_t(),d=SF().days[fDay()]||{},now=fHM(),h=new Date().getHours();
+ if(!d.ck)out.push({r:'s',o:-0.5,ic:'🌱',x:t('rg_t_ck'),go:'data-go="self"'});
+ SF().meds.forEach(m=>{if(!(d.med||{})[m.id]&&m.t<=now)out.push({r:'s',o:-0.4,ic:'💊',x:t('rg_t_med',{x:m.n,y:m.t}),go:'data-go="self"',warn:1})});
+ if(h>=19&&!d.gr)out.push({r:'s',o:0.5,ic:'🙏',x:t('rg_t_gr'),go:'data-go="self"'});
+ return out.sort((a,b)=>a.o-b.o)}}
+/* ===== Ước mơ & việc nhỏ: bậc thang từ xa đến gần (trong MH-57 Bản thân, PU-49 người đồng hành)
+ Điều mình muốn để lại (cả đời) → Thanh xuân (đến 35 tuổi) → Năm → Tháng → Tuần → Ngày mai. Mỗi tầng tối đa 3 việc.
+ Việc ở tầng dưới ghi "phục vụ ước mơ: …" của tầng trên. Mặc định chỉ mình xem; có thể mời người đồng hành và chọn ai được thấy. */
+POP['PU-49']=['Bản thân · Người đồng hành ước mơ','Myself · Dream companion'];
+Object.assign(I18N.vi,{dr_t:'Ước mơ & việc nhỏ',dr_s:'Ước mơ lớn ở trên, chia dần xuống thành việc nhỏ làm được ngay ngày mai. Mỗi tầng tối đa 3 việc, ít mà chất.',
+ dr_life:'Điều mình muốn để lại',dr_life_s:'Cả đời',dr_youth:'Thanh xuân',dr_youth_s:'Đến năm 35 tuổi · còn {n} năm',dr_youth_s0:'Đến năm 35 tuổi',dr_youth_bd:'Ghi ngày sinh trong Hồ sơ để app tự tính',dr_youth_past:'Những năm tháng sung sức nhất',
+ dr_year:'Năm {x}',dr_month:'Tháng {x}',dr_week:'Tuần này',dr_week_s:'{a} → {b}',dr_tmr:'Ngày mai',dr_today:'Hôm nay',
+ dr_add:'+ Thêm',dr_ph:'Viết ngắn gọn…',dr_ph_life:'VD: Một gia đình yêu thương, con cháu sống tử tế',dr_ph_tmr:'VD: Đi bộ 20 phút, gọi cho mẹ',
+ dr_for:'Phục vụ ước mơ',dr_for_none:'(không gắn)',dr_serves:'↳ phục vụ: {x}',dr_full:'Tầng này đã đủ {n} việc. Ít mà chất nhé!',dr_steps:'{a}/{b} việc nhỏ đã xong',
+ dr_from_pf:'Lấy từ Hồ sơ: “{x}”',dr_save:'Lưu',dr_del:'Xóa',dr_edit:'Sửa',
+ dr_vis_me:'🔒 Chỉ mình tôi',dr_vis_bud:'👥 Mình và người đồng hành',dr_vis_all:'👪 Người thân, bạn thân cùng thấy',
+ dr_bud:'Đồng hành',dr_bud_t:'Người đồng hành',dr_bud_s:'Chọn một người thân hoặc bạn thân cùng theo dõi ước mơ này, động viên bạn khi chùn bước.',dr_bud_pick:'Chọn người',dr_bud_other:'Hoặc gõ tên',dr_bud_vis:'Ai được thấy ước mơ này?',
+ dr_bud_inv:'Gửi lời mời qua Zalo',dr_bud_msg:'Mình đang theo đuổi một ước mơ: "{x}". Bạn đồng hành cùng mình nhé, thỉnh thoảng hỏi thăm mình đi được bao xa rồi 🌱',dr_bud_ok:'Đã lưu người đồng hành',dr_bud_rm:'Bỏ người đồng hành',dr_bud_note:'Bản thử: lời mời gửi qua Zalo. Khi app có máy chủ, người đồng hành sẽ thấy ước mơ và tiến độ ngay trong app.',
+ dr_eve:'Tối rồi, chọn 1–3 việc nhỏ cho ngày mai nhé',dr_eve_btn:'➡️ Chọn việc cho ngày mai',
+ dr_rv_week:'Cuối tuần rồi. Tuần này bạn đã đi được bao xa?',dr_rv_month:'Cuối tháng rồi. Tháng này bạn đã đi được bao xa?',dr_rv_year:'Cuối năm rồi. Năm nay bạn đã đi được bao xa?',
+ dr_rv_s:'Xong {a}/{b} việc nhỏ.',dr_rv_1:'🌱 Mới bắt đầu',dr_rv_2:'🌿 Đang lớn dần',dr_rv_3:'🌳 Vững vàng',dr_rv_ok:'Cảm ơn bạn đã nhìn lại. Mỗi bước nhỏ đều đáng quý 🌿'});
+Object.assign(I18N.en,{dr_t:'Dreams & small steps',dr_s:'Big dreams on top, broken down into small steps you can do tomorrow. At most 3 per level: few but meaningful.',
+ dr_life:'What I want to leave behind',dr_life_s:'Lifetime',dr_youth:'My prime years',dr_youth_s:'Until age 35 · {n} years left',dr_youth_s0:'Until age 35',dr_youth_bd:'Add your birthday in My profile so the app can count',dr_youth_past:'The years I’m strongest',
+ dr_year:'Year {x}',dr_month:'Month {x}',dr_week:'This week',dr_week_s:'{a} → {b}',dr_tmr:'Tomorrow',dr_today:'Today',
+ dr_add:'+ Add',dr_ph:'Keep it short…',dr_ph_life:'e.g. A loving family, kids who live kindly',dr_ph_tmr:'e.g. Walk 20 min, call Mum',
+ dr_for:'Serves the dream',dr_for_none:'(none)',dr_serves:'↳ serves: {x}',dr_full:'This level already has {n}. Few but meaningful!',dr_steps:'{a}/{b} small steps done',
+ dr_from_pf:'From my profile: “{x}”',dr_save:'Save',dr_del:'Delete',dr_edit:'Edit',
+ dr_vis_me:'🔒 Only me',dr_vis_bud:'👥 Me and my companion',dr_vis_all:'👪 Family & close friends',
+ dr_bud:'Companion',dr_bud_t:'Dream companion',dr_bud_s:'Pick a family member or close friend to follow this dream with you and cheer you on.',dr_bud_pick:'Choose someone',dr_bud_other:'Or type a name',dr_bud_vis:'Who can see this dream?',
+ dr_bud_inv:'Send invite via Zalo',dr_bud_msg:'I’m chasing a dream: "{x}". Will you walk with me and ask now and then how far I’ve come? 🌱',dr_bud_ok:'Companion saved',dr_bud_rm:'Remove companion',dr_bud_note:'Prototype: the invite goes via Zalo. With a server, your companion will see the dream and progress in the app.',
+ dr_eve:'Evening: pick 1–3 small steps for tomorrow',dr_eve_btn:'➡️ Pick tomorrow’s steps',
+ dr_rv_week:'End of the week. How far did you come?',dr_rv_month:'End of the month. How far did you come?',dr_rv_year:'End of the year. How far did you come?',
+ dr_rv_s:'{a}/{b} small steps done.',dr_rv_1:'🌱 Just started',dr_rv_2:'🌿 Growing',dr_rv_3:'🌳 Steady',dr_rv_ok:'Thanks for looking back. Every small step counts 🌿'});
+const DR_LV=['life','youth','year','month','week','tmr'];
+const drKey=lv=>{const d=fDay();return lv==='year'?d.slice(0,4):lv==='month'?d.slice(0,7):lv==='week'?sfWeek():lv==='tmr'?dAdd(d,1):lv==='today'?d:''};
+let drSc='s',drWho=null;// vòng đang xem ước mơ: s bản thân, f gia đình, c họ hàng, b bạn thân, w đồng nghiệp, g thế giới
+function DRA(){const s=SF();if(!s.dreams){s.dreams=[];(s.goals||[]).forEach(g=>s.dreams.push({id:g.id,lv:'week',per:g.wk,x:g.x,ok:g.ok,vis:'me'}))}if(!s.drrv)s.drrv={};return s.dreams}
+const drScOf=x=>x.sc||'s';
+function DRS(){return DRA().filter(x=>drScOf(x)===drSc&&!x.who)}
+/* Việc của "Ngày mai" hôm qua thành việc của hôm nay */
+const drAt=(lv,per)=>DRS().filter(x=>x.lv===(lv==='today'?'tmr':lv)&&(x.per||'')===(per??drKey(lv)));
+const drTitle=x=>{const y=DRS().find(z=>z.id===x.for);return y?y.x:''};
+const drKids=x=>DRS().filter(z=>z.for===x.id);
+function drYouth(){const bd=PF().bd;if(!/^\d{4}-/.test(bd||''))return t('dr_youth_s0');const y=35-(new Date(fDay()).getFullYear()-(+bd.slice(0,4)));return y>0?t('dr_youth_s',{n:y}):t('dr_youth_past')}
+const drLbl=lv=>{const d=fDay();return lv==='year'?t('dr_year',{x:d.slice(0,4)}):lv==='month'?t('dr_month',{x:+d.slice(5,7)+'/'+d.slice(0,4)}):t('dr_'+lv)};
+const drSub=lv=>lv==='life'?t('dr_life_s'):lv==='youth'?drYouth():lv==='week'?t('dr_week_s',{a:dLabel(sfWeek()),b:dLabel(dAdd(sfWeek(),6))}):lv==='tmr'?dLabel(drKey('tmr')):'';
+let drEd=null;// {lv} đang thêm hoặc {id} đang sửa
+function drRow(x,lv){const k=drKids(x),kd=k.filter(z=>z.ok).length,big=['life','youth','year','month'].includes(lv),bud=x.bud;
+ return `<div class="drit ${x.ok?'dn':''}">${lv==='life'?'<span class="drst">✨</span>':`<input type="checkbox" data-drok="${x.id}" ${x.ok?'checked':''} aria-label="${esc(x.x)}">`}
+ <div class="drx"><b>${esc(x.x)}</b>${x.for&&drTitle(x)?`<small class="drfor">${esc(t('dr_serves',{x:drTitle(x)}))}</small>`:''}${x.by?`<small>👤 ${esc(x.by)}</small>`:''}${x.cat?`<small>🏷️ ${esc(t('dr_cat_'+x.cat))}</small>`:''}${k.length?`<small>${t('dr_steps',{a:kd,b:k.length})}</small>`:''}
+ ${big?`<span class="drmeta"><button class="drvis" data-drbud="${x.id}">${drVisL(x.vis||'me')}${bud?' · 👥 '+esc(bud):''}</button></span>`:''}</div>
+ <button class="lnk" data-dred="${x.id}" aria-label="${esc(t('dr_edit'))}">✏️</button></div>`}
+function drForm(lv,x){const up=DR_LV.slice(0,DR_LV.indexOf(lv)),opts=DRS().filter(z=>up.includes(z.lv)&&(z.lv==='life'||z.lv==='youth'||(z.per||'')===drKey(z.lv)));
+ return `<div class="drform"><input id="drx" maxlength="120" value="${esc(x?x.x:'')}" placeholder="${esc(t(lv==='life'?'dr_ph_life':lv==='tmr'?'dr_ph_tmr':'dr_ph'))}">
+ ${opts.length?`<label for="drfor">${t('dr_for')}</label><select id="drfor"><option value="">${t('dr_for_none')}</option>${opts.map(z=>`<option value="${z.id}" ${(x?x.for:(opts.find(o=>o.lv===up[up.length-1])||{}).id)===z.id?'selected':''}>${esc(drLbl(z.lv))}: ${esc(z.x)}</option>`).join('')}</select>`:''}
+ ${drSc!=='s'&&drSc!=='g'&&!['life','youth'].includes(lv)?`<label for="drby">${t('dr_by')}</label><input id="drby" list="drppl" maxlength="40" value="${esc(x&&x.by||'')}" placeholder="${esc(t('dr_by_ph'))}"><datalist id="drppl">${drPeople(drSc).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`:''}
+ ${drSc==='g'?`<label for="drcat">${t('dr_cat')}</label><select id="drcat">${DR_CAT.map(c=>`<option value="${c}" ${(x&&x.cat||'')===c?'selected':''}>${t('dr_cat_'+c)}</option>`).join('')}</select>`:''}
+ <div class="row" style="margin-top:6px"><button class="btn sm" data-drsave="${x?x.id:'+'+lv}">${t('dr_save')}</button>${x?`<button class="btn sm sec" data-drdel="${x.id}">${t('dr_del')}</button>`:''}<button class="btn sm sec" data-drcancel>${t('close')}</button></div></div>`}
+function drReview(){const d=fDay(),dt=new Date(d+'T12:00'),dow=dt.getDay(),last=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate(),r=SF().drrv||{};
+ const c=dt.getMonth()===11&&dt.getDate()>=26?['year',d.slice(0,4)]:dt.getDate()>=last-1?['month',d.slice(0,7)]:dow===0||dow===6?['week',sfWeek()]:null;
+ if(!c||r[c[0]+c[1]])return null;const its=DRS().filter(x=>x.lv!=='life'&&x.lv!=='youth'&&(c[0]==='week'?(x.lv==='week'&&x.per===c[1])||(x.lv==='tmr'&&x.per>=c[1]):(x.per||'').startsWith(c[1])));return {k:c[0]+c[1],lv:c[0],a:its.filter(x=>x.ok).length,b:its.length}}
+function sfLadder(){DRA();const me=drSc==='s',p=PF(),rv=me?drReview():null,h=new Date().getHours(),td=drAt('today',fDay()),LV=me?DR_LV:DR_LV.filter(l=>l!=='youth');
+ const tier=lv=>{const its=lv==='life'||lv==='youth'?DRS().filter(x=>x.lv===lv):drAt(lv),max=3,ed=drEd&&drEd.lv===lv;
+  return `<div class="drtier" id="dr_${lv}" style="--i:${LV.indexOf(lv)}"><div class="drhd"><b>${drLbl(lv)}</b><small>${esc(drSub(lv))}</small></div>
+  ${its.map(x=>drEd&&drEd.id===x.id?drForm(lv,x):drRow(x,lv)).join('')}
+  ${me&&lv==='life'&&!its.length&&p.mo?`<button class="lnk" data-drpf>${esc(t('dr_from_pf',{x:p.mo}))}</button>`:''}
+  ${lv==='youth'&&!/^\d{4}-/.test(p.bd||'')?`<button class="lnk" data-go="pf" style="font-size:13px">${t('dr_youth_bd')}</button>`:''}
+  ${ed?drForm(lv):its.length<max?`<button class="dradd" data-dradd="${lv}">${t('dr_add')}</button>`:`<small class="mut">${t('dr_full',{n:max})}</small>`}</div>`};
+ return `<section class="sfbox" id="sfdream">${me?`<h2>✨ ${t('dr_t')}</h2><p class="mut">${t('dr_s')}</p>`:`<h2>🪜 ${t('dr_lad')}</h2>`}
+ ${rv?`<div class="drrv"><b>${t('dr_rv_'+rv.lv)}</b>${rv.b?`<p style="margin:2px 0">${t('dr_rv_s',{a:rv.a,b:rv.b})}</p>`:''}<div class="sfchips">${[1,2,3].map(i=>`<button data-drrv="${rv.k}|${i}">${t('dr_rv_'+i)}</button>`).join('')}</div></div>`:''}
+ ${td.length?`<div class="drtier today"><div class="drhd"><b>☀️ ${t('dr_today')}</b><small>${esc(dLabel(fDay()))}</small></div>${td.map(x=>drRow(x,'today')).join('')}</div>`:''}
+ <div class="drladder">${LV.map(tier).join('')}</div>${me&&h>=17&&!drAt('tmr').length?`<p class="drnote">🌙 ${t('dr_eve')}</p>`:''}</section>`}
+{const _s=V.self;V.self=()=>{drSc='s';return _s().replace(/<section class="sfbox"><h2>✨[\s\S]*?<\/section>/,sfLadder())}}
+/* Buổi tối, ngay dưới lời biết ơn: lối tắt chọn việc ngày mai */
+{const _s=V.self;V.self=()=>{const h=_s();return new Date().getHours()>=17?h.replace('<p class="mut" style="margin:12px 0 4px">'+t('sf_week'),`<button class="lnk" style="display:block;margin-top:8px" data-drjump>${t('dr_eve_btn')}</button><p class="mut" style="margin:12px 0 4px">${t('sf_week')}`):h}}
+function drBudPop(id){const x=DRS().find(z=>z.id===id);if(!x)return;const F=FM(),ppl=[...new Set([...drPeople(drSc==='s'||drSc==='g'?'f':drSc),...BF().list.map(f=>f.n)])].filter(n=>n&&n!==F.me);
+ modal(`<!--PU-49--><h2 style="margin-top:0">👥 ${t('dr_bud_t')}</h2><p class="sfdream" style="font-size:16px">“${esc(x.x)}”</p><p class="mut">${t('dr_bud_s')}</p>
+ ${ppl.length?`<label class="sfl">${t('dr_bud_pick')}</label><div class="sfchips">${ppl.slice(0,16).map(n=>`<button class="${x.bud===n?'on':''}" data-drbn="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
+ <label class="sfl" for="drbn">${t('dr_bud_other')}</label><input id="drbn" maxlength="40" value="${esc(x.bud||'')}" style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)">
+ <label class="sfl">${t('dr_bud_vis')}</label><div class="drvisl">${['me','bud','all'].map(v=>`<label><input type="radio" name="drv" value="${v}" ${(x.vis||'me')===v?'checked':''}> ${drVisL(v)}</label>`).join('')}</div>
+ <button class="btn" style="margin-top:12px" data-drbsave="${x.id}">${t('dr_save')}</button><button class="btn sec" style="margin-top:8px" data-drbinv="${x.id}">💬 ${t('dr_bud_inv')}</button>
+ ${x.bud?`<button class="btn sec" style="margin-top:8px" data-drbrm="${x.id}">${t('dr_bud_rm')}</button>`:''}<p class="note" style="font-size:13px">${t('dr_bud_note')}</p>`)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-dradd],[data-dred],[data-drsave],[data-drdel],[data-drcancel],[data-drpf],[data-drbud],[data-drbn],[data-drbsave],[data-drbinv],[data-drbrm],[data-drrv],[data-drjump]');if(!el)return;const d=el.dataset,L_=DRA();
+ if('drjump' in d){drSc='s';drEd={lv:'tmr'};if(view!=='self')go('self');else render();setTimeout(()=>{$('#dr_tmr')?.scrollIntoView({block:'center'});$('#drx')?.focus()},50);return}
+ if('dradd' in d){drEd={lv:d.dradd};render();setTimeout(()=>$('#drx')?.focus(),30);return}
+ if('dred' in d){const x=L_.find(z=>z.id===d.dred);drEd={id:d.dred,lv:x&&x.lv};render();return}
+ if('drcancel' in d){drEd=null;render();return}
+ if('drsave' in d){const tx=($('#drx')?.value||'').trim().slice(0,120),fr=$('#drfor')?.value||'';if(!tx)return;
+  if(d.drsave[0]==='+'){const lv=d.drsave.slice(1);const by=($('#drby')?.value||'').trim().slice(0,40)||null,cat=$('#drcat')?.value||null;if(drAt(lv).length>=3&&!['life','youth'].includes(lv)||(['life','youth'].includes(lv)&&DRS().filter(z=>z.lv===lv).length>=3)){toast(t('dr_full',{n:3}));return}
+   L_.push({id:'d'+uid(),sc:drSc,lv,per:drKey(lv),x:tx,for:fr||null,ok:0,vis:['f','c','b','w'].includes(drSc)?'all':'me',by,cat})}
+  else{const x=L_.find(z=>z.id===d.drsave);if(x){x.x=tx;x.for=fr||null;if($('#drby'))x.by=($('#drby').value||'').trim().slice(0,40)||null;if($('#drcat'))x.cat=$('#drcat').value||null}}drEd=null;save();render();return}
+ if('drdel' in d){SF().dreams=L_.filter(z=>z.id!==d.drdel);SF().dreams.forEach(z=>{if(z.for===d.drdel)z.for=null});drEd=null;save();render();return}
+ if('drpf' in d){L_.push({id:'d'+uid(),lv:'life',per:'',x:PF().mo.slice(0,120),for:null,ok:0,vis:(PF().vis||{}).mo==='me'?'me':'all'});save();render();return}
+ if('drbud' in d){drBudPop(d.drbud);return}
+ if('drbn' in d){const i=$('#drbn');if(i)i.value=d.drbn;document.querySelectorAll('[data-drbn]').forEach(b=>b.classList.toggle('on',b===el));return}
+ if('drbsave' in d){const x=L_.find(z=>z.id===d.drbsave);if(!x)return;x.bud=($('#drbn')?.value||'').trim().slice(0,40)||null;x.vis=document.querySelector('input[name=drv]:checked')?.value||'me';if(x.vis==='bud'&&!x.bud)x.vis='me';save();closeModal();render();toast(t('dr_bud_ok'));return}
+ if('drbinv' in d){const x=L_.find(z=>z.id===d.drbinv);if(!x)return;const n=($('#drbn')?.value||'').trim();if(n){x.bud=n.slice(0,40);if((x.vis||'me')==='me')x.vis='bud';save()}appShare('zalo',t('dr_bud_msg',{x:x.x}));return}
+ if('drbrm' in d){const x=L_.find(z=>z.id===d.drbrm);if(x){x.bud=null;if(x.vis==='bud')x.vis='me'}save();closeModal();render();return}
+ if('drrv' in d){const [k,v]=d.drrv.split('|');SF().drrv[k]=+v;save();render();toast(t('dr_rv_ok'));return}});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-drok]');if(!el)return;const x=DRS().find(z=>z.id===el.dataset.drok);if(x){x.ok=el.checked?1:0;save();render()}});
+/* Trang chủ "Hôm nay": việc nhỏ của hôm nay, tối nhắc chọn việc ngày mai, cuối tuần/tháng/năm nhắc nhìn lại */
+{const _t=rgToday;rgToday=function(){const out=_t(),h=new Date().getHours(),sc0=drSc;drSc='s';
+ drAt('today',fDay()).filter(x=>!x.ok).forEach(x=>out.push({r:'s',o:-0.3,ic:'✅',x:x.x,w:x.for&&drTitle(x)?t('dr_serves',{x:drTitle(x)}):'',go:'data-go="self"'}));
+ if(h>=19&&!drAt('tmr').length)out.push({r:'s',o:0.6,ic:'🌙',x:t('dr_eve'),go:'data-drjump'});
+ const rv=drReview();if(rv)out.push({r:'s',o:0.7,ic:'🪜',x:t('dr_rv_'+rv.lv),go:'data-go="self"'});drSc=sc0;
+ return out.sort((a,b)=>a.o-b.o)}}
+/* ===== Ước mơ cho từng vòng (MH-58) + vòng ngoài cùng "Thế giới rộng lớn"
+ Gia đình, Họ hàng: ước mơ chung (bậc thang cả đời → ngày mai, ai làm việc nhỏ) + ước mơ cho từng người.
+ Bạn thân, Đồng nghiệp: ước mơ chung của nhóm + lời chúc ước mơ cho từng người.
+ Thế giới rộng lớn: ước mơ lớn cho cộng đồng; chỉ mình xem hoặc chia sẻ theo danh mục, không có bảng tin lẫn lộn. */
+Object.assign(I18N.vi,{rg_g:'Thế giới rộng lớn',dr_lad:'Ước mơ chung và việc nhỏ',
+ dm_f:'Ước mơ cho gia đình',dm_c:'Ước mơ cho họ hàng',dm_b:'Ước mơ cho bạn thân',dm_w:'Ước mơ cho đồng nghiệp',dm_g:'Ước mơ cho thế giới',
+ dm_f_s:'Ước mơ chung của cả nhà, như "cả nhà đi du lịch một lần", và ước mơ cho từng người. Ai cũng góp được việc nhỏ.',
+ dm_c_s:'Ước mơ chung của cả họ, như "xây lại nhà thờ họ", "lập quỹ khuyến học", và ước mơ cho từng người trong họ.',
+ dm_b_s:'Ước mơ chung của nhóm bạn, như một chuyến đi, và lời chúc ước mơ cho từng bạn.',
+ dm_w_s:'Ước mơ chung của nhóm, như một dự án, và lời chúc ước mơ cho từng đồng nghiệp.',
+ dm_g_s:'Ước mơ lớn cho cộng đồng, như "trồng 100 cây", "giúp trẻ vùng cao có sách đọc". Mặc định chỉ mình xem; nếu chia sẻ thì theo danh mục, không lẫn lộn.',
+ dm_pp_f:'Ước mơ cho từng người',dm_pp_c:'Ước mơ cho từng người trong họ',dm_pp_b:'Lời chúc ước mơ cho từng bạn',dm_pp_w:'Lời chúc ước mơ cho từng đồng nghiệp',
+ dm_pp_none:'Chưa có ai trong vòng này. Thêm người ở màn của vòng trước nhé.',dm_pp_pick:'Chạm vào tên một người để viết ước mơ cho người ấy.',dm_pp_ph:'Mình mong {x}…',dm_pp_add:'Lưu ước mơ cho {x}',dm_pp_list:'Ước mơ cho {x}',dm_pp_empty:'Chưa có ước mơ nào cho {x}.',
+ dm_for_x:'✨ Ước mơ cho {x}',
+ dr_by:'Ai làm',dr_by_ph:'Tên người nhận việc (không bắt buộc)',dr_cat:'Danh mục',
+ dr_cat_green:'Môi trường, cây xanh',dr_cat_edu:'Giáo dục, sách vở',dr_cat_care:'Sức khỏe, người già, trẻ em',dr_cat_comm:'Cộng đồng, quê hương',dr_cat_cult:'Văn hóa, truyền thống',dr_cat_peace:'Hòa bình, nhân ái',
+ dr_vis_f:'👪 Cả nhà cùng thấy',dr_vis_c:'🌳 Cả họ cùng thấy',dr_vis_b:'💛 Nhóm bạn thân cùng thấy',dr_vis_w:'👔 Cả nhóm cùng thấy',dr_vis_g:'🌏 Chia sẻ theo danh mục',
+ rg_g_s:'Ước mơ lớn cho cộng đồng'});
+Object.assign(I18N.en,{rg_g:'The wide world',dr_lad:'Shared dreams & small steps',
+ dm_f:'Dreams for my family',dm_c:'Dreams for my clan',dm_b:'Dreams for close friends',dm_w:'Dreams for colleagues',dm_g:'Dreams for the world',
+ dm_f_s:'Shared family dreams, like "one big family trip", and a dream for each person. Everyone can add small steps.',
+ dm_c_s:'Shared clan dreams, like "rebuild the ancestral hall", "a study fund", and a dream for each relative.',
+ dm_b_s:'Your friend group’s shared dreams, like a trip, and dream wishes for each friend.',
+ dm_w_s:'Your team’s shared dreams, like a project, and dream wishes for each colleague.',
+ dm_g_s:'Big dreams for the community, like "plant 100 trees". Private by default; if shared, only by category, never a mixed feed.',
+ dm_pp_f:'A dream for each person',dm_pp_c:'A dream for each relative',dm_pp_b:'Dream wishes for each friend',dm_pp_w:'Dream wishes for each colleague',
+ dm_pp_none:'Nobody in this circle yet. Add people in that circle first.',dm_pp_pick:'Tap a name to write a dream for that person.',dm_pp_ph:'I wish {x}…',dm_pp_add:'Save dream for {x}',dm_pp_list:'Dreams for {x}',dm_pp_empty:'No dreams for {x} yet.',
+ dm_for_x:'✨ Dreams for {x}',
+ dr_by:'Who does it',dr_by_ph:'Person taking it on (optional)',dr_cat:'Category',
+ dr_cat_green:'Nature, trees',dr_cat_edu:'Education, books',dr_cat_care:'Health, elders, children',dr_cat_comm:'Community, hometown',dr_cat_cult:'Culture, tradition',dr_cat_peace:'Peace, kindness',
+ dr_vis_f:'👪 Whole family sees',dr_vis_c:'🌳 Whole clan sees',dr_vis_b:'💛 Close friends see',dr_vis_w:'👔 Whole team sees',dr_vis_g:'🌏 Share by category',
+ rg_g_s:'Big dreams for the community'});
+SCR.dream=['MH-58','Ước mơ cho từng vòng','Dreams for each circle'];
+RG.g={ic:'🌏',c:'#2f6f94'};rgGo.g='data-go="dream" data-arg="g"';
+const DR_CAT=['green','edu','care','comm','cult','peace'];
+const drVisL=v=>v==='all'&&drSc!=='s'?t('dr_vis_'+drSc):t('dr_vis_'+v);
+function drPeople(sc){try{const F=FM();if(sc==='f')return F.fid?[...new Set(F.members.map(m=>m.n).concat(F.extra||[]))].filter(n=>n&&n!==F.me):[];
+ if(sc==='c'){const c=CL();return c?c.ps.filter(p=>!p.dead&&p.id!==c.myPid).map(p=>p.n).filter(Boolean):[]}
+ if(sc==='b')return BF().list.map(f=>f.n);if(sc==='w'){const tm=coT();return tm?coMem(tm).filter(m=>!m.me).map(m=>m.n):[]}}catch(e){}return []}
+V.dream=()=>{const sc=String(arg||'g').split('|')[0];if(!['f','c','b','w','g'].includes(sc))return V.home();drSc=sc;const pre=String(arg||'').split('|')[1];if(pre)drWho=pre;
+ const ppl=sc==='g'?[]:drPeople(sc);if(drWho&&!ppl.includes(drWho))drWho=null;
+ const mine=drWho?DRA().filter(x=>drScOf(x)===sc&&x.who===drWho):[];
+ const pp=sc==='g'?'':`<section class="sfbox"><h2>💞 ${t('dm_pp_'+sc)}</h2>${ppl.length?`<p class="mut">${t('dm_pp_pick')}</p><div class="sfchips">${ppl.slice(0,40).map(n=>{const k=DRA().filter(x=>drScOf(x)===sc&&x.who===n).length;return `<button class="${drWho===n?'on':''}" data-drwho="${esc(n)}">${esc(n)}${k?' ✨'+k:''}</button>`}).join('')}</div>
+  ${drWho?`<h3 class="sfh3">${t('dm_pp_list',{x:esc(drWho)})}</h3>${mine.length?mine.map(x=>`<div class="drit"><span class="drst">🌟</span><div class="drx"><b>${esc(x.x)}</b><span class="drmeta"><button class="drvis" data-drbud="${x.id}">${drVisL(x.vis||'me')}${x.bud?' · 👥 '+esc(x.bud):''}</button></span></div><button class="lnk" data-drpdel="${x.id}" aria-label="${esc(t('dr_del'))}">✕</button></div>`).join(''):`<p class="mut">${t('dm_pp_empty',{x:esc(drWho)})}</p>`}
+  ${mine.length<3?`<div class="drform"><input id="drpx" maxlength="120" placeholder="${esc(t('dm_pp_ph',{x:drWho}))}"><button class="btn sm" style="margin-top:6px" data-drpadd>${t('dm_pp_add',{x:esc(drWho)})}</button></div>`:`<small class="mut">${t('dr_full',{n:3})}</small>`}`:''}`:`<p class="mut">${t('dm_pp_none')}</p>`}</section>`;
+ return `<h1>${RG[sc].ic} ${t('dm_'+sc)}</h1><p class="mut">${t('dm_'+sc+'_s')}</p>${sfLadder()}${pp}<p class="note">${sc==='g'?t('dr_vis_g')+'. ':''}${t('dr_bud_note')}</p>`};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-drwho],[data-drpadd],[data-drpdel],[data-drto]');if(!el)return;const d=el.dataset;
+ if('drto' in d){const [sc,n]=d.drto.split('|');drWho=n||null;go('dream',sc);return}
+ if('drwho' in d){drWho=drWho===d.drwho?null:d.drwho;render();return}
+ if('drpadd' in d){const tx=($('#drpx')?.value||'').trim().slice(0,120);if(!tx||!drWho)return;DRA().push({id:'d'+uid(),sc:drSc,who:drWho,lv:'life',per:'',x:tx,ok:0,vis:'all'});save();render();return}
+ if('drpdel' in d){SF().dreams=DRA().filter(z=>z.id!==d.drpdel);save();render();return}});
+/* Lối vào: đầu "Tiện ích cho vòng này" của mỗi vòng; ô từng người trong sơ đồ họ và bạn thân */
+{const _v=V.clanp;V.clanp=()=>{const h=_v(),c=CL(),p=c&&clP(c,arg);return p&&!p.dead?h+`<button class="btn sec" style="margin-top:12px" data-drto="c|${esc(p.n)}">${t('dm_for_x',{x:esc(p.n)})}</button>`:h}}
+{const _v=V.bfp;V.bfp=()=>{const h=_v(),f=bfF(arg);return f?h+`<button class="btn sec" style="margin-top:12px" data-drto="b|${esc(f.n)}">${t('dm_for_x',{x:esc(f.n)})}</button>`:h}}
+/* ===== Thế giới rộng lớn: nụ cười của thế giới, ước mơ chung (MH-58 arg 'g', PU-50)
+ Chỉ hiện tên ước mơ và số người, không lộ ai. Ai muốn thì tự bật "hiện tên của tôi". Các câu ước mơ được gom về một danh sách chủ đề chung để đếm được.
+ Bản thử dùng số mẫu; khi có máy chủ: worldDreams/{chủ đề}{n}, worldDreams/{chủ đề}/named/{uid}{n,city}, worldSmile/{ngày}{lo,hi} (cộng dồn, xem firestore.rules). */
+POP['PU-50']=['Thế giới · Những người chung ước mơ (hiện tên)','World · People sharing this dream (named)'];
+const WD=[['family_trip','✈️','Cả nhà đi du lịch nước ngoài','A family trip abroad',/du lịch|đi chơi|nhật|hàn|châu âu|trip|travel/i],['parents_health','🧓','Bố mẹ khỏe mạnh, sống lâu','Healthy, long-lived parents',/bố mẹ|ông bà|khỏe|sống lâu|parent/i],
+ ['own_home','🏠','Có ngôi nhà của riêng mình','A home of my own',/nhà riêng|mua nhà|xây nhà|căn hộ|home|house/i],['kids_good','🎓','Con cái học giỏi, sống tử tế','Kind, well-educated kids',/con cái|con cháu|học giỏi|ngoan|kids|children/i],
+ ['small_biz','☕','Mở một quán nhỏ, kinh doanh riêng','Open a small café or business',/quán|kinh doanh|cửa hàng|shop|café|cafe|business/i],['trees','🌳','Trồng thật nhiều cây xanh','Plant many trees',/cây|rừng|môi trường|tree|forest/i],
+ ['kids_highland','📚','Giúp trẻ em vùng cao có sách, có áo ấm','Help highland kids get books and warm clothes',/vùng cao|trẻ em nghèo|sách|áo ấm|từ thiện|charity/i],['language','🗣️','Nói thành thạo một ngoại ngữ','Speak a foreign language fluently',/tiếng|ngoại ngữ|english|language|nhật ngữ/i],
+ ['fin_free','💰','Tự do tài chính','Financial freedom',/tiết kiệm|để dành|tài chính|tiền|saving|money|financ/i],['health_run','🏃','Khỏe mạnh, chạy được marathon','Fit enough to run a marathon',/chạy|marathon|tập|gym|thể dục|run|fit/i],
+ ['clan_hall','🏮','Xây lại nhà thờ họ, giữ gia phả','Rebuild the ancestral hall, keep the family record',/nhà thờ họ|gia phả|dòng họ|ancestral|clan/i],['happy_family','👪','Một gia đình yêu thương, hòa thuận','A loving, peaceful family',/gia đình|yêu thương|hòa thuận|hạnh phúc|family|loving/i],
+ ['homeland','🌾','Góp sức xây dựng quê hương','Help build up my hometown',/quê|làng|xã|hometown|village/i],['peace','🕊️','Thế giới hòa bình, bớt khổ đau','A peaceful world with less suffering',/hòa bình|nhân ái|khổ|peace|kind/i],['other','✨','Ước mơ khác','Another dream',/$^/]];
+const wdN=k=>{const w=WD.find(x=>x[0]===k)||WD[WD.length-1];return w[1]+' '+(S.lang==='vi'?w[2]:w[3])};
+const wdGuess=tx=>(WD.find(w=>w[4].test(tx||''))||WD[WD.length-1])[0];
+const wdH=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const wdMine=()=>DRA().filter(x=>x.wd);
+/* Số người mẫu cho mỗi chủ đề (ổn định theo chủ đề), cộng 1 nếu bạn cũng chia sẻ */
+const wdCount=k=>{const i=WD.findIndex(w=>w[0]===k),base=k==='other'?380:Math.round(52000/(1+i*.55))+wdH(k)%900;return base+wdMine().filter(x=>x.wd===k).length};
+const WD_NAMES=['Minh Anh · Hà Nội','Thu Trang · Đà Nẵng','Quốc Bảo · TP.HCM','Lan Hương · Huế','Đức Thắng · Hải Phòng','Ngọc Mai · Cần Thơ','Hoàng Nam · Osaka','Thanh Hà · Berlin','Bích Ngọc · Vinh','Văn Hùng · Bắc Ninh','Phương Linh · Sydney','Tuấn Kiệt · Nha Trang'];
+const wdNamed=k=>{const h=wdH(k),n=3+h%6,o=[];for(let i=0;i<n;i++)o.push(WD_NAMES[(h+i*5)%WD_NAMES.length]);const me=wdMine().find(x=>x.wd===k&&x.wn);if(me)o.unshift((pfName()||S.user.name||'Bạn')+' · '+t('wd_you'));return [...new Set(o)]};
+/* Nụ cười của thế giới: ô tích "dưới 5 lần" tính 3 nụ cười, "trên 5 lần" tính 6 (ước tính) */
+const wsDay=d=>{const h=wdH('smile'+d),dow=new Date(d+'T12:00').getDay(),lo=30000+h%9000+(dow===0||dow===6?6000:0),hi=42000+(h>>>8)%12000+(dow===0||dow===6?9000:0),x=(SF().days[d]||{}).sm;return {lo:lo+(x==='lo'?1:0),hi:hi+(x==='hi'?1:0)}};
+const wsTot=d=>{const x=wsDay(d);return x.lo*3+x.hi*6};
+const wsCmp=(a,b)=>{const p=Math.round((a-b)/b*100);return `<span class="${p>=0?'up':'dn'}">${p>=0?'▲':'▼'} ${Math.abs(p)}%</span>`};
+Object.assign(I18N.vi,{wd_you:'bạn',ws_t:'Nụ cười của thế giới hôm nay',ws_s:'{n} người đã tích ô nụ cười. Ước tính từ ô tích của mọi người: dưới 5 lần tính 3, trên 5 lần tính 6.',ws_y:'So với hôm qua',ws_w:'So với cùng ngày tuần trước',ws_m:'So với cùng ngày tháng trước',ws_me:'Hôm nay bạn đã góp nụ cười 😊',ws_me0:'Bạn chưa tích ô nụ cười hôm nay',ws_go:'Tích ở Bản thân',
+ wd_same:'Những người chung ước mơ với bạn',wd_same_none:'Bạn chưa chia sẻ ước mơ nào lên Thế giới. Khi viết ước mơ ở bất kỳ vòng nào, hãy tích "Chia sẻ lên Thế giới rộng lớn".',wd_same_n:'{n} người cùng ước mơ',wd_named_btn:'Xem những ai chia sẻ danh tính',
+ wd_top:'Ước mơ của thế giới',wd_top_s:'Chỉ hiện tên ước mơ và số người. Không ai biết ai đã ước, trừ người tự bật hiện tên.',wd_people:'{n} người',
+ wd_share:'🌏 Chia sẻ ước mơ lên Thế giới rộng lớn (ẩn danh)',wd_topic:'Ước mơ này thuộc chủ đề',wd_topic_s:'Để đếm được bao nhiêu người chung ước mơ, mình gom các câu ước mơ về chủ đề chung. Câu của bạn vẫn giữ nguyên, không ai đọc được.',wd_name:'Hiện tên của tôi trong danh sách người chung ước mơ',
+ wd_shared:'🌏 Đã chia sẻ ẩn danh · {n} người chung ước mơ',wd_shared_n:'🌏 Đã chia sẻ, hiện tên · {n} người chung ước mơ',
+ wd_named_t:'Những người hiện tên',wd_named_s:'Những người này tự chọn hiện tên trong ước mơ "{x}". Những người khác vẫn ẩn danh.',wd_named_more:'và {n} người ẩn danh khác',wd_demo:'Số liệu mẫu. Khi app có máy chủ, đây sẽ là số thật của mọi người dùng.'});
+Object.assign(I18N.en,{wd_you:'you',ws_t:'The world’s smiles today',ws_s:'{n} people ticked a smile box. Estimated from everyone’s ticks: fewer than 5 counts 3, more than 5 counts 6.',ws_y:'vs yesterday',ws_w:'vs same day last week',ws_m:'vs same day last month',ws_me:'You added your smiles today 😊',ws_me0:'You haven’t ticked a smile box today',ws_go:'Tick it in Myself',
+ wd_same:'People sharing your dreams',wd_same_none:'You haven’t shared a dream with the world yet. When writing a dream in any circle, tick "Share with the wide world".',wd_same_n:'{n} people share this dream',wd_named_btn:'See who shared their name',
+ wd_top:'Dreams of the world',wd_top_s:'Only the dream and how many people. Nobody knows who dreamed it unless they chose to show their name.',wd_people:'{n} people',
+ wd_share:'🌏 Share this dream with the wide world (anonymous)',wd_topic:'This dream is about',wd_topic_s:'To count who shares a dream, similar dreams are grouped into topics. Your own words stay private.',wd_name:'Show my name in the list of people sharing this dream',
+ wd_shared:'🌏 Shared anonymously · {n} people share it',wd_shared_n:'🌏 Shared with my name · {n} people share it',
+ wd_named_t:'People who showed their name',wd_named_s:'These people chose to show their name for "{x}". Everyone else stays anonymous.',wd_named_more:'and {n} others, anonymous',wd_demo:'Sample numbers. With a server these will be real counts from all users.'});
+/* Ô chia sẻ trong khung viết ước mơ (chỉ cho tầng ước mơ: cả đời, thanh xuân, năm) */
+{const _f=drForm;drForm=(lv,x)=>{const h=_f(lv,x);if(!['life','youth','year'].includes(lv))return h;const on=!!(x&&x.wd),g=x&&x.wd||'';
+ return h.replace('<div class="row" style="margin-top:6px"><button class="btn sm" data-drsave',`<div class="wdsh"><label><input type="checkbox" id="drwd" ${on?'checked':''} data-drwdt> ${t('wd_share')}</label>
+ <div class="wdopt" ${on?'':'hidden'}><label for="drwt">${t('wd_topic')}</label><select id="drwt">${WD.map(w=>`<option value="${w[0]}" ${g===w[0]?'selected':''}>${esc(wdN(w[0]))}</option>`).join('')}</select><small class="mut">${t('wd_topic_s')}</small>
+ <label><input type="checkbox" id="drwn" ${x&&x.wn?'checked':''}> ${t('wd_name')}</label></div></div><div class="row" style="margin-top:6px"><button class="btn sm" data-drsave`)}}
+document.addEventListener('change',e=>{if(e.target.id==='drwd'){const o=document.querySelector('.wdopt');if(o)o.hidden=!e.target.checked;const s=$('#drwt');if(s&&e.target.checked&&!drEd?.id)s.value=wdGuess($('#drx')?.value)}});
+/* Lưu lựa chọn chia sẻ: chạy trước nút Lưu (bắt ở pha capture), ghi tạm rồi gắn vào ước mơ vừa lưu */
+let wdPend=null;
+document.addEventListener('click',e=>{const el=e.target.closest('[data-drsave]');if(!el)return;wdPend=$('#drwd')?{on:$('#drwd').checked,k:$('#drwt')?.value||'other',n:!!$('#drwn')?.checked,id:el.dataset.drsave,len:DRA().length}:null},true);
+document.addEventListener('click',e=>{if(!wdPend||!e.target.closest('[data-drsave]'))return;const p=wdPend;wdPend=null;const L_=DRA(),x=p.id[0]==='+'?(L_.length>p.len?L_[L_.length-1]:null):L_.find(z=>z.id===p.id);if(!x)return;
+ if(p.on){x.wd=p.k;x.wn=p.n}else{delete x.wd;delete x.wn}save();render()});
+/* Nhãn "đã chia sẻ" dưới mỗi ước mơ */
+{const _r=drRow;drRow=(x,lv)=>{const h=_r(x,lv);return x.wd?h.replace('<span class="drmeta">',`<small class="wdtag">${esc(t(x.wn?'wd_shared_n':'wd_shared',{n:num(wdCount(x.wd))}))}</small><span class="drmeta">`):h}}
+function wdNamedPop(k){const ns=wdNamed(k);modal(`<!--PU-50--><h2 style="margin-top:0">👥 ${t('wd_named_t')}</h2><p class="mut">${esc(t('wd_named_s',{x:wdN(k)}))}</p>${ns.map(n=>`<div class="wdnm">🙂 ${esc(n)}</div>`).join('')}<p class="mut">${t('wd_named_more',{n:num(wdCount(k)-ns.length)})}</p><p class="note" style="font-size:13px">${t('wd_demo')}</p><button class="btn sec" data-close>${t('close')}</button>`)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-wdnamed]');if(el)wdNamedPop(el.dataset.wdnamed)});
+function wdPanel(){const d=fDay(),now=wsTot(d),y=wsTot(dAdd(d,-1)),w=wsTot(dAdd(d,-7)),m=(()=>{const x=pYmd(d);return wsTot(new Date(Date.UTC(x[0],x[1]-2,Math.min(x[2],28))).toISOString().slice(0,10))})(),dd=wsDay(d),me=(SF().days[d]||{}).sm;
+ const mine=[...new Set(wdMine().map(x=>x.wd))],top=WD.filter(w=>w[0]!=='other').map(w=>({k:w[0],n:wdCount(w[0])})).sort((a,b)=>b.n-a.n).slice(0,10),mx=top[0].n;
+ return `<section class="sfbox wsbox"><h2>😊 ${t('ws_t')}</h2><div class="wsbig">${num(now)}</div><p class="mut" style="margin:0">${t('ws_s',{n:num(dd.lo+dd.hi)})}</p>
+ <div class="wscmp"><div><small>${t('ws_y')}</small>${wsCmp(now,y)}</div><div><small>${t('ws_w')}</small>${wsCmp(now,w)}</div><div><small>${t('ws_m')}</small>${wsCmp(now,m)}</div></div>
+ <p style="margin:8px 0 0">${me?t('ws_me'):`${t('ws_me0')} · <button class="lnk" data-go="self">${t('ws_go')}</button>`}</p></section>
+ <section class="sfbox"><h2>🤝 ${t('wd_same')}</h2>${mine.length?mine.map(k=>`<div class="wdrow"><span><b>${esc(wdN(k))}</b><small>${t('wd_same_n',{n:num(wdCount(k))})}</small><button class="lnk" style="font-size:13.5px" data-go="wdh" data-arg="${k}">💡 ${t('wh_t')}</button></span></div>`).join(''):`<p class="mut">${t('wd_same_none')}</p>`}</section>
+ <section class="sfbox"><h2>🌏 ${t('wd_top')}</h2><p class="mut">${t('wd_top_s')}</p>${top.map((x,i)=>`<div class="wdrow top"><span class="wdi">${i+1}</span><span><b>${esc(wdN(x.k))}</b><i class="wdbar"><i style="width:${Math.round(x.n/mx*100)}%"></i></i><small>${t('wd_people',{n:num(x.n)})}${mine.includes(x.k)?' · 💚 '+t('wd_you'):''}</small><button class="lnk" style="font-size:13.5px" data-go="wdh" data-arg="${x.k}">💡 ${t('wh_t')}</button></span></div>`).join('')}<p class="note" style="font-size:13px">${t('wd_demo')}</p></section>`}
+{const _d=V.dream;V.dream=()=>{const h=_d();return drSc==='g'?h.replace('<section class="sfbox" id="sfdream">',wdPanel()+'<section class="sfbox" id="sfdream">'):h}}
+/* ===== Chia sẻ cách thực hiện ước mơ (MH-72, arg = chủ đề ước mơ của thế giới)
+ 3 mục riêng cho từng ước mơ, không trộn: cách thực hiện · đã đạt được · người công khai danh tính.
+ Người đăng chọn công khai (hiện tên) hoặc ẩn danh. Lọc từ ngữ như Nhật ký yêu thương; báo cáo đủ JR_HIDE lần thì tự ẩn. */
+SCR.wdh=['MH-72','Chia sẻ cách thực hiện ước mơ','Share how to reach the dream'];
+Object.assign(I18N.vi,{wh_t:'Chia sẻ cách thực hiện ước mơ',wh_how:'Cách làm',wh_done:'Đã đạt được',wh_named:'Người công khai',
+ wh_how_s:'Bạn đã làm gì, từng bước nhỏ nào, để đến gần ước mơ này? Kinh nghiệm của bạn có thể giúp người khác.',wh_done_s:'Bạn đã đạt được ước mơ này? Kể lại để tiếp thêm niềm tin cho những người đang cố gắng.',
+ wh_named_s:'Những người tự chọn công khai danh tính trong ước mơ này. Những người khác vẫn ẩn danh.',
+ wh_ph_how:'VD: Mỗi tháng mình để dành 2 triệu ngay khi nhận lương…',wh_ph_done:'VD: Sau 3 năm, tháng trước cả nhà mình đã đi Nhật…',
+ wh_pub:'🙂 Công khai (hiện tên: {x})',wh_anon:'🕶️ Ẩn danh',wh_post:'Đăng chia sẻ',wh_none:'Chưa có chia sẻ nào. Bạn là người đầu tiên nhé!',
+ wh_thx:'💚 Cảm ơn',wh_rep:'🚩 Báo cáo',wh_rep_ok:'Đã báo cáo. Bài này sẽ ẩn với bạn.',wh_del:'Xóa',wh_anon_n:'Người ẩn danh',wh_bad:'Bài có từ ngữ không phù hợp ({x}). Bạn sửa lại giúp mình nhé.',wh_soft:'Lời lẽ hơi nặng ({x}). Mình vẫn đăng, nhưng bạn cân nhắc sửa nhẹ nhàng hơn nhé.',
+ wh_ok:'Đã đăng. Cảm ơn bạn đã chia sẻ 🌱',wh_n:'{n} chia sẻ',wh_only:'Chỉ hiện chia sẻ của ước mơ này, không lẫn với ước mơ khác.'});
+Object.assign(I18N.en,{wh_t:'Share how to reach the dream',wh_how:'How to do it',wh_done:'Achieved',wh_named:'Public names',
+ wh_how_s:'What did you do, step by step, to get closer to this dream? Your experience can help others.',wh_done_s:'Did you reach this dream? Tell your story to give hope to people still trying.',
+ wh_named_s:'People who chose to show their identity for this dream. Everyone else stays anonymous.',
+ wh_ph_how:'e.g. I save 2 million every month as soon as I get paid…',wh_ph_done:'e.g. After 3 years, last month our family finally went to Japan…',
+ wh_pub:'🙂 Public (show name: {x})',wh_anon:'🕶️ Anonymous',wh_post:'Post',wh_none:'No posts yet. Be the first!',
+ wh_thx:'💚 Thanks',wh_rep:'🚩 Report',wh_rep_ok:'Reported. This post is now hidden for you.',wh_del:'Delete',wh_anon_n:'Anonymous',wh_bad:'This contains inappropriate words ({x}). Please edit it.',wh_soft:'Some words are a bit harsh ({x}). Posted, but consider softening it.',
+ wh_ok:'Posted. Thanks for sharing 🌱',wh_n:'{n} posts',wh_only:'Only posts about this dream, never mixed with other dreams.'});
+const WH=()=>S.wdp||(S.wdp={p:{},hide:{},thx:{},tab:'how',seed:{}});
+function whSeed(k){const W=WH();if(W.seed[k])return;W.seed[k]=1;const vi=S.lang==='vi',h=wdH(k),now=Date.now(),D=864e5,N=i=>WD_NAMES[(h+i*7)%WD_NAMES.length].split(' · ')[0];
+ const how=vi?['Mình chia ước mơ thành việc nhỏ mỗi tuần, tối nào cũng tích 1 việc. Một năm sau nhìn lại thấy mình đi được xa lắm.','Mình rủ một người thân cùng đồng hành, mỗi tháng hỏi nhau đi được bao xa. Có người nhắc thì đỡ bỏ cuộc hẳn.','Mỗi tháng mình để riêng một khoản nhỏ ngay khi nhận lương, coi như khoản bắt buộc phải trả.']
+  :['I split the dream into small weekly steps and tick one every evening. A year later I was amazed how far I had come.','I asked a family member to walk with me; we check each other’s progress every month. Having someone ask keeps me going.','I set aside a small amount every month right when I get paid, as if it were a bill.'];
+ const done=vi?['Sau 3 năm cố gắng, tháng trước mình đã làm được. Cảm ơn gia đình luôn ở bên cạnh! 🎉','Không nhanh như mình nghĩ, nhưng từng bước nhỏ đã đưa mình tới đích. Ai đang cố gắng thì đừng bỏ cuộc nhé.']
+  :['After 3 years of trying, I made it last month. Thank you to my family for always being there! 🎉','Not as fast as I hoped, but small steps got me there. If you are still trying, don’t give up.'];
+ W.p[k]=how.map((x,i)=>({id:'s'+uid(),tab:'how',x,anon:i===1?1:0,n:i===1?'':N(i),at:now-(i+1)*3.3*D,thx:8+(h>>>i)%40,demo:1})).concat(done.map((x,i)=>({id:'s'+uid(),tab:'done',x,anon:i,n:i?'':N(i+4),at:now-(i+2)*9*D,thx:20+(h>>>(i+3))%60,demo:1})))}
+V.wdh=()=>{const k=String(arg||'');if(!WD.find(w=>w[0]===k))return V.dream();whSeed(k);const W=WH(),tab=['how','done','named'].includes(W.tab)?W.tab:'how',me=pfName()||S.user.name||'';
+ const all=(W.p[k]||[]).filter(p=>!W.hide[p.id]),posts=all.filter(p=>p.tab===tab).sort((a,b)=>b.at-a.at),cnt=x=>all.filter(p=>p.tab===x).length;
+ const tabs=`<div class="clchips whtabs">${[['how',cnt('how')],['done',cnt('done')],['named',wdNamed(k).length]].map(([x,n])=>`<button class="${tab===x?'on':''}" data-whtab="${x}">${t('wh_'+x)} · ${n}</button>`).join('')}</div>`;
+ let body;
+ if(tab==='named'){const ns=wdNamed(k);body=`<p class="mut">${t('wh_named_s')}</p>${ns.map(n=>`<div class="wdnm">🙂 ${esc(n)}</div>`).join('')}<p class="mut">${t('wd_named_more',{n:num(wdCount(k)-ns.length)})}</p>`}
+ else body=`<p class="mut">${t('wh_'+tab+'_s')}</p><div class="whform"><textarea id="whx" rows="3" maxlength="600" placeholder="${esc(t('wh_ph_'+tab))}"></textarea>
+  <div class="drvisl"><label><input type="radio" name="wha" value="0" ${me?'checked':'disabled'}> ${esc(t('wh_pub',{x:me||'—'}))}</label><label><input type="radio" name="wha" value="1" ${me?'':'checked'}> ${t('wh_anon')}</label></div>
+  <button class="btn" style="margin-top:8px" data-whpost="${tab}">${t('wh_post')}</button></div>
+  ${posts.length?posts.map(p=>`<div class="whp"><div class="whh"><b>${p.anon?'🕶️ '+t('wh_anon_n'):'🙂 '+esc(p.n)}</b><small>${esc(dLabel(new Date(p.at).toISOString().slice(0,10)))}</small></div><p>${esc(p.x)}</p>
+   <div class="whact"><button class="${W.thx[p.id]?'on':''}" data-whthx="${p.id}">${t('wh_thx')} · ${(p.thx||0)+(W.thx[p.id]?1:0)}</button>${p.mine?`<button data-whdel="${p.id}">${t('wh_del')}</button>`:`<button data-whrep="${p.id}">${t('wh_rep')}</button>`}</div></div>`).join(''):`<p class="mut">${t('wh_none')}</p>`}`;
+ return `<h1>💡 ${t('wh_t')}</h1><p class="whdr">${esc(wdN(k))}</p><p class="mut" style="margin:0 0 8px">${t('wd_same_n',{n:num(wdCount(k))})} · ${t('wh_only')}</p>${tabs}${body}<p class="note" style="font-size:13px">${t('wd_demo')}</p>`};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-whtab],[data-whpost],[data-whthx],[data-whrep],[data-whdel]');if(!el)return;const d=el.dataset,W=WH(),k=String(arg||''),L_=W.p[k]||(W.p[k]=[]);
+ if(d.whtab){W.tab=d.whtab;save();render();return}
+ if(d.whpost){const x=($('#whx')?.value||'').trim();if(!x)return;const m=modCheck(x);if(m.lvl==='hard'){toast(t('wh_bad',{x:modStar(m.w)}));return}
+  const anon=(document.querySelector('input[name=wha]:checked')?.value||'1')==='1';L_.push({id:'s'+uid(),tab:d.whpost,x:x.slice(0,600),anon:anon?1:0,n:anon?'':(pfName()||S.user.name||''),at:Date.now(),thx:0,mine:1});save();render();toast(m.lvl==='soft'?t('wh_soft',{x:modStar(m.w)}):t('wh_ok'));return}
+ if(d.whthx){W.thx[d.whthx]=W.thx[d.whthx]?0:1;save();render();return}
+ if(d.whrep){W.hide[d.whrep]=1;save();render();toast(t('wh_rep_ok'));return}
+ if(d.whdel){W.p[k]=L_.filter(p=>p.id!==d.whdel);save();render();return}});
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>

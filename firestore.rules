@@ -183,5 +183,52 @@ service cloud.firestore {
       allow update: if signed() && resource.data.to == me() && request.resource.data.x == resource.data.x;
       allow delete: if signed() && (resource.data.to == me() || resource.data.by == me());
     }
+
+    // Gọi video cả nhà / họp họ (WebRTC nối thẳng giữa các máy, Firestore chỉ dùng để báo hiệu). Chỉ người trong nhà / trong họ.
+    function grpMem(col, g) { return (col == 'families' && famMem(g)) || (col == 'clans' && clanMem(g)); }
+    // Ai đang trong phòng: mỗi máy một tài liệu, tự cập nhật mỗi 25 giây, rời phòng thì xóa.
+    match /{col}/{g}/rtc/{u} {
+      allow read: if grpMem(col, g);
+      allow create, update: if grpMem(col, g) && u == me() && request.resource.data.size() < 12
+        && request.resource.data.n is string && request.resource.data.n.size() <= 40;
+      allow delete: if grpMem(col, g) && u == me();
+    }
+    // Báo hiệu (offer / answer / ICE): gửi riêng cho một máy; chỉ người gửi và người nhận đọc / xóa.
+    match /{col}/{g}/rtcsig/{s} {
+      allow read, delete: if grpMem(col, g) && (resource.data.to == me() || resource.data.by == me());
+      allow create: if grpMem(col, g) && request.resource.data.by == me() && request.resource.data.to is string
+        && request.resource.data.ty in ['offer', 'answer', 'ice'] && request.resource.data.d.size() < 20000 && request.resource.data.size() < 8;
+    }
+    // Trạng thái phòng (cùng xem, chụp ảnh, đang ghi, lời gọi), lịch hẹn (plan), múi giờ từng người (tz).
+    match /{col}/{g}/rtcx/{d} {
+      allow read: if grpMem(col, g);
+      allow write: if grpMem(col, g) && d in ['room', 'plan', 'tz'] && request.resource.data.size() < 60
+        && (!('j' in request.resource.data) || request.resource.data.j.size() < 20000);
+    }
+
+    // Thế giới rộng lớn: chỉ lưu số đếm theo chủ đề ước mơ và theo ngày, không lưu câu ước mơ hay ai ước.
+    // Mỗi lần chỉ được cộng / trừ 1; người tự bật "hiện tên" có tài liệu riêng dưới named/{uid}, chỉ chính họ ghi / xóa.
+    match /worldDreams/{k} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.n == 1 && request.resource.data.size() == 1;
+      allow update: if signed() && request.resource.data.size() == 1
+        && (request.resource.data.n == resource.data.n + 1 || request.resource.data.n == resource.data.n - 1);
+    }
+    match /worldDreams/{k}/named/{u} {
+      allow read: if signed();
+      allow create, update: if signed() && u == me() && request.resource.data.n is string && request.resource.data.n.size() <= 40
+        && request.resource.data.size() <= 2;
+      allow delete: if signed() && u == me();
+    }
+    // Nụ cười của thế giới theo ngày: lo = ô "dưới 5 lần", hi = "trên 5 lần"; mỗi máy đánh dấu một lần / ngày ở smiled/{uid}.
+    match /worldSmile/{d} {
+      allow read: if signed();
+      allow create, update: if signed() && request.resource.data.keys().hasOnly(['lo', 'hi'])
+        && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().size() <= 2;
+    }
+    match /worldSmile/{d}/smiled/{u} {
+      allow read: if signed() && u == me();
+      allow create: if signed() && u == me() && request.resource.data.k in ['lo', 'hi'];
+    }
   }
 }
