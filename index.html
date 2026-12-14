@@ -2763,6 +2763,542 @@ document.addEventListener('change',e=>{const el=e.target;
 {const _u=fUp;fUp=async function(){const F=AL(),ps=F.albP.slice(),pics=F.albPics.slice();await _u();if(F.cl!==2)return;ps.forEach(alPutP);for(const m of pics){if(m.lo)continue;const u=m.ty==='img'?await pixUrl(m.id):'';alCloudPic(m,u&&u.startsWith('data:')?u:'')}}}
 let alRT=0;function alR(){save();if(!['famalb','famper','famcomp','famev','famc'].includes(view))return;clearTimeout(alRT);alRT=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('#main').contains(a))return;if($('#modal').classList.contains('on'))return;if(view==='famcomp'&&cp&&(cp.busy||cp.res))return;render()},250)}
 
+/* ===== Họ hàng đoàn kết · Sơ đồ họ hàng như gia phả (MH-41..MH-46, PU-32..PU-36) =====
+ Người tạo vẽ ô cụ ông, cụ bà trên đỉnh, rồi các con, cháu, chắt, chít phía dưới. Mỗi gia đình nhỏ được khoanh trong khung gia đình lớn.
+ Nam ô đỏ, nữ ô xanh. Có thể thêm vợ / chồng (dấu +), thêm con, thêm đời trên (Kỵ).
+ Tiện ích: tự tính xưng hô / vai vế giữa 2 người (theo thứ bậc nhánh, không theo tuổi), ngày giỗ (âm lịch) & sinh nhật cả họ,
+ nhóm chat họ (dùng nhóm chat sẵn có), mời vào họ qua link, "Tết này về quê gặp ai", chuyện kể & ảnh cũ của ông bà, ảnh sơ đồ chỉ gửi trong họ.
+ Đồng bộ: clans/{cid} (tên, nội/ngoại, nhóm chat, sự kiện họ, trường j), clans/{cid}/mem/{máy} {n,pid}, clans/{cid}/items/{pid} {k:'p', j} (mỗi người một mục). */
+SCR.clanstart=['MH-41','Họ hàng đoàn kết · Bắt đầu / Nhận lời mời','United family · Start / Join'];SCR.clan=['MH-42','Họ hàng đoàn kết · Sơ đồ họ','United family · Family tree'];
+SCR.clanp=['MH-43','Họ hàng đoàn kết · Hồ sơ một người trong họ','United family · Member profile'];SCR.clancal=['MH-44','Họ hàng đoàn kết · Ngày giỗ, sinh nhật & sự kiện họ','United family · Memorials, birthdays & clan events'];
+SCR.clanxh=['MH-45','Họ hàng đoàn kết · Gọi sao cho đúng (xưng hô, vai vế)','United family · What to call each other'];SCR.clantet=['MH-46','Họ hàng đoàn kết · Tết này về quê gặp ai','United family · Who you will meet this Tết'];
+POP['PU-32']=['Họ hàng đoàn kết · Thêm / sửa người trong sơ đồ','United family · Add / edit person'];POP['PU-33']=['Họ hàng đoàn kết · Mời vào họ','United family · Invite relatives'];
+POP['PU-34']=['Họ hàng đoàn kết · Bạn là ai trong sơ đồ?','United family · Which one is you?'];POP['PU-35']=['Họ hàng đoàn kết · Ảnh sơ đồ họ (chỉ gửi trong họ)','United family · Tree image (family only)'];POP['PU-36']=['Họ hàng đoàn kết · Xem ảnh cũ','United family · Old photo'];POP['PU-37']=['Họ hàng đoàn kết · Gợi ý cách gọi (kéo mũi tên)','United family · What to call (arrow)'];
+SCR_NOARG.push('clanstart','clan','clancal','clanxh','clantet');
+Object.assign(I18N.vi,{cn:'Họ hàng đoàn kết',cn_hero_s:'Sơ đồ họ nội, họ ngoại như gia phả. Biết vai vế, ngày giỗ, chat cả họ.',
+cn_intro:'Vẽ sơ đồ họ hàng như gia phả: cụ ông, cụ bà ở trên cùng, các con, cháu, chắt, chít phía dưới. Ai vào cũng biết gia đình mình ở vị trí nào, trong họ có những gia đình nào, mỗi nhà mấy con, tên tuổi, gọi nhau sao cho đúng. Chỉ người trong họ xem được, không quảng cáo.',
+cn_new:'Tạo sơ đồ họ mới',cn_name:'Tên họ / nhóm',cn_name_ph:'VD: Gia đình cụ Chế, Họ Nguyễn Đức chi Quế Võ',cn_side:'Đây là',cn_noi:'Họ nội',cn_ngoai:'Họ ngoại',cn_khac:'Khác',
+cn_top:'Đời cao nhất mà bạn biết (thường là đời Cụ)',cn_cuong:'Tên cụ ông',cn_cuong_ph:'VD: Nguyễn Văn Chế',cn_cuba:'Tên cụ bà (có thể để trống, thêm sau)',cn_cuba_ph:'VD: Trần Thị Mơ',cn_me:'Tên bạn (cả họ sẽ thấy)',
+cn_create:'Tạo sơ đồ và bắt đầu vẽ',cn_need:'Bạn nhập tên họ và tên cụ ông (hoặc cụ bà) nhé',cn_demo:'👀 Xem thử sơ đồ mẫu “Gia đình cụ Chế”',cn_demo_n:'Gia đình cụ Chế (mẫu)',cn_mine:'Sơ đồ họ của bạn',
+cn_inv_t:'Bạn được mời vào “{x}”',cn_inv_s:'{n} người đã có trong sơ đồ. Vào để xem gia đình mình ở vị trí nào, gọi nhau sao cho đúng và nhớ ngày giỗ.',cn_join:'Vào họ',cn_joined:'Đã vào “{x}”',
+cn_tab_tree:'🌳 Sơ đồ',cn_tab_list:'🏠 Các gia đình',cn_stats:'{p} người · {g} đời · {f} gia đình',cn_edit:'✏️ Sửa sơ đồ',cn_edit_on:'✓ Xong sửa',cn_where:'📍 Mình ở đâu?',cn_fit:'Vừa màn hình',
+cn_whoami:'🙋 Bạn là ai trong sơ đồ?',cn_whoami_s:'Chọn ô của bạn để app biết gia đình bạn ở đâu và tự tính cách gọi mọi người.',cn_you:'Bạn',cn_pos:'Bạn là đời {g} ({r} cụ {x}){c}.',cn_pos_c:', thuộc chi {x}',
+cn_g1:'Đời 1 · gốc',cn_gx:'Đời {g} · {r}',cn_r:['','con','cháu','chắt','chít','chút','đời 7','đời 8','đời 9'],cn_kids:'{n} con',cn_nokid:'chưa có con',
+cn_add_sp:'+ Vợ / chồng',cn_add_sp2:'+',cn_add_ch:'+ Thêm con',cn_add_up:'⬆️ Thêm đời trên (Kỵ)',cn_fold:'Thu gọn',cn_unfold:'Mở {n} người',
+cn_t_chat:'Nhóm chat họ',cn_t_chat_s:'Hỏi han, báo tin',cn_t_cal:'Giỗ & sinh nhật',cn_t_cal_s:'Âm lịch, nhắc cả họ',cn_t_xh:'Gọi sao cho đúng',cn_t_xh_s:'Tính xưng hô 2 người',
+cn_t_tet:'Tết này gặp ai',cn_t_tet_s:'Nhớ mặt, nhớ cách gọi',cn_t_inv:'Mời vào họ',cn_t_inv_s:'Gửi link qua Zalo',cn_t_img:'Ảnh sơ đồ',cn_t_img_s:'Chỉ gửi trong họ',
+cn_other:'+ Thêm họ khác',cn_local:'📱 Đang lưu trên máy này. Khi nối máy chủ, cả họ cùng xem và cùng sửa.',cn_sync:'☁️ Cả họ đang xem cùng một sơ đồ',
+cn_f_add_ch:'Thêm con của {x}',cn_f_add_sp:'Thêm vợ / chồng của {x}',cn_f_add_up:'Thêm bố / mẹ của {x} (đời trên)',cn_f_edit:'Sửa thông tin',cn_f_n:'Họ và tên',cn_f_n_ph:'VD: Nguyễn Văn An',
+cn_m:'Nam',cn_f:'Nữ',cn_o:'Con thứ mấy (để tính vai vế)',cn_o1:'Con cả',cn_ox:'Thứ {n}',cn_mo:'Con của bà / ông nào',cn_wo:'Vợ / chồng thứ',cn_by:'Năm sinh',cn_bd:'Ngày sinh (để nhắc sinh nhật, tùy chọn)',
+cn_dead:'Đã mất',cn_gio:'Ngày giỗ (âm lịch)',cn_day:'Ngày',cn_month:'Tháng',cn_dy:'Năm mất',cn_ph:'Số điện thoại',cn_addr:'Đang sống ở',cn_addr_ph:'VD: Quế Võ, Bắc Ninh',
+cn_photo:'📷 Ảnh chân dung',cn_story:'📖 Chuyện kể, kỷ niệm',cn_story_ph:'Ông bà quê ở đâu, làm nghề gì, gặp nhau thế nào, món ăn yêu thích, lời dặn con cháu…',cn_pics:'🖼️ Ảnh cũ (tối đa 4)',
+cn_save:'Lưu',cn_need_n:'Nhập tên nhé',cn_del:'Xóa khỏi sơ đồ',cn_del_q:'Bấm lần nữa để xóa',cn_del_no:'Người này còn con hoặc vợ / chồng trong sơ đồ, xóa họ trước nhé.',cn_saved:'Đã lưu, cả họ đều thấy',
+cn_p_gen:'Đời {g} · {r}',cn_p_chi:'Chi {x}',cn_p_canh:'cành {x}',cn_call_me:'Bạn gọi là',cn_self:'xưng',cn_its_me:'🙋 Đây là tôi',cn_is_me:'✓ Đây là bạn',
+cn_par:'Bố mẹ',cn_sps:'Vợ / chồng',cn_chs:'Các con ({n})',cn_born:'Sinh năm {x}',cn_age:'{x} tuổi',cn_bday:'🎂 Sinh nhật {d}/{m} · {w}',cn_gio_l:'🕯️ Giỗ {d}/{m} âm lịch · năm nay vào {s} ({w})',
+cn_live:'📍 {x}',cn_callb:'📞 Gọi',cn_zalo:'💬 Zalo',cn_to_fam:'🕯️ Thêm vào Lịch giỗ nhà mình',cn_in_fam:'✓ Đã có trong Lịch giỗ nhà mình',cn_xh_with:'🧭 Tính xưng hô với người này',
+cn_story_none:'Chưa có chuyện kể nào. Con cháu hỏi ông bà rồi ghi lại ở đây, để đời sau còn biết.',cn_upd:'Cập nhật bởi {x}',cn_edit_p:'✏️ Sửa',
+cn_cal_t:'Ngày giỗ, sinh nhật & sự kiện họ',cn_cal_s:'App tự đổi ngày âm ra dương mỗi năm từ thông tin trong sơ đồ.',cn_cal_none:'Chưa có ngày nào. Nhập ngày giỗ, ngày sinh trong hồ sơ từng người là lịch tự hiện.',
+cn_ev_add:'+ Thêm sự kiện chung của họ',cn_ev_q:['Giỗ Tổ họ','Tảo mộ Thanh minh','Chạp họ','Họp họ đầu xuân','Mừng thọ các cụ'],cn_ev_n:'Tên sự kiện',cn_am:'Âm lịch',cn_duong:'Dương lịch',cn_add:'Thêm',
+cn_gio_of:'Giỗ {x}',cn_sn_of:'Sinh nhật {x}',cn_remind:'📣 Nhắc cả họ',cn_rem_msg:'{i} {n}: {s} ({w}). Cả họ nhớ nhé!',cn_rem_ok:'Đã nhắc trong nhóm chat họ',cn_ev_rm:'Xóa',
+cn_xh_t:'Gọi sao cho đúng',cn_xh_s:'Chọn 2 người, app tính cách gọi theo vai vế (thứ bậc nhánh), không theo tuổi.',cn_xh_a:'Người thứ nhất',cn_xh_b:'Người thứ hai',cn_swap:'⇅ Đổi',
+cn_xh_res:'{a} gọi {b} là',cn_xh_self:'và xưng',cn_xh_root:'Chung gốc: {x}',cn_xh_gen:'{a} đời {g}, {b} đời {h}',cn_xh_vai:'Nhánh {y} là anh / chị của nhánh {x}, nên bên {y} là vai trên, dù có thể ít tuổi hơn.',cn_xh_vai2:'Nhánh {x} là anh / chị của nhánh {y}, nên bên {x} là vai trên, dù có thể ít tuổi hơn.',
+cn_xh_nolink:'Hai người này chưa nối với nhau trên sơ đồ.',cn_xh_note:'Mỗi nhà, mỗi vùng có thể gọi hơi khác. Chọn miền ở trên để xem cách gọi quen thuộc.',cn_reg_bac:'Miền Bắc',cn_reg_trung:'Miền Trung',cn_reg_nam:'Miền Nam',cn_reg_n_bac:'Miền Bắc: em của bố là chú / cô, em của mẹ là cậu / dì, anh chị của bố mẹ là bác.',cn_reg_n_trung:'Miền Trung (Huế, Nghệ Tĩnh): cô gọi là O, ông bà gọi là ôn mệ, mẹ là mạ, chồng của O / dì là dượng, vợ cậu là mự.',cn_reg_n_nam:'Miền Nam: gọi kèm thứ trong nhà (con cả là Hai: bác Hai, chú Ba, cô Tư…), bố mẹ là ba má, chồng của cô / dì là dượng.',cn_arrow:'🏹 Chạm 2 ô hỏi cách gọi',cn_arrow_s:'Chạm ô thứ nhất rồi chạm ô thứ hai để xem hai người gọi nhau thế nào (kéo mũi tên vẫn được). Tắt chế độ này để chạm mở hồ sơ.',cn_arrow_pick:'Đã chọn {x}. Giờ chạm ô người muốn hỏi.',cn_ar_t:'Gợi ý cách gọi',cn_dd:'Ngày mất (dương lịch, nếu nhớ)',cn_fav:'❤️ Sở thích',cn_fav_an:'Món ăn yêu thích',cn_fav_mac:'Thích mặc',cn_fav_so:'Sở thích, thú vui',cn_fav_nhac:'Bài hát, nhạc yêu thích',cn_fav_an_ph:'Món ăn yêu thích, VD: bánh đa cua, chè kho',cn_fav_mac_ph:'Thích mặc, VD: áo dài nâu, áo đóng thùng',cn_fav_so_ph:'Sở thích, VD: trồng lan, đánh cờ tướng',cn_fav_nhac_ph:'Bài hát / nhạc yêu thích, VD: quan họ',cn_i_b:'Ngày sinh',cn_i_d:'Ngày mất',cn_i_age:'Hưởng thọ {x} tuổi',cn_wall:'Lời nhắn & kỷ niệm của mọi người ({n})',cn_wall_s:'Ai trong họ cũng viết được: lời chúc, lời cảm ơn, một kỷ niệm đẹp với người này.',cn_wall_s_d:'Con cháu ghi lại kỷ niệm đẹp, lời tưởng nhớ dành cho người đã khuất.',cn_wall_ph:'Viết lời nhắn hoặc một kỷ niệm đẹp gửi {x}…',cn_wall_ph_d:'Viết một kỷ niệm, lời tưởng nhớ…',cn_wall_send:'💌 Gửi',cn_wall_ok:'Đã gửi, cả họ đều thấy',cn_wall_bad:'Lời nhắn có từ chưa phù hợp, bạn sửa lại nhé',cn_arrow_s2:'Kéo mũi tên giữa 2 ô bất kỳ để xem hai người gọi nhau thế nào. Chạm một ô để mở hồ sơ.',cn_path:'Đường nối',cn_inlaw:'({x})',cn_ar_kids:'Con hai nhà gọi nhau',cn_ar_kid_row:'Con nhà {a} gọi {b} là {t}, xưng {s}',cn_ar_prof:'Mở hồ sơ {x}',cn_xh_same:'Chọn 2 người khác nhau nhé.',
+cn_quiz:'🎯 Đố vui: gọi sao cho đúng?',cn_quiz_q:'{a} gọi {b} là gì?',cn_quiz_ok:'✓ Đúng rồi!',cn_quiz_no:'Chưa đúng, phải là “{x}”',cn_quiz_next:'Câu khác',cn_quiz_sc:'Đúng {a}/{b}',cn_quiz_need:'Cần ít nhất 4 người nối với nhau để chơi.',
+cn_tet_t:'Tết này về quê gặp ai',cn_tet_s:'Nhớ mặt, nhớ tên, nhớ cách gọi trước khi về quê. Không ai phải hỏi “cháu con nhà ai đấy?”.',cn_tet_need:'Chọn ô của bạn trong sơ đồ trước nhé.',
+cn_tet_learn:'🙈 Chế độ ôn: che cách gọi',cn_tet_show:'Chạm để xem',cn_tet_wife:'Vợ / chồng: {x}',cn_tet_kids:'{n} con',cn_tet_far:'Họ xa hơn',
+cn_inv_title:'Mời họ hàng vào “{x}”',cn_inv_s:'Gửi link vào nhóm Zalo của họ. Ai bấm link sẽ vào xem sơ đồ, chọn ô của mình và vào nhóm chat họ.',cn_inv_msg:'Mời cả họ vào “{x}” để xem sơ đồ họ hàng, biết gia đình mình ở vị trí nào, gọi nhau cho đúng vai vế và nhớ ngày giỗ các cụ: {u}',
+cn_inv_local:'Chưa nối máy chủ nên người nhận thấy sơ đồ tại lúc gửi, chưa cùng sửa được.',cn_inv_btn:'📨 Gửi link mời',
+cn_claim_none:'Mình chưa có trong sơ đồ',cn_claim_none_s:'Tìm ô bố hoặc mẹ của bạn, bấm “+ Thêm con” để thêm mình vào.',cn_search:'Tìm tên…',cn_claimed:'Đã đánh dấu bạn trong sơ đồ',
+cn_img_t:'Ảnh sơ đồ họ',cn_img_s:'Ảnh này có tên tuổi người trong họ. Chỉ gửi trong nhóm họ, không đăng công khai nhé.',cn_img_save:'⬇️ Lưu ảnh',cn_img_send:'📨 Gửi cho người trong họ',cn_img_foot:'Chỉ chia sẻ trong họ · Họ hàng đoàn kết',
+cn_chat_n:'💬 {x}',cn_to_tree:'🌳 Sơ đồ họ',cn_leave:'Rời sơ đồ này trên máy này',cn_leave_q:'Bấm lần nữa để rời. Dữ liệu trên máy này sẽ bị xóa.',cn_list_none:'Chưa có gia đình nào.',cn_fam_of:'Gia đình {x}',cn_list_search:'Tìm người trong họ…'});
+Object.assign(I18N.en,{cn:'United family',cn_hero_s:'Family tree for both sides, like a genealogy book. Know your place, memorials, clan chat.',
+cn_intro:'Draw your family tree like a genealogy book: great-grandparents at the top, then children, grandchildren and further down. Everyone can see where their family sits, which families are in the clan, how many children each has, and what to call each other. Only relatives can see it, no ads.',
+cn_new:'Create a new family tree',cn_name:'Tree / clan name',cn_name_ph:'e.g. Great-grandpa Che’s family',cn_side:'This is',cn_noi:'Father’s side',cn_ngoai:'Mother’s side',cn_khac:'Other',
+cn_top:'Highest generation you know (usually great-grandparents)',cn_cuong:'Great-grandfather’s name',cn_cuong_ph:'e.g. Nguyen Van Che',cn_cuba:'Great-grandmother’s name (optional)',cn_cuba_ph:'e.g. Tran Thi Mo',cn_me:'Your name (relatives see it)',
+cn_create:'Create tree and start drawing',cn_need:'Enter the tree name and the great-grandfather (or great-grandmother)',cn_demo:'👀 Try the sample tree',cn_demo_n:'Great-grandpa Che’s family (sample)',cn_mine:'Your family trees',
+cn_inv_t:'You are invited to “{x}”',cn_inv_s:'{n} people are already in the tree. Join to see where your family sits, what to call each other and memorial days.',cn_join:'Join',cn_joined:'Joined “{x}”',
+cn_tab_tree:'🌳 Tree',cn_tab_list:'🏠 Families',cn_stats:'{p} people · {g} generations · {f} families',cn_edit:'✏️ Edit tree',cn_edit_on:'✓ Done',cn_where:'📍 Where am I?',cn_fit:'Fit',
+cn_whoami:'🙋 Which one is you?',cn_whoami_s:'Pick your box so the app knows where your family sits and works out what to call everyone.',cn_you:'You',cn_pos:'You are generation {g} ({r} of {x}){c}.',cn_pos_c:', branch of {x}',
+cn_g1:'Gen 1 · root',cn_gx:'Gen {g} · {r}',cn_r:['','children','grandchildren','great-grandchildren','gen 5','gen 6','gen 7','gen 8','gen 9'],cn_kids:'{n} child(ren)',cn_nokid:'no children yet',
+cn_add_sp:'+ Spouse',cn_add_sp2:'+',cn_add_ch:'+ Add child',cn_add_up:'⬆️ Add generation above',cn_fold:'Collapse',cn_unfold:'Show {n} people',
+cn_t_chat:'Clan chat',cn_t_chat_s:'News & greetings',cn_t_cal:'Memorials & birthdays',cn_t_cal_s:'Lunar, remind everyone',cn_t_xh:'What to call',cn_t_xh_s:'Kinship between two',
+cn_t_tet:'Who at Tết',cn_t_tet_s:'Faces, names, titles',cn_t_inv:'Invite',cn_t_inv_s:'Send a link',cn_t_img:'Tree image',cn_t_img_s:'Family only',
+cn_other:'+ Another tree',cn_local:'📱 Saved on this device. Once a server is connected, the whole clan sees and edits it together.',cn_sync:'☁️ The whole clan sees the same tree',
+cn_f_add_ch:'Add a child of {x}',cn_f_add_sp:'Add a spouse of {x}',cn_f_add_up:'Add a parent of {x} (generation above)',cn_f_edit:'Edit details',cn_f_n:'Full name',cn_f_n_ph:'e.g. Nguyen Van An',
+cn_m:'Male',cn_f:'Female',cn_o:'Birth order (for seniority)',cn_o1:'Eldest',cn_ox:'No. {n}',cn_mo:'Child of which spouse',cn_wo:'Spouse no.',cn_by:'Birth year',cn_bd:'Birthday (for reminders, optional)',
+cn_dead:'Passed away',cn_gio:'Memorial day (lunar)',cn_day:'Day',cn_month:'Month',cn_dy:'Year of death',cn_ph:'Phone',cn_addr:'Lives in',cn_addr_ph:'e.g. Que Vo, Bac Ninh',
+cn_photo:'📷 Portrait',cn_story:'📖 Stories & memories',cn_story_ph:'Where they grew up, their work, how they met, favourite dish, advice for the grandchildren…',cn_pics:'🖼️ Old photos (up to 4)',
+cn_save:'Save',cn_need_n:'Enter a name',cn_del:'Remove from tree',cn_del_q:'Tap again to remove',cn_del_no:'This person still has children or a spouse in the tree. Remove them first.',cn_saved:'Saved for the whole clan',
+cn_p_gen:'Gen {g} · {r}',cn_p_chi:'Branch of {x}',cn_p_canh:'sub-branch of {x}',cn_call_me:'You call them',cn_self:'and call yourself',cn_its_me:'🙋 This is me',cn_is_me:'✓ This is you',
+cn_par:'Parents',cn_sps:'Spouse',cn_chs:'Children ({n})',cn_born:'Born {x}',cn_age:'{x} years old',cn_bday:'🎂 Birthday {d}/{m} · {w}',cn_gio_l:'🕯️ Memorial {d}/{m} lunar · this year on {s} ({w})',
+cn_live:'📍 {x}',cn_callb:'📞 Call',cn_zalo:'💬 Zalo',cn_to_fam:'🕯️ Add to our home memorial calendar',cn_in_fam:'✓ In our home memorial calendar',cn_xh_with:'🧭 What do we call each other?',
+cn_story_none:'No stories yet. Ask the elders and write them down here so later generations know.',cn_upd:'Updated by {x}',cn_edit_p:'✏️ Edit',
+cn_cal_t:'Memorials, birthdays & clan events',cn_cal_s:'Lunar dates are converted every year from the tree.',cn_cal_none:'Nothing yet. Enter memorial days and birthdays in each profile and they appear here.',
+cn_ev_add:'+ Add a clan event',cn_ev_q:['Clan founder memorial','Qingming grave visit','Year-end clan memorial','New year clan meeting','Longevity celebration'],cn_ev_n:'Event name',cn_am:'Lunar',cn_duong:'Solar',cn_add:'Add',
+cn_gio_of:'Memorial of {x}',cn_sn_of:'Birthday of {x}',cn_remind:'📣 Remind the clan',cn_rem_msg:'{i} {n}: {s} ({w}). Please remember!',cn_rem_ok:'Reminder posted in the clan chat',cn_ev_rm:'Remove',
+cn_xh_t:'What to call each other',cn_xh_s:'Pick two people. Vietnamese kinship follows branch seniority, not age.',cn_xh_a:'First person',cn_xh_b:'Second person',cn_swap:'⇅ Swap',
+cn_xh_res:'{a} calls {b}',cn_xh_self:'and says “I” as',cn_xh_root:'Common ancestor: {x}',cn_xh_gen:'{a} gen {g}, {b} gen {h}',cn_xh_vai:'Branch {y} is senior to branch {x}, so {y}’s side ranks higher even if younger.',cn_xh_vai2:'Branch {x} is senior to branch {y}, so {x}’s side ranks higher even if younger.',
+cn_xh_nolink:'These two are not connected in the tree yet.',cn_xh_note:'Families and regions differ a little. Pick a region above to see the familiar form.',cn_reg_bac:'North',cn_reg_trung:'Central',cn_reg_nam:'South',cn_reg_n_bac:'North: father’s younger siblings are chú / cô, mother’s are cậu / dì, parents’ elder siblings are bác.',cn_reg_n_trung:'Central (Huế, Nghệ Tĩnh): cô becomes O, grandparents ôn mệ, mother mạ, husband of O / dì is dượng, cậu’s wife is mự.',cn_reg_n_nam:'South: titles carry birth rank (eldest is Hai: bác Hai, chú Ba, cô Tư…), parents are ba má, husband of cô / dì is dượng.',cn_arrow:'🏹 Tap 2 boxes to ask',cn_arrow_s:'Tap the first box, then the second, to see what they call each other (dragging an arrow still works). Turn this off to tap-open profiles.',cn_arrow_pick:'Picked {x}. Now tap the person to ask about.',cn_ar_t:'What to call each other',cn_dd:'Date of death (if known)',cn_fav:'❤️ Favourites',cn_fav_an:'Favourite food',cn_fav_mac:'Likes to wear',cn_fav_so:'Hobbies',cn_fav_nhac:'Favourite songs',cn_fav_an_ph:'Favourite food',cn_fav_mac_ph:'Likes to wear',cn_fav_so_ph:'Hobbies',cn_fav_nhac_ph:'Favourite songs / music',cn_i_b:'Born',cn_i_d:'Died',cn_i_age:'Lived {x} years',cn_wall:'Notes & memories from everyone ({n})',cn_wall_s:'Anyone in the family can write: wishes, thanks, a lovely memory with this person.',cn_wall_s_d:'Write a memory or tribute for a loved one who has passed.',cn_wall_ph:'Write a note or a lovely memory for {x}…',cn_wall_ph_d:'Write a memory or tribute…',cn_wall_send:'💌 Send',cn_wall_ok:'Sent, the whole family can see it',cn_wall_bad:'Please rephrase your note',cn_arrow_s2:'Drag an arrow between any two boxes to see what they call each other. Tap a box to open the profile.',cn_path:'Link',cn_inlaw:'({x})',cn_ar_kids:'Children of the two families',cn_ar_kid_row:'{a}’s child calls {b} {t}, says “I” as {s}',cn_ar_prof:'Open {x}’s profile',cn_xh_same:'Pick two different people.',
+cn_quiz:'🎯 Quiz: what do you call them?',cn_quiz_q:'What does {a} call {b}?',cn_quiz_ok:'✓ Correct!',cn_quiz_no:'Not quite, it is “{x}”',cn_quiz_next:'Next',cn_quiz_sc:'{a}/{b} right',cn_quiz_need:'Needs at least 4 connected people.',
+cn_tet_t:'Who you will meet this Tết',cn_tet_s:'Learn faces, names and titles before visiting home.',cn_tet_need:'Pick your box in the tree first.',
+cn_tet_learn:'🙈 Practice: hide titles',cn_tet_show:'Tap to see',cn_tet_wife:'Spouse: {x}',cn_tet_kids:'{n} children',cn_tet_far:'More distant',
+cn_inv_title:'Invite relatives to “{x}”',cn_inv_s:'Send the link to the family chat. Whoever taps it sees the tree, picks their box and joins the clan chat.',cn_inv_msg:'Join “{x}” to see our family tree, where your family sits, what to call each other and the memorial days: {u}',
+cn_inv_local:'No server yet, so people see the tree as of now and cannot edit together.',cn_inv_btn:'📨 Send invite link',
+cn_claim_none:'I am not in the tree yet',cn_claim_none_s:'Find your father or mother and tap “+ Add child” to add yourself.',cn_search:'Search names…',cn_claimed:'Marked you in the tree',
+cn_img_t:'Family tree image',cn_img_s:'This image has relatives’ names. Share it only within the family, not publicly.',cn_img_save:'⬇️ Save image',cn_img_send:'📨 Send to relatives',cn_img_foot:'Family only · United family',
+cn_chat_n:'💬 {x}',cn_to_tree:'🌳 Family tree',cn_leave:'Leave this tree on this device',cn_leave_q:'Tap again to leave. Data on this device will be removed.',cn_list_none:'No families yet.',cn_fam_of:'Family of {x}',cn_list_search:'Search relatives…'});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.qkhero.clan{background:#8c3b1e;color:#fff}.qkhero.clan .z{background:#fff}
+.clchips{display:flex;gap:6px;overflow:auto;margin:6px 0 4px;padding-bottom:2px}.clchips button{flex:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:7px 12px;font-size:13px;cursor:pointer}.clchips button.on{background:#8c3b1e;border-color:#8c3b1e;color:#fff}
+.cltabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.cltabs button{border:0;border-radius:12px;padding:10px;background:var(--bg2);color:var(--ink);font-weight:700;cursor:pointer}.cltabs button.on{background:var(--ink);color:var(--bg)}
+.cltool{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.cltool button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer;min-width:34px}.cltool button.on{background:#8c3b1e;color:#fff;border-color:#8c3b1e}
+.clwrap{overflow:auto;max-height:68vh;border:1.5px solid var(--line);border-radius:16px;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(140,59,30,.05) 23px 24px),var(--bg);padding:10px 6px 16px;-webkit-overflow-scrolling:touch}
+.cltree{width:max-content;min-width:100%;margin:0 auto}.cltree ul{display:flex;justify-content:center;padding:18px 0 0;margin:0;position:relative}
+.cltree li{list-style:none;position:relative;padding:18px 5px 0;display:flex;flex-direction:column;align-items:center}
+.cltree li::before,.cltree li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:18px;border-top:2px solid #b08a76}.cltree li::after{right:auto;left:50%;border-left:2px solid #b08a76}
+.cltree li:only-child::before,.cltree li:only-child::after{display:none}.cltree li:only-child{padding-top:0}
+.cltree li:first-child::before,.cltree li:last-child::after{border:0 none}.cltree li:last-child::before{border-right:2px solid #b08a76;border-radius:0 10px 0 0}.cltree li:first-child::after{border-radius:10px 0 0 0}
+.cltree ul ul::before{content:'';position:absolute;top:0;left:50%;border-left:2px solid #b08a76;height:18px}.cltree>ul{padding-top:0}.cltree>ul>li{padding-top:0}.cltree>ul>li::before,.cltree>ul>li::after{display:none}
+.clf{border:2px dashed rgba(140,59,30,.35);border-radius:16px;padding:6px 6px 4px;background:rgba(255,248,240,.6);position:relative}.clf.path{border:2.5px solid #e0a100;background:#fff8e1}
+.clgt{font-size:10px;font-weight:800;color:#8c3b1e;text-transform:uppercase;letter-spacing:.3px;text-align:left;margin:0 2px 4px;white-space:nowrap}
+.clcp{display:flex;align-items:center;gap:3px;justify-content:center}.clamp{font-size:13px;color:#b08a76}
+.clb{width:104px;border-radius:12px;border:2px solid;padding:6px 4px 5px;cursor:pointer;text-align:center;font-size:12px;line-height:1.2;color:#1d1a2b;position:relative;background:#fff}
+.clb.m{background:#ffe3e3;border-color:#e03131}.clb.f{background:#e3f0ff;border-color:#1c7ed6}.clb.dead{filter:saturate(.55)}.clb.me{box-shadow:0 0 0 3px #e0a100}
+.clb b{display:block;font-size:12.5px;word-break:break-word}.clb small{display:block;color:#5b5670;font-size:10.5px;margin-top:1px}.clb em{display:inline-block;font-style:normal;font-weight:800;font-size:10.5px;background:#1d1a2b;color:#fff;border-radius:99px;padding:1px 7px;margin-top:3px}
+.clb .cla,.clav{width:34px;height:34px;border-radius:50%;margin:0 auto 3px;display:grid;place-items:center;font-weight:800;color:#fff;overflow:hidden;font-size:15px}.clb.m .cla{background:#e03131}.clb.f .cla{background:#1c7ed6}.clb .cla img,.clav img{width:100%;height:100%;object-fit:cover}
+.clb .yo{position:absolute;top:-8px;right:-6px;background:#e0a100;color:#1d1a2b;font-size:10px;font-weight:800;border-radius:99px;padding:1px 6px}
+.cladd{border:2px dashed #b08a76;background:transparent;color:#8c3b1e;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;padding:8px 6px;min-width:44px}.cladd.sp{width:34px;height:52px;padding:0;font-size:18px;min-width:0}
+.clk{font-size:10.5px;color:#8c3b1e;margin-top:3px;display:flex;justify-content:center;gap:6px;align-items:center}.clk button{border:0;background:none;color:#8c3b1e;font-size:10.5px;cursor:pointer;text-decoration:underline;padding:0}
+.clhead{display:flex;gap:12px;align-items:center;margin:4px 0 8px}.clhead .clav{width:76px;height:76px;font-size:30px;margin:0;flex:none}.clhead.m .clav{background:#e03131}.clhead.f .clav{background:#1c7ed6}
+.clcall{background:#1d1a2b;color:#fff;border-radius:16px;padding:12px 14px;margin:10px 0}.clcall b{font-size:26px;display:inline-block;margin:0 4px}.clcall small{display:block;opacity:.8;font-size:12px;margin-top:4px}
+.clppl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.clppl button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 10px;font-size:13px;cursor:pointer}.clppl button.m{border-color:#e03131}.clppl button.f{border-color:#1c7ed6}
+.clstory{white-space:pre-wrap;background:#fff8e1;color:#3b2a00;border-radius:14px;padding:12px;font-size:15px;line-height:1.5}
+.clpics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.clpics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:pointer;filter:sepia(.15)}
+.clfam{background:var(--bg2);border-radius:14px;padding:10px 12px;margin:6px 0;display:flex;gap:10px;align-items:center}.clfam .x{flex:1;min-width:0}.clfam .x small{display:block;color:var(--mut)}.clfam .tag{font-size:11px;font-weight:800;background:#1d1a2b;color:#fff;border-radius:99px;padding:2px 8px}
+.clxr{background:linear-gradient(135deg,#8c3b1e,#c2552a);color:#fff;border-radius:20px;padding:16px;margin:12px 0;text-align:center}.clxr .big{color:#fff;font-size:40px;font-weight:900;line-height:1.1;margin:6px 0}.clxr p{margin:4px 0;opacity:.95}
+.clxr .sub{background:rgba(255,255,255,.16);border-radius:12px;padding:8px;margin-top:10px;font-size:14px}
+.cltet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cltc{background:var(--bg2);border-radius:16px;padding:10px;text-align:center;cursor:pointer;border:0;color:var(--ink)}
+.cltc .clav{width:64px;height:64px;font-size:26px;margin:0 auto 6px}.cltc.m .clav{background:#e03131}.cltc.f .clav{background:#1c7ed6}.cltc .tt{font-size:22px;font-weight:900;color:#8c3b1e;margin:2px 0}.cltc small{display:block;color:var(--mut);font-size:12px}
+.cltc.hide .tt{filter:blur(7px)}.clsx{display:flex;gap:6px}.clsx button{flex:1;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}.clsx button.on.m{border-color:#e03131;background:#ffe3e3;color:#1d1a2b}.clsx button.on.f{border-color:#1c7ed6;background:#e3f0ff;color:#1d1a2b}
+.clwrap.arrow .clb,.clwrap.arrow .clb *{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.clb.pick{outline:3px dashed #e0a100;outline-offset:2px}.clb.tgt{transform:scale(1.08);box-shadow:0 0 0 4px #e0a100}
+#clarw{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:60}#clwrap{position:relative}
+.clb.arA{box-shadow:0 0 0 4px #e0a100;transform:scale(1.06);z-index:2}.clb.arB,.clb.tgt{box-shadow:0 0 0 4px #1f9d6b;background:#d5f2e5;transform:scale(1.08);z-index:2}
+.clarp{position:absolute;left:0;top:0;pointer-events:none;z-index:3;overflow:visible}.clarp path{animation:clda 1s linear infinite}@keyframes clda{to{stroke-dashoffset:-24}}
+.cllab{position:absolute;transform:translate(-50%,-50%);background:#1d1a2b;color:#fff;font-weight:800;border-radius:99px;padding:3px 10px;font-size:13px;white-space:nowrap;pointer-events:none;z-index:4;box-shadow:0 3px 10px rgba(0,0,0,.25);border:2px solid #e0a100}
+.cllab small{font-weight:600;opacity:.8;font-size:11px;margin-left:4px}#clarl{position:fixed;z-index:61;transform:translate(-50%,-190%)}
+.clfav{display:grid;gap:6px}.clfav div{display:flex;justify-content:space-between;gap:10px;background:var(--bg2);border-radius:12px;padding:9px 12px}.clfav span{color:var(--mut);flex:none}.clfav b{text-align:right}
+.clnote{background:#fff4e6;color:#3b2a00;border-radius:14px;padding:10px 12px;margin:8px 0;border-left:4px solid #e0a100}.clnote p{margin:0;white-space:pre-wrap;font-size:15px;line-height:1.45}.clnote small{color:#8a6d3b}
+.clnb{display:inline-block;font-size:10px;font-weight:800;color:#8c3b1e;margin-top:2px}
+.clq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.clq button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px;font-weight:800;font-size:16px;cursor:pointer}.clq button.ok{border-color:#1f9d6b;background:#d5f2e5}.clq button.no{border-color:#d6336c;background:#ffe0e8}
+</style>`);
+/* ---- Dữ liệu ---- */
+const CLS=()=>S.clans||(S.clans={list:[],cur:null});
+const CL=()=>{const s=CLS();return s.list.find(c=>c.id===s.cur)||s.list[0]||null};
+const clP=(c,id)=>id?c.ps.find(p=>p.id===id):null;
+const clIdx=(c,p)=>c.ps.indexOf(p);
+const clKids=(c,p)=>c.ps.filter(x=>x.pa===p.id).sort((a,b)=>clSenCmp(c,a,b));
+const clSps=(c,p)=>c.ps.filter(x=>x.sp===p.id).sort((a,b)=>(a.wo||1)-(b.wo||1));
+const clRoots=c=>c.ps.filter(p=>!p.pa&&!p.sp);
+function clSenCmp(c,a,b){return ((a.o||99)-(b.o||99))||((a.by||9999)-(b.by||9999))||(clIdx(c,a)-clIdx(c,b))}
+const clAnchor=(c,p)=>(p&&p.sp&&clP(c,p.sp))||p;
+function clAnc(c,p){const a=[];let x=p,k=0;while(x&&k<40){a.push(x);x=x.pa?clP(c,x.pa):null;k++}return a}
+const clGen=(c,p)=>clAnc(c,clAnchor(c,p)).length;
+const clShort=n=>String(n||'').trim().split(/\s+/).pop();
+const clYears=p=>p.dead?((p.by||'?')+'–'+(p.dy||'?')):(p.by?t('cn_born',{x:p.by}):'');
+const clAv=(p,cls='clav')=>`<span class="${cls}">${p.img?`<img src="${p.img}" alt="">`:esc(clShort(p.n).slice(0,1).toUpperCase())}</span>`;
+const clGTag=g=>g===1?t('cn_g1'):t('cn_gx',{g,r:t('cn_r')[g-1]||('#'+g)});
+const clNow=()=>new Date().getFullYear();
+function clDesc(c,p){const out=[];const st=[p];while(st.length){const x=st.pop();clKids(c,x).forEach(k=>{out.push(k);clSps(c,k).forEach(s=>out.push(s));st.push(k)})}return out}
+/* ---- Xưng hô / vai vế ---- */
+const CLSPM={'bác':'bác','chú':'thím','cô':'chú*','cậu':'mợ','dì':'chú*','anh':'chị dâu','chị':'anh rể'};
+const CLEN={'bố':'father','mẹ':'mother','dì':'stepmother / aunt','dượng':'stepfather','ông nội':'paternal grandfather','bà nội':'paternal grandmother','ông ngoại':'maternal grandfather','bà ngoại':'maternal grandmother','cụ':'great-grandparent','kỵ':'great-great-grandparent','tổ':'ancestor',
+ 'con':'child','con dâu':'daughter-in-law','con rể':'son-in-law','cháu':'grandchild / niece / nephew','cháu nội':'grandchild (son’s child)','cháu ngoại':'grandchild (daughter’s child)','cháu dâu':'grandchild’s / nephew’s wife','cháu rể':'grandchild’s / niece’s husband','chắt':'great-grandchild','chít':'great-great-grandchild','chút':'5th-generation descendant',
+ 'anh':'older brother / cousin','chị':'older sister / cousin','em':'younger sibling / cousin','chị dâu':'older brother’s wife','anh rể':'older sister’s husband','em dâu':'younger brother’s wife','em rể':'younger sister’s husband',
+ 'bác':'uncle / aunt (parent’s senior side)','chú':'uncle (father’s younger brother / aunt’s husband)','cô':'aunt (father’s younger sister)','thím':'aunt (chú’s wife)','cậu':'uncle (mother’s younger brother)','mợ':'aunt (cậu’s wife)','vợ':'wife','chồng':'husband'};
+function clEn(vi){if(CLEN[vi])return CLEN[vi];const m=/^(ông|bà) (.+)$/.exec(vi);if(m)return (m[1]==='ông'?'grand-':'grand-')+(CLEN[m[2]]||m[2]);return vi}
+/* Cách gọi theo vùng miền. Nội bộ: 'chú*' = chồng của cô / dì (Bắc: chú, Trung / Nam: dượng) */
+const CLREG={trung:{'bố':'ba / bọ','mẹ':'mạ','cô':'O','chú*':'dượng','mợ':'mự','cụ':'cố'},nam:{'bố':'ba','mẹ':'má','chú*':'dượng','cụ':'cố'}};
+const CLORD=['Hai','Ba','Tư','Năm','Sáu','Bảy','Tám','Chín','Mười'];
+const clReg=()=>CLS().reg||'bac';
+function clRT(tm,B,reg){if(!tm)return '';reg=reg||clReg();const c=CL();let pre='',base=tm;const m=/^(ông|bà) (.+)$/.exec(tm);if(m&&!/^(ông|bà) (nội|ngoại)$/.test(tm)){pre=m[1];base=m[2]}
+ const M=CLREG[reg]||{};let out=M[tm]||M[base]||base.replace('*','');
+ if(reg==='trung'){if(pre)pre=pre==='ông'?'ôn':'mệ';if(/^(ông|bà) (nội|ngoại)$/.test(tm))out=(tm[0]==='ô'?'ôn ':'mệ ')+tm.split(' ')[1]}
+ if(base==='cụ'&&reg!=='bac'&&B)out=(reg==='trung'?(B.g==='f'?'mệ ':'ôn '):(B.g==='f'?'bà ':'ông '))+'cố';
+ if(reg==='nam'&&c&&B&&['bác','chú','cô','cậu','dì','thím','mợ','chú*'].includes(base)){const an=clAnchor(c,B);if(an&&an.o&&an.o<=9)out+=' '+CLORD[an.o-1]}
+ return (pre?pre+' ':'')+out}
+const clTerm=(k,reg)=>{if(!k)return '';const v=clRT(k.t,k.B,reg);return S.lang==='vi'?v:v+' ('+clEn(k.t.replace('*',''))+')'};
+const clRegBar=()=>`<div class="clsx" style="margin:8px 0">${['bac','trung','nam'].map(r=>`<button class="${clReg()===r?'on m':''}" data-clreg="${r}">${t('cn_reg_'+r)}</button>`).join('')}</div>`;
+function clKin(c,A,B){const r=clKin0(c,A,B);if(r){r.A=A;r.B=B}return r}
+function clKin0(c,A,B){if(!A||!B)return null;if(A.id===B.id)return {t:S.lang==='vi'?'chính mình':'self'};
+ const a=clAnchor(c,A),b=clAnchor(c,B),Bsp=B!==b,fB=B.g==='f';
+ if(a===b){if(B===b)return {t:fB?'vợ':'chồng',same:1};if(A===a)return {t:fB?'vợ':'chồng',same:1};return {t:(B.wo||1)<(A.wo||1)?'chị':'em',same:1}}
+ const ca=clAnc(c,a),cb=clAnc(c,b);let i=-1,j=-1;for(let x=0;x<ca.length;x++){const y=cb.indexOf(ca[x]);if(y>=0){i=x;j=y;break}}
+ if(i<0)return null;const lca=ca[i],dg=i-j;let tm='';
+ const suf=s=>s+(fB?' dâu':' rể');
+ if(j===0){/* B (hoặc vợ/chồng của B) là tổ tiên trực hệ của A */
+  if(i===1){if(Bsp){tm=(A.mo&&A.mo!==B.id&&A.sp!==b.id)?(fB?'dì':'dượng'):(fB?'mẹ':'bố')}else tm=fB?'mẹ':'bố'}
+  else if(i===2)tm=(fB?'bà ':'ông ')+(ca[1].g==='f'?'ngoại':'nội');else tm=i===3?'cụ':i===4?'kỵ':'tổ'}
+ else if(i===0){const d=['','con','cháu','chắt','chít','chút'][Math.min(j,5)];tm=j===2&&!Bsp?(cb[1].g==='f'?'cháu ngoại':'cháu nội'):d;if(Bsp)tm=suf(d)}
+ else{const x=ca[i-1],y=cb[j-1],bOld=clSenCmp(c,y,x)<0;
+  if(dg===0){let base=bOld?(b.g==='f'?'chị':'anh'):'em';tm=Bsp?(base==='em'?(fB?'em dâu':'em rể'):CLSPM[base]):base}
+  else if(dg===1||dg===2){const side=ca[dg].g==='f'?'ngoai':'noi';let base=bOld?'bác':side==='noi'?(b.g==='f'?'cô':'chú'):(b.g==='f'?'dì':'cậu');if(Bsp)base=CLSPM[base];tm=dg===2?(fB?'bà ':'ông ')+base:base}
+  else if(dg>2)tm=dg===3?'cụ':'kỵ';
+  else{const d=dg>=-2?'cháu':dg===-3?'chắt':'chít';tm=Bsp?suf(d):d}
+  return {t:tm,lca,i,j,x,y,bOld,dg}}
+ return {t:tm,lca,i,j,dg}}
+/* Đường nối giữa 2 người (qua tổ tiên chung), và nhãn thông gia: bố chồng, mẹ vợ… */
+function clPath(c,k){if(!k||!k.lca||!k.A||!k.B)return '';const a=clAnchor(c,k.A),b=clAnchor(c,k.B),ca=clAnc(c,a).slice(0,(k.i||0)+1),cb=clAnc(c,b).slice(0,(k.j||0)).reverse();
+ const nm=p=>esc(clShort(p.n));return (k.A!==a?nm(k.A)+' ⚭ ':'')+ca.concat(cb).map(nm).join(' → ')+(k.B!==b?' ⚭ '+nm(k.B):'')}
+function clInlaw(c,k){if(!k||!k.A||!k.B||k.same)return '';const a=clAnchor(c,k.A);if(k.A===a||k.j!==0||k.i!==1)return '';return t('cn_inlaw',{x:clRT(k.t,k.B)+' '+(k.A.g==='f'?(S.lang==='vi'?'chồng':'(husband’s side)'):(S.lang==='vi'?'vợ':'(wife’s side)'))})}
+/* Chi / cành: con của gốc (chi), cháu của gốc (cành) */
+function clChi(c,p){const ch=clAnc(c,clAnchor(c,p)).reverse();return {chi:ch[1]||null,canh:ch[2]||null}}
+/* ---- Lưu & đồng bộ ---- */
+const CLFAV=['an','mac','so','nhac'],CLFAVI={an:'🍲',mac:'👔',so:'🌿',nhac:'🎵'};
+const clCfg=c=>({n:c.name,side:c.side,gid:c.gid||'',evs:c.evs||[]});
+function clApply(c,o){if(!o)return;if(o.n)c.name=String(o.n).slice(0,60);if(['noi','ngoai','khac'].includes(o.side))c.side=o.side;if(o.gid&&!c.gid){c.gid=String(o.gid);clGroupJoin(c)}
+ if(Array.isArray(o.evs))c.evs=o.evs.slice(0,30).map(e=>({id:String(e.id),n:String(e.n||'').slice(0,50),d:+e.d||1,m:+e.m||1,cal:e.cal==='duong'?'duong':'am'}))}
+const clClean=o=>{if(!o||!o.id||!o.n)return null;const p={id:String(o.id),n:String(o.n).slice(0,50),g:o.g==='f'?'f':'m'};
+ ['pa','sp','mo','ph','addr','up','bd','dd'].forEach(k=>{if(o[k])p[k]=String(o[k]).slice(0,k==='addr'?60:40)});if(o.fav&&typeof o.fav==='object'){const f={};CLFAV.forEach(k=>{if(o.fav[k])f[k]=String(o.fav[k]).slice(0,120)});if(Object.keys(f).length)p.fav=f}['o','wo','by','dy','gd','gm'].forEach(k=>{if(+o[k])p[k]=+o[k]});if(o.dead)p.dead=1;
+ if(o.note)p.note=String(o.note).slice(0,3000);if(typeof o.img==='string'&&o.img.startsWith('data:image/'))p.img=o.img;if(Array.isArray(o.pics))p.pics=o.pics.filter(x=>typeof x==='string'&&x.startsWith('data:image/')).slice(0,4);return p};
+function clPut(c,p){p.up=c.me||S.user.name||'';const i=c.ps.findIndex(x=>x.id===p.id);if(i<0)c.ps.push(p);else c.ps[i]=p;save();
+ if(c.cl===2&&CLOUD.on)CLOUD.be.set('clans/'+c.id+'/items/'+p.id,{k:'p',j:cJ(p),by:CLOUD.uid,at:Date.now()}).catch(e=>console.warn('cloud clan put',e))}
+function clDelP(c,id){c.ps=c.ps.filter(x=>x.id!==id);if(c.me===id)c.myPid=null;save();if(c.cl===2&&CLOUD.on)CLOUD.be.del('clans/'+c.id+'/items/'+id).catch(e=>console.warn('cloud clan del',e))}
+function clSet(c){save();if(c.cl===2&&CLOUD.on)CLOUD.be.set('clans/'+c.id,{j:cJ(clCfg(c)),at:Date.now()},true).catch(e=>console.warn('cloud clan set',e))}
+function clMem(c){if(c.cl===2&&CLOUD.on)cMy('clans/'+c.id+'/mem',{n:String(c.me||S.user.name||'?').slice(0,40),pid:c.myPid||''})}
+async function clUp(c){if(!CLOUD.on||c.cl||c.demo)return;c.cl=1;
+ try{await CLOUD.be.set('clans/'+c.id,{owner:CLOUD.uid,at:Date.now(),j:cJ(clCfg(c))});await CLOUD.be.set('clans/'+c.id+'/mem/'+CLOUD.uid,{n:String(c.me||'?').slice(0,40),pid:c.myPid||'',by:CLOUD.uid,at:Date.now()},true);
+  c.cl=2;save();c.ps.slice().forEach(p=>clPut(c,p));(c.notes||[]).forEach(n=>cAdd('clans/'+c.id+'/notes',{pid:n.pid,n:n.n,x:n.x}));c.notes=[];clWatch(c)}catch(e){c.cl=0;console.warn('cloud clan',e)}}
+function clWatch(c){if(!CLOUD.on||c.cl!==2)return;const id=c.id;
+ if(!CLOUD.w['cd'+id])CLOUD.w['cd'+id]=CLOUD.be.watchDoc('clans/'+id,d=>{if(d){clApply(c,cP(d.j));clR()}});
+ cWatch('ci'+id,'clans/'+id+'/items',list=>{c.ps=list.map(x=>clClean(cP(x.j))).filter(Boolean);clR()},{where:['k','==','p']});
+ cWatch('cn'+id,'clans/'+id+'/notes',list=>{c.notes=list.filter(x=>x.pid&&x.x).map(x=>({id:x._id,pid:String(x.pid),n:String(x.n||'?').slice(0,40),x:String(x.x).slice(0,500),at:+x.at||0,by:x.by,mine:x.by===CLOUD.uid?1:0}));clR()},{order:['at','asc'],limit:500});
+ cWatch('cm'+id,'clans/'+id+'/mem',list=>{c.mem=list.map(x=>({n:String(x.n||'?').slice(0,40),pid:String(x.pid||'')}));clR()})}
+let clRTm=0;function clR(){save();if(!String(view).startsWith("clan"))return;clearTimeout(clRTm);clRTm=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('#main').contains(a))return;if($('#modal').classList.contains('on'))return;render()},250)}
+/* Nhóm chat họ = một nhóm chat bình thường, gắn với sơ đồ */
+function clGroup(c){return c.gid?S.social.groups.find(g=>g.id===c.gid):null}
+function clGroupMake(c){if(clGroup(c))return clGroup(c);const g={id:c.gid||('g'+uid()),name:String(c.name).slice(0,40),chat:[],members:[],streak:0,ch:{goal:10,done:0,ok:0},votes:[],clan:c.id};
+ S.social.groups.push(g);c.gid=g.id;save();if(CLOUD.on&&!c.demo&&typeof grUp==='function')grUp(g);return g}
+async function clGroupJoin(c){if(!c.gid)return;let g=clGroup(c);if(g){g.clan=c.id;return}
+ if(CLOUD.on&&CLOUD.cfg()){try{await cOpen('j',c.gid)}catch(e){console.warn('clan group join',e)}g=clGroup(c);if(g){g.clan=c.id;save();return}}
+ S.social.groups.push({id:c.gid,name:String(c.name).slice(0,40),chat:[],members:[],streak:0,ch:{goal:10,done:0,ok:0},votes:[],clan:c.id});save()}
+function clPost(c,x){const g=clGroupMake(c);if(g.cl===2&&CLOUD.on)cAdd('groups/'+g.id+'/msgs',{n:S.user.name,x:x.slice(0,300)});else{g.chat.push({n:'me',x:x.slice(0,300),t:Date.now()});save()}return g}
+/* ---- Tạo / mẫu / vào họ ---- */
+let clArPick=null,clUi={tab:'tree',edit:null,z:1,fold:{},scr:0,side:'noi',arrow:false},clInv=null,clE=null,clLeave=false,clDelQ=null,clXH={a:null,b:null},clQz=null,clTetHide=false,clLQ='';
+function clNew(o){const s=CLS(),c={id:'c'+uid()+uid(),name:o.name,side:o.side||'noi',me:o.me||S.user.name||'',myPid:null,ps:[],evs:[],gid:'',cl:0,at:Date.now(),demo:o.demo?1:0};s.list.push(c);s.cur=c.id;return c}
+function clCreate(){const n=($('#cln')?.value||'').trim(),a=($('#cla')?.value||'').trim(),b=($('#clb')?.value||'').trim();if(!n||(!a&&!b)){toast(t('cn_need'));return}
+ const c=clNew({name:n.slice(0,60),side:clUi.side,me:($('#clme')?.value||'').trim().slice(0,40)});let r=null;
+ if(a){r={id:uid(),n:a.slice(0,50),g:'m'};c.ps.push(r)}if(b){const w={id:uid(),n:b.slice(0,50),g:'f'};if(r){w.sp=r.id;w.wo=1}c.ps.push(w)}
+ clUi.edit=true;clGroupMake(c);save();go('clan');if(CLOUD.on)clUp(c)}
+function clDemo(){const c=clNew({name:t('cn_demo_n'),side:'noi',me:S.user.name,demo:1});const P=(n,g,o)=>{const p={id:uid(),n,g,...o};c.ps.push(p);return p};
+ const ce=P('Nguyễn Văn Chế','m',{by:1920,dead:1,dy:1995,gd:12,gm:3,fav:{an:'Cá kho tương, rượu nếp',mac:'Áo the, khăn xếp ngày Tết',so:'Đánh cờ tướng, trồng cau',nhac:'Chèo'},addr:'Quế Võ, Bắc Ninh',note:'Cụ làm nghề dệt, nuôi 4 người con ăn học. Cụ hay dặn: “Anh em trong nhà phải bảo ban nhau, đừng để người ngoài cười.”'});
+ P('Trần Thị Mơ','f',{sp:ce.id,wo:1,by:1924,dead:1,dy:2008,gd:8,gm:10,fav:{an:'Bánh đa cua, chè con ông',mac:'Áo cánh nâu, khăn mỏ quạ',so:'Têm trầu, hát quan họ'},note:'Cụ bà nấu bánh đa cua ngon nhất làng. Mỗi Tết cụ gói 40 cái bánh chưng chia cho các nhà.'});
+ const an=P('Nguyễn Văn An','m',{pa:ce.id,o:1,by:1945,addr:'Quế Võ, Bắc Ninh',bd:'1945-02-14'});P('Lê Thị Bình','f',{sp:an.id,wo:1,by:1948});
+ const bao=P('Nguyễn Văn Bảo','m',{pa:ce.id,o:2,by:1948,dead:1,dy:2019,gd:20,gm:7});P('Phạm Thị Cúc','f',{sp:bao.id,wo:1,by:1950,addr:'Hà Nội'});
+ const hoa=P('Nguyễn Thị Hoa','f',{pa:ce.id,o:3,by:1951,addr:'Bắc Giang'});P('Đỗ Văn Hùng','m',{sp:hoa.id,wo:1,by:1949});
+ const lan=P('Nguyễn Thị Lan','f',{pa:ce.id,o:4,by:1955,addr:'TP.HCM'});P('Vũ Văn Toàn','m',{sp:lan.id,wo:1,by:1953});
+ const minh=P('Nguyễn Đức Minh','m',{pa:an.id,o:1,by:1970});P('Hoàng Thị Thu','f',{sp:minh.id,wo:1,by:1972});P('Nguyễn Thị Hằng','f',{pa:an.id,o:2,by:1973,addr:'Hà Nội'});
+ const quang=P('Nguyễn Đức Quang','m',{pa:bao.id,o:1,by:1975,addr:'Hà Nội'});P('Mai Thị Hà','f',{sp:quang.id,wo:1,by:1977});
+ P('Đỗ Thị Ngọc','f',{pa:hoa.id,o:1,by:1978});P('Vũ Văn Nam','m',{pa:lan.id,o:1,by:1982,addr:'TP.HCM'});
+ const huy=P('Nguyễn Đức Huy','m',{pa:minh.id,o:1,by:2002});P('Trần Thu Trang','f',{sp:huy.id,wo:1,by:2002});P('Nguyễn Mai Anh','f',{pa:minh.id,o:2,by:2005});
+ const khoa=P('Nguyễn Đức Khoa','m',{pa:quang.id,o:1,by:2000,bd:'2000-12-20'});P('Nguyễn Ngọc Diệp','f',{pa:quang.id,o:2,by:2004});P('Nguyễn Gia Bảo','m',{pa:huy.id,o:1,by:2023});
+ c.myPid=khoa.id;const nt=Date.now();c.notes=[{id:uid(),pid:ce.id,n:'Nguyễn Văn An',x:'Bố dạy con viết chữ đầu tiên bằng que tre trên sân gạch. Con nhớ mãi.',at:nt-864e5*40},{id:uid(),pid:ce.id,n:'Nguyễn Thị Hằng',x:'Ông hay cho cháu ngồi sau xe đạp đi chợ phiên, mua kẹo kéo.',at:nt-864e5*12},{id:uid(),pid:an.id,n:'Nguyễn Đức Khoa',x:'Chúc ông bác mạnh khỏe! Tết này cháu về đánh cờ với ông nhé.',at:nt-864e5*3,mine:1}];c.evs=[{id:uid(),n:t('cn_ev_q')[2],d:15,m:12,cal:'am'},{id:uid(),n:t('cn_ev_q')[3],d:6,m:1,cal:'am'}];clGroupMake(c);save();go('clan')}
+async function clJoin(){const inv=clInv;if(!inv)return;const me=($('#cljn')?.value||'').trim().slice(0,40);if(!me){toast(t('fm_need_name'));$('#cljn')?.focus();return}
+ const s=CLS();let c=s.list.find(x=>x.id===inv.cid);if(!c){c={id:inv.cid,name:String(inv.n||'?').slice(0,60),side:inv.side||'noi',me,myPid:null,ps:(inv.ps||[]).map(clClean).filter(Boolean),evs:[],gid:'',cl:0,at:Date.now()};s.list.push(c);clApply(c,{evs:inv.evs});}
+ s.cur=c.id;c.me=me;clInv=null;history.replaceState(null,'',location.pathname+location.search);
+ if(CLOUD.on&&inv.c){try{await CLOUD.be.set('clans/'+c.id+'/mem/'+CLOUD.uid,{n:me,pid:'',by:CLOUD.uid,at:Date.now()},true);c.cl=2;clWatch(c)}catch(e){console.warn('cloud clan join',e)}}
+ if(inv.gid){c.gid=String(inv.gid);clGroupJoin(c)}save();toast(t('cn_joined',{x:c.name}));go('clan');setTimeout(clClaim,300)}
+/* ---- MH-41 Bắt đầu ---- */
+V.clanstart=()=>{const s=CLS();
+ if(clInv){return `<div style="text-align:center"><div style="font-size:60px">🌳</div><h1 style="font-size:26px;margin:4px 0">${t('cn_inv_t',{x:esc(clInv.n||'?')})}</h1><p class="mut">${t('cn_inv_s',{n:(clInv.ps||[]).length||clInv.np||0})}</p></div>
+  <div class="fmf box"><label>${t('cn_me')}</label><input id="cljn" maxlength="40" value="${esc(S.user.name||'')}"><button class="btn" style="margin-top:12px" data-cljoin>${t('cn_join')}</button></div>`}
+ const sd=clUi.side;
+ return `<h1>🌳 ${t('cn')}</h1><p class="mut">${t('cn_intro')}</p>
+ ${s.list.length?`<h2>${t('cn_mine')}</h2><div class="clchips">${s.list.map(c=>`<button data-clsw="${c.id}">${esc(c.name)}</button>`).join('')}</div>`:''}
+ <button class="btn sec" data-cldemo>${t('cn_demo')}</button>
+ <h2>${t('cn_new')}</h2><div class="fmf box"><label>${t('cn_side')}</label><div class="clsx">${['noi','ngoai','khac'].map(k=>`<button class="${sd===k?'on m':''}" data-clside="${k}">${t('cn_'+k)}</button>`).join('')}</div>
+ <label>${t('cn_name')}</label><input id="cln" maxlength="60" placeholder="${esc(t('cn_name_ph'))}">
+ <p class="note">${t('cn_top')}</p><label>${t('cn_cuong')}</label><input id="cla" maxlength="50" placeholder="${esc(t('cn_cuong_ph'))}"><label>${t('cn_cuba')}</label><input id="clb" maxlength="50" placeholder="${esc(t('cn_cuba_ph'))}">
+ <label>${t('cn_me')}</label><input id="clme" maxlength="40" value="${esc(S.user.name||'')}"><button class="btn" style="margin-top:12px" data-clcreate>${t('cn_create')}</button></div>`};
+/* ---- MH-42 Sơ đồ ---- */
+const clNb=p=>{const c=CL(),n=c?clNotes(c,p.id).length:0;return n?`<span class="clnb">💌 ${n}</span>`:''};
+function clBox(c,p,me){const k=me&&me!==p?clKin(c,me,p):null;return `<button class="clb ${p.g} ${p.dead?'dead':''} ${me===p?'me':''}" data-go="clanp" data-arg="${p.id}" data-pid="${p.id}">${me===p?`<span class="yo">${t('cn_you')}</span>`:''}${clAv(p,'cla')}<b>${p.dead?'🕯️ ':''}${esc(p.n)}</b><small>${esc(clYears(p))}</small>${clNb(p)}${k&&k.t?`<em>${esc(clRT(k.t,p))}</em>`:''}</button>`}
+function clUnit(c,p,g,me,path,ed){const sps=clSps(c,p),kids=clKids(c,p),fold=clUi.fold[p.id];const onP=path.has(p.id);
+ const cp=[clBox(c,p,me)].concat(sps.map(s=>`<span class="clamp">⚭</span>`+clBox(c,s,me))).join('')+(ed?`<button class="cladd sp" title="${esc(t('cn_add_sp'))}" data-cladd="sp:${p.id}">${t('cn_add_sp2')}</button>`:'');
+ const n=clDesc(c,p).length;
+ const head=`<div class="clf ${onP?'path':''}"><div class="clgt">${clGTag(g)}</div><div class="clcp">${cp}</div><div class="clk">${kids.length?t('cn_kids',{n:kids.length}):(p.dead||!sps.length?'':t('cn_nokid'))}${kids.length?` <button data-clfold="${p.id}">${fold?t('cn_unfold',{n}):t('cn_fold')}</button>`:''}</div></div>`;
+ const ch=fold?[]:kids.map(k=>clUnit(c,k,g+1,me,path,ed));if(ed&&!fold)ch.push(`<li><button class="cladd" data-cladd="ch:${p.id}">${t('cn_add_ch')}</button></li>`);
+ return `<li>${head}${ch.length?`<ul>${ch.join('')}</ul>`:''}</li>`}
+function clStats(c){let gm=0,f=0;c.ps.forEach(p=>{if(p.sp)return;gm=Math.max(gm,clGen(c,p));if(clKids(c,p).length||clSps(c,p).length)f++});return {p:c.ps.length,g:gm,f}}
+V.clan=()=>{const s=CLS(),c=CL();if(!c)return V.clanstart();const me=clP(c,c.myPid),st=clStats(c);if(clUi.edit==null)clUi.edit=c.ps.length<4;const ed=clUi.edit;
+ const path=new Set();if(me)clAnc(c,clAnchor(c,me)).forEach(x=>path.add(x.id));
+ let pos='';if(me){const ch=clChi(c,me),r=clRoots(c)[0];pos=`<p style="margin:6px 0">${t('cn_pos',{g:clGen(c,me),r:t('cn_r')[clGen(c,me)-1]||'',x:esc(r?clShort(r.n):''),c:ch.chi&&ch.chi!==clAnchor(c,me)?t('cn_pos_c',{x:esc(ch.chi.n)}):''})}</p>`}
+ const tiles=[['💬','cn_t_chat','data-clchat'],['🕯️','cn_t_cal','data-go="clancal"'],['🧭','cn_t_xh','data-go="clanxh"'],['🧧','cn_t_tet','data-go="clantet"'],['📨','cn_t_inv','data-clinv'],['🖼️','cn_t_img','data-climg']];
+ return `<div class="clchips">${s.list.map(x=>`<button class="${x.id===c.id?'on':''}" data-clsw="${x.id}">${x.side==='noi'?'🏯':x.side==='ngoai'?'🏡':'🌳'} ${esc(x.name)}</button>`).join('')}<button data-go="clanstart">${t('cn_other')}</button></div>
+ <h1 style="margin:6px 0 2px">🌳 ${esc(c.name)}</h1><p class="mut" style="margin:0">${t('cn_'+c.side)} · ${t('cn_stats',st)}</p>${pos}
+ ${me?'':`<button class="btn" style="margin:8px 0" data-clclaim>${t('cn_whoami')}</button>`}
+ <div class="fxt" style="grid-template-columns:repeat(3,minmax(0,1fr))">${tiles.map(([i,k,a])=>`<button ${a}><i>${i}</i><b>${t(k)}</b><span>${t(k+'_s')}</span></button>`).join('')}</div>
+ <div class="cltabs"><button class="${clUi.tab==='tree'?'on':''}" data-cltab="tree">${t('cn_tab_tree')}</button><button class="${clUi.tab==='list'?'on':''}" data-cltab="list">${t('cn_tab_list')}</button></div>
+ ${clUi.tab==='list'?clList(c,me):`<div class="cltool"><button class="${clUi.arrow&&!ed?'on':''}" data-clarrow>${t('cn_arrow')}</button><button class="${ed?'on':''}" data-cledit>${ed?t('cn_edit_on'):t('cn_edit')}</button>${me?`<button data-clwhere>${t('cn_where')}</button>`:''}<span style="flex:1"></span><button data-clz="-">−</button><button data-clz="1">${t('cn_fit')}</button><button data-clz="+">+</button></div>
+ ${ed&&clRoots(c)[0]?`<button class="cladd" style="width:100%;margin-bottom:6px" data-cladd="up:${clRoots(c)[0].id}">${t('cn_add_up')}</button>`:''}
+ <p class="note" style="margin:2px 0 6px">${clArPick?t('cn_arrow_pick',{x:esc((clP(c,clArPick)||{}).n||'')}):t(clUi.arrow&&!ed?'cn_arrow_s':'cn_arrow_s2')}</p><div class="clwrap arrow" id="clwrap"><div class="cltree" style="zoom:${clUi.z}"><ul>${clRoots(c).map(r=>clUnit(c,r,1,me,path,ed)).join('')}</ul></div></div>`}
+ <p class="note">${c.demo?'':t(c.cl===2?'cn_sync':'cn_local')}</p>
+ <button class="lnk" style="margin-top:16px;color:var(--re)" data-clleave>${clLeave?t('cn_leave_q'):t('cn_leave')}</button>`};
+function clList(c,me){const q=fold(clLQ.trim());const fams=c.ps.filter(p=>!p.sp&&(clKids(c,p).length||clSps(c,p).length)).sort((a,b)=>clGen(c,a)-clGen(c,b)||clSenCmp(c,a,b));
+ const hit=p=>!q||[p].concat(clSps(c,p),clKids(c,p)).some(x=>fold(x.n).includes(q));
+ let lastG=0;const rows=fams.filter(hit).map(p=>{const g=clGen(c,p),sps=clSps(c,p),kids=clKids(c,p),k=me&&me!==p?clKin(c,me,p):null,tel=fTel(p.ph||(sps[0]&&sps[0].ph));
+  const hd=g!==lastG?`<div class="fxday">${clGTag(g)}</div>`:'';lastG=g;
+  return hd+`<div class="clfam">${clAv(p)}<div class="x"><b>${t('cn_fam_of',{x:esc((k&&k.t?clRT(k.t,p)+' ':'')+clShort(p.n))})}</b> ${me&&(p===me||sps.includes(me))?`<span class="tag">${t('cn_you')}</span>`:''}
+  <small>${esc([p.n].concat(sps.map(s=>s.n)).join(' – '))}</small><small>${kids.length?t('cn_kids',{n:kids.length})+': '+esc(kids.map(x=>clShort(x.n)+(x.by?' ('+x.by+')':'')).join(', ')):t('cn_nokid')}${p.addr?' · 📍 '+esc(p.addr):''}</small></div>
+  ${tel?`<a class="btn sec sm" style="width:auto;text-decoration:none" href="tel:${esc(tel)}">📞</a>`:''}<button class="btn sec sm" style="width:auto" data-go="clanp" data-arg="${p.id}">›</button></div>`}).join('');
+ return `<input class="inp" id="cllq" placeholder="${esc(t('cn_list_search'))}" value="${esc(clLQ)}" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)">${rows||`<p class="mut">${t('cn_list_none')}</p>`}`}
+/* ---- MH-43 Hồ sơ ---- */
+V.clanp=()=>{const c=CL();if(!c)return V.clanstart();const p=clP(c,arg);if(!p)return V.clan();const me=clP(c,c.myPid),k=me&&me!==p?clKin(c,me,p):null,k2=k?clKin(c,p,me):null;
+ const an=clAnchor(c,p),g=clGen(c,p),ch=clChi(c,p),par=p.pa?[clP(c,p.pa)].concat(clSps(c,clP(c,p.pa))):[],sps=p.sp?[an].concat(clSps(c,an).filter(x=>x!==p)):clSps(c,p),kids=p.sp?clKids(c,an).filter(x=>!x.mo||x.mo===p.id):clKids(c,p);
+ const pp=arr=>`<div class="clppl">${arr.filter(Boolean).map(x=>`<button class="${x.g}" data-go="clanp" data-arg="${x.id}">${x.dead?'🕯️ ':''}${esc(x.n)}${x.by?' · '+x.by:''}</button>`).join('')}</div>`;
+ const tel=fTel(p.ph);let bday='',gio='';
+ if(!p.dead&&p.bd&&/^\d{4}-\d\d-\d\d$/.test(p.bd)){const x=pYmd(p.bd),nx=evNext({cal:'duong',d:x[2],m:x[1]});bday=`<p>${t('cn_bday',{d:x[2],m:x[1],w:inDays(dDiff(fDay(),nx.s))})}</p>`}
+ if(p.dead&&p.gd&&p.gm){const nx=evNext({cal:'am',d:p.gd,m:p.gm});gio=`<p>${t('cn_gio_l',{d:p.gd,m:p.gm,s:dLabel(nx.s),w:inDays(dDiff(fDay(),nx.s))})}</p>`;
+  if(S.fam&&S.fam.fid){const inF=(c.fev||{})[p.id]&&(FX().evs||[]).some(e=>e.id===c.fev[p.id]);gio+=inF?`<p class="mut">${t('cn_in_fam')}</p>`:`<button class="btn sec" style="margin-bottom:6px" data-cltofam="${p.id}">${t('cn_to_fam')}</button>`}}
+ return `<div class="clhead ${p.g}">${clAv(p)}<div><h1 style="margin:0;font-size:24px">${p.dead?'🕯️ ':''}${esc(p.n)}</h1><p class="mut" style="margin:2px 0">${clGTag(g)}${ch.chi&&ch.chi!==an?' · '+t('cn_p_chi',{x:esc(clShort(ch.chi.n))}):''}${ch.canh&&ch.canh!==an?', '+t('cn_p_canh',{x:esc(clShort(ch.canh.n))}):''}</p>
+ <p class="mut" style="margin:0">${esc(clYears(p))}${!p.dead&&p.by?' · '+t('cn_age',{x:clNow()-p.by}):''}</p></div></div>
+ ${k&&k.t?`<div class="clcall">${t('cn_call_me')} <b>${esc(clTerm(k))}</b> ${k2&&k2.t?`${t('cn_self')} <b>${esc(clTerm(k2))}</b>`:''}<small>${t('cn_reg_n_'+clReg())}</small></div>`:''}
+ ${me===p?`<p><span class="pill g">${t('cn_is_me')}</span></p>`:`<button class="btn sec" style="margin-bottom:6px" data-clme="${p.id}">${t('cn_its_me')}</button>`}
+ ${clInfo(p)}${bday}${gio}${p.addr?`<p>${t('cn_live',{x:esc(p.addr)})}</p>`:''}
+ ${tel?`<div class="row"><a class="btn" style="text-decoration:none;display:grid;place-items:center" href="tel:${esc(tel)}">${t('cn_callb')}</a><a class="btn sec" style="text-decoration:none;display:grid;place-items:center" href="https://zalo.me/${esc(tel.replace(/^\+84/,'0'))}" target="_blank" rel="noopener">${t('cn_zalo')}</a></div>`:''}
+ ${par.filter(Boolean).length?`<h3>${t('cn_par')}</h3>${pp(par)}`:''}${sps.length?`<h3>${t('cn_sps')}</h3>${pp(sps)}`:''}${kids.length?`<h3>${t('cn_chs',{n:kids.length})}</h3>${pp(kids)}`:''}
+ ${p.fav?`<h3>${t('cn_fav')}</h3><div class="clfav">${CLFAV.filter(k=>p.fav[k]).map(k=>`<div><span>${CLFAVI[k]} ${t('cn_fav_'+k)}</span><b>${esc(p.fav[k])}</b></div>`).join('')}</div>`:''}
+ <h3>${t('cn_story')}</h3>${p.note?`<div class="clstory">${esc(p.note)}</div>`:`<p class="mut">${t('cn_story_none')}</p>`}
+ ${(p.pics||[]).length?`<h3>${t('cn_pics')}</h3><div class="clpics">${p.pics.map((u,i)=>`<img src="${u}" alt="" data-clpic="${p.id}|${i}">`).join('')}</div>`:''}
+ <div class="row" style="margin-top:14px"><button class="btn" data-cledp="${p.id}">${t('cn_edit_p')}</button>${me&&me!==p?`<button class="btn sec" data-clxh="${p.id}">${t('cn_xh_with')}</button>`:''}</div>
+ <div class="row" style="margin-top:8px">${p.sp?'':`<button class="btn sec" data-cladd="sp:${p.id}">${t('cn_add_sp')}</button>`}<button class="btn sec" data-cladd="ch:${p.sp?an.id:p.id}">${t('cn_add_ch')}</button></div>
+ ${clWall(c,p)}${p.up?`<p class="note">${t('cn_upd',{x:esc(p.up)})}</p>`:''}`};
+const clDs=s=>{const x=pYmd(s);return x[2]+'/'+x[1]+'/'+x[0]};
+function clInfo(p){const r=[];if(p.bd&&/^\d{4}-\d\d-\d\d$/.test(p.bd))r.push(`📅 ${t('cn_i_b')}: <b>${clDs(p.bd)}</b>`);else if(p.by)r.push(`📅 ${t('cn_i_b')}: <b>${p.by}</b>`);
+ if(p.dead){if(p.dd&&/^\d{4}-\d\d-\d\d$/.test(p.dd)){const l=lunarOf(p.dd);r.push(`🕯️ ${t('cn_i_d')}: <b>${clDs(p.dd)}</b> (${t('fx_al',{d:l[0],m:l[1]})})`)}else if(p.dy)r.push(`🕯️ ${t('cn_i_d')}: <b>${p.dy}</b>`);if(p.by&&p.dy)r.push(t('cn_i_age',{x:p.dy-p.by}))}
+ return r.length?`<div class="box" style="margin:8px 0;line-height:1.7">${r.join('<br>')}</div>`:''}
+/* Tường lời nhắn, kỷ niệm: ai trong họ cũng viết được cho một người; mỗi lời là một mục riêng (không ghi đè nhau) */
+const clNotes=(c,pid)=>(c.notes||[]).filter(n=>n.pid===pid).sort((a,b)=>b.at-a.at);
+function clWall(c,p){const ns=clNotes(c,p.id),me=c.me||S.user.name||'';
+ return `<h3>💌 ${t('cn_wall',{n:ns.length})}</h3><p class="mut" style="margin-top:-4px">${t(p.dead?'cn_wall_s_d':'cn_wall_s')}</p>
+ <div class="fmf"><textarea id="clwx" rows="3" maxlength="500" placeholder="${esc(t(p.dead?'cn_wall_ph_d':'cn_wall_ph',{x:clShort(p.n)}))}"></textarea><button class="btn" style="margin-top:8px" data-clwall="${p.id}">${t('cn_wall_send')}</button></div>
+ ${ns.map(n=>`<div class="clnote"><p>${esc(n.x)}</p><small>— ${esc(n.n)} · ${new Date(n.at).toLocaleDateString(LOCALE[S.lang].loc)}${(n.mine||(!n.by&&n.n===me))?` · <button class="lnk" style="padding:0;font-size:12px" data-clwrm="${n.id}">${clDelQ===n.id?t('cn_del_q'):t('cn_ev_rm')}</button>`:''}</small></div>`).join('')}`}
+function clWallAdd(c,pid){const x=($('#clwx')?.value||'').trim();if(!x)return;if(toxic(x)){toast(t('cn_wall_bad'));return}const o={pid,n:String(c.me||S.user.name||'?').slice(0,40),x:x.slice(0,500)};
+ if(c.cl===2&&CLOUD.on)cAdd('clans/'+c.id+'/notes',o);else{c.notes=c.notes||[];c.notes.push({...o,id:uid(),at:Date.now(),mine:1});save()}toast(t('cn_wall_ok'));render()}
+function clWallDel(c,id){if(clDelQ!==id){clDelQ=id;render();return}clDelQ=null;c.notes=(c.notes||[]).filter(n=>n.id!==id);save();if(c.cl===2&&CLOUD.on)CLOUD.be.del('clans/'+c.id+'/notes/'+id).catch(e=>console.warn('cloud note del',e));render()}
+/* ---- PU-32 Thêm / sửa ---- */
+function clForm(mode,ref){const c=CL(),r=clP(c,ref);if(!c||!r)return;let p;
+ if(mode==='edit')p=JSON.parse(JSON.stringify(r));else if(mode==='sp')p={id:uid(),n:'',g:r.g==='m'?'f':'m',sp:r.id,wo:clSps(c,r).length+1};
+ else if(mode==='ch')p={id:uid(),n:'',g:'m',pa:r.id,o:clKids(c,r).length+1};else p={id:uid(),n:'',g:'m'};clE={mode,ref,p};clFormDraw()}
+function clFormDraw(){const c=CL(),{mode,ref,p}=clE,r=clP(c,ref);const ttl=mode==='edit'?t('cn_f_edit'):t(mode==='sp'?'cn_f_add_sp':mode==='ch'?'cn_f_add_ch':'cn_f_add_up',{x:esc(r.n)});
+ const pa=p.pa&&clP(c,p.pa),moms=pa?clSps(c,pa):[];const opt=(a,b,v)=>{let o='';for(let i=a;i<=b;i++)o+=`<option value="${i}" ${+v===i?'selected':''}>${i}</option>`;return o};
+ modal(`<!--PU-32--><h2 style="margin-top:0">${ttl}</h2><div class="fmf">
+ <label>${t('cn_f_n')}</label><input id="cfn" maxlength="50" value="${esc(p.n)}" placeholder="${esc(t('cn_f_n_ph'))}">
+ <label>&nbsp;</label><div class="clsx"><button class="${p.g==='m'?'on m':''}" data-clg="m">👨 ${t('cn_m')}</button><button class="${p.g==='f'?'on f':''}" data-clg="f">👩 ${t('cn_f')}</button></div>
+ ${p.pa?`<label>${t('cn_o')}</label><select id="cfo">${Array.from({length:15},(_,i)=>`<option value="${i+1}" ${(p.o||1)===i+1?'selected':''}>${i?t('cn_ox',{n:i+1}):t('cn_o1')}</option>`).join('')}</select>`:''}
+ ${moms.length>1?`<label>${t('cn_mo')}</label><select id="cfmo"><option value="">–</option>${moms.map(m=>`<option value="${m.id}" ${p.mo===m.id?'selected':''}>${esc(m.n)}</option>`).join('')}</select>`:''}
+ ${p.sp?`<label>${t('cn_wo')}</label><select id="cfwo">${opt(1,4,p.wo||1)}</select>`:''}
+ <label>${t('cn_by')}</label><input id="cfby" type="number" inputmode="numeric" min="1700" max="${clNow()}" value="${p.by||''}">
+ <label class="clrow"><input type="checkbox" id="cfdead" ${p.dead?'checked':''} style="width:auto;margin-right:8px">${t('cn_dead')}</label>
+ <div id="cfd1" style="display:${p.dead?'block':'none'}"><label>${t('cn_gio')}</label><div class="row"><select id="cfgd"><option value="">${t('cn_day')}</option>${opt(1,30,p.gd)}</select><select id="cfgm"><option value="">${t('cn_month')}</option>${opt(1,12,p.gm)}</select></div>
+ <label>${t('cn_dy')}</label><input id="cfdy" type="number" inputmode="numeric" value="${p.dy||''}"><label>${t('cn_dd')}</label><input id="cfdd" type="date" value="${esc(p.dd||'')}"><label>${t('cn_bd')}</label><input id="cfbd2" type="date" value="${esc(p.bd||'')}"></div>
+ <div id="cfd0" style="display:${p.dead?'none':'block'}"><label>${t('cn_bd')}</label><input id="cfbd" type="date" value="${esc(p.bd||'')}"><label>${t('cn_ph')}</label><input id="cfph" type="tel" maxlength="20" value="${esc(p.ph||'')}"></div>
+ <label>${t('cn_addr')}</label><input id="cfad" maxlength="60" value="${esc(p.addr||'')}" placeholder="${esc(t('cn_addr_ph'))}">
+ <label>${t('cn_photo')}</label>${p.img?`<img src="${p.img}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;margin-bottom:6px">`:''}<input id="cfimg" type="file" accept="image/*">
+ <label>${t('cn_fav')}</label>${CLFAV.map(k=>`<input id="cffav_${k}" maxlength="120" style="margin-bottom:6px" value="${esc((p.fav||{})[k]||'')}" placeholder="${CLFAVI[k]} ${esc(t('cn_fav_'+k+'_ph'))}">`).join('')}
+ <label>${t('cn_story')}</label><textarea id="cfnote" rows="4" maxlength="3000" placeholder="${esc(t('cn_story_ph'))}">${esc(p.note||'')}</textarea>
+ <label>${t('cn_pics')}</label>${(p.pics||[]).length?`<div class="clpics" style="margin-bottom:6px">${p.pics.map(u=>`<img src="${u}" alt="">`).join('')}</div>`:''}<input id="cfpics" type="file" accept="image/*" multiple></div>
+ <button class="btn" style="margin-top:14px" data-clsave>${t('cn_save')}</button>
+ ${mode==='edit'?`<button class="lnk" style="color:var(--re);margin-top:8px" data-cldel="${p.id}">${clDelQ===p.id?t('cn_del_q'):t('cn_del')}</button>`:''}<button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
+function clGrab(){const p=clE.p,v=s=>($(s)?.value||'').trim();p.n=v('#cfn').slice(0,50);if($('#cfo'))p.o=+v('#cfo')||1;if($('#cfwo'))p.wo=+v('#cfwo')||1;if($('#cfmo')){const m=v('#cfmo');if(m)p.mo=m;else delete p.mo}
+ const by=+v('#cfby');if(by>1500&&by<=clNow())p.by=by;else delete p.by;p.dead=$('#cfdead')?.checked?1:0;if(!p.dead)delete p.dead;
+ if(p.dead){p.gd=+v('#cfgd')||0;p.gm=+v('#cfgm')||0;const dd=v('#cfdd');if(/^\d{4}-\d\d-\d\d$/.test(dd)){p.dd=dd;if(!p.gd||!p.gm){const l=lunarOf(dd);p.gd=l[0];p.gm=l[1]}if(!(+v('#cfdy')))$('#cfdy').value=dd.slice(0,4)}else delete p.dd;const dy=+v('#cfdy');if(dy>1500)p.dy=dy;else delete p.dy;const b2=v('#cfbd2');if(/^\d{4}-\d\d-\d\d$/.test(b2)){p.bd=b2;if(!p.by)p.by=+b2.slice(0,4)}else delete p.bd}else{const bd=v('#cfbd');if(/^\d{4}-\d\d-\d\d$/.test(bd)){p.bd=bd;if(!p.by)p.by=+bd.slice(0,4)}else delete p.bd;p.ph=v('#cfph').slice(0,20)}
+ p.addr=v('#cfad').slice(0,60);const fv={};CLFAV.forEach(k=>{const x=v('#cffav_'+k).slice(0,120);if(x)fv[k]=x});if(Object.keys(fv).length)p.fav=fv;else delete p.fav;p.note=($('#cfnote')?.value||'').slice(0,3000)}
+function clImg(file,max,cb){if(!file)return cb(null);const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cb(cv.toDataURL('image/jpeg',.62))};img.onerror=()=>cb(null);img.src=u}
+async function clSave(){const c=CL();clGrab();const p=clE.p;if(!p.n){toast(t('cn_need_n'));$('#cfn')?.focus();return}
+ const f1=$('#cfimg')?.files?.[0],fs_=[...($('#cfpics')?.files||[])].slice(0,4);
+ if(f1)p.img=await new Promise(r=>clImg(f1,220,r))||p.img;if(fs_.length){const add=[];for(const f of fs_){const u=await new Promise(r=>clImg(f,560,r));if(u)add.push(u)}p.pics=(p.pics||[]).concat(add).slice(-4)}
+ const cl=clClean(p);if(clE.mode==='up'){const r=clP(c,clE.ref);clPut(c,cl);r.pa=cl.id;clPut(c,r)}else clPut(c,cl);
+ const wasMe=clE.mode!=='edit'&&!c.myPid;closeModal();clE=null;toast(t('cn_saved'));render();if(wasMe&&c.ps.length===4)setTimeout(clClaim,400)}
+/* ---- PU-34 Bạn là ai ---- */
+let clCQ='';function clClaim(){const c=CL();if(!c)return;const q=fold(clCQ.trim());const ps=c.ps.filter(p=>!p.dead&&(!q||fold(p.n).includes(q))).sort((a,b)=>clGen(c,b)-clGen(c,a)||clSenCmp(c,a,b));
+ modal(`<!--PU-34--><h2 style="margin-top:0">${t('cn_whoami')}</h2><p class="mut">${t('cn_whoami_s')}</p><input id="clcq" placeholder="${esc(t('cn_search'))}" value="${esc(clCQ)}" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)">
+ <div class="clppl" style="margin:10px 0;max-height:46vh;overflow:auto">${ps.map(p=>`<button class="${p.g}" data-clme="${p.id}">${esc(p.n)}${p.by?' · '+p.by:''} <small class="mut">${clGTag(clGen(c,p))}</small></button>`).join('')}</div>
+ <div class="box"><b>${t('cn_claim_none')}</b><p class="mut" style="margin:4px 0 0">${t('cn_claim_none_s')}</p></div><button class="btn sec" style="margin-top:10px" data-close>${t('close')}</button>`);setTimeout(()=>{const i=$('#clcq');if(i&&clCQ){i.focus();i.setSelectionRange(99,99)}},20)}
+/* ---- PU-33 Mời ---- */
+function clLink(c){const lite=c.ps.map(p=>{const {img,pics,note,...x}=p;return x});let pl={n:c.name,side:c.side,gid:c.gid||'',c:c.cl===2?1:0,np:c.ps.length,evs:c.evs};
+ if(c.cl!==2){const j=JSON.stringify(lite);if(j.length<7000)pl.ps=lite}return liveLink('h',c.id,pl)}
+function clInvite(){const c=CL();if(!c)return;const long=clLink(c);shorten(long);
+ modal(`<!--PU-33--><h2 style="margin-top:0">${t('cn_inv_title',{x:esc(c.name)})}</h2><p class="mut">${t('cn_inv_s')}</p>${c.cl===2?'':`<p class="note">${t('cn_inv_local')}</p>`}
+ <button class="btn" style="background:#0068ff" data-clinvgo>${t('cn_inv_btn')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
+/* ---- PU-35 Ảnh sơ đồ (vẽ canvas) ---- */
+function clDraw(c){const BW=128,BH=62,GX=10,GY=50,RH=BH+GY+22,PAD=40,TOP=110;
+ const lay=p=>{const sps=clSps(c,p),kids=clKids(c,p).map(lay),cw=(1+sps.length)*BW+sps.length*14,kw=kids.reduce((s,k)=>s+k.w,0)+Math.max(0,kids.length-1)*GX;return {p,sps,kids,cw,kw,w:Math.max(cw,kw)+16}};
+ const roots=clRoots(c).map(lay),W=roots.reduce((s,r)=>s+r.w,0)+PAD*2;let gm=0;const gd=(n,g)=>{gm=Math.max(gm,g);n.kids.forEach(k=>gd(k,g+1))};roots.forEach(r=>gd(r,1));
+ const H=TOP+gm*RH+70,sc=Math.min(2,6000/W,6000/H),cv=document.createElement('canvas');cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);const x=cv.getContext('2d');x.scale(sc,sc);
+ x.fillStyle='#fffaf3';x.fillRect(0,0,W,H);x.fillStyle='#8c3b1e';x.font='800 30px system-ui,sans-serif';x.textAlign='center';x.fillText('🌳 '+c.name,W/2,48);
+ x.font='15px system-ui,sans-serif';x.fillStyle='#6b5a50';const st=clStats(c);x.fillText(t('cn_stats',st)+' · '+new Date().toLocaleDateString(LOCALE[S.lang].loc),W/2,76);
+ const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
+ const fit=(s,w)=>{s=String(s);if(x.measureText(s).width<=w)return s;while(s.length>1&&x.measureText(s+'…').width>w)s=s.slice(0,-1);return s+'…'};
+ const box=(p,X,Y)=>{rr(X,Y,BW,BH,10);x.fillStyle=p.g==='f'?'#e3f0ff':'#ffe3e3';x.fill();x.lineWidth=2;x.strokeStyle=p.g==='f'?'#1c7ed6':'#e03131';x.stroke();
+  x.fillStyle='#1d1a2b';x.font='700 13px system-ui,sans-serif';x.fillText(fit((p.dead?'🕯 ':'')+p.n,BW-10),X+BW/2,Y+26);x.font='11px system-ui,sans-serif';x.fillStyle='#5b5670';x.fillText(clYears(p),X+BW/2,Y+44)};
+ const draw=(n,X,g)=>{const Y=TOP+(g-1)*RH,cx=X+(n.w-n.cw)/2;x.setLineDash([5,4]);rr(X+3,Y-16,n.w-6,BH+26,12);x.strokeStyle='rgba(140,59,30,.35)';x.lineWidth=1.5;x.stroke();x.setLineDash([]);
+  x.font='800 9px system-ui,sans-serif';x.fillStyle='#8c3b1e';x.textAlign='left';x.fillText(clGTag(g).toUpperCase(),X+10,Y-5);x.textAlign='center';
+  box(n.p,cx,Y);n.sps.forEach((s,i)=>{const sx=cx+(i+1)*(BW+14);x.fillStyle='#b08a76';x.font='13px system-ui';x.fillText('⚭',sx-7,Y+BH/2+4);box(s,sx,Y)});
+  if(!n.kids.length)return;const my=Y+BH+10,by=Y+RH-34;let kx=X+(n.w-n.kw)/2;const cs=[];n.kids.forEach(k=>{cs.push(kx+(k.w-k.cw)/2+BW/2);draw(k,kx,g+1);kx+=k.w+GX});
+  x.strokeStyle='#b08a76';x.lineWidth=2;x.beginPath();const pcx=cx+BW/2+(n.sps.length?(BW+14)/2:0);x.moveTo(pcx,my);x.lineTo(pcx,by);x.moveTo(Math.min(cs[0],pcx),by);x.lineTo(Math.max(cs[cs.length-1],pcx),by);cs.forEach(cX=>{x.moveTo(cX,by);x.lineTo(cX,by+18)});x.stroke()};
+ let X=PAD;roots.forEach(r=>{draw(r,X,1);X+=r.w});x.font='12px system-ui,sans-serif';x.fillStyle='#8a7a70';x.fillText(t('cn_img_foot'),W/2,H-24);return cv}
+let clImgU=null;function clImgPop(){const c=CL();if(!c||!c.ps.length)return;let cv;try{cv=clDraw(c)}catch(e){console.warn(e);toast('⚠️');return}clImgU=cv.toDataURL('image/png');
+ modal(`<!--PU-35--><h2 style="margin-top:0">${t('cn_img_t')}</h2><p class="mut">${t('cn_img_s')}</p><div style="overflow:auto;max-height:50vh;border-radius:12px;border:1px solid var(--line)"><img src="${clImgU}" style="width:100%;min-width:320px;display:block"></div>
+ <div class="row" style="margin-top:10px"><a class="btn" style="text-decoration:none;display:grid;place-items:center" href="${clImgU}" download="so-do-ho.png">${t('cn_img_save')}</a><button class="btn sec" data-climgsh>${t('cn_img_send')}</button></div><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
+/* ---- MH-44 Giỗ, sinh nhật, sự kiện họ ---- */
+function clDates(c){const out=[],fd=fDay();
+ c.ps.forEach(p=>{if(p.dead&&p.gd&&p.gm){const nx=evNext({cal:'am',d:p.gd,m:p.gm});out.push({ic:'🕯️',n:t('cn_gio_of',{x:p.n}),s:nx.s,l:t('fx_al',{d:p.gd,m:p.gm}),pid:p.id})}
+  else if(!p.dead&&p.bd&&/^\d{4}-\d\d-\d\d$/.test(p.bd)){const x=pYmd(p.bd),nx=evNext({cal:'duong',d:x[2],m:x[1]});out.push({ic:'🎂',n:t('cn_sn_of',{x:p.n}),s:nx.s,l:x[2]+'/'+x[1],pid:p.id})}});
+ (c.evs||[]).forEach(e=>{const nx=evNext({cal:e.cal,d:e.d,m:e.m});out.push({ic:'🏮',n:e.n,s:nx.s,l:e.cal==='am'?t('fx_al',{d:e.d,m:e.m}):e.d+'/'+e.m,eid:e.id})});
+ return out.map(o=>({...o,dd:dDiff(fd,o.s)})).sort((a,b)=>a.dd-b.dd)}
+V.clancal=()=>{const c=CL();if(!c)return V.clanstart();const ds=clDates(c),l=lunarOf(fDay());const opt=(a,b)=>{let o='';for(let i=a;i<=b;i++)o+=`<option>${i}</option>`;return o};
+ return `<h1>🕯️ ${t('cn_cal_t')}</h1><p class="mut">${t('fx_today_l',{d:l[0],m:l[1],y:canChi(l[2])})}. ${t('cn_cal_s')}</p>
+ ${ds.length?ds.map(o=>{const x=pYmd(o.s);return `<div class="fxev" style="cursor:default"><span class="dd"><b>${x[2]}/${x[1]}</b><small>${esc(o.l)}</small></span><span style="flex:1;min-width:0"><h3>${o.ic} ${esc(o.n)}</h3><p class="${o.dd<=7?'soon':''}">${inDays(o.dd)} · ${dLabel(o.s)}</p></span>
+  <span style="display:flex;flex-direction:column;gap:4px"><button class="btn sm" style="width:auto" data-clrem="${esc(o.ic+'|'+o.n+'|'+o.s+'|'+o.dd)}">📣</button>${o.pid?`<button class="btn sec sm" style="width:auto" data-go="clanp" data-arg="${o.pid}">›</button>`:`<button class="btn sec sm" style="width:auto" data-clevrm="${o.eid}">✕</button>`}</span></div>`}).join(''):`<p class="mut">${t('cn_cal_none')}</p>`}
+ <details class="box" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">${t('cn_ev_add')}</summary><div class="fxchips">${t('cn_ev_q').map(q=>`<button data-clevq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+ <div class="fmf"><label>${t('cn_ev_n')}</label><input id="clevn" maxlength="50"><div class="row"><select id="clevd">${opt(1,30)}</select><select id="clevm">${opt(1,12)}</select><select id="clevc"><option value="am">${t('cn_am')}</option><option value="duong">${t('cn_duong')}</option></select></div>
+ <button class="btn" style="margin-top:8px" data-clevadd>${t('cn_add')}</button></div></details>`};
+/* ---- MH-45 Gọi sao cho đúng + đố vui ---- */
+function clSel(c,id,sel){return `<select id="${id}" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px">${c.ps.slice().sort((a,b)=>clGen(c,a)-clGen(c,b)||clSenCmp(c,a,b)).map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.n)} · ${clGTag(clGen(c,p))}</option>`).join('')}</select>`}
+function clQzNew(c){const ps=c.ps.filter(p=>!p.dead);if(ps.length<4)return null;for(let k=0;k<40;k++){const a=rnd(ps),b=rnd(ps);if(a===b)continue;const r=clKin(c,a,b);if(!r||!r.t||r.same)continue;
+  const pool=['bác','chú','cô','cậu','dì','anh','chị','em','cháu','thím','mợ','chị dâu','anh rể','ông bác','bà cô','ông nội','bà ngoại','chắt'].map(x=>clRT(x,b)).filter(x=>x!==clRT(r.t,b));const opts=[clRT(r.t,b)];while(opts.length<4){const o=rnd(pool);if(!opts.includes(o))opts.push(o)}
+  return {a:a.id,b:b.id,ans:clRT(r.t,b),opts:opts.sort(()=>Math.random()-.5),pick:null,ok:clQz?clQz.ok:0,n:clQz?clQz.n:0}}return null}
+V.clanxh=()=>{const c=CL();if(!c)return V.clanstart();const me=clP(c,c.myPid);if(!clXH.a||!clP(c,clXH.a))clXH.a=(me||c.ps[0]||{}).id;if(!clXH.b||!clP(c,clXH.b))clXH.b=(c.ps.find(p=>p.id!==clXH.a)||{}).id;
+ const A=clP(c,clXH.a),B=clP(c,clXH.b);let res='';
+ if(A&&B){if(A===B)res=`<p class="mut">${t('cn_xh_same')}</p>`;else{const k=clKin(c,A,B),k2=clKin(c,B,A);if(!k)res=`<p class="mut">${t('cn_xh_nolink')}</p>`;else{
+  const vai=k.x&&k.dg>=-2&&k.dg<=2?`<div class="sub">${t(k.bOld?'cn_xh_vai':'cn_xh_vai2',{x:esc(clShort(k.x.n)),y:esc(clShort(k.y.n))})}</div>`:'';
+  res=`<div class="clxr"><p>${t('cn_xh_res',{a:esc(clShort(A.n)),b:esc(clShort(B.n))})}</p><div class="big">${esc(clTerm(k))}</div>${clInlaw(c,k)?`<p>${esc(clInlaw(c,k))}</p>`:''}<p>${t('cn_xh_self')} <b>${esc(clTerm(k2))}</b></p>
+  <div class="sub">${k.lca?t('cn_xh_root',{x:esc(k.lca.n)})+'<br>':''}${k.lca?t('cn_path')+': '+clPath(c,k)+'<br>':''}${t('cn_xh_gen',{a:esc(clShort(A.n)),g:clGen(c,A),b:esc(clShort(B.n)),h:clGen(c,B)})}</div>${vai}</div>
+  <div class="clxr" style="background:#1d1a2b"><p>${t('cn_xh_res',{a:esc(clShort(B.n)),b:esc(clShort(A.n))})}</p><div class="big" style="font-size:30px">${esc(clTerm(k2))}</div><p>${t('cn_xh_self')} <b>${esc(clTerm(k))}</b></p></div>`}}}
+ if(!clQz)clQz=clQzNew(c);const q=clQz,qa=q&&clP(c,q.a),qb=q&&clP(c,q.b);
+ return `<h1>🧭 ${t('cn_xh_t')}</h1><p class="mut">${t('cn_xh_s')}</p><div class="fmf"><label>${t('cn_xh_a')}</label>${clSel(c,'clxa',clXH.a)}<button class="btn sec sm" style="margin:8px 0 0;width:auto" data-clswap>${t('cn_swap')}</button><label>${t('cn_xh_b')}</label>${clSel(c,'clxb',clXH.b)}</div>${clRegBar()}
+ ${res}<p class="note">${t('cn_reg_n_'+clReg())} ${t('cn_xh_note')}</p>
+ <h2>${t('cn_quiz')}</h2>${q&&qa&&qb?`<div class="box"><p style="font-size:18px;margin:0"><b>${t('cn_quiz_q',{a:esc(qa.n),b:esc(qb.n)})}</b></p><div class="clq">${q.opts.map(o=>`<button class="${q.pick?(o===q.ans?'ok':o===q.pick?'no':''):''}" data-clqa="${esc(o)}" ${q.pick?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+ ${q.pick?`<p style="font-weight:700">${q.pick===q.ans?t('cn_quiz_ok'):t('cn_quiz_no',{x:esc(q.ans)})}</p>`:''}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="mut">${t('cn_quiz_sc',{a:q.ok,b:q.n})}</span><button class="btn sec sm" style="width:auto" data-clqn>${t('cn_quiz_next')}</button></div></div>`:`<p class="mut">${t('cn_quiz_need')}</p>`}`};
+/* ---- MH-46 Tết này về quê gặp ai ---- */
+V.clantet=()=>{const c=CL();if(!c)return V.clanstart();const me=clP(c,c.myPid);if(!me)return `<h1>🧧 ${t('cn_tet_t')}</h1><p class="mut">${t('cn_tet_s')}</p><p>${t('cn_tet_need')}</p><button class="btn" data-clclaim>${t('cn_whoami')}</button>`;
+ const ps=c.ps.filter(p=>p!==me&&!p.dead).map(p=>({p,k:clKin(c,me,p)})).filter(x=>x.k&&x.k.t).map(x=>({...x,d:(x.k.i||0)+(x.k.j||0)+(x.k.same?0:0),k2:clKin(c,x.p,me)})).sort((a,b)=>a.d-b.d||clGen(c,a.p)-clGen(c,b.p)||clSenCmp(c,a.p,b.p));
+ const card=x=>{const p=x.p,an=clAnchor(c,p),sp=p.sp?[an]:clSps(c,p),kd=clKids(c,an).length;return `<button class="cltc ${p.g} ${clTetHide?'hide':''}" data-cltc>${clAv(p)}<div class="tt">${esc(clTerm(x.k))}</div><b>${esc(p.n)}</b>
+  <small>${p.by?t('cn_age',{x:clNow()-p.by}):''}${p.addr?' · 📍 '+esc(p.addr):''}</small><small>${x.k2&&x.k2.t?t('cn_self')+' '+esc(clRT(x.k2.t,me)):''}</small><small>${sp.length?t('cn_tet_wife',{x:esc(sp.map(s=>clShort(s.n)).join(', '))}):''}${!p.sp&&kd?' · '+t('cn_tet_kids',{n:kd}):''}</small></button>`};
+ const near=ps.filter(x=>x.d<=4),far=ps.filter(x=>x.d>4);
+ return `<h1>🧧 ${t('cn_tet_t')}</h1><p class="mut">${t('cn_tet_s')}</p>${clRegBar()}<label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:700"><input type="checkbox" data-cltethide ${clTetHide?'checked':''}>${t('cn_tet_learn')}</label>
+ <div class="cltet">${near.map(card).join('')}</div>${far.length?`<h2>${t('cn_tet_far')}</h2><div class="cltet">${far.map(card).join('')}</div>`:''}`};
+/* ---- Bấm nút ---- */
+document.addEventListener('click',e=>{const el=e.target.closest('[data-clhome],[data-clside],[data-clcreate],[data-cldemo],[data-cljoin],[data-clsw],[data-cltab],[data-cledit],[data-clwhere],[data-clz],[data-clfold],[data-cladd],[data-cledp],[data-clg],[data-clsave],[data-cldel],[data-clme],[data-clclaim],[data-clchat],[data-clinv],[data-clinvgo],[data-climg],[data-climgsh],[data-clpic],[data-cltofam],[data-clrem],[data-clevq],[data-clevadd],[data-clevrm],[data-clswap],[data-clxh],[data-clqa],[data-clqn],[data-cltc],[data-clleave],[data-clreg],[data-clarrow],[data-clarp],[data-clwall],[data-clwrm]');if(!el)return;const d=el.dataset,c=CL();
+ if('clhome' in d){go(CLS().list.length?'clan':'clanstart');return}
+ if(d.clside){clUi.side=d.clside;const keep=['cln','cla','clb','clme'].map(i=>$('#'+i)?.value);render();['cln','cla','clb','clme'].forEach((i,k)=>{if($('#'+i)&&keep[k]!=null)$('#'+i).value=keep[k]});return}
+ if('clcreate' in d){clCreate();return}if('cldemo' in d){clDemo();return}if('cljoin' in d){clJoin();return}
+ if(d.clsw){CLS().cur=d.clsw;clUi.fold={};clUi.edit=null;clQz=null;clXH={a:null,b:null};save();go('clan');return}
+ if(!c)return;
+ if(d.cltab){clUi.tab=d.cltab;clArLast=null;clArPick=null;render();return}
+ if('cledit' in d){clUi.edit=!clUi.edit;clArPick=null;render();return}
+ if('clarrow' in d){clUi.arrow=!clUi.arrow;if(clUi.arrow)clUi.edit=false;clArPick=null;render();return}
+ if(d.clreg){CLS().reg=d.clreg;save();if($('#modal').classList.contains('on')&&clArLast){clArPop(clArLast[0],clArLast[1],1);clArDraw();return}render();return}
+ if(d.clarp){closeModal();go('clanp',d.clarp);return}
+ if('clwhere' in d){clUi.tab='tree';clUi.scr=1;const me=clP(c,c.myPid);if(me)clAnc(c,clAnchor(c,me)).forEach(x=>delete clUi.fold[x.id]);render();return}
+ if(d.clz){clUi.z=d.clz==='1'?1:Math.max(.4,Math.min(1.6,clUi.z+(d.clz==='+'?.15:-.15)));if(d.clz==='1'){const w=$('#clwrap'),tr=w&&w.querySelector('.cltree');if(w&&tr){clUi.z=1;tr.style.zoom=1;clUi.z=Math.max(.4,Math.min(1,(w.clientWidth-12)/tr.scrollWidth))}}render();return}
+ if(d.clfold){clUi.fold[d.clfold]=!clUi.fold[d.clfold];render();return}
+ if(d.cladd){const [m,id]=d.cladd.split(':');clDelQ=null;clForm(m,id);return}
+ if(d.cledp){clDelQ=null;clForm('edit',d.cledp);return}
+ if(d.clg){clGrab();clE.p.g=d.clg;const sc=$('#modalIn')?.scrollTop;clFormDraw();if(sc)$('#modalIn').scrollTop=sc;return}
+ if('clsave' in d){clSave();return}
+ if(d.cldel){const p=clP(c,d.cldel);if(!p)return;if(clKids(c,p).length||clSps(c,p).length){toast(t('cn_del_no'));return}if(clDelQ!==p.id){clDelQ=p.id;clGrab();clFormDraw();return}clDelQ=null;clDelP(c,p.id);closeModal();go('clan');return}
+ if(d.clme){c.myPid=d.clme;save();clMem(c);closeModal();toast(t('cn_claimed'));clUi.scr=1;clQz=null;clXH={a:null,b:null};if(view!=='clanp')go('clan');else render();return}
+ if('clclaim' in d){clCQ='';clClaim();return}
+ if('clchat' in d){const g=clGroupMake(c);go('group',g.id);return}
+ if('clinv' in d){clInvite();return}
+ if('clinvgo' in d){const u=lk(clLink(c)),txt=t('cn_inv_msg',{x:c.name,u});shTxt=txt;appShare('clan',txt,u);return}
+ if('climg' in d){clImgPop();return}
+ if('climgsh' in d){if(!clImgU)return;fetch(clImgU).then(r=>r.blob()).then(b=>{const f=new File([b],'so-do-ho.png',{type:'image/png'});shTxt=c.name;appShare('clanimg',c.name,'',f)});return}
+ if(d.clpic){const [pid,i]=d.clpic.split('|'),p=clP(c,pid);if(p&&p.pics&&p.pics[+i])modal(`<!--PU-36--><img src="${p.pics[+i]}" style="width:100%;border-radius:12px;display:block"><p class="mut">${esc(p.n)}</p><button class="btn sec" data-close>${t('close')}</button>`);return}
+ if(d.cltofam){const p=clP(c,d.cltofam);if(!p||!S.fam||!S.fam.fid)return;const ev={id:uid(),ty:'gio',n:t('cn_gio_of',{x:p.n}),cal:'am',d:p.gd,m:p.gm,rem:7,note:''};fxOcc(ev);fxPut('ev',ev);c.fev=c.fev||{};c.fev[p.id]=ev.id;save();toast(t('cn_in_fam'));render();return}
+ if(d.clrem){const [ic,n,s,dd]=d.clrem.split('|');const g=clPost(c,t('cn_rem_msg',{i:ic,n,s:dLabel(s),w:inDays(+dd)}));toast(t('cn_rem_ok'));go('group',g.id);return}
+ if(d.clevq){const i=$('#clevn');if(i)i.value=d.clevq;return}
+ if('clevadd' in d){const n=($('#clevn')?.value||'').trim();if(!n){toast(t('fx_need_n'));return}c.evs=c.evs||[];c.evs.push({id:uid(),n:n.slice(0,50),d:+$('#clevd').value,m:+$('#clevm').value,cal:$('#clevc').value});clSet(c);render();return}
+ if(d.clevrm){c.evs=(c.evs||[]).filter(x=>x.id!==d.clevrm);clSet(c);render();return}
+ if(d.clwall){clWallAdd(c,d.clwall);return}if(d.clwrm){clWallDel(c,d.clwrm);return}
+ if('clswap' in d){[clXH.a,clXH.b]=[clXH.b,clXH.a];render();return}
+ if(d.clxh){clXH={a:c.myPid,b:d.clxh};go('clanxh');return}
+ if(d.clqa){if(!clQz||clQz.pick)return;clQz.pick=d.clqa;clQz.n++;if(d.clqa===clQz.ans)clQz.ok++;render();return}
+ if('clqn' in d){clQz=clQzNew(c);render();return}
+ if('cltc' in d){if(clTetHide)el.classList.toggle('hide');return}
+ if('clleave' in d){if(!clLeave){clLeave=true;render();return}clLeave=false;const s=CLS();s.list=s.list.filter(x=>x.id!==c.id);s.cur=s.list[0]?s.list[0].id:null;save();go(s.list.length?'clan':'home');return}});
+document.addEventListener('change',e=>{const el=e.target;if(!el)return;
+ if(el.id==='cfdead'){$('#cfd1').style.display=el.checked?'block':'none';$('#cfd0').style.display=el.checked?'none':'block';return}
+ if(el.id==='clxa'||el.id==='clxb'){clXH[el.id==='clxa'?'a':'b']=el.value;render();return}
+ if(el.matches&&el.matches('[data-cltethide]')){clTetHide=el.checked;render();return}});
+document.addEventListener('input',e=>{const el=e.target;if(!el)return;
+ if(el.id==='clcq'){clCQ=el.value;clClaim();return}
+ if(el.id==='cllq'){clLQ=el.value;render();const i=$('#cllq');if(i){i.focus();i.setSelectionRange(99,99)}}});
+{const _g=go;go=function(v,a){if(v!=='clan')clLeave=false;return _g(v,a)}}
+{const _r=render;render=function(){const w0=$('#clwrap'),keep=w0&&view==='clan'?[w0.scrollLeft,w0.scrollTop]:null;_r();const w=$('#clwrap');
+ if(w&&view==='clan'&&!clUi.scr){if(keep&&clUi.pos){w.scrollLeft=keep[0];w.scrollTop=keep[1]}else{const r=w.querySelector('.clb');if(r){const rb=r.getBoundingClientRect(),wb=w.getBoundingClientRect();w.scrollLeft=Math.max(0,rb.left-wb.left+w.scrollLeft-(w.clientWidth-rb.width)/2+(r.parentElement.querySelectorAll('.clb').length>1?60:0))}}clUi.pos=1}
+ if(view!=='clan')clUi.pos=0;
+ if(view==='clan')clArDraw();
+ if(view==='clan'&&clUi.scr){clUi.scr=0;const c=CL(),el=c&&c.myPid&&document.querySelector(`#clwrap [data-pid="${c.myPid}"]`);if(el)setTimeout(()=>el.scrollIntoView({block:'center',inline:'center',behavior:'smooth'}),60)}}}
+/* Nút ở MH-01 (ngay dưới "Nhà mình bình an") */
+{const _h=V.home;V.home=()=>_h().replace('<button class="qkhero tch"',`<button class="qkhero clan" data-clhome><span class="z">🌳</span><span><b>${t('cn')}</b><small>${t('cn_hero_s')}</small></span></button><button class="qkhero tch"`)}
+/* Nhóm chat họ: nút Quay lại về sơ đồ họ */
+{const _gr=V.group;V.group=()=>{const h=_gr(),g=S.social.groups.find(x=>x.id===arg);if(!g||!g.clan)return h;const c=CLS().list.find(x=>x.id===g.clan);if(!c)return h;
+ return h.replace(`<button class="back" data-go="friends">`,`<button class="back" data-go="clan">`).replace('<div class="chat"',`<button class="btn sec sm" style="width:auto;margin:6px 0" data-clsw="${c.id}">${t('cn_to_tree')}</button><div class="chat"`)}}
+/* Link mời: #h-<cid>.<dữ liệu> */
+{const _o=openHash;openHash=async function(){const h=decodeURIComponent(location.hash.slice(1)),m=/^h-([^.]+)(?:\.(.+))?$/.exec(h);if(!m)return _o();
+ let p={};try{p=m[2]?b64d(m[2]):{}}catch(e){}const s=CLS(),have=s.list.find(x=>x.id===m[1]);if(have&&have.me){s.cur=have.id;save();go('clan');return}
+ clInv={...p,cid:m[1],c:p.c?1:0};if(CLOUD.cfg())await CLOUD.p;go('clanstart')}}
+{const _b=cBoot;cBoot=function(ok){_b(ok);if(ok)CLS().list.forEach(c=>{if(c.demo)return;if(c.cl===2)clWatch(c);else if(!c.cl)clUp(c)})}}
+/* ---- PU-37 Kéo mũi tên từ ô này sang ô kia: gợi ý cách gọi theo vùng miền ---- */
+let clArLast=null,clDr=null,clSup=0;
+function clArPop(aid,bid,now){const c=CL(),A=clP(c,aid),B=clP(c,bid);if(!c||!A||!B||A===B)return;clArLast=[aid,bid];clArPick=null;
+ if(!now&&view==='clan'){clArDraw();const n=$('#clwrap')?.previousElementSibling;if(n&&n.classList.contains('note'))n.textContent=t('cn_arrow_s');clearTimeout(clArPop.t);clArPop.t=setTimeout(()=>clArPop(aid,bid,1),650);return}
+ const k=clKin(c,A,B),k2=clKin(c,B,A),sA=esc(clShort(A.n)),sB=esc(clShort(B.n));
+ let body=`<p class="mut">${t('cn_xh_nolink')}</p>`;
+ if(k){const vai=k.x&&k.dg>=-2&&k.dg<=2?`<div class="sub">${t(k.bOld?'cn_xh_vai':'cn_xh_vai2',{x:esc(clShort(k.x.n)),y:esc(clShort(k.y.n))})}</div>`:'';
+  body=`<div class="clxr"><p>${t('cn_xh_res',{a:sA,b:sB})}</p><div class="big">${esc(clTerm(k))}</div>${clInlaw(c,k)?`<p>${esc(clInlaw(c,k))}</p>`:''}<p>${t('cn_xh_self')} <b>${esc(clTerm(k2))}</b></p>${k.lca?`<div class="sub">${t('cn_path')}: ${clPath(c,k)}<br>${t('cn_xh_root',{x:esc(k.lca.n)})} · ${t('cn_xh_gen',{a:sA,g:clGen(c,A),b:sB,h:clGen(c,B)})}</div>`:''}${vai}</div>`;
+  const fa=clAnchor(c,A),fb=clAnchor(c,B),ka=clKids(c,fa),kb=clKids(c,fb);
+  if(fa!==fb&&ka.length&&kb.length&&!ka.includes(fb)&&!kb.includes(fa)){const rows=(x,ys,nx,ny)=>ys.slice(0,6).map(y=>{const r=clKin(c,x,y),r2=clKin(c,y,x);return r&&r.t?`<div class="fxrow"><span class="x">${t('cn_ar_kid_row',{a:nx,b:'<b>'+esc(y.n)+'</b>',t:'<b>'+esc(clTerm(r))+'</b>',s:esc(clTerm(r2))})}</span></div>`:''}).join('');
+   body+=`<h3>👶 ${t('cn_ar_kids')}</h3>${rows(ka[0],kb,sA,sB)}${rows(kb[0],ka,sB,sA)}`}}
+ modal(`<!--PU-37--><h2 style="margin-top:0">🏹 ${t('cn_ar_t')}</h2><p style="margin:0 0 4px"><b class="${A.g}">${esc(A.n)}</b> → <b>${esc(B.n)}</b></p>${clRegBar()}${body}<p class="note">${t('cn_reg_n_'+clReg())}</p>
+ <div class="row"><button class="btn sec" data-clarp="${A.id}">${t('cn_ar_prof',{x:sA})}</button><button class="btn sec" data-clarp="${B.id}">${t('cn_ar_prof',{x:sB})}</button></div><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`);
+ document.querySelectorAll('.clb.pick').forEach(x=>x.classList.remove('pick'))}
+/* Mũi tên cố định giữa 2 ô (nằm trong khung sơ đồ, cuộn theo sơ đồ), kèm nhãn cách gọi ở giữa */
+function clEdge(r,tx,ty){const cx=r.x+r.w/2,cy=r.y+r.h/2,dx=tx-cx,dy=ty-cy;if(!dx&&!dy)return [cx,cy];const s=Math.min(Math.abs((r.w/2+6)/(dx||1e-9)),Math.abs((r.h/2+6)/(dy||1e-9)));return [cx+dx*s,cy+dy*s]}
+function clCurve(x1,y1,x2,y2){const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,o=Math.min(60,L*.18);return {d:`M${x1},${y1} Q${mx-dy/L*o},${my+dx/L*o} ${x2},${y2}`,lx:mx-dy/L*o/2,ly:my+dx/L*o/2}}
+const clArSvgD=(d,w,h)=>`<svg class="clarp" width="${w}" height="${h}"><defs><marker id="clah2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="#e0a100"/></marker></defs><path d="${d}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".8"/><path d="${d}" fill="none" stroke="#e0a100" stroke-width="6" stroke-linecap="round" stroke-dasharray="14 9" marker-end="url(#clah2)"/></svg>`;
+function clArLab(c,A,B){const k=clKin(c,A,B),k2=clKin(c,B,A);return k&&k.t?`${esc(clRT(k.t,B))}${k2&&k2.t?`<small>${S.lang==='vi'?'xưng':'self:'} ${esc(clRT(k2.t,A))}</small>`:''}`:'?'}
+function clArDraw(){const w=$('#clwrap');if(!w)return;w.querySelectorAll('.clarp,.cllab').forEach(x=>x.remove());w.querySelectorAll('.arA,.arB').forEach(x=>x.classList.remove('arA','arB'));
+ if(clArPick){const p=w.querySelector(`.clb[data-pid="${clArPick}"]`);if(p)p.classList.add('arA')}
+ const c=CL();if(!c||!clArLast)return;const [a,b]=clArLast,ea=w.querySelector(`.clb[data-pid="${a}"]`),eb=w.querySelector(`.clb[data-pid="${b}"]`),A=clP(c,a),B=clP(c,b);if(!ea||!eb||!A||!B)return;
+ ea.classList.add('arA');eb.classList.add('arB');const wb=w.getBoundingClientRect(),R=e=>{const r=e.getBoundingClientRect();return {x:r.left-wb.left+w.scrollLeft,y:r.top-wb.top+w.scrollTop,w:r.width,h:r.height}};
+ const ra=R(ea),rb=R(eb),[x1,y1]=clEdge(ra,rb.x+rb.w/2,rb.y+rb.h/2),[x2,y2]=clEdge(rb,ra.x+ra.w/2,ra.y+ra.h/2),cv=clCurve(x1,y1,x2,y2);
+ w.insertAdjacentHTML('beforeend',clArSvgD(cv.d,w.scrollWidth,w.scrollHeight)+`<div class="cllab" style="left:${cv.lx}px;top:${cv.ly}px">${clArLab(c,A,B)}</div>`)}
+function clArSvg(x1,y1,x2,y2){let s=$('#clarw');if(!s){document.body.insertAdjacentHTML('beforeend',`<svg id="clarw"><defs><marker id="clah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="#e0a100"/></marker></defs><line stroke="#e0a100" stroke-width="5" stroke-linecap="round" marker-end="url(#clah)"/><circle r="7" fill="#e0a100"/></svg>`);s=$('#clarw')}
+ const l=s.querySelector('line'),c=s.querySelector('circle');l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);c.setAttribute('cx',x1);c.setAttribute('cy',y1)}
+function clArLive(x,y,html){let l=$('#clarl');if(!html){l&&l.remove();return}if(!l){document.body.insertAdjacentHTML('beforeend','<div id="clarl" class="cllab"></div>');l=$('#clarl')}l.innerHTML=html;l.style.left=x+'px';l.style.top=y+'px'}
+const clTgt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest&&e.closest('#clwrap .clb[data-pid]')};
+function clDrStart(t,x,y){const b=t.closest&&t.closest('#clwrap.arrow .clb[data-pid]');if(!b)return false;const r=b.getBoundingClientRect();clDr={a:b.dataset.pid,x0:r.left+r.width/2,y0:r.top+r.height/2,sx:x,sy:y,mv:false,el:b};return true}
+function clDrMark(){if(!clDr||clDr.mk)return;clDr.mk=1;clArLast=null;clArDraw();clDr.el.classList.add('arA')}
+function clDrMove(x,y,e){if(!clDr)return;if(!clDr.mv&&Math.hypot(x-clDr.sx,y-clDr.sy)<10)return;clDr.mv=true;clDrMark();if(e.cancelable)e.preventDefault();clArSvg(clDr.x0,clDr.y0,x,y);
+ document.querySelectorAll('.clb.tgt').forEach(q=>q.classList.remove('tgt'));const tg=clTgt(x,y);if(tg&&tg!==clDr.el){tg.classList.add('tgt');const c=CL(),A=clP(c,clDr.a),B=clP(c,tg.dataset.pid);clArLive(x,y,A&&B?clArLab(c,A,B):'')}else clArLive(0,0,'');
+ const w=$('#clwrap');if(w){const r=w.getBoundingClientRect(),m=36;if(x<r.left+m)w.scrollLeft-=14;else if(x>r.right-m)w.scrollLeft+=14;if(y<r.top+m)w.scrollTop-=14;else if(y>r.bottom-m)w.scrollTop+=14}}
+function clDrEnd(x,y,ok){if(!clDr)return;const d=clDr;clDr=null;$('#clarw')?.remove();clArLive(0,0,'');if(d.mv&&!ok)clArDraw();document.querySelectorAll('.clb.tgt').forEach(q=>q.classList.remove('tgt'));if(!d.mv)return;clSup=Date.now();if(!ok)return;const tg=clTgt(x,y);if(tg&&tg.dataset.pid!==d.a)clArPop(d.a,tg.dataset.pid)}
+/* Chuột: pointer; cảm ứng: touch (chặn cuộn khi đang kéo mũi tên) */
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button>0)return;clDrStart(e.target,e.clientX,e.clientY)});
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')clDrMove(e.clientX,e.clientY,e)});
+document.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')clDrEnd(e.clientX,e.clientY,true)});
+document.addEventListener('touchstart',e=>{if(e.touches.length===1)clDrStart(e.target,e.touches[0].clientX,e.touches[0].clientY);else clDrEnd(0,0,false)},{passive:true});
+document.addEventListener('touchmove',e=>{if(clDr&&e.touches.length===1){clDrMove(e.touches[0].clientX,e.touches[0].clientY,e);if(clDr&&clDr.mv&&e.cancelable)e.preventDefault()}},{passive:false});
+document.addEventListener('touchend',e=>{if(!clDr)return;const t=e.changedTouches[0];clDrEnd(t.clientX,t.clientY,true)});document.addEventListener('touchcancel',()=>clDrEnd(0,0,false));
+/* Chế độ mũi tên: chạm ô này rồi chạm ô kia cũng được; chạm lại ô đã chọn thì mở hồ sơ */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#clwrap .clb[data-pid]');if(Date.now()-clSup<500&&(b||e.target.closest&&e.target.closest('#clwrap'))){e.stopPropagation();e.preventDefault();return}
+ if(!b||!clUi.arrow||clUi.edit)return;const id=b.dataset.pid;if(clArPick===id){clArPick=null;return}e.stopPropagation();e.preventDefault();
+ if(!clArPick){clArPick=id;clArLast=null;clArDraw();const n=$('#clwrap').previousElementSibling;const c=CL();if(n&&n.classList.contains('note'))n.textContent=t('cn_arrow_pick',{x:(clP(c,id)||{}).n||''});return}
+ const a=clArPick;clArPop(a,id)},true);
+
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>

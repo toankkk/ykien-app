@@ -94,5 +94,33 @@ service cloud.firestore {
         && request.resource.data.amt is number && request.resource.data.size() < 16
         && (!('img' in request.resource.data) || request.resource.data.img.size() < 400000);
     }
+
+    // Họ hàng đoàn kết (sơ đồ họ): chỉ người trong họ (có link mời và đã vào) xem / cùng sửa.
+    function clanMem(c) { return signed() && exists(/databases/$(db)/documents/clans/$(c)/mem/$(me())); }
+    match /clans/{c} {
+      allow read: if clanMem(c);
+      allow create: if signed() && request.resource.data.owner == me();
+      allow update: if clanMem(c) && request.resource.data.owner == resource.data.owner
+        && request.resource.data.j.size() < 100000;
+      allow delete: if signed() && resource.data.owner == me();
+    }
+    match /clans/{c}/mem/{u} {
+      allow read: if clanMem(c);
+      allow create, update: if signed() && u == me() && request.resource.data.n.size() <= 40;
+      allow delete: if signed() && u == me();
+    }
+    // Mỗi người trong sơ đồ là một mục (tên, năm sinh, ngày giỗ, ảnh nhỏ, chuyện kể).
+    match /clans/{c}/items/{i} {
+      allow read, delete: if clanMem(c);
+      allow create, update: if clanMem(c) && request.resource.data.k == 'p'
+        && request.resource.data.j.size() < 400000;
+    }
+    // Lời nhắn & kỷ niệm dành cho một người trong sơ đồ: người trong họ thêm, người viết tự xóa.
+    match /clans/{c}/notes/{n} {
+      allow read: if clanMem(c);
+      allow create: if clanMem(c) && request.resource.data.by == me() && request.resource.data.pid is string
+        && request.resource.data.x is string && request.resource.data.x.size() <= 500 && request.resource.data.size() < 8;
+      allow delete: if clanMem(c) && resource.data.by == me();
+    }
   }
 }
