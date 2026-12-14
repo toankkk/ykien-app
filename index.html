@@ -3058,13 +3058,13 @@ function clChi(c,p){const ch=clAnc(c,clAnchor(c,p)).reverse();return {chi:ch[1]|
 /* ---- Lưu & đồng bộ ---- */
 const CLFAV=['an','mac','so','nhac'],CLFAVI={an:'🍲',mac:'👔',so:'🌿',nhac:'🎵'};
 const clCfg=c=>({n:c.name,side:c.side,gid:c.gid||'',evs:c.evs||[]});
-function clApply(c,o){if(!o)return;if(o.n)c.name=String(o.n).slice(0,60);if(['noi','ngoai','khac'].includes(o.side))c.side=o.side;if(o.gid&&!c.gid){c.gid=String(o.gid);clGroupJoin(c)}
+function clApply(c,o){if(!o)return;if(o.n)c.name=String(o.n).slice(0,60);if(['noi','ngoai','nvc','khac'].includes(o.side))c.side=o.side;if(o.gid&&!c.gid){c.gid=String(o.gid);clGroupJoin(c)}
  if(Array.isArray(o.evs))c.evs=o.evs.slice(0,30).map(e=>({id:String(e.id),n:String(e.n||'').slice(0,50),d:+e.d||1,m:+e.m||1,cal:e.cal==='duong'?'duong':'am'}))}
 const clClean=o=>{if(!o||!o.id||!o.n)return null;const p={id:String(o.id),n:String(o.n).slice(0,50),g:o.g==='f'?'f':'m'};
  ['pa','sp','mo','ph','addr','up','bd','dd'].forEach(k=>{if(o[k])p[k]=String(o[k]).slice(0,k==='addr'?60:40)});if(o.fav&&typeof o.fav==='object'){const f={};CLFAV.forEach(k=>{if(o.fav[k])f[k]=String(o.fav[k]).slice(0,120)});if(Object.keys(f).length)p.fav=f}['o','wo','by','dy','gd','gm'].forEach(k=>{if(+o[k])p[k]=+o[k]});if(o.dead)p.dead=1;
  if(o.note)p.note=String(o.note).slice(0,3000);if(typeof o.img==='string'&&o.img.startsWith('data:image/'))p.img=o.img;if(Array.isArray(o.pics))p.pics=o.pics.filter(x=>typeof x==='string'&&x.startsWith('data:image/')).slice(0,4);if(typeof o.fimg==='string'&&o.fimg.startsWith('data:image/'))p.fimg=o.fimg;if(o.fcap)p.fcap=String(o.fcap).slice(0,60);if(o.fdemo)p.fdemo=1;return p};
 function clPut(c,p){p.up=c.me||S.user.name||'';const i=c.ps.findIndex(x=>x.id===p.id);if(i<0)c.ps.push(p);else c.ps[i]=p;save();
- if(c.cl===2&&CLOUD.on)CLOUD.be.set('clans/'+c.id+'/items/'+p.id,{k:'p',j:cJ(p),by:CLOUD.uid,at:Date.now()}).catch(e=>console.warn('cloud clan put',e))}
+ if(c.cl===2&&CLOUD.on)CLOUD.be.set('clans/'+c.id+'/items/'+p.id,{k:'p',j:cJ(p),n:p.n,pa:p.pa||'',sp:p.sp||'',by:CLOUD.uid,at:Date.now()}).catch(e=>console.warn('cloud clan put',e))}
 function clDelP(c,id){c.ps=c.ps.filter(x=>x.id!==id);if(c.me===id)c.myPid=null;save();if(c.cl===2&&CLOUD.on)CLOUD.be.del('clans/'+c.id+'/items/'+id).catch(e=>console.warn('cloud clan del',e))}
 function clSet(c){save();if(c.cl===2&&CLOUD.on)CLOUD.be.set('clans/'+c.id,{j:cJ(clCfg(c)),at:Date.now()},true).catch(e=>console.warn('cloud clan set',e))}
 function clMem(c){if(c.cl===2&&CLOUD.on)cMy('clans/'+c.id+'/mem',{n:String(c.me||S.user.name||'?').slice(0,40),pid:c.myPid||''})}
@@ -3072,10 +3072,10 @@ async function clUp(c){if(!CLOUD.on||c.cl||c.demo)return;c.cl=1;
  try{await CLOUD.be.set('clans/'+c.id,{owner:CLOUD.uid,at:Date.now(),j:cJ(clCfg(c))});await CLOUD.be.set('clans/'+c.id+'/mem/'+CLOUD.uid,{n:String(c.me||'?').slice(0,40),pid:c.myPid||'',by:CLOUD.uid,at:Date.now()},true);
   c.cl=2;save();c.ps.slice().forEach(p=>clPut(c,p));(c.notes||[]).forEach(n=>cAdd('clans/'+c.id+'/notes',{pid:n.pid,n:n.n,x:n.x}));c.notes=[];clWatch(c)}catch(e){c.cl=0;console.warn('cloud clan',e)}}
 function clWatch(c){if(!CLOUD.on||c.cl!==2)return;const id=c.id;
- if(!CLOUD.w['cd'+id])CLOUD.w['cd'+id]=CLOUD.be.watchDoc('clans/'+id,d=>{if(d){clApply(c,cP(d.j));clR()}});
+ if(!CLOUD.w['cd'+id])CLOUD.w['cd'+id]=CLOUD.be.watchDoc('clans/'+id,d=>{if(d){clApply(c,cP(d.j));if(d.gov)gvApply(c,cP(d.gov));clR()}});
  cWatch('ci'+id,'clans/'+id+'/items',list=>{c.ps=list.map(x=>clClean(cP(x.j))).filter(Boolean);clR()},{where:['k','==','p']});
  cWatch('cn'+id,'clans/'+id+'/notes',list=>{c.notes=list.filter(x=>x.pid&&x.x).map(x=>({id:x._id,pid:String(x.pid),n:String(x.n||'?').slice(0,40),x:String(x.x).slice(0,500),at:+x.at||0,by:x.by,mine:x.by===CLOUD.uid?1:0}));clR()},{order:['at','asc'],limit:500});
- cWatch('cm'+id,'clans/'+id+'/mem',list=>{c.mem=list.map(x=>({n:String(x.n||'?').slice(0,40),pid:String(x.pid||'')}));clR()})}
+ cWatch('cm'+id,'clans/'+id+'/mem',list=>{c.mem=list.map(x=>({n:String(x.n||'?').slice(0,40),pid:String(x.pid||''),u:x.by||x._id||'',at:+x.at||0}));clR()})}
 let clRTm=0;function clR(){save();if(!String(view).startsWith("clan"))return;clearTimeout(clRTm);clRTm=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('#main').contains(a))return;if($('#modal').classList.contains('on'))return;render()},250)}
 /* Nhóm chat họ = một nhóm chat bình thường, gắn với sơ đồ */
 function clGroup(c){return c.gid?S.social.groups.find(g=>g.id===c.gid):null}
@@ -3118,7 +3118,7 @@ V.clanstart=()=>{const s=CLS();
  return `<h1>🌳 ${t('cn')}</h1><p class="mut">${t('cn_intro')}</p>
  ${s.list.length?`<h2>${t('cn_mine')}</h2><div class="clchips">${s.list.map(c=>`<button data-clsw="${c.id}">${esc(c.name)}</button>`).join('')}</div>`:''}
  <button class="btn sec" data-cldemo>${t('cn_demo')}</button>
- <h2>${t('cn_new')}</h2><div class="fmf box"><label>${t('cn_side')}</label><div class="clsx">${['noi','ngoai','khac'].map(k=>`<button class="${sd===k?'on m':''}" data-clside="${k}">${t('cn_'+k)}</button>`).join('')}</div>
+ <h2>${t('cn_new')}</h2><div class="fmf box"><label>${t('cn_side')}</label><div class="clsx">${['noi','ngoai','nvc','khac'].map(k=>`<button class="${sd===k?'on m':''}" data-clside="${k}">${t('cn_'+k)}</button>`).join('')}</div>
  <label>${t('cn_name')}</label><input id="cln" maxlength="60" placeholder="${esc(t('cn_name_ph'))}">
  <p class="note">${t('cn_top')}</p><label>${t('cn_cuong')}</label><input id="cla" maxlength="50" placeholder="${esc(t('cn_cuong_ph'))}"><label>${t('cn_cuba')}</label><input id="clb" maxlength="50" placeholder="${esc(t('cn_cuba_ph'))}">
  <label>${t('cn_me')}</label><input id="clme" maxlength="40" value="${esc(S.user.name||'')}"><button class="btn" style="margin-top:12px" data-clcreate>${t('cn_create')}</button></div>`};
@@ -3136,7 +3136,7 @@ V.clan=()=>{const s=CLS(),c=CL();if(!c)return V.clanstart();const me=clP(c,c.myP
  const path=new Set();if(me)clAnc(c,clAnchor(c,me)).forEach(x=>path.add(x.id));
  let pos='';if(me){const ch=clChi(c,me),r=clRoots(c)[0];pos=`<p style="margin:6px 0">${t('cn_pos',{g:clGen(c,me),r:t('cn_r')[clGen(c,me)-1]||'',x:esc(r?clShort(r.n):''),c:ch.chi&&ch.chi!==clAnchor(c,me)?t('cn_pos_c',{x:esc(ch.chi.n)}):''})}</p>`}
  const tiles=[['💬','cn_t_chat','data-clchat'],['🕯️','cn_t_cal','data-go="clancal"'],['🧭','cn_t_xh','data-go="clanxh"'],['🧧','cn_t_tet','data-go="clantet"'],['📨','cn_t_inv','data-clinv'],['🖼️','cn_t_img','data-climg']];
- return `<div class="clchips">${s.list.map(x=>`<button class="${x.id===c.id?'on':''}" data-clsw="${x.id}">${x.side==='noi'?'🏯':x.side==='ngoai'?'🏡':'🌳'} ${esc(x.name)}</button>`).join('')}<button data-go="clanstart">${t('cn_other')}</button></div>
+ return `<div class="clchips">${s.list.map(x=>`<button class="${x.id===c.id?'on':''}" data-clsw="${x.id}">${x.side==='noi'?'🏯':x.side==='ngoai'?'🏡':x.side==='nvc'?'💞':'🌳'} ${esc(x.name)}</button>`).join('')}<button data-go="clanstart">${t('cn_other')}</button></div>
  <h1 style="margin:6px 0 2px">🌳 ${esc(c.name)}</h1><p class="mut" style="margin:0">${t('cn_'+c.side)} · ${t('cn_stats',st)}</p>${pos}
  ${me?'':`<button class="btn" style="margin:8px 0" data-clclaim>${t('cn_whoami')}</button>`}
  <div class="fxt" style="grid-template-columns:repeat(3,minmax(0,1fr))">${tiles.map(([i,k,a])=>`<button ${a}><i>${i}</i><b>${t(k)}</b><span>${t(k+'_s')}</span></button>`).join('')}</div>
@@ -3229,7 +3229,7 @@ let clCQ='';function clClaim(){const c=CL();if(!c)return;const q=fold(clCQ.trim(
  <div class="box"><b>${t('cn_claim_none')}</b><p class="mut" style="margin:4px 0 0">${t('cn_claim_none_s')}</p></div><button class="btn sec" style="margin-top:10px" data-close>${t('close')}</button>`);setTimeout(()=>{const i=$('#clcq');if(i&&clCQ){i.focus();i.setSelectionRange(99,99)}},20)}
 /* ---- PU-33 Mời ---- */
 function clLink(c){const lite=c.ps.map(p=>{const {img,pics,note,...x}=p;return x});let pl={n:c.name,side:c.side,gid:c.gid||'',c:c.cl===2?1:0,np:c.ps.length,evs:c.evs};
- if(c.cl!==2){const j=JSON.stringify(lite);if(j.length<7000)pl.ps=lite}return liveLink('h',c.id,pl)}
+ if(c.cl!==2){const j=JSON.stringify(lite);if(j.length<7000)pl.ps=lite}if(typeof gvLinkKp==='function')pl.kp=gvLinkKp(c);return liveLink('h',c.id,pl)}
 function clInvite(){const c=CL();if(!c)return;const long=clLink(c);shorten(long);
  modal(`<!--PU-33--><h2 style="margin-top:0">${t('cn_inv_title',{x:esc(c.name)})}</h2><p class="mut">${t('cn_inv_s')}</p>${c.cl===2?'':`<p class="note">${t('cn_inv_local')}</p>`}
  <button class="btn" style="background:#0068ff" data-clinvgo>${t('cn_inv_btn')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
@@ -5253,6 +5253,473 @@ setInterval(()=>{const c=$('#tvclk');if(c)c.textContent=new Date().toLocaleTimeS
 setTimeout(()=>{if(!tvOn&&(TV_UA.test(navigator.userAgent)||/[?&]tv\b/.test(location.search)||window.ykienTV))tvEnter()},0);
 /* Ứng dụng Android TV gọi window.tvBack() khi bấm nút Back của điều khiển */
 window.tvBack=()=>{if(tvOn||SS){tvBackKey();return true}return false};
+
+/* ===== Gia phả chung cho cả họ: người giữ gia phả, chờ duyệt, lịch sử sửa, truyền vai, bầu chọn, các dòng họ của tôi (MH-67..MH-71, PU-55..PU-57) =====
+ 1) Mỗi dòng họ một gia phả chung. Ai tạo trước cũng được, mời cả họ bằng link / QR qua Zalo (PU-33), người vào bấm "Đây là tôi" để nhận ô của mình.
+ 2) Người giữ gia phả (tối đa 3, có thể mỗi người lo một chi) có tích xanh ✔. Ai cũng thêm / sửa được, nhưng thay đổi của người khác nằm ở "Chờ duyệt"
+    (ô mờ, viền đứt trên sơ đồ) cho tới khi người giữ của chi đó hoặc của cả họ duyệt. Tự sửa thông tin ô của mình và nhà mình (ảnh, điện thoại, sở thích)
+    thì không cần duyệt. Người lập gia phả tạm giữ cho tới khi có người giữ nhận lời. Mọi thay đổi ghi vào Lịch sử sửa (ai, lúc nào, sửa gì, ai duyệt).
+ 3) Truyền vai: người giữ truyền ngay cho người khác (người đó bấm nhận), hoặc chọn trước người kế nhiệm. Người giữ vắng quá N tháng (3 / 6 / 12, mặc định 6)
+    thì app báo trước 14 ngày rồi người kế nhiệm tự nhận vai; người giữ mất (3 người trong họ hoặc 1 người giữ khác báo tin) thì nhận ngay. Không cần bỏ phiếu.
+ 4) Không có người kế nhiệm: cả họ bầu. Mỗi người đã nhận ô của mình (từ 16 tuổi, còn sống) có 1 phiếu, bầu trong 14 ngày, cần ít nhất 1/3 số người bỏ phiếu
+    (tối thiểu 3), thiếu thì kéo dài thêm 7 ngày một lần. Ai nhiều phiếu nhất được chọn, bằng phiếu thì người vai trên (đời trước, rồi tuổi cao hơn).
+    Quá nửa số người có quyền bầu cùng chọn một người thì kết thúc sớm. Người được bầu bấm nhận vai.
+ 5) Các dòng họ của tôi: nội, ngoại, nhà vợ / chồng là các gia phả riêng. Một người có mặt ở hai gia phả (mẹ là dâu họ nội và là con gái họ ngoại) được nối
+    để chuyển qua lại. App gợi ý người trùng tên và năm sinh. Hai gia phả trùng một họ: đề nghị gộp, người giữ của cả hai bên đồng ý mới gộp.
+ Máy chủ (sau này): clans/{c}.keep (uid người giữ), .gov (JSON), pend/, log/, rep/, el/{e}/b/{uid}; luật trong firestore.rules;
+ tự chuyển vai, đếm phiếu, gộp hai gia phả chạy bằng Cloud Function hằng ngày (xem BACKEND.md). */
+SCR.clankeep=['MH-67','Họ hàng đoàn kết · Người giữ gia phả (duyệt, truyền vai, kế nhiệm)','United family · Tree keepers (approve, hand over, successor)'];
+SCR.clanpend=['MH-68','Họ hàng đoàn kết · Thay đổi chờ duyệt','United family · Changes awaiting approval'];
+SCR.clanlog=['MH-69','Họ hàng đoàn kết · Lịch sử sửa gia phả','United family · Tree edit history'];
+SCR.clanmy=['MH-70','Họ hàng đoàn kết · Các dòng họ của tôi','United family · My family lines'];
+SCR.clanvote=['MH-71','Họ hàng đoàn kết · Bầu người giữ gia phả','United family · Elect a tree keeper'];
+POP['PU-55']=['Họ hàng đoàn kết · Chọn người (người giữ, kế nhiệm, đề cử)','United family · Pick a person (keeper, successor, candidate)'];
+POP['PU-56']=['Họ hàng đoàn kết · Gộp hai gia phả trùng','United family · Merge duplicate trees'];
+POP['PU-57']=['Họ hàng đoàn kết · Báo tin người giữ gia phả đã mất','United family · Report that a keeper has passed away'];
+SCR_NOARG.push('clankeep','clanpend','clanlog','clanmy','clanvote');Object.assign(RG_V,{clankeep:'c',clanpend:'c',clanlog:'c',clanmy:'c',clanvote:'c'});
+
+Object.assign(I18N.vi,{cn_nvc:'Họ nhà vợ / chồng',
+gv_keeper:'người giữ gia phả',gv_t:'🛡️ Người giữ gia phả',gv_s:'Ai trong họ cũng điền được. Người giữ gia phả là người cả họ tin (bác trưởng, anh trưởng, chị cả…), duyệt các thay đổi để gia phả luôn đúng. Tối đa 3 người, có thể mỗi người lo một chi.',
+gv_t_keep:'Người giữ gia phả',gv_t_keep_s:'Duyệt, truyền vai',gv_t_log:'Lịch sử sửa',gv_t_log_s:'Ai sửa gì, lúc nào',gv_t_my:'Các dòng họ của tôi',gv_t_my_s:'Nội, ngoại, nhà vợ / chồng',
+gv_all:'cả họ',gv_chi:'chi {x}',gv_tick:'Người giữ gia phả',
+gv_bar_ok:'✔ Gia phả đã được xác nhận',gv_bar_by:'Người giữ: {x}',gv_bar_nok:'Gia phả chưa có người giữ',gv_bar_nok_s:'Mời một người cả họ đều biết (bác trưởng, anh trưởng, chị cả) làm Người giữ gia phả để xác nhận gia phả.',gv_bar_tam:'Bạn đang tạm giữ vì bạn lập gia phả này.',
+gv_bar_nvf:'Chờ người giữ xác nhận toàn bộ gia phả',gv_bar_pend:'⏳ {n} thay đổi chờ duyệt',gv_bar_pend_me:'⏳ {n} thay đổi chờ bạn duyệt',gv_invite_k:'🛡️ Mời người giữ gia phả',gv_open:'Xem',
+gv_ask_keep:'🛡️ Bạn được mời làm Người giữ gia phả ({x}).',gv_ask_keep_s:'Bạn sẽ duyệt các thay đổi người trong họ gửi lên. Tên bạn có tích xanh ✔.',gv_accept:'Nhận vai',gv_decline:'Từ chối',
+gv_ask_succ:'{x} chọn bạn làm người kế nhiệm.',gv_ask_succ_s:'Khi {x} không dùng app nữa hoặc khuất núi, bạn sẽ tự nhận vai giữ gia phả, không cần bầu.',gv_ask_ho:'{x} muốn truyền vai giữ gia phả cho bạn ngay bây giờ.',
+gv_ask_el:'🗳️ Họ đang bầu người giữ gia phả, bạn chưa bỏ phiếu.',gv_vote_now:'Bỏ phiếu',gv_ask_idle:'💤 {x} chưa vào app {m} tháng. {y} (người kế nhiệm) sẽ nhận vai sau {d} ngày nữa nếu {x} không vào lại.',
+gv_cur:'Người đang giữ',gv_since:'từ {x}',gv_how_lap:'người lập gia phả',gv_how_moi:'được mời',gv_how_truyen:'được truyền lại',gv_how_ke:'người kế nhiệm nhận vai',gv_how_bau:'cả họ bầu, {k}/{n} phiếu',
+gv_last:'vào app {x}',gv_idle_w:'⚠ đã vắng {x}',gv_dead_w:'🕯️ được báo đã mất',gv_inv_wait:'Đã mời · chờ nhận lời',gv_tam:'Tạm giữ cho tới khi có người giữ nhận lời',
+gv_add_k:'+ Mời thêm người giữ',gv_max:'Đã đủ 3 người giữ.',gv_remind:'📨 Nhắc qua Zalo',gv_cancel_inv:'Hủy lời mời',gv_self_k:'Tôi chính là người giữ',
+gv_succ_h:'Người kế nhiệm',gv_succ_none:'Chưa chọn người kế nhiệm. Nếu người giữ không còn dùng app, cả họ sẽ phải bầu.',gv_succ_s:'Nếu {x} vắng app {m} tháng hoặc được báo đã mất, {y} tự nhận vai, không cần bầu.',
+gv_succ_wait:'chờ nhận lời',gv_succ_ok:'đã nhận lời',gv_succ_pick:'Chọn người kế nhiệm',gv_succ_chg:'Đổi người kế nhiệm',gv_idle_l:'Vắng bao lâu thì coi như không còn dùng app',gv_mo:'{n} tháng',
+gv_ho_h:'Truyền vai',gv_ho_now:'🔁 Truyền vai ngay cho người khác',gv_ho_quit:'Thôi giữ gia phả',gv_ho_quit_q:'Bấm lần nữa để thôi giữ',gv_ho_wait:'Đang chờ {x} nhận vai.',gv_ho_cancel:'Hủy',
+gv_rule_h:'Khi người giữ không còn dùng app',gv_rule_1:'<b>Có người kế nhiệm:</b> vắng quá thời hạn thì app báo trước 14 ngày rồi người kế nhiệm tự nhận vai. Được báo đã mất thì nhận ngay.',
+gv_rule_2:'<b>Không có người kế nhiệm:</b> cả họ bầu trong 14 ngày. Mỗi người đã nhận ô của mình (từ 16 tuổi) có 1 phiếu. Cần ít nhất 1/3 số người bỏ phiếu. Ai nhiều phiếu nhất được chọn, bằng phiếu thì người vai trên được.',
+gv_rule_3:'<b>Báo tin mất:</b> cần 3 người trong họ, hoặc 1 người giữ khác, cùng xác nhận.',gv_el_start:'🗳️ Bắt đầu bầu người giữ',gv_el_see:'🗳️ Xem cuộc bầu',gv_rep_b:'🕯️ Báo tin {x} đã mất',
+gv_hist_h:'Các đời người giữ gia phả',gv_hist_why_mat:'mất',gv_hist_why_nghi:'không còn dùng app',gv_hist_why_truyen:'truyền lại',gv_hist_why_thoi:'thôi giữ',gv_hist_next:'người sau: {x}',
+gv_vf_h:'Xác nhận gia phả',gv_vf_ok:'✔ {x} xác nhận gia phả này đúng ngày {d}.',gv_vf_no:'Gia phả chưa được người giữ xác nhận.',gv_vf_b:'✔ Tôi xác nhận gia phả này đúng',
+gv_pend_t:'⏳ Thay đổi chờ duyệt',gv_pend_s:'Người trong họ thêm, sửa, xóa ô thì nằm ở đây cho tới khi người giữ gia phả duyệt. Trên sơ đồ, ô chờ duyệt mờ và có viền đứt.',gv_pend_none:'Không có thay đổi nào chờ duyệt.',
+gv_pend_by:'{x} gửi · {t}',gv_ok_b:'✔ Duyệt',gv_no_b:'✖ Không duyệt',gv_wd_b:'Rút lại',gv_wait_who:'Chờ {x} duyệt',gv_sent:'Đã gửi. Chờ {x} duyệt.',gv_okd:'Đã duyệt, đã cập nhật gia phả',gv_nod:'Đã không duyệt',gv_cant:'Thay đổi này do người giữ khác duyệt',
+gv_pd:'⏳ chờ duyệt',gv_pd_del:'⏳ chờ xóa',gv_pd_add_n:'Ô này đang chờ người giữ gia phả duyệt.',gv_pd_edit_n:'Có thay đổi ở ô này đang chờ duyệt.',gv_pd_wait:'Ô này đang chờ duyệt, sửa sau khi được duyệt nhé',
+gv_d_add:'Thêm {x}{r}',gv_d_edit:'Sửa {x}: {f}',gv_d_del:'Xóa {x}',gv_rel_ch:' (con của {x})',gv_rel_sp:' (vợ / chồng của {x})',gv_rel_pa:' (bố / mẹ của {x})',
+gv_f_n:'tên',gv_f_g:'giới tính',gv_f_by:'năm sinh',gv_f_bd:'ngày sinh',gv_f_dead:'đã mất',gv_f_dy:'năm mất',gv_f_gio:'ngày giỗ',gv_f_dd:'ngày mất',gv_f_addr:'nơi ở',gv_f_ph:'điện thoại',gv_f_img:'ảnh',gv_f_pics:'ảnh cũ',gv_f_note:'chuyện kể',gv_f_fav:'sở thích',gv_f_pos:'vị trí trong sơ đồ',gv_f_o:'thứ tự',gv_f_fimg:'ảnh gia đình',
+gv_log_t:'📜 Lịch sử sửa gia phả',gv_log_s:'Ghi lại ai thêm, sửa, xóa gì, lúc nào, ai duyệt. Không ai xóa được lịch sử này.',gv_log_none:'Chưa có thay đổi nào.',
+gv_l_ok:'Duyệt thay đổi của {x}: {d}',gv_l_no:'Không duyệt thay đổi của {x}: {d}',gv_l_wd:'Rút lại: {d}',gv_l_inv:'Mời {x} làm người giữ gia phả ({s})',gv_l_acc:'{x} nhận vai người giữ gia phả',gv_l_dec:'{x} từ chối vai người giữ gia phả',
+gv_l_vf:'Xác nhận toàn bộ gia phả đúng',gv_l_succ:'Chọn {x} làm người kế nhiệm',gv_l_succ_ok:'{x} nhận lời làm người kế nhiệm',gv_l_ho:'Đề nghị truyền vai cho {x}',gv_l_quit:'{x} thôi giữ gia phả',
+gv_l_take_truyen:'{x} truyền vai giữ gia phả cho {y}',gv_l_take_nghi:'{x} vắng app quá lâu, {y} (người kế nhiệm) nhận vai',gv_l_take_mat:'{x} đã mất, {y} (người kế nhiệm) nhận vai',
+gv_l_idle:'{x} vắng app quá lâu. {y} sẽ nhận vai sau 14 ngày nếu {x} không vào lại',gv_l_back:'{x} đã vào app lại, giữ vai như cũ',gv_l_rep:'Báo tin {x} đã mất',gv_l_el:'Bắt đầu bầu người giữ gia phả',gv_l_el_c:'Đề cử {x}',
+gv_l_el_ext:'Chưa đủ 1/3 số người bỏ phiếu, kéo dài thêm 7 ngày',gv_l_el_win:'{x} được bầu làm người giữ gia phả ({k}/{n} phiếu)',gv_l_el_void:'Cuộc bầu kết thúc, không có phiếu nào',gv_l_mg:'Gộp với gia phả “{x}”',gv_l_link:'Nối {x} với gia phả “{y}”',
+gv_pick_keep:'Mời ai làm Người giữ gia phả?',gv_pick_succ:'Chọn người kế nhiệm',gv_pick_ho:'Truyền vai cho ai?',gv_pick_cand:'Đề cử ai?',gv_pick_s:'Chọn người còn sống, từ 16 tuổi. Người đó cần nhận ô của mình trong gia phả rồi bấm nhận vai.',gv_pick_cand_s:'Chỉ đề cử được người đã nhận ô của mình trong gia phả.',
+gv_scope:'Lo phần nào',gv_pick_none:'Không có ai phù hợp.',gv_sent_inv:'Đã mời {x}. Nhắn qua Zalo để {x} biết nhé.',gv_inv_msg:'{x} ơi, cả họ mời {x} làm Người giữ gia phả “{c}” để duyệt các thay đổi. {x} mở link, chọn ô của mình rồi bấm Nhận vai: {u}',
+gv_rep_t:'Báo tin {x} đã mất',gv_rep_s:'Cần {n} người trong họ (hoặc 1 người giữ khác) cùng báo tin. Sau đó {y}.',gv_rep_s_succ:'người kế nhiệm {x} nhận vai ngay',gv_rep_s_el:'cả họ có thể bầu người giữ mới',gv_rep_have:'Đã có {k}/{n} người báo tin: {x}',gv_rep_ok:'Tôi xác nhận',gv_rep_done:'Bạn đã báo tin',
+gv_vote_t:'🗳️ Bầu người giữ gia phả',gv_el_none:'Hiện không có cuộc bầu nào.',gv_el_why_gone:'Người giữ gia phả không còn dùng app và chưa có người kế nhiệm.',gv_el_why_none:'Gia phả chưa có người giữ.',gv_el_cant:'Chỉ bầu khi người giữ vắng quá lâu hoặc đã mất mà chưa có người kế nhiệm.',
+gv_el_left:'Còn {d} ngày · hạn {x}',gv_el_stat:'{v}/{e} người đã bỏ phiếu · cần ít nhất {q}',gv_el_c_h:'Người được đề cử',gv_el_add:'+ Đề cử',gv_el_no_c:'Chưa ai được đề cử. Bạn đề cử trước nhé.',gv_el_vote:'Bầu',gv_el_voted:'✔ Bạn bầu',gv_el_k:'{k} phiếu',
+gv_el_hide:'Bỏ phiếu xong sẽ thấy số phiếu.',gv_el_who:'Đã bỏ phiếu: {x}',gv_el_need:'Bạn cần nhận ô của mình trong gia phả (từ 16 tuổi) mới bỏ phiếu được.',gv_el_unc:'Rút tên',gv_el_by:'{x} đề cử',
+gv_el_done:'Kết quả: {x} được bầu với {k}/{n} phiếu. {x} cần bấm Nhận vai.',gv_el_void:'Cuộc bầu đã kết thúc nhưng không có phiếu nào.',gv_el_rules:'Mỗi người đã nhận ô của mình (từ 16 tuổi, còn sống) có 1 phiếu, đổi được tới khi hết hạn. Cần ít nhất 1/3 số người bỏ phiếu, thiếu thì kéo dài 7 ngày. Quá nửa số người cùng chọn một người thì kết thúc sớm. Bằng phiếu thì người vai trên được.',
+gv_my_t:'🌳 Các dòng họ của tôi',gv_my_s:'Họ nội, họ ngoại, họ nhà vợ / chồng là các gia phả riêng, do người giữ của từng họ duyệt. Một người có mặt ở hai gia phả được nối với nhau để chuyển qua lại.',
+gv_my_add:'+ Thêm gia phả {x}',gv_my_none:'Chưa có',gv_my_pos:'Bạn ở đời {g}',gv_my_nokeep:'chưa có người giữ',gv_ln_h:'Người có mặt ở nhiều gia phả',gv_ln_none:'Chưa nối ai. Khi có cả gia phả họ nội và họ ngoại, app sẽ gợi ý người trùng tên, năm sinh.',
+gv_sug_h:'Có thể là cùng một người',gv_sug_yes:'Đúng, cùng một người',gv_sug_no:'Không phải',gv_dup_h:'Có thể trùng gia phả',gv_dup_s:'{n} người trùng tên và năm sinh. Nếu đây là cùng một họ, đề nghị gộp làm một. Người giữ của cả hai bên đồng ý mới gộp.',gv_dup_b:'🔗 Đề nghị gộp',gv_dup_no:'Không phải trùng',
+gv_ln_in:'🔗 {x} cũng có trong gia phả “{c}”{r}.',gv_ln_go:'Sang gia phả đó',gv_ln_badge:'↔ {x}',
+gv_mg_t:'Gộp hai gia phả',gv_mg_s:'Gộp “{b}” vào “{a}”. Người trùng tên và năm sinh được coi là một, người chưa có sẽ được thêm vào. Người giữ của hai bên giữ vai (tối đa 3).',gv_mg_side:'Người giữ “{x}”',gv_mg_okd:'✔ {x} đã đồng ý',gv_mg_wait:'Chờ {x} đồng ý',gv_mg_ok:'Đồng ý gộp (thay mặt “{x}”)',gv_mg_done:'Đã gộp xong. Thêm {n} người mới.',gv_mg_nokeep:'chưa có người giữ',
+gv_demo_h:'🧪 Thử vai (chỉ có ở họ mẫu)',gv_demo_s:'Bấm để xem app hiện ra thế nào với từng người.',gv_sim_h:'🧪 Thử tình huống',gv_sim_idle:'Người giữ chính vắng app 7 tháng',gv_sim_days:'Cho thời gian trôi 15 ngày',gv_sim_dead:'3 người báo tin người giữ chính đã mất',gv_sim_nosucc:'Bỏ người kế nhiệm',gv_sim_votes:'Mọi người bỏ phiếu',gv_sim_reset:'↺ Đặt lại như ban đầu',
+gv_ago0:'hôm nay',gv_agod:'{n} ngày trước',gv_agom:'{n} tháng trước',gv_agoy:'{n} năm trước',gv_mon:'{n} tháng'});
+Object.assign(I18N.en,{cn_nvc:'In-laws (spouse’s side)',
+gv_keeper:'the tree keeper',gv_t:'🛡️ Tree keepers',gv_s:'Anyone in the family can fill in the tree. A tree keeper is someone the whole family trusts (the eldest uncle, eldest brother or sister…) who approves changes so the tree stays right. Up to 3 keepers, each can look after one branch.',
+gv_t_keep:'Tree keepers',gv_t_keep_s:'Approve, hand over',gv_t_log:'Edit history',gv_t_log_s:'Who changed what, when',gv_t_my:'My family lines',gv_t_my_s:'Father’s, mother’s, in-laws',
+gv_all:'whole family',gv_chi:'branch of {x}',gv_tick:'Tree keeper',
+gv_bar_ok:'✔ Tree confirmed',gv_bar_by:'Keepers: {x}',gv_bar_nok:'This tree has no keeper yet',gv_bar_nok_s:'Invite someone the whole family knows (eldest uncle, eldest brother or sister) to be the tree keeper and confirm the tree.',gv_bar_tam:'You are keeping it for now because you created this tree.',
+gv_bar_nvf:'Waiting for the keeper to confirm the whole tree',gv_bar_pend:'⏳ {n} changes awaiting approval',gv_bar_pend_me:'⏳ {n} changes awaiting your approval',gv_invite_k:'🛡️ Invite a tree keeper',gv_open:'Open',
+gv_ask_keep:'🛡️ You are invited to be a tree keeper ({x}).',gv_ask_keep_s:'You will approve changes sent by relatives. Your name gets a green tick ✔.',gv_accept:'Accept',gv_decline:'Decline',
+gv_ask_succ:'{x} chose you as their successor.',gv_ask_succ_s:'When {x} stops using the app or passes away, you take over automatically, no vote needed.',gv_ask_ho:'{x} wants to hand the keeper role to you now.',
+gv_ask_el:'🗳️ The family is electing a tree keeper and you have not voted.',gv_vote_now:'Vote',gv_ask_idle:'💤 {x} has not opened the app for {m} months. {y} (successor) takes over in {d} days unless {x} comes back.',
+gv_cur:'Current keepers',gv_since:'since {x}',gv_how_lap:'created the tree',gv_how_moi:'invited',gv_how_truyen:'handed over',gv_how_ke:'successor took over',gv_how_bau:'elected, {k}/{n} votes',
+gv_last:'last seen {x}',gv_idle_w:'⚠ away {x}',gv_dead_w:'🕯️ reported passed away',gv_inv_wait:'Invited · waiting to accept',gv_tam:'Keeping it until a keeper accepts',
+gv_add_k:'+ Invite another keeper',gv_max:'Already 3 keepers.',gv_remind:'📨 Remind via Zalo',gv_cancel_inv:'Cancel invite',gv_self_k:'I am the keeper',
+gv_succ_h:'Successor',gv_succ_none:'No successor yet. If the keeper stops using the app, the family will need to vote.',gv_succ_s:'If {x} is away for {m} months or reported passed away, {y} takes over automatically, no vote.',
+gv_succ_wait:'waiting to accept',gv_succ_ok:'accepted',gv_succ_pick:'Choose a successor',gv_succ_chg:'Change successor',gv_idle_l:'Away how long counts as no longer using the app',gv_mo:'{n} months',
+gv_ho_h:'Hand over',gv_ho_now:'🔁 Hand over to someone now',gv_ho_quit:'Stop being keeper',gv_ho_quit_q:'Tap again to stop',gv_ho_wait:'Waiting for {x} to accept.',gv_ho_cancel:'Cancel',
+gv_rule_h:'When a keeper no longer uses the app',gv_rule_1:'<b>With a successor:</b> after the away period the app gives 14 days’ notice, then the successor takes over. If reported passed away, they take over at once.',
+gv_rule_2:'<b>Without a successor:</b> the family votes for 14 days. Everyone who claimed their box (16+) has 1 vote. At least 1/3 must vote. Most votes wins; on a tie the more senior person wins.',
+gv_rule_3:'<b>Reporting a death:</b> needs 3 relatives, or 1 other keeper, to confirm.',gv_el_start:'🗳️ Start an election',gv_el_see:'🗳️ See the election',gv_rep_b:'🕯️ Report {x} passed away',
+gv_hist_h:'Keepers through the years',gv_hist_why_mat:'passed away',gv_hist_why_nghi:'stopped using the app',gv_hist_why_truyen:'handed over',gv_hist_why_thoi:'stepped down',gv_hist_next:'next: {x}',
+gv_vf_h:'Confirm the tree',gv_vf_ok:'✔ {x} confirmed this tree on {d}.',gv_vf_no:'Not yet confirmed by a keeper.',gv_vf_b:'✔ I confirm this tree is right',
+gv_pend_t:'⏳ Changes awaiting approval',gv_pend_s:'When relatives add, edit or remove people, the change waits here until a keeper approves. On the tree, waiting boxes are faded with a dashed border.',gv_pend_none:'Nothing is waiting.',
+gv_pend_by:'from {x} · {t}',gv_ok_b:'✔ Approve',gv_no_b:'✖ Decline',gv_wd_b:'Withdraw',gv_wait_who:'Waiting for {x}',gv_sent:'Sent. Waiting for {x} to approve.',gv_okd:'Approved, tree updated',gv_nod:'Declined',gv_cant:'Another keeper approves this one',
+gv_pd:'⏳ awaiting',gv_pd_del:'⏳ removal pending',gv_pd_add_n:'This box is waiting for a keeper to approve.',gv_pd_edit_n:'A change to this box is waiting for approval.',gv_pd_wait:'This box is awaiting approval, edit it after it is approved',
+gv_d_add:'Add {x}{r}',gv_d_edit:'Edit {x}: {f}',gv_d_del:'Remove {x}',gv_rel_ch:' (child of {x})',gv_rel_sp:' (spouse of {x})',gv_rel_pa:' (parent of {x})',
+gv_f_n:'name',gv_f_g:'gender',gv_f_by:'birth year',gv_f_bd:'birthday',gv_f_dead:'passed away',gv_f_dy:'year of death',gv_f_gio:'memorial day',gv_f_dd:'date of death',gv_f_addr:'lives in',gv_f_ph:'phone',gv_f_img:'photo',gv_f_pics:'old photos',gv_f_note:'story',gv_f_fav:'favourites',gv_f_pos:'place in tree',gv_f_o:'birth order',gv_f_fimg:'family photo',
+gv_log_t:'📜 Tree edit history',gv_log_s:'Who added, edited or removed what, when, and who approved. Nobody can delete this history.',gv_log_none:'No changes yet.',
+gv_l_ok:'Approved {x}’s change: {d}',gv_l_no:'Declined {x}’s change: {d}',gv_l_wd:'Withdrew: {d}',gv_l_inv:'Invited {x} to be tree keeper ({s})',gv_l_acc:'{x} accepted the keeper role',gv_l_dec:'{x} declined the keeper role',
+gv_l_vf:'Confirmed the whole tree',gv_l_succ:'Chose {x} as successor',gv_l_succ_ok:'{x} accepted being successor',gv_l_ho:'Offered to hand over to {x}',gv_l_quit:'{x} stepped down as keeper',
+gv_l_take_truyen:'{x} handed the keeper role to {y}',gv_l_take_nghi:'{x} was away too long, {y} (successor) took over',gv_l_take_mat:'{x} passed away, {y} (successor) took over',
+gv_l_idle:'{x} has been away too long. {y} takes over in 14 days unless {x} returns',gv_l_back:'{x} is back and keeps the role',gv_l_rep:'Reported {x} passed away',gv_l_el:'Started an election for tree keeper',gv_l_el_c:'Nominated {x}',
+gv_l_el_ext:'Fewer than 1/3 voted, extended 7 days',gv_l_el_win:'{x} elected tree keeper ({k}/{n} votes)',gv_l_el_void:'Election ended with no votes',gv_l_mg:'Merged with “{x}”',gv_l_link:'Linked {x} with “{y}”',
+gv_pick_keep:'Who should be tree keeper?',gv_pick_succ:'Choose a successor',gv_pick_ho:'Hand over to whom?',gv_pick_cand:'Nominate whom?',gv_pick_s:'Pick a living person aged 16+. They need to claim their box in the tree, then tap Accept.',gv_pick_cand_s:'Only people who claimed their box can be nominated.',
+gv_scope:'Looks after',gv_pick_none:'Nobody fits.',gv_sent_inv:'Invited {x}. Message them on Zalo so they know.',gv_inv_msg:'Hi {x}, the family would like you to be the keeper of “{c}” and approve changes. Open the link, pick your box and tap Accept: {u}',
+gv_rep_t:'Report {x} passed away',gv_rep_s:'Needs {n} relatives (or 1 other keeper) to report. Then {y}.',gv_rep_s_succ:'successor {x} takes over at once',gv_rep_s_el:'the family can elect a new keeper',gv_rep_have:'{k}/{n} have reported: {x}',gv_rep_ok:'I confirm',gv_rep_done:'You reported',
+gv_vote_t:'🗳️ Elect a tree keeper',gv_el_none:'No election right now.',gv_el_why_gone:'The keeper no longer uses the app and there is no successor.',gv_el_why_none:'This tree has no keeper.',gv_el_cant:'Elections are only for when the keeper is away too long or has passed away with no successor.',
+gv_el_left:'{d} days left · ends {x}',gv_el_stat:'{v}/{e} have voted · need at least {q}',gv_el_c_h:'Nominees',gv_el_add:'+ Nominate',gv_el_no_c:'Nobody nominated yet. Be the first.',gv_el_vote:'Vote',gv_el_voted:'✔ Your vote',gv_el_k:'{k} votes',
+gv_el_hide:'Vote to see the counts.',gv_el_who:'Voted: {x}',gv_el_need:'Claim your box in the tree (16+) to vote.',gv_el_unc:'Withdraw',gv_el_by:'nominated by {x}',
+gv_el_done:'Result: {x} elected with {k}/{n} votes. {x} needs to tap Accept.',gv_el_void:'The election ended with no votes.',gv_el_rules:'Everyone who claimed their box (16+, living) has 1 vote and can change it until the end. At least 1/3 must vote, otherwise it is extended 7 days. If more than half pick the same person it ends early. On a tie the more senior person wins.',
+gv_my_t:'🌳 My family lines',gv_my_s:'Father’s side, mother’s side and in-laws are separate trees, each approved by its own keepers. A person who is in two trees is linked so you can jump between them.',
+gv_my_add:'+ Add {x} tree',gv_my_none:'None yet',gv_my_pos:'You are generation {g}',gv_my_nokeep:'no keeper yet',gv_ln_h:'People in more than one tree',gv_ln_none:'Nobody linked yet. With both your father’s and mother’s trees, the app suggests people with the same name and birth year.',
+gv_sug_h:'Maybe the same person',gv_sug_yes:'Yes, same person',gv_sug_no:'No',gv_dup_h:'Maybe duplicate trees',gv_dup_s:'{n} people match by name and birth year. If this is the same family, propose a merge. Both sides’ keepers must agree.',gv_dup_b:'🔗 Propose merge',gv_dup_no:'Not a duplicate',
+gv_ln_in:'🔗 {x} is also in “{c}”{r}.',gv_ln_go:'Open that tree',gv_ln_badge:'↔ {x}',
+gv_mg_t:'Merge two trees',gv_mg_s:'Merge “{b}” into “{a}”. People with the same name and birth year count as one; the rest are added. Keepers of both keep their role (max 3).',gv_mg_side:'Keeper of “{x}”',gv_mg_okd:'✔ {x} agreed',gv_mg_wait:'Waiting for {x}',gv_mg_ok:'Agree to merge (for “{x}”)',gv_mg_done:'Merged. Added {n} new people.',gv_mg_nokeep:'no keeper',
+gv_demo_h:'🧪 Try a role (sample tree only)',gv_demo_s:'Tap to see what the app shows each person.',gv_sim_h:'🧪 Try a situation',gv_sim_idle:'Main keeper away 7 months',gv_sim_days:'Let 15 days pass',gv_sim_dead:'3 people report the main keeper passed away',gv_sim_nosucc:'Remove the successor',gv_sim_votes:'Everyone votes',gv_sim_reset:'↺ Reset',
+gv_ago0:'today',gv_agod:'{n} days ago',gv_agom:'{n} months ago',gv_agoy:'{n} years ago',gv_mon:'{n} months'});
+
+const GV_D=864e5,GV_MO=30*GV_D,GV_HO=14*GV_D,GV_EL=14*GV_D,GV_EX=7*GV_D,GV_MAXK=3,GV_REP=3,GV_AGE=16;
+let gvBy=0,gvBat=null,gvSnap=null,gvOv=null,gvMark={},gvPk=null,gvQuitQ=false,gvShare=null;
+const gvAv=p=>p?clAv(p,'gvav '+(p.g||'m')):'<span class="gvav">?</span>';
+const gvTk=()=>`<span class="gvtk" title="${esc(t('gv_tick'))}">✔</span>`;
+function gvU(c){return c&&c.demo?(CLS().gvAs||'d-me'):(CLOUD.uid||S.lid||(S.lid='l'+uid()))}
+function GV(c){if(!c.gov){const own=('demo' in c)&&!c.demo;c.gov={keep:own?[{u:gvU(c),n:String(c.me||S.user.name||'?').slice(0,40),pid:c.myPid||'',br:'',st:'tam',how:'lap',since:Date.now(),last:Date.now()}]:[],succ:null,idle:6,hist:[],vf:null,rep:[],el:null,ho:null}}
+ const g=c.gov;['keep','hist','rep'].forEach(k=>{if(!Array.isArray(g[k]))g[k]=[]});if(![3,6,12].includes(g.idle))g.idle=6;return g}
+function gvApply(c,o){if(!o||!Array.isArray(o.keep))return;const g=GV(c);c.gov={...o,el:g.el||null,rep:g.rep||[]};GV(c)}
+const gvKs=c=>GV(c).keep.filter(k=>k.st==='ok');
+const gvAct=c=>GV(c).keep.filter(k=>k.st==='ok'||k.st==='tam');
+const gvMine=c=>{const u=gvU(c);return gvAct(c).filter(k=>k.u===u)};
+const gvOn=c=>!gvBy&&gvAct(c).length>0;
+const gvCan=(c,br)=>gvMine(c).some(k=>!k.br||k.br===br);
+const gvMain=c=>gvMine(c).some(k=>!k.br);
+function gvBr(c,p){const r=p&&(clP(c,p.id)||(p.pa&&clP(c,p.pa))||(p.sp&&clP(c,p.sp)));if(!r)return '';const ch=clChi(c,r);return ch.chi?ch.chi.id:''}
+function gvNm(c,pid,n){const p=clP(c,pid),me=clP(c,c.myPid);if(p&&me&&me!==p){const k=clKin(c,me,p);if(k&&k.t&&!k.same)return clRT(k.t,p)+' '+clShort(p.n)}if(p&&me===p)return S.lang==='vi'?'bạn':'you';return n||(p&&p.n)||'?'}
+const gvScope=(c,br)=>{const p=br&&clP(c,br);return p?t('gv_chi',{x:clShort(p.n)}):t('gv_all')};
+function gvMyName(c){const p=clP(c,c.myPid);return (p&&p.n)||c.me||S.user.name||'?'}
+function gvAgo(ms){const d=Math.floor((Date.now()-ms)/GV_D);return d<1?t('gv_ago0'):d<60?t('gv_agod',{n:d}):d<730?t('gv_agom',{n:Math.floor(d/30)}):t('gv_agoy',{n:Math.floor(d/365)})}
+const gvDt=ms=>new Date(ms).toLocaleDateString(LOCALE[S.lang].loc);
+const gvYr=ms=>new Date(ms).getFullYear();
+const gvAdults=c=>c.ps.filter(p=>!p.dead&&(!p.by||clNow()-p.by>=GV_AGE));
+function gvLinkKp(c){return GV(c).keep.map(k=>({u:k.u,n:k.n,pid:k.pid,br:k.br,st:k.st,how:k.how,since:k.since}))}
+/* ---- Lịch sử sửa ---- */
+function gvLog(c,a,x){c.log=c.log||[];const e={id:uid(),at:Date.now(),n:gvMyName(c),a,x:String(x).slice(0,240)};c.log.unshift(e);c.log=c.log.slice(0,300);save();
+ if(c.cl===2&&CLOUD.on)CLOUD.be.set('clans/'+c.id+'/log/'+e.id,{j:cJ(e),by:CLOUD.uid,at:e.at}).catch(err=>console.warn('cloud log',err))}
+const GV_F={n:'gv_f_n',g:'gv_f_g',by:'gv_f_by',bd:'gv_f_bd',dead:'gv_f_dead',dy:'gv_f_dy',gd:'gv_f_gio',gm:'gv_f_gio',dd:'gv_f_dd',addr:'gv_f_addr',ph:'gv_f_ph',img:'gv_f_img',pics:'gv_f_pics',note:'gv_f_note',fav:'gv_f_fav',pa:'gv_f_pos',sp:'gv_f_pos',mo:'gv_f_pos',o:'gv_f_o',wo:'gv_f_o',fimg:'gv_f_fimg',fcap:'gv_f_fimg'};
+const GV_TXT=['n','by','bd','dy','dd','addr','ph'];
+const gvSame=(a,b)=>JSON.stringify(a??'')===JSON.stringify(b??'');
+function gvDiff(o,p){const ks=new Set();Object.keys(GV_F).forEach(k=>{if(!gvSame(o[k],p[k]))ks.add(t(GV_F[k]))});return [...ks]}
+function gvFind(c,id,b){return clP(c,id)||(b&&b.ops.map(o=>o.p).find(p=>p.id===id))||null}
+function gvDesc(c,o,b){if(o.op==='del')return t('gv_d_del',{x:o.p.n});
+ if(!o.old){const p=o.p,pa=p.pa&&gvFind(c,p.pa,b),sp=p.sp&&gvFind(c,p.sp,b),ch=b&&b.ops.find(x=>x.p.pa===p.id&&x!==o);return t('gv_d_add',{x:p.n,r:pa?t('gv_rel_ch',{x:pa.n}):sp?t('gv_rel_sp',{x:sp.n}):ch?t('gv_rel_pa',{x:ch.p.n}):''})}
+ return t('gv_d_edit',{x:o.p.n,f:gvDiff(o.old,o.p).join(', ')||'–'})}
+/* ---- Chờ duyệt: thay đổi của người không phải người giữ ---- */
+function gvSelf(c,p,old){if(!old)return false;const me=clP(c,c.myPid);if(!me)return false;const an=clAnchor(c,me),ids=[me.id,an.id].concat(clSps(c,an).map(s=>s.id));
+ return ids.includes(p.id)&&['n','pa','sp','g','o','wo','mo','dead'].every(k=>gvSame(old[k],p[k]))}
+const _gvPut=clPut,_gvDel=clDelP;
+clPut=function(c,p){if(!gvOn(c))return _gvPut(c,p);const cur=clP(c,p.id),sn=gvSnap&&gvSnap.c===c.id&&gvSnap.m.get(p.id);
+ const old=sn?JSON.parse(sn):cur?JSON.parse(JSON.stringify(cur)):null,br=gvBr(c,old||p);
+ if(gvCan(c,br)||gvSelf(c,p,old)){const r=_gvPut(c,p);if(!old||gvDiff(old,p).length)gvLog(c,old?'edit':'add',gvDesc(c,{op:'put',p,old}));return r}
+ if(cur&&old&&sn){const i=c.ps.indexOf(cur);if(i>=0)c.ps[i]=old}
+ gvQ(c,{op:'put',p:clClean(p)||p,old},br)};
+clDelP=function(c,id){if(!gvOn(c))return _gvDel(c,id);const p=clP(c,id);if(!p)return;const br=gvBr(c,p);
+ if(gvCan(c,br)){gvLog(c,'del',t('gv_d_del',{x:p.n}));return _gvDel(c,id)}gvQ(c,{op:'del',p:JSON.parse(JSON.stringify(p))},br)};
+function gvQ(c,o,br){if(!gvBat||gvBat.c!==c.id){gvBat={c:c.id,b:{id:'q'+uid()+uid(),n:gvMyName(c),u:gvU(c),pid:c.myPid||'',at:Date.now(),br,ops:[]}};setTimeout(()=>gvFlush(c),0)}gvBat.b.ops.push(o)}
+function gvFlush(c){const b=gvBat&&gvBat.b;gvBat=null;if(!b||!b.ops.length)return;c.pend=c.pend||[];c.pend.push(b);gvLog(c,'ask',b.ops.map(o=>gvDesc(c,o,b)).join(' · '));save();gvPendUp(c,b);toast(t('gv_sent',{x:gvWho(c,b.br)}));render()}
+function gvWho(c,br){const ks=gvAct(c).filter(k=>!k.br||k.br===br);return ks.slice(0,2).map(k=>gvNm(c,k.pid,k.n)).join(', ')||t('gv_keeper')}
+function gvPendUp(c,b){if(c.cl===2&&CLOUD.on)CLOUD.be.set('clans/'+c.id+'/pend/'+b.id,{j:cJ(b),by:CLOUD.uid,at:b.at}).catch(e=>console.warn('cloud pend',e))}
+function gvPendDel(c,b){if(c.cl===2&&CLOUD.on)CLOUD.be.del('clans/'+c.id+'/pend/'+b.id).catch(e=>console.warn('cloud pend del',e))}
+function gvDecide(c,id,yes){const b=(c.pend||[]).find(x=>x.id===id);if(!b)return;if(!gvCan(c,b.br)){toast(t('gv_cant'));return}const d=b.ops.map(o=>gvDesc(c,o,b)).join(' · ');
+ if(yes){gvBy++;try{b.ops.forEach(o=>{if(o.op==='del'){if(clP(c,o.p.id))_gvDel(c,o.p.id)}else{const q=clClean(o.p);if(q)_gvPut(c,q)}})}finally{gvBy--}}
+ c.pend=c.pend.filter(x=>x!==b);gvLog(c,yes?'ok':'no',t(yes?'gv_l_ok':'gv_l_no',{x:b.n,d}));save();gvPendDel(c,b);toast(t(yes?'gv_okd':'gv_nod'));render()}
+function gvWithdraw(c,id){const b=(c.pend||[]).find(x=>x.id===id);if(!b||b.u!==gvU(c))return;c.pend=c.pend.filter(x=>x!==b);gvLog(c,'wd',t('gv_l_wd',{d:b.ops.map(o=>gvDesc(c,o,b)).join(' · ')}));save();gvPendDel(c,b);render()}
+/* Lưu ảnh chụp trước khi sửa: clSave, hpSave sửa thẳng vào ô, nếu phải chờ duyệt thì trả ô về như cũ */
+function gvSnapAll(c){gvSnap=c?{c:c.id,m:new Map(c.ps.map(p=>[p.id,JSON.stringify(p)]))}:null}
+{const _s=clSave;clSave=async function(){gvSnapAll(CL());try{return await _s()}finally{gvSnap=null}}}
+{const _s=hpSave;hpSave=function(rm){gvSnapAll(CL());try{return _s(rm)}finally{gvSnap=null}}}
+{const _u=clUp;clUp=async function(c){gvBy++;try{return await _u(c)}finally{gvBy--}}}
+{const _f=clForm;clForm=function(m,ref){const c=CL();if(c&&!clP(c,ref)){toast(t('gv_pd_wait'));return}return _f(m,ref)}}
+/* Hiện ô chờ duyệt trên sơ đồ (không lưu vào máy) */
+function gvOverlay(c){const add=[];gvMark={};(c.pend||[]).forEach(b=>b.ops.forEach(o=>{const ex=clP(c,o.p.id);if(o.op==='del'){if(ex)gvMark[ex.id]='del'}else if(ex){if(!gvMark[ex.id])gvMark[ex.id]='edit'}else if(!add.some(x=>x.id===o.p.id)){add.push(o.p);gvMark[o.p.id]='add'}}));return add}
+function gvWith(c,fn){if(!c||!(c.pend||[]).length){gvMark={};return fn()}const add=gvOverlay(c),real=c.ps;gvOv={c,ps:real};c.ps=real.concat(add);try{return fn()}finally{c.ps=real;gvOv=null}}
+{const _s=save;save=function(){if(!gvOv)return _s();const {c,ps}=gvOv,tmp=c.ps;c.ps=ps;try{_s()}finally{c.ps=tmp}}}
+{const _b=clBox;clBox=function(c,p,me){let h=_b(c,p,me);const m=gvMark[p.id],k=GV(c).keep.find(k=>k.pid===p.id&&k.st==='ok'),ln=gvLinksOf(c,p.id)[0];
+ if(m)h=h.replace('class="clb ','class="clb gvp-'+m+' ');let add='';if(m)add+=`<span class="gvpd">${t(m==='del'?'gv_pd_del':'gv_pd')}</span>`;if(ln)add+=`<span class="gvln">${esc(t('gv_ln_badge',{x:gvClanShort(ln.c2)}))}</span>`;if(k)add+=`<span class="gvkb" title="${esc(t('gv_tick'))}">✔</span>`;
+ return add?h.replace(/<\/button>$/,add+'</button>'):h}}
+/* ---- Người giữ: mời, nhận, truyền, kế nhiệm ---- */
+function gvInvite(c,pid,br){const g=GV(c),p=clP(c,pid);if(!p)return;if(g.keep.filter(k=>k.st!=='tam').length>=GV_MAXK){toast(t('gv_max'));return}
+ if(g.keep.some(k=>k.pid===pid&&k.st!=='tam'))return;g.keep.push({u:'',n:p.n,pid,br:br||'',st:'inv',how:'moi',since:Date.now(),by:gvMyName(c)});gvLog(c,'keep',t('gv_l_inv',{x:p.n,s:gvScope(c,br)}));gvSync(c);gvShareInv(c,p)}
+function gvShareInv(c,p){const long=clLink(c);shorten(long);gvShare={c:c.id,pid:p.id};
+ modal(`<!--PU-55--><h2 style="margin-top:0">🛡️ ${esc(p.n)}</h2><p>${t('gv_sent_inv',{x:esc(gvNm(c,p.id,p.n))})}</p><button class="btn" style="background:#0068ff" data-gva="invgo">${t('cn_inv_btn')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
+function gvAccept(c,yes){const g=GV(c),me=c.myPid;if(!me)return;const u=gvU(c),nm=gvMyName(c);
+ const inv=g.keep.find(k=>k.st==='inv'&&k.pid===me);
+ if(inv){if(yes){inv.st='ok';inv.u=u;inv.since=Date.now();inv.last=Date.now();g.keep=g.keep.filter(k=>k.st!=='tam');gvLog(c,'keep',t('gv_l_acc',{x:nm}))}
+  else{g.keep=g.keep.filter(k=>k!==inv);gvLog(c,'keep',t('gv_l_dec',{x:nm}))}gvSync(c);render();return}
+ if(g.succ&&g.succ.pid===me&&g.succ.st==='inv'){if(yes){g.succ.st='ok';g.succ.u=u;gvLog(c,'keep',t('gv_l_succ_ok',{x:nm}))}else{g.succ=null;gvLog(c,'keep',t('gv_l_dec',{x:nm}))}gvSync(c);render();return}
+ if(g.ho&&!g.ho.auto&&g.ho.to.pid===me){const k=g.keep.find(k=>k.u===g.ho.from&&k.st==='ok');if(yes&&k)gvTake(c,k,{pid:me,n:nm,u},'truyen');else{g.ho=null;gvLog(c,'keep',t('gv_l_dec',{x:nm}))}gvSync(c);render()}}
+function gvTake(c,k,s,why){const g=GV(c),now=Date.now();g.keep=g.keep.filter(x=>x!==k&&x.pid!==s.pid);g.hist.unshift({n:k.n,pid:k.pid,from:k.since||0,to:now,why,next:s.n});
+ g.keep.unshift({u:s.u||'',n:s.n,pid:s.pid,br:k.br||'',st:s.u?'ok':'inv',how:why==='truyen'?'truyen':'ke',since:now,last:now});if(g.succ&&g.succ.pid===s.pid)g.succ=null;g.ho=null;g.rep=g.rep.filter(r=>r.pid!==k.pid);
+ gvLog(c,'take',t('gv_l_take_'+why,{x:k.n,y:s.n}))}
+function gvQuit(c){const g=GV(c),u=gvU(c),k=g.keep.find(k=>k.u===u&&(k.st==='ok'||k.st==='tam'));if(!k)return;
+ if(!k.br&&g.succ&&g.succ.st==='ok'&&g.succ.pid!==k.pid&&!gvPdead(c,g.succ.pid))gvTake(c,k,g.succ,'truyen');
+ else{g.keep=g.keep.filter(x=>x!==k);if(k.st==='ok')g.hist.unshift({n:k.n,pid:k.pid,from:k.since||0,to:Date.now(),why:'thoi'});gvLog(c,'keep',t('gv_l_quit',{x:k.n}))}gvQuitQ=false;gvSync(c);render()}
+function gvSync(c){save();if(c.cl===2&&CLOUD.on){const g=GV(c);CLOUD.be.set('clans/'+c.id,{gov:cJ({...g,el:null,rep:[]}),keep:gvAct(c).map(k=>k.u).filter(Boolean),at:Date.now()},true).catch(e=>console.warn('cloud gov',e))}}
+/* ---- Vắng app, báo tin mất, tự chuyển cho người kế nhiệm ---- */
+const gvPdead=(c,pid)=>{const p=clP(c,pid);return !!(p&&p.dead)};
+function gvLast(c,k){let l=k.last||k.since||0;(c.mem||[]).forEach(m=>{if(k.u&&m.u===k.u&&m.at>l)l=m.at});return l}
+function gvReps(c,pid){const seen=new Set();return GV(c).rep.filter(r=>r.pid===pid&&!seen.has(r.u||r.n)&&seen.add(r.u||r.n))}
+function gvDead(c,k){if(gvPdead(c,k.pid))return true;const rs=gvReps(c,k.pid);return rs.length>=GV_REP||rs.some(r=>gvKs(c).some(x=>x!==k&&x.u&&x.u===r.u))}
+const gvIdle=(c,k)=>Date.now()-gvLast(c,k)>GV(c).idle*GV_MO;
+const gvGone=(c,k)=>gvDead(c,k)||gvIdle(c,k);
+function gvTick(c){if(!c)return;const g=GV(c),now=Date.now(),u=gvU(c);let ch=0;
+ g.keep.forEach(k=>{if(k.u===u&&(k.st==='ok'||k.st==='tam')){if(now-(k.last||0)>36e5){k.last=now;ch=1}if(!k.pid&&c.myPid){k.pid=c.myPid;ch=1}}});
+ if(g.ho&&g.ho.auto){const k=g.keep.find(k=>k.u===g.ho.from&&k.st==='ok');if(!k){g.ho=null;ch=1}else if(!gvGone(c,k)){g.ho=null;gvLog(c,'back',t('gv_l_back',{x:k.n}));ch=1}else if(gvDead(c,k)||now-g.ho.at>=GV_HO){gvTake(c,k,g.ho.to,gvDead(c,k)?'mat':'nghi');ch=1}}
+ const main=gvKs(c).filter(k=>!k.br);
+ if(main.length&&!g.ho&&main.every(k=>gvGone(c,k))){const k=main[0],s=g.succ;if(s&&s.st==='ok'&&s.pid!==k.pid&&!gvPdead(c,s.pid)){if(gvDead(c,k))gvTake(c,k,s,'mat');else{g.ho={at:now,from:k.u,to:s,auto:1};gvLog(c,'idle',t('gv_l_idle',{x:k.n,y:s.n}))}ch=1}}
+ if(g.el&&g.el.st==='open'){const E=gvElig(c).length,r=gvTally(c);if(now>=g.el.end||(r[0]&&r[0].k>E/2)){gvElClose(c);ch=1}}
+ if(ch)gvSync(c)}
+function gvReport(c,pid){const g=GV(c),u=gvU(c),p=clP(c,pid);if(!p||gvReps(c,pid).some(r=>r.u===u))return;g.rep.push({pid,n:gvMyName(c),u,at:Date.now()});gvLog(c,'rep',t('gv_l_rep',{x:p.n}));
+ if(c.cl===2&&CLOUD.on)cMy('clans/'+c.id+'/rep',{pid,n:gvMyName(c)});save();gvTick(c);closeModal();render()}
+/* ---- Bầu người giữ ---- */
+function gvElig(c){const out=[],seen=new Set();const add=(pid,u)=>{const p=clP(c,pid);if(!p||p.dead||seen.has(p.id)||(p.by&&clNow()-p.by<GV_AGE))return;seen.add(p.id);out.push({pid:p.id,n:p.n,u:u||''})};
+ (c.mem||[]).forEach(m=>{if(m.pid)add(m.pid,m.u)});if(c.myPid)add(c.myPid,gvU(c));return out}
+const gvQuo=E=>Math.max(Math.min(3,E),Math.ceil(E/3));
+function gvElWhy(c){const g=GV(c);if(g.el&&g.el.st==='open')return '';if(g.ho)return '';const main=gvKs(c).filter(k=>!k.br);
+ if(!main.length)return gvKs(c).length||!g.hist.length&&!gvAct(c).length?'':'none';if(main.every(k=>gvGone(c,k))&&!(g.succ&&g.succ.st==='ok'&&!gvPdead(c,g.succ.pid)))return 'gone';return ''}
+function gvTally(c){const e=GV(c).el;if(!e)return [];const cnt={};Object.values(e.v||{}).forEach(pid=>{cnt[pid]=(cnt[pid]||0)+1});
+ return e.cands.map(x=>{const p=clP(c,x.pid);return {...x,k:cnt[x.pid]||0,gen:p?clGen(c,p):99,yb:(p&&p.by)||9999}}).sort((a,b)=>b.k-a.k||a.gen-b.gen||a.yb-b.yb)}
+function gvElStart(c){const why=gvElWhy(c);if(!why){toast(t('gv_el_cant'));return}const now=Date.now();GV(c).el={id:'e'+uid()+uid(),at:now,end:now+GV_EL,why,st:'open',ext:0,by:gvMyName(c),cands:[],v:{}};gvLog(c,'el',t('gv_l_el'));gvElUp(c);save();go('clanvote')}
+function gvElUp(c){const e=GV(c).el;if(e&&c.cl===2&&CLOUD.on)CLOUD.be.set('clans/'+c.id+'/el/'+e.id,{j:cJ({...e,v:{}}),by:CLOUD.uid,at:e.at}).catch(err=>console.warn('cloud el',err))}
+function gvNominate(c,pid){const e=GV(c).el,p=clP(c,pid);if(!e||e.st!=='open'||!p||e.cands.some(x=>x.pid===pid)||e.cands.length>=8)return;e.cands.push({pid,n:p.n,nb:gvMyName(c)});gvLog(c,'el',t('gv_l_el_c',{x:p.n}));gvElUp(c);save();closeModal();render()}
+function gvVote(c,pid){const e=GV(c).el,me=c.myPid;if(!e||e.st!=='open')return;if(!gvElig(c).some(x=>x.pid===me)){toast(t('gv_el_need'));return}e.v[me]=pid;
+ if(c.cl===2&&CLOUD.on)cMy('clans/'+c.id+'/el/'+e.id+'/b',{pid:me,c:pid});save();gvTick(c);render()}
+function gvElClose(c){const g=GV(c),e=g.el,E=gvElig(c).length,r=gvTally(c),tot=Object.keys(e.v||{}).length;
+ if(tot<gvQuo(E)&&!e.ext&&!(r[0]&&r[0].k>E/2)){e.ext=1;e.end=Math.max(e.end,Date.now())+GV_EX;gvLog(c,'el',t('gv_l_el_ext'));gvElUp(c);return}
+ const w=r[0];if(!w||!w.k){e.st='void';gvLog(c,'el',t('gv_l_el_void'));gvElUp(c);return}
+ e.st='done';e.win=w.pid;e.wk=w.k;e.tot=tot;const gone=gvKs(c).filter(k=>!k.br&&gvGone(c,k));
+ gone.forEach(k=>g.hist.unshift({n:k.n,pid:k.pid,from:k.since||0,to:Date.now(),why:gvDead(c,k)?'mat':'nghi',next:w.n}));
+ g.keep=g.keep.filter(k=>!gone.includes(k)&&k.pid!==w.pid&&k.st!=='tam');
+ g.keep.unshift({u:'',n:w.n,pid:w.pid,br:'',st:'inv',how:'bau',votes:w.k,tot,since:Date.now(),last:Date.now()});g.rep=[];
+ gvLog(c,'el',t('gv_l_el_win',{x:w.n,k:w.k,n:tot}));gvElUp(c)}
+/* ---- Các dòng họ của tôi: nối người, gộp gia phả trùng ---- */
+const gvKey=p=>fold(String(p.n||'').trim())+'|'+(p.by||'');
+const gvClanShort=c2=>{const n=String(c2.name||'');return n.length>18?n.slice(0,17)+'…':n};
+function gvLinks(){const s=CLS();return (s.links=s.links||[])}
+function gvLinksOf(c,pid){const s=CLS(),out=[];gvLinks().forEach(l=>{[[l.a,l.b],[l.b,l.a]].forEach(([x,y])=>{if(x[0]===c.id&&x[1]===pid){const c2=s.list.find(q=>q.id===y[0]),p2=c2&&clP(c2,y[1]);if(p2)out.push({c2,p2})}})});return out}
+function gvSug(){const s=CLS(),no=s.nolink||[],out=[];const dup=new Set();gvDups().forEach(d=>{dup.add(d.A.id);dup.add(d.B.id)});const L=s.list.filter(c=>!dup.has(c.id));
+ for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j];if(gvDupPair(A,B))continue;const ix=new Map();A.ps.forEach(p=>{if(p.by)ix.set(gvKey(p),p)});
+  B.ps.forEach(q=>{const p=q.by&&ix.get(gvKey(q));if(!p)return;const k=A.id+':'+p.id+'|'+B.id+':'+q.id;if(no.includes(k)||gvLinksOf(A,p.id).some(x=>x.c2===B))return;out.push({A,p,B,q,k})})}return out}
+function gvOverlap(A,B){const ix=new Set(A.ps.filter(p=>p.by).map(gvKey));return B.ps.filter(q=>q.by&&ix.has(gvKey(q))).length}
+function gvDupPair(A,B){const n=gvOverlap(A,B);return n>=3&&n>=0.4*Math.min(A.ps.length,B.ps.length)&&A.side===B.side?n:0}
+function gvDups(){const s=CLS(),no=s.nodup||[],out=[],L=s.list;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const n=gvDupPair(L[i],L[j]);const [A,B]=L[i].ps.length>=L[j].ps.length?[L[i],L[j]]:[L[j],L[i]];if(n&&!no.includes(A.id+'|'+B.id))out.push({A,B,n})}return out}
+function gvMg(A,B){const s=CLS();s.mg=s.mg||[];return s.mg.find(m=>m.a===A.id&&m.b===B.id)}
+function gvMgPop(aid,bid){const s=CLS(),A=s.list.find(x=>x.id===aid),B=s.list.find(x=>x.id===bid);if(!A||!B)return;s.mg=s.mg||[];let m=gvMg(A,B);if(!m){m={a:A.id,b:B.id,at:Date.now(),ok:{}};s.mg.push(m);save()}
+ const side=X=>{const ks=gvKs(X).filter(k=>!k.br),nm=ks.map(k=>k.n).join(', ')||t('gv_mg_nokeep'),ok=m.ok[X.id];return `<div class="box" style="margin:8px 0"><b>${t('gv_mg_side',{x:esc(X.name)})}</b><p style="margin:4px 0">${ok?t('gv_mg_okd',{x:esc(ok)}):t('gv_mg_wait',{x:esc(nm)})}</p>${!ok&&gvMain(X)?`<button class="btn sm" data-gva="mgok" data-a="${X.id}">${t('gv_mg_ok',{x:esc(X.name)})}</button>`:''}</div>`};
+ modal(`<!--PU-56--><h2 style="margin-top:0">🔗 ${t('gv_mg_t')}</h2><p class="mut">${t('gv_mg_s',{a:esc(A.name),b:esc(B.name)})}</p>${side(A)}${side(B)}<button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
+function gvMgOk(cid){const s=CLS(),m=(s.mg||[]).find(x=>x.a===cid||x.b===cid);if(!m)return;const X=s.list.find(x=>x.id===cid);if(!X||!gvMain(X))return;m.ok[cid]=gvMyName(X);save();
+ if(m.ok[m.a]&&m.ok[m.b]){const A=s.list.find(x=>x.id===m.a),B=s.list.find(x=>x.id===m.b);const n=gvMerge(A,B);s.mg=s.mg.filter(x=>x!==m);closeModal();toast(t('gv_mg_done',{n}));s.cur=A.id;go('clan');return}gvMgPop(m.a,m.b)}
+function gvMerge(A,B){const s=CLS(),ix=new Map(A.ps.map(p=>[gvKey(p),p])),map={};let added=0;B.ps.forEach(p=>{const m=ix.get(gvKey(p));map[p.id]=m?m.id:uid()+uid()});
+ gvBy++;try{B.ps.forEach(p=>{const m=ix.get(gvKey(p));if(m){const q={...m};['by','bd','dy','dd','gd','gm','addr','ph','img','note','fav','pics','fimg','fcap'].forEach(k=>{if(q[k]==null||q[k]==='')if(p[k]!=null&&p[k]!=='')q[k]=p[k]});if(JSON.stringify(q)!==JSON.stringify(m))_gvPut(A,q)}
+  else{const q={...p,id:map[p.id]};['pa','sp','mo'].forEach(k=>{if(q[k])q[k]=map[q[k]]||q[k]});_gvPut(A,q);added++}})}finally{gvBy--}
+ A.notes=(A.notes||[]).concat((B.notes||[]).map(n=>({...n,pid:map[n.pid]||n.pid})));const en=new Set((A.evs||[]).map(e=>fold(e.n)));A.evs=(A.evs||[]).concat((B.evs||[]).filter(e=>!en.has(fold(e.n))));
+ const ga=GV(A),gb=GV(B);gvKs(B).forEach(k=>{const pid=map[k.pid]||k.pid;if(ga.keep.filter(x=>x.st==='ok').length<GV_MAXK&&!ga.keep.some(x=>x.pid===pid))ga.keep.push({...k,pid})});
+ if(!A.myPid&&B.myPid)A.myPid=map[B.myPid];gvLinks().forEach(l=>[l.a,l.b].forEach(x=>{if(x[0]===B.id){x[0]=A.id;x[1]=map[x[1]]||x[1]}}));
+ s.list=s.list.filter(x=>x!==B);gvLog(A,'mg',t('gv_l_mg',{x:B.name})+' (+'+added+')');gvSync(A);return added}
+/* ---- Thanh trạng thái trên sơ đồ ---- */
+function gvAsks(c){const g=GV(c),me=c.myPid,out=[],btn=(a,l,cl)=>`<button class="btn sm ${cl||''}" style="width:auto" data-gva="${a}">${l}</button>`;if(!me)return '';
+ const inv=g.keep.find(k=>k.st==='inv'&&k.pid===me);
+ if(inv)out.push(`<b>${t('gv_ask_keep',{x:gvScope(c,inv.br)})}</b><p class="mut" style="margin:4px 0">${t('gv_ask_keep_s')}</p><div class="row">${btn('acc',t('gv_accept'))}${btn('dec',t('gv_decline'),'sec')}</div>`);
+ else if(g.succ&&g.succ.pid===me&&g.succ.st==='inv'){const k=gvKs(c).find(k=>!k.br);const x=k?gvNm(c,k.pid,k.n):'';out.push(`<b>${t('gv_ask_succ',{x:esc(x)})}</b><p class="mut" style="margin:4px 0">${t('gv_ask_succ_s',{x:esc(x)})}</p><div class="row">${btn('acc',t('gv_accept'))}${btn('dec',t('gv_decline'),'sec')}</div>`)}
+ else if(g.ho&&!g.ho.auto&&g.ho.to.pid===me){const k=g.keep.find(k=>k.u===g.ho.from);out.push(`<b>${t('gv_ask_ho',{x:esc(k?gvNm(c,k.pid,k.n):'')})}</b><div class="row" style="margin-top:6px">${btn('acc',t('gv_accept'))}${btn('dec',t('gv_decline'),'sec')}</div>`)}
+ const e=g.el;if(e&&e.st==='open'&&!e.v[me]&&gvElig(c).some(x=>x.pid===me))out.push(`<b>${t('gv_ask_el')}</b><div style="margin-top:6px"><button class="btn sm" style="width:auto" data-go="clanvote">${t('gv_vote_now')}</button></div>`);
+ return out.map(x=>`<div class="gvask">${x}</div>`).join('')}
+function gvIdleNote(c){const g=GV(c);if(!g.ho||!g.ho.auto)return '';const k=g.keep.find(k=>k.u===g.ho.from);if(!k)return '';const d=Math.max(0,Math.ceil((g.ho.at+GV_HO-Date.now())/GV_D));
+ return `<div class="gvbar warn">${t('gv_ask_idle',{x:esc(gvNm(c,k.pid,k.n)),m:Math.floor((Date.now()-gvLast(c,k))/GV_MO),y:esc(gvNm(c,g.ho.to.pid,g.ho.to.n)),d})}</div>`}
+function gvBar(c){const g=GV(c),ks=gvKs(c),np=(c.pend||[]).length,mine=(c.pend||[]).filter(b=>gvCan(c,b.br)).length,tam=gvMine(c).some(k=>k.st==='tam');
+ const names=ks.map(k=>`<b>${esc(gvNm(c,k.pid,k.n))}</b>${gvTk()}${k.br?` <small>(${esc(gvScope(c,k.br))})</small>`:''}`).join(', ');
+ let h='';if(ks.length){h=`<div class="gvbar ${g.vf?'ok':'warn'}"><div class="gvbh">${g.vf?t('gv_bar_ok'):t('gv_bar_nvf')}</div><div>${t('gv_bar_by',{x:names})}</div>`}
+ else h=`<div class="gvbar warn"><div class="gvbh">${t('gv_bar_nok')}</div><div class="mut" style="font-size:14px">${tam?t('gv_bar_tam')+' ':''}${t('gv_bar_nok_s')}</div>`;
+ h+=`<div class="gvbb">${np?`<button class="${mine?'hot':''}" data-go="clanpend">${t(mine?'gv_bar_pend_me':'gv_bar_pend',{n:mine||np})}</button>`:''}<button data-go="clankeep">${ks.length?t('gv_t'):t('gv_invite_k')}</button></div></div>`;
+ return gvAsks(c)+gvIdleNote(c)+h}
+{const _v=V.clan;V.clan=()=>{const c=CL();if(!c)return _v();gvTick(c);let h=gvWith(c,_v);const k='<div class="fxt" style="grid-template-columns:repeat(3,minmax(0,1fr))">',i=h.indexOf(k);if(i<0)return h;
+ const j=h.indexOf('</div>',i),tl=[['🛡️','gv_t_keep','data-go="clankeep"'],['📜','gv_t_log','data-go="clanlog"'],['🌳','gv_t_my','data-go="clanmy"']].map(([ic,kk,a])=>`<button ${a}><i>${ic}</i><b>${t(kk)}</b><span>${t(kk+'_s')}</span></button>`).join('');
+ return h.slice(0,i)+gvBar(c)+h.slice(i,j)+tl+h.slice(j)}}
+{const _v=V.clanp;V.clanp=()=>{const c=CL();if(!c)return _v();return gvWith(c,()=>{let h=_v();const p=clP(c,arg);if(!p)return h;const m=gvMark[p.id],k=GV(c).keep.find(k=>k.pid===p.id&&k.st==='ok');let top='';
+ if(m)top+=`<div class="gvbar warn">${t(m==='add'?'gv_pd_add_n':'gv_pd_edit_n')} <button class="lnk" data-go="clanpend">${t('gv_open')} ›</button></div>`;
+ if(k)top+=`<p style="margin:4px 0"><span class="pill g">${gvTk()} ${t('gv_tick')} · ${esc(gvScope(c,k.br))}</span></p>`;
+ gvLinksOf(c,p.id).forEach(({c2,p2})=>{const pa=p2.pa&&clP(c2,p2.pa),sp=p2.sp&&clP(c2,p2.sp);top+=`<div class="gvln2">${t('gv_ln_in',{x:esc(clShort(p.n)),c:esc(c2.name),r:esc(pa?t('gv_rel_ch',{x:pa.n}):sp?t('gv_rel_sp',{x:sp.n}):'')})} <button class="btn sm sec" style="width:auto" data-gva="jump" data-a="${c2.id}|${p2.id}">${t('gv_ln_go')} ›</button></div>`});
+ const x=h.indexOf('</div></div>');return x<0?top+h:h.slice(0,x+12)+top+h.slice(x+12)})}}
+/* ---- MH-67 Người giữ gia phả ---- */
+function gvDemoBox(c){if(!c.demo||!c.gvR)return '';const as=CLS().gvAs||'d-me';
+ return `<details class="box gvdemo" ${CLS().gvOpen?'open':''}><summary data-gva="demoopen">${t('gv_demo_h')}</summary><p class="mut" style="margin:4px 0">${t('gv_demo_s')}</p><div class="clchips" style="flex-wrap:wrap">${c.gvR.map(r=>{const p=clP(c,r.pid);return p?`<button class="${as===r.u?'on':''}" data-gva="as" data-a="${r.u}">${esc(r.l||p.n)}</button>`:''}).join('')}</div>
+ <b>${t('gv_sim_h')}</b><div class="clchips" style="flex-wrap:wrap">${['idle','days','dead','nosucc','votes','reset'].map(k=>`<button data-gva="sim" data-a="${k}">${t('gv_sim_'+k)}</button>`).join('')}</div></details>`}
+function gvKeepCard(c,k){const p=clP(c,k.pid),gone=k.st==='ok'&&gvGone(c,k),dead=k.st==='ok'&&gvDead(c,k),canM=gvMain(c);
+ const how=k.how==='bau'?t('gv_how_bau',{k:k.votes||0,n:k.tot||0}):t('gv_how_'+(k.how||'moi'));
+ let st='';if(k.st==='inv')st=`<span class="pill">${t('gv_inv_wait')}</span>`;else if(k.st==='tam')st=`<span class="pill">${t('gv_tam')}</span>`;else if(dead)st=`<span class="pill r">${t('gv_dead_w')}</span>`;else if(gone)st=`<span class="pill r">${t('gv_idle_w',{x:gvAgo(gvLast(c,k)).replace(/ trước$| ago$/,'')})}</span>`;
+ return `<div class="gvk">${gvAv(p)}<div class="x"><b>${esc(gvNm(c,k.pid,k.n))}</b>${k.st==='ok'?gvTk():''}<small>${esc(k.n)} · ${esc(gvScope(c,k.br))}</small><small>${k.st==='ok'?t('gv_since',{x:gvYr(k.since||Date.now())})+' · '+esc(how)+' · '+t('gv_last',{x:gvAgo(gvLast(c,k))}):''}</small>${st}
+ ${k.st==='inv'&&canM?`<div class="row" style="margin-top:6px"><button class="btn sm sec" style="width:auto" data-gva="remind" data-a="${k.pid}">${t('gv_remind')}</button><button class="btn sm sec" style="width:auto" data-gva="uninv" data-a="${k.pid}">${t('gv_cancel_inv')}</button></div>`:''}</div></div>`}
+V.clankeep=()=>{const c=CL();if(!c)return V.clanstart();gvTick(c);const g=GV(c),ks=g.keep,main=gvKs(c).find(k=>!k.br),mine=gvMine(c),canM=gvMain(c),me=clP(c,c.myPid);const why=gvElWhy(c);
+ const nK=ks.filter(k=>k.st!=='tam').length;let h=`<h1 style="margin-bottom:4px">${t('gv_t')}</h1><p class="mut" style="margin-top:0">${t('gv_s')}</p>${gvDemoBox(c)}${gvAsks(c)}${gvIdleNote(c)}`;
+ h+=`<h2>${t('gv_cur')}</h2>${ks.length?ks.map(k=>gvKeepCard(c,k)).join(''):`<p class="mut">${t('gv_bar_nok')}</p>`}`;
+ if(mine.length||!gvKs(c).length){h+=nK<GV_MAXK?`<button class="btn sec" style="margin-top:6px" data-gva="pick" data-a="keep">${gvKs(c).length?t('gv_add_k'):t('gv_invite_k')}</button>`:`<p class="note">${t('gv_max')}</p>`;
+  if(!gvKs(c).length&&mine.some(k=>k.st==='tam'))h+=`<button class="lnk" style="margin-top:6px" data-gva="selfk">${t('gv_self_k')}</button>`}
+ if(main){const s=g.succ;h+=`<h2>${t('gv_succ_h')}</h2>`;
+  h+=s?`<div class="gvk">${gvAv(clP(c,s.pid))}<div class="x"><b>${esc(gvNm(c,s.pid,s.n))}</b><small>${esc(s.n)} · ${t(s.st==='ok'?'gv_succ_ok':'gv_succ_wait')}</small></div></div><p class="mut">${t('gv_succ_s',{x:esc(gvNm(c,main.pid,main.n)),m:g.idle,y:esc(gvNm(c,s.pid,s.n))})}</p>`:`<p class="mut">${t('gv_succ_none')}</p>`;
+  if(canM){h+=`<button class="btn sec" data-gva="pick" data-a="succ">${s?t('gv_succ_chg'):t('gv_succ_pick')}</button><label class="mut" style="display:block;margin:10px 0 4px">${t('gv_idle_l')}</label><div class="clsx">${[3,6,12].map(n=>`<button class="${g.idle===n?'on m':''}" data-gva="idle" data-a="${n}">${t('gv_mo',{n})}</button>`).join('')}</div>`}}
+ if(mine.some(k=>k.st==='ok')){h+=`<h2>${t('gv_ho_h')}</h2>`;if(g.ho&&!g.ho.auto)h+=`<p>${t('gv_ho_wait',{x:esc(gvNm(c,g.ho.to.pid,g.ho.to.n))})} <button class="lnk" data-gva="hocancel">${t('gv_ho_cancel')}</button></p>`;
+  h+=`<button class="btn sec" data-gva="pick" data-a="ho">${t('gv_ho_now')}</button><button class="lnk" style="margin-top:8px;color:var(--re)" data-gva="quit">${gvQuitQ?t('gv_ho_quit_q'):t('gv_ho_quit')}</button>`}
+ h+=`<h2>${t('gv_rule_h')}</h2><ol class="gvrules"><li>${t('gv_rule_1')}</li><li>${t('gv_rule_2')}</li><li>${t('gv_rule_3')}</li></ol>`;
+ if(g.el&&g.el.st==='open')h+=`<button class="btn" data-go="clanvote">${t('gv_el_see')}</button>`;else if(why)h+=`<p class="mut">${t('gv_el_why_'+why)}</p><button class="btn" data-gva="elstart">${t('gv_el_start')}</button>`;
+ gvKs(c).filter(k=>!k.br&&k.pid&&k.pid!==c.myPid&&!gvDead(c,k)).forEach(k=>{h+=`<button class="btn sec" style="margin-top:8px" data-gva="rep" data-a="${k.pid}">${t('gv_rep_b',{x:esc(gvNm(c,k.pid,k.n))})}</button>`});
+ h+=`<h2>${t('gv_hist_h')}</h2><div class="gvhist">${gvKs(c).map(k=>`<div><span class="gvy">${gvYr(k.since||Date.now())}–</span><b>${esc(k.n)}</b>${gvTk()} <small>${esc(gvScope(c,k.br))}</small></div>`).join('')}${g.hist.map(x=>`<div><span class="gvy">${x.from?gvYr(x.from):'?'}–${gvYr(x.to)}</span><b>${gvPdead(c,x.pid)||x.why==='mat'?'🕯️ ':''}${esc(x.n)}</b> <small>${t('gv_hist_why_'+x.why)}${x.next?' · '+t('gv_hist_next',{x:esc(x.next)}):''}</small></div>`).join('')}</div>`;
+ h+=`<h2>${t('gv_vf_h')}</h2><p>${g.vf?t('gv_vf_ok',{x:esc(g.vf.n),d:gvDt(g.vf.at)}):t('gv_vf_no')}</p>${canM&&gvKs(c).some(k=>k.u===gvU(c)&&!k.br)?`<button class="btn sec" data-gva="vf">${t('gv_vf_b')}</button>`:''}`;
+ h+=`<div class="row" style="margin-top:14px"><button class="btn sec" data-go="clanpend">${t('gv_pend_t')} (${(c.pend||[]).length})</button><button class="btn sec" data-go="clanlog">${t('gv_t_log')}</button></div>`;return h};
+/* ---- MH-68 Chờ duyệt ---- */
+function gvOpHtml(c,o,b){let d='';if(o.op==='put'&&o.old){d=GV_TXT.filter(k=>!gvSame(o.old[k],o.p[k])).map(k=>`<div class="gvdf"><span>${t(GV_F[k])}</span><s>${esc(o.old[k]||'–')}</s> → <b>${esc(o.p[k]||'–')}</b></div>`).join('')}
+ else if(o.op==='put'){const p=o.p;d=`<div class="gvdf"><span>${p.g==='f'?'👩':'👨'}</span><b>${esc(p.n)}</b>${p.by?' · '+p.by:''}${p.addr?' · 📍 '+esc(p.addr):''}</div>`}
+ return `<div class="gvop gvo-${o.op==='del'?'d':o.old?'e':'a'}"><b>${o.op==='del'?'🗑️':o.old?'✏️':'➕'} ${esc(gvDesc(c,o,b))}</b>${d}</div>`}
+V.clanpend=()=>{const c=CL();if(!c)return V.clanstart();gvTick(c);const ps=(c.pend||[]).slice().sort((a,b)=>(gvCan(c,b.br)-gvCan(c,a.br))||a.at-b.at),u=gvU(c);
+ return `<h1 style="margin-bottom:4px">${t('gv_pend_t')}</h1><p class="mut" style="margin-top:0">${t('gv_pend_s')}</p>${gvDemoBox(c)}
+ ${ps.length?ps.map(b=>`<div class="gvpc"><div class="gvph">${clP(c,b.pid)?gvAv(clP(c,b.pid)):''}<div><b>${esc(b.n)}</b><small>${t('gv_pend_by',{x:esc(gvScope(c,b.br)),t:gvAgo(b.at)})}</small></div></div>${b.ops.map(o=>gvOpHtml(c,o,b)).join('')}
+ <div class="row" style="margin-top:8px">${gvCan(c,b.br)?`<button class="btn sm" data-gva="ok" data-a="${b.id}">${t('gv_ok_b')}</button><button class="btn sm sec" data-gva="no" data-a="${b.id}">${t('gv_no_b')}</button>`:`<span class="mut" style="flex:1;align-self:center">${t('gv_wait_who',{x:esc(gvWho(c,b.br))})}</span>`}${b.u===u?`<button class="btn sm sec" style="width:auto" data-gva="wd" data-a="${b.id}">${t('gv_wd_b')}</button>`:''}</div></div>`).join(''):`<p class="mut">${t('gv_pend_none')}</p>`}`};
+/* ---- MH-69 Lịch sử sửa ---- */
+const GV_IC={add:'➕',edit:'✏️',del:'🗑️',ask:'⏳',ok:'✔',no:'✖',wd:'↩️',keep:'🛡️',vf:'✅',take:'🔁',el:'🗳️',mg:'🔗',link:'↔',back:'👋',idle:'💤',rep:'🕯️'};
+V.clanlog=()=>{const c=CL();if(!c)return V.clanstart();const L=c.log||[];let last='';
+ return `<h1 style="margin-bottom:4px">${t('gv_log_t')}</h1><p class="mut" style="margin-top:0">${t('gv_log_s')}</p>${L.length?L.map(e=>{const d=gvDt(e.at),hd=d!==last?`<div class="fxday">${d}</div>`:'';last=d;
+  return hd+`<div class="gvlg ${e.a}"><i>${GV_IC[e.a]||'•'}</i><div><b>${esc(e.n)}</b> <span>${esc(e.x)}</span><small>${new Date(e.at).toLocaleTimeString(LOCALE[S.lang].loc,{hour:'2-digit',minute:'2-digit'})}</small></div></div>`}).join(''):`<p class="mut">${t('gv_log_none')}</p>`}`};
+/* ---- MH-70 Các dòng họ của tôi ---- */
+V.clanmy=()=>{const s=CLS();const sides=[['noi','🏯'],['ngoai','🏡'],['nvc','💞'],['khac','🌳']];
+ const card=c=>{const ks=gvKs(c),me=clP(c,c.myPid),np=(c.pend||[]).length;return `<button class="gvmc" data-gva="open" data-a="${c.id}"><b>${esc(c.name)}</b><small>${ks.length?ks.map(k=>esc(clShort(k.n))+' ✔').join(', '):t('gv_my_nokeep')} · ${t('cn_stats',clStats(c))}</small><small>${me?t('gv_my_pos',{g:clGen(c,me)}):''}${np?' · ⏳ '+np:''}</small></button>`};
+ let h=`<h1 style="margin-bottom:4px">${t('gv_my_t')}</h1><p class="mut" style="margin-top:0">${t('gv_my_s')}</p>`;
+ sides.forEach(([k,ic])=>{const L=s.list.filter(c=>(c.side||'noi')===k);if(!L.length&&k==='khac')return;h+=`<h2>${ic} ${t('cn_'+k)}</h2>${L.map(card).join('')}${k!=='khac'?`<button class="lnk" data-gva="new" data-a="${k}">${t('gv_my_add',{x:t('cn_'+k).toLowerCase()})}</button>`:''}`});
+ const lk=gvLinks().map(l=>{const A=s.list.find(c=>c.id===l.a[0]),B=s.list.find(c=>c.id===l.b[0]),p=A&&clP(A,l.a[1]),q=B&&clP(B,l.b[1]);if(!p||!q)return '';
+  const r=(X,x)=>{const pa=x.pa&&clP(X,x.pa),sp=x.sp&&clP(X,x.sp);return pa?t('gv_rel_ch',{x:pa.n}):sp?t('gv_rel_sp',{x:sp.n}):''};
+  return `<div class="gvlk"><b>${esc(p.n)}</b><div class="gvlr"><button class="btn sm sec" data-gva="jump" data-a="${A.id}|${p.id}">${esc(gvClanShort(A))}<small>${esc(r(A,p))}</small></button><span>↔</span><button class="btn sm sec" data-gva="jump" data-a="${B.id}|${q.id}">${esc(gvClanShort(B))}<small>${esc(r(B,q))}</small></button></div></div>`}).join('');
+ h+=`<h2>🔗 ${t('gv_ln_h')}</h2>${lk||`<p class="mut">${t('gv_ln_none')}</p>`}`;
+ const sg=gvSug();if(sg.length)h+=`<h2>${t('gv_sug_h')}</h2>`+sg.slice(0,8).map(x=>`<div class="gvlk"><b>${esc(x.p.n)} · ${x.p.by}</b><p class="mut" style="margin:2px 0">${esc(x.A.name)} ↔ ${esc(x.B.name)}</p><div class="row"><button class="btn sm" data-gva="lk" data-a="${x.k}">${t('gv_sug_yes')}</button><button class="btn sm sec" data-gva="nolk" data-a="${x.k}">${t('gv_sug_no')}</button></div></div>`).join('');
+ const du=gvDups();if(du.length)h+=`<h2>${t('gv_dup_h')}</h2>`+du.map(x=>{const m=gvMg(x.A,x.B);return `<div class="gvlk"><b>${esc(x.A.name)} ↔ ${esc(x.B.name)}</b><p class="mut" style="margin:2px 0">${t('gv_dup_s',{n:x.n})}</p>${m?`<p style="margin:2px 0">${[x.A,x.B].map(X=>m.ok[X.id]?t('gv_mg_okd',{x:esc(m.ok[X.id])}):t('gv_mg_wait',{x:esc(gvKs(X).filter(k=>!k.br).map(k=>k.n).join(', ')||t('gv_mg_nokeep'))})).join(' · ')}</p>`:''}<div class="row"><button class="btn sm" data-gva="mg" data-a="${x.A.id}|${x.B.id}">${t('gv_dup_b')}</button><button class="btn sm sec" data-gva="nodup" data-a="${x.A.id}|${x.B.id}">${t('gv_dup_no')}</button></div></div>`}).join('');
+ return h};
+/* ---- MH-71 Bầu người giữ ---- */
+V.clanvote=()=>{const c=CL();if(!c)return V.clanstart();gvTick(c);const g=GV(c),e=g.el,me=c.myPid,el=gvElig(c),E=el.length;let h=`<h1 style="margin-bottom:4px">${t('gv_vote_t')}</h1>${gvDemoBox(c)}`;
+ if(!e){const why=gvElWhy(c);return h+`<p class="mut">${t('gv_el_none')}</p>${why?`<p>${t('gv_el_why_'+why)}</p><button class="btn" data-gva="elstart">${t('gv_el_start')}</button>`:`<p class="note">${t('gv_el_cant')}</p>`}<p class="note">${t('gv_el_rules')}</p>`}
+ const r=gvTally(c),tot=Object.keys(e.v||{}).length,my=e.v[me],show=!!my||e.st!=='open',mx=Math.max(1,...r.map(x=>x.k));
+ if(e.st==='done'){const w=r.find(x=>x.pid===e.win);h+=`<div class="gvbar ok">${t('gv_el_done',{x:esc(w?w.n:'?'),k:e.wk,n:e.tot})}</div>`}else if(e.st==='void')h+=`<div class="gvbar warn">${t('gv_el_void')}</div>`;
+ else h+=`<p class="mut" style="margin-top:0">${t('gv_el_why_'+(e.why||'gone'))}</p><div class="gvbar warn"><b>${t('gv_el_left',{d:Math.max(0,Math.ceil((e.end-Date.now())/GV_D)),x:gvDt(e.end)})}</b><div>${t('gv_el_stat',{v:tot,e:E,q:gvQuo(E)})}</div></div>`;
+ h+=`<h2>${t('gv_el_c_h')}</h2>${r.length?r.map(x=>{const p=clP(c,x.pid);return `<div class="gvcand ${my===x.pid?'on':''}">${gvAv(p)}<div class="x"><b>${esc(gvNm(c,x.pid,x.n))}</b><small>${esc(x.n)}${p&&p.by?' · '+p.by:''} · ${t('gv_el_by',{x:esc(x.nb||'')})}</small>${show?`<div class="gvbarv"><i style="width:${Math.round(x.k/mx*100)}%"></i></div><small>${t('gv_el_k',{k:x.k})}</small>`:''}</div>
+  ${e.st==='open'?(my===x.pid?`<span class="pill g">${t('gv_el_voted')}</span>`:`<button class="btn sm" style="width:auto" data-gva="vote" data-a="${x.pid}">${t('gv_el_vote')}</button>`):''}${e.st==='open'&&x.pid===me?`<button class="lnk" data-gva="unc" data-a="${x.pid}">${t('gv_el_unc')}</button>`:''}</div>`}).join(''):`<p class="mut">${t('gv_el_no_c')}</p>`}`;
+ if(e.st==='open'){h+=`<button class="btn sec" style="margin-top:6px" data-gva="pick" data-a="cand">${t('gv_el_add')}</button>`;if(!show&&r.length)h+=`<p class="note">${t('gv_el_hide')}</p>`;if(!el.some(x=>x.pid===me))h+=`<p class="note">${t('gv_el_need')}</p>`;
+  const who=Object.keys(e.v||{}).map(pid=>clP(c,pid)).filter(Boolean).map(p=>clShort(p.n));if(who.length)h+=`<p class="mut" style="font-size:14px">${t('gv_el_who',{x:esc(who.join(', '))})}</p>`}
+ return h+`<p class="note">${t('gv_el_rules')}</p>`};
+/* ---- PU-55 Chọn người ---- */
+let gvPQ='',gvPBr='';
+function gvPick(mode){const c=CL();if(!c)return;gvPk=mode;const g=GV(c),q=fold(gvPQ.trim());let ps=mode==='cand'?gvElig(c).map(x=>clP(c,x.pid)).filter(Boolean):gvAdults(c);
+ const ex=new Set(mode==='keep'?g.keep.map(k=>k.pid):mode==='cand'?((g.el&&g.el.cands)||[]).map(x=>x.pid):mode==='ho'||mode==='succ'?gvMine(c).map(k=>k.pid):[]);ps=ps.filter(p=>!ex.has(p.id)&&(!q||fold(p.n).includes(q))).sort((a,b)=>clGen(c,a)-clGen(c,b)||clSenCmp(c,a,b));
+ const chis=clRoots(c).flatMap(r=>clKids(c,r)).filter(p=>clKids(c,p).length);
+ modal(`<!--PU-55--><h2 style="margin-top:0">${t('gv_pick_'+mode)}</h2><p class="mut">${t(mode==='cand'?'gv_pick_cand_s':'gv_pick_s')}</p>
+ ${mode==='keep'&&chis.length?`<label class="mut">${t('gv_scope')}</label><div class="clsx" style="flex-wrap:wrap;margin-bottom:8px"><button class="${!gvPBr?'on m':''}" data-gva="pbr" data-a="">${t('gv_all')}</button>${chis.map(p=>`<button class="${gvPBr===p.id?'on m':''}" data-gva="pbr" data-a="${p.id}">${esc(t('gv_chi',{x:clShort(p.n)}))}</button>`).join('')}</div>`:''}
+ <input id="gvpq" placeholder="${esc(t('cn_search'))}" value="${esc(gvPQ)}" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)">
+ <div class="clppl" style="margin:10px 0;max-height:46vh;overflow:auto">${ps.length?ps.map(p=>`<button class="${p.g}" data-gva="picked" data-a="${p.id}">${esc(p.n)}${p.by?' · '+p.by:''} <small class="mut">${esc(gvNm(c,p.id,''))}</small></button>`).join(''):`<p class="mut">${t('gv_pick_none')}</p>`}</div><button class="btn sec" data-close>${t('close')}</button>`);
+ setTimeout(()=>{const i=$('#gvpq');if(i&&gvPQ){i.focus();i.setSelectionRange(99,99)}},20)}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='gvpq'){gvPQ=e.target.value;gvPick(gvPk)}});
+function gvPicked(c,pid){const g=GV(c),p=clP(c,pid);if(!p)return;const m=gvPk;gvPQ='';
+ if(m==='keep'){closeModal();gvInvite(c,pid,gvPBr);gvPBr='';render();return}
+ if(m==='succ'){g.succ={pid,n:p.n,st:'inv',u:''};gvLog(c,'keep',t('gv_l_succ',{x:p.n}));gvSync(c);closeModal();gvShareInv(c,p);render();return}
+ if(m==='ho'){const k=gvMine(c).find(k=>k.st==='ok');if(!k)return;g.ho={at:Date.now(),from:k.u,to:{pid,n:p.n},auto:0};gvLog(c,'keep',t('gv_l_ho',{x:p.n}));gvSync(c);closeModal();gvShareInv(c,p);render();return}
+ if(m==='cand'){gvNominate(c,pid)}}
+function gvRepPop(c,pid){const k=gvKs(c).find(k=>k.pid===pid);if(!k)return;const rs=gvReps(c,pid),g=GV(c),u=gvU(c),s=g.succ&&g.succ.st==='ok'&&!k.br?g.succ:null;
+ modal(`<!--PU-57--><h2 style="margin-top:0">🕯️ ${t('gv_rep_t',{x:esc(gvNm(c,k.pid,k.n))})}</h2><p class="mut">${t('gv_rep_s',{n:GV_REP,y:s?t('gv_rep_s_succ',{x:esc(gvNm(c,s.pid,s.n))}):t('gv_rep_s_el')})}</p>
+ ${rs.length?`<p>${t('gv_rep_have',{k:rs.length,n:GV_REP,x:esc(rs.map(r=>r.n).join(', '))})}</p>`:''}${rs.some(r=>r.u===u)?`<p class="pill g">${t('gv_rep_done')}</p>`:`<button class="btn" data-gva="repok" data-a="${pid}">${t('gv_rep_ok')}</button>`}<button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
+/* ---- Họ mẫu: vai thử, họ ngoại, bản trùng ---- */
+function gvDemoGov(c){const by=n=>c.ps.find(p=>p.n===n);const an=by('Nguyễn Văn An'),bao=by('Nguyễn Văn Bảo'),quang=by('Nguyễn Đức Quang'),minh=by('Nguyễn Đức Minh'),khoa=by('Nguyễn Đức Khoa'),ngoc=by('Đỗ Thị Ngọc'),nam=by('Vũ Văn Nam'),hang=by('Nguyễn Thị Hằng'),cuc=by('Phạm Thị Cúc'),hoa=by('Nguyễn Thị Hoa'),lan=by('Nguyễn Thị Lan'),ha=by('Mai Thị Hà');
+ if(!an||!khoa)return;const now=Date.now(),Y=y=>new Date(y,0,15).getTime();
+ c.gov={keep:[{u:'d-an',n:an.n,pid:an.id,br:'',st:'ok',how:'bau',votes:18,tot:23,since:Y(2019),last:now-2*GV_D},{u:'d-quang',n:quang.n,pid:quang.id,br:bao.id,st:'ok',how:'moi',since:Y(2021),last:now-GV_D}],
+  succ:{pid:minh.id,n:minh.n,st:'ok',u:'d-minh'},idle:6,hist:[{n:bao.n,pid:bao.id,from:Y(2008),to:Y(2019),why:'mat',next:an.n}],vf:{at:now-120*GV_D,n:an.n},rep:[],el:null,ho:null};
+ c.gvR=[{u:'d-me',pid:khoa.id},{u:'d-an',pid:an.id},{u:'d-quang',pid:quang.id},{u:'d-minh',pid:minh.id}];
+ c.mem=gvAdults(c).map(p=>({n:p.n,pid:p.id,u:'d-'+p.id,at:now-5*GV_D}));
+ const P=(o)=>({...o});const baby={id:uid(),n:'Lê Bảo Châu',g:'f',pa:ngoc.id,o:1,by:2024};
+ c.pend=[{id:'q'+uid(),n:ngoc.n,u:'d-'+ngoc.id,pid:ngoc.id,at:now-2*GV_D,br:hoa.id,ops:[{op:'put',p:baby,old:null}]},
+  {id:'q'+uid(),n:nam.n,u:'d-'+nam.id,pid:nam.id,at:now-GV_D,br:lan.id,ops:[{op:'put',p:P({...lan,addr:'Thủ Đức, TP.HCM',ph:'0903 111 222'}),old:P(lan)}]},
+  {id:'q'+uid(),n:ha.n,u:'d-'+ha.id,pid:ha.id,at:now-5*36e5,br:bao.id,ops:[{op:'put',p:P({...cuc,addr:'Long Biên, Hà Nội'}),old:P(cuc)}]},
+  {id:'q'+uid(),n:khoa.n,u:'d-me',pid:khoa.id,at:now-36e5,br:an.id,ops:[{op:'put',p:P({...hang,by:1974}),old:P(hang)}]}];
+ const L=(d,n,a,x)=>({id:uid(),at:now-d*GV_D,n,a,x});
+ c.log=[L(0.04,khoa.n,'ask',t('gv_d_edit',{x:hang.n,f:t('gv_f_by')})),L(0.2,ha.n,'ask',t('gv_d_edit',{x:cuc.n,f:t('gv_f_addr')})),L(1,nam.n,'ask',t('gv_d_edit',{x:lan.n,f:t('gv_f_addr')+', '+t('gv_f_ph')})),L(2,ngoc.n,'ask',t('gv_d_add',{x:'Lê Bảo Châu',r:t('gv_rel_ch',{x:ngoc.n})})),
+  L(9,an.n,'ok',t('gv_l_ok',{x:'Nguyễn Đức Huy',d:t('gv_d_add',{x:'Nguyễn Gia Bảo',r:t('gv_rel_ch',{x:'Nguyễn Đức Huy'})})})),L(30,an.n,'keep',t('gv_l_succ_ok',{x:minh.n})),L(120,an.n,'vf',t('gv_l_vf')),L(1300,quang.n,'keep',t('gv_l_acc',{x:quang.n})),L(2100,an.n,'el',t('gv_l_el_win',{x:an.n,k:18,n:23}))]}
+function gvDemoMore(c){const s=CLS(),by=n=>c.ps.find(p=>p.n===n),quang=by('Nguyễn Đức Quang'),ha=by('Mai Thị Hà'),khoa=by('Nguyễn Đức Khoa'),dp=by('Nguyễn Ngọc Diệp'),ce=by('Nguyễn Văn Chế'),mo=by('Trần Thị Mơ'),bao=by('Nguyễn Văn Bảo'),cuc=by('Phạm Thị Cúc');if(!quang||!ha)return;
+ const m=clNew({name:S.lang==='vi'?'Họ Mai (bên ngoại)':'Mai family (mother’s side)',side:'ngoai',me:S.user.name,demo:1});const P=(n,g,o)=>{const p={id:uid(),n,g,...o};m.ps.push(p);return p};
+ const loc=P('Mai Văn Lộc','m',{by:1948,addr:'Gia Lâm, Hà Nội'});P('Lý Thị Sen','f',{sp:loc.id,wo:1,by:1950});const duc=P('Mai Văn Đức','m',{pa:loc.id,o:1,by:1972,addr:'Gia Lâm, Hà Nội'});P('Trần Thị Yến','f',{sp:duc.id,wo:1,by:1975});
+ const ha2=P('Mai Thị Hà','f',{pa:loc.id,o:2,by:1977,addr:'Hà Nội'});P('Nguyễn Đức Quang','m',{sp:ha2.id,wo:1,by:1975});const hong=P('Mai Thị Hồng','f',{pa:loc.id,o:3,by:1980,addr:'Bắc Ninh'});
+ const k2=P('Nguyễn Đức Khoa','m',{pa:ha2.id,o:1,by:2000});P('Nguyễn Ngọc Diệp','f',{pa:ha2.id,o:2,by:2004});P('Mai Tuấn Kiệt','m',{pa:duc.id,o:1,by:2001});P('Phan Thu Hương','f',{pa:hong.id,o:1,by:2006});
+ m.myPid=k2.id;m.gov={keep:[{u:'d-duc',n:duc.n,pid:duc.id,br:'',st:'ok',how:'moi',since:Date.now()-400*GV_D,last:Date.now()-3*GV_D}],succ:null,idle:6,hist:[],vf:{at:Date.now()-60*GV_D,n:duc.n},rep:[],el:null,ho:null};m.gvR=[{u:'d-me',pid:k2.id,l:t('cn_you')+' · '+k2.n}];m.log=[];
+ const d=clNew({name:S.lang==='vi'?'Họ Nguyễn Đức (bản của chú Quang)':'Nguyen Duc family (Quang’s copy)',side:'noi',me:S.user.name,demo:1});const Q=(p,o)=>{const q={id:uid(),n:p.n,g:p.g,by:p.by,...o};if(p.dead){q.dead=1;q.dy=p.dy;q.gd=p.gd;q.gm=p.gm}d.ps.push(q);return q};
+ const ce2=Q(ce,{});Q(mo,{sp:ce2.id,wo:1});const bao2=Q(bao,{});bao2.pa=ce2.id;bao2.o=2;Q(cuc,{sp:bao2.id,wo:1});const q2=Q(quang,{pa:bao2.id,o:1});Q(ha,{sp:q2.id,wo:1});const k3=Q(khoa,{pa:q2.id,o:1});Q(dp,{pa:q2.id,o:2});Q({n:'Nguyễn Đức Phúc',g:'m',by:2010},{pa:q2.id,o:3});
+ d.myPid=k3.id;d.gov={keep:[{u:'d-quang',n:quang.n,pid:q2.id,br:'',st:'ok',how:'lap',since:Date.now()-200*GV_D,last:Date.now()-GV_D}],succ:null,idle:6,hist:[],vf:null,rep:[],el:null,ho:null};d.gvR=[{u:'d-me',pid:k3.id},{u:'d-quang',pid:q2.id}];d.log=[];
+ s.links=(s.links||[]).concat([{a:[c.id,ha.id],b:[m.id,ha2.id]},{a:[c.id,khoa.id],b:[m.id,k2.id]}]);s.cur=c.id}
+{const _d=clDemo;clDemo=function(){_d();const c=CL();if(!c||!c.demo)return;CLS().gvAs='d-me';gvDemoGov(c);gvDemoMore(c);save();render()}}
+function gvAs(u){const s=CLS();s.gvAs=u;if($('#modal').classList.contains('on'))closeModal();s.list.forEach(c=>{if(!c.demo||!c.gvR)return;const r=c.gvR.find(x=>x.u===u)||c.gvR[0];c.myPid=r.pid});clQz=null;clXH={a:null,b:null};save();render()}
+function gvSim(c,k){const g=GV(c),main=gvKs(c).find(k=>!k.br),now=Date.now();
+ if(k==='reset'){gvDemoGov(c);CLS().gvAs='d-me';gvAs('d-me');return}
+ if(k==='idle'&&main){main.last=now-(g.idle+1)*GV_MO;(c.mem||[]).forEach(m=>{if(m.u===main.u)m.at=main.last})}
+ if(k==='days'){if(g.ho)g.ho.at-=15*GV_D;if(g.el&&g.el.st==='open')g.el.end=now-1}
+ if(k==='dead'&&main){['Nguyễn Thị Hằng','Nguyễn Thị Hoa','Vũ Văn Toàn'].forEach(n=>{if(!g.rep.some(r=>r.n===n&&r.pid===main.pid))g.rep.push({pid:main.pid,n,u:'d-r-'+n,at:now})})}
+ if(k==='nosucc')g.succ=null;
+ if(k==='votes'&&g.el&&g.el.st==='open'&&g.el.cands.length){const el=gvElig(c);el.forEach((x,i)=>{if(x.pid!==c.myPid&&!g.el.v[x.pid]&&i%5!==4)g.el.v[x.pid]=g.el.cands[i%3===0||g.el.cands.length===1?0:(i%g.el.cands.length)].pid})}
+ save();gvTick(c);render()}
+/* Mời từ link: người vào thấy luôn ai là người giữ */
+{const _j=clJoin;clJoin=async function(){const kp=clInv&&clInv.kp,cid=clInv&&clInv.cid;await _j();const c=CLS().list.find(x=>x.id===cid);if(c&&Array.isArray(kp)&&!GV(c).keep.length){GV(c).keep=kp.slice(0,4).map(k=>({u:String(k.u||''),n:String(k.n||'?').slice(0,40),pid:String(k.pid||''),br:String(k.br||''),st:['ok','inv','tam'].includes(k.st)?k.st:'ok',how:k.how||'moi',since:+k.since||Date.now()}));save();render()}}}
+/* Theo dõi máy chủ: chờ duyệt, lịch sử, báo tin, bầu chọn */
+{const _w=clWatch;clWatch=function(c){_w(c);if(!CLOUD.on||c.cl!==2)return;const id=c.id;
+ cWatch('cq'+id,'clans/'+id+'/pend',l=>{c.pend=l.map(x=>cP(x.j)).filter(b=>b&&b.id&&Array.isArray(b.ops));clR()});
+ cWatch('cg'+id,'clans/'+id+'/log',l=>{c.log=l.map(x=>cP(x.j)).filter(Boolean).sort((a,b)=>b.at-a.at);clR()},{order:['at','desc'],limit:300});
+ cWatch('cr'+id,'clans/'+id+'/rep',l=>{GV(c).rep=l.map(x=>({pid:String(x.pid||''),n:String(x.n||'?').slice(0,40),u:x.by,at:+x.at||0}));clR()});
+ cWatch('ce'+id,'clans/'+id+'/el',l=>{const e=l.map(x=>cP(x.j)).filter(Boolean).sort((a,b)=>b.at-a.at)[0],g=GV(c);g.el=e?{...e,v:(g.el&&g.el.id===e.id&&g.el.v)||{}}:null;
+  if(e)cWatch('cb'+e.id,'clans/'+id+'/el/'+e.id+'/b',bl=>{const g2=GV(c);if(g2.el&&g2.el.id===e.id){g2.el.v={};bl.forEach(x=>{if(x.pid&&x.c)g2.el.v[x.pid]=x.c})}clR()});clR()},{order:['at','desc'],limit:3})}}
+/* MH-41: lối vào Các dòng họ của tôi */
+{const _v=V.clanstart;V.clanstart=()=>{const h=_v();if(clInv||!CLS().list.length)return h;const k=`<button class="btn sec" data-cldemo>`;return h.replace(k,`<button class="btn sec" style="margin-bottom:8px" data-go="clanmy">${t('gv_my_t')}</button>`+k)}}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-gva]');if(!el)return;const a=el.dataset.gva,x=el.dataset.a||'',c=CL();
+ if(a==='demoopen'){CLS().gvOpen=!el.parentElement.open;save();return}
+ if(a==='new'){clUi.side=x;go('clanstart');return}
+ if(a==='open'){CLS().cur=x;clUi.fold={};clUi.edit=null;clQz=null;clXH={a:null,b:null};save();go('clan');return}
+ if(a==='jump'){const [cid,pid]=x.split('|');CLS().cur=cid;clUi.fold={};clUi.edit=null;clQz=null;clXH={a:null,b:null};save();go('clanp',pid);return}
+ if(a==='lk'){const s=CLS(),[l,r]=x.split('|'),[ca,pa]=l.split(':'),[cb,pb]=r.split(':');gvLinks().push({a:[ca,pa],b:[cb,pb]});const A=s.list.find(q=>q.id===ca),B=s.list.find(q=>q.id===cb),p=A&&clP(A,pa);if(A&&p)gvLog(A,'link',t('gv_l_link',{x:p.n,y:B?B.name:''}));save();render();return}
+ if(a==='nolk'){const s=CLS();(s.nolink=s.nolink||[]).push(x);save();render();return}
+ if(a==='nodup'){const s=CLS();(s.nodup=s.nodup||[]).push(x);save();render();return}
+ if(a==='mg'){const [A,B]=x.split('|');gvMgPop(A,B);return}
+ if(a==='mgok'){gvMgOk(x);render();return}
+ if(a==='as'){gvAs(x);return}
+ if(!c)return;
+ if(a==='sim'){gvSim(c,x);return}
+ if(a==='acc'||a==='dec'){gvAccept(c,a==='acc');return}
+ if(a==='pick'){gvPQ='';gvPBr='';gvPick(x);return}
+ if(a==='pbr'){gvPBr=x;gvPick(gvPk);return}
+ if(a==='picked'){gvPicked(c,x);return}
+ if(a==='invgo'){const s=gvShare&&CLS().list.find(q=>q.id===gvShare.c),p=s&&clP(s,gvShare.pid);const u=lk(clLink(c));const txt=t('gv_inv_msg',{x:p?clShort(p.n):'',c:c.name,u});shTxt=txt;appShare('clan',txt,u);return}
+ if(a==='remind'){const p=clP(c,x);if(p)gvShareInv(c,p);return}
+ if(a==='uninv'){const g=GV(c);g.keep=g.keep.filter(k=>!(k.st==='inv'&&k.pid===x));gvSync(c);render();return}
+ if(a==='selfk'){const g=GV(c),k=gvMine(c).find(k=>k.st==='tam');if(k){if(!c.myPid){clCQ='';clClaim();return}k.st='ok';k.pid=c.myPid;k.n=gvMyName(c);gvLog(c,'keep',t('gv_l_acc',{x:k.n}));gvSync(c);render()}return}
+ if(a==='idle'){GV(c).idle=+x;gvSync(c);render();return}
+ if(a==='hocancel'){GV(c).ho=null;gvSync(c);render();return}
+ if(a==='quit'){if(!gvQuitQ){gvQuitQ=true;render();return}gvQuit(c);return}
+ if(a==='vf'){GV(c).vf={at:Date.now(),n:gvMyName(c)};gvLog(c,'vf',t('gv_l_vf'));gvSync(c);toast(t('gv_bar_ok'));render();return}
+ if(a==='elstart'){gvElStart(c);return}
+ if(a==='vote'){gvVote(c,x);return}
+ if(a==='unc'){const e=GV(c).el;if(e&&x===c.myPid){e.cands=e.cands.filter(q=>q.pid!==x);Object.keys(e.v).forEach(k=>{if(e.v[k]===x)delete e.v[k]});gvElUp(c);save();render()}return}
+ if(a==='rep'){gvRepPop(c,x);return}
+ if(a==='repok'){gvReport(c,x);return}
+ if(a==='ok'||a==='no'){gvDecide(c,x,a==='ok');return}
+ if(a==='wd'){gvWithdraw(c,x);return}});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.gvtk{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#2f9e44;color:#fff;font-size:10.5px;font-weight:900;margin-left:4px;vertical-align:-2px;line-height:1}
+.gvbar{border-radius:14px;padding:10px 12px;margin:8px 0;border:1.5px solid;font-size:15px;line-height:1.4}.gvbar.ok{background:light-dark(#eaf7ee,#16301f);border-color:#2f9e44}.gvbar.warn{background:light-dark(#fff6e2,#3a2f14);border-color:#e0a100}
+.gvbh{font-weight:800;margin-bottom:2px}.gvbb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.gvbb button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:13.5px;font-weight:700;cursor:pointer}.gvbb button.hot{background:#e0a100;border-color:#e0a100;color:#1d1a2b}
+.gvask{border-radius:14px;padding:10px 12px;margin:8px 0;background:light-dark(#e8f3ff,#14263a);border:1.5px solid #2563a6}.gvask .row .btn{flex:1}
+.clb.gvp-add{opacity:.62;border-style:dashed}.clb.gvp-edit{outline:2px dashed #e0a100;outline-offset:2px}.clb.gvp-del{opacity:.5}.clb.gvp-del b{text-decoration:line-through}
+.gvpd{display:block;font-size:10px;font-weight:800;color:#7a4f00;background:#fff1c7;border-radius:6px;margin-top:3px;padding:1px 2px}
+.gvln{display:block;font-size:10px;font-weight:700;color:#2563a6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gvkb{position:absolute;bottom:-7px;right:-6px;width:18px;height:18px;border-radius:50%;background:#2f9e44;color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.gvln2{border-radius:12px;padding:8px 10px;margin:6px 0;background:light-dark(#eef5fc,#16263a);font-size:14.5px}
+.gvk{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:6px 0}.gvk .x{flex:1;min-width:0}.gvk small{display:block;color:var(--mut);font-size:13px}.gvk .pill{margin-top:4px}
+.gvrules{padding-left:20px;margin:6px 0 10px}.gvrules li{margin:4px 0;line-height:1.45}
+.gvhist div{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}.gvhist .gvy{color:var(--mut);font-variant-numeric:tabular-nums;min-width:86px}.gvhist small{color:var(--mut)}
+.gvpc{border:1.5px solid #e0a100;border-radius:14px;padding:10px;margin:8px 0}.gvph{display:flex;gap:8px;align-items:center;margin-bottom:6px}.gvph small{display:block;color:var(--mut);font-size:13px}
+.gvop{border-radius:10px;padding:7px 9px;margin:4px 0;background:var(--bg2)}.gvop.gvo-a{border-left:4px solid #2f9e44}.gvop.gvo-e{border-left:4px solid #e0a100}.gvop.gvo-d{border-left:4px solid #c92a2a}.gvdf{font-size:14px;margin-top:3px}.gvdf span{color:var(--mut);margin-right:6px}.gvdf s{color:var(--mut)}
+.gvlg{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.4}.gvlg i{font-style:normal;width:22px;text-align:center}.gvlg small{display:block;color:var(--mut);font-size:12px}.gvlg.ok i{color:#2f9e44}
+.gvmc{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 12px;margin:6px 0;cursor:pointer;font-size:16px}.gvmc small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.gvlk{border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:6px 0}.gvlk .row{align-items:center}.gvlr{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;margin-top:6px}.gvlr .btn{width:100%}
+.gvav{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;overflow:hidden;font-size:17px;background:#e03131}.gvav.f{background:#1c7ed6}.gvav img{width:100%;height:100%;object-fit:cover}.gvlk .btn small{display:block;font-weight:400;font-size:11.5px;color:var(--mut)}
+.gvcand{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:6px 0}.gvcand.on{border-color:#2f9e44;background:light-dark(#f1faf3,#14261a)}.gvcand .x{flex:1;min-width:0}.gvcand small{display:block;color:var(--mut);font-size:13px}
+.gvbarv{height:8px;border-radius:99px;background:var(--bg2);margin-top:5px;overflow:hidden}.gvbarv i{display:block;height:100%;background:#8a5a12;border-radius:99px}
+.gvdemo{margin:8px 0;border-style:dashed}.gvdemo summary{cursor:pointer;font-weight:700}.gvdemo .clchips button.on{background:#8a5a12;color:#fff;border-color:#8a5a12}
+</style>`);
 
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
