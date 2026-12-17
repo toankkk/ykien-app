@@ -120,14 +120,14 @@ img{display:block}
 .ptext{font-size:32px;font-weight:600;line-height:1.35;color:#e8e6ff}
 .ptext ul{margin:0;padding-left:36px}.ptext li{margin:6px 0}
 /* bảng kết quả */
-#p-rank{top:70px;height:948px}
-#p-rank .body{top:150px}
-#p-rank .rhead{position:absolute;left:0;top:0;width:1503px;height:176px;background:url(img/rank-title.webp) center/100% 100%;border-radius:14px 14px 0 0;z-index:2}
-#p-rank .cup{left:143px;top:-24px;width:176px;z-index:3}
-#p-rank .decor{top:28px;width:213px}
-#p-rank .ttl{left:0;right:0;top:26px;text-align:center;font-size:54px;font-weight:800;color:var(--hi);-webkit-text-stroke:6px #5a1d00;paint-order:stroke fill}
-#p-rank .sub{left:0;right:0;top:104px;text-align:center;font-size:30px;font-weight:600}
-#p-rank .sub b{color:#ff8aa0}
+#p-rank,#p-board{top:70px;height:948px}
+#p-rank .body,#p-board .body{top:150px}
+#p-rank .rhead,#p-board .rhead{position:absolute;left:0;top:0;width:1503px;height:176px;background:url(img/rank-title.webp) center/100% 100%;border-radius:14px 14px 0 0;z-index:2}
+#p-rank .cup,#p-board .cup{left:143px;top:-24px;width:176px;z-index:3}
+#p-rank .decor,#p-board .decor{top:28px;width:213px}
+#p-rank .ttl,#p-board .ttl{left:0;right:0;top:26px;text-align:center;font-size:54px;font-weight:800;color:var(--hi);-webkit-text-stroke:6px #5a1d00;paint-order:stroke fill}
+#p-rank .sub,#p-board .sub{left:0;right:0;top:104px;text-align:center;font-size:30px;font-weight:600}
+#p-rank .sub b,#p-board .sub b{color:#ff8aa0}
 .tabx{top:152px;height:73px;z-index:3;text-align:center;line-height:1.05;padding-top:4px;background:center/100% 100%}
 .tabx b{display:block;font-size:35px}.tabx i{font-size:24px;font-weight:600;color:#bfe9ff}
 #t1{left:11px;width:474px;background-image:url(img/tabl.webp)}#t2{left:514px;width:474px;background-image:url(img/tabc.webp)}#t3{left:1017px;width:474px;background-image:url(img/tabr.webp)}
@@ -135,9 +135,16 @@ img{display:block}
 .sbtn{top:246px;width:448px;height:68px;z-index:3;font-size:30px;border-style:solid;border-width:0 30px;border-image:url(img/tab-off.webp) 0 30 fill / 0 30px stretch}
 .sbtn.g{border-image-source:url(img/tab-green.webp)}
 #s1{left:23px}#s2{left:527px}#s3{left:1032px}
-#r-list{left:20px;top:330px;width:1460px;height:520px;background:#231a60;border-radius:16px;overflow:hidden;z-index:3}
-#r-rows{position:absolute;left:10px;top:12px;width:1404px;bottom:0;overflow-y:auto;scrollbar-width:none}
-#r-rows::-webkit-scrollbar{display:none}
+/* bảng xếp hạng chung (theo ảnh BXH_#1) */
+#b1{left:11px;width:474px;background-image:url(img/tabl.webp)}#b2{left:514px;width:474px;background-image:url(img/tabc.webp)}#b3{left:1017px;width:474px;background-image:url(img/tabr.webp)}
+#b3 i{color:#ffe1e1}
+#p-board .tabx{cursor:pointer}#p-board .tabx:not(.on){filter:brightness(.55) saturate(.7)}
+#bp1{left:23px}#bp2{left:527px}#bp3{left:1032px}
+.er .hrt.off img{filter:grayscale(1) brightness(1.4);opacity:.7}
+.er .pt.mate{font-size:30px;color:#fff}
+#r-list,#b-list{left:20px;top:330px;width:1460px;height:520px;background:#231a60;border-radius:16px;overflow:hidden;z-index:3}
+#r-rows,#b-rows{position:absolute;left:10px;top:12px;width:1404px;bottom:0;overflow-y:auto;scrollbar-width:none}
+#r-rows::-webkit-scrollbar,#b-rows::-webkit-scrollbar{display:none}
 .er{position:relative;width:1404px;height:103px;margin-bottom:14px;border-style:solid;border-width:0 40px;border-image:url(img/tab-normal.webp) 0 40 fill / 0 40px stretch}
 .er.top{border-image-source:url(img/tab-top.webp)}
 .er>*{position:absolute;top:0;height:103px;display:flex;align-items:center}
@@ -148,8 +155,8 @@ img{display:block}
 .er .pt{left:630px;width:250px;white-space:nowrap;font-size:26px;color:#d8d4ff}
 .er .sc{left:866px;top:20px;width:228px;height:64px;border-radius:32px;background:#1b1458;justify-content:center;font-size:44px;color:var(--hi)}
 .er .tm{left:1140px;gap:14px;font-size:30px;color:var(--cy)}.er .tm img{width:48px}
-#r-me{left:0;top:851px;width:1503px;height:97px;z-index:4;border-style:solid;border-width:0 50px;border-image:url(img/tab-player.webp) 0 50 fill / 0 50px stretch;border-radius:0 0 18px 18px}
-#r-me .er{position:absolute;left:-20px;top:-3px;border:0;border-image:none;background:none}
+#r-me,#b-me{left:0;top:851px;width:1503px;height:97px;z-index:4;border-style:solid;border-width:0 50px;border-image:url(img/tab-player.webp) 0 50 fill / 0 50px stretch;border-radius:0 0 18px 18px}
+#r-me .er,#b-me .er{position:absolute;left:-20px;top:-3px;border:0;border-image:none;background:none}
 
 /* ---------- trận đấu ---------- */
 #g-av{left:30px;top:27px}
@@ -423,6 +430,26 @@ img{display:block}
   <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
 </div>
 
+<div class="pop" id="p-board" role="dialog" aria-modal="true" aria-labelledby="b-ttl">
+  <div class="body"></div>
+  <div class="rhead">
+    <img class="ab decor" src="img/decor.webp" alt="" style="left:215px">
+    <img class="ab decor" src="img/decor.webp" alt="" style="left:1075px">
+    <div class="ab ttl" id="b-ttl">BẢNG XẾP HẠNG</div>
+    <div class="ab sub t" id="b-sub"></div>
+  </div>
+  <img class="ab cup" src="img/ico-rank-big.webp" alt="">
+  <button class="ab tabx t" id="b1" data-bt="0"><b>Xếp hạng tính theo điểm</b><i></i></button>
+  <button class="ab tabx t" id="b2" data-bt="1"><b>Kỷ lục trả lời đúng liên tiếp</b><i></i></button>
+  <button class="ab tabx t" id="b3" data-bt="2"><b>Đua top tình yêu</b><i></i></button>
+  <button class="ab sbtn t" id="bp1" data-bp="0">Hôm nay</button>
+  <button class="ab sbtn t" id="bp2" data-bp="1"></button>
+  <button class="ab sbtn t" id="bp3" data-bp="2"></button>
+  <div class="ab" id="b-list"><div id="b-rows"></div></div>
+  <div class="ab" id="b-me"></div>
+  <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
+</div>
+
 <div class="pop" id="p-rank" role="dialog" aria-modal="true" aria-labelledby="r-ttl">
   <div class="body"></div>
   <div class="rhead">
@@ -537,7 +564,9 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.toast)toast(TOAST[b.dataset.toast]);
  else if(b.dataset.open==='SETTINGS')settingsPop();
- else if(b.dataset.open==='RANK')toast(`Kỷ lục của bạn trên máy này: chuỗi đúng dài nhất ${W.best} câu, đã chơi ${W.games} trận. Bảng xếp hạng chung cần máy chủ thật.`);
+ else if(b.dataset.open==='RANK')BXH.open();
+ else if(b.dataset.bt)BXH.open(+b.dataset.bt,null);
+ else if(b.dataset.bp)BXH.open(null,+b.dataset.bp);
  else if(b.dataset.open)openMode(b.dataset.open);
  else if(b.dataset.close!==undefined||b.dataset.act==='close')closePops();
  else if(b.dataset.act==='back'){closePops();$('p-rank').classList.add('on');$('veil').classList.add('on')}
@@ -721,7 +750,7 @@ function result(){
  AUTO=setTimeout(()=>end?endRoom(why):nextQ(),end?3000:3200);
 }
 function credit(p,g){ // addScore: cộng vàng thật vào ví, lưu chuỗi dài nhất
- if(p.credited)return;p.credited=true;W.gold+=g;W.best=Math.max(W.best,p.oldStreak);W.games++;saveW();
+ if(p.credited)return;p.credited=true;W.gold+=g;W.best=Math.max(W.best,p.oldStreak);W.games++;BXH.add(g,p.oldStreak,p.totalTime);saveW();
 }
 function leaveRoom(){ // leftRoom: rời phòng giữ đủ vàng (trừ phòng Vàng: vàng đã ở trong ví)
  if(!G)return lobby();clearTimeout(AUTO);const me=G.players[0];
@@ -736,7 +765,7 @@ function endRoom(why){
  const share=t=>Math.floor(teamGold(t)/2);
  if(G.mode==='TEAM'){if(!G.left)credit(me,share(0))}
  else if(G.mode!=='VANG'&&!me.out)credit(me,me.currentGold);
- if(G.mode==='VANG'){W.gold=me.wallet;W.games++;saveW()}
+ if(G.mode==='VANG'){BXH.add(Math.max(0,me.wallet-W.gold),me.oldStreak,me.totalTime);W.gold=me.wallet;W.games++;saveW()}
  const val=p=>G.mode==='VANG'?p.wallet:G.mode==='TEAM'?(p===me&&G.left?me.currentGold:share(p.team)):(p.kept??p.currentGold);
  const ps=[...G.players].sort((a,b)=>G.mode==='VANG'?b.wallet-a.wallet:G.mode==='TEAM'?(teamGold(b.team)-teamGold(a.team))||(a.team-b.team)||(b.currentCorrect-a.currentCorrect):(b.currentCorrect-a.currentCorrect)||(a.totalTime-b.totalTime));
  const myRank=ps.indexOf(me)+1;
@@ -750,6 +779,71 @@ function endRoom(why){
  $('r-me').innerHTML=row(me,myRank-1);
  show('s-game');openPopEl('p-rank');
 }
+// ===== BẢNG XẾP HẠNG CHUNG (ảnh thiết kế BXH_#1; luật giống máy chủ cũ: userGameInfo.service.ts getUserRank/getUserRankStreak) =====
+// Điểm = vàng kiếm được trong kỳ; Kỷ lục = chuỗi đúng liên tiếp dài nhất trong kỳ. Bằng điểm thì ai tổng thời gian trả lời ít hơn đứng trên.
+// Kỳ: Hôm nay / Tuần / Tháng (RankTimeType DAY=0, WEEK=1, MONTH=2). Đua top tình yêu = điểm của cặp đôi cộng lại.
+// Khi có máy chủ thật: đặt RANK_API (vd 'https://ten-may-chu.onrender.com') để lấy bảng thật từ
+// POST /v1/userGameInfos/get-user-game-rank-info {rankType, rankTimeType, pageOptions:{take:50}} (cần đăng nhập).
+// Chưa có máy chủ: người khác trên bảng là bot (cố định trong ngày), chỉ dòng "Bạn" là kết quả thật trên máy này.
+// Bảng này chỉ nằm trong khu game, không đưa vào phần Gia đình/Họ hàng của Ýkiến.
+const BXH=(()=>{
+const RANK_API=null;
+let type=0,per=0;
+const pad=n=>String(n).padStart(2,'0');
+function keys(d=new Date()){
+ const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);
+ const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1)),wk=Math.ceil(((t-y0)/864e5+1)/7);
+ return{d:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,w:`${t.getUTCFullYear()}-W${wk}`,wk,m:`${d.getFullYear()}-${pad(d.getMonth()+1)}`,mo:d.getMonth()+1};
+}
+const PK=['d','w','m'];
+function mine(){ // kết quả của bạn theo từng kỳ, tự về 0 khi sang kỳ mới (như resetRank của máy chủ)
+ const k=keys();if(!W.rk)W.rk={};
+ for(const p of PK)if(!W.rk[p]||W.rk[p].k!==k[p])W.rk[p]={k:k[p],g:0,s:0,t:0};
+ return W.rk;
+}
+function add(g,streak,ms){const r=mine();for(const p of PK){r[p].g+=g;r[p].s=Math.max(r[p].s,streak);r[p].t+=Math.round(ms||0)}}
+// bot giả lập: cùng một kỳ thì cùng một bảng
+function rng(seed){let h=1779033703^seed.length;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),3432918353),h=h<<13|h>>>19;return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+const NAMES=['Minh Thư','Tuấn Kiệt','Bảo Ngọc','Hoàng Long','Thu Hà','Quốc Anh','Mai Chi','Đức Huy','Khánh Linh','Gia Bảo','Ngọc Ánh','Thanh Tùng','Phương Thảo','Hải Đăng','Lan Anh','Trung Kiên','Hồng Nhung','Văn Nam','Thùy Dung','Anh Khoa','Diệu Linh','Minh Quân','Yến Nhi','Công Vinh','Bích Phượng','Đăng Khoa','Như Quỳnh','Hữu Phước','Kim Ngân','Tiến Đạt'];
+function bots(t,p){
+ const r=rng(keys()[PK[p]]+'|'+t),mul=[1,5,18][p];
+ return NAMES.map((n,i)=>{const lv=Math.pow(r(),1.6);
+  return{name:n,bot:true,color:COLORS[i%6],mate:t===2?(r()<.75?NAMES[(i+7+Math.floor(r()*20))%30]:''):'',
+   score:t===1?Math.max(1,Math.round(2+lv*[22,34,45][p])):Math.round((t===2?1.6:1)*mul*(20+lv*600)),
+   time:Math.round((t===1?4:30)*(1+lv*mul)*(4+r()*4)*1000)};});
+}
+async function remote(){
+ const tok=localStorage.getItem('nvd-token');
+ const res=await fetch(RANK_API+'/v1/userGameInfos/get-user-game-rank-info',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({rankType:type,rankTimeType:per,pageOptions:{take:50}})});
+ if(!res.ok)throw new Error(res.status);const j=await res.json(),d=j.data||j;
+ const conv=x=>({name:x.userName,score:x.score,time:x.timeAnswer,rank:x.rank,color:COLORS[0],me:x.userId===d.myInfo?.userId});
+ return{list:d.leaderBoard.map(conv),me:d.myInfo?conv(d.myInfo):null,total:d.totalPlayer,real:true};
+}
+function local(){
+ const r=mine()[PK[per]];
+ const me={name:'Bạn',me:true,color:COLORS[0],mate:'',score:type===1?r.s:r.g,time:r.t};
+ const list=[...bots(type,per),me].sort((a,b)=>(b.score-a.score)||(a.time-b.time)||a.name.localeCompare(b.name,'vi'));
+ list.forEach((x,i)=>x.rank=i+1);
+ return{list,me,total:list.length,real:false};
+}
+const row=(x,t)=>{const i=x.rank-1;return`<div class="er t${i<3?' top':''}"><span class="rk" style="background-image:url(img/${i<3?'r'+(i+1):'rn'}.webp)">${i<3?'':x.rank}</span><span class="av">${face(x.color,!!x.bot)}</span><span class="nm">${esc(x.name)}</span>${t===2?`<span class="hrt${x.mate?'':' off'}"><img src="img/heart.webp" alt=""></span><span class="pt mate">${x.mate?esc(x.mate):'…'}</span>`:''}<span class="sc">${x.score.toLocaleString('vi-VN')}</span><span class="tm"><img src="img/time.webp" alt="Tổng thời gian">${mmss(x.time)}</span></div>`};
+async function open(t,p){
+ if(t!=null)type=t;if(p!=null)per=p;
+ const k=keys();$('bp2').textContent='Tuần '+k.wk;$('bp3').textContent='Tháng '+k.mo;
+ [0,1,2].forEach(i=>{$('b'+(i+1)).classList.toggle('on',i===type);$('bp'+(i+1)).classList.toggle('g',i===per)});
+ let B;try{B=RANK_API?await remote():local()}catch(e){B=local()}
+ if(type===2&&!B.real)B.me.mate='';
+ const myRank=B.me?B.me.rank:'-';
+ $('b'+(type+1)).querySelector('i').textContent=`Bạn đang xếp thứ: ${myRank}`;
+ [0,1,2].filter(i=>i!==type).forEach(i=>$('b'+(i+1)).querySelector('i').textContent='');
+ $('b-sub').innerHTML=`Tổng thành viên: <b>${B.total}</b>`+(B.real?'':' · bảng thử, người khác là bot');
+ $('b-rows').innerHTML=B.list.slice(0,50).map(x=>row(x,type)).join('');
+ $('b-me').innerHTML=B.me?row(B.me,type):'';
+ if(!$('p-board').classList.contains('on'))openPopEl('p-board');
+}
+return{open,add};
+})();
+
 // ===== KHẢO SÁT · Ý KIẾN (nội dung và cơ chế lấy từ app Ýkiến, thưởng bằng vàng / 50/50 / Cứu mạng) =====
 const Y=(()=>{
 const KEY='nvd-ykien';
