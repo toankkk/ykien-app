@@ -693,10 +693,12 @@ function answer(a){
  $('msg').textContent='Đã chốt đáp án, chờ mọi người…';renderQ();renderSeats();
 }
 $('h50').onclick=()=>{ // helpUser50: giữ đáp án đúng + 1 đáp án sai ngẫu nhiên
+ if(G&&G.online)return ON.help();
  const me=G.players[0];if(me.currentHelp<=0||G.phase!=='ask'||me.done)return;me.currentHelp--;W.h50--;saveW();
  const keep=[G.q[4],pick([1,2,3,4].filter(x=>x!==G.q[4]))];G.hidden=[1,2,3,4].filter(x=>!keep.includes(x));renderQ();
 };
 $('hsave').onclick=()=>{ // saveUserLife: câu này trả lời sai vẫn ở lại, giữ chuỗi
+ if(G&&G.online)return ON.save();
  const me=G.players[0];if(me.currentSave<=0||me.isSaved)return;me.currentSave--;W.save--;me.isSaved=true;saveW();
  $('msg').textContent='Đã bật Cứu mạng cho câu này.';renderQ();
 };
@@ -919,13 +921,14 @@ function showQ(q){
  const prev=G.players;
  G.players=ids.sort((a,b)=>(b.userId===acc.id)-(a.userId===acc.id)).map((u,i)=>{
   const o=prev.find(p=>p.id===u.userId)||mk(u.userId,u.userName||users.find(x=>x.userId===u.userId)?.userName,i);
-  return Object.assign(o,{currentGold:u.currentGold,currentCorrect:u.currentCorrect,currentStreak:u.currentStreak,oldStreak:u.oldStreak,totalTime:u.totalTime||o.totalTime,done:false,res:null,out:false,gone:false});
+  return Object.assign(o,{currentGold:u.currentGold,currentCorrect:u.currentCorrect,currentStreak:u.currentStreak,oldStreak:u.oldStreak,totalTime:u.totalTime||o.totalTime,currentHelp:u.currentHelp||0,currentSave:u.currentSave||0,isSaved:false,done:false,res:null,out:false,gone:false});
  });
  for(const p of prev)if(!G.players.includes(p)&&p.out)G.players.push(p); // người đã bị loại vẫn hiện ghế
+ const wasOut=prev.find(p=>p.id===acc.id)?.out;
  me=G.players.find(p=>p.id===acc.id);
- if(!me){me=mk(acc.id,acc.name,0);me.out=true;G.players.unshift(me)} // vào giữa chừng: xem đến câu sau
+ if(!me){me=prev.find(p=>p.id===acc.id)||mk(acc.id,acc.name,0);me.out=true;G.players.unshift(me)} // đã bị loại, hoặc vào giữa chừng: xem đến câu sau
  if(G.players[0]!==me){G.players=[me,...G.players.filter(p=>p!==me)]}
- $('msg').textContent=me.out?'Bạn đang xem. Câu sau bạn sẽ được chơi (nếu chưa bị loại).':'';
+ $('msg').textContent=!me.out?'':wasOut?'Bạn đã bị loại, đang xem đến hết phòng.':'Bạn vào giữa chừng: câu sau bạn sẽ được chơi.';
  for(let i=1;i<=4;i++)$('a'+i).className='ab ans t';
  $('tsec').textContent=G.q[3]*10;
  renderQ();renderSeats();
@@ -933,7 +936,6 @@ function showQ(q){
   const t=(q.content||'').trim();
   $('qtext').innerHTML=`<span style="display:flex;flex-direction:column;align-items:center;gap:12px;font-size:36px">${t?`<span>${esc(t)}</span>`:''}<img src="${esc(q.imageUrl)}" alt="Ảnh câu hỏi" style="max-height:${t?300:380}px;max-width:100%;border-radius:12px" onerror="this.replaceWith('(Không tải được ảnh câu hỏi)')"></span>`;
  }
- $('h50').disabled=true;$('hsave').disabled=true;
  qid++;
 }
 async function answer(a){
@@ -941,7 +943,20 @@ async function answer(a){
  me.done=true;G.picked=a;renderQ();renderSeats();wait('Đã chốt đáp án, chờ mọi người…');
  try{await api('POST','rooms/answer-question',{roomId:room,answer:String(a)});emit('answer-question',{roomId:room,isAnswering:String(a)})}
  catch(e){wait('Gửi đáp án lỗi: '+e.message)}
- $('h50').disabled=true;$('hsave').disabled=true;
+}
+// 50/50 và Cứu mạng: máy chủ kiểm tra lượt, trừ lượt trong tài khoản (helpUser50 / saveUserLife)
+async function help(){
+ if(!me||me.out||me.done||G.phase!=='ask'||me.currentHelp<=0||G.hidden.length)return;
+ $('h50').disabled=true;
+ try{const keep=(await api('POST','rooms/get-help-question',{roomId:room})||[]).map(Number);
+  if(G.phase!=='ask')return;me.currentHelp--;G.hidden=[1,2,3,4].filter(x=>!keep.includes(x));renderQ()}
+ catch(e){wait('Chưa dùng được 50/50: '+e.message);renderQ()}
+}
+async function save(){
+ if(!me||me.out||me.done||G.phase!=='ask'||me.currentSave<=0||me.isSaved)return;
+ $('hsave').disabled=true;
+ try{await api('POST','rooms/get-save-question',{roomId:room});me.currentSave--;me.isSaved=true;wait('Đã bật Cứu mạng cho câu này: trả lời sai vẫn ở lại.');renderQ()}
+ catch(e){wait('Chưa dùng được Cứu mạng: '+e.message);renderQ()}
 }
 function showR(r){
  if(G.phase==='result'&&G.rq===qid)return;G.phase='result';G.rq=qid;
@@ -950,13 +965,13 @@ function showR(r){
  for(const p of G.players){
   if(p.out)continue;
   const u=keep.find(x=>x.userId===p.id);
-  if(u){const g=u.currentGold-p.currentGold;Object.assign(p,{currentGold:u.currentGold,currentCorrect:u.currentCorrect,currentStreak:u.currentStreak,oldStreak:u.oldStreak,totalTime:u.totalTime||p.totalTime});p.res=['ok',g>0?'+'+g+' vàng':'Đúng']}
-  else{p.out=true;p.kept=Math.round(p.currentGold/2);p.res=['no','Bị loại, giữ '+p.kept+' vàng']}
+  if(u){const g=u.currentGold-p.currentGold,ok=u.answer===String(R)||g>0;Object.assign(p,{currentGold:u.currentGold,currentCorrect:u.currentCorrect,currentStreak:u.currentStreak,oldStreak:u.oldStreak,totalTime:u.totalTime||p.totalTime,currentHelp:u.currentHelp??p.currentHelp,currentSave:u.currentSave??p.currentSave});p.res=ok?['ok',g>0?'+'+g+' vàng':'Đúng']:['y','Được Cứu mạng']}
+  else{p.out=true;p.outAt=qid;p.kept=Math.round(p.currentGold/2);p.res=['no','Bị loại, giữ '+p.kept+' vàng']}
  }
  renderQ();
  for(let i=1;i<=4;i++){const b=$('a'+i);b.disabled=true;if(i===R)b.classList.add('right');else if(i===G.picked)b.classList.add('wrong')}
  renderSeats();
- wait(me&&!me.out?`Chính xác! Đáp án ${'ABCD'[R-1]}.`:me&&me.res?`Đáp án đúng là ${'ABCD'[R-1]}. Bạn bị loại, giữ một nửa số vàng. Bạn vẫn xem được đến hết phòng.`:`Đáp án đúng là ${'ABCD'[R-1]}.`);
+ wait(me&&!me.out&&me.res?.[0]==='y'?`Đáp án đúng là ${'ABCD'[R-1]}. Bạn sai nhưng được Cứu mạng, vẫn ở lại.`:me&&!me.out?`Chính xác! Đáp án ${'ABCD'[R-1]}.`:me&&me.outAt===qid?`Đáp án đúng là ${'ABCD'[R-1]}. Bạn bị loại, giữ một nửa số vàng. Bạn vẫn xem được đến hết phòng.`:`Đáp án đúng là ${'ABCD'[R-1]}.`);
 }
 const why=()=>me&&!me.out?'BẠN TRỤ LẠI ĐẾN CUỐI':'PHÒNG KẾT THÚC';
 function finish(t){
@@ -979,7 +994,7 @@ function leave(toLobby=true){
  if(toLobby)lobby();
 }
 function stop(){ended=true;leave(true)}
-return{start,answer,act:a=>a==='on-name-ok'?nameOk():null,leave:()=>{ended=true;leave(true)},token:async()=>{try{return await token()}catch(e){return null}},get name(){return acc?.name},api};
+return{start,answer,help,save,act:a=>a==='on-name-ok'?nameOk():null,leave:()=>{ended=true;leave(true)},token:async()=>{try{return await token()}catch(e){return null}},get name(){return acc?.name},api};
 })();
 
 // ===== BẢNG XẾP HẠNG CHUNG (ảnh thiết kế BXH_#1; luật giống máy chủ cũ: userGameInfo.service.ts getUserRank/getUserRankStreak) =====
