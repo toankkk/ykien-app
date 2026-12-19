@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nhanh và Đúng chơi thử</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#140c40">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Nhanh và Đúng">
+<link rel="apple-touch-icon" href="app-icon/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="app-icon/icon-192.png">
 <meta name="claude:search" content="Trò chơi đố vui trắc nghiệm nhiều người chơi, ghép với app Ýkiến: chơi với người thân theo các vòng quan hệ (gia đình, họ hàng đố xưng hô, bạn thân, đồng nghiệp) không xếp hạng, và khảo sát có thưởng bằng tiếng Việt, chơi với bot ngay trên trình duyệt, màn hình ngang theo đúng bố cục thiết kế gốc. Sảnh có Liên tiếp, Nâng cao, Thách vàng; popup Chọn phòng có Tạo phòng, Chơi nhanh và danh sách phòng; trận đấu có khung câu hỏi với sao và đồng hồ, bốn đáp án, sáu ghế người chơi hai bên, 50/50 và Cứu mạng; kết quả kiểu Bảng xếp hạng. Màu tím xanh neon kiểu gameshow.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
@@ -1153,6 +1161,9 @@ return {open,play,pick,refresh:paint,again:()=>play(last)};
 $('s2').onclick=$('r-x').onclick=()=>{lobby();Y.afterMatch()};
 boot();
 }
+</script>
+<script>/* App cài trên điện thoại (PWA): chạy được cả khi mất mạng sau lần mở đầu */
+if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
