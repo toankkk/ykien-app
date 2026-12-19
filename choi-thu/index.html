@@ -594,6 +594,7 @@ img{display:block}
 </div>
 </div>
 
+<script src="socket.io.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -686,7 +687,7 @@ function makeRooms(){
 }
 function roomPop(){
  $('p-room-h').textContent='CHỌN PHÒNG · '+MODES[ST.mode].toUpperCase();
- $('p-rows').innerHTML=ST.rooms.map((r,i)=>`<button class="room t${r.vip?' vip':''}" data-room="${i}" ${W.gold<r.bet?'disabled':''}><span class="id">${r.id}</span><span class="dv"></span><span class="nm">${esc(r.name)}</span><span class="ty">${r.vip?'V.I.P <img src="img/ico-vip.webp" alt="">':ST.mode==='TEAM'?'3 đội x 2':'Miễn phí'}</span><span class="n">${r.bots}/6<img src="img/ico-user.webp" alt=""></span><span class="gd">${r.bet}</span><span class="gdi"><img src="img/gold.webp" alt=""></span></button>`).join('');
+ $('p-rows').innerHTML=(ST.mode==='LIENTIEP'?`<button class="room t vip" data-on="join"><span class="id">LIVE</span><span class="dv"></span><span class="nm">Chơi với người thật</span><span class="ty">Máy chủ</span><span class="n">?/6<img src="img/ico-user.webp" alt=""></span><span class="gd">0</span><span class="gdi"><img src="img/gold.webp" alt=""></span></button>`:'')+ST.rooms.map((r,i)=>`<button class="room t${r.vip?' vip':''}" data-room="${i}" ${W.gold<r.bet?'disabled':''}><span class="id">${r.id}</span><span class="dv"></span><span class="nm">${esc(r.name)}</span><span class="ty">${r.vip?'V.I.P <img src="img/ico-vip.webp" alt="">':ST.mode==='TEAM'?'3 đội x 2':'Miễn phí'}</span><span class="n">${r.bots}/6<img src="img/ico-user.webp" alt=""></span><span class="gd">${r.bet}</span><span class="gdi"><img src="img/gold.webp" alt=""></span></button>`).join('');
  $('quick').disabled=!ST.rooms.some(r=>W.gold>=r.bet);
  openPopEl('p-room');
 }
@@ -694,7 +695,9 @@ function openMode(m){ST.mode=m;ST.cats=[];makeRooms();if(m==='CHUYENSAU')catsPop
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.toast)toast(TOAST[b.dataset.toast]);
+ if(b.dataset.on==='join')ON.start();
+ else if(b.dataset.act&&b.dataset.act.startsWith('on-'))ON.act(b.dataset.act);
+ else if(b.dataset.toast)toast(TOAST[b.dataset.toast]);
  else if(b.dataset.open==='SETTINGS')settingsPop();
  else if(b.dataset.open==='RANK')BXH.open();
  else if(b.dataset.bt)BXH.open(+b.dataset.bt,null);
@@ -710,11 +713,11 @@ document.addEventListener('click',e=>{
  else if(b.id==='create')createPop();
  else if(b.id==='quick'){const ok=ST.rooms.filter(r=>W.gold>=r.bet);if(ok.length){const r=pick(ok);startRoom(ST.mode==='TEAM'?5:r.bots,r.bet)}}
  else if(b.dataset.room){const r=ST.rooms[+b.dataset.room];startRoom(ST.mode==='TEAM'?5:r.bots,r.bet)}
- else if(b.dataset.a&&G&&G.phase==='ask')answer(+b.dataset.a);
+ else if(b.dataset.a&&G&&G.phase==='ask')G.online?ON.answer(+b.dataset.a):answer(+b.dataset.a);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('p-rank').classList.contains('on'))closePops()});
 $('g-gear').onclick=()=>{smallKind='';small('CÀI ĐẶT',`<div class="ptext t">Bạn muốn rời phòng? Rời phòng giữa chừng vẫn giữ đủ số vàng đã kiếm (trừ Thách vàng: vàng đã nằm trong ví).</div>`,[['leave','g','RỜI PHÒNG'],['close','y','CHƠI TIẾP']])};
-$('s1').onclick=()=>{if(G.mode==='NHA')return R.again();if(G.mode==='SANGTAO')return SANG.open();const n=G.players.length-1,bet=G.bet;startRoom(n,bet)};
+$('s1').onclick=()=>{if(G.online)return ON.start();if(G.mode==='NHA')return R.again();if(G.mode==='SANGTAO')return SANG.open();const n=G.players.length-1,bet=G.bet;startRoom(n,bet)};
 $('s2').onclick=$('r-x').onclick=()=>lobby();
 $('s3').onclick=()=>{smallKind='';small('KHÁC MÁY CHỦ THẬT Ở ĐÂU?',`<div class="ptext t"><ul>
 <li>Chạy hoàn toàn trong trình duyệt, bạn chơi với bot. Máy chủ thật cho nhiều người chơi thật cùng phòng.</li>
@@ -801,10 +804,11 @@ function seatHTML(p,i){
  else if(G.phase==='result'&&p.res)pill=`<div class="pill ${p.res[0]} t">${esc(p.res[1])}</div>`;
  else if(p.currentStreak>=2)pill=`<div class="pill t">Câu đúng liên tiếp: ${p.currentStreak}</div>`;
  const info=G.mode==='VANG'?`ví <b>${p.wallet}</b>`:G.mode==='TEAM'?`<span style="color:${TEAMS[p.team].c}">${TEAMS[p.team].n}</span> · <b>${p.currentGold}</b>`:`<b>${p.currentGold}</b> vàng`;
- return `${pill}<div class="av">${p.id==='me'?myFace():face(p.color,p.isBot)}</div><img class="ring" src="img/${p.isBot?'av-normal':AMBC[W.amb].img}.webp" alt="">${i===(G.host||0)?'<img class="crown" src="img/crown.webp" alt="Chủ phòng">':''}<div class="nb t"><span>${esc(p.name)}</span></div><div class="gd t">${info}</div>`;
+ const mine=p.id==='me'||(G.online&&p.id===G.meId);
+ return `${pill}<div class="av">${mine?myFace():face(p.color,p.isBot)}</div><img class="ring" src="img/${p.isBot?'av-normal':mine?AMBC[W.amb].img:'av-sun'}.webp" alt="">${(G.online?p.id===G.hostId:i===(G.host||0))?'<img class="crown" src="img/crown.webp" alt="Chủ phòng">':''}<div class="nb t"><span>${esc(p.name)}</span></div><div class="gd t">${info}</div>`;
 }
 function renderSeats(){
- for(let i=0;i<6;i++){const p=G.players[i],el=$('seat'+i);el.innerHTML=seatHTML(p,i);el.classList.toggle('out',!!(p&&p.out));el.classList.toggle('me',!!(p&&!p.isBot))}
+ for(let i=0;i<6;i++){const p=G.players[i],el=$('seat'+i);el.innerHTML=seatHTML(p,i);el.classList.toggle('out',!!(p&&p.out));el.classList.toggle('me',!!(p&&(G.online?p.id===G.meId:!p.isBot)))}
  $('ggold').textContent=myGold();
 }
 function tick(){
@@ -824,10 +828,12 @@ function answer(a){
  $('msg').textContent='Đã chốt đáp án, chờ mọi người…';renderQ();renderSeats();
 }
 $('h50').onclick=()=>{ // helpUser50: giữ đáp án đúng + 1 đáp án sai ngẫu nhiên
+ if(G&&G.online)return ON.help();
  const me=G.players[0];if(me.currentHelp<=0||G.phase!=='ask'||me.done)return;me.currentHelp--;W.h50--;saveW();
  const keep=[G.q[4],pick([1,2,3,4].filter(x=>x!==G.q[4]))];G.hidden=[1,2,3,4].filter(x=>!keep.includes(x));renderQ();
 };
 $('hsave').onclick=()=>{ // saveUserLife: câu này trả lời sai vẫn ở lại, giữ chuỗi
+ if(G&&G.online)return ON.save();
  const me=G.players[0];if(me.currentSave<=0||me.isSaved)return;me.currentSave--;W.save--;me.isSaved=true;saveW();
  $('msg').textContent='Đã bật Cứu mạng cho câu này.';renderQ();
 };
@@ -889,7 +895,8 @@ function credit(p,g){ // addScore: cộng vàng thật vào ví, lưu chuỗi d�
  if(p.credited)return;p.credited=true;W.gold+=g;W.earned=(W.earned||0)+g;W.best=Math.max(W.best,p.oldStreak);W.games++;BXH.add(g,p.oldStreak,p.totalTime);saveW();
 }
 function leaveRoom(){ // leftRoom: rời phòng giữ đủ vàng (trừ phòng Vàng: vàng đã ở trong ví)
- if(!G)return lobby();clearTimeout(AUTO);const me=G.players[0];
+ if(!G)return lobby();
+ if(G.online)return ON.leave();clearTimeout(AUTO);const me=G.players[0];
  if(G.mode==='TEAM')credit(me,me.currentGold); // rời trận: điểm của mình không bị chia 2 (kịch bản)
  else if(!me.out&&G.mode!=='VANG')credit(me,me.currentGold);
  me.out=true;G.left=true;endRoom('BẠN ĐÃ RỜI PHÒNG');
@@ -917,6 +924,219 @@ function endRoom(why){
  $('r-me').innerHTML=row(me,myRank-1);
  show('s-game');openPopEl('p-rank');
 }
+// ===== CHƠI VỚI NGƯỜI THẬT trên máy chủ (phòng Liên tiếp) =====
+// Máy chủ: mã ở repo nhanh-va-dung-may-chu (NestJS + Socket.IO), chạy trên Render.
+// Luồng theo app cũ: tài khoản -> POST /v1/userGameInfos/get-user-game-info -> POST rooms/quick-play
+// -> socket join-room (phòng chưa có thì create-room). Chủ phòng gọi GET rooms/get-question/:id (máy chủ đếm ngược),
+// gửi câu cho cả phòng bằng custom-event; ai cũng POST rooms/answer-question + emit answer-question;
+// hết giờ hoặc mọi người đã trả lời thì chủ phòng POST rooms/get-question-result, gửi kết quả cho cả phòng.
+// Máy chủ tự tính vàng, chuỗi, loại người sai và cộng điểm bảng xếp hạng.
+const SERVER=window.NVD_SERVER||'https://nhanh-va-dung-may-chu.onrender.com';
+const ON=(()=>{
+const AK='nvd-online';
+let acc=null,sock=null,room=null,hostId='',users=[],me=null,last=null,timer=null,startT=null,resolving=false,ended=false,qid=0;
+try{acc=JSON.parse(localStorage.getItem(AK))}catch(e){}
+const saveAcc=()=>{try{localStorage.setItem(AK,JSON.stringify(acc))}catch(e){}};
+async function api(method,path,body){
+ const r=await fetch(SERVER+'/v1/'+path,{method,headers:{'Content-Type':'application/json',...(acc?.token?{Authorization:'Bearer '+acc.token}:{})},body:body?JSON.stringify(body):undefined});
+ const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+ if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));
+ return j&&j.data!==undefined&&j.statusCode?j.data:j;
+}
+// tài khoản khách tự tạo, lưu trên máy này
+async function login(){
+ if(!acc){const u='khach'+Math.random().toString(36).slice(2,10);acc={u,p:'K'+Math.random().toString(36).slice(2,12)+'9#',name:'',guest:true};
+  await api('POST','auth/regigterNonVerify',{userNameLogin:u,password:acc.p,email:u+'@khach.nhanhvadung',name:u});saveAcc()}
+ const l=await api('POST','auth/loginUserName',{userNameLogin:acc.u,password:acc.p});
+ acc.token=l.accessToken;acc.id=l.user?.id;saveAcc();
+ await api('POST','userGameInfos/get-user-game-info',{});
+ return acc;
+}
+async function token(){if(!acc?.token)await login();return acc.token}
+async function setName(n){await token();await api('POST','userGameInfos/change-name',{userName:n});acc.name=n;acc.guest=false;saveAcc()}
+function connect(){
+ return new Promise((ok,bad)=>{
+  if(sock&&sock.connected)return ok();
+  if(typeof io!=='function')return bad(new Error('Thiếu thư viện socket.io'));
+  sock=io(SERVER,{transports:['websocket'],query:{token:acc.token}});
+  const to=setTimeout(()=>bad(new Error('Không kết nối được máy chủ')),70000);
+  sock.on('connect',()=>{clearTimeout(to);ok()});
+  sock.on('room-data',onRoom);
+  sock.on('listen-event',onEvent);
+  sock.on('count-down-seconds',({timeCountDown})=>onCount(timeCountDown));
+  sock.on('change-host-evt',()=>{});
+  sock.on('timeout-kick',()=>{if(G&&G.online){toast('Bạn bị mời ra vì mất kết nối quá lâu.');stop()}});
+  sock.on('disconnect',()=>{if(G&&G.online&&!ended)$('msg').textContent='Mất kết nối máy chủ, đang thử nối lại…'});
+ });
+}
+const emit=(ev,p)=>sock.emit(ev,typeof p==='string'?p:JSON.stringify(p));
+const bcast=(key,data)=>emit('custom-event',{key,roomId:room,data});
+const isHost=()=>hostId===acc.id;
+function wait(t){$('msg').textContent=t}
+
+// ---- vào phòng ----
+async function start(){
+ if(!acc||acc.guest||!acc.name)return askName();
+ closePops();
+ G={online:true,mode:'LIENTIEP',pack:[],packName:'Người thật · Liên tiếp',players:[],n:0,max:-1,bet:0,phase:'wait',hidden:[],picked:-1,q:null};
+ ended=false;last=null;users=[];hostId='';
+ $('gname').textContent='Liên tiếp · người thật';show('s-game');
+ for(let i=1;i<=4;i++){$('a'+i).className='ab ans t';$('a'+i).querySelector('span').textContent='';$('a'+i).disabled=true}
+ $('qtext').textContent='Đang gọi máy chủ… (máy chủ miễn phí có thể mất tới 1 phút để thức dậy)';$('qinfo').textContent='';$('stars').innerHTML='';$('tsec').textContent='';
+ seats();
+ try{
+  await token();await connect();
+  const r=await api('POST','rooms/quick-play',{});room=r.id||r.room?.id;
+  const res=await new Promise(ok=>{sock.once('join-room-success',()=>ok('join'));sock.once('join-room-false',()=>ok('no'));emit('join-room',room)});
+  if(res==='no')emit('create-room',{roomId:room,maxPlayer:6,nameRoom:'Chơi nhanh'});
+  $('qtext').textContent='Phòng Liên tiếp với người thật. Sai một câu là bị loại, đúng nhanh hơn được nhiều vàng hơn.';
+  wait('Đang chờ người chơi khác vào phòng…');
+ }catch(e){toast('Chưa vào được phòng người thật: '+e.message);lobby()}
+}
+function askName(){
+ smallKind='';
+ small('TÊN CỦA BẠN',`<div class="ptext t">Tên hiện cho người chơi khác và trên bảng xếp hạng.<br><input id="on-name" maxlength="20" value="${esc(acc?.name||(W.name!=='Bạn'?W.name:''))}" style="margin-top:20px;width:100%;font:inherit;font-size:36px;padding:10px 18px;border-radius:14px;border:3px solid #8fd0ff;background:#1b1458;color:#fff"></div>`,[['on-name-ok','g','VÀO CHƠI'],['close','y','ĐỂ SAU']]);
+ setTimeout(()=>$('on-name')?.focus(),50);
+}
+async function nameOk(){
+ const n=($('on-name')?.value||'').trim().slice(0,20);if(!n)return;
+ $('ps-acts').querySelectorAll('button').forEach(b=>b.disabled=true);
+ try{await setName(n);start()}catch(e){toast('Chưa lưu được tên: '+e.message)}
+}
+
+// ---- dữ liệu phòng từ máy chủ ----
+function onRoom(d){
+ if(!d||!d.room||d.room.name!==room)return;
+ const wasHost=isHost();
+ hostId=d.room.host?.userId||'';G.hostId=hostId;users=d.room.users||[];
+ if(G.phase==='wait'||G.phase==='end')seats();
+ else{for(const p of G.players){const u=users.find(x=>x.userId===p.id);p.done=!!(u&&u.isAnswering);p.gone=!u}renderSeats()}
+ if(G.phase==='wait')planStart();
+ if(isHost()&&!wasHost&&G.phase==='result')setTimeout(next,3000); // vừa thành chủ phòng: chạy tiếp
+ if(isHost()&&G.phase==='ask'&&live().length&&live().every(p=>p.done))resolve();
+}
+function seats(){ // phòng chờ: ghế theo người đang kết nối, bạn ở ghế đầu
+ G.meId=acc?.id;
+ const list=[...users].sort((a,b)=>(b.userId===acc?.id)-(a.userId===acc?.id));
+ G.players=list.map((u,i)=>mk(u.userId,u.userName,i));
+ if(!G.players.some(p=>p.id===acc?.id))G.players.unshift(mk(acc?.id||'me',acc?.name||'Bạn',0));
+ renderSeats();
+}
+function mk(id,name,i){return{id,name:id===acc.id?(acc.name||'Bạn'):name||'Người chơi',isBot:false,color:COLORS[i%6],currentGold:0,currentCorrect:0,currentStreak:0,oldStreak:0,totalTime:0,timeAnswer:0,currentHelp:0,currentSave:0,out:false,done:false,res:null,wallet:0}}
+const live=()=>G.players.filter(p=>!p.out&&!p.gone);
+function planStart(){ // chủ phòng bắt đầu khi có từ 2 người, chờ 10 giây cho người khác vào thêm
+ clearInterval(startT);startT=null;
+ if(users.length<2){wait(isHost()?'Đang chờ người chơi khác vào phòng… Gửi link cho người thân để vào cùng.':'Đang chờ chủ phòng…');return}
+ let s=10;wait(`Có ${users.length} người. Bắt đầu sau ${s} giây…`);
+ startT=setInterval(()=>{s--;if(s>0)return wait(`Có ${users.length} người. Bắt đầu sau ${s} giây…`);clearInterval(startT);startT=null;if(isHost())next()},1000);
+}
+// ---- chủ phòng điều khiển ----
+async function next(){
+ if(!isHost()||ended||!G?.online)return;
+ try{const q=await api('GET','rooms/get-question/'+room);bcast('q',q);showQ(q)}
+ catch(e){bcast('end',{why:'PHÒNG KẾT THÚC'});finish('PHÒNG KẾT THÚC')}
+}
+async function resolve(){
+ if(!isHost()||resolving||G.phase!=='ask')return;resolving=true;
+ try{const r=await api('POST','rooms/get-question-result',{roomId:room});emit('host-active',{roomId:room});bcast('r',r);showR(r);
+  if(r.roomEnd){setTimeout(()=>{bcast('end',{});finish(why())},3000)}else setTimeout(next,3200)}
+ catch(e){wait('Lỗi máy chủ: '+e.message)}
+ resolving=false;
+}
+function onEvent(m){
+ if(!m||m.roomId!==room)return;
+ if(m.key==='q')showQ(m.data);else if(m.key==='r')showR(m.data);else if(m.key==='end')finish(why());
+}
+function onCount(t){
+ if(!G?.online||G.phase!=='ask')return;
+ $('tsec').textContent=Math.max(0,t);$('tsec').classList.toggle('low',t<=5);
+ if(t<=0&&isHost())resolve();
+}
+// ---- hiển thị ----
+function showQ(q){
+ clearInterval(startT);startT=null;
+ const ans=[q.answerA,q.answerB,q.answerC,q.answerD].map(x=>x||'');
+ G.q=[-1,q.content||'',ans,q.star||1,0];G.qid=q.id;G.n=q.currentQuestionIndex||G.n+1;G.phase='ask';G.hidden=[];G.picked=-1;
+ const ids=(q.users||[]).filter(u=>!u.isBot);
+ const prev=G.players;
+ G.players=ids.sort((a,b)=>(b.userId===acc.id)-(a.userId===acc.id)).map((u,i)=>{
+  const o=prev.find(p=>p.id===u.userId)||mk(u.userId,u.userName||users.find(x=>x.userId===u.userId)?.userName,i);
+  return Object.assign(o,{currentGold:u.currentGold,currentCorrect:u.currentCorrect,currentStreak:u.currentStreak,oldStreak:u.oldStreak,totalTime:u.totalTime||o.totalTime,currentHelp:u.currentHelp||0,currentSave:u.currentSave||0,isSaved:false,done:false,res:null,out:false,gone:false});
+ });
+ for(const p of prev)if(!G.players.includes(p)&&p.out)G.players.push(p); // người đã bị loại vẫn hiện ghế
+ const wasOut=prev.find(p=>p.id===acc.id)?.out;
+ G.meId=acc.id;me=G.players.find(p=>p.id===acc.id);
+ if(!me){me=prev.find(p=>p.id===acc.id)||mk(acc.id,acc.name,0);me.out=true;G.players.unshift(me)} // đã bị loại, hoặc vào giữa chừng: xem đến câu sau
+ if(G.players[0]!==me){G.players=[me,...G.players.filter(p=>p!==me)]}
+ $('msg').textContent=!me.out?'':wasOut?'Bạn đã bị loại, đang xem đến hết phòng.':'Bạn vào giữa chừng: câu sau bạn sẽ được chơi.';
+ for(let i=1;i<=4;i++)$('a'+i).className='ab ans t';
+ $('tsec').textContent=G.q[3]*10;
+ renderQ();renderSeats();
+ if(q.imageUrl){ // câu hỏi hình: ảnh nằm trên Cloudinary của bản cũ
+  const t=(q.content||'').trim();
+  $('qtext').innerHTML=`<span style="display:flex;flex-direction:column;align-items:center;gap:12px;font-size:36px">${t?`<span>${esc(t)}</span>`:''}<img src="${esc(q.imageUrl)}" alt="Ảnh câu hỏi" style="max-height:${t?300:380}px;max-width:100%;border-radius:12px" onerror="this.replaceWith('(Không tải được ảnh câu hỏi)')"></span>`;
+ }
+ qid++;
+}
+async function answer(a){
+ if(!me||me.out||me.done||G.phase!=='ask')return;
+ me.done=true;G.picked=a;renderQ();renderSeats();wait('Đã chốt đáp án, chờ mọi người…');
+ try{await api('POST','rooms/answer-question',{roomId:room,answer:String(a)});emit('answer-question',{roomId:room,isAnswering:String(a)})}
+ catch(e){wait('Gửi đáp án lỗi: '+e.message)}
+}
+// 50/50 và Cứu mạng: máy chủ kiểm tra lượt, trừ lượt trong tài khoản (helpUser50 / saveUserLife)
+async function help(){
+ if(!me||me.out||me.done||G.phase!=='ask'||me.currentHelp<=0||G.hidden.length)return;
+ $('h50').disabled=true;
+ try{const keep=(await api('POST','rooms/get-help-question',{roomId:room})||[]).map(Number);
+  if(G.phase!=='ask')return;me.currentHelp--;G.hidden=[1,2,3,4].filter(x=>!keep.includes(x));renderQ()}
+ catch(e){wait('Chưa dùng được 50/50: '+e.message);renderQ()}
+}
+async function save(){
+ if(!me||me.out||me.done||G.phase!=='ask'||me.currentSave<=0||me.isSaved)return;
+ $('hsave').disabled=true;
+ try{await api('POST','rooms/get-save-question',{roomId:room});me.currentSave--;me.isSaved=true;wait('Đã bật Cứu mạng cho câu này: trả lời sai vẫn ở lại.');renderQ()}
+ catch(e){wait('Chưa dùng được Cứu mạng: '+e.message);renderQ()}
+}
+function showR(r){
+ if(G.phase==='result'&&G.rq===qid)return;G.phase='result';G.rq=qid;
+ const R=parseInt(r.result,10);G.q[4]=R;
+ const keep=r.users||[];
+ for(const p of G.players){
+  if(p.out)continue;
+  const u=keep.find(x=>x.userId===p.id);
+  if(u){const g=u.currentGold-p.currentGold,ok=u.answer===String(R)||g>0;Object.assign(p,{currentGold:u.currentGold,currentCorrect:u.currentCorrect,currentStreak:u.currentStreak,oldStreak:u.oldStreak,totalTime:u.totalTime||p.totalTime,currentHelp:u.currentHelp??p.currentHelp,currentSave:u.currentSave??p.currentSave});p.res=ok?['ok',g>0?'+'+g+' vàng':'Đúng']:['y','Được Cứu mạng']}
+  else{p.out=true;p.outAt=qid;p.kept=Math.round(p.currentGold/2);p.res=['no','Bị loại, giữ '+p.kept+' vàng']}
+ }
+ renderQ();
+ for(let i=1;i<=4;i++){const b=$('a'+i);b.disabled=true;if(i===R)b.classList.add('right');else if(i===G.picked)b.classList.add('wrong')}
+ renderSeats();
+ wait(me&&!me.out&&me.res?.[0]==='y'?`Đáp án đúng là ${'ABCD'[R-1]}. Bạn sai nhưng được Cứu mạng, vẫn ở lại.`:me&&!me.out?`Chính xác! Đáp án ${'ABCD'[R-1]}.`:me&&me.outAt===qid?`Đáp án đúng là ${'ABCD'[R-1]}. Bạn bị loại, giữ một nửa số vàng. Bạn vẫn xem được đến hết phòng.`:`Đáp án đúng là ${'ABCD'[R-1]}.`);
+}
+const why=()=>me&&!me.out?'BẠN TRỤ LẠI ĐẾN CUỐI':'PHÒNG KẾT THÚC';
+function finish(t){
+ if(ended)return;ended=true;G.phase='end';
+ const ps=[...G.players].sort((a,b)=>(b.currentCorrect-a.currentCorrect)||(a.totalTime-b.totalTime));
+ const val=p=>p.out?p.kept??p.currentGold:p.currentGold;
+ $('r-ttl').textContent=t;
+ $('r-sub').innerHTML=`Phòng Liên tiếp với người thật · Số người: <b>${ps.length}</b>`;
+ const myRank=ps.indexOf(me)+1;
+ $('t1s').textContent=`Bạn đang xếp thứ: ${myRank||'-'}`;$('t2s').textContent=`Của bạn: ${me?.oldStreak||0} câu`;$('t3s').textContent=`Bạn nhận: ${me?val(me):0} vàng`;
+ const row=(p,i)=>`<div class="er t${i<3?' top':''}"><span class="rk" style="background-image:url(img/${i<3?'r'+(i+1):'rn'}.webp)">${i<3?'':i+1}</span><span class="av">${face(p.color,false)}</span><span class="nm">${esc(p.name)}</span><span class="hrt"><img src="img/ok.webp" alt=""></span><span class="pt">${p.currentCorrect} câu đúng</span><span class="sc">${val(p)}</span><span class="tm"><img src="img/time.webp" alt="Tổng thời gian">${mmss(p.totalTime)}</span></div>`;
+ $('r-rows').innerHTML=ps.map(row).join('');$('r-me').innerHTML=me?row(me,myRank-1):'';
+ leave(false);
+ openPopEl('p-rank');
+}
+function leave(toLobby=true){
+ clearInterval(startT);startT=null;
+ if(room&&sock){emit('left-room',room);api('POST','rooms/left-room',{roomId:room}).catch(()=>{})}
+ room=null;
+ if(toLobby)lobby();
+}
+function stop(){ended=true;leave(true)}
+return{start,answer,help,save,act:a=>a==='on-name-ok'?nameOk():null,leave:()=>{ended=true;leave(true)},token:async()=>{try{return await token()}catch(e){return null}},get name(){return acc?.name},api};
+})();
+
 // ===== BẢNG XẾP HẠNG CHUNG (ảnh thiết kế BXH_#1; luật giống máy chủ cũ: userGameInfo.service.ts getUserRank/getUserRankStreak) =====
 // Điểm = vàng kiếm được trong kỳ; Kỷ lục = chuỗi đúng liên tiếp dài nhất trong kỳ. Bằng điểm thì ai tổng thời gian trả lời ít hơn đứng trên.
 // Kỳ: Hôm nay / Tuần / Tháng (RankTimeType DAY=0, WEEK=1, MONTH=2). Đua top tình yêu = điểm của cặp đôi cộng lại.
@@ -925,7 +1145,7 @@ function endRoom(why){
 // Chưa có máy chủ: người khác trên bảng là bot (cố định trong ngày), chỉ dòng "Bạn" là kết quả thật trên máy này.
 // Bảng này chỉ nằm trong khu game, không đưa vào phần Gia đình/Họ hàng của Ýkiến.
 const BXH=(()=>{
-const RANK_API=null;
+const RANK_API=SERVER; // máy chủ thật (khai báo ở phần CHƠI VỚI NGƯỜI THẬT)
 let type=0,per=0;
 const pad=n=>String(n).padStart(2,'0');
 function keys(d=new Date()){
@@ -951,10 +1171,10 @@ function bots(t,p){
    time:Math.round((t===1?4:30)*(1+lv*mul)*(4+r()*4)*1000)};});
 }
 async function remote(){
- const tok=localStorage.getItem('nvd-token');
- const res=await fetch(RANK_API+'/v1/userGameInfos/get-user-game-rank-info',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({rankType:type,rankTimeType:per,pageOptions:{take:50}})});
- if(!res.ok)throw new Error(res.status);const j=await res.json(),d=j.data||j;
- const conv=x=>({name:x.userName,score:x.score,time:x.timeAnswer,rank:x.rank,color:COLORS[0],me:x.userId===d.myInfo?.userId});
+ if(type===2)throw new Error('couple'); // Đua top tình yêu cần tính năng Cặp đôi: vẫn dùng bảng thử
+ if(!await ON.token())throw new Error('offline');
+ const d=await ON.api('POST','userGameInfos/get-user-game-rank-info',{rankType:type,rankTimeType:per,pageOptions:{take:50}});
+ const conv=(x,i)=>({name:x.userId===d.myInfo?.userId?(ON.name||x.userName):x.userName,score:x.score,time:Math.round((x.timeAnswer||0)*1000),rank:x.rank,color:COLORS[(x.rank-1)%6],bot:false});
  return{list:d.leaderBoard.map(conv),me:d.myInfo?conv(d.myInfo):null,total:d.totalPlayer,real:true};
 }
 function local(){
@@ -969,12 +1189,14 @@ async function open(t,p){
  if(t!=null)type=t;if(p!=null)per=p;
  const k=keys();$('bp2').textContent='Tuần '+k.wk;$('bp3').textContent='Tháng '+k.mo;
  [0,1,2].forEach(i=>{$('b'+(i+1)).classList.toggle('on',i===type);$('bp'+(i+1)).classList.toggle('g',i===per)});
- let B;try{B=RANK_API?await remote():local()}catch(e){B=local()}
+ let B;
+ if(RANK_API&&type!==2&&!$('p-board').classList.contains('on')){$('b-sub').textContent='Đang lấy bảng xếp hạng từ máy chủ…';$('b-rows').innerHTML='';$('b-me').innerHTML='';openPopEl('p-board')}
+ try{B=RANK_API?await remote():local()}catch(e){B=local()}
  if(type===2&&!B.real)B.me.mate='';
  const myRank=B.me?B.me.rank:'-';
  $('b'+(type+1)).querySelector('i').textContent=`Bạn đang xếp thứ: ${myRank}`;
  [0,1,2].filter(i=>i!==type).forEach(i=>$('b'+(i+1)).querySelector('i').textContent='');
- $('b-sub').innerHTML=`Tổng thành viên: <b>${B.total}</b>`+(B.real?'':' · bảng thử, người khác là bot');
+ $('b-sub').innerHTML=`Tổng thành viên: <b>${B.total}</b>`+(B.real?' · điểm thật từ phòng chơi với người thật':' · bảng thử, người khác là bot');
  $('b-rows').innerHTML=B.list.slice(0,50).map(x=>row(x,type)).join('');
  $('b-me').innerHTML=B.me?row(B.me,type):'';
  if(!$('p-board').classList.contains('on'))openPopEl('p-board');
