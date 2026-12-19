@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nhanh và Đúng chơi thử</title>
+<title>Nhanh và Đúng 2026</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#140c40">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="NvĐ 2026">
+<link rel="apple-touch-icon" href="app-icon/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="app-icon/icon-192.png">
 <meta name="claude:search" content="Trò chơi đố vui trắc nghiệm nhiều người chơi, ghép với app Ýkiến: chơi với người thân theo các vòng quan hệ (gia đình, họ hàng đố xưng hô, bạn thân, đồng nghiệp) không xếp hạng, và khảo sát có thưởng bằng tiếng Việt, chơi với bot ngay trên trình duyệt, màn hình ngang theo đúng bố cục thiết kế gốc. Sảnh có Liên tiếp, Nâng cao, Thách vàng; popup Chọn phòng có Tạo phòng, Chơi nhanh và danh sách phòng; trận đấu có khung câu hỏi với sao và đồng hồ, bốn đáp án, sáu ghế người chơi hai bên, 50/50 và Cứu mạng; kết quả kiểu Bảng xếp hạng. Màu tím xanh neon kiểu gameshow.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
@@ -221,15 +229,15 @@ img{display:block}
 @media (orientation:portrait) and (max-width:820px){body:not(.norot) #rot{display:grid}}
 /* ---------- Khảo sát · Ý kiến (ghép từ app Ýkiến) ---------- */
 #p-vote{top:70px;height:948px}
-#v-tabs{left:24px;top:22px;right:24px;display:flex;gap:18px}
+#v-tabs,#q-tabs,#s-tabs,#ev-tabs{left:24px;top:22px;right:24px;display:flex;gap:18px}
 .vtab{position:relative;flex:1;height:78px;font-size:32px;border-style:solid;border-width:0 30px;border-image:url(img/tab-off.webp) 0 30 fill / 0 30px stretch}
 .vtab.on{border-image-source:url(img/tab-green.webp)}
 .vtab em,.vbadge{position:absolute;min-width:46px;height:46px;padding:0 10px;border-radius:23px;background:#ff3d5a;border:3px solid #fff;font-style:normal;font-size:26px;line-height:40px;text-align:center;color:#fff}
 .vtab em{right:-34px;top:-14px}
 .vbadge{left:150px;top:396px;z-index:2;pointer-events:none}
-#v-box{left:20px;top:120px;width:1453px;bottom:22px;background:#231a60;border-radius:16px;overflow:hidden;border:3px solid #1a1250}
-#v-cnt{position:absolute;inset:0;overflow-y:auto;padding:22px 28px 30px;scrollbar-width:thin;scrollbar-color:#4c6fe0 #18104a}
-#v-cnt .ptext{font-size:30px}
+#v-box,#q-box,#s-box,#e-box,#f-box,#ev-box{left:20px;top:120px;width:1453px;bottom:22px;background:#231a60;border-radius:16px;overflow:hidden;border:3px solid #1a1250}
+#v-cnt,#q-cnt,#s-cnt,#e-cnt,#f-cnt,#ev-cnt{position:absolute;inset:0;overflow-y:auto;padding:22px 28px 30px;scrollbar-width:thin;scrollbar-color:#4c6fe0 #18104a}
+#v-cnt .ptext,#q-cnt .ptext,#s-cnt .ptext,#e-cnt .ptext,#f-cnt .ptext,#ev-cnt .ptext{font-size:30px}
 .vhd{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px;font-size:28px;font-weight:600;color:#d8d4ff}
 .vhd b{color:var(--hi)}
 .vpill{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 20px;border-radius:26px;background:#1b1458;font-size:28px;color:var(--hi);white-space:nowrap}
@@ -280,6 +288,89 @@ img{display:block}
 .vsm .vbar{margin:6px 0}.vsm .vbar .tt{font-size:28px}.vsm .vbar .k{height:16px;margin-top:2px}
 .vtimer{font-size:60px;text-align:center;color:var(--cy)}
 .vtimer.low{color:#ff8a8a}
+/* ---------- Cửa hàng, Sáng tạo, Thông tin người chơi ---------- */
+#p-shop,#p-event,#p-prof{top:70px;height:948px}
+#e-box,#f-box{top:22px}
+#b-prof{left:27px;top:0;width:400px;height:190px;border-radius:90px}
+.shg{display:grid;grid-template-columns:116px minmax(0,1fr) auto;gap:22px;align-items:center}
+.shg .ibtn,.shit .ibtn{width:300px;height:112px;font-size:40px}
+.shgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.shit{background:#2f2a86;border:3px solid #4c6fe0;border-radius:20px;padding:18px 14px 16px;display:grid;justify-items:center;gap:6px;text-align:center}
+.shit .ic{display:flex;gap:4px;height:100px;align-items:center}.shit .ic img{width:92px;height:92px;object-fit:contain}
+.shit h3{margin:0;font-size:34px;color:var(--hi)}.shit .d{font-size:24px;font-weight:600;color:#bfe9ff;min-height:58px}
+.shit .ibtn span{display:inline-flex;align-items:center;gap:8px}.shit .ibtn .gi{width:46px}
+.pfbar{position:relative;height:56px;border-radius:28px;background:#18104a;border:3px solid #4c6fe0;overflow:hidden}
+.pfbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#43e6ff,#2b62d9);border-radius:28px}
+.pfbar b{position:absolute;right:20px;top:0;line-height:50px;font-size:32px;color:var(--hi)}
+.amtab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.amtab>div{background:#2f2a86;border:3px solid #3a3f9a;border-radius:18px;padding:12px 10px;text-align:center;display:grid;justify-items:center;gap:4px}
+.amtab>div.on{border-color:var(--hi);box-shadow:0 0 16px rgba(255,210,63,.5)}
+.amtab img{width:120px}.amtab b{font-size:30px}.amtab span{font-size:24px;color:var(--hi)}
+.amtab ul{margin:4px 0 0;padding:0 0 0 22px;text-align:left;font-size:21px;font-weight:600;color:#d8d4ff}
+.pftop{display:grid;grid-template-columns:250px minmax(0,1fr) 380px;gap:26px;align-items:center}
+.pfav{position:relative;width:250px;height:250px}.pfav .avbig{position:absolute;left:52px;top:52px}.pfav img{position:absolute;left:0;top:0;width:250px}
+.pfid h3{margin:0;font-size:46px;color:var(--hi);display:flex;gap:16px;align-items:center}.pfid>div{font-size:32px;margin:2px 0}.pfid b{color:var(--hi)}.pfid .sg{color:var(--cy);margin-bottom:12px}
+.pfr{display:grid;justify-items:center;gap:18px}.pfr .ibtn{width:360px;height:130px;font-size:48px}
+.pftot{display:flex;align-items:center;gap:12px}.pftot img{width:86px}.pftot span{display:grid;font-size:28px}.pftot b{font-size:38px;color:var(--hi)}
+.pfstat{display:flex;justify-content:space-around;margin:16px 0;font-size:32px}
+.pfstat span{display:flex;align-items:center;gap:10px}.pfstat img{width:58px;height:58px;object-fit:contain}.pfstat b{min-width:110px;padding:2px 18px;border-radius:24px;background:#18104a;color:var(--hi)}
+.pfbox{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pfbox>div{background:#2f2a86;border:3px solid #4c6fe0;border-radius:20px;padding:12px 24px 16px}
+.pfbox h4{margin:0 0 8px;text-align:center;font-size:28px;color:var(--hi)}
+.pfrow{display:flex;justify-content:space-between;gap:16px;font-size:25px;font-weight:600;padding:2px 0}.pfrow b{color:var(--hi)}
+.pfamb{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px;padding-bottom:22px}
+.pfamb::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;border-radius:6px;background:#18104a}
+.pfamb>i{position:absolute;left:0;bottom:0;height:12px;border-radius:6px;background:linear-gradient(90deg,#45e06a,#43e6ff);z-index:1}
+.pfamb>div{display:flex;align-items:center;gap:8px;opacity:.55}.pfamb>div.ok{opacity:1}.pfamb img{width:110px}.pfamb span{font-size:24px;line-height:1.1}
+.pfc{width:60px;height:60px;border-radius:50%;border:4px solid #1b1458}.pfc.on{border-color:#fff;box-shadow:0 0 0 4px var(--cy)}
+.egrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:10px}
+.eseat{position:relative;background:#2f2a86;border:3px solid #3a3f9a;border-radius:18px;padding:14px 6px;display:grid;justify-items:center;gap:2px;text-align:center;font-size:22px;font-weight:600;color:#bfe9ff}
+.eseat.me{border-color:var(--hi)}.eseat.empty{opacity:.55}.eseat.empty img{width:120px}
+.eseat .av{width:120px;height:120px;border-radius:50%;overflow:hidden;border:4px solid #f2c445}.eseat .av svg,.eseat .av img,.avbig img,.seat .av img,.er .av img{width:100%;height:100%;display:block;object-fit:cover}
+.eseat b{font-size:27px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.eseat .g{color:#7dff6a}.eseat .cr{position:absolute;right:14px;top:6px;width:54px}
+#p-ev{top:70px;height:948px}
+#ev-tabs .vtab{font-size:29px}
+.evrow{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:20px;align-items:center;padding:14px 20px;margin-bottom:14px;border-radius:20px;background:#2f2a86;border:3px solid #4c6fe0}
+.evrow .av{width:90px;height:90px;border-radius:50%;overflow:hidden;border:4px solid #f2c445}.evrow .av svg{width:100%;height:100%;display:block}
+.evrow h3{margin:0 0 4px;font-size:33px}
+.evact .ibtn.evb{width:280px;height:104px;font-size:36px}
+.evimg{display:block;max-width:100%;max-height:360px;margin:10px auto;border-radius:16px;border:3px solid #4c6fe0;background:#fff}
+.evmix{text-align:center;font-size:56px;letter-spacing:10px;color:var(--hi);margin:0 0 20px}
+.evad{margin:20px auto;width:720px;height:200px;border-radius:20px;background:repeating-linear-gradient(45deg,#2a1f6d 0 30px,#33287f 30px 60px);display:grid;place-items:center;font-size:36px}
+.evstat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:12px 0 16px}
+.evstat>div{background:#1b1458;border-radius:16px;padding:10px;text-align:center;font-size:24px;color:#bfe9ff;display:grid}.evstat b{font-size:46px;color:var(--hi)}
+.evstat .g b{color:#7dff6a}.evstat .r b{color:#ff9aa8}
+.evpick{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.evpick button{display:grid;justify-items:center;gap:8px;padding:24px 20px;border-radius:24px;background:#2f2a86;border:4px solid #4c6fe0;text-align:center}
+.evpick button:hover{filter:brightness(1.15)}.evpick img{height:140px;object-fit:contain}.evpick b{font-size:40px;color:var(--hi)}.evpick span{font-size:26px;font-weight:600;color:#bfe9ff}
+.hsm.on{border-color:#7dff6a;color:#7dff6a}
+/* ---------- HolaQuiz ---------- */
+#p-quiz{top:70px;height:948px}
+.hrow{display:grid;grid-template-columns:70px 70px minmax(0,1fr) 190px 170px;align-items:center;gap:16px;padding:8px 18px;margin-bottom:10px;border-radius:16px;background:#2f2a86;border:3px solid #3a3f9a;font-size:30px}
+.hrow.me{background:#4a2f8a;border-color:var(--hi)}
+.hrow .rk{width:64px;height:66px;display:grid;place-items:center;background:center/100% 100% no-repeat;font-size:30px;color:var(--cy)}
+.hrow .av{width:64px;height:64px;border-radius:50%;overflow:hidden;border:3px solid #f2c445}.hrow .av svg{width:100%;height:100%;display:block}
+.hrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .ok{color:#7dff6a}.hrow .tm{display:flex;align-items:center;gap:8px;color:#d8d4ff;font-size:26px}.hrow .tm img{width:36px}
+.hstars{display:inline-flex;gap:4px}.hstars img{width:40px}
+.hsm{height:60px;padding:0 22px;border-radius:30px;background:#1b1458;border:3px solid #4c6fe0;font-size:26px;white-space:nowrap}
+.hsm:hover{filter:brightness(1.2)}.hsm.r{border-color:#ff7a8a;color:#ffb3bd}
+.hact{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.vcard .hact{flex-direction:column}
+.hlb{display:block;font-size:28px;color:#bfe9ff;margin:16px 0 8px}
+.hin{width:100%;height:72px;font:600 30px "Baloo 2",system-ui,sans-serif;color:#fff;background:#1b1458;border:3px solid #4c6fe0;border-radius:14px;padding:0 16px}
+.hin:focus{outline:4px solid var(--cy)}
+.hchips{display:flex;gap:14px;flex-wrap:wrap}.hchips .chip{min-width:170px}
+.hans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px}
+.hansr{display:flex;gap:12px;align-items:center;font-size:32px}.hansr b{color:var(--hi);width:30px}
+.hok{flex:none;min-width:130px;height:66px;border-radius:33px;background:#1b1458;border:3px solid #4c6fe0;font-size:26px}
+.hok.on{background:#1f7a3a;border-color:#7dff6a}
+.hqh{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+.hans2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;font-size:28px;color:#d8d4ff}.hans2 .g{color:#7dff6a}
+.hrev{display:grid;gap:4px;padding:10px 0;border-bottom:2px solid #3a3f9a;font-size:27px}.hrev .g{color:#7dff6a}.hrev .r{color:#ff9aa8}
+.hmail{display:grid;gap:2px;font-size:27px;padding:10px 0;border-bottom:2px solid #3a3f9a;color:#e8e6ff}.hmail span{font-size:22px;color:#a9b4ff}.hmail.new{color:var(--hi)}
+.vpill img{object-fit:contain}
 /* ---------- Chơi với người thân: các vòng quan hệ của Ýkiến ---------- */
 #b-ring{left:1060px;top:892px;width:500px;height:104px;border-radius:52px;background:linear-gradient(#ff9f6b,#d9503a);border:4px solid #ffd2b8;box-shadow:0 0 0 4px #5a1d2e,0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;gap:14px;padding:0 20px 0 12px;font-size:31px;white-space:nowrap;font-weight:800;letter-spacing:.5px}
 #b-ring svg{width:80px;height:80px;flex:none}
@@ -349,6 +440,8 @@ img{display:block}
   <img class="ab" id="h-top" src="img/topbar.webp" alt="">
   <div class="ab namepill t">Bạn</div>
   <div class="ab avbig" id="h-av"></div><img class="ab" id="h-avring" src="img/av-normal.webp" alt="">
+  <button class="ab" id="b-prof" data-pf="open" aria-label="Thông tin người chơi"></button>
+  <div class="ab vbadge" id="shop-badge" style="left:180px;top:220px"></div>
   <div class="ab cnt t" id="c-gold"><img src="img/gold.webp" alt="Vàng"><span id="wgold">0</span></div>
   <div class="ab cnt t" id="c-h50"><img src="img/i5050.webp" alt="50/50"><span id="wh50">0</span></div>
   <div class="ab cnt t" id="c-save"><img src="img/isave.webp" alt="Cứu mạng"><span id="wsave">0</span></div>
@@ -357,11 +450,11 @@ img{display:block}
   <button class="ab rbtn" id="b-cam" data-toast="cam" aria-label="Chụp màn hình"><img src="img/camera.webp" alt=""></button>
   <button class="ab rbtn" id="b-gear" data-open="SETTINGS" aria-label="Cài đặt"><img src="img/setting.webp" alt=""></button>
 
-  <button class="ab sq" id="b-shop" data-toast="shop"><img src="img/ico-shop.webp" alt=""><span class="t">CỬA HÀNG</span></button>
+  <button class="ab sq" id="b-shop" data-sh="open"><img src="img/ico-shop.webp" alt=""><span class="t">CỬA HÀNG</span></button>
   <button class="ab sq" id="b-vote" data-y="open" aria-label="Khảo sát"><svg viewBox="0 0 92 84" aria-hidden="true"><rect x="20" y="8" width="54" height="70" rx="8" fill="#ff5d6c" transform="rotate(-8 47 43)"/><rect x="24" y="10" width="48" height="64" rx="6" fill="#fff" transform="rotate(-8 47 43)"/><circle cx="46" cy="32" r="12" fill="#3cc76b"/><path d="M40 32l4 4 8-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="32" y="52" width="30" height="4" rx="2" fill="#c9c9e0" transform="rotate(-8 47 54)"/><rect x="33" y="60" width="24" height="4" rx="2" fill="#c9c9e0" transform="rotate(-8 45 62)"/></svg><span class="t">KHẢO SÁT</span></button>
   <div class="ab vbadge" id="v-badge"></div>
-  <button class="ab sq" id="b-event" data-toast="event"><img src="img/ico-event.webp" alt=""><span class="t">SÁNG TẠO</span></button>
-  <button class="ab sq" id="b-quiz" data-toast="quiz"><svg viewBox="0 0 92 84" aria-hidden="true"><rect x="6" y="6" width="46" height="38" rx="10" fill="#ffb52e"/><path d="M16 44l-4 12 14-12" fill="#ffb52e"/><text x="29" y="36" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">Q</text><rect x="40" y="34" width="46" height="38" rx="10" fill="#ff5d6c"/><path d="M76 72l4 10-14-10" fill="#ff5d6c"/><text x="63" y="63" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">A</text></svg><span class="t">HOLAQUIZ</span></button>
+  <button class="ab sq" id="b-event" data-ev="pick"><img src="img/ico-event.webp" alt=""><span class="t">SÁNG TẠO</span></button>
+  <button class="ab sq" id="b-quiz" data-h="open"><svg viewBox="0 0 92 84" aria-hidden="true"><rect x="6" y="6" width="46" height="38" rx="10" fill="#ffb52e"/><path d="M16 44l-4 12 14-12" fill="#ffb52e"/><text x="29" y="36" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">Q</text><rect x="40" y="34" width="46" height="38" rx="10" fill="#ff5d6c"/><path d="M76 72l4 10-14-10" fill="#ff5d6c"/><text x="63" y="63" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">A</text></svg><span class="t">HOLAQUIZ</span></button>
 
   <img class="ab" id="h-logo" src="img/logo-text.webp" alt="Nhanh và Đúng – Đấu trí so tài">
   <div class="ab" id="h-rankbar2"></div>
@@ -430,6 +523,36 @@ img{display:block}
   <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
 </div>
 
+<div class="pop" id="p-quiz" role="dialog" aria-modal="true" aria-labelledby="p-quiz-h">
+  <div class="body"><div class="ab" id="q-tabs"></div><div class="ab" id="q-box"><div id="q-cnt"></div></div></div>
+  <div class="head t" id="p-quiz-h">HOLAQUIZ</div>
+  <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
+</div>
+
+<div class="pop" id="p-shop" role="dialog" aria-modal="true" aria-labelledby="p-shop-h">
+  <div class="body"><div class="ab" id="s-tabs"></div><div class="ab" id="s-box"><div id="s-cnt"></div></div></div>
+  <div class="head t" id="p-shop-h">CỬA HÀNG</div>
+  <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
+</div>
+
+<div class="pop" id="p-event" role="dialog" aria-modal="true" aria-labelledby="p-event-h">
+  <div class="body"><div class="ab" id="e-box"><div id="e-cnt"></div></div></div>
+  <div class="head t" id="p-event-h">SÁNG TẠO · CÙNG GÓP CÂU HỎI</div>
+  <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
+</div>
+
+<div class="pop" id="p-ev" role="dialog" aria-modal="true" aria-labelledby="p-ev-h">
+  <div class="body"><div class="ab" id="ev-tabs"></div><div class="ab" id="ev-box"><div id="ev-cnt"></div></div></div>
+  <div class="head t" id="p-ev-h">SÁNG TẠO CÁ NHÂN · SỰ KIỆN</div>
+  <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
+</div>
+
+<div class="pop" id="p-prof" role="dialog" aria-modal="true" aria-labelledby="p-prof-h">
+  <div class="body"><div class="ab" id="f-box"><div id="f-cnt"></div></div></div>
+  <div class="head t" id="p-prof-h">THÔNG TIN NGƯỜI CHƠI</div>
+  <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
+</div>
+
 <div class="pop" id="p-board" role="dialog" aria-modal="true" aria-labelledby="b-ttl">
   <div class="body"></div>
   <div class="rhead">
@@ -489,13 +612,22 @@ const MODES={NHA:'Chơi với người thân',LIENTIEP:'Liên tiếp',CHUYENSAU:
 const TEAMS=[{n:'Đội Xanh',c:'#43e6ff'},{n:'Đội Đỏ',c:'#ff7a7a'},{n:'Đội Vàng',c:'#ffd23f'}];
 const BOTN=['Minh Thư','Tuấn Kiệt','Bảo Ngọc','Hoàng Long','Thu Hà','Quốc Anh','Mai Chi','Đức Huy','Khánh Linh','Gia Bảo'];
 const COLORS=['#ffcf4a','#43e6ff','#45e06a','#ff9f43','#c38bff','#ff6fa8'];
-const TOAST={cam:'Chụp màn hình chưa có trong bản chơi thử.',mail:'Hộp thư: Thư chào mừng tân thủ: +100 vàng, 1 lượt 50/50, 1 lượt Cứu mạng (đã nhận).',shop:'Cửa hàng cần máy chủ và thanh toán thật nên chưa có trong bản chơi thử.',vote:'Khảo sát cần người chơi thật tạo bài khảo sát nên chưa có trong bản chơi thử. Máy chủ cũ đã có phần này và mình đã kiểm tra chạy được.',event:'Sáng tạo (phòng người chơi tự góp câu hỏi) cần người chơi thật nên chưa có trong bản chơi thử. Máy chủ cũ đã có và chạy được.',quiz:'HolaQuiz cần người chơi thật tạo quiz nên chưa có trong bản chơi thử. Máy chủ cũ đã có và chạy được.',chat:'Chat cần người chơi thật nên chưa có trong bản chơi thử.'};
+const TOAST={cam:'Chụp màn hình chưa có trong bản chơi thử.',mail:'Hộp thư: Thư chào mừng tân thủ: +100 vàng, 1 lượt 50/50, 1 lượt Cứu mạng (đã nhận).',vote:'Khảo sát cần người chơi thật tạo bài khảo sát nên chưa có trong bản chơi thử. Máy chủ cũ đã có phần này và mình đã kiểm tra chạy được.',quiz:'HolaQuiz cần người chơi thật tạo quiz nên chưa có trong bản chơi thử. Máy chủ cũ đã có và chạy được.',chat:'Chat cần người chơi thật nên chưa có trong bản chơi thử.'};
 let DB=null, W=null, G=null, AUTO=null, smallKind='';
+// Cấp Sứ giả (máy chủ cũ: ConfigAmbassador {value, helpNumber, saveNumber, createQuizPerDay...}; giá trị thật nằm trong DB nên đây là mốc tạm, sửa được)
+const AMBC=[
+ {n:'Sứ giả Học Việc',img:'av-normal',value:0,help:1,save:1,quiz:0,event:2},
+ {n:'Sứ giả Trái Đất',img:'av-earth',value:2000,help:2,save:2,quiz:1,event:3},
+ {n:'Sứ giả Mặt Trời',img:'av-sun',value:10000,help:3,save:3,quiz:2,event:4},
+ {n:'Sứ giả Ngân Hà',img:'av-galaxy',value:50000,help:4,save:4,quiz:3,event:5},
+ {n:'Sứ giả Vũ Trụ',img:'av-universe',value:200000,help:5,save:5,quiz:4,event:6}];
 const ST={mode:'LIENTIEP',cats:[],botStar:5,nq:10,bots:5,rooms:[]};
 
-function loadW(){try{W=JSON.parse(localStorage.getItem('nvd-wallet'))}catch(e){}if(!W)W={gold:100,h50:1,save:1,best:0,games:0}}
+function loadW(){try{W=JSON.parse(localStorage.getItem('nvd-wallet'))}catch(e){}W={gold:100,h50:1,save:1,best:0,games:0,amb:0,name:'Bạn',color:COLORS[0],photo:'',ok:0,bad:0,earned:0,...(W||{})};if(!W.uid)W.uid=String(1000+Math.floor(Math.random()*9000));if(!(W.amb>=0&&W.amb<=4))W.amb=0}
 function saveW(){try{localStorage.setItem('nvd-wallet',JSON.stringify(W))}catch(e){}renderW()}
-function renderW(){$('wgold').textContent=W.gold.toLocaleString('vi-VN');$('wh50').textContent=W.h50;$('wsave').textContent=W.save;$('wbest').textContent=W.best;$('wgames').textContent=W.games}
+function myFace(){return W.photo?`<img src="${W.photo}" alt="">`:face(W.color||COLORS[0],false)}
+function renderMe(){const n=document.querySelector('#s-lobby .namepill');if(n)n.textContent=W.name;if(DB){$('h-av').innerHTML=myFace();$('g-av').innerHTML=myFace()}$('h-avring').src=`img/${AMBC[W.amb].img}.webp`;$('g-avring').src=`img/${AMBC[W.amb].img}.webp`;const b=$('shop-badge');if(b){const g=W.gift!==new Date().toLocaleDateString('sv');b.textContent=g?'1':'';b.style.display=g?'':'none'}}
+function renderW(){renderMe();$('wgold').textContent=W.gold.toLocaleString('vi-VN');$('wh50').textContent=W.h50;$('wsave').textContent=W.save;$('wbest').textContent=W.best;$('wgames').textContent=W.games}
 function show(id){
  for(const s of document.querySelectorAll('.layer'))s.classList.toggle('on',s.id===id);
  document.body.classList.remove('home','game','load');document.body.classList.add(id==='s-game'?'game':id==='s-load'?'load':'home');
@@ -519,7 +651,7 @@ async function boot(){
  }catch(e){$('loadtxt').textContent='Không tải được bộ câu hỏi. Hãy tải lại trang.';return}
  DB.trend=DB.cats.findIndex(c=>c.key==='THOI_SU');
  DB.byCat=DB.cats.map((c,i)=>DB.q.filter(q=>q[0]===i));
- $('h-av').innerHTML=face(COLORS[0],false);$('g-av').innerHTML=face(COLORS[0],false);
+ renderMe();
  lobby();
 }
 function lobby(){clearTimeout(AUTO);G=null;show('s-lobby');renderW()}
@@ -585,7 +717,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('p-rank').classList.contains('on'))closePops()});
 $('g-gear').onclick=()=>{smallKind='';small('CÀI ĐẶT',`<div class="ptext t">Bạn muốn rời phòng? Rời phòng giữa chừng vẫn giữ đủ số vàng đã kiếm (trừ Thách vàng: vàng đã nằm trong ví).</div>`,[['leave','g','RỜI PHÒNG'],['close','y','CHƠI TIẾP']])};
-$('s1').onclick=()=>{if(G.online)return ON.start();if(G.mode==='NHA')return R.again();const n=G.players.length-1,bet=G.bet;startRoom(n,bet)};
+$('s1').onclick=()=>{if(G.online)return ON.start();if(G.mode==='NHA')return R.again();if(G.mode==='SANGTAO')return SANG.open();const n=G.players.length-1,bet=G.bet;startRoom(n,bet)};
 $('s2').onclick=$('r-x').onclick=()=>lobby();
 $('s3').onclick=()=>{smallKind='';small('KHÁC MÁY CHỦ THẬT Ở ĐÂU?',`<div class="ptext t"><ul>
 <li>Chạy hoàn toàn trong trình duyệt, bạn chơi với bot. Máy chủ thật cho nhiều người chơi thật cùng phòng.</li>
@@ -593,16 +725,16 @@ $('s3').onclick=()=>{smallKind='';small('KHÁC MÁY CHỦ THẬT Ở ĐÂU?',`<d
 <li>Máy chủ thật chỉ cho bot vào phòng Liên tiếp. Ở đây bot vào mọi phòng.</li>
 <li>Vàng, 50/50, Cứu mạng chỉ lưu trên trình duyệt này.</li>
 <li>Khảo sát và Chơi với người thân dùng dữ liệu mẫu, chỉ lưu trên trình duyệt này. Bản thật cần máy chủ và tài khoản chung với Ýkiến.</li>
-<li>Cửa hàng, Tạo sự kiện, Chat, ảnh đại diện thật chưa có.</li></ul></div>`,[['back','y','QUAY LẠI']])};
+<li>HolaQuiz chạy đủ theo kịch bản nhưng người chơi khác là bot, quiz và vàng chỉ lưu trên trình duyệt này.</li><li>Cửa hàng: mua bằng vàng chạy thật trên máy này; Nạp vàng chỉ giả lập thanh toán.</li><li>Sáng tạo cá nhân (sự kiện có thưởng) và Đội sáng tạo: chạy đủ luật, người khác là bot, tự duyệt câu hỏi sau 20 giây.</li><li>Thông tin người chơi, tên, ảnh đại diện chỉ lưu trên máy này. Chat chưa có.</li></ul></div>`,[['back','y','QUAY LẠI']])};
 
 // ===== Phòng chơi =====
 function mkPlayer(name,isBot,i){return{id:isBot?'b'+i:'me',name,isBot,color:COLORS[i%6],botStar:ST.botStar,botCat:-1,currentGold:0,currentCorrect:0,currentStreak:0,oldStreak:0,timeAnswer:0,totalTime:0,answer:'',isSaved:false,currentHelp:0,currentSave:0,out:false,wallet:200}}
 function startRoom(nb,bet){
  clearTimeout(AUTO);
  const names=[...BOTN].sort(()=>Math.random()-.5);
- const me=mkPlayer('Bạn',false,0);
+ const me=mkPlayer(W.name,false,0);me.color=W.color;
  // getInitUserRoomData: số lần trợ giúp = min(số đang có, giới hạn cấp đại sứ = 1)
- me.currentHelp=Math.min(W.h50,1);me.currentSave=Math.min(W.save,1);me.wallet=W.gold;
+ me.currentHelp=Math.min(W.h50,AMBC[W.amb].help);me.currentSave=Math.min(W.save,AMBC[W.amb].save);me.wallet=W.gold;
  const ps=[me];for(let i=1;i<=nb;i++){const p=mkPlayer(names[i-1],true,i);p.botCat=rnd(DB.cats.length);ps.push(p)}
  if(ST.mode==='TEAM')ps.forEach((p,i)=>p.team=i>>1); // ghế hàng 1 = Đội Xanh (bạn + 1 bot), hàng 2 = Đội Đỏ, hàng 3 = Đội Vàng
  G={mode:ST.mode,cats:ST.mode==='CHUYENSAU'?[...ST.cats]:[],players:ps,n:0,max:ST.mode==='RIENG'?ST.nq:-1,bet:bet||0,phase:'ask',used:new Set(),pot:0,q:null};
@@ -631,6 +763,7 @@ function nextQ(){
  for(const p of G.players)if(p.out)p.res=null;
  $('msg').textContent='';$('msg').classList.remove('long');
  for(let i=1;i<=4;i++)$('a'+i).className='ab ans t';
+ if(G.mode==='SANGTAO'){for(const p of G.players)p.own=false;const au=G.players[q[6]];if(au){au.own=true;au.done=true;au.answer='';au.timeAnswer=0;if(au===G.players[0])$('msg').textContent='Đây là câu bạn góp: bạn không trả lời, xem mọi người nhé.'}}
  renderQ();renderSeats();tick();
 }
 function botPlan(p,q){
@@ -644,7 +777,7 @@ function renderQ(){
  const q=G.q,me=G.players[0];
  $('stars').innerHTML='<img src="img/star.webp" alt="">'.repeat(Math.min(q[3],5));
  $('stars').setAttribute('aria-label',q[3]+' sao');
- $('qinfo').textContent=`Câu ${G.n}${G.max>0?'/'+G.max:''} · ${G.pack?G.packName:DB.cats[q[0]].name}`;
+ $('qinfo').textContent=`Câu ${G.n}${G.max>0?'/'+G.max:''} · ${G.mode==='SANGTAO'?'Câu của '+(q[6]===0?'bạn':G.players[q[6]]?.name):G.pack?G.packName:DB.cats[q[0]].name}`;
  $('pot').innerHTML=G.mode==='VANG'?`<img src="img/gold.webp" alt="">Pot ${G.pot}`:'';
  const txt=q[1].replace(/\s*;\s*/g,'\n').trim();$('qtext').textContent=txt;$('qtext').classList.toggle('long',txt.length>120);
  for(let i=1;i<=4;i++){
@@ -655,7 +788,7 @@ function renderQ(){
  }
  $('h50n').textContent=me.currentHelp;$('hsaven').textContent=me.currentSave;
  $('h50').disabled=me.out||me.currentHelp<=0||G.phase!=='ask'||me.done||G.hidden.length>0;
- $('hsave').disabled=me.out||me.currentSave<=0||G.phase!=='ask'||me.done||G.mode==='VANG'||G.mode==='RIENG'||G.mode==='CHUYENSAU'||G.mode==='NHA'||me.isSaved;
+ $('hsave').disabled=me.out||me.currentSave<=0||G.phase!=='ask'||me.done||G.mode==='VANG'||G.mode==='RIENG'||G.mode==='CHUYENSAU'||G.mode==='NHA'||G.mode==='SANGTAO'||me.isSaved;
  $('hsave').classList.toggle('used',me.isSaved);
  $('ggold').textContent=myGold();
 }
@@ -666,14 +799,16 @@ function seatHTML(p,i){
  if(!p)return `<img class="empty" src="img/avatar-empty.webp" alt=""><div class="nb t"><span>Đang chờ...</span></div>`;
  let pill='';
  if(p.out&&G.phase!=='result')pill='<div class="pill no t">Đã bị loại</div>';
+ else if(G.phase==='ask'&&p.own)pill='<div class="pill t">Câu của mình</div>';
  else if(G.phase==='ask'&&p.done)pill='<div class="pill y t">Đã trả lời</div>';
  else if(G.phase==='result'&&p.res)pill=`<div class="pill ${p.res[0]} t">${esc(p.res[1])}</div>`;
  else if(p.currentStreak>=2)pill=`<div class="pill t">Câu đúng liên tiếp: ${p.currentStreak}</div>`;
  const info=G.mode==='VANG'?`ví <b>${p.wallet}</b>`:G.mode==='TEAM'?`<span style="color:${TEAMS[p.team].c}">${TEAMS[p.team].n}</span> · <b>${p.currentGold}</b>`:`<b>${p.currentGold}</b> vàng`;
- return `${pill}<div class="av">${face(p.color,p.isBot)}</div><img class="ring" src="img/${p.isBot?'av-normal':'av-sun'}.webp" alt="">${(G.online?p.id===G.hostId:i===0)?'<img class="crown" src="img/crown.webp" alt="Chủ phòng">':''}<div class="nb t"><span>${esc(p.name)}</span></div><div class="gd t">${info}</div>`;
+ const mine=p.id==='me'||(G.online&&p.id===G.meId);
+ return `${pill}<div class="av">${mine?myFace():face(p.color,p.isBot)}</div><img class="ring" src="img/${p.isBot?'av-normal':mine?AMBC[W.amb].img:'av-sun'}.webp" alt="">${(G.online?p.id===G.hostId:i===(G.host||0))?'<img class="crown" src="img/crown.webp" alt="Chủ phòng">':''}<div class="nb t"><span>${esc(p.name)}</span></div><div class="gd t">${info}</div>`;
 }
 function renderSeats(){
- for(let i=0;i<6;i++){const p=G.players[i],el=$('seat'+i);el.innerHTML=seatHTML(p,i);el.classList.toggle('out',!!(p&&p.out));el.classList.toggle('me',!!(p&&!p.isBot))}
+ for(let i=0;i<6;i++){const p=G.players[i],el=$('seat'+i);el.innerHTML=seatHTML(p,i);el.classList.toggle('out',!!(p&&p.out));el.classList.toggle('me',!!(p&&(G.online?p.id===G.meId:!p.isBot)))}
  $('ggold').textContent=myGold();
 }
 function tick(){
@@ -706,6 +841,7 @@ function result(){
  G.phase='result';const q=G.q,R=String(q[4]);
  for(const p of G.players)p.res=null;
  const ps=alive();
+ {const me=G.players[0];if(!me.out&&!me.own){if(me.answer===R)W.ok=(W.ok||0)+1;else W.bad=(W.bad||0)+1}}
  $('msg').classList.remove('long');
  if(G.mode==='NHA'){ // chơi với người thân: luật như phòng riêng, sai không bị loại
   const order=[...ps].sort((a,b)=>a.timeAnswer-b.timeAnswer);let ok=0,gold=ps.length; // luật game: đúng nhanh hơn được nhiều vàng hơn, sai không bị loại
@@ -720,7 +856,8 @@ function result(){
   $('msg').textContent=!win?`Không ai đúng. Pot ${G.pot} vàng mất luôn.`:`${win.isBot?win.name:'Bạn'} đúng nhanh nhất, ăn ${G.pot} vàng!`;
   const me=G.players[0];W.gold=me.wallet;saveW();
  }else{ // processResultRoomNormal
-  const order=[...ps].sort((a,b)=>a.timeAnswer-b.timeAnswer);
+  const order=[...ps].filter(p=>!p.own).sort((a,b)=>a.timeAnswer-b.timeAnswer);
+  for(const p of ps)if(p.own)p.res=['y','Câu của mình'];
   let gold=(G.mode==='LIENTIEP'||G.mode==='TEAM')?ps.length:q[3];
   for(const p of order){
    if(p.answer===R){
@@ -729,7 +866,7 @@ function result(){
    }
   }
   for(const p of order)if(p.answer!==R){
-   if(G.mode==='RIENG'||p.isSaved){if(!p.isSaved)p.currentStreak=0;p.res=['y',p.isSaved?'Được cứu':(p.answer?'Sai':'Hết giờ')]}
+   if(G.mode==='RIENG'||G.mode==='SANGTAO'||p.isSaved){if(!p.isSaved)p.currentStreak=0;p.res=['y',p.isSaved?'Được cứu':(p.answer?'Sai':'Hết giờ')]}
    else{
     p.out=true;let keep=p.currentGold;if(G.mode==='LIENTIEP')keep=Math.round(keep/2);
     p.res=['no',(p.answer?'Sai':'Hết giờ')+', bị loại'];p.kept=keep;
@@ -755,7 +892,7 @@ function result(){
  AUTO=setTimeout(()=>end?endRoom(why):nextQ(),end?3000:3200);
 }
 function credit(p,g){ // addScore: cộng vàng thật vào ví, lưu chuỗi dài nhất
- if(p.credited)return;p.credited=true;W.gold+=g;W.best=Math.max(W.best,p.oldStreak);W.games++;BXH.add(g,p.oldStreak,p.totalTime);saveW();
+ if(p.credited)return;p.credited=true;W.gold+=g;W.earned=(W.earned||0)+g;W.best=Math.max(W.best,p.oldStreak);W.games++;BXH.add(g,p.oldStreak,p.totalTime);saveW();
 }
 function leaveRoom(){ // leftRoom: rời phòng giữ đủ vàng (trừ phòng Vàng: vàng đã ở trong ví)
  if(!G)return lobby();
@@ -767,6 +904,7 @@ function leaveRoom(){ // leftRoom: rời phòng giữ đủ vàng (trừ phòng 
 const mmss=ms=>{const s=Math.round(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function endRoom(why){
  clearTimeout(AUTO);G.phase='end';const me=G.players[0];
+ if(G.mode==='SANGTAO'&&G.reward&&!G.paid){G.paid=1;const w=[...G.players].sort((a,b)=>(b.currentCorrect-a.currentCorrect)||(a.totalTime-b.totalTime))[0];G.winner=w;if(w===me){W.gold+=G.reward;saveW()}}
  // Đấu đội: điểm cả đội cộng lại rồi chia đều cho 2 người
  const share=t=>Math.floor(teamGold(t)/2);
  if(G.mode==='TEAM'){if(!G.left)credit(me,share(0))}
@@ -779,8 +917,9 @@ function endRoom(why){
  $('r-sub').innerHTML=`Phòng ${esc(G.pack?G.packName:MODES[G.mode])} · Số người: <b>${G.players.length}</b>`;
  $('t1s').textContent=`Bạn đang xếp thứ: ${myRank}`;$('t2s').textContent=`Của bạn: ${me.oldStreak} câu`;
  if(G.mode==='TEAM')$('t1s').textContent=`Đội bạn: ${teamGold(0)} vàng`;
- $('t3s').textContent=G.mode==='VANG'?`Ví của bạn: ${me.wallet}`:`Bạn nhận: ${val(me)} vàng`;
- const row=(p,i)=>`<div class="er t${i<3?' top':''}"><span class="rk" style="background-image:url(img/${i<3?'r'+(i+1):'rn'}.webp)">${i<3?'':i+1}</span><span class="av">${face(p.color,p.isBot)}</span><span class="nm">${esc(p.name)}</span><span class="hrt"><img src="img/ok.webp" alt=""></span><span class="pt"${G.mode==='TEAM'?` style="color:${TEAMS[p.team].c}"`:''}>${G.mode==='TEAM'?TEAMS[p.team].n+' · ':''}${p.currentCorrect} câu đúng</span><span class="sc">${val(p)}</span><span class="tm"><img src="img/time.webp" alt="Tổng thời gian">${mmss(p.totalTime)}</span></div>`;
+ $('t3s').textContent=G.mode==='VANG'?`Ví của bạn: ${me.wallet}`:`Bạn nhận: ${val(me)} vàng`+(G.winner===me?` + thưởng ${G.reward}`:'');
+ if(G.mode==='SANGTAO'&&G.winner)$('r-sub').innerHTML+=` · Quỹ thưởng ${G.reward} vàng: <b>${esc(G.winner===me?'Bạn':G.winner.name)}</b>`;
+ const row=(p,i)=>`<div class="er t${i<3?' top':''}"><span class="rk" style="background-image:url(img/${i<3?'r'+(i+1):'rn'}.webp)">${i<3?'':i+1}</span><span class="av">${p.id==='me'?myFace():face(p.color,p.isBot)}</span><span class="nm">${esc(p.name)}</span><span class="hrt"><img src="img/ok.webp" alt=""></span><span class="pt"${G.mode==='TEAM'?` style="color:${TEAMS[p.team].c}"`:''}>${G.mode==='TEAM'?TEAMS[p.team].n+' · ':''}${p.currentCorrect} câu đúng</span><span class="sc">${val(p)}</span><span class="tm"><img src="img/time.webp" alt="Tổng thời gian">${mmss(p.totalTime)}</span></div>`;
  $('r-rows').innerHTML=ps.map(row).join('');
  $('r-me').innerHTML=row(me,myRank-1);
  show('s-game');openPopEl('p-rank');
@@ -856,7 +995,7 @@ async function start(){
 }
 function askName(){
  smallKind='';
- small('TÊN CỦA BẠN',`<div class="ptext t">Tên hiện cho người chơi khác và trên bảng xếp hạng.<br><input id="on-name" maxlength="20" value="${esc(acc?.name||'')}" style="margin-top:20px;width:100%;font:inherit;font-size:36px;padding:10px 18px;border-radius:14px;border:3px solid #8fd0ff;background:#1b1458;color:#fff"></div>`,[['on-name-ok','g','VÀO CHƠI'],['close','y','ĐỂ SAU']]);
+ small('TÊN CỦA BẠN',`<div class="ptext t">Tên hiện cho người chơi khác và trên bảng xếp hạng.<br><input id="on-name" maxlength="20" value="${esc(acc?.name||(W.name!=='Bạn'?W.name:''))}" style="margin-top:20px;width:100%;font:inherit;font-size:36px;padding:10px 18px;border-radius:14px;border:3px solid #8fd0ff;background:#1b1458;color:#fff"></div>`,[['on-name-ok','g','VÀO CHƠI'],['close','y','ĐỂ SAU']]);
  setTimeout(()=>$('on-name')?.focus(),50);
 }
 async function nameOk(){
@@ -877,6 +1016,7 @@ function onRoom(d){
  if(isHost()&&G.phase==='ask'&&live().length&&live().every(p=>p.done))resolve();
 }
 function seats(){ // phòng chờ: ghế theo người đang kết nối, bạn ở ghế đầu
+ G.meId=acc?.id;
  const list=[...users].sort((a,b)=>(b.userId===acc?.id)-(a.userId===acc?.id));
  G.players=list.map((u,i)=>mk(u.userId,u.userName,i));
  if(!G.players.some(p=>p.id===acc?.id))G.players.unshift(mk(acc?.id||'me',acc?.name||'Bạn',0));
@@ -925,7 +1065,7 @@ function showQ(q){
  });
  for(const p of prev)if(!G.players.includes(p)&&p.out)G.players.push(p); // người đã bị loại vẫn hiện ghế
  const wasOut=prev.find(p=>p.id===acc.id)?.out;
- me=G.players.find(p=>p.id===acc.id);
+ G.meId=acc.id;me=G.players.find(p=>p.id===acc.id);
  if(!me){me=prev.find(p=>p.id===acc.id)||mk(acc.id,acc.name,0);me.out=true;G.players.unshift(me)} // đã bị loại, hoặc vào giữa chừng: xem đến câu sau
  if(G.players[0]!==me){G.players=[me,...G.players.filter(p=>p!==me)]}
  $('msg').textContent=!me.out?'':wasOut?'Bạn đã bị loại, đang xem đến hết phòng.':'Bạn vào giữa chừng: câu sau bạn sẽ được chơi.';
@@ -1371,8 +1511,653 @@ return {open,play,pick,refresh:paint,again:()=>play(last)};
 })();
 
 $('s2').onclick=$('r-x').onclick=()=>{lobby();Y.afterMatch()};
+/* ===== HolaQuiz: làm theo kịch bản NvD (sheet HolaQuiz) và luật quiz của máy chủ cũ (quiz.service.ts) =====
+ - Danh sách Quiz: quiz người khác tạo, còn hạn, có câu hỏi. Mỗi người làm 1 lần.
+ - Thực hiện Quiz: từng câu (thời gian = số sao x 10 giây như trận thường), gửi đáp án ở câu cuối, nhận kết quả + BXH.
+ - Xếp hạng: nhiều câu đúng hơn đứng trên, bằng nhau thì tổng thời gian ít hơn đứng trên.
+ - Quiz của tôi / Tạo / Thông tin / BXH / Xóa quiz / Thêm, sửa, xóa câu hỏi (chỉ sửa được trước giờ bắt đầu).
+ - Phí theo Sứ giả: Học Việc 0 lượt miễn phí/ngày, Trái Đất 1, Mặt Trời 2, Ngân Hà 3, Vũ Trụ 4; hết lượt thì 100 vàng/lần tạo.
+   Người tạo nạp thêm quỹ thưởng. Hết hạn: quỹ chia đều cho tối đa 10 người đứng đầu BXH, phần dư về người tạo;
+   không ai tham gia thì hoàn quỹ cho người tạo. Xóa quiz đang mở: hoàn quỹ, không hoàn phí tạo. */
+const H=(()=>{
+const KEY='nvd-holaquiz';
+const AMB=['Sứ giả Học Việc','Sứ giả Trái Đất','Sứ giả Mặt Trời','Sứ giả Ngân Hà','Sứ giả Vũ Trụ'];
+const AMBIMG=['av-normal','av-earth','av-sun','av-galaxy','av-universe'];
+const FEE=100,TOP=10,HR=36e5,MIN=6e4;
+const QN=['Minh Thư','Tuấn Kiệt','Bảo Ngọc','Hoàng Long','Thu Hà','Quốc Anh','Mai Chi','Đức Huy','Khánh Linh','Gia Bảo','Ngọc Ánh','Thanh Tùng','Phương Thảo','Hải Đăng','Lan Anh','Trung Kiên','Hồng Nhung','Văn Nam','Thùy Dung','Anh Khoa','Diệu Linh','Minh Quân','Yến Nhi','Công Vinh'];
+const THEMES=[['Đố vui Lịch sử Việt Nam','LICH_SU'],['Vòng quanh thế giới','DIA_LY, DU LICH'],['Âm nhạc và phim ảnh','AM_NHAC, PHIM'],['Khoa học quanh ta','KHOA_HOC TU NHIEN'],['Thể thao 24h','THE_THAO'],['Văn học Việt Nam','VAN_HOC, NGHE THUAT'],['English Quiz','TIENG_ANH'],['Toán vui mỗi ngày','TOAN_HOC'],['Văn hoá, phong tục','VAN_HOA, XA HOI']];
+const num=n=>n.toLocaleString('vi-VN');
+const gimg='<img src="img/gold.webp" alt="vàng">';
+const LT='ABCD';
+const THUMB=c=>`<svg viewBox="0 0 92 84" aria-hidden="true"><rect x="6" y="6" width="46" height="38" rx="10" fill="${c}"/><path d="M16 44l-4 12 14-12" fill="${c}"/><text x="29" y="36" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">Q</text><rect x="40" y="34" width="46" height="38" rx="10" fill="#ff5d6c"/><path d="M76 72l4 10-14-10" fill="#ff5d6c"/><text x="63" y="63" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">A</text></svg>`;
+let S,tab='list',view=null,play=null,tmr=null,flash='';
+
+const now=()=>Date.now()+S.off;
+const dayStr=()=>new Date(now()).toLocaleDateString('sv');
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(!S||S.v!==1)S={v:1,off:0,amb:0,day:'',free:0,seq:0,quizzes:[],mail:[]};if(W&&S.amb!==W.amb){S.amb=W.amb;S.free=Math.min(S.free,S.amb)}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function daily(){if(S.day!==dayStr()){S.day=dayStr();S.free=S.amb}} // lượt tạo miễn phí mỗi ngày = cấp sứ giả
+const byId=id=>S.quizzes.find(q=>q.id===id);
+const st=q=>now()<q.start?'soon':now()>=q.end?'end':'live';
+const ranked=q=>[...q.plays].sort((a,b)=>b.ok-a.ok||a.t-b.t);
+const myPlay=q=>q.plays.find(p=>p.me);
+const secs=q=>q.qs.reduce((a,x)=>a+x.s*10,0);
+const mmss=ms=>{const s=Math.round(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function dur(ms){ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/HR),m=d||h?Math.floor(ms%HR/MIN):Math.ceil(ms%HR/MIN);
+ return d?`${d} ngày ${h} giờ`:h?`${h} giờ ${m} phút`:`${Math.max(1,m)} phút`}
+const when=t=>{const d=new Date(t);return d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' '+d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})};
+const fromDB=q=>({c:q[1].replace(/\s*;\s*/g,' ').trim(),a:[...q[2]],r:q[4],s:Math.max(1,Math.min(5,q[3]||1))});
+function mail(m){S.mail.unshift({t:now(),m,read:false});S.mail=S.mail.slice(0,30)}
+
+// ---------- người chơi khác (bot) tham gia quiz ----------
+function botPlay(q,name){const skill=.35+Math.random()*.5;let ok=0,t=0;
+ for(const x of q.qs){if(Math.random()<skill)ok++;t+=Math.round((1.5+Math.random()*(x.s*10*.75-1.5))*1000)}
+ return {name,bot:true,color:pick(COLORS),ok,t}}
+function addBots(q,target){const used=new Set(q.plays.map(p=>p.name));
+ while(q.plays.filter(p=>p.bot).length<target){const free=QN.filter(n=>!used.has(n));if(!free.length)break;const n=pick(free);used.add(n);q.plays.push(botPlay(q,n))}}
+function mkBotQuiz(endIn,reward,ago){const th=THEMES[S.seq%THEMES.length];S.seq++;
+ const ci=DB.cats.findIndex(c=>c.key===th[1]);const pool=(ci>=0&&DB.byCat[ci].length>=8)?DB.byCat[ci]:DB.q.filter(q=>DB.cats[q[0]].key!=='HINH_ANH');
+ const qs=[],used=new Set();while(qs.length<8){const q=pick(pool);if(used.has(q))continue;used.add(q);qs.push(fromDB(q))}
+ const t=now();const q={id:'b'+S.seq+'-'+t,mine:false,name:th[0],host:{name:pick(QN),color:pick(COLORS)},color:pick(['#ffb52e','#43e6ff','#45e06a','#c38bff','#ff9f43']),
+  reward,start:t-ago,end:t+endIn,created:t-ago,qs,plays:[],rate:.5+Math.random()*1.5,base:3+rnd(7),settled:false};
+ addBots(q,q.base);return q}
+function seed(){
+ if(!S.quizzes.some(q=>!q.mine)){[[25*MIN,300,2*HR],[3*HR,500,5*HR],[10*HR,200,HR],[26*HR,1000,20*HR],[3*864e5,800,30*MIN]].forEach(a=>S.quizzes.push(mkBotQuiz(...a)))}
+}
+
+// ---------- cập nhật theo thời gian: bot vào làm, quiz hết hạn thì chia thưởng ----------
+function settle(q){q.settled=true;const all=ranked(q),rk=all.slice(0,TOP),me=myPlay(q);
+ if(!rk.length){if(q.mine){W.gold+=q.reward;mail(`Hoàn trả quỹ thưởng: quiz "${q.name}" không ai tham gia, +${num(q.reward)} vàng.`)}return}
+ const share=Math.floor(q.reward/rk.length),left=q.reward-share*rk.length;
+ if(me){const i=rk.indexOf(me);if(i>=0){W.gold+=share;mail(`Phần thưởng tham gia quiz "${q.name}": bạn hạng ${i+1}/${all.length}, +${num(share)} vàng.`)}
+  else mail(`Quiz "${q.name}" đã kết thúc: bạn hạng ${all.indexOf(me)+1}/${all.length}, chưa vào top ${TOP} nên chưa có thưởng.`)}
+ if(q.mine){mail(`Quiz "${q.name}" của bạn đã kết thúc: ${all.length} người tham gia, ${rk.length} người top đầu nhận ${num(share)} vàng mỗi người.`+(left?` Vàng thừa +${num(left)} trả về ví bạn.`:''));if(left)W.gold+=left}}
+function tick(){daily();seed();const t=now();
+ for(const q of S.quizzes){
+  if(!q.settled&&t>=q.end){
+   if(q.qs.length)addBots(q,botTarget(q,q.end));settle(q)}
+  else if(!q.settled&&t>=q.start&&q.qs.length)addBots(q,botTarget(q,t))}
+ // bỏ quiz bot đã kết thúc quá 1 ngày, luôn giữ khoảng 5 quiz đang mở
+ S.quizzes=S.quizzes.filter(q=>q.mine||!q.settled||t-q.end<864e5);
+ while(S.quizzes.filter(q=>!q.mine&&!q.settled).length<5)S.quizzes.push(mkBotQuiz((2+rnd(70))*HR,pick([200,300,500,800,1000]),rnd(6)*HR+10*MIN));
+ save();saveW()}
+function botTarget(q,t){const h=Math.max(0,(t-q.start)/HR);return q.mine?Math.min(12,Math.floor(h*2)+(h>0?1:0)):Math.min(20,q.base+Math.floor(h*q.rate))}
+
+// ---------- khung chung ----------
+function open(t){if(!DB)return;load();tick();if(t)tab=t;view=null;stopT();render();openPopEl('p-quiz')}
+function stopT(){clearInterval(tmr);tmr=null}
+function render(){tick();
+ const others=S.quizzes.filter(q=>!q.mine&&st(q)!=='end'&&q.qs.length);
+ const n1=others.filter(q=>!myPlay(q)&&st(q)==='live').length,n2=S.mail.filter(m=>!m.read).length;
+ $('q-tabs').innerHTML=[['list','DANH SÁCH QUIZ',n1],['mine','QUIZ CỦA TÔI',0],['mail','HỘP THƯ QUIZ',n2]].map(([k,l,n])=>`<button class="vtab t${tab===k?' on':''}" data-h="tab" data-i="${k}">${l}${n?`<em>${n}</em>`:''}</button>`).join('');
+ const c=$('q-cnt');const fl=flash?`<div class="vsec" style="text-align:center;border-color:#45e06a"><div class="vwin t" style="font-size:36px">${esc(flash)}</div></div>`:'';flash='';
+ const v=view?.k;
+ c.innerHTML=fl+(v==='pre'?preView():v==='play'?playView():v==='res'?resView():v==='board'?boardView():v==='new'?newView():v==='info'?infoView():v==='edit'?editView():v==='del'?delView():v==='delq'?delqView():tab==='mine'?mineView():tab==='mail'?mailView():listView());
+ c.scrollTop=0;
+ const b=$('q-badge');if(b){b.textContent=n1;b.style.display=n1?'':'none'}
+}
+const back=(lbl,to)=>`<div class="vstep"><button class="lnk" data-h="${to||'home'}">‹ ${lbl}</button></div>`;
+const clock=`<div style="text-align:center;margin-top:18px"><button class="lnk" data-h="ff" data-i="1">⏭ Tua nhanh 1 giờ</button>&nbsp;&nbsp;&nbsp;<button class="lnk" data-h="ff" data-i="24">⏭ Tua nhanh 1 ngày</button><div class="ptext" style="font-size:22px;color:#a9b4ff">(chỉ có ở bản thử, để xem quiz bắt đầu, kết thúc và chia thưởng)</div></div>`;
+function stTxt(q){const s=st(q);return s==='soon'?`<span class="vpill c">Bắt đầu sau ${dur(q.start-now())}</span>`:s==='live'?`<span class="vpill g">Còn ${dur(q.end-now())}</span>`:`<span class="vpill r">Đã kết thúc</span>`}
+
+// ---------- Danh sách Quiz ----------
+function listView(){
+ const qs=S.quizzes.filter(q=>!q.mine&&st(q)!=='end'&&q.qs.length).sort((a,b)=>a.end-b.end);
+ return `<div class="vhd"><span class="vpill">${gimg}${num(W.gold)}</span><span>Quiz do người chơi khác tạo. Mỗi quiz làm 1 lần, đứng top ${TOP} khi quiz kết thúc sẽ được chia quỹ thưởng.</span></div>`+
+ (qs.length?qs.map(q=>{const p=myPlay(q),r=p?ranked(q).indexOf(p)+1:0;return `<button class="vcard t${p?' done':''}" data-h="pre" data-i="${q.id}"><span class="vthumb" style="background:#2a1f6d">${THUMB(q.color)}</span><span><h3>${esc(q.name)}</h3><span class="vmeta"><span>Tạo bởi ${esc(q.host.name)}</span><span>${q.qs.length} câu</span><span>${q.plays.length} người đã làm</span></span><span style="display:flex;gap:10px;margin-top:8px">${stTxt(q)}</span></span>${p?`<span class="vpill g">Đã làm · hạng ${r}</span>`:`<span class="vpill">${gimg}Quỹ ${num(q.reward)}</span>`}</button>`}).join(''):'<div class="ptext t">Chưa có quiz nào đang mở.</div>')+clock}
+function preView(){const q=byId(view.id);if(!q)return back('Danh sách');const s=st(q),p=myPlay(q);
+ return back('Danh sách')+`<div class="vsec" style="margin-top:14px"><h4>${esc(q.name)}</h4>
+ <div class="vhd" style="margin:6px 0"><span class="vpill">${gimg}Quỹ thưởng ${num(q.reward)}</span><span class="vpill c">${q.qs.length} câu · tối đa ${mmss(secs(q)*1000)}</span>${stTxt(q)}<span class="vpill">${q.plays.length} người đã làm</span></div>
+ <div class="ptext" style="font-size:27px"><ul><li>Tạo bởi <b>${esc(q.host.name)}</b>, mở từ ${when(q.start)} đến ${when(q.end)}.</li><li>Làm lần lượt từng câu. Mỗi câu có thời gian bằng số sao × 10 giây, như trận đấu thường.</li><li>Xếp hạng theo số câu đúng, bằng nhau thì ai tổng thời gian ít hơn đứng trên.</li><li>Mỗi người chỉ làm 1 lần. Khi quiz kết thúc, quỹ thưởng chia đều cho tối đa ${TOP} người đứng đầu và gửi vào hộp thư quiz.</li></ul></div>
+ <div class="vbtns">${p?`<button class="ibtn g" data-h="res" data-i="${q.id}"><span>KẾT QUẢ</span></button>`:s==='live'?`<button class="ibtn g" data-h="go" data-i="${q.id}"><span>BẮT ĐẦU</span></button>`:`<span class="vpill c">Quiz chưa bắt đầu</span>`}<button class="ibtn y" data-h="board" data-i="${q.id}"><span>XEM BXH</span></button></div></div>`}
+
+// ---------- Thực hiện Quiz ----------
+function go(id){const q=byId(id);if(!q||myPlay(q)||st(q)!=='live'||!q.qs.length)return;play={id,i:0,ans:[],tm:[]};view={k:'play'};ask()}
+function ask(){play.t0=performance.now();play.lock=false;render();stopT();
+ tmr=setInterval(()=>{const q=byId(play.id),lim=q.qs[play.i].s*10000,left=lim-(performance.now()-play.t0);const e=$('h-tm');
+  if(e){e.textContent=Math.max(0,Math.ceil(left/1000));e.classList.toggle('low',left<=3000)}if(left<=0)choose(0)},200)}
+function playView(){const q=byId(play.id),x=q.qs[play.i],n=q.qs.length;
+ return `<div class="vstep"><span>${esc(q.name)}</span></div>
+ <div class="vstep" style="margin-top:12px"><b>Câu ${play.i+1}/${n}</b><span class="vprog"><i style="width:${play.i/n*100}%"></i></span><span class="hstars" aria-label="${x.s} sao">${'<img src="img/star.webp" alt="">'.repeat(x.s)}</span></div>
+ <div class="vtimer t" id="h-tm">${x.s*10}</div>
+ <div class="vq t" style="margin-top:0">${esc(x.c)}</div>
+ <div class="vopts">${x.a.map((o,j)=>`<button class="vopt t" data-h="ans" data-i="${j+1}">${LT[j]}. ${esc(o)}</button>`).join('')}</div>`}
+function choose(a,el){if(!play||play.lock)return;play.lock=true;stopT();const q=byId(play.id);
+ play.ans[play.i]=a;play.tm[play.i]=Math.min(q.qs[play.i].s*10000,Math.round(performance.now()-play.t0));el&&el.classList.add('on');
+ setTimeout(()=>{play.i++;if(play.i>=q.qs.length)submit();else ask()},a?260:0)}
+function submit(){const q=byId(play.id);if(!q)return;tick();
+ if(myPlay(q)){view={k:'res',id:q.id};render();return}
+ const ok=q.qs.reduce((s,x,i)=>s+(play.ans[i]===x.r?1:0),0),t=play.tm.reduce((a,b)=>a+b,0);
+ q.plays.push({name:'Bạn',me:true,color:COLORS[0],ok,t,ans:[...play.ans]});play=null;save();view={k:'res',id:q.id};render()}
+function rows(q,limit){const all=ranked(q),top=all.slice(0,limit||TOP),me=myPlay(q),mi=me?all.indexOf(me):-1;
+ const row=(p,i)=>`<div class="hrow t${p.me?' me':''}"><span class="rk" style="background-image:url(img/${i<3?'r'+(i+1):'rn'}.webp)">${i<3?'':i+1}</span><span class="av">${face(p.color,!!p.bot)}</span><span class="nm">${esc(p.name)}</span><span class="ok">${p.ok}/${q.qs.length} đúng</span><span class="tm"><img src="img/time.webp" alt="Tổng thời gian">${mmss(p.t)}</span></div>`;
+ return (top.length?top.map(row).join(''):'<div class="ptext t">Chưa có ai tham gia.</div>')+(mi>=TOP?`<div class="ptext" style="text-align:center;font-size:26px">…</div>`+row(me,mi):'')}
+function resView(){const q=byId(view.id);if(!q)return back('Danh sách');const p=myPlay(q);if(!p)return preView();
+ const all=ranked(q),r=all.indexOf(p)+1,s=st(q),share=Math.floor(q.reward/Math.min(TOP,all.length));
+ return back('Danh sách')+`<div class="vsec" style="margin-top:14px;text-align:center"><h4>${esc(q.name)}</h4>
+ <div class="vwin t">Đúng ${p.ok}/${q.qs.length} câu · ${mmss(p.t)}</div>
+ <div class="ptext t">Bạn đang hạng <b style="color:var(--hi)">${r}/${all.length}</b>. ${s==='end'?(r<=TOP?`Quiz đã kết thúc, bạn nhận ${num(share)} vàng (xem hộp thư quiz).`:`Quiz đã kết thúc, bạn chưa vào top ${TOP}.`):(r<=TOP?`Nếu giữ được top ${TOP} đến khi quiz kết thúc (còn ${dur(q.end-now())}), bạn nhận khoảng ${num(share)} vàng.`:`Cần vào top ${TOP} khi quiz kết thúc để được chia quỹ ${num(q.reward)} vàng.`)}</div></div>
+ <div class="vsec"><h4>Bảng xếp hạng quiz</h4>${rows(q)}</div>
+ <div class="vsec"><h4>Đáp án của bạn</h4>${q.qs.map((x,i)=>{const a=p.ans?.[i];return `<div class="hrev"><b>${i+1}. ${esc(x.c)}</b><span class="${a===x.r?'g':'r'}">${a===x.r?'✓':'✗'} Bạn chọn: ${a?LT[a-1]+'. '+esc(x.a[a-1]):'hết giờ'}${a===x.r?'':` · Đáp án: ${LT[x.r-1]}. ${esc(x.a[x.r-1])}`}</span></div>`}).join('')}</div>
+ <div class="vbtns"><button class="ibtn y" data-h="home"><span>DANH SÁCH</span></button></div>`}
+function boardView(){const q=byId(view.id);if(!q)return back('Quay lại');
+ return back(view.from==='mine'?'Quiz của tôi':'Quay lại',view.from==='mine'?'home':'pre2')+`<div class="vsec" style="margin-top:14px"><h4>BXH · ${esc(q.name)}</h4><div class="vhd" style="margin:4px 0 14px">${stTxt(q)}<span class="vpill">${q.plays.length} người tham gia</span><span class="vpill">${gimg}Quỹ ${num(q.reward)} chia top ${TOP}</span></div>${rows(q)}</div>`}
+
+// ---------- Quiz của tôi ----------
+function cost(){daily();return S.amb>0&&S.free>0?0:FEE}
+function mineView(){const mine=S.quizzes.filter(q=>q.mine).sort((a,b)=>b.created-a.created);
+ return `<div class="vhd"><span class="vpill">${gimg}${num(W.gold)}</span><span class="vpill c"><img src="img/${AMBIMG[S.amb]}.webp" alt="">${AMB[S.amb]}</span><span class="vpill g">Lượt tạo miễn phí hôm nay: ${S.amb?S.free+'/'+S.amb:'0'}</span><span class="vpill">Phí tạo lần tới: ${cost()?FEE+' vàng':'miễn phí'}</span></div>
+ <div class="vbtns" style="margin:0 0 22px"><button class="ibtn g" data-h="new"><span>TẠO QUIZ</span></button></div>`+
+ (mine.length?mine.map(q=>`<div class="vcard t${st(q)==='end'?' done':''}"><span class="vthumb" style="background:#2a1f6d">${THUMB(q.color)}</span><span><h3>${esc(q.name)}</h3><span class="vmeta"><span>${q.qs.length} câu</span><span>${q.plays.length} người đã làm</span><span>Quỹ ${num(q.reward)} vàng</span></span><span style="display:flex;gap:10px;margin-top:8px">${stTxt(q)}${!q.qs.length&&st(q)!=='end'?'<span class="vpill r">Chưa có câu hỏi</span>':''}</span></span><span class="hact"><button class="hsm" data-h="info" data-i="${q.id}">ⓘ Thông tin</button><button class="hsm" data-h="board" data-i="${q.id}" data-f="mine">🏆 BXH</button><button class="hsm r" data-h="del" data-i="${q.id}">🗑 Xóa</button></span></div>`).join(''):'<div class="ptext t" style="text-align:center">Bạn chưa tạo quiz nào. Bấm TẠO QUIZ để bắt đầu.</div>')+
+ `<div class="vsec" style="margin-top:20px"><h4>Phí tạo quiz theo Sứ giả</h4><div class="ptext" style="font-size:26px">Học Việc: 0 lượt miễn phí mỗi ngày · Trái Đất: 1 · Mặt Trời: 2 · Ngân Hà: 3 · Vũ Trụ: 4. Hết lượt miễn phí thì 100 vàng mỗi lần tạo. Quỹ thưởng do người tạo tự nạp, chia đều cho top ${TOP} khi quiz kết thúc.</div>
+ <div class="orow" style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span class="ptext" style="font-size:24px;color:#a9b4ff">Đổi cấp để thử (bản thật theo cấp VIP):</span>${AMB.map((a,i)=>`<button class="chip t${S.amb===i?' on':''}" data-h="amb" data-i="${i}">${a.replace('Sứ giả ','')}</button>`).join('')}</div></div>`+clock}
+const STARTS=[[10*MIN,'10 phút'],[30*MIN,'30 phút'],[HR,'1 giờ'],[3*HR,'3 giờ'],[864e5,'1 ngày']];
+const LENS=[[HR,'1 giờ'],[6*HR,'6 giờ'],[864e5,'1 ngày'],[3*864e5,'3 ngày'],[7*864e5,'7 ngày']];
+const POOLS=[0,100,200,500,1000];
+function newView(){const f=view.f;const fee=cost(),tot=fee+f.reward;
+ return back('Quiz của tôi')+`<div class="vsec" style="margin-top:14px"><h4>Tạo quiz</h4>
+ <label class="hlb t" for="h-name">Tên quiz</label><input class="hin" id="h-name" maxlength="60" value="${esc(f.name)}" placeholder="Ví dụ: Đố vui cuối tuần">
+ <div class="hlb t">Quỹ thưởng (chia đều cho top ${TOP})</div><div class="hchips">${POOLS.map(p=>`<button class="chip t${f.reward===p?' on':''}" data-h="fset" data-f="reward" data-i="${p}">${p?num(p)+' vàng':'Không thưởng'}</button>`).join('')}</div>
+ <div class="hlb t">Bắt đầu sau (trước giờ này bạn thêm, sửa câu hỏi)</div><div class="hchips">${STARTS.map(([v,l])=>`<button class="chip t${f.start===v?' on':''}" data-h="fset" data-f="start" data-i="${v}">${l}</button>`).join('')}</div>
+ <div class="hlb t">Mở trong</div><div class="hchips">${LENS.map(([v,l])=>`<button class="chip t${f.len===v?' on':''}" data-h="fset" data-f="len" data-i="${v}">${l}</button>`).join('')}</div>
+ <div class="vhd" style="margin-top:18px"><span class="vpill c">${AMB[S.amb]}</span><span class="vpill">Phí tạo: ${fee?FEE+' vàng':'miễn phí (còn '+S.free+' lượt hôm nay)'}</span><span class="vpill">Quỹ thưởng: ${num(f.reward)}</span><span class="vpill${W.gold<tot?' r':' g'}">${gimg}Tổng trừ ${num(tot)} / ví ${num(W.gold)}</span></div>
+ ${W.gold<tot?'<div class="ptext t" style="color:#ff9aa8">Không đủ vàng để khởi tạo.</div>':''}
+ <div class="vbtns"><button class="ibtn y" data-h="home"><span>HỦY</span></button><button class="ibtn g" data-h="create"${W.gold<tot?' disabled':''}><span>TẠO</span></button></div></div>`}
+function create(){const f=view.f;f.name=($('h-name')?.value||'').trim();if(!f.name){flash='Hãy đặt tên cho quiz.';render();return}
+ tick();const fee=cost(),tot=fee+f.reward;if(W.gold<tot){render();return}
+ W.gold-=tot;if(!fee&&S.amb>0)S.free=Math.max(0,S.free-1);
+ const t=now(),q={id:'m'+Date.now(),mine:true,name:f.name,host:{name:'Bạn',color:COLORS[0]},color:'#ffb52e',reward:f.reward,start:t+f.start,end:t+f.start+f.len,created:t,qs:[],plays:[],settled:false};
+ S.quizzes.push(q);save();saveW();flash=`Đã tạo quiz, trừ ${num(tot)} vàng. Hãy thêm câu hỏi trước giờ bắt đầu.`;view={k:'info',id:q.id};render()}
+function infoView(){const q=byId(view.id);if(!q)return back('Quiz của tôi');const ed=st(q)==='soon';
+ return back('Quiz của tôi')+`<div class="vsec" style="margin-top:14px"><h4>${esc(q.name)}</h4>
+ <div class="vhd" style="margin:6px 0">${stTxt(q)}<span class="vpill">${gimg}Quỹ ${num(q.reward)}</span><span class="vpill c">${q.qs.length} câu · tối đa ${mmss(secs(q)*1000)}</span><span class="vpill">${q.plays.length} người đã làm</span></div>
+ <div class="ptext" style="font-size:26px">Mở từ ${when(q.start)} đến ${when(q.end)}. ${ed?'Bạn thêm, sửa, xóa câu hỏi được đến lúc quiz bắt đầu.':'Quiz đã bắt đầu, không thay đổi câu hỏi được nữa.'}${!q.qs.length?' Quiz chưa có câu hỏi sẽ không hiện trong danh sách của người khác.':''}</div>
+ <div class="vbtns" style="margin-top:16px">${ed?`<button class="ibtn g" data-h="addq" data-i="${q.id}"><span>THÊM CÂU</span></button>`:''}<button class="ibtn y" data-h="board" data-i="${q.id}" data-f="mine"><span>BXH QUIZ</span></button></div></div>`+
+ q.qs.map((x,i)=>`<div class="vsec"><div class="hqh"><h4>${i+1}. ${esc(x.c)}</h4><span class="hstars">${'<img src="img/star.webp" alt="">'.repeat(x.s)}</span></div>
+ <div class="hans2">${x.a.map((o,j)=>`<span class="${j+1===x.r?'g':''}">${LT[j]}. ${esc(o)}${j+1===x.r?' ✓':''}</span>`).join('')}</div>
+ ${ed?`<div class="hact" style="margin-top:10px"><button class="hsm" data-h="editq" data-i="${q.id}" data-f="${i}">✎ Sửa câu hỏi</button><button class="hsm r" data-h="delq" data-i="${q.id}" data-f="${i}">🗑 Xóa câu hỏi</button></div>`:''}</div>`).join('')}
+function editView(){const q=byId(view.id),f=view.f;if(!q)return back('Quiz của tôi');
+ return back('Thông tin quiz','info2')+`<div class="vsec" style="margin-top:14px"><h4>${view.idx<0?'Thêm câu hỏi':'Sửa câu hỏi '+(view.idx+1)}</h4>
+ <label class="hlb t" for="h-c">Nội dung câu hỏi</label><textarea class="vta" id="h-c" maxlength="300" style="height:130px" placeholder="Ví dụ: Sông nào dài nhất Việt Nam?">${esc(f.c)}</textarea>
+ <div class="hlb t">4 đáp án (bấm “Đúng” ở đáp án đúng)</div>
+ <div class="hans">${[0,1,2,3].map(j=>`<div class="hansr"><b>${LT[j]}</b><input class="hin" id="h-a${j}" maxlength="80" value="${esc(f.a[j])}"><button class="hok t${f.r===j+1?' on':''}" data-h="fset" data-f="r" data-i="${j+1}">${f.r===j+1?'✓ Đúng':'Đúng'}</button></div>`).join('')}</div>
+ <div class="hlb t">Độ khó (thời gian trả lời = số sao × 10 giây)</div><div class="hchips">${[1,2,3,4,5].map(s=>`<button class="chip t${f.s===s?' on':''}" data-h="fset" data-f="s" data-i="${s}">${s} sao · ${s*10}s</button>`).join('')}</div>
+ <div style="margin-top:16px"><button class="lnk" data-h="rndq">🎲 Lấy 1 câu ngẫu nhiên trong ngân hàng câu hỏi</button></div>
+ <div class="vbtns"><button class="ibtn y" data-h="info2"><span>HỦY</span></button><button class="ibtn g" data-h="saveq"><span>LƯU</span></button></div></div>`}
+function syncF(){const f=view?.f;if(!f)return;if($('h-name'))f.name=$('h-name').value;if($('h-c')){f.c=$('h-c').value;for(let j=0;j<4;j++)f.a[j]=$('h-a'+j).value}}
+function saveQ(){syncF();const q=byId(view.id),f=view.f;tick();
+ if(st(q)!=='soon'){flash='Quiz đã bắt đầu, không thể thay đổi câu hỏi.';view={k:'info',id:q.id};render();return}
+ const c=f.c.trim(),a=f.a.map(x=>x.trim());
+ if(!c||a.some(x=>!x)||!f.r){flash='Hãy nhập nội dung, đủ 4 đáp án và chọn đáp án đúng.';render();return}
+ const x={c,a,r:f.r,s:f.s};if(view.idx>=0&&view.idx<q.qs.length)q.qs[view.idx]=x;else q.qs.push(x);
+ save();flash=view.idx>=0?'Cập nhật thành công.':`Đã thêm câu ${q.qs.length}.`;view={k:'info',id:q.id};render()}
+function delView(){const q=byId(view.id);if(!q)return back('Quiz của tôi');const refund=!q.settled;
+ return back('Quiz của tôi')+`<div class="vsec" style="margin-top:14px;text-align:center"><h4>Xóa quiz “${esc(q.name)}”?</h4><div class="ptext t">${refund?`Quỹ thưởng ${num(q.reward)} vàng sẽ hoàn lại vào ví của bạn. Phí tạo không được hoàn.${q.plays.length?` ${q.plays.length} người đã làm sẽ không nhận thưởng.`:''}`:'Quiz đã kết thúc và chia thưởng, xóa chỉ bỏ khỏi danh sách của bạn.'}</div>
+ <div class="vbtns"><button class="ibtn y" data-h="home"><span>HỦY</span></button><button class="ibtn g" data-h="delok" data-i="${q.id}"><span>XÓA</span></button></div></div>`}
+function delqView(){const q=byId(view.id),x=q?.qs[view.idx];if(!x)return back('Thông tin quiz','info2');
+ return back('Thông tin quiz','info2')+`<div class="vsec" style="margin-top:14px;text-align:center"><h4>Xóa câu hỏi ${view.idx+1}?</h4><div class="ptext t">${esc(x.c)}</div>
+ <div class="vbtns"><button class="ibtn y" data-h="info2"><span>HỦY</span></button><button class="ibtn g" data-h="delqok"><span>XÓA</span></button></div></div>`}
+function mailView(){const h=S.mail.length?S.mail.map(m=>`<div class="hmail t${m.read?'':' new'}"><span>${when(m.t)}</span>${esc(m.m)}</div>`).join(''):'<div class="ptext t">Chưa có thư. Phần thưởng quiz và vàng hoàn trả sẽ gửi về đây khi quiz kết thúc.</div>';
+ S.mail.forEach(m=>m.read=true);save();
+ return `<div class="vsec"><h4>Hộp thư quiz</h4><div class="ptext" style="font-size:24px;color:#a9b4ff;margin-bottom:8px">Vàng thưởng đã được cộng thẳng vào ví khi thư đến.</div>${h}</div>`+clock}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h,i=b.dataset.i,f=b.dataset.f;
+ if(a==='open')open();
+ else if(a==='tab'){stopT();play=null;tab=i;view=null;render()}
+ else if(a==='home'){view=null;render()}
+ else if(a==='pre')view={k:'pre',id:i},render();
+ else if(a==='pre2'){view={k:'pre',id:view.id};render()}
+ else if(a==='go')go(i);
+ else if(a==='ans')choose(+i,b);
+ else if(a==='res'){view={k:'res',id:i};render()}
+ else if(a==='board'){view={k:'board',id:i,from:f};render()}
+ else if(a==='new'){view={k:'new',f:{name:'',reward:200,start:30*MIN,len:864e5}};render()}
+ else if(a==='fset'){syncF();view.f[f]=+i;render()}
+ else if(a==='create')create();
+ else if(a==='info'){view={k:'info',id:i};render()}
+ else if(a==='info2'){view={k:'info',id:view.id};render()}
+ else if(a==='addq'){view={k:'edit',id:i,idx:-1,f:{c:'',a:['','','',''],r:0,s:2}};render()}
+ else if(a==='editq'){const x=byId(i).qs[+f];view={k:'edit',id:i,idx:+f,f:{c:x.c,a:[...x.a],r:x.r,s:x.s}};render()}
+ else if(a==='rndq'){const x=fromDB(pick(DB.q.filter(q=>DB.cats[q[0]].key!=='HINH_ANH')));view.f={...x};render()}
+ else if(a==='saveq')saveQ();
+ else if(a==='del'){view={k:'del',id:i};render()}
+ else if(a==='delok'){const q=byId(i);if(q){if(!q.settled){W.gold+=q.reward;saveW()}S.quizzes=S.quizzes.filter(x=>x!==q);save();flash=q.settled?'Đã xóa quiz.':`Đã xóa quiz, hoàn ${num(q.reward)} vàng quỹ thưởng.`}view=null;render()}
+ else if(a==='delq'){view={k:'delq',id:i,idx:+f};render()}
+ else if(a==='delqok'){const q=byId(view.id);tick();if(q&&st(q)==='soon'){q.qs.splice(view.idx,1);save();flash='Đã xóa câu hỏi.'}else flash='Quiz đã bắt đầu, không thể thay đổi câu hỏi.';view={k:'info',id:view.id};render()}
+ else if(a==='amb'){S.amb=+i;S.free=S.amb;W.amb=S.amb;saveW();save();render()}
+ else if(a==='ff'){syncF();S.off+=(+i)*HR;save();flash=`Đã tua nhanh ${+i===24?'1 ngày':'1 giờ'} (bản thử).`;if(view?.k==='play'){stopT();play=null;view=null}render()}
+});
+document.addEventListener('click',e=>{if(e.target.closest('#p-quiz [data-close]')){stopT();play=null}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){stopT();play=null}});
+load();
+return {open};
+})();
+/* ===== CỬA HÀNG (kịch bản NvD sheet "Web game": mua trợ giúp trên web cho đỡ phí app; máy chủ cũ: inAppPurchase {ruby, save, help}) =====
+ - Vật phẩm: mua 50/50, Cứu mạng bằng vàng; quà mỗi ngày 1 lượt 50/50.
+ - Nạp vàng: gói tiền thật (bản thử chỉ giả lập thanh toán, không trừ tiền).
+ - Sứ giả: nâng cấp bằng vàng như máy chủ cũ (upgradeAmbassadorLevel trừ gold = value của cấp kế tiếp). */
+const SHOP=(()=>{
+const ITEMS=[['h1','Trợ giúp 50/50','Loại 2 đáp án sai trong 1 câu.',['i5050'],20,1,0],['h5','Gói 5 lượt 50/50','Rẻ hơn 10% so với mua lẻ.',['i5050'],90,5,0],
+ ['s1','Cứu mạng','Trả lời sai vẫn được ở lại (phòng Liên tiếp, Đấu đội).',['isave'],30,0,1],['s5','Gói 5 lượt Cứu mạng','Rẻ hơn 10% so với mua lẻ.',['isave'],135,0,5],
+ ['c3','Combo tân thủ','3 lượt 50/50 và 3 lượt Cứu mạng.',['i5050','isave'],130,3,3]];
+const PACKS=[[10000,200],[20000,450],[50000,1200],[100000,2600],[200000,5500],[500000,15000]];
+const PAYS=['Ví MoMo','ZaloPay','VNPay (QR ngân hàng)','Thẻ ATM / Visa'];
+const num=n=>n.toLocaleString('vi-VN'),gimg='<img src="img/gold.webp" alt="vàng">';
+let tab='item',view=null,flash='';
+const today=()=>new Date().toLocaleDateString('sv');
+function open(t){if(t)tab=t;view=null;render();openPopEl('p-shop')}
+function head(){return `<div class="vhd"><span class="vpill">${gimg}${num(W.gold)}</span><span class="vpill"><img src="img/i5050.webp" alt="">50/50: ${W.h50}</span><span class="vpill"><img src="img/isave.webp" alt="">Cứu mạng: ${W.save}</span><span class="vpill c"><img src="img/${AMBC[W.amb].img}.webp" alt="">${AMBC[W.amb].n}</span></div>`}
+function render(){
+ const gift=W.gift!==today();
+ $('s-tabs').innerHTML=[['item','VẬT PHẨM',gift?1:0],['gold','NẠP VÀNG',0],['vip','SỨ GIẢ',W.amb<4&&W.gold>=AMBC[W.amb+1].value?1:0]].map(([k,l,n])=>`<button class="vtab t${tab===k?' on':''}" data-sh="tab" data-i="${k}">${l}${n?`<em>${n}</em>`:''}</button>`).join('');
+ const fl=flash?`<div class="vsec" style="text-align:center;border-color:#45e06a"><div class="vwin t" style="font-size:36px">${esc(flash)}</div></div>`:'';flash='';
+ $('s-cnt').innerHTML=fl+head()+(view?.k==='pay'?payView():tab==='gold'?goldView():tab==='vip'?vipView():itemView());$('s-cnt').scrollTop=0;
+ const b=$('shop-badge');if(b){b.textContent=gift?'1':'';b.style.display=gift?'':'none'}
+}
+function itemView(){const gift=W.gift!==today();
+ return `<div class="vsec shg"><span class="vthumb" style="background:#2a1f6d"><img src="img/i5050.webp" alt="" style="width:88px"></span><span><h4 style="margin:0">Quà mỗi ngày</h4><span class="ptext" style="font-size:26px">Mỗi ngày nhận miễn phí 1 lượt 50/50.</span></span><button class="ibtn g" data-sh="gift"${gift?'':' disabled'}><span>${gift?'NHẬN':'ĐÃ NHẬN'}</span></button></div>
+ <div class="shgrid">${ITEMS.map(([id,n,d,ic,p])=>`<div class="shit"><div class="ic">${ic.map(i=>`<img src="img/${i}.webp" alt="">`).join('')}</div><h3 class="t">${n}</h3><div class="d">${d}</div><button class="ibtn ${W.gold>=p?'g':'y'}" data-sh="buy" data-i="${id}"${W.gold>=p?'':' disabled'}><span>${gimg.replace('alt','class="gi" alt')}${p}</span></button></div>`).join('')}</div>
+ <div class="ptext" style="font-size:24px;color:#a9b4ff;margin-top:10px">Mỗi phòng chỉ dùng được số lượt trợ giúp theo cấp Sứ giả (Học Việc 1 lượt, mỗi cấp thêm 1). Thiếu vàng? Sang mục Nạp vàng.</div>`}
+function goldView(){return `<div class="shgrid">${PACKS.map(([v,g],i)=>`<div class="shit"><div class="ic"><img src="img/gold.webp" alt="" style="width:${80+i*8}px;height:${80+i*8}px"></div><h3 class="t">${num(g)} vàng</h3><div class="d">${i>1?`Thêm ${Math.round((g/v*50-1)*100)}% so với gói nhỏ nhất`:'&nbsp;'}</div><button class="ibtn g" data-sh="pack" data-i="${i}"><span>${num(v)}đ</span></button></div>`).join('')}</div>
+ <div class="vsec" style="margin-top:16px"><h4>Vì sao nạp trên web?</h4><div class="ptext" style="font-size:26px">Theo kịch bản: người chơi bấm giỏ hàng trong app sẽ được đưa sang web để đăng nhập và mua, đỡ mất phí 15 đến 30% của App Store, Google Play. Bản thử chỉ giả lập thanh toán, không trừ tiền thật.</div></div>`}
+function payView(){const [v,g]=PACKS[view.i];
+ return `<div class="vstep"><button class="lnk" data-sh="tab" data-i="gold">‹ Nạp vàng</button></div><div class="vsec" style="margin-top:14px;text-align:center"><h4>Mua ${num(g)} vàng · ${num(v)}đ</h4>
+ <div class="hlb t">Chọn cách thanh toán</div><div class="hchips" style="justify-content:center">${PAYS.map((p,i)=>`<button class="chip t${view.m===i?' on':''}" data-sh="m" data-i="${i}">${p}</button>`).join('')}</div>
+ <div class="ptext t" style="margin-top:18px">Bản chơi thử chưa nối cổng thanh toán thật (cần máy chủ và hợp đồng với MoMo, VNPay...). Bấm “Thanh toán thử” để cộng vàng giả lập.</div>
+ <div class="vbtns"><button class="ibtn y" data-sh="tab" data-i="gold"><span>HỦY</span></button><button class="ibtn g" data-sh="pay"><span>THANH TOÁN THỬ</span></button></div></div>`}
+function vipView(){const n=W.amb<4?AMBC[W.amb+1]:null;
+ return `<div class="vsec"><h4>Cấp của bạn: ${AMBC[W.amb].n}</h4>${n?`<div class="ptext" style="font-size:27px">Lên <b style="color:var(--hi)">${n.n}</b> cần ${num(n.value)} vàng (trừ vào ví, như máy chủ cũ).</div>
+ <div class="pfbar" style="margin:12px 0"><i style="width:${Math.min(100,W.gold/n.value*100)}%"></i><b>${num(W.gold)} / ${num(n.value)}</b></div>
+ <div class="vbtns" style="margin-top:10px"><button class="ibtn g" data-sh="up"${W.gold>=n.value?'':' disabled'}><span>NÂNG CẤP</span></button></div>`:'<div class="ptext t">Bạn đã ở cấp cao nhất.</div>'}</div>
+ <div class="amtab">${AMBC.map((a,i)=>`<div class="${i===W.amb?'on':''}"><img src="img/${a.img}.webp" alt=""><b class="t">${a.n.replace('Sứ giả ','')}</b><span>${i?num(a.value)+' vàng':'Mặc định'}</span><ul>${perks(a).map(p=>`<li>${p}</li>`).join('')}</ul></div>`).join('')}</div>
+ <div class="orow" style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span class="ptext" style="font-size:24px;color:#a9b4ff">Đổi cấp để thử nhanh (chỉ bản thử):</span>${AMBC.map((a,i)=>`<button class="chip t${W.amb===i?' on':''}" data-sh="amb" data-i="${i}">${a.n.replace('Sứ giả ','')}</button>`).join('')}</div>`}
+function perks(a){return [`50/50 mỗi phòng: ${a.help}`,`Cứu mạng mỗi phòng: ${a.save}`,`Tạo phòng Sáng tạo/ngày: ${a.event}`,`Tạo HolaQuiz miễn phí/ngày: ${a.quiz}`]}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;const a=b.dataset.sh,i=b.dataset.i;
+ if(a==='open')open(i);
+ else if(a==='tab'){tab=i;view=null;render()}
+ else if(a==='gift'){if(W.gift!==today()){W.gift=today();W.h50++;saveW();flash='Đã nhận quà hôm nay: +1 lượt 50/50.'}render()}
+ else if(a==='buy'){const it=ITEMS.find(x=>x[0]===i);if(it&&W.gold>=it[4]){W.gold-=it[4];W.h50+=it[5];W.save+=it[6];saveW();flash=`Đã mua ${it[1]}, trừ ${it[4]} vàng.`}render()}
+ else if(a==='pack'){view={k:'pay',i:+i,m:0};render()}
+ else if(a==='m'){view.m=+i;render()}
+ else if(a==='pay'){const [v,g]=PACKS[view.i];W.gold+=g;W.paid=(W.paid||0)+v;saveW();flash=`Thanh toán thử thành công: +${num(g)} vàng.`;view=null;render()}
+ else if(a==='up'){const n=AMBC[W.amb+1];if(n&&W.gold>=n.value){W.gold-=n.value;W.amb++;saveW();flash=`Chúc mừng! Bạn đã lên ${n.n}.`}render()}
+ else if(a==='amb'){W.amb=+i;saveW();render()}
+});
+return {open,render};
+})();
+
+/* ===== THÔNG TIN NGƯỜI CHƠI (ảnh thiết kế _demo/Profile_user.png; máy chủ cũ: userGameInfo: correctAnswer, errorAnswer, ambassadorLevel, avatar, đổi tên 6-20 ký tự) ===== */
+const PROF=(()=>{
+const num=n=>n.toLocaleString('vi-VN');
+let edit=false,flash='';
+function open(){edit=false;render();openPopEl('p-prof')}
+function render(){const a=AMBC[W.amb],n=W.amb<4?AMBC[W.amb+1]:null;
+ const fl=flash?`<div class="vsec" style="text-align:center;border-color:#45e06a;padding:10px"><div class="vwin t" style="font-size:32px">${esc(flash)}</div></div>`:'';flash='';
+ $('f-cnt').innerHTML=fl+`<div class="pftop">
+  <div class="pfav"><div class="avbig">${myFace()}</div><img src="img/${a.img}.webp" alt=""></div>
+  <div class="pfid">${edit?`<div style="display:flex;gap:12px"><input class="hin" id="pf-name" maxlength="20" value="${esc(W.name)}" aria-label="Tên của bạn"><button class="hsm" data-pf="savename">Lưu</button></div>`:`<h3 class="t">${esc(W.name)} <button class="hsm" data-pf="edit">✎ Đổi tên</button></h3>`}
+   <div class="t">ID: <b>${W.uid}</b></div><div class="t sg">${W.amb?'Bạn là '+a.n:'Bạn chưa phải là sứ giả'}</div>
+   ${n?`<div class="pfbar"><i style="width:${Math.min(100,W.gold/n.value*100)}%"></i><b>${short(W.gold)} / ${short(n.value)}</b></div>`:'<div class="pfbar"><i style="width:100%"></i><b>Cấp cao nhất</b></div>'}</div>
+  <div class="pfr"><div class="pftot"><img src="img/star.webp" alt=""><span>Tổng điểm<b>${num(W.earned||0)}</b></span></div><button class="ibtn g" data-sh="open" data-i="gold"><span>NẠP TIỀN</span></button></div>
+ </div>
+ <div class="pfstat t"><span>Câu đúng <img src="img/ok.webp" alt=""><b>${num(W.ok||0)}</b></span><span>Câu sai <img src="img/fail.webp" alt=""><b>${num(W.bad||0)}</b></span><span>Kho vàng <img src="img/gold.webp" alt=""><b>${num(W.gold)}</b></span><span>Số trận <img src="img/time.webp" alt=""><b>${num(W.games)}</b></span></div>
+ <div class="pfbox"><div><h4>QUYỀN LỢI · ${a.n.toUpperCase()}</h4>${rows([['Trợ giúp 50/50 ở mỗi phòng',a.help],['Trợ giúp Cứu mạng ở mỗi phòng',a.save],['Phòng Sáng tạo được tạo/1 ngày',a.event],['HolaQuiz tạo miễn phí/1 ngày',a.quiz],['Chuỗi đúng dài nhất',W.best]])}</div>
+ <div><h4>NHIỆM VỤ${n?' · LÊN '+n.n.replace('Sứ giả ','').toUpperCase():''}</h4>${n?rows([['Vàng cần có để nâng cấp',num(n.value)],['Vàng bạn đang có',num(W.gold)],['50/50 mỗi phòng sau khi lên',n.help],['Cứu mạng mỗi phòng sau khi lên',n.save]])+`<div style="text-align:center;margin-top:8px"><button class="hsm" data-sh="open" data-i="vip">${W.gold>=n.value?'⬆ Nâng cấp ngay':'Xem các cấp Sứ giả'}</button></div>`:'<div class="ptext t">Bạn đã đạt cấp cao nhất.</div>'}</div></div>
+ <div class="pfamb">${AMBC.slice(1).map((x,i)=>`<div class="${W.amb>i?'ok':''}"><img src="img/${x.img}.webp" alt=""><span class="t">${x.n.toUpperCase()}</span></div>`).join('')}<i style="width:${W.amb/4*100}%"></i></div>
+ <div class="vsec" style="margin-top:16px"><h4>Ảnh đại diện</h4><div class="hchips" style="align-items:center"><button class="hsm" data-pf="photo">📷 Chọn ảnh từ máy</button>${W.photo?'<button class="hsm r" data-pf="nophoto">Bỏ ảnh</button>':''}<span class="ptext" style="font-size:24px;color:#a9b4ff">hoặc chọn màu:</span>${COLORS.map(c=>`<button class="pfc${!W.photo&&W.color===c?' on':''}" data-pf="color" data-i="${c}" style="background:${c}" aria-label="Màu ${c}"></button>`).join('')}</div>
+ <div class="ptext" style="font-size:23px;color:#a9b4ff;margin-top:8px">Ảnh, tên và số liệu chỉ lưu trên máy này (bản thử). Khi nối máy chủ, ảnh sẽ lưu vào tài khoản (uploadAvatar).</div></div>`;
+ $('f-cnt').scrollTop=0}
+const short=n=>n>=1000?(n/1000).toLocaleString('vi-VN',{maximumFractionDigits:1})+'K':String(n);
+const rows=l=>l.map(([k,v])=>`<div class="pfrow"><span>+ ${k}:</span><b>${v}</b></div>`).join('');
+function pickPhoto(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+ inp.onchange=()=>{const f=inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=200;const s=Math.min(img.width,img.height);
+  c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,200,200);URL.revokeObjectURL(img.src);
+  try{W.photo=c.toDataURL('image/jpeg',.85);saveW();flash='Đã đổi ảnh đại diện.'}catch(e){flash='Không đọc được ảnh này.'}render()};
+  img.onerror=()=>{flash='Không đọc được ảnh này.';render()};img.src=URL.createObjectURL(f)};inp.click()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;const a=b.dataset.pf;
+ if(a==='open')open();
+ else if(a==='edit'){edit=true;render();$('pf-name')?.focus()}
+ else if(a==='savename'){const v=($('pf-name')?.value||'').trim().replace(/\s+/g,' ');if(v.length<2){flash='Tên cần ít nhất 2 ký tự.'}else{W.name=v;saveW();edit=false;flash='Đã đổi tên.'}render()}
+ else if(a==='photo')pickPhoto();
+ else if(a==='nophoto'){W.photo='';saveW();render()}
+ else if(a==='color'){W.color=b.dataset.i;W.photo='';saveW();render()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pf-name')document.querySelector('[data-pf="savename"]')?.click()});
+return {open,render};
+})();
+
+/* ===== SÁNG TẠO: phòng người chơi tự góp câu hỏi (máy chủ cũ room-event.service.ts, RoomType.SANGTAO) =====
+ - Danh sách phòng Sáng tạo chưa chơi; tạo phòng: tên, số người tối đa, mật khẩu (có thể bỏ trống), quỹ thưởng. Phòng tự xóa sau 24 giờ.
+ - Mỗi người góp 1 câu hỏi (góp lại thì thay câu cũ); rời phòng trước khi chơi thì câu của người đó bị bỏ.
+ - Mọi người SẴN SÀNG, cần ít nhất 2 người và có câu hỏi thì chủ phòng mới BẮT ĐẦU.
+ - Chơi: lần lượt các câu đã góp, thời gian = số sao x 10 giây. Tính vàng như Phòng riêng (luật chung của game): đúng được số vàng bằng số sao, sai không bị loại.
+   Người góp câu không trả lời câu của chính mình. Xếp hạng: nhiều câu đúng hơn, bằng nhau thì tổng thời gian ít hơn.
+ - Quỹ thưởng do chủ phòng nạp, người hạng nhất nhận (máy chủ cũ có trường reward nhưng chưa chia: sheet API ghi "api chia tiền thưởng: chưa hoàn thành"). */
+const SANG=(()=>{
+const NAMES=['Minh Thư','Tuấn Kiệt','Bảo Ngọc','Hoàng Long','Thu Hà','Quốc Anh','Mai Chi','Đức Huy','Khánh Linh','Gia Bảo','Ngọc Ánh','Thanh Tùng','Phương Thảo','Hải Đăng','Lan Anh','Trung Kiên'];
+const RN=['Cùng nhau sáng tạo','Đố vui cuối tuần','Ai hiểu biết nhất?','Góp câu đố hay','Phòng đố mẹo','Thử tài kiến thức','Hội mê câu đố','Câu hỏi của tụi mình'];
+const LT='ABCD',num=n=>n.toLocaleString('vi-VN'),gimg='<img src="img/gold.webp" alt="vàng">';
+const REWARDS=[0,50,100,200,500];
+let rooms=[],room=null,view=null,flash='',tmr=null,seq=rnd(8),cd=0;
+const today=()=>new Date().toLocaleDateString('sv');
+const meIn=r=>r.ps.find(p=>p.me);
+function bankQ(){let q;do{q=pick(DB.q)}while(DB.cats[q[0]].key==='HINH_ANH'||q[0]===DB.trend);return {c:q[1].replace(/\s*;\s*/g,' ').trim(),a:[...q[2]],r:q[4],s:Math.max(1,Math.min(5,q[3]||1))}}
+function bot(used){const n=pick(NAMES.filter(x=>!used.has(x)));used.add(n);return {name:n,color:pick(COLORS.slice(1)),q:null,ready:false}}
+function mkRoom(){const used=new Set(),ps=[],k=1+rnd(4);for(let i=0;i<k;i++){const p=bot(used);if(Math.random()<.7){p.q=bankQ();p.ready=Math.random()<.6}ps.push(p)}
+ seq++;return {id:String(1000+rnd(9000)),name:RN[seq%RN.length],max:6,pw:'',reward:pick([0,0,50,100,200]),ps,host:0,created:Date.now()-rnd(20)*36e5,mine:false}}
+function fill(){rooms=rooms.filter(r=>r===room||Date.now()-r.created<864e5);while(rooms.filter(r=>!r.mine).length<5)rooms.push(mkRoom())}
+function open(){if(!DB)return;fill();if(!room)view=null;render();openPopEl('p-event');loop()}
+function loop(){clearInterval(tmr);tmr=setInterval(step,1100)}
+function stop(){clearInterval(tmr);tmr=null}
+// người khác trong phòng: vào phòng, góp câu, bấm sẵn sàng (giả lập vì bản thử chưa có người thật)
+function step(){if(!$('p-event').classList.contains('on')){stop();return}
+ if(!room){if(!view&&Math.random()<.2){const r=pick(rooms.filter(r=>!r.mine));if(r&&r.ps.length<r.max&&Math.random()<.5){const p=bot(new Set(r.ps.map(p=>p.name)));r.ps.push(p)}else if(r){const p=r.ps.find(p=>!p.q);if(p)p.q=bankQ()}render()}return}
+ let ch=false;const r=room,used=new Set(r.ps.map(p=>p.name));
+ if(r.ps.length<Math.min(r.max,r.want)&&Math.random()<.45){r.ps.push(bot(used));ch=true}
+ for(const p of r.ps)if(!p.me){if(!p.q&&Math.random()<.35){p.q=bankQ();ch=true}else if(p.q&&!p.ready&&Math.random()<.3){p.ready=true;ch=true}}
+ const can=canStart();
+ if(!r.mine&&can){cd=cd||4;cd--;ch=true;if(cd<=0){cd=0;start();return}}else cd=0;
+ if(ch&&(!view||view.k==='room'))render()}
+function canStart(){const r=room;return r&&r.ps.length>=2&&r.ps.every(p=>p.ready)&&r.ps.some(p=>p.q)}
+function render(){
+ const fl=flash?`<div class="vsec" style="text-align:center;border-color:#45e06a"><div class="vwin t" style="font-size:34px">${esc(flash)}</div></div>`:'';flash='';
+ const v=view?.k;
+ $('e-cnt').innerHTML=fl+(v==='new'?newView():v==='q'?qView():v==='pw'?pwView():room?roomView():listView());
+ if(!(room&&!v))$('e-cnt').scrollTop=0;
+}
+function listView(){fill();const rs=rooms.filter(r=>!r.mine);
+ return `<div class="vhd"><span class="vpill">${gimg}${num(W.gold)}</span><span>Phòng do người chơi tạo: mỗi người góp 1 câu hỏi rồi cùng đố nhau. Phòng tự đóng sau 24 giờ.</span></div>
+ <div class="vbtns" style="margin:0 0 20px"><button class="ibtn g" data-e="new"><span>TẠO PHÒNG</span></button></div>`+
+ rs.map(r=>`<button class="vcard t" data-e="join" data-i="${r.id}"${r.ps.length>=r.max?' disabled':''}><span class="vthumb" style="background:#2a1f6d"><img src="img/ico-event.webp" alt="" style="width:92px"></span><span><h3>${esc(r.name)} <span style="color:#a9b4ff;font-size:26px">#${r.id}</span></h3><span class="vmeta"><span>Chủ phòng: ${esc(r.ps[r.host]?.name||'')}</span><span>${r.ps.filter(p=>p.q).length} câu đã góp</span><span>Còn ${Math.max(1,Math.ceil((r.created+864e5-Date.now())/36e5))} giờ</span></span></span><span style="display:grid;gap:8px;justify-items:end"><span class="vpill${r.ps.length>=r.max?' r':''}"><img src="img/ico-user.webp" alt="">${r.ps.length}/${r.max}</span>${r.reward?`<span class="vpill">${gimg}Thưởng ${r.reward}</span>`:''}</span></button>`).join('')+
+ `<div class="vsec" style="margin-top:10px"><h4>Luật chơi</h4><div class="ptext" style="font-size:26px"><ul><li>Mỗi người góp 1 câu hỏi 4 đáp án và chọn độ khó 1 đến 5 sao. Mọi người bấm Sẵn sàng, chủ phòng bấm Bắt đầu (cần ít nhất 2 người).</li><li>Tính vàng như Phòng riêng: đúng được số vàng bằng số sao của câu, sai không bị loại. Không trả lời câu do chính mình góp.</li><li>Hết câu, người nhiều câu đúng nhất (bằng nhau thì nhanh hơn) nhận quỹ thưởng của chủ phòng.</li></ul></div></div>`}
+function newView(){const f=view.f,lim=AMBC[W.amb].event,used=W.evDay===today()?W.evN:0,left=lim-used,bad=W.gold<f.reward||left<=0;
+ return `<div class="vstep"><button class="lnk" data-e="home">‹ Danh sách phòng</button></div><div class="vsec" style="margin-top:14px"><h4>Tạo phòng Sáng tạo</h4>
+ <label class="hlb t" for="e-name">Tên phòng</label><input class="hin" id="e-name" maxlength="40" value="${esc(f.name)}" placeholder="Ví dụ: Cùng nhau sáng tạo">
+ <div class="hlb t">Số người tối đa</div><div class="hchips">${[2,3,4,5,6].map(n=>`<button class="chip t${f.max===n?' on':''}" data-e="f" data-f="max" data-i="${n}">${n} người</button>`).join('')}</div>
+ <label class="hlb t" for="e-pw">Mật khẩu (bỏ trống nếu ai cũng vào được)</label><input class="hin" id="e-pw" maxlength="12" value="${esc(f.pw)}" placeholder="Không bắt buộc" autocomplete="off">
+ <div class="hlb t">Quỹ thưởng cho người hạng nhất (trừ vào ví của bạn)</div><div class="hchips">${REWARDS.map(p=>`<button class="chip t${f.reward===p?' on':''}" data-e="f" data-f="reward" data-i="${p}">${p?p+' vàng':'Không thưởng'}</button>`).join('')}</div>
+ <div class="vhd" style="margin-top:18px"><span class="vpill c">${AMBC[W.amb].n}: còn ${Math.max(0,left)}/${lim} phòng hôm nay</span><span class="vpill${W.gold<f.reward?' r':' g'}">${gimg}Trừ ${f.reward} / ví ${num(W.gold)}</span></div>
+ ${left<=0?'<div class="ptext t" style="color:#ff9aa8">Hôm nay bạn đã tạo hết số phòng của cấp Sứ giả. Lên cấp trong Cửa hàng để tạo thêm.</div>':W.gold<f.reward?'<div class="ptext t" style="color:#ff9aa8">Không đủ vàng cho quỹ thưởng.</div>':''}
+ <div class="vbtns"><button class="ibtn y" data-e="home"><span>HỦY</span></button><button class="ibtn g" data-e="create"${bad?' disabled':''}><span>TẠO</span></button></div></div>`}
+function syncF(){const f=view?.f;if(!f)return;if($('e-name'))f.name=$('e-name').value;if($('e-pw'))f.pw=$('e-pw').value;if($('e-c')){f.c=$('e-c').value;for(let j=0;j<4;j++)f.a[j]=$('e-a'+j).value}}
+function create(){syncF();const f=view.f,name=f.name.trim();if(!name){flash='Hãy đặt tên phòng.';render();return}
+ if(W.evDay!==today()){W.evDay=today();W.evN=0}if(W.evN>=AMBC[W.amb].event||W.gold<f.reward){render();return}
+ W.gold-=f.reward;W.evN++;saveW();
+ room={id:String(1000+rnd(9000)),name,max:f.max,pw:f.pw.trim(),reward:f.reward,ps:[{me:true,name:W.name,color:W.color,q:null,ready:false}],host:0,created:Date.now(),mine:true,want:2+rnd(f.max-1)};
+ rooms.push(room);view=null;flash=`Đã tạo phòng #${room.id}. Hãy góp câu hỏi của bạn, bạn bè sẽ vào dần.`;render()}
+function join(id){const r=rooms.find(x=>x.id===id);if(!r||r.ps.length>=r.max)return;
+ if(r.pw){view={k:'pw',id};render();return}enter(r)}
+function enter(r){r.ps.push({me:true,name:W.name,color:W.color,q:null,ready:false});room=r;r.want=r.ps.length+rnd(Math.max(1,r.max-r.ps.length));view=null;render()}
+function pwView(){return `<div class="vstep"><button class="lnk" data-e="home">‹ Danh sách phòng</button></div><div class="vsec" style="margin-top:14px;text-align:center"><h4>Phòng có mật khẩu</h4><input class="hin" id="e-pwin" maxlength="12" style="max-width:500px" autocomplete="off"><div class="vbtns"><button class="ibtn g" data-e="pwok"><span>VÀO PHÒNG</span></button></div></div>`}
+function leave(){const r=room;if(!r)return;const me=meIn(r);r.ps=r.ps.filter(p=>p!==me); // rời phòng trước khi chơi: bỏ câu đã góp
+ if(r.mine){rooms=rooms.filter(x=>x!==r);if(r.reward){W.gold+=r.reward;saveW()}flash=r.reward?`Đã đóng phòng, hoàn ${r.reward} vàng quỹ thưởng.`:'Đã đóng phòng.'}
+ room=null;view=null;cd=0;render()}
+function roomView(){const r=room,me=meIn(r),host=r.ps[r.host],nq=r.ps.filter(p=>p.q).length,can=canStart();
+ return `<div class="vstep"><button class="lnk" data-e="leave">‹ ${r.mine?'Đóng phòng':'Rời phòng'}</button></div>
+ <div class="vhd" style="margin-top:12px"><span class="vpill c">#${r.id}</span><b style="font-size:36px">${esc(r.name)}</b>${r.pw?`<span class="vpill"><img src="img/lock.webp" alt="">Mật khẩu: ${r.mine?esc(r.pw):'có'}</span>`:''}${r.reward?`<span class="vpill">${gimg}Hạng nhất nhận ${r.reward}</span>`:''}<span class="vpill g">${nq} câu</span></div>
+ <div class="egrid">${Array.from({length:r.max},(_,i)=>{const p=r.ps[i];if(!p)return `<div class="eseat empty"><img src="img/avatar-empty.webp" alt=""><span>Đang chờ...</span></div>`;
+  return `<div class="eseat${p.me?' me':''}"><div class="av">${p.me?myFace():face(p.color,true)}</div>${p===host?'<img class="cr" src="img/crown.webp" alt="Chủ phòng">':''}<b class="t">${esc(p.me?W.name:p.name)}</b><span class="${p.q?'g':''}">${p.q?'✓ Đã góp câu':'Chưa góp câu'}</span><span class="${p.ready?'g':''}">${p.ready?'✓ Sẵn sàng':'Chưa sẵn sàng'}</span></div>`}).join('')}</div>
+ <div class="vsec" style="margin-top:16px"><h4>Câu hỏi của bạn</h4>${me.q?`<div class="hqh"><b>${esc(me.q.c)}</b><span class="hstars">${'<img src="img/star.webp" alt="">'.repeat(me.q.s)}</span></div><div class="hans2">${me.q.a.map((o,j)=>`<span class="${j+1===me.q.r?'g':''}">${LT[j]}. ${esc(o)}${j+1===me.q.r?' ✓':''}</span>`).join('')}</div>`:'<div class="ptext t">Bạn chưa góp câu. Mỗi người góp 1 câu, góp lại sẽ thay câu cũ.</div>'}
+ <div class="vbtns" style="margin-top:16px"><button class="ibtn y" data-e="q"${me.ready?' disabled':''}><span>${me.q?'SỬA CÂU':'GÓP CÂU'}</span></button>${r.mine?`<button class="ibtn g" data-e="start"${me.q&&r.ps.length>=2&&r.ps.every(p=>p.me||p.ready)?'':' disabled'}><span>BẮT ĐẦU</span></button>`:`<button class="ibtn g" data-e="ready"${me.q?'':' disabled'}><span>${me.ready?'HỦY SẴN SÀNG':'SẴN SÀNG'}</span></button>`}</div>
+ <div class="ptext" style="text-align:center;font-size:25px;color:#a9b4ff;margin-top:10px">${r.mine?(r.ps.length<2?'Cần ít nhất 2 người. Đang chờ bạn bè vào phòng…':!me.q?'Góp câu của bạn trước khi bắt đầu.':r.ps.every(p=>p.me||p.ready)?'Mọi người đã sẵn sàng, bấm Bắt đầu!':'Chờ mọi người góp câu và bấm Sẵn sàng…'):can&&cd?`Mọi người đã sẵn sàng, chủ phòng bắt đầu sau ${cd} giây…`:'Góp câu rồi bấm Sẵn sàng. Chủ phòng sẽ bắt đầu khi mọi người sẵn sàng.'}<br>(Bản thử: người khác trong phòng là bot.)</div></div>`}
+function qView(){const f=view.f;
+ return `<div class="vstep"><button class="lnk" data-e="home">‹ Về phòng</button></div><div class="vsec" style="margin-top:14px"><h4>Góp câu hỏi</h4>
+ <label class="hlb t" for="e-c">Nội dung câu hỏi</label><textarea class="vta" id="e-c" maxlength="300" style="height:130px" placeholder="Ví dụ: Con vật nào là biểu tượng của năm Ngọ?">${esc(f.c)}</textarea>
+ <div class="hlb t">4 đáp án (bấm “Đúng” ở đáp án đúng)</div>
+ <div class="hans">${[0,1,2,3].map(j=>`<div class="hansr"><b>${LT[j]}</b><input class="hin" id="e-a${j}" maxlength="80" value="${esc(f.a[j])}"><button class="hok t${f.r===j+1?' on':''}" data-e="f" data-f="r" data-i="${j+1}">${f.r===j+1?'✓ Đúng':'Đúng'}</button></div>`).join('')}</div>
+ <div class="hlb t">Độ khó (thời gian = số sao × 10 giây, đúng được số vàng = số sao)</div><div class="hchips">${[1,2,3,4,5].map(s=>`<button class="chip t${f.s===s?' on':''}" data-e="f" data-f="s" data-i="${s}">${s} sao · ${s*10}s</button>`).join('')}</div>
+ <div style="margin-top:16px"><button class="lnk" data-e="rnd">🎲 Lấy 1 câu ngẫu nhiên trong ngân hàng câu hỏi</button></div>
+ <div class="vbtns"><button class="ibtn y" data-e="home"><span>HỦY</span></button><button class="ibtn g" data-e="saveq"><span>GÓP CÂU</span></button></div></div>`}
+function saveQ(){syncF();const f=view.f,c=f.c.trim(),a=f.a.map(x=>x.trim());
+ if(!c||a.some(x=>!x)||!f.r){flash='Hãy nhập nội dung, đủ 4 đáp án và chọn đáp án đúng.';render();return}
+ if(new Set(a.map(x=>x.toLowerCase())).size<4){flash='4 đáp án cần khác nhau.';render();return}
+ meIn(room).q={c,a,r:f.r,s:f.s};view=null;flash='Đã góp câu hỏi. Bấm Sẵn sàng khi xong.';if(room.mine)meIn(room).ready=false;render()}
+function start(){const r=room;if(!r)return;const me=meIn(r);if(!me.q&&r.mine)return;if(r.mine)me.ready=true;if(!canStart())return;
+ stop();cd=0;
+ const order=[me,...r.ps.filter(p=>p!==me)];
+ const ps=order.map((p,i)=>{const x=mkPlayer(p.me?W.name:p.name,!p.me,i);x.color=p.me?W.color:p.color;x.botCat=-1;return x});
+ const me0=ps[0];me0.currentHelp=Math.min(W.h50,AMBC[W.amb].help);me0.currentSave=0;
+ const pack=r.ps.filter(p=>p.q).map(p=>[-1,p.q.c,p.q.a,p.q.s,p.q.r,'',order.indexOf(p)]);
+ G={mode:'SANGTAO',pack,packName:'Sáng tạo · '+r.name,cats:[],players:ps,n:0,max:pack.length,bet:0,phase:'ask',used:new Set(),pot:0,q:null,host:order.indexOf(r.ps[r.host]),reward:r.reward};
+ rooms=rooms.filter(x=>x!==r);room=null;view=null;
+ $('gname').textContent='Sáng tạo';show('s-game');nextQ()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const a=b.dataset.e,i=b.dataset.i,f=b.dataset.f;
+ if(a==='open')open();
+ else if(a==='home'){view=null;render()}
+ else if(a==='new'){view={k:'new',f:{name:'',max:6,pw:'',reward:0}};render()}
+ else if(a==='f'){syncF();view.f[f]=+i;render()}
+ else if(a==='create')create();
+ else if(a==='join')join(i);
+ else if(a==='pwok'){const r=rooms.find(x=>x.id===view.id);if(r&&($('e-pwin').value===r.pw))enter(r);else{flash='Sai mật khẩu.';render()}}
+ else if(a==='leave')leave();
+ else if(a==='q'){const q=meIn(room).q;view={k:'q',f:q?{c:q.c,a:[...q.a],r:q.r,s:q.s}:{c:'',a:['','','',''],r:0,s:2}};render()}
+ else if(a==='rnd'){view.f=bankQ();render()}
+ else if(a==='saveq')saveQ();
+ else if(a==='ready'){const me=meIn(room);if(me.q){me.ready=!me.ready;render()}}
+ else if(a==='start')start();
+});
+return {open};
+})();
+
+/* ===== SÁNG TẠO CÁ NHÂN: sự kiện 1 câu hỏi có thưởng (kịch bản "sáng tạo cá nhân.docx" + góp ý đã được người dùng chọn 19/12;
+   máy chủ cũ: personalEvent.service.ts {responsePeriod, maxRewardRecipients, totalRewardPoint, approved}) =====
+ - Tab: Tạo sự kiện / Tất cả sự kiện / Sự kiện của bạn / Sự kiện bạn đã tham gia, có ô tìm sự kiện.
+ - Câu hỏi: chữ, Vua tiếng Việt (ghép chữ), hoặc ảnh tự vẽ tải lên; có chọn lĩnh vực để sau lọc vào kho.
+ - Phải tạo trước giờ bắt đầu ít nhất 15 phút để duyệt; chỉ tạo sự kiện trong ngày. Sứ giả tạo miễn phí, Học Việc mất 2.000 vàng mỗi lần.
+ - Quỹ thưởng 50 đến 1.000.000 vàng lấy từ ví (kho), không lấy từ Tổng điểm để không tụt hạng.
+ - Câu hỏi chỉ hiện khi sự kiện bắt đầu (cùng lúc cho mọi người). Mỗi người có 1 đến 10 phút kể từ lúc mở câu, trả lời 1 lần, biết đúng/sai ngay
+   nhưng đáp án chỉ công bố khi sự kiện kết thúc (tránh lộ đáp án khi chia sẻ).
+ - Thưởng: N người trả lời đúng nhanh nhất (tính từ lúc mở câu) chia đều quỹ; vàng dư hoặc không ai đúng thì hoàn cho chủ sự kiện.
+ - Xem quảng cáo là tùy chọn (+5 vàng), không bắt buộc để đăng ký. Like: mỗi 10 like chủ sự kiện nhận 20 vàng. Chia sẻ Facebook, Zalo.
+ - Chọn quốc gia hiển thị: để giai đoạn sau. */
+const EV=(()=>{
+const KEY='nvd-sukien',MIN=6e4,HR=36e5,FEE=2000,LIKE_STEP=10,LIKE_GOLD=20,AD_GOLD=5;
+const NAMES=['Minh Thư','Tuấn Kiệt','Bảo Ngọc','Hoàng Long','Thu Hà','Quốc Anh','Mai Chi','Đức Huy','Khánh Linh','Gia Bảo','Ngọc Ánh','Thanh Tùng','Phương Thảo','Hải Đăng','Lan Anh','Trung Kiên','Hồng Nhung','Văn Nam','Thùy Dung','Anh Khoa','Diệu Linh','Minh Quân','Yến Nhi','Công Vinh','Bích Ngọc','Quang Huy','Thảo Vy','Đăng Khoa'];
+const IDEAS=['Khai trương cửa hàng','Mừng sinh nhật','Kỷ niệm ngày cưới','Chào năm mới','Mừng tân gia','Tri ân khách hàng'];
+const WORDS=['QUÊ HƯƠNG','ĐOÀN KẾT','SINH NHẬT','KHAI TRƯƠNG','HẠNH PHÚC','BÌNH MINH','GIA ĐÌNH','TRUNG THU'];
+const LT='ABCD',num=n=>n.toLocaleString('vi-VN'),gimg='<img src="img/gold.webp" alt="vàng">';
+const TYPES=[['text','Chữ'],['vtv','Vua tiếng Việt'],['img','Ảnh tự vẽ']];
+let S,tab='all',view=null,flash='',tmr=null,q='';
+const now=()=>Date.now()+S.off;
+const norm=s=>String(s).normalize('NFC').toUpperCase().replace(/\s+/g,'');
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||S.v!==1)S={v:1,off:0,seq:0,evs:[],mail:[],saved:[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){flash='Bộ nhớ trình duyệt đầy, hãy xóa bớt sự kiện có ảnh.'}}
+const byId=id=>S.evs.find(e=>e.id===id);
+const ok=e=>e.mine?now()>=e.approveAt:true;
+const st=e=>!ok(e)?'wait':now()<e.start?'soon':now()>=e.end?'end':'live';
+const dayEnd=t=>{const d=new Date(t);d.setHours(23,59,0,0);return d.getTime()};
+const hm=t=>new Date(t).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+const when=t=>hm(t)+' '+new Date(t).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'});
+function dur(ms){ms=Math.max(0,ms);const h=Math.floor(ms/HR),m=Math.ceil(ms%HR/MIN);return h?`${h} giờ ${m} phút`:`${Math.max(1,m)} phút`}
+function mail(m){S.mail.unshift({t:now(),m,read:false});S.mail=S.mail.slice(0,40)}
+function shuffleWord(w){const a=[...w.replace(/\s+/g,'')];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a.join(' ')}
+
+// ---------- người chơi khác (bot): giờ đăng ký, giờ trả lời, đúng/sai, thời gian trả lời, like được tạo sẵn ----------
+function mkBots(e,n,from){const used=new Set(),bs=[];for(let i=0;i<n;i++){let nm;do{nm=pick(NAMES)}while(used.has(nm)&&used.size<NAMES.length);used.add(nm);
+ const r=Math.random();bs.push({name:nm,color:pick(COLORS.slice(1)),reg:from+Math.random()*Math.max(MIN,e.start-from),at:e.start+(e.end-e.start)*r*r,ok:Math.random()<.6,dt:Math.round(3000+Math.random()*Math.min(e.period-3000,90000)),like:Math.random()<.35})}return bs}
+function mkBotEv(){const t=now(),k=S.seq++;const lead=pick([-50,-20,-5,10,25,45,90])*MIN,len=pick([40,60,120,180])*MIN;
+ let start=t+lead,end=Math.min(start+len,dayEnd(start));if(end-start<20*MIN)end=start+20*MIN;
+ const type=k%5===3?'vtv':'text';const base=bankQ();
+ const e={id:'b'+k+'-'+t,mine:false,host:{name:pick(NAMES),color:pick(COLORS.slice(1))},name:IDEAS[k%IDEAS.length]+(k%2?' của '+pick(NAMES):''),type,img:'',cat:base.cat,
+  c:type==='vtv'?'Ghép các chữ cái sau thành từ có nghĩa:':base.c,a:type==='vtv'?[]:base.a,r:type==='vtv'?pick(WORDS):base.r,
+  reward:pick([100,200,500,1000,2000]),win:pick([3,5,10,20]),period:pick([1,2,3,5])*MIN,start,end,created:start-2*HR,approveAt:0,bots:[],me:null,likes0:0,settled:false};
+ if(type==='vtv')e.mix=shuffleWord(e.r);e.bots=mkBots(e,8+rnd(30),e.start-3*HR);return e}
+function bankQ(){let x;do{x=pick(DB.q)}while(DB.cats[x[0]].key==='HINH_ANH'||x[0]===DB.trend);return {c:x[1].replace(/\s*;\s*/g,' ').trim(),a:[...x[2]],r:x[4],cat:x[0]}}
+const regs=e=>e.bots.filter(b=>b.reg<=now()&&ok(e)).length+(e.me?1:0);
+const answered=e=>{const t=Math.min(now(),e.end);const l=e.bots.filter(b=>t>=e.start&&b.at<=t).map(b=>({name:b.name,color:b.color,ok:b.ok,dt:b.dt}));if(e.me&&e.me.done)l.push({name:W.name,me:true,color:W.color,ok:e.me.ok,dt:e.me.dt});return l};
+const ranked=e=>answered(e).filter(x=>x.ok).sort((a,b)=>a.dt-b.dt);
+const likes=e=>answered(e).filter(x=>!x.me&&e.bots.find(b=>b.name===x.name)?.like).length+(e.me?.liked?1:0);
+const share=e=>{const w=Math.min(e.win,ranked(e).length);return w?Math.floor(e.reward/w):0};
+
+// ---------- theo thời gian: chia thưởng khi kết thúc, thưởng like cho chủ sự kiện, giữ khoảng 6 sự kiện của người khác ----------
+function tick(){const t=now();
+ for(const e of S.evs){
+  if(e.mine&&ok(e)){const L=likes(e),got=Math.floor(L/LIKE_STEP),had=e.likePaid||0;if(got>had){W.gold+=(got-had)*LIKE_GOLD;e.likePaid=got;mail(`Câu hỏi "${e.name}" đạt ${got*LIKE_STEP} like: bạn nhận ${(got-had)*LIKE_GOLD} vàng.`)}}
+  if(!e.settled&&t>=e.end&&ok(e))settle(e)}
+ S.evs=S.evs.filter(e=>e.mine||e.me||t-e.end<6*HR);
+ while(S.evs.filter(e=>!e.mine&&st(e)!=='end').length<6)S.evs.push(mkBotEv());
+ save();saveW()}
+function settle(e){e.settled=true;const rk=ranked(e),w=rk.slice(0,e.win),sh=w.length?Math.floor(e.reward/w.length):0,left=e.reward-sh*w.length;
+ if(e.me){const i=w.findIndex(x=>x.me);if(i>=0){W.gold+=sh;e.me.prize=sh;mail(`Trúng thưởng sự kiện "${e.name}": bạn đúng nhanh thứ ${i+1}, +${num(sh)} vàng.`)}else{e.me.prize=0;mail(`Sự kiện "${e.name}" đã kết thúc. ${e.me.ok?'Bạn trả lời đúng nhưng chưa đủ nhanh để vào '+e.win+' người nhận thưởng.':'Rất tiếc, bạn chưa trúng thưởng.'}`)}}
+ if(e.mine){if(left)W.gold+=left;mail(`Sự kiện "${e.name}" của bạn đã kết thúc: ${regs(e)} người tham gia, ${rk.length} người đúng, ${w.length} người nhận ${num(sh)} vàng mỗi người.`+(left?` Hoàn lại ${num(left)} vàng vào ví.`:''))}}
+
+// ---------- khung chung ----------
+function open(t){if(!DB)return;load();tick();if(t)tab=t;view=null;render();openPopEl('p-ev');clearInterval(tmr);tmr=setInterval(()=>{if(!$('p-ev').classList.contains('on')){clearInterval(tmr);return}
+ if(view?.k==='play'){const e=byId(view.id),left=e&&e.me&&!e.me.done?Math.min(e.me.open+e.period,e.end)-now():0;const el=$('ev-tm');if(el){el.textContent=mmss(left);el.classList.toggle('low',left<=15000)}if(e&&e.me&&!e.me.done&&left<=0)answer(null)}
+ else if((!view||view.k==='mine'||view.k==='stat')&&!(document.activeElement&&document.activeElement.closest('#ev-cnt')&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))){const y=$('ev-cnt').scrollTop;tick();render();$('ev-cnt').scrollTop=y}},2000)}
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function render(){
+ const n3=S.mail.filter(m=>!m.read).length;
+ $('ev-tabs').innerHTML=[['new','TẠO SỰ KIỆN',0,'p'],['all','TẤT CẢ SỰ KIỆN',0,'y'],['mine','SỰ KIỆN CỦA BẠN',0,''],['joined','BẠN ĐÃ THAM GIA',n3,'']].map(([k,l,n,c])=>`<button class="vtab t${tab===k?' on':''}${c?' '+c:''}" data-ev="tab" data-i="${k}">${l}${n?`<em>${n}</em>`:''}</button>`).join('');
+ const fl=flash?`<div class="vsec" style="text-align:center;border-color:#45e06a"><div class="vwin t" style="font-size:34px">${esc(flash)}</div></div>`:'';flash='';
+ const v=view?.k;
+ $('ev-cnt').innerHTML=fl+(v==='play'?playView():v==='stat'?statView():v==='ad'?adView():v==='pre'?preView():tab==='new'?newView():tab==='mine'?mineView():tab==='joined'?joinedView():allView());
+}
+function stTxt(e){const s=st(e);return s==='wait'?'<span class="vpill c">Đang chờ duyệt</span>':s==='soon'?`<span class="vpill c">Bắt đầu sau ${dur(e.start-now())}</span>`:s==='live'?`<span class="vpill g">Đang diễn ra · còn ${dur(e.end-now())}</span>`:'<span class="vpill r">Đã kết thúc</span>'}
+const clock=`<div style="text-align:center;margin-top:18px"><button class="lnk" data-ev="ff" data-i="10">⏭ Tua nhanh 10 phút</button>&nbsp;&nbsp;&nbsp;<button class="lnk" data-ev="ff" data-i="60">⏭ Tua nhanh 1 giờ</button><div class="ptext" style="font-size:22px;color:#a9b4ff">(chỉ có ở bản thử, để xem sự kiện bắt đầu, kết thúc và chia thưởng)</div></div>`;
+const back=(l,to)=>`<div class="vstep"><button class="lnk" data-ev="${to||'home'}">‹ ${l}</button></div>`;
+
+// ---------- Tất cả sự kiện ----------
+function row(e){const s=st(e),me=e.me;let act='';
+ if(s==='soon')act=me?'<span class="vpill g">✓ Chờ tham gia</span>':`<button class="ibtn g evb" data-ev="reg" data-i="${e.id}"><span>ĐĂNG KÝ</span></button>`;
+ else if(s==='live')act=me?.done?`<span class="vpill ${me.ok?'g':'r'}">${me.ok?'✓ Đã trả lời đúng':'Chưa đúng'}</span>`:`<button class="ibtn g evb" data-ev="${me?'play':'reg'}" data-i="${e.id}"><span>THAM GIA</span></button>`;
+ else act=me?(me.prize?`<button class="ibtn g evb" data-ev="pre" data-i="${e.id}"><span>TRÚNG THƯỞNG</span></button>`:`<button class="ibtn y evb" data-ev="pre" data-i="${e.id}"><span>RẤT TIẾC</span></button>`):`<button class="hsm" data-ev="pre" data-i="${e.id}">Xem kết quả</button>`;
+ return `<div class="evrow t"><span class="av">${face(e.host.color,true)}</span><span><h3>${esc(e.name)}</h3><span class="vmeta"><span>Chủ: ${esc(e.host.name)}</span><span style="white-space:nowrap">${gimg.replace('alt','style="width:30px;vertical-align:-6px" alt')} ${num(e.reward)} cho ${e.win} người · ~${num(Math.floor(e.reward/e.win))}/người</span><span>${hm(e.start)} – ${hm(e.end)}</span><span>⏱ ${e.period/MIN} phút trả lời</span><span>${TYPES.find(x=>x[0]===e.type)[1]} · ${esc(DB.cats[e.cat]?.name||'')}</span><span>${regs(e)} người tham gia</span></span><span style="display:flex;gap:10px;margin-top:6px">${stTxt(e)}</span></span><span class="evact">${act}</span></div>`}
+function allView(){const k=q.trim().toLowerCase();
+ const es=S.evs.filter(e=>!e.mine&&st(e)!=='end'&&(!k||e.name.toLowerCase().includes(k)||e.host.name.toLowerCase().includes(k))).sort((a,b)=>(st(a)==='live'?0:1)-(st(b)==='live'?0:1)||a.start-b.start);
+ return `<div class="vhd"><input class="hin" id="ev-q" placeholder="🔍 Tìm sự kiện..." value="${esc(q)}" style="flex:1;max-width:700px"><span class="vpill">${gimg}${num(W.gold)}</span></div>`+
+ (es.length?es.map(row).join(''):'<div class="ptext t">Không có sự kiện phù hợp.</div>')+
+ `<div class="vsec" style="margin-top:16px"><h4>Luật chơi</h4><div class="ptext" style="font-size:25px"><ul><li>Đăng ký trước, câu hỏi chỉ hiện khi sự kiện bắt đầu. Mỗi người trả lời 1 lần, có thời gian giới hạn kể từ lúc mở câu.</li><li>Biết đúng hay sai ngay, đáp án công bố khi sự kiện kết thúc.</li><li>Những người đúng nhanh nhất (theo số người nhận thưởng) chia đều quỹ thưởng.</li></ul></div></div>`+clock}
+function reg(id){const e=byId(id);if(!e||e.me||st(e)==='end')return;e.me={reg:now(),open:0,done:false,ok:false,dt:0,ans:'',liked:false,prize:null};save();
+ view={k:'ad',id,live:st(e)==='live'};render()}
+function adView(){const e=byId(view.id);return `<div class="vsec" style="text-align:center;margin-top:10px"><h4>Đã đăng ký “${esc(e.name)}”</h4><div class="ptext t">${view.live?'Sự kiện đang diễn ra, bạn vào trả lời ngay được.':'Trạng thái: chờ tham gia. Sự kiện bắt đầu lúc '+when(e.start)+'.'}</div>
+ ${view.watching?`<div class="evad t">Quảng cáo mẫu · còn <b id="ev-ad">${view.watching}</b> giây</div>`:view.adDone?`<div class="vwin t" style="font-size:34px">+${AD_GOLD} vàng cảm ơn bạn đã xem!</div>`:`<div class="ptext" style="font-size:26px;color:#a9b4ff;margin-top:10px">Không bắt buộc: xem 1 quảng cáo ngắn để nhận thêm ${AD_GOLD} vàng.</div><div class="vbtns" style="margin-top:12px"><button class="ibtn y" data-ev="ad"><span>XEM QC +${AD_GOLD}</span></button></div>`}
+ <div class="vbtns">${view.live?`<button class="ibtn g" data-ev="play" data-i="${e.id}"><span>THAM GIA</span></button>`:''}<button class="ibtn ${view.live?'y':'g'}" data-ev="home"><span>XONG</span></button></div></div>`}
+function ad(){view.watching=5;render();const t=setInterval(()=>{if(view?.k!=='ad'){clearInterval(t);return}view.watching--;const el=$('ev-ad');if(el)el.textContent=view.watching;
+ if(view.watching<=0){clearInterval(t);view.adDone=true;W.gold+=AD_GOLD;saveW();render()}},1000)}
+
+// ---------- Trả lời ----------
+function play(id){const e=byId(id);if(!e||st(e)!=='live')return;if(!e.me)e.me={reg:now(),open:0,done:false,ok:false,dt:0,ans:'',liked:false,prize:null};
+ if(!e.me.open)e.me.open=now();save();view={k:'play',id};render()}
+function playView(){const e=byId(view.id),me=e.me,left=Math.min(me.open+e.period,e.end)-now();
+ const qh=`${e.img?`<img class="evimg" src="${e.img}" alt="Ảnh câu hỏi">`:''}<div class="vq t" style="margin:10px 40px 20px;min-height:0">${esc(e.c)}</div>${e.type==='vtv'?`<div class="evmix t">${esc(e.mix)}</div>`:''}`;
+ if(!me.done)return back('Tất cả sự kiện')+`<div class="vstep" style="margin-top:8px"><b>${esc(e.name)}</b><span>· chủ ${esc(e.host.name)}</span></div><div class="vtimer t" id="ev-tm">${mmss(left)}</div>`+qh+
+  (e.type==='vtv'?`<div style="display:flex;gap:16px;justify-content:center"><input class="hin" id="ev-w" maxlength="30" style="max-width:640px;text-transform:uppercase" placeholder="Nhập từ bạn ghép được" autocomplete="off"><button class="ibtn g" data-ev="answ"><span>TRẢ LỜI</span></button></div>`
+  :`<div class="vopts">${e.a.map((o,j)=>`<button class="vopt t" data-ev="ans" data-i="${j+1}">${LT[j]}. ${esc(o)}</button>`).join('')}</div>`);
+ const rk=ranked(e),pos=rk.findIndex(x=>x.me)+1,saved=S.saved.some(x=>x.id===e.id);
+ return back('Tất cả sự kiện')+`<div class="vsec" style="margin-top:12px;text-align:center"><h4>${esc(e.name)}</h4>${qh}
+ <div class="vwin t">${me.ok?'✓ Chính xác!':me.ans?'✗ Chưa đúng':'Hết giờ trả lời'}</div>
+ <div class="ptext t">${me.ok?`Bạn trả lời trong ${(me.dt/1000).toFixed(1)} giây, hiện đúng nhanh thứ <b style="color:var(--hi)">${pos}</b>. ${pos<=e.win?`Nếu giữ được top ${e.win} đến lúc kết thúc (${hm(e.end)}), bạn nhận khoảng ${num(share(e))} vàng.`:`Cần vào top ${e.win} người đúng nhanh nhất để nhận thưởng.`}`:'Đáp án sẽ công bố khi sự kiện kết thúc.'}</div>
+ <div class="hchips" style="justify-content:center;margin-top:14px"><button class="hsm${me.liked?' on':''}" data-ev="like" data-i="${e.id}">${me.liked?'💙 Đã thích':'👍 Thích câu này'}</button><button class="hsm" data-ev="save" data-i="${e.id}"${saved?' disabled':''}>${saved?'✓ Đã lưu vào kho':'⭐ Lưu vào kho câu hỏi'}</button><button class="hsm" data-ev="fb" data-i="${e.id}">Chia sẻ Facebook</button><button class="hsm" data-ev="zalo" data-i="${e.id}">Chia sẻ Zalo</button></div>
+ <div class="vbtns"><button class="ibtn y" data-ev="pre" data-i="${e.id}"><span>Ở LẠI XEM</span></button><button class="ibtn g" data-ev="home"><span>THOÁT RA</span></button></div></div>`}
+function answer(a){const e=byId(view.id);if(!e||!e.me||e.me.done)return;tick();const me=e.me,lim=Math.min(me.open+e.period,e.end);
+ me.done=true;me.dt=Math.min(e.period,Math.max(0,now()-me.open));
+ if(a==null||now()>lim){me.ans='';me.ok=false}else{me.ans=String(a);me.ok=e.type==='vtv'?norm(a)===norm(e.r):+a===e.r}save();render()}
+
+// ---------- Xem sự kiện, kết quả ----------
+function preView(){const e=byId(view.id);if(!e)return back('Quay lại');const s=st(e),me=e.me,rk=ranked(e),ans=answered(e);
+ const rv=s==='end'?(e.type==='vtv'?e.r:`${LT[e.r-1]}. ${e.a[e.r-1]}`):null;
+ return back(tab==='joined'?'Bạn đã tham gia':'Tất cả sự kiện')+`<div class="vsec" style="margin-top:12px"><h4>${esc(e.name)}</h4><div class="vhd" style="margin:4px 0 10px">${stTxt(e)}<span class="vpill">${gimg}${num(e.reward)} cho ${e.win} người</span><span class="vpill c">${regs(e)} tham gia · ${ans.length} đã trả lời · ${likes(e)} like</span></div>
+ ${s==='end'?`${e.img?`<img class="evimg" src="${e.img}" alt="">`:''}<div class="ptext t"><b>${esc(e.c)}</b>${e.type==='vtv'?' '+esc(e.mix):''}<br>Đáp án: <b style="color:#7dff6a">${esc(rv)}</b></div>`:'<div class="ptext t">Câu hỏi và đáp án công bố theo giờ của sự kiện.</div>'}
+ ${me&&s==='end'?`<div class="vwin t" style="margin-top:10px">${me.prize?`🎉 Trúng thưởng ${num(me.prize)} vàng!`:'Rất tiếc, lần này bạn chưa trúng.'}</div>${!me.prize?`<div style="text-align:center"><button class="hsm r" data-ev="hide" data-i="${e.id}">Xóa sự kiện này khỏi danh sách</button></div>`:''}`:''}</div>
+ <div class="vsec"><h4>Người trả lời đúng nhanh nhất</h4>${rk.length?rk.slice(0,Math.max(e.win,10)).map((x,i)=>`<div class="hrow t${x.me?' me':''}"><span class="rk" style="background-image:url(img/${i<3?'r'+(i+1):'rn'}.webp)">${i<3?'':i+1}</span><span class="av">${x.me?myFace():face(x.color,true)}</span><span class="nm">${esc(x.name)}</span><span class="ok">${i<e.win?'Nhận thưởng':''}</span><span class="tm"><img src="img/time.webp" alt="">${(x.dt/1000).toFixed(1)}s</span></div>`).join(''):'<div class="ptext t">Chưa có ai trả lời đúng.</div>'}</div>`}
+
+// ---------- Tạo sự kiện ----------
+const STARTS=[15,30,60,120,240],LENS=[[30,'30 phút'],[60,'1 giờ'],[180,'3 giờ'],[0,'Đến hết ngày']];
+function newF(){return {name:'',type:'text',img:'',c:'',a:['','','',''],r:0,w:'',cat:0,reward:200,win:5,period:2,st:15,len:60}}
+function times(f){const s=now()+f.st*MIN;let e=f.len?s+f.len*MIN:dayEnd(s);e=Math.min(e,dayEnd(s));return [s,e]}
+function newView(){const f=view?.f||(view={k:'new',f:newF()}).f;view.k='new';const fee=W.amb?0:FEE,tot=fee+f.reward,[s,e]=times(f),dayOk=e-s>=10*MIN&&new Date(s).getDate()===new Date(now()).getDate();
+ const cats=DB.cats.map((c,i)=>({c,i})).filter(x=>x.c.key!=='HINH_ANH'&&DB.byCat[x.i].length>=20);
+ return `<div class="vsec"><h4>Tạo sự kiện</h4>
+ <label class="hlb t" for="ev-name">Tên sự kiện</label><input class="hin" id="ev-name" maxlength="50" value="${esc(f.name)}" placeholder="Ví dụ: Khai trương cửa hàng hoa Mai">
+ <div class="hchips" style="margin-top:10px">${IDEAS.map(x=>`<button class="chip t" data-ev="idea" data-i="${esc(x)}">${x}</button>`).join('')}</div>
+ <div class="hlb t">Dạng câu hỏi</div><div class="hchips">${TYPES.map(([k,l])=>`<button class="chip t${f.type===k?' on':''}" data-ev="fs" data-f="type" data-i="${k}">${l}</button>`).join('')}</div>
+ ${f.type==='img'?`<div class="hchips" style="margin-top:12px;align-items:center">${f.img?`<img class="evimg" src="${f.img}" alt="" style="max-height:200px;margin:0">`:'<span class="ptext" style="font-size:26px">Chưa chọn ảnh</span>'}<button class="hsm" data-ev="pic">📷 ${f.img?'Đổi ảnh':'Chọn ảnh tự vẽ'}</button></div>`:''}
+ <label class="hlb t" for="ev-c">${f.type==='vtv'?'Gợi ý cho từ cần ghép':'Nội dung câu hỏi'}</label><textarea class="vta" id="ev-c" maxlength="300" style="height:110px" placeholder="${f.type==='vtv'?'Ví dụ: Nơi chôn rau cắt rốn':'Ví dụ: Cửa hàng của mình mở năm nào?'}">${esc(f.c)}</textarea>
+ ${f.type==='vtv'?`<label class="hlb t" for="ev-w">Từ đúng (người chơi ghép lại từ các chữ cái bị xáo trộn)</label><input class="hin" id="ev-w" maxlength="20" value="${esc(f.w)}" placeholder="Ví dụ: QUÊ HƯƠNG" style="text-transform:uppercase">`
+ :`<div class="hlb t">4 đáp án (bấm “Đúng” ở kết quả)</div><div class="hans">${[0,1,2,3].map(j=>`<div class="hansr"><b>${LT[j]}</b><input class="hin" id="ev-a${j}" maxlength="80" value="${esc(f.a[j])}"><button class="hok t${f.r===j+1?' on':''}" data-ev="fs" data-f="r" data-i="${j+1}">${f.r===j+1?'✓ Đúng':'Đúng'}</button></div>`).join('')}</div>`}
+ <div class="hlb t">Lĩnh vực (để sau lọc câu hay vào kho câu hỏi)</div><div class="hchips">${cats.map(x=>`<button class="chip t${f.cat===x.i?' on':''}" data-ev="fs" data-f="cat" data-i="${x.i}">${esc(x.c.name)}</button>`).join('')}</div>
+ <div class="hlb t">Nguồn trao thưởng: Kho vàng (ví) · hiện có ${num(W.gold)} vàng</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px"><div><label class="hlb t" for="ev-rw">Số vàng muốn trao (50 đến 1.000.000)</label><input class="hin" id="ev-rw" type="number" min="50" max="1000000" value="${f.reward}"></div>
+ <div><label class="hlb t" for="ev-win">Số người nhận thưởng (tối đa 100)</label><input class="hin" id="ev-win" type="number" min="1" max="100" value="${f.win}"></div></div>
+ <div class="hlb t">Thời gian trả lời mỗi người</div><div class="hchips">${[1,2,3,5,10].map(m=>`<button class="chip t${f.period===m?' on':''}" data-ev="fs" data-f="period" data-i="${m}">${m} phút</button>`).join('')}</div>
+ <div class="hlb t">Bắt đầu sau (cần ít nhất 15 phút để duyệt câu hỏi)</div><div class="hchips">${STARTS.map(m=>`<button class="chip t${f.st===m?' on':''}" data-ev="fs" data-f="st" data-i="${m}">${m<60?m+' phút':m/60+' giờ'}</button>`).join('')}</div>
+ <div class="hlb t">Kéo dài (chỉ trong ngày)</div><div class="hchips">${LENS.map(([m,l])=>`<button class="chip t${f.len===m?' on':''}" data-ev="fs" data-f="len" data-i="${m}">${l}</button>`).join('')}</div>
+ <div class="vhd" style="margin-top:18px"><span class="vpill c">${hm(s)} – ${hm(e)} hôm nay</span><span class="vpill">${AMBC[W.amb].n}: phí tạo ${fee?num(FEE)+' vàng':'miễn phí'}</span><span class="vpill${W.gold<tot?' r':' g'}">${gimg}Tổng trừ ${num(tot)} / ví ${num(W.gold)}</span></div>
+ ${!dayOk?'<div class="ptext t" style="color:#ff9aa8">Sự kiện phải bắt đầu và kết thúc trong hôm nay (ít nhất 10 phút). Hãy chọn giờ bắt đầu sớm hơn.</div>':''}${W.gold<tot?`<div class="ptext t" style="color:#ff9aa8">Không đủ vàng. ${fee?'Sứ giả được tạo miễn phí, ':''}nạp thêm trong Cửa hàng.</div>`:''}
+ <div class="vbtns"><button class="ibtn g" data-ev="create"${W.gold<tot||!dayOk?' disabled':''}><span>GỬI DUYỆT</span></button></div></div>`}
+function syncF(){const f=view?.f;if(!f)return;const g=id=>$(id)?.value;if($('ev-name'))f.name=g('ev-name');if($('ev-c'))f.c=g('ev-c');if($('ev-w'))f.w=g('ev-w');
+ for(let j=0;j<4;j++)if($('ev-a'+j))f.a[j]=g('ev-a'+j);if($('ev-rw'))f.reward=Math.round(+g('ev-rw')||0);if($('ev-win'))f.win=Math.round(+g('ev-win')||0)}
+function create(){syncF();const f=view.f,c=f.c.trim(),a=f.a.map(x=>x.trim()),w=f.w.trim().toUpperCase();
+ const err=!f.name.trim()?'Hãy đặt tên sự kiện.':!c?'Hãy nhập nội dung câu hỏi.':f.type==='img'&&!f.img?'Hãy chọn ảnh cho câu hỏi.':f.type==='vtv'?(norm(w).length<3?'Từ cần ghép phải có ít nhất 3 chữ cái.':''):(a.some(x=>!x)||!f.r?'Hãy nhập đủ 4 đáp án và chọn kết quả.':new Set(a.map(x=>x.toLowerCase())).size<4?'4 đáp án cần khác nhau.':'');
+ const err2=err||(f.reward<50||f.reward>1e6?'Số vàng trao từ 50 đến 1.000.000.':f.win<1||f.win>100?'Số người nhận thưởng từ 1 đến 100.':'');
+ if(err2){flash=err2;render();return}
+ const fee=W.amb?0:FEE,tot=fee+f.reward,[s,e]=times(f);if(W.gold<tot){render();return}
+ W.gold-=tot;saveW();const t=now();
+ const ev={id:'m'+Date.now(),mine:true,host:{name:W.name,color:W.color},name:f.name.trim(),type:f.type,img:f.type==='img'?f.img:'',cat:f.cat,c,a:f.type==='vtv'?[]:a,r:f.type==='vtv'?w:f.r,mix:f.type==='vtv'?shuffleWord(w):'',
+  reward:f.reward,win:f.win,period:f.period*MIN,start:s,end:e,created:t,approveAt:t+20000,bots:[],me:null,settled:false};
+ ev.bots=mkBots(ev,5+rnd(20),t+20000);S.evs.push(ev);save();tab='mine';view=null;flash=`Đã gửi duyệt, trừ ${num(tot)} vàng. Bản thử tự duyệt sau khoảng 20 giây.`;render()}
+function pic(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const img=new Image();
+ img.onload=()=>{const k=Math.min(1,640/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);syncF();view.f.img=c.toDataURL('image/jpeg',.8);render()};
+ img.onerror=()=>{flash='Không đọc được ảnh này.';render()};img.src=URL.createObjectURL(f)};inp.click()}
+
+// ---------- Sự kiện của bạn (chủ sự kiện xem chỉ số) ----------
+function mineView(){const es=S.evs.filter(e=>e.mine).sort((a,b)=>b.created-a.created);
+ return (es.length?es.map(e=>{const ans=answered(e),okN=ans.filter(x=>x.ok).length;return `<div class="vcard t"><span class="vthumb" style="background:#2a1f6d">${e.img?`<img src="${e.img}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px">`:'<img src="img/ico-event.webp" alt="" style="width:92px">'}</span><span><h3>${esc(e.name)}</h3><span class="vmeta"><span>${hm(e.start)} – ${hm(e.end)}</span><span>${regs(e)} tham gia</span><span>${ans.length} đã chọn đáp án</span><span style="color:#7dff6a">${okN} đúng</span><span style="color:#ff9aa8">${ans.length-okN} sai</span><span>👍 ${likes(e)}</span></span><span style="display:flex;gap:10px;margin-top:6px">${stTxt(e)}</span></span><span class="hact"><button class="hsm" data-ev="stat" data-i="${e.id}">📊 Chi tiết</button>${st(e)==='wait'||st(e)==='soon'?`<button class="hsm r" data-ev="del" data-i="${e.id}">Hủy</button>`:''}</span></div>`}).join('')
+ :'<div class="ptext t">Bạn chưa tạo sự kiện nào.</div><div class="vbtns" style="margin-top:10px"><button class="ibtn g" data-ev="tab" data-i="new"><span>TẠO SỰ KIỆN</span></button></div>')+clock}
+function statView(){const e=byId(view.id);if(!e)return back('Sự kiện của bạn');const ans=answered(e),okN=ans.filter(x=>x.ok).length,rk=ranked(e);
+ return back('Sự kiện của bạn')+`<div class="vsec" style="margin-top:12px"><h4>${esc(e.name)}</h4><div class="vhd">${stTxt(e)}<span class="vpill">${gimg}${num(e.reward)} cho ${e.win} người</span><span class="vpill c">⏱ ${e.period/MIN} phút</span></div>
+ <div class="evstat t"><div><b>${regs(e)}</b>tham gia</div><div><b>${ans.length}</b>đã chọn đáp án</div><div class="g"><b>${okN}</b>trả lời đúng</div><div class="r"><b>${ans.length-okN}</b>trả lời sai</div><div><b>${likes(e)}</b>like</div></div>
+ ${e.img?`<img class="evimg" src="${e.img}" alt="">`:''}<div class="ptext t"><b>${esc(e.c)}</b>${e.type==='vtv'?` · Chữ xáo: ${esc(e.mix)} · Từ đúng: <b style="color:#7dff6a">${esc(e.r)}</b>`:`<br>Kết quả: <b style="color:#7dff6a">${LT[e.r-1]}. ${esc(e.a[e.r-1])}</b>`}</div>
+ <div class="ptext" style="font-size:24px;color:#a9b4ff">Mỗi ${LIKE_STEP} like bạn nhận ${LIKE_GOLD} vàng. Chia sẻ để nhiều người vào chơi:</div><div class="hchips" style="margin-top:8px"><button class="hsm" data-ev="fb" data-i="${e.id}">Chia sẻ Facebook</button><button class="hsm" data-ev="zalo" data-i="${e.id}">Chia sẻ Zalo</button></div></div>
+ <div class="vsec"><h4>Danh sách trả lời đúng (nhanh nhất trước)</h4>${rk.length?rk.map((x,i)=>`<div class="hrow t"><span class="rk" style="background-image:url(img/${i<3?'r'+(i+1):'rn'}.webp)">${i<3?'':i+1}</span><span class="av">${face(x.color,true)}</span><span class="nm">${esc(x.name)}</span><span class="ok">${i<e.win?'Nhận thưởng':''}</span><span class="tm"><img src="img/time.webp" alt="">${(x.dt/1000).toFixed(1)}s</span></div>`).join(''):'<div class="ptext t">Chưa có ai trả lời đúng.</div>'}</div>`+clock}
+
+// ---------- Sự kiện bạn đã tham gia ----------
+function joinedView(){const es=S.evs.filter(e=>e.me&&!e.me.hidden).sort((a,b)=>b.start-a.start);
+ const ml=S.mail.length?S.mail.slice(0,10).map(m=>`<div class="hmail t${m.read?'':' new'}"><span>${when(m.t)}</span>${esc(m.m)}</div>`).join(''):'';S.mail.forEach(m=>m.read=true);save();
+ return (es.length?es.map(row).join(''):'<div class="ptext t">Bạn chưa tham gia sự kiện nào.</div>')+
+ (ml?`<div class="vsec" style="margin-top:16px"><h4>Thông báo</h4>${ml}</div>`:'')+
+ `<div class="vsec"><h4>Kho câu hỏi đã lưu (${S.saved.length})</h4>${S.saved.length?S.saved.map(x=>`<div class="hmail t"><span>${esc(x.ev)}</span>${esc(x.c)}${x.mix?' · '+esc(x.mix):''}</div>`).join(''):'<div class="ptext" style="font-size:26px">Bấm “Lưu vào kho câu hỏi” sau khi trả lời để giữ lại câu hay.</div>'}</div>`+clock}
+function shareTxt(e){return `Mời bạn tham gia sự kiện “${e.name}” trên Nhanh và Đúng 2026, thưởng ${num(e.reward)} vàng cho ${e.win} người nhanh nhất, lúc ${when(e.start)}.`}
+function doShare(e,where){const url=location.href.split('#')[0],txt=shareTxt(e);
+ if(where==='fb'){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)+'&quote='+encodeURIComponent(txt),'_blank','noopener');return}
+ if(navigator.share){navigator.share({title:e.name,text:txt,url}).catch(()=>{});return}
+ navigator.clipboard?.writeText(txt+' '+url).then(()=>{flash='Đã chép lời mời, dán vào Zalo để gửi bạn bè.';render()},()=>{flash='Hãy chép link trang này để gửi qua Zalo.';render()})}
+
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ev]');if(!b)return;const a=b.dataset.ev,i=b.dataset.i,f=b.dataset.f;
+ if(a==='pick'){smallKind='';small('SÁNG TẠO',`<div class="evpick"><button data-ev="open"><img src="img/ico-event.webp" alt=""><b class="t">SÁNG TẠO CÁ NHÂN</b><span>Tạo sự kiện 1 câu hỏi có thưởng, mời mọi người cùng trả lời</span></button><button data-e="open"><img src="img/btn-team.webp" alt=""><b class="t">ĐỘI SÁNG TẠO</b><span>Bản thử: mỗi người góp 1 câu rồi đấu chung (chờ kịch bản đội)</span></button></div>`,[])}
+ else if(a==='open')open();
+ else if(a==='tab'){tab=i;view=null;render();$('ev-cnt').scrollTop=0}
+ else if(a==='home'){view=null;render()}
+ else if(a==='reg')reg(i);
+ else if(a==='ad')ad();
+ else if(a==='play')play(i);
+ else if(a==='ans')answer(+i);
+ else if(a==='answ')answer(($('ev-w')?.value||'').trim()||null);
+ else if(a==='pre'){view={k:'pre',id:i};render();$('ev-cnt').scrollTop=0}
+ else if(a==='stat'){view={k:'stat',id:i};render();$('ev-cnt').scrollTop=0}
+ else if(a==='like'){const e=byId(i);if(e?.me){e.me.liked=!e.me.liked;save();render()}}
+ else if(a==='save'){const e=byId(i);if(e&&!S.saved.some(x=>x.id===e.id)){S.saved.unshift({id:e.id,ev:e.name,c:e.c,mix:e.mix||''});save();render()}}
+ else if(a==='fb'||a==='zalo'){const e=byId(i);if(e)doShare(e,a)}
+ else if(a==='hide'){const e=byId(i);if(e?.me){e.me.hidden=true;save()}view=null;render()}
+ else if(a==='del'){const e=byId(i);if(e&&(st(e)==='wait'||st(e)==='soon')){W.gold+=e.reward;saveW();S.evs=S.evs.filter(x=>x!==e);save();flash=`Đã hủy sự kiện, hoàn ${num(e.reward)} vàng quỹ thưởng (không hoàn phí tạo).`}view=null;render()}
+ else if(a==='idea'){syncF();view.f.name=i;render()}
+ else if(a==='fs'){syncF();view.f[f]=f==='type'?i:+i;render()}
+ else if(a==='pic')pic();
+ else if(a==='create')create();
+ else if(a==='ff'){syncF();S.off+=(+i)*MIN;tick();flash=`Đã tua nhanh ${+i===60?'1 giờ':i+' phút'} (bản thử).`;render()}
+});
+document.addEventListener('input',ev=>{if(ev.target.id==='ev-q'){q=ev.target.value;const p=ev.target.selectionStart;render();const n=$('ev-q');n.focus();n.setSelectionRange(p,p)}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='ev-w'&&view?.k==='play')document.querySelector('[data-ev="answ"]')?.click()});
+return {open};
+})();
+
 boot();
 }
+</script>
+<script>/* App cài trên điện thoại (PWA): chạy được cả khi mất mạng sau lần mở đầu */
+if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
