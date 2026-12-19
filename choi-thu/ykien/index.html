@@ -219,12 +219,12 @@ body.hasad .app{padding-bottom:150px}body.hasad #fab{bottom:calc(148px + env(saf
 :root[data-ring=b]{--co:#b0500a;--co2:light-dark(#fdecdc,#38261a)}:root[data-ring=w]{--co:#2563a6;--co2:light-dark(#e4eefa,#1d2a3a)}:root[data-ring=m]{--co:#2b6f61;--co2:light-dark(#e3f1ec,#1b2e29)}
 body{font-size:17px}.mut{font-size:15px}
 header{transition:background .25s}
-nav{grid-template-columns:repeat(6,minmax(0,1fr));padding-left:2px;padding-right:2px}
-nav button{font-size:11.5px;font-weight:700;line-height:1.15;text-align:center;letter-spacing:-.2px;color:var(--mut);position:relative;min-height:58px}
+nav{grid-template-columns:repeat(7,minmax(0,1fr));padding-left:2px;padding-right:2px}
+nav button{font-size:11px;font-weight:700;line-height:1.15;text-align:center;letter-spacing:-.3px;color:var(--mut);position:relative;min-height:58px}
 nav button svg{width:26px;height:26px}
 nav button.on{color:light-dark(var(--rc),#fff)}
 nav button.on::before{content:"";position:absolute;top:-6px;left:22%;right:22%;height:4px;border-radius:0 0 4px 4px;background:var(--rc)}
-nav button.on svg{background:color-mix(in srgb,var(--rc) 16%,transparent);border-radius:10px;width:40px;padding:2px 7px}
+nav button.on svg{background:color-mix(in srgb,var(--rc) 16%,transparent);border-radius:10px;width:38px;padding:2px 6px}
 .rband{display:flex;align-items:center;gap:8px;width:calc(100% + 32px);margin:-16px -16px 12px;padding:9px 16px;border:0;background:var(--co2);color:light-dark(var(--co),#fff);font-weight:800;font-size:17px;text-align:left;cursor:pointer;border-bottom:3px solid var(--co)}
 .rband span{font-size:20px}
 .rghi h1{font-size:25px;margin-bottom:2px}
@@ -4430,10 +4430,10 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-vcj
  if(d.vcprm!=null){const x=vcCtx(arg);if(!x)return;const l=vcPlanOf(x).slice();l.splice(+d.vcprm,1);vcPlanSave(x,l);render();return}});
 function vcGrab(){const v=s=>$(s)?.value;if($('#vcpn'))vcPF.n=v('#vcpn');if($('#vcpw'))vcPF.dow=+v('#vcpw');if($('#vcpd'))vcPF.d=v('#vcpd');if($('#vcph'))vcPF.h=+v('#vcph');if($('#vcpm'))vcPF.m=v('#vcpm')}
 /* ===== Giao diện 4 vòng quan hệ (MH-01 mới, MH-55 Thêm, MH-56 Khảo sát có thưởng) =====
- Trang chủ xoay quanh 4 vòng: Gia đình (giữa) → Họ hàng → Bạn thân → Đồng nghiệp. Thanh dưới: 4 vòng + Thêm.
+ Trang chủ xoay quanh 4 vòng: Gia đình (giữa) → Họ hàng → Bạn thân → Đồng nghiệp. Thanh dưới: Bản thân, 4 vòng, Thế giới + Thêm.
  Mỗi vòng một màu: thanh trên cùng, nút chính, dải tên vòng đổi theo vòng đang ở. Tiện ích chung (khảo sát, hỏi nhanh, vòng quay, thuê đồ…) nằm trong Thêm
  và có lối tắt ngay trong từng vòng. Không quảng cáo ở trang chủ và trong 4 vòng. */
-Object.assign(I18N.vi,{rg_s:'Bản thân',rg_f:'Gia đình',rg_c:'Họ hàng',rg_b:'Bạn thân',rg_w:'Đồng nghiệp',rg_m:'Thêm',nav_more:'Thêm',rg_home:'Trang chủ',
+Object.assign(I18N.vi,{rg_s:'Bản thân',rg_f:'Gia đình',rg_c:'Họ hàng',rg_b:'Bạn thân',rg_w:'Đồng nghiệp',rg_m:'Thêm',nav_more:'Thêm',nav_g:'Thế giới',rg_home:'Trang chủ',
  rg_hi_m:'Chào buổi sáng',rg_hi_a:'Chào buổi chiều',rg_hi_e:'Chào buổi tối',rg_lunar:'âm lịch {d}/{m}',
  rg_today:'Hôm nay',rg_today_none:'Hôm nay chưa có gì cần nhắc. Mọi người bình an 🌿',rg_today_more:'Xem thêm {n} việc',rg_today_less:'Thu gọn',
  rg_rings:'Các vòng của bạn',rg_rings_s:'Bản thân ở giữa: mình khỏe, mình vui thì mới chăm lo được cho người thân, rồi lan ra tới thế giới rộng lớn. Chạm vào một vòng để vào vòng đó.',
@@ -4451,7 +4451,7 @@ Object.assign(I18N.vi,{rg_s:'Bản thân',rg_f:'Gia đình',rg_c:'Họ hàng',rg
  mo_rw:'Đổi quà',mo_rw_s:'Dùng điểm đổi phiếu quà',mo_fr:'Nhóm chat & thử thách',mo_fr_s:'Điểm danh, câu hỏi mỗi ngày, nhóm chat',
  mo_shop:'Chọn mua đồ',mo_shop_s:'Phối sẵn 3 bộ theo ngân sách',mo_me:'Tài khoản',mo_me_s:'Điểm, ví, lịch sử, cài đặt',mo_pf:'Hồ sơ của tôi',mo_pf_s:'Sinh nhật, sở thích, ước mơ',
  sv_t:'Khảo sát có thưởng',fr_t:'Nhóm chat & thử thách'});
-Object.assign(I18N.en,{rg_s:'Myself',rg_f:'Family',rg_c:'Clan',rg_b:'Close friends',rg_w:'Colleagues',rg_m:'More',nav_more:'More',rg_home:'Home',
+Object.assign(I18N.en,{rg_s:'Myself',rg_f:'Family',rg_c:'Clan',rg_b:'Close friends',rg_w:'Colleagues',rg_m:'More',nav_more:'More',nav_g:'World',rg_home:'Home',
  rg_hi_m:'Good morning',rg_hi_a:'Good afternoon',rg_hi_e:'Good evening',rg_lunar:'lunar {d}/{m}',
  rg_today:'Today',rg_today_none:'Nothing to remind today. Everyone is well 🌿',rg_today_more:'Show {n} more',rg_today_less:'Show less',
  rg_rings:'Your circles',rg_rings_s:'You are at the centre: when you are well and happy you can care for others. Tap a circle to step in.',
@@ -4482,9 +4482,9 @@ const rgGo={s:'data-go="self"',f:'data-fhome',c:'data-clhome',b:'data-bfhome',w:
 const RG_ICON={s:'<circle cx="12" cy="12" r="8.5"/><path d="M12 16.5v-5M12 11.5c0-2.5 2-4 4.2-4-.1 2.5-1.8 4-4.2 4zM12 13c0-2-1.6-3.2-3.4-3.2.1 2 1.4 3.2 3.4 3.2z"/>',f:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M12 18s-3.5-2-3.5-4.2a1.8 1.8 0 0 1 3.5-.6 1.8 1.8 0 0 1 3.5.6C15.5 16 12 18 12 18z"/>',
  c:'<path d="M12 21v-7"/><circle cx="12" cy="8" r="5"/><circle cx="6" cy="13" r="3"/><circle cx="18" cy="13" r="3"/>',
  b:'<circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="8" r="3.2"/><path d="M2.5 19c.8-4.5 10.2-4.5 11 0M10.5 19c.8-4.5 10.2-4.5 11 0"/>',
- w:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',m:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'};
+ w:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',g:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z"/>',m:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'};
 {const _n=renderNav;renderNav=function(){_n();const r=ringOf();document.documentElement.dataset.ring=r||'h';
- $('#nav').innerHTML=['s','f','c','b','w','m'].map(k=>`<button ${rgGo[k]} class="${r===k?'on':''}" style="--rc:${RG[k].c}" ${r===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${RG_ICON[k]}</svg>${t(k==='m'?'nav_more':'rg_'+k)}</button>`).join('');
+ $('#nav').innerHTML=['s','f','c','b','w','g','m'].map(k=>`<button ${rgGo[k]} class="${r===k?'on':''}" style="--rc:${RG[k].c}" ${r===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${RG_ICON[k]}</svg>${t(k==='m'?'nav_more':k==='g'?'nav_g':'rg_'+k)}</button>`).join('');
  const city=$('#citySel');if(city&&!['sv','survey','res','create','rent','ritem','rnew','rmine','me'].includes(view))city.remove();
  const sp=$('#hdr>span');if(sp&&['s','f','c','b','w','g'].includes(r))sp.querySelector('.chip.y')?.remove();
  if(sp&&view!=='home')sp.insertAdjacentHTML('afterbegin',`<button class="chip" data-go="home" aria-label="${esc(t('rg_home'))}">🏠${$('#citySel')?'':' '+t('rg_home')}</button>`);
