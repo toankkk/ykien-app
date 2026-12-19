@@ -229,15 +229,15 @@ img{display:block}
 @media (orientation:portrait) and (max-width:820px){body:not(.norot) #rot{display:grid}}
 /* ---------- Khảo sát · Ý kiến (ghép từ app Ýkiến) ---------- */
 #p-vote{top:70px;height:948px}
-#v-tabs{left:24px;top:22px;right:24px;display:flex;gap:18px}
+#v-tabs,#q-tabs{left:24px;top:22px;right:24px;display:flex;gap:18px}
 .vtab{position:relative;flex:1;height:78px;font-size:32px;border-style:solid;border-width:0 30px;border-image:url(img/tab-off.webp) 0 30 fill / 0 30px stretch}
 .vtab.on{border-image-source:url(img/tab-green.webp)}
 .vtab em,.vbadge{position:absolute;min-width:46px;height:46px;padding:0 10px;border-radius:23px;background:#ff3d5a;border:3px solid #fff;font-style:normal;font-size:26px;line-height:40px;text-align:center;color:#fff}
 .vtab em{right:-34px;top:-14px}
 .vbadge{left:150px;top:396px;z-index:2;pointer-events:none}
-#v-box{left:20px;top:120px;width:1453px;bottom:22px;background:#231a60;border-radius:16px;overflow:hidden;border:3px solid #1a1250}
-#v-cnt{position:absolute;inset:0;overflow-y:auto;padding:22px 28px 30px;scrollbar-width:thin;scrollbar-color:#4c6fe0 #18104a}
-#v-cnt .ptext{font-size:30px}
+#v-box,#q-box{left:20px;top:120px;width:1453px;bottom:22px;background:#231a60;border-radius:16px;overflow:hidden;border:3px solid #1a1250}
+#v-cnt,#q-cnt{position:absolute;inset:0;overflow-y:auto;padding:22px 28px 30px;scrollbar-width:thin;scrollbar-color:#4c6fe0 #18104a}
+#v-cnt .ptext,#q-cnt .ptext{font-size:30px}
 .vhd{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px;font-size:28px;font-weight:600;color:#d8d4ff}
 .vhd b{color:var(--hi)}
 .vpill{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 20px;border-radius:26px;background:#1b1458;font-size:28px;color:var(--hi);white-space:nowrap}
@@ -288,6 +288,32 @@ img{display:block}
 .vsm .vbar{margin:6px 0}.vsm .vbar .tt{font-size:28px}.vsm .vbar .k{height:16px;margin-top:2px}
 .vtimer{font-size:60px;text-align:center;color:var(--cy)}
 .vtimer.low{color:#ff8a8a}
+/* ---------- HolaQuiz ---------- */
+#p-quiz{top:70px;height:948px}
+.hrow{display:grid;grid-template-columns:70px 70px minmax(0,1fr) 190px 170px;align-items:center;gap:16px;padding:8px 18px;margin-bottom:10px;border-radius:16px;background:#2f2a86;border:3px solid #3a3f9a;font-size:30px}
+.hrow.me{background:#4a2f8a;border-color:var(--hi)}
+.hrow .rk{width:64px;height:66px;display:grid;place-items:center;background:center/100% 100% no-repeat;font-size:30px;color:var(--cy)}
+.hrow .av{width:64px;height:64px;border-radius:50%;overflow:hidden;border:3px solid #f2c445}.hrow .av svg{width:100%;height:100%;display:block}
+.hrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .ok{color:#7dff6a}.hrow .tm{display:flex;align-items:center;gap:8px;color:#d8d4ff;font-size:26px}.hrow .tm img{width:36px}
+.hstars{display:inline-flex;gap:4px}.hstars img{width:40px}
+.hsm{height:60px;padding:0 22px;border-radius:30px;background:#1b1458;border:3px solid #4c6fe0;font-size:26px;white-space:nowrap}
+.hsm:hover{filter:brightness(1.2)}.hsm.r{border-color:#ff7a8a;color:#ffb3bd}
+.hact{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.vcard .hact{flex-direction:column}
+.hlb{display:block;font-size:28px;color:#bfe9ff;margin:16px 0 8px}
+.hin{width:100%;height:72px;font:600 30px "Baloo 2",system-ui,sans-serif;color:#fff;background:#1b1458;border:3px solid #4c6fe0;border-radius:14px;padding:0 16px}
+.hin:focus{outline:4px solid var(--cy)}
+.hchips{display:flex;gap:14px;flex-wrap:wrap}.hchips .chip{min-width:170px}
+.hans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px}
+.hansr{display:flex;gap:12px;align-items:center;font-size:32px}.hansr b{color:var(--hi);width:30px}
+.hok{flex:none;min-width:130px;height:66px;border-radius:33px;background:#1b1458;border:3px solid #4c6fe0;font-size:26px}
+.hok.on{background:#1f7a3a;border-color:#7dff6a}
+.hqh{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+.hans2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;font-size:28px;color:#d8d4ff}.hans2 .g{color:#7dff6a}
+.hrev{display:grid;gap:4px;padding:10px 0;border-bottom:2px solid #3a3f9a;font-size:27px}.hrev .g{color:#7dff6a}.hrev .r{color:#ff9aa8}
+.hmail{display:grid;gap:2px;font-size:27px;padding:10px 0;border-bottom:2px solid #3a3f9a;color:#e8e6ff}.hmail span{font-size:22px;color:#a9b4ff}.hmail.new{color:var(--hi)}
+.vpill img{object-fit:contain}
 /* ---------- Chơi với người thân: các vòng quan hệ của Ýkiến ---------- */
 #b-ring{left:1060px;top:892px;width:500px;height:104px;border-radius:52px;background:linear-gradient(#ff9f6b,#d9503a);border:4px solid #ffd2b8;box-shadow:0 0 0 4px #5a1d2e,0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;gap:14px;padding:0 20px 0 12px;font-size:31px;white-space:nowrap;font-weight:800;letter-spacing:.5px}
 #b-ring svg{width:80px;height:80px;flex:none}
@@ -369,7 +395,7 @@ img{display:block}
   <button class="ab sq" id="b-vote" data-y="open" aria-label="Khảo sát"><svg viewBox="0 0 92 84" aria-hidden="true"><rect x="20" y="8" width="54" height="70" rx="8" fill="#ff5d6c" transform="rotate(-8 47 43)"/><rect x="24" y="10" width="48" height="64" rx="6" fill="#fff" transform="rotate(-8 47 43)"/><circle cx="46" cy="32" r="12" fill="#3cc76b"/><path d="M40 32l4 4 8-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="32" y="52" width="30" height="4" rx="2" fill="#c9c9e0" transform="rotate(-8 47 54)"/><rect x="33" y="60" width="24" height="4" rx="2" fill="#c9c9e0" transform="rotate(-8 45 62)"/></svg><span class="t">KHẢO SÁT</span></button>
   <div class="ab vbadge" id="v-badge"></div>
   <button class="ab sq" id="b-event" data-toast="event"><img src="img/ico-event.webp" alt=""><span class="t">SÁNG TẠO</span></button>
-  <button class="ab sq" id="b-quiz" data-toast="quiz"><svg viewBox="0 0 92 84" aria-hidden="true"><rect x="6" y="6" width="46" height="38" rx="10" fill="#ffb52e"/><path d="M16 44l-4 12 14-12" fill="#ffb52e"/><text x="29" y="36" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">Q</text><rect x="40" y="34" width="46" height="38" rx="10" fill="#ff5d6c"/><path d="M76 72l4 10-14-10" fill="#ff5d6c"/><text x="63" y="63" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">A</text></svg><span class="t">HOLAQUIZ</span></button>
+  <button class="ab sq" id="b-quiz" data-h="open"><svg viewBox="0 0 92 84" aria-hidden="true"><rect x="6" y="6" width="46" height="38" rx="10" fill="#ffb52e"/><path d="M16 44l-4 12 14-12" fill="#ffb52e"/><text x="29" y="36" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">Q</text><rect x="40" y="34" width="46" height="38" rx="10" fill="#ff5d6c"/><path d="M76 72l4 10-14-10" fill="#ff5d6c"/><text x="63" y="63" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">A</text></svg><span class="t">HOLAQUIZ</span></button>
 
   <img class="ab" id="h-logo" src="img/logo-text.webp" alt="Nhanh và Đúng – Đấu trí so tài">
   <div class="ab" id="h-rankbar2"></div>
@@ -435,6 +461,12 @@ img{display:block}
 <div class="pop" id="p-vote" role="dialog" aria-modal="true" aria-labelledby="p-vote-h">
   <div class="body"><div class="ab" id="v-tabs"></div><div class="ab" id="v-box"><div id="v-cnt"></div></div></div>
   <div class="head t" id="p-vote-h">KHẢO SÁT · Ý KIẾN</div>
+  <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
+</div>
+
+<div class="pop" id="p-quiz" role="dialog" aria-modal="true" aria-labelledby="p-quiz-h">
+  <div class="body"><div class="ab" id="q-tabs"></div><div class="ab" id="q-box"><div id="q-cnt"></div></div></div>
+  <div class="head t" id="p-quiz-h">HOLAQUIZ</div>
   <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
 </div>
 
@@ -598,7 +630,7 @@ $('s3').onclick=()=>{smallKind='';small('KHÁC MÁY CHỦ THẬT Ở ĐÂU?',`<d
 <li>Máy chủ thật chỉ cho bot vào phòng Liên tiếp. Ở đây bot vào mọi phòng.</li>
 <li>Vàng, 50/50, Cứu mạng chỉ lưu trên trình duyệt này.</li>
 <li>Khảo sát và Chơi với người thân dùng dữ liệu mẫu, chỉ lưu trên trình duyệt này. Bản thật cần máy chủ và tài khoản chung với Ýkiến.</li>
-<li>Cửa hàng, Tạo sự kiện, Chat, ảnh đại diện thật chưa có.</li></ul></div>`,[['back','y','QUAY LẠI']])};
+<li>HolaQuiz chạy đủ theo kịch bản nhưng người chơi khác là bot, quiz và vàng chỉ lưu trên trình duyệt này.</li><li>Cửa hàng, Tạo sự kiện, Chat, ảnh đại diện thật chưa có.</li></ul></div>`,[['back','y','QUAY LẠI']])};
 
 // ===== Phòng chơi =====
 function mkPlayer(name,isBot,i){return{id:isBot?'b'+i:'me',name,isBot,color:COLORS[i%6],botStar:ST.botStar,botCat:-1,currentGold:0,currentCorrect:0,currentStreak:0,oldStreak:0,timeAnswer:0,totalTime:0,answer:'',isSaved:false,currentHelp:0,currentSave:0,out:false,wallet:200}}
@@ -1159,6 +1191,228 @@ return {open,play,pick,refresh:paint,again:()=>play(last)};
 })();
 
 $('s2').onclick=$('r-x').onclick=()=>{lobby();Y.afterMatch()};
+/* ===== HolaQuiz: làm theo kịch bản NvD (sheet HolaQuiz) và luật quiz của máy chủ cũ (quiz.service.ts) =====
+ - Danh sách Quiz: quiz người khác tạo, còn hạn, có câu hỏi. Mỗi người làm 1 lần.
+ - Thực hiện Quiz: từng câu (thời gian = số sao x 10 giây như trận thường), gửi đáp án ở câu cuối, nhận kết quả + BXH.
+ - Xếp hạng: nhiều câu đúng hơn đứng trên, bằng nhau thì tổng thời gian ít hơn đứng trên.
+ - Quiz của tôi / Tạo / Thông tin / BXH / Xóa quiz / Thêm, sửa, xóa câu hỏi (chỉ sửa được trước giờ bắt đầu).
+ - Phí theo Sứ giả: Học Việc 0 lượt miễn phí/ngày, Trái Đất 1, Mặt Trời 2, Ngân Hà 3, Vũ Trụ 4; hết lượt thì 100 vàng/lần tạo.
+   Người tạo nạp thêm quỹ thưởng. Hết hạn: quỹ chia đều cho tối đa 10 người đứng đầu BXH, phần dư về người tạo;
+   không ai tham gia thì hoàn quỹ cho người tạo. Xóa quiz đang mở: hoàn quỹ, không hoàn phí tạo. */
+const H=(()=>{
+const KEY='nvd-holaquiz';
+const AMB=['Sứ giả Học Việc','Sứ giả Trái Đất','Sứ giả Mặt Trời','Sứ giả Ngân Hà','Sứ giả Vũ Trụ'];
+const AMBIMG=['av-normal','av-earth','av-sun','av-galaxy','av-universe'];
+const FEE=100,TOP=10,HR=36e5,MIN=6e4;
+const QN=['Minh Thư','Tuấn Kiệt','Bảo Ngọc','Hoàng Long','Thu Hà','Quốc Anh','Mai Chi','Đức Huy','Khánh Linh','Gia Bảo','Ngọc Ánh','Thanh Tùng','Phương Thảo','Hải Đăng','Lan Anh','Trung Kiên','Hồng Nhung','Văn Nam','Thùy Dung','Anh Khoa','Diệu Linh','Minh Quân','Yến Nhi','Công Vinh'];
+const THEMES=[['Đố vui Lịch sử Việt Nam','LICH_SU'],['Vòng quanh thế giới','DIA_LY, DU LICH'],['Âm nhạc và phim ảnh','AM_NHAC, PHIM'],['Khoa học quanh ta','KHOA_HOC TU NHIEN'],['Thể thao 24h','THE_THAO'],['Văn học Việt Nam','VAN_HOC, NGHE THUAT'],['English Quiz','TIENG_ANH'],['Toán vui mỗi ngày','TOAN_HOC'],['Văn hoá, phong tục','VAN_HOA, XA HOI']];
+const num=n=>n.toLocaleString('vi-VN');
+const gimg='<img src="img/gold.webp" alt="vàng">';
+const LT='ABCD';
+const THUMB=c=>`<svg viewBox="0 0 92 84" aria-hidden="true"><rect x="6" y="6" width="46" height="38" rx="10" fill="${c}"/><path d="M16 44l-4 12 14-12" fill="${c}"/><text x="29" y="36" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">Q</text><rect x="40" y="34" width="46" height="38" rx="10" fill="#ff5d6c"/><path d="M76 72l4 10-14-10" fill="#ff5d6c"/><text x="63" y="63" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">A</text></svg>`;
+let S,tab='list',view=null,play=null,tmr=null,flash='';
+
+const now=()=>Date.now()+S.off;
+const dayStr=()=>new Date(now()).toLocaleDateString('sv');
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(!S||S.v!==1)S={v:1,off:0,amb:0,day:'',free:0,seq:0,quizzes:[],mail:[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function daily(){if(S.day!==dayStr()){S.day=dayStr();S.free=S.amb}} // lượt tạo miễn phí mỗi ngày = cấp sứ giả
+const byId=id=>S.quizzes.find(q=>q.id===id);
+const st=q=>now()<q.start?'soon':now()>=q.end?'end':'live';
+const ranked=q=>[...q.plays].sort((a,b)=>b.ok-a.ok||a.t-b.t);
+const myPlay=q=>q.plays.find(p=>p.me);
+const secs=q=>q.qs.reduce((a,x)=>a+x.s*10,0);
+const mmss=ms=>{const s=Math.round(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function dur(ms){ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/HR),m=d||h?Math.floor(ms%HR/MIN):Math.ceil(ms%HR/MIN);
+ return d?`${d} ngày ${h} giờ`:h?`${h} giờ ${m} phút`:`${Math.max(1,m)} phút`}
+const when=t=>{const d=new Date(t);return d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' '+d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})};
+const fromDB=q=>({c:q[1].replace(/\s*;\s*/g,' ').trim(),a:[...q[2]],r:q[4],s:Math.max(1,Math.min(5,q[3]||1))});
+function mail(m){S.mail.unshift({t:now(),m,read:false});S.mail=S.mail.slice(0,30)}
+
+// ---------- người chơi khác (bot) tham gia quiz ----------
+function botPlay(q,name){const skill=.35+Math.random()*.5;let ok=0,t=0;
+ for(const x of q.qs){if(Math.random()<skill)ok++;t+=Math.round((1.5+Math.random()*(x.s*10*.75-1.5))*1000)}
+ return {name,bot:true,color:pick(COLORS),ok,t}}
+function addBots(q,target){const used=new Set(q.plays.map(p=>p.name));
+ while(q.plays.filter(p=>p.bot).length<target){const free=QN.filter(n=>!used.has(n));if(!free.length)break;const n=pick(free);used.add(n);q.plays.push(botPlay(q,n))}}
+function mkBotQuiz(endIn,reward,ago){const th=THEMES[S.seq%THEMES.length];S.seq++;
+ const ci=DB.cats.findIndex(c=>c.key===th[1]);const pool=(ci>=0&&DB.byCat[ci].length>=8)?DB.byCat[ci]:DB.q.filter(q=>DB.cats[q[0]].key!=='HINH_ANH');
+ const qs=[],used=new Set();while(qs.length<8){const q=pick(pool);if(used.has(q))continue;used.add(q);qs.push(fromDB(q))}
+ const t=now();const q={id:'b'+S.seq+'-'+t,mine:false,name:th[0],host:{name:pick(QN),color:pick(COLORS)},color:pick(['#ffb52e','#43e6ff','#45e06a','#c38bff','#ff9f43']),
+  reward,start:t-ago,end:t+endIn,created:t-ago,qs,plays:[],rate:.5+Math.random()*1.5,base:3+rnd(7),settled:false};
+ addBots(q,q.base);return q}
+function seed(){
+ if(!S.quizzes.some(q=>!q.mine)){[[25*MIN,300,2*HR],[3*HR,500,5*HR],[10*HR,200,HR],[26*HR,1000,20*HR],[3*864e5,800,30*MIN]].forEach(a=>S.quizzes.push(mkBotQuiz(...a)))}
+}
+
+// ---------- cập nhật theo thời gian: bot vào làm, quiz hết hạn thì chia thưởng ----------
+function settle(q){q.settled=true;const all=ranked(q),rk=all.slice(0,TOP),me=myPlay(q);
+ if(!rk.length){if(q.mine){W.gold+=q.reward;mail(`Hoàn trả quỹ thưởng: quiz "${q.name}" không ai tham gia, +${num(q.reward)} vàng.`)}return}
+ const share=Math.floor(q.reward/rk.length),left=q.reward-share*rk.length;
+ if(me){const i=rk.indexOf(me);if(i>=0){W.gold+=share;mail(`Phần thưởng tham gia quiz "${q.name}": bạn hạng ${i+1}/${all.length}, +${num(share)} vàng.`)}
+  else mail(`Quiz "${q.name}" đã kết thúc: bạn hạng ${all.indexOf(me)+1}/${all.length}, chưa vào top ${TOP} nên chưa có thưởng.`)}
+ if(q.mine){mail(`Quiz "${q.name}" của bạn đã kết thúc: ${all.length} người tham gia, ${rk.length} người top đầu nhận ${num(share)} vàng mỗi người.`+(left?` Vàng thừa +${num(left)} trả về ví bạn.`:''));if(left)W.gold+=left}}
+function tick(){daily();seed();const t=now();
+ for(const q of S.quizzes){
+  if(!q.settled&&t>=q.end){
+   if(q.qs.length)addBots(q,botTarget(q,q.end));settle(q)}
+  else if(!q.settled&&t>=q.start&&q.qs.length)addBots(q,botTarget(q,t))}
+ // bỏ quiz bot đã kết thúc quá 1 ngày, luôn giữ khoảng 5 quiz đang mở
+ S.quizzes=S.quizzes.filter(q=>q.mine||!q.settled||t-q.end<864e5);
+ while(S.quizzes.filter(q=>!q.mine&&!q.settled).length<5)S.quizzes.push(mkBotQuiz((2+rnd(70))*HR,pick([200,300,500,800,1000]),rnd(6)*HR+10*MIN));
+ save();saveW()}
+function botTarget(q,t){const h=Math.max(0,(t-q.start)/HR);return q.mine?Math.min(12,Math.floor(h*2)+(h>0?1:0)):Math.min(20,q.base+Math.floor(h*q.rate))}
+
+// ---------- khung chung ----------
+function open(t){if(!DB)return;load();tick();if(t)tab=t;view=null;stopT();render();openPopEl('p-quiz')}
+function stopT(){clearInterval(tmr);tmr=null}
+function render(){tick();
+ const others=S.quizzes.filter(q=>!q.mine&&st(q)!=='end'&&q.qs.length);
+ const n1=others.filter(q=>!myPlay(q)&&st(q)==='live').length,n2=S.mail.filter(m=>!m.read).length;
+ $('q-tabs').innerHTML=[['list','DANH SÁCH QUIZ',n1],['mine','QUIZ CỦA TÔI',0],['mail','HỘP THƯ QUIZ',n2]].map(([k,l,n])=>`<button class="vtab t${tab===k?' on':''}" data-h="tab" data-i="${k}">${l}${n?`<em>${n}</em>`:''}</button>`).join('');
+ const c=$('q-cnt');const fl=flash?`<div class="vsec" style="text-align:center;border-color:#45e06a"><div class="vwin t" style="font-size:36px">${esc(flash)}</div></div>`:'';flash='';
+ const v=view?.k;
+ c.innerHTML=fl+(v==='pre'?preView():v==='play'?playView():v==='res'?resView():v==='board'?boardView():v==='new'?newView():v==='info'?infoView():v==='edit'?editView():v==='del'?delView():v==='delq'?delqView():tab==='mine'?mineView():tab==='mail'?mailView():listView());
+ c.scrollTop=0;
+ const b=$('q-badge');if(b){b.textContent=n1;b.style.display=n1?'':'none'}
+}
+const back=(lbl,to)=>`<div class="vstep"><button class="lnk" data-h="${to||'home'}">‹ ${lbl}</button></div>`;
+const clock=`<div style="text-align:center;margin-top:18px"><button class="lnk" data-h="ff" data-i="1">⏭ Tua nhanh 1 giờ</button>&nbsp;&nbsp;&nbsp;<button class="lnk" data-h="ff" data-i="24">⏭ Tua nhanh 1 ngày</button><div class="ptext" style="font-size:22px;color:#a9b4ff">(chỉ có ở bản thử, để xem quiz bắt đầu, kết thúc và chia thưởng)</div></div>`;
+function stTxt(q){const s=st(q);return s==='soon'?`<span class="vpill c">Bắt đầu sau ${dur(q.start-now())}</span>`:s==='live'?`<span class="vpill g">Còn ${dur(q.end-now())}</span>`:`<span class="vpill r">Đã kết thúc</span>`}
+
+// ---------- Danh sách Quiz ----------
+function listView(){
+ const qs=S.quizzes.filter(q=>!q.mine&&st(q)!=='end'&&q.qs.length).sort((a,b)=>a.end-b.end);
+ return `<div class="vhd"><span class="vpill">${gimg}${num(W.gold)}</span><span>Quiz do người chơi khác tạo. Mỗi quiz làm 1 lần, đứng top ${TOP} khi quiz kết thúc sẽ được chia quỹ thưởng.</span></div>`+
+ (qs.length?qs.map(q=>{const p=myPlay(q),r=p?ranked(q).indexOf(p)+1:0;return `<button class="vcard t${p?' done':''}" data-h="pre" data-i="${q.id}"><span class="vthumb" style="background:#2a1f6d">${THUMB(q.color)}</span><span><h3>${esc(q.name)}</h3><span class="vmeta"><span>Tạo bởi ${esc(q.host.name)}</span><span>${q.qs.length} câu</span><span>${q.plays.length} người đã làm</span></span><span style="display:flex;gap:10px;margin-top:8px">${stTxt(q)}</span></span>${p?`<span class="vpill g">Đã làm · hạng ${r}</span>`:`<span class="vpill">${gimg}Quỹ ${num(q.reward)}</span>`}</button>`}).join(''):'<div class="ptext t">Chưa có quiz nào đang mở.</div>')+clock}
+function preView(){const q=byId(view.id);if(!q)return back('Danh sách');const s=st(q),p=myPlay(q);
+ return back('Danh sách')+`<div class="vsec" style="margin-top:14px"><h4>${esc(q.name)}</h4>
+ <div class="vhd" style="margin:6px 0"><span class="vpill">${gimg}Quỹ thưởng ${num(q.reward)}</span><span class="vpill c">${q.qs.length} câu · tối đa ${mmss(secs(q)*1000)}</span>${stTxt(q)}<span class="vpill">${q.plays.length} người đã làm</span></div>
+ <div class="ptext" style="font-size:27px"><ul><li>Tạo bởi <b>${esc(q.host.name)}</b>, mở từ ${when(q.start)} đến ${when(q.end)}.</li><li>Làm lần lượt từng câu. Mỗi câu có thời gian bằng số sao × 10 giây, như trận đấu thường.</li><li>Xếp hạng theo số câu đúng, bằng nhau thì ai tổng thời gian ít hơn đứng trên.</li><li>Mỗi người chỉ làm 1 lần. Khi quiz kết thúc, quỹ thưởng chia đều cho tối đa ${TOP} người đứng đầu và gửi vào hộp thư quiz.</li></ul></div>
+ <div class="vbtns">${p?`<button class="ibtn g" data-h="res" data-i="${q.id}"><span>KẾT QUẢ</span></button>`:s==='live'?`<button class="ibtn g" data-h="go" data-i="${q.id}"><span>BẮT ĐẦU</span></button>`:`<span class="vpill c">Quiz chưa bắt đầu</span>`}<button class="ibtn y" data-h="board" data-i="${q.id}"><span>XEM BXH</span></button></div></div>`}
+
+// ---------- Thực hiện Quiz ----------
+function go(id){const q=byId(id);if(!q||myPlay(q)||st(q)!=='live'||!q.qs.length)return;play={id,i:0,ans:[],tm:[]};view={k:'play'};ask()}
+function ask(){play.t0=performance.now();play.lock=false;render();stopT();
+ tmr=setInterval(()=>{const q=byId(play.id),lim=q.qs[play.i].s*10000,left=lim-(performance.now()-play.t0);const e=$('h-tm');
+  if(e){e.textContent=Math.max(0,Math.ceil(left/1000));e.classList.toggle('low',left<=3000)}if(left<=0)choose(0)},200)}
+function playView(){const q=byId(play.id),x=q.qs[play.i],n=q.qs.length;
+ return `<div class="vstep"><span>${esc(q.name)}</span></div>
+ <div class="vstep" style="margin-top:12px"><b>Câu ${play.i+1}/${n}</b><span class="vprog"><i style="width:${play.i/n*100}%"></i></span><span class="hstars" aria-label="${x.s} sao">${'<img src="img/star.webp" alt="">'.repeat(x.s)}</span></div>
+ <div class="vtimer t" id="h-tm">${x.s*10}</div>
+ <div class="vq t" style="margin-top:0">${esc(x.c)}</div>
+ <div class="vopts">${x.a.map((o,j)=>`<button class="vopt t" data-h="ans" data-i="${j+1}">${LT[j]}. ${esc(o)}</button>`).join('')}</div>`}
+function choose(a,el){if(!play||play.lock)return;play.lock=true;stopT();const q=byId(play.id);
+ play.ans[play.i]=a;play.tm[play.i]=Math.min(q.qs[play.i].s*10000,Math.round(performance.now()-play.t0));el&&el.classList.add('on');
+ setTimeout(()=>{play.i++;if(play.i>=q.qs.length)submit();else ask()},a?260:0)}
+function submit(){const q=byId(play.id);if(!q)return;tick();
+ if(myPlay(q)){view={k:'res',id:q.id};render();return}
+ const ok=q.qs.reduce((s,x,i)=>s+(play.ans[i]===x.r?1:0),0),t=play.tm.reduce((a,b)=>a+b,0);
+ q.plays.push({name:'Bạn',me:true,color:COLORS[0],ok,t,ans:[...play.ans]});play=null;save();view={k:'res',id:q.id};render()}
+function rows(q,limit){const all=ranked(q),top=all.slice(0,limit||TOP),me=myPlay(q),mi=me?all.indexOf(me):-1;
+ const row=(p,i)=>`<div class="hrow t${p.me?' me':''}"><span class="rk" style="background-image:url(img/${i<3?'r'+(i+1):'rn'}.webp)">${i<3?'':i+1}</span><span class="av">${face(p.color,!!p.bot)}</span><span class="nm">${esc(p.name)}</span><span class="ok">${p.ok}/${q.qs.length} đúng</span><span class="tm"><img src="img/time.webp" alt="Tổng thời gian">${mmss(p.t)}</span></div>`;
+ return (top.length?top.map(row).join(''):'<div class="ptext t">Chưa có ai tham gia.</div>')+(mi>=TOP?`<div class="ptext" style="text-align:center;font-size:26px">…</div>`+row(me,mi):'')}
+function resView(){const q=byId(view.id);if(!q)return back('Danh sách');const p=myPlay(q);if(!p)return preView();
+ const all=ranked(q),r=all.indexOf(p)+1,s=st(q),share=Math.floor(q.reward/Math.min(TOP,all.length));
+ return back('Danh sách')+`<div class="vsec" style="margin-top:14px;text-align:center"><h4>${esc(q.name)}</h4>
+ <div class="vwin t">Đúng ${p.ok}/${q.qs.length} câu · ${mmss(p.t)}</div>
+ <div class="ptext t">Bạn đang hạng <b style="color:var(--hi)">${r}/${all.length}</b>. ${s==='end'?(r<=TOP?`Quiz đã kết thúc, bạn nhận ${num(share)} vàng (xem hộp thư quiz).`:`Quiz đã kết thúc, bạn chưa vào top ${TOP}.`):(r<=TOP?`Nếu giữ được top ${TOP} đến khi quiz kết thúc (còn ${dur(q.end-now())}), bạn nhận khoảng ${num(share)} vàng.`:`Cần vào top ${TOP} khi quiz kết thúc để được chia quỹ ${num(q.reward)} vàng.`)}</div></div>
+ <div class="vsec"><h4>Bảng xếp hạng quiz</h4>${rows(q)}</div>
+ <div class="vsec"><h4>Đáp án của bạn</h4>${q.qs.map((x,i)=>{const a=p.ans?.[i];return `<div class="hrev"><b>${i+1}. ${esc(x.c)}</b><span class="${a===x.r?'g':'r'}">${a===x.r?'✓':'✗'} Bạn chọn: ${a?LT[a-1]+'. '+esc(x.a[a-1]):'hết giờ'}${a===x.r?'':` · Đáp án: ${LT[x.r-1]}. ${esc(x.a[x.r-1])}`}</span></div>`}).join('')}</div>
+ <div class="vbtns"><button class="ibtn y" data-h="home"><span>DANH SÁCH</span></button></div>`}
+function boardView(){const q=byId(view.id);if(!q)return back('Quay lại');
+ return back(view.from==='mine'?'Quiz của tôi':'Quay lại',view.from==='mine'?'home':'pre2')+`<div class="vsec" style="margin-top:14px"><h4>BXH · ${esc(q.name)}</h4><div class="vhd" style="margin:4px 0 14px">${stTxt(q)}<span class="vpill">${q.plays.length} người tham gia</span><span class="vpill">${gimg}Quỹ ${num(q.reward)} chia top ${TOP}</span></div>${rows(q)}</div>`}
+
+// ---------- Quiz của tôi ----------
+function cost(){daily();return S.amb>0&&S.free>0?0:FEE}
+function mineView(){const mine=S.quizzes.filter(q=>q.mine).sort((a,b)=>b.created-a.created);
+ return `<div class="vhd"><span class="vpill">${gimg}${num(W.gold)}</span><span class="vpill c"><img src="img/${AMBIMG[S.amb]}.webp" alt="">${AMB[S.amb]}</span><span class="vpill g">Lượt tạo miễn phí hôm nay: ${S.amb?S.free+'/'+S.amb:'0'}</span><span class="vpill">Phí tạo lần tới: ${cost()?FEE+' vàng':'miễn phí'}</span></div>
+ <div class="vbtns" style="margin:0 0 22px"><button class="ibtn g" data-h="new"><span>TẠO QUIZ</span></button></div>`+
+ (mine.length?mine.map(q=>`<div class="vcard t${st(q)==='end'?' done':''}"><span class="vthumb" style="background:#2a1f6d">${THUMB(q.color)}</span><span><h3>${esc(q.name)}</h3><span class="vmeta"><span>${q.qs.length} câu</span><span>${q.plays.length} người đã làm</span><span>Quỹ ${num(q.reward)} vàng</span></span><span style="display:flex;gap:10px;margin-top:8px">${stTxt(q)}${!q.qs.length&&st(q)!=='end'?'<span class="vpill r">Chưa có câu hỏi</span>':''}</span></span><span class="hact"><button class="hsm" data-h="info" data-i="${q.id}">ⓘ Thông tin</button><button class="hsm" data-h="board" data-i="${q.id}" data-f="mine">🏆 BXH</button><button class="hsm r" data-h="del" data-i="${q.id}">🗑 Xóa</button></span></div>`).join(''):'<div class="ptext t" style="text-align:center">Bạn chưa tạo quiz nào. Bấm TẠO QUIZ để bắt đầu.</div>')+
+ `<div class="vsec" style="margin-top:20px"><h4>Phí tạo quiz theo Sứ giả</h4><div class="ptext" style="font-size:26px">Học Việc: 0 lượt miễn phí mỗi ngày · Trái Đất: 1 · Mặt Trời: 2 · Ngân Hà: 3 · Vũ Trụ: 4. Hết lượt miễn phí thì 100 vàng mỗi lần tạo. Quỹ thưởng do người tạo tự nạp, chia đều cho top ${TOP} khi quiz kết thúc.</div>
+ <div class="orow" style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span class="ptext" style="font-size:24px;color:#a9b4ff">Đổi cấp để thử (bản thật theo cấp VIP):</span>${AMB.map((a,i)=>`<button class="chip t${S.amb===i?' on':''}" data-h="amb" data-i="${i}">${a.replace('Sứ giả ','')}</button>`).join('')}</div></div>`+clock}
+const STARTS=[[10*MIN,'10 phút'],[30*MIN,'30 phút'],[HR,'1 giờ'],[3*HR,'3 giờ'],[864e5,'1 ngày']];
+const LENS=[[HR,'1 giờ'],[6*HR,'6 giờ'],[864e5,'1 ngày'],[3*864e5,'3 ngày'],[7*864e5,'7 ngày']];
+const POOLS=[0,100,200,500,1000];
+function newView(){const f=view.f;const fee=cost(),tot=fee+f.reward;
+ return back('Quiz của tôi')+`<div class="vsec" style="margin-top:14px"><h4>Tạo quiz</h4>
+ <label class="hlb t" for="h-name">Tên quiz</label><input class="hin" id="h-name" maxlength="60" value="${esc(f.name)}" placeholder="Ví dụ: Đố vui cuối tuần">
+ <div class="hlb t">Quỹ thưởng (chia đều cho top ${TOP})</div><div class="hchips">${POOLS.map(p=>`<button class="chip t${f.reward===p?' on':''}" data-h="fset" data-f="reward" data-i="${p}">${p?num(p)+' vàng':'Không thưởng'}</button>`).join('')}</div>
+ <div class="hlb t">Bắt đầu sau (trước giờ này bạn thêm, sửa câu hỏi)</div><div class="hchips">${STARTS.map(([v,l])=>`<button class="chip t${f.start===v?' on':''}" data-h="fset" data-f="start" data-i="${v}">${l}</button>`).join('')}</div>
+ <div class="hlb t">Mở trong</div><div class="hchips">${LENS.map(([v,l])=>`<button class="chip t${f.len===v?' on':''}" data-h="fset" data-f="len" data-i="${v}">${l}</button>`).join('')}</div>
+ <div class="vhd" style="margin-top:18px"><span class="vpill c">${AMB[S.amb]}</span><span class="vpill">Phí tạo: ${fee?FEE+' vàng':'miễn phí (còn '+S.free+' lượt hôm nay)'}</span><span class="vpill">Quỹ thưởng: ${num(f.reward)}</span><span class="vpill${W.gold<tot?' r':' g'}">${gimg}Tổng trừ ${num(tot)} / ví ${num(W.gold)}</span></div>
+ ${W.gold<tot?'<div class="ptext t" style="color:#ff9aa8">Không đủ vàng để khởi tạo.</div>':''}
+ <div class="vbtns"><button class="ibtn y" data-h="home"><span>HỦY</span></button><button class="ibtn g" data-h="create"${W.gold<tot?' disabled':''}><span>TẠO</span></button></div></div>`}
+function create(){const f=view.f;f.name=($('h-name')?.value||'').trim();if(!f.name){flash='Hãy đặt tên cho quiz.';render();return}
+ tick();const fee=cost(),tot=fee+f.reward;if(W.gold<tot){render();return}
+ W.gold-=tot;if(!fee&&S.amb>0)S.free=Math.max(0,S.free-1);
+ const t=now(),q={id:'m'+Date.now(),mine:true,name:f.name,host:{name:'Bạn',color:COLORS[0]},color:'#ffb52e',reward:f.reward,start:t+f.start,end:t+f.start+f.len,created:t,qs:[],plays:[],settled:false};
+ S.quizzes.push(q);save();saveW();flash=`Đã tạo quiz, trừ ${num(tot)} vàng. Hãy thêm câu hỏi trước giờ bắt đầu.`;view={k:'info',id:q.id};render()}
+function infoView(){const q=byId(view.id);if(!q)return back('Quiz của tôi');const ed=st(q)==='soon';
+ return back('Quiz của tôi')+`<div class="vsec" style="margin-top:14px"><h4>${esc(q.name)}</h4>
+ <div class="vhd" style="margin:6px 0">${stTxt(q)}<span class="vpill">${gimg}Quỹ ${num(q.reward)}</span><span class="vpill c">${q.qs.length} câu · tối đa ${mmss(secs(q)*1000)}</span><span class="vpill">${q.plays.length} người đã làm</span></div>
+ <div class="ptext" style="font-size:26px">Mở từ ${when(q.start)} đến ${when(q.end)}. ${ed?'Bạn thêm, sửa, xóa câu hỏi được đến lúc quiz bắt đầu.':'Quiz đã bắt đầu, không thay đổi câu hỏi được nữa.'}${!q.qs.length?' Quiz chưa có câu hỏi sẽ không hiện trong danh sách của người khác.':''}</div>
+ <div class="vbtns" style="margin-top:16px">${ed?`<button class="ibtn g" data-h="addq" data-i="${q.id}"><span>THÊM CÂU</span></button>`:''}<button class="ibtn y" data-h="board" data-i="${q.id}" data-f="mine"><span>BXH QUIZ</span></button></div></div>`+
+ q.qs.map((x,i)=>`<div class="vsec"><div class="hqh"><h4>${i+1}. ${esc(x.c)}</h4><span class="hstars">${'<img src="img/star.webp" alt="">'.repeat(x.s)}</span></div>
+ <div class="hans2">${x.a.map((o,j)=>`<span class="${j+1===x.r?'g':''}">${LT[j]}. ${esc(o)}${j+1===x.r?' ✓':''}</span>`).join('')}</div>
+ ${ed?`<div class="hact" style="margin-top:10px"><button class="hsm" data-h="editq" data-i="${q.id}" data-f="${i}">✎ Sửa câu hỏi</button><button class="hsm r" data-h="delq" data-i="${q.id}" data-f="${i}">🗑 Xóa câu hỏi</button></div>`:''}</div>`).join('')}
+function editView(){const q=byId(view.id),f=view.f;if(!q)return back('Quiz của tôi');
+ return back('Thông tin quiz','info2')+`<div class="vsec" style="margin-top:14px"><h4>${view.idx<0?'Thêm câu hỏi':'Sửa câu hỏi '+(view.idx+1)}</h4>
+ <label class="hlb t" for="h-c">Nội dung câu hỏi</label><textarea class="vta" id="h-c" maxlength="300" style="height:130px" placeholder="Ví dụ: Sông nào dài nhất Việt Nam?">${esc(f.c)}</textarea>
+ <div class="hlb t">4 đáp án (bấm “Đúng” ở đáp án đúng)</div>
+ <div class="hans">${[0,1,2,3].map(j=>`<div class="hansr"><b>${LT[j]}</b><input class="hin" id="h-a${j}" maxlength="80" value="${esc(f.a[j])}"><button class="hok t${f.r===j+1?' on':''}" data-h="fset" data-f="r" data-i="${j+1}">${f.r===j+1?'✓ Đúng':'Đúng'}</button></div>`).join('')}</div>
+ <div class="hlb t">Độ khó (thời gian trả lời = số sao × 10 giây)</div><div class="hchips">${[1,2,3,4,5].map(s=>`<button class="chip t${f.s===s?' on':''}" data-h="fset" data-f="s" data-i="${s}">${s} sao · ${s*10}s</button>`).join('')}</div>
+ <div style="margin-top:16px"><button class="lnk" data-h="rndq">🎲 Lấy 1 câu ngẫu nhiên trong ngân hàng câu hỏi</button></div>
+ <div class="vbtns"><button class="ibtn y" data-h="info2"><span>HỦY</span></button><button class="ibtn g" data-h="saveq"><span>LƯU</span></button></div></div>`}
+function syncF(){const f=view?.f;if(!f)return;if($('h-name'))f.name=$('h-name').value;if($('h-c')){f.c=$('h-c').value;for(let j=0;j<4;j++)f.a[j]=$('h-a'+j).value}}
+function saveQ(){syncF();const q=byId(view.id),f=view.f;tick();
+ if(st(q)!=='soon'){flash='Quiz đã bắt đầu, không thể thay đổi câu hỏi.';view={k:'info',id:q.id};render();return}
+ const c=f.c.trim(),a=f.a.map(x=>x.trim());
+ if(!c||a.some(x=>!x)||!f.r){flash='Hãy nhập nội dung, đủ 4 đáp án và chọn đáp án đúng.';render();return}
+ const x={c,a,r:f.r,s:f.s};if(view.idx>=0&&view.idx<q.qs.length)q.qs[view.idx]=x;else q.qs.push(x);
+ save();flash=view.idx>=0?'Cập nhật thành công.':`Đã thêm câu ${q.qs.length}.`;view={k:'info',id:q.id};render()}
+function delView(){const q=byId(view.id);if(!q)return back('Quiz của tôi');const refund=!q.settled;
+ return back('Quiz của tôi')+`<div class="vsec" style="margin-top:14px;text-align:center"><h4>Xóa quiz “${esc(q.name)}”?</h4><div class="ptext t">${refund?`Quỹ thưởng ${num(q.reward)} vàng sẽ hoàn lại vào ví của bạn. Phí tạo không được hoàn.${q.plays.length?` ${q.plays.length} người đã làm sẽ không nhận thưởng.`:''}`:'Quiz đã kết thúc và chia thưởng, xóa chỉ bỏ khỏi danh sách của bạn.'}</div>
+ <div class="vbtns"><button class="ibtn y" data-h="home"><span>HỦY</span></button><button class="ibtn g" data-h="delok" data-i="${q.id}"><span>XÓA</span></button></div></div>`}
+function delqView(){const q=byId(view.id),x=q?.qs[view.idx];if(!x)return back('Thông tin quiz','info2');
+ return back('Thông tin quiz','info2')+`<div class="vsec" style="margin-top:14px;text-align:center"><h4>Xóa câu hỏi ${view.idx+1}?</h4><div class="ptext t">${esc(x.c)}</div>
+ <div class="vbtns"><button class="ibtn y" data-h="info2"><span>HỦY</span></button><button class="ibtn g" data-h="delqok"><span>XÓA</span></button></div></div>`}
+function mailView(){const h=S.mail.length?S.mail.map(m=>`<div class="hmail t${m.read?'':' new'}"><span>${when(m.t)}</span>${esc(m.m)}</div>`).join(''):'<div class="ptext t">Chưa có thư. Phần thưởng quiz và vàng hoàn trả sẽ gửi về đây khi quiz kết thúc.</div>';
+ S.mail.forEach(m=>m.read=true);save();
+ return `<div class="vsec"><h4>Hộp thư quiz</h4><div class="ptext" style="font-size:24px;color:#a9b4ff;margin-bottom:8px">Vàng thưởng đã được cộng thẳng vào ví khi thư đến.</div>${h}</div>`+clock}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h,i=b.dataset.i,f=b.dataset.f;
+ if(a==='open')open();
+ else if(a==='tab'){stopT();play=null;tab=i;view=null;render()}
+ else if(a==='home'){view=null;render()}
+ else if(a==='pre')view={k:'pre',id:i},render();
+ else if(a==='pre2'){view={k:'pre',id:view.id};render()}
+ else if(a==='go')go(i);
+ else if(a==='ans')choose(+i,b);
+ else if(a==='res'){view={k:'res',id:i};render()}
+ else if(a==='board'){view={k:'board',id:i,from:f};render()}
+ else if(a==='new'){view={k:'new',f:{name:'',reward:200,start:30*MIN,len:864e5}};render()}
+ else if(a==='fset'){syncF();view.f[f]=+i;render()}
+ else if(a==='create')create();
+ else if(a==='info'){view={k:'info',id:i};render()}
+ else if(a==='info2'){view={k:'info',id:view.id};render()}
+ else if(a==='addq'){view={k:'edit',id:i,idx:-1,f:{c:'',a:['','','',''],r:0,s:2}};render()}
+ else if(a==='editq'){const x=byId(i).qs[+f];view={k:'edit',id:i,idx:+f,f:{c:x.c,a:[...x.a],r:x.r,s:x.s}};render()}
+ else if(a==='rndq'){const x=fromDB(pick(DB.q.filter(q=>DB.cats[q[0]].key!=='HINH_ANH')));view.f={...x};render()}
+ else if(a==='saveq')saveQ();
+ else if(a==='del'){view={k:'del',id:i};render()}
+ else if(a==='delok'){const q=byId(i);if(q){if(!q.settled){W.gold+=q.reward;saveW()}S.quizzes=S.quizzes.filter(x=>x!==q);save();flash=q.settled?'Đã xóa quiz.':`Đã xóa quiz, hoàn ${num(q.reward)} vàng quỹ thưởng.`}view=null;render()}
+ else if(a==='delq'){view={k:'delq',id:i,idx:+f};render()}
+ else if(a==='delqok'){const q=byId(view.id);tick();if(q&&st(q)==='soon'){q.qs.splice(view.idx,1);save();flash='Đã xóa câu hỏi.'}else flash='Quiz đã bắt đầu, không thể thay đổi câu hỏi.';view={k:'info',id:view.id};render()}
+ else if(a==='amb'){S.amb=+i;S.free=S.amb;save();render()}
+ else if(a==='ff'){syncF();S.off+=(+i)*HR;save();flash=`Đã tua nhanh ${+i===24?'1 ngày':'1 giờ'} (bản thử).`;if(view?.k==='play'){stopT();play=null;view=null}render()}
+});
+document.addEventListener('click',e=>{if(e.target.closest('#p-quiz [data-close]')){stopT();play=null}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){stopT();play=null}});
+load();
+return {open};
+})();
 boot();
 }
 </script>
