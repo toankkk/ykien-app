@@ -120,6 +120,21 @@ html.ykwide #mxSheet{align-items:center}html.ykwide #mxSheet .mx-in{border-radiu
 .mx-cwait{text-align:center;opacity:.8;margin:0 0 6px}
 .mx-cbar{display:flex;justify-content:center;gap:14px;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
 .mx-cbar button{border:0;border-radius:999px;min-width:56px;height:56px;font-size:22px;background:#333;color:#fff;cursor:pointer;padding:0 16px}.mx-cbar button.off{background:#777;text-decoration:line-through}.mx-cbar .end{background:#e5484d;font-size:16px;font-weight:700}
-.mx-ring{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:100002;background:#1f2937;color:#fff;border-radius:16px;padding:10px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.35);width:max-content;max-width:94vw}.mx-ring .mx-btn{margin:0}
+.mx-callring{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:100002;background:#1f2937;color:#fff;border-radius:16px;padding:10px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.35);width:max-content;max-width:94vw}.mx-callring .mx-btn{margin:0}
 .mx-bub.k-voice{min-width:250px}.mx-bub.k-voice audio{width:100%}
 .mx-qr{list-style:none;padding-left:0}.mx-qr small{opacity:.7;margin-left:4px;display:inline}
+/* giữ chân: mở đầu mời người thân, Bình an, Đố vui 8 giờ tối, lịch ngày thật */
+[data-go="famfund"],[data-go="famcare"]{display:none!important}
+#mxHC{display:flex;flex-direction:column;gap:10px;margin:0 0 12px}#mxHC:empty{display:none}
+.mx-ob{background:linear-gradient(135deg,#fff3d6,#ffe6ea);color:#4a2a12;border-radius:18px;padding:12px 14px}.mx-ob ol{list-style:none;padding:0;margin:8px 0 4px}
+.mx-ob li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed rgba(0,0,0,.12)}.mx-ob li span{flex:1}.mx-ob li .mx-btn{margin:0}.mx-ob li.done span{opacity:.75}
+.mx-obbar{height:8px;background:rgba(0,0,0,.08);border-radius:99px;margin-top:8px;overflow:hidden}.mx-obbar i{display:block;height:100%;background:#2f9e5b;border-radius:99px}
+.mx-peace{background:var(--bg2);border-radius:18px;padding:12px 14px}
+.mx-pbtn{width:100%;border:0;border-radius:16px;min-height:64px;font:800 20px inherit;background:#ffb020;color:#3a2400;cursor:pointer}.mx-pbtn.ok{background:#d9f2e3;color:#1f6b3d;cursor:default}
+.mx-pfam{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.mx-pfam span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px}.mx-pfam span.ok{border-color:#2f9e5b}
+.mx-pon{display:flex;gap:8px;align-items:flex-start;margin-top:8px;opacity:.85}.mx-pon input{width:auto;margin:2px 0 0}
+.mx-daily{display:flex;gap:10px;align-items:center;background:var(--bg2);border-radius:18px;padding:12px 14px}.mx-daily.on{background:linear-gradient(135deg,#ece9ff,#dff3ff);color:#22186a}
+.mx-daily span{flex:1}.mx-daily small{display:block;opacity:.75;margin-top:2px}.mx-daily .mx-btn{margin:0;flex:none}
+.mx-evl{display:flex;flex-direction:column;gap:6px}.mx-ev{display:flex;gap:10px;align-items:center;background:var(--bg2);border-radius:12px;padding:10px 12px}.mx-ev b{min-width:48px;font-size:15px}
+.mx-ev.k-gio{background:#f4efe6}.mx-ev.k-bday{background:#fff0f3}
+.mx-ralb{margin-bottom:14px}.mx-ralb .mx-btn{margin:0}.mx-ralb input[type=file][hidden]{display:none!important}

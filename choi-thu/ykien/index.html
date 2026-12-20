@@ -7471,7 +7471,7 @@ Object.assign(I18N.en,{rt_fhome:'Family safe & sound',rt_flich:'Family calendar'
  rt_cohome:'My team',rt_wk:'Work together',rt_cot:'Lunch, birthdays, fund',rt_lunch:'Lunch where?',rt_qk:'Quick poll',
  rt_ctt:'Creative topics',rt_ctnew:'Post something',rt_sv:'Paid surveys',rt_pf:'My profile',rt_me:'Account',rt_top:'Top'});
 /* [thuộc tính nút, biểu tượng, nhãn, màn (để tô sáng), đối số] */
-const RT={f:[['data-fhome','🏡','rt_fhome','famc|famp|famstart'],['data-go="flich"','📅','rt_flich','flich'],['data-go="famcal"','🕯️','rt_famcal','famcal|famev'],['data-go="famfund"','💰','rt_famfund','famfund'],['data-go="famcare"','🧓','rt_famcare','famcare'],
+const RT={f:[['data-fhome','🏡','rt_fhome','famc|famp|famstart'],['data-go="flich"','📅','rt_flich','flich'],['data-go="famcal"','🕯️','rt_famcal','famcal|famev'],
   ['data-go="famalb"','📷','rt_famalb','famalb|famper|famcomp'],['data-go="nr"','📜','rt_nr','nr'],['data-go="ck"','👶','rt_ck','ck|ckk'],['data-go="meal"','🍲','rt_meal','meal'],['data-go="vcall" data-arg="f"','📹','rt_vcf','vcall','f'],
   ['data-go="jr" data-arg="f"','💌','rt_jr','jr'],['data-go="wish" data-arg="f"','✍️','rt_wish','wish','f'],['data-go="tv"','📺','rt_tv','tv|tvtet|tvtree|albs|albe|tvwish'],['data-go="dream" data-arg="f"','✨','rt_dream','dream','f']],
  c:[['data-clhome','🌳','rt_clhome','clan|clanstart|clanp'],['data-go="clancal"','🕯️','rt_clancal','clancal'],['data-go="clanxh"','🗣️','rt_clanxh','clanxh'],['data-go="clantet"','🧧','rt_clantet','clantet'],['data-go="clanvc"','📣','rt_clanvc','clanvc|clanvcnew|clanvcv'],
@@ -7583,7 +7583,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rtdemo]');
 window.ykWide=on=>{document.documentElement.classList.toggle('ykwide',!!on);render()};
 
 /* Cầu nối cho mạng xã hội (mxh.js): bảng tin, đăng bài, hồ sơ, thông báo, tin nhắn */
-window.YK={V,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),render:()=>render(),get view(){return view}};
+window.YK={V,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),render:()=>render(),get view(){return view},get arg(){return arg}};
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
