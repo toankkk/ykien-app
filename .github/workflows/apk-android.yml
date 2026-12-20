@@ -43,6 +43,9 @@ jobs:
         working-directory: apk/android/app/src/main
         run: |
           sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/' AndroidManifest.xml
+          # Tin nhắn thoại và gọi video cả nhà cần micro + camera
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n</manifest>#' AndroidManifest.xml
+          grep -n "uses-permission" AndroidManifest.xml
           sed -i 's#<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">#&\n        <item name="android:windowFullscreen">true</item>\n        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>#' res/values/styles.xml
           rm -rf res/mipmap-anydpi-v26
           for n in mdpi hdpi xhdpi xxhdpi xxxhdpi; do

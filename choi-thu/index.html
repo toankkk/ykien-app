@@ -1500,7 +1500,7 @@ function watch(fr){try{const de=fr.contentWindow.document.documentElement;new Mu
 function paint(){$('r-map').innerHTML=svg();$('r-top').innerHTML=top();if(moreOn)$('r-more').innerHTML=more()}
 function info(){return ''}
 function open(){qbadge();const ri=$('r-info');
- if(!frame){ri.innerHTML=`<div id="r-top"></div><div id="r-yk"><iframe title="Ýkiến" src="${YKSRC}"></iframe><div id="r-load" class="t">Đang mở Ýkiến…</div></div><div id="r-more" hidden></div>`;
+ if(!frame){ri.innerHTML=`<div id="r-top"></div><div id="r-yk"><iframe title="Ýkiến" allow="camera; microphone; autoplay; fullscreen" src="${YKSRC}"></iframe><div id="r-load" class="t">Đang mở Ýkiến…</div></div><div id="r-more" hidden></div>`;
   frame=ri.querySelector('iframe');setK();addEventListener('resize',()=>setTimeout(setK,50));
   frame.addEventListener('load',()=>{ready=true;ykPrep(frame);try{const d=frame.contentWindow.document,st=d.createElement('style');st.textContent='#mxFab,.app>header,.rband{display:none!important}.app,nav,#adbar{max-width:none!important}.app{box-shadow:none!important}';d.head.appendChild(st)}catch(e){}ykNav(frame,cur.k);watch(frame);navGrab(frame);const l=$('r-load');if(l)l.remove()})}
  paint()}
@@ -1522,7 +1522,7 @@ main{max-width:1180px;margin:0 auto;padding:16px 28px!important}
 }
 @media (orientation:landscape) and (max-height:500px){nav button{font-size:10px!important}nav button svg{width:20px!important;height:20px!important}main{padding:10px 20px!important}}`;
 function full(nav){if(fullEl)return;const o=document.createElement('div');fullEl=o;o.id='yk-full';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Ýkiến');
- o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Vào game Nhanh và Đúng">🎮 Chơi game</button><b><span class="dot"></span><span class="nm"></span></b><span class="mxb"><button data-mxo="people" aria-label="Người thân">👥<i></i></button><button data-mxo="notifs" aria-label="Thông báo">🔔<i></i></button><button data-mxo="msgs" aria-label="Tin nhắn">💬<i></i></button><button data-mxo="me" class="mxme" aria-label="Tài khoản">🙂</button></span><button class="x" data-ykclose aria-label="Đóng">✕</button></div><iframe title="Ýkiến" src="${YKSRC}"></iframe></div>`;
+ o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Vào game Nhanh và Đúng">🎮 Chơi game</button><b><span class="dot"></span><span class="nm"></span></b><span class="mxb"><button data-mxo="people" aria-label="Người thân">👥<i></i></button><button data-mxo="notifs" aria-label="Thông báo">🔔<i></i></button><button data-mxo="msgs" aria-label="Tin nhắn">💬<i></i></button><button data-mxo="me" class="mxme" aria-label="Tài khoản">🙂</button></span><button class="x" data-ykclose aria-label="Đóng">✕</button></div><iframe title="Ýkiến" allow="camera; microphone; autoplay; fullscreen" src="${YKSRC}"></iframe></div>`;
  document.body.appendChild(o);
  /* Khung theo đúng phần màn hình đang thấy (điện thoại có thể đang thu nhỏ trang game): xoay máy thì khung xoay theo */
  /* Luôn ngang như game: máy đang cầm dọc thì xoay khung 90 độ (đầu khung về phía cạnh phải máy), người dùng xoay ngang máy như khi chơi game */
