@@ -952,7 +952,7 @@
     if (k === 'login') return openLogin();
     if (k === 'feed') { if (Y.view !== 'home') Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 60); }
   }
-  window.MXH = { open: open, counts: counts, L: L, refresh: function () { refreshMe(); rerenderFeed(true); } };
+  window.MXH = { open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, refresh: function () { refreshMe(); rerenderFeed(true); } };
 
   /* ------------------------------------------------------------ CSS (file riêng mxh.css) */
   var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = new URL('mxh.css', HERE).href; document.head.appendChild(lk);

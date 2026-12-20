@@ -53,6 +53,52 @@ jobs:
           grep -n screenOrientation AndroidManifest.xml
           cat res/values/styles.xml
 
+      - name: Chặn chụp màn hình khi mở gia phả (plugin Secure, bật/tắt từ JS)
+        working-directory: apk/android/app/src/main/java/vn/ykien/nhanhvadung
+        run: |
+          cat > SecurePlugin.java <<'JAVA'
+          package vn.ykien.nhanhvadung;
+
+          import android.view.WindowManager;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          /** Gia phả riêng tư: bật FLAG_SECURE để màn hình ra đen khi chụp hoặc quay. */
+          @CapacitorPlugin(name = "Secure")
+          public class SecurePlugin extends Plugin {
+              @PluginMethod
+              public void on(PluginCall call) {
+                  getActivity().runOnUiThread(() -> getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE));
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void off(PluginCall call) {
+                  getActivity().runOnUiThread(() -> getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE));
+                  call.resolve();
+              }
+          }
+          JAVA
+          sed -i 's/^          //' SecurePlugin.java
+          cat > MainActivity.java <<'JAVA'
+          package vn.ykien.nhanhvadung;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(SecurePlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          JAVA
+          sed -i 's/^          //' MainActivity.java
+          cat MainActivity.java SecurePlugin.java
+
       - name: Build APK
         working-directory: apk/android
         run: |

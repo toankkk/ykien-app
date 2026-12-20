@@ -563,7 +563,7 @@ function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!
  if(!S.rent)S.rent=seedRent();
  if(!S.qa)S.qa=seedQa();if(!S.qa.some(q=>q.owner!=='me'&&q.end>Date.now()))S.qa=S.qa.filter(q=>q.owner==='me').concat(seedQa());
  if(!S.polls.some(p=>p.owner!=='me'&&p.deadline>Date.now())){S.polls=S.polls.filter(p=>p.owner==='me').concat(seedPolls())}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){/* ảnh quá lớn hoặc trình duyệt chặn */}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){/* ảnh quá lớn hoặc trình duyệt chặn */}window.YKsaved&&window.YKsaved()}
 
 /* ===== Tiện ích giao diện ===== */
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
@@ -3159,7 +3159,7 @@ function clStats(c){let gm=0,f=0;c.ps.forEach(p=>{if(p.sp)return;gm=Math.max(gm,
 V.clan=()=>{const s=CLS(),c=CL();if(!c)return V.clanstart();const me=clP(c,c.myPid),st=clStats(c);if(clUi.edit==null)clUi.edit=c.ps.length<4;const ed=clUi.edit;
  const path=new Set();if(me)clAnc(c,clAnchor(c,me)).forEach(x=>path.add(x.id));
  let pos='';if(me){const ch=clChi(c,me),r=clRoots(c)[0];pos=`<p style="margin:6px 0">${t('cn_pos',{g:clGen(c,me),r:t('cn_r')[clGen(c,me)-1]||'',x:esc(r?clShort(r.n):''),c:ch.chi&&ch.chi!==clAnchor(c,me)?t('cn_pos_c',{x:esc(ch.chi.n)}):''})}</p>`}
- const tiles=[['💬','cn_t_chat','data-clchat'],['🕯️','cn_t_cal','data-go="clancal"'],['🧭','cn_t_xh','data-go="clanxh"'],['🧧','cn_t_tet','data-go="clantet"'],['📨','cn_t_inv','data-clinv'],['🖼️','cn_t_img','data-climg']];
+ const tiles=[['💬','cn_t_chat','data-clchat'],['🕯️','cn_t_cal','data-go="clancal"'],['🧭','cn_t_xh','data-go="clanxh"'],['🧧','cn_t_tet','data-go="clantet"'],['📨','cn_t_inv','data-clinv']];
  return `<div class="clchips">${s.list.map(x=>`<button class="${x.id===c.id?'on':''}" data-clsw="${x.id}">${x.side==='noi'?'🏯':x.side==='ngoai'?'🏡':x.side==='nvc'?'💞':'🌳'} ${esc(x.name)}</button>`).join('')}<button data-go="clanstart">${t('cn_other')}</button></div>
  <h1 style="margin:6px 0 2px">🌳 ${esc(c.name)}</h1><p class="mut" style="margin:0">${t('cn_'+c.side)} · ${t('cn_stats',st)}</p>${pos}
  ${me?'':`<button class="btn" style="margin:8px 0" data-clclaim>${t('cn_whoami')}</button>`}
@@ -3254,7 +3254,7 @@ let clCQ='';function clClaim(){const c=CL();if(!c)return;const q=fold(clCQ.trim(
 /* ---- PU-33 Mời ---- */
 function clLink(c){const lite=c.ps.map(p=>{const {img,pics,note,...x}=p;return x});let pl={n:c.name,side:c.side,gid:c.gid||'',c:c.cl===2?1:0,np:c.ps.length,evs:c.evs};
  if(c.cl!==2){const j=JSON.stringify(lite);if(j.length<7000)pl.ps=lite}if(typeof gvLinkKp==='function')pl.kp=gvLinkKp(c);return liveLink('h',c.id,pl)}
-function clInvite(){const c=CL();if(!c)return;const long=clLink(c);shorten(long);
+function clInvite(){const c=CL();if(!c)return;if(window.GP)return GP.invite(c);const long=clLink(c);shorten(long);
  modal(`<!--PU-33--><h2 style="margin-top:0">${t('cn_inv_title',{x:esc(c.name)})}</h2><p class="mut">${t('cn_inv_s')}</p>${c.cl===2?'':`<p class="note">${t('cn_inv_local')}</p>`}
  <button class="btn" style="background:#0068ff" data-clinvgo>${t('cn_inv_btn')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
 /* ---- PU-35 Ảnh sơ đồ (vẽ canvas) ---- */
@@ -3274,7 +3274,7 @@ function clDraw(c){const BW=128,BH=62,GX=10,GY=50,RH=BH+GY+22,PAD=40,TOP=110;
   if(!n.kids.length)return;const my=Y+BH+10,by=Y+RH-34;let kx=X+(n.w-n.kw)/2;const cs=[];n.kids.forEach(k=>{cs.push(kx+(k.w-k.cw)/2+BW/2);draw(k,kx,g+1);kx+=k.w+GX});
   x.strokeStyle='#b08a76';x.lineWidth=2;x.beginPath();const pcx=cx+BW/2+(n.sps.length?(BW+14)/2:0);x.moveTo(pcx,my);x.lineTo(pcx,by);x.moveTo(Math.min(cs[0],pcx),by);x.lineTo(Math.max(cs[cs.length-1],pcx),by);cs.forEach(cX=>{x.moveTo(cX,by);x.lineTo(cX,by+18)});x.stroke()};
  let X=PAD;roots.forEach(r=>{draw(r,X,1);X+=r.w});x.font='12px system-ui,sans-serif';x.fillStyle='#8a7a70';x.fillText(t('cn_img_foot'),W/2,H-24);return cv}
-let clImgU=null;function clImgPop(){const c=CL();if(!c||!c.ps.length)return;let cv;try{cv=clDraw(c)}catch(e){console.warn(e);toast('⚠️');return}clImgU=cv.toDataURL('image/png');
+let clImgU=null;function clImgPop(){if(window.GP){toast(GP.L('Gia phả để riêng tư, không xuất ảnh hay chia sẻ ra ngoài.'));return}const c=CL();if(!c||!c.ps.length)return;let cv;try{cv=clDraw(c)}catch(e){console.warn(e);toast('⚠️');return}clImgU=cv.toDataURL('image/png');
  modal(`<!--PU-35--><h2 style="margin-top:0">${t('cn_img_t')}</h2><p class="mut">${t('cn_img_s')}</p><div style="overflow:auto;max-height:50vh;border-radius:12px;border:1px solid var(--line)"><img src="${clImgU}" style="width:100%;min-width:320px;display:block"></div>
  <div class="row" style="margin-top:10px"><a class="btn" style="text-decoration:none;display:grid;place-items:center" href="${clImgU}" download="so-do-ho.png">${t('cn_img_save')}</a><button class="btn sec" data-climgsh>${t('cn_img_send')}</button></div><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
 /* ---- MH-44 Giỗ, sinh nhật, sự kiện họ ---- */
@@ -3339,7 +3339,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-clhome],[
  if('clclaim' in d){clCQ='';clClaim();return}
  if('clchat' in d){const g=clGroupMake(c);go('group',g.id);return}
  if('clinv' in d){clInvite();return}
- if('clinvgo' in d){const u=lk(clLink(c)),txt=t('cn_inv_msg',{x:c.name,u});shTxt=txt;appShare('clan',txt,u);return}
+ if('clinvgo' in d){if(window.GP)return GP.invite(c);const u=lk(clLink(c)),txt=t('cn_inv_msg',{x:c.name,u});shTxt=txt;appShare('clan',txt,u);return}
  if('climg' in d){clImgPop();return}
  if('climgsh' in d){if(!clImgU)return;fetch(clImgU).then(r=>r.blob()).then(b=>{const f=new File([b],'so-do-ho.png',{type:'image/png'});shTxt=c.name;appShare('clanimg',c.name,'',f)});return}
  if(d.clpic){const [pid,i]=d.clpic.split('|'),p=clP(c,pid);if(p&&p.pics&&p.pics[+i])modal(`<!--PU-36--><img src="${p.pics[+i]}" style="width:100%;border-radius:12px;display:block"><p class="mut">${esc(p.n)}</p><button class="btn sec" data-close>${t('close')}</button>`);return}
@@ -5110,7 +5110,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-wioc],[da
 [['famp','f'],['famc','f'],['clan','c'],['bf','b'],['co','w']].forEach(([v,k])=>{const _v=V[v];V[v]=()=>{const h=_v(),add=`<button data-go="wish" data-arg="${k}"><span>💌</span>${t('wish')}</button>`+((k==='f'||k==='c')?`<button data-tvgo><span>📺</span>${t('tv')}</button>`:'')+(k==='f'?`<button data-go="albs"><span>🎞️</span>${t('albs')}</button>`:'');
  return h.replace(new RegExp('(<button class="dmbtn" data-go="dream" data-arg="'+k+'">[\\s\\S]*?</button>)'),'$1'+add)}});
 /* Ô trong sơ đồ họ: Ai đã đến chúc Tết, Chế độ Tết trên tivi */
-{const _c=V.clan;V.clan=()=>{const h=_c();return h.replace(/(<button data-climg>[\s\S]*?<\/button>)/,(m0)=>m0+`<button data-go="tvtet"><i>🧧</i><b>${t('tvtet')}</b><span>${t('tvtet_s')}</span></button><button data-tvgo><i>📺</i><b>${t('tv')}</b><span>${t('tv_s')}</span></button>`)}}
+{const _c=V.clan;V.clan=()=>{const h=_c();return h.replace(/(<button data-clinv>[\s\S]*?<\/button>)/,(m0)=>m0+`<button data-go="tvtet"><i>🧧</i><b>${t('tvtet')}</b><span>${t('tvtet_s')}</span></button><button data-tvgo><i>📺</i><b>${t('tv')}</b><span>${t('tv_s')}</span></button>`)}}
 /* Album gia đình: lối vào Album trình chiếu */
 {const _a=V.famalb;V.famalb=()=>{const h=_a();return AL().fid?h.replace('<div class="seg s3">',`<button class="btn sec" style="margin:6px 0" data-go="albs">🎞️ ${t('albs')}</button><div class="seg s3">`):h}}
 /* Thêm: lối vào Chế độ Tết trên tivi */
@@ -5706,7 +5706,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-gva]');if
  if(a==='pick'){gvPQ='';gvPBr='';gvPick(x);return}
  if(a==='pbr'){gvPBr=x;gvPick(gvPk);return}
  if(a==='picked'){gvPicked(c,x);return}
- if(a==='invgo'){const s=gvShare&&CLS().list.find(q=>q.id===gvShare.c),p=s&&clP(s,gvShare.pid);const u=lk(clLink(c));const txt=t('gv_inv_msg',{x:p?clShort(p.n):'',c:c.name,u});shTxt=txt;appShare('clan',txt,u);return}
+ if(a==='invgo'){if(window.GP)return GP.invite(c);const s=gvShare&&CLS().list.find(q=>q.id===gvShare.c),p=s&&clP(s,gvShare.pid);const u=lk(clLink(c));const txt=t('gv_inv_msg',{x:p?clShort(p.n):'',c:c.name,u});shTxt=txt;appShare('clan',txt,u);return}
  if(a==='remind'){const p=clP(c,x);if(p)gvShareInv(c,p);return}
  if(a==='uninv'){const g=GV(c);g.keep=g.keep.filter(k=>!(k.st==='inv'&&k.pid===x));gvSync(c);render();return}
  if(a==='selfk'){const g=GV(c),k=gvMine(c).find(k=>k.st==='tam');if(k){if(!c.myPid){clCQ='';clClaim();return}k.st='ok';k.pid=c.myPid;k.n=gvMyName(c);gvLog(c,'keep',t('gv_l_acc',{x:k.n}));gvSync(c);render()}return}
@@ -7583,11 +7583,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rtdemo]');
 window.ykWide=on=>{document.documentElement.classList.toggle('ykwide',!!on);render()};
 
 /* Cầu nối cho mạng xã hội (mxh.js): bảng tin, đăng bài, hồ sơ, thông báo, tin nhắn */
-window.YK={V,get S(){return S},t,esc,toast,RG,go:(v,a)=>go(v,a),render:()=>render(),get view(){return view}};
+window.YK={V,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),render:()=>render(),get view(){return view}};
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
 <script src="../mxh-api.js"></script>
-<script src="mxh.js"></script>
+<script src="mxh.js"></script><script src="gia-pha.js"></script>
 </body>
 </html>
