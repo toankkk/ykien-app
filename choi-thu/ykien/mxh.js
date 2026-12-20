@@ -791,7 +791,7 @@
   }
 
   /* ------------------------------------------------------------ thông báo */
-  var NIC = { reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧' };
+  var NIC = { reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧', capsule: '💌', peace: '☀️' };
   var NEN = { reaction: '{x} gửi cảm xúc cho bài của bạn', comment: '{x} bình luận bài của bạn', invite: '{x} muốn kết nối với bạn', accepted: '{x} đã kết nối với bạn', thanks: '{x} vừa gửi lời cảm ơn tới bạn', group: '{x} thêm bạn vào một nhóm chat' };
   function nText(n) {
     if (lang() === 'vi') return n.text;
@@ -810,7 +810,7 @@
       b.innerHTML = (pushOk && !granted ? '<div class="mx-note">' + L('🔔 Bật thông báo để biết ngay khi người thân cảm ơn, nhắn tin cho bạn.') + '<br><button class="mx-btn sm" id="mxPush">' + L('Bật thông báo') + '</button></div>'
         : !pushOk ? '<p class="mx-mut mx-small">' + L('Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.') + '</p>' : '') +
         (list.length ? list.map(function (n) {
-          var go = n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
+          var go = n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
           return '<button class="mx-nt' + (n.read ? '' : ' new') + '" ' + go + '>' + (n.actor ? av(n.actor, 38) : '') + '<span><span class="mx-ni">' + (NIC[n.type] || '🔔') + '</span> ' + esc(nText(n)) + '<small>' + ago(n.createdAt) + '</small></span></button>';
         }).join('') : '<p class="mx-mut">' + L('Chưa có thông báo nào.') + '</p>');
       var pb = $('#mxPush', b); if (pb) pb.onclick = function () { enablePush(pb); };
@@ -1402,6 +1402,7 @@
     if (k === 'msgs') return openMsgs();
     if (k === 'me') return A.token() ? openMe() : openLogin();
     if (k === 'login') return openLogin();
+    if (k === 'capsule') return window.HT && window.HT.open();
     if (k === 'feed') { if (Y.view !== 'home') Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 60); }
   }
   window.MXH = { open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, refresh: function () { refreshMe(); rerenderFeed(true); } };
