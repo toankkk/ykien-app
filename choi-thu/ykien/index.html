@@ -7460,26 +7460,26 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .rtstrip button.sc{border-style:dashed}.rtstrip button.sc{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;padding-top:8px}.rtstrip button.sc span{display:block;margin-bottom:2px}
 @media (max-height:500px){.rtstrip{padding:6px 20px 8px;margin:-4px -20px 10px}.rtstrip button{width:88px;min-height:66px;font-size:12px}.rtstrip button span{font-size:22px}}
 </style>`);
-Object.assign(I18N.vi,{rt_fhome:'Nhà mình bình an',rt_flich:'Lịch gia đình',rt_famcal:'Lịch giỗ, ngày lễ',rt_famfund:'Quỹ chung',rt_famcare:'Lịch chăm bố mẹ',rt_famalb:'Album gia đình',rt_nr:'Quy tắc nhà mình',rt_ck:'Cùng chăm con',rt_meal:'Bữa ăn nhà mình',rt_vcf:'Gọi video cả nhà',rt_jr:'Nhật ký yêu thương',rt_wish:'Lời chúc',rt_tv:'Tết trên tivi',rt_dream:'Ước mơ',
+Object.assign(I18N.vi,{rt_ht:'Gửi tương lai',rd_rt_ht:"Viết thư cho người thân, bạn bè, chính mình hoặc cả thế giới, hẹn ngày mới được mở: tuổi 18 của con, ngày cưới, 10 năm nữa.",rt_fhome:'Nhà mình bình an',rt_flich:'Lịch gia đình',rt_famcal:'Lịch giỗ, ngày lễ',rt_famfund:'Quỹ chung',rt_famcare:'Lịch chăm bố mẹ',rt_famalb:'Album gia đình',rt_nr:'Quy tắc nhà mình',rt_ck:'Cùng chăm con',rt_meal:'Bữa ăn nhà mình',rt_vcf:'Gọi video cả nhà',rt_jr:'Nhật ký yêu thương',rt_wish:'Lời chúc',rt_tv:'Tết trên tivi',rt_dream:'Ước mơ',
  rt_clhome:'Sơ đồ họ',rt_clancal:'Giỗ, sự kiện họ',rt_clanxh:'Gọi sao cho đúng',rt_clantet:'Tết về quê gặp ai',rt_clanvc:'Nhà mình có việc',rt_vcc:'Họp họ online',rt_clanmy:'Các dòng họ của tôi',
  rt_bfhome:'Sơ đồ bạn thân',rt_eat:'Rủ đi ăn',rt_pick:'Cuối tuần đi đâu?',rt_rent:'Thuê đồ đi chơi',rt_friends:'Nhóm chat, thử thách',
  rt_cohome:'Nhóm của tôi',rt_wk:'Làm việc cùng nhau',rt_cot:'Ăn trưa, sinh nhật, quỹ',rt_lunch:'Trưa nay ăn gì?',rt_qk:'Hỏi nhanh',
  rt_ctt:'Chủ đề sáng tạo',rt_ctnew:'Đăng bài sáng tạo',rt_sv:'Khảo sát có thưởng',rt_pf:'Hồ sơ của tôi',rt_me:'Tài khoản',rt_top:'Đầu trang'});
-Object.assign(I18N.en,{rt_fhome:'Family safe & sound',rt_flich:'Family calendar',rt_famcal:'Memorials & holidays',rt_famfund:'Shared fund',rt_famcare:'Parent care rota',rt_famalb:'Family album',rt_nr:'House rules',rt_ck:'Childcare together',rt_meal:'Family meals',rt_vcf:'Family video call',rt_jr:'Loving journal',rt_wish:'Wishes',rt_tv:'Tết on TV',rt_dream:'Dreams',
+Object.assign(I18N.en,{rt_ht:'Letters to the future',rd_rt_ht:"Write letters to family, friends, yourself or the whole world that open on a chosen day: a child's 18th birthday, a wedding, 10 years from now.",rt_fhome:'Family safe & sound',rt_flich:'Family calendar',rt_famcal:'Memorials & holidays',rt_famfund:'Shared fund',rt_famcare:'Parent care rota',rt_famalb:'Family album',rt_nr:'House rules',rt_ck:'Childcare together',rt_meal:'Family meals',rt_vcf:'Family video call',rt_jr:'Loving journal',rt_wish:'Wishes',rt_tv:'Tết on TV',rt_dream:'Dreams',
  rt_clhome:'Clan tree',rt_clancal:'Clan events',rt_clanxh:'How to address',rt_clantet:'Who to visit at Tết',rt_clanvc:'Family occasions',rt_vcc:'Clan video meeting',rt_clanmy:'My clans',
  rt_bfhome:'Friend map',rt_eat:'Go eat together',rt_pick:'Where this weekend?',rt_rent:'Rent trip gear',rt_friends:'Group chats',
  rt_cohome:'My team',rt_wk:'Work together',rt_cot:'Lunch, birthdays, fund',rt_lunch:'Lunch where?',rt_qk:'Quick poll',
  rt_ctt:'Creative topics',rt_ctnew:'Post something',rt_sv:'Paid surveys',rt_pf:'My profile',rt_me:'Account',rt_top:'Top'});
 /* [thuộc tính nút, biểu tượng, nhãn, màn (để tô sáng), đối số] */
-const RT={f:[['data-fhome','🏡','rt_fhome','famc|famp|famstart'],['data-go="flich"','📅','rt_flich','flich'],['data-go="famcal"','🕯️','rt_famcal','famcal|famev'],
+const RT={f:[['data-ht="c:family"','💌','rt_ht',''],['data-fhome','🏡','rt_fhome','famc|famp|famstart'],['data-go="flich"','📅','rt_flich','flich'],['data-go="famcal"','🕯️','rt_famcal','famcal|famev'],
   ['data-go="famalb"','📷','rt_famalb','famalb|famper|famcomp'],['data-go="nr"','📜','rt_nr','nr'],['data-go="ck"','👶','rt_ck','ck|ckk'],['data-go="meal"','🍲','rt_meal','meal'],['data-go="vcall" data-arg="f"','📹','rt_vcf','vcall','f'],
   ['data-go="jr" data-arg="f"','💌','rt_jr','jr'],['data-go="wish" data-arg="f"','✍️','rt_wish','wish','f'],['data-go="tv"','📺','rt_tv','tv|tvtet|tvtree|albs|albe|tvwish'],['data-go="dream" data-arg="f"','✨','rt_dream','dream','f']],
- c:[['data-clhome','🌳','rt_clhome','clan|clanstart|clanp'],['data-go="clancal"','🕯️','rt_clancal','clancal'],['data-go="clanxh"','🗣️','rt_clanxh','clanxh'],['data-go="clantet"','🧧','rt_clantet','clantet'],['data-go="clanvc"','📣','rt_clanvc','clanvc|clanvcnew|clanvcv'],
+ c:[['data-ht="c:clan"','💌','rt_ht',''],['data-clhome','🌳','rt_clhome','clan|clanstart|clanp'],['data-go="clancal"','🕯️','rt_clancal','clancal'],['data-go="clanxh"','🗣️','rt_clanxh','clanxh'],['data-go="clantet"','🧧','rt_clantet','clantet'],['data-go="clanvc"','📣','rt_clanvc','clanvc|clanvcnew|clanvcv'],
   ['data-go="vcall" data-arg="c"','📹','rt_vcc','vcall','c'],['data-go="wish" data-arg="c"','✍️','rt_wish','wish','c'],['data-go="clanmy"','📚','rt_clanmy','clanmy|clankeep|clanpend|clanlog|clanvote'],['data-go="dream" data-arg="c"','✨','rt_dream','dream','c']],
- b:[['data-bfhome','💛','rt_bfhome','bf|bfp'],['data-go="wish" data-arg="b"','✍️','rt_wish','wish','b'],['data-qkopen','🍜','rt_eat',''],['data-go="picker"','🎡','rt_pick','picker'],['data-go="rent"','🧳','rt_rent','rent|ritem|rnew|rmine'],['data-go="friends"','💬','rt_friends','friends'],['data-go="dream" data-arg="b"','✨','rt_dream','dream','b']],
- w:[['data-cohome','👔','rt_cohome','co'],['data-go="wk"','📋','rt_wk','wk|wkm'],['data-go="cot"','🎂','rt_cot','cot'],['data-go="picker"','🎡','rt_lunch','picker'],['data-qkopen','⚡','rt_qk',''],['data-go="wish" data-arg="w"','✍️','rt_wish','wish','w'],['data-go="dream" data-arg="w"','✨','rt_dream','dream','w']],
- g:[['data-go="dream" data-arg="g"','🌏','rg_g','dream','g'],['data-go="tgmap"','🌍','tg_map','tgmap'],['data-go="tgchain"','🤝','tg_chain','tgchain'],['data-go="tgday"','🌅','tg_day','tgday'],['data-go="ctt" data-arg="explore"','🎨','rt_ctt','ctt|ctme'],['data-go="ctnew"','✍️','rt_ctnew','ctnew'],['data-go="sv"','📝','rt_sv','sv']],
- s:[['data-go="self"','🌱','rg_s','self'],['data-go="pf"','🪪','rt_pf','pf'],['data-go="me"','🙂','rt_me','me']]};
+ b:[['data-ht="c:friends"','💌','rt_ht',''],['data-bfhome','💛','rt_bfhome','bf|bfp'],['data-go="wish" data-arg="b"','✍️','rt_wish','wish','b'],['data-qkopen','🍜','rt_eat',''],['data-go="picker"','🎡','rt_pick','picker'],['data-go="rent"','🧳','rt_rent','rent|ritem|rnew|rmine'],['data-go="friends"','💬','rt_friends','friends'],['data-go="dream" data-arg="b"','✨','rt_dream','dream','b']],
+ w:[['data-ht="c:colleagues"','💌','rt_ht',''],['data-cohome','👔','rt_cohome','co'],['data-go="wk"','📋','rt_wk','wk|wkm'],['data-go="cot"','🎂','rt_cot','cot'],['data-go="picker"','🎡','rt_lunch','picker'],['data-qkopen','⚡','rt_qk',''],['data-go="wish" data-arg="w"','✍️','rt_wish','wish','w'],['data-go="dream" data-arg="w"','✨','rt_dream','dream','w']],
+ g:[['data-ht="c:world"','💌','rt_ht',''],['data-go="dream" data-arg="g"','🌏','rg_g','dream','g'],['data-go="tgmap"','🌍','tg_map','tgmap'],['data-go="tgchain"','🤝','tg_chain','tgchain'],['data-go="tgday"','🌅','tg_day','tgday'],['data-go="ctt" data-arg="explore"','🎨','rt_ctt','ctt|ctme'],['data-go="ctnew"','✍️','rt_ctnew','ctnew'],['data-go="sv"','📝','rt_sv','sv']],
+ s:[['data-ht="c:self"','💌','rt_ht',''],['data-go="self"','🌱','rg_s','self'],['data-go="pf"','🪪','rt_pf','pf'],['data-go="me"','🙂','rt_me','me']]};
 let rtLast=null;
 function rtStrip(){if(!document.documentElement.classList.contains('ykwide'))return;let r=ringOf();
  /* Tiện ích dùng chung (Cuối tuần đi đâu, Tài khoản, Khảo sát…) mở từ dải: giữ dải của vòng vừa ở */
@@ -7588,6 +7588,6 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 }
 </script>
 <script src="../mxh-api.js"></script>
-<script src="mxh.js"></script><script src="gia-pha.js"></script>
+<script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
 </body>
 </html>
