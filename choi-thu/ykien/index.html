@@ -7077,6 +7077,378 @@ document.addEventListener('change',e=>{const el=e.target.closest('[data-wkrate]'
  coIt(tm,'shf').filter(x=>x.d===d&&x.n===me).forEach(x=>out.push({t:'',ic:'💼',x:t('wk_fam_shift',{x:x.s}).replace('💼 ',''),who,src:t('wk_fam_src'),go:'data-go="wk" data-arg="time"'}));
  coIt(tm,'leave').filter(l=>l.by===me&&l.st===1&&l.from<=d&&l.to>=d).forEach(l=>out.push({t:'',ic:'🌴',x:t('wk_fam_lv').replace('🌴 ',''),sub:t('wk_lv_'+l.ty),who,src:t('wk_fam_src')}))})}catch(e){}
  return out.sort((a,b)=>(lgMin(a.t)??-1)-(lgMin(b.t)??-1))}}
+/* ===== Thế giới rộng lớn: lan truyền điều tích cực (MH-86 Bản đồ nụ cười, MH-87 Chuyền tay điều tốt, MH-88 Khoảnh khắc đẹp quanh tôi · Một ngày của thế giới, PU-69..PU-71)
+ Người lạ khắp thế giới đối xử tốt với nhau, mỗi ngày 1-2 phút. Không xếp hạng, không hiện số cảm ơn của từng người, không chuỗi điểm danh.
+ Ảnh: kiểm duyệt tự động trước khi hiện (bản thử giả lập), ảnh có trẻ em không lên khung công khai, ảnh bạn bè phải được bạn ấy đồng ý.
+ Chữ của người nước khác được tự dịch (bản thử có sẵn bản dịch mẫu). Chỉ hiện tên thành phố, không lộ vị trí chính xác.
+ Bản thử dùng dữ liệu mẫu ổn định theo ngày; khi có máy chủ: worldSmiles/{ngày}/{city}{n,items}, goodChains/{chainId}/nodes/{uid}{parent,city}, worldMoments/{ngày}/items. */
+SCR.tgmap=['MH-86','Thế giới · Bản đồ nụ cười','World · Smile map'];SCR.tgchain=['MH-87','Thế giới · Chuyền tay điều tốt','World · Pass on kindness'];
+SCR.tgday=['MH-88','Thế giới · Khoảnh khắc đẹp quanh tôi, Một ngày của thế giới','World · Moments around me, A day of the world'];
+POP['PU-69']=['Bản đồ nụ cười · Nụ cười ở một thành phố','Smile map · Smiles in one city'];POP['PU-70']=['Chuyền tay điều tốt · Chia sẻ chuỗi','Pass on kindness · Share a chain'];POP['PU-71']=['Một ngày của thế giới · Xem liền mạch','A day of the world · Play through'];
+SCR_NOARG.push('tgmap','tgchain','tgday');Object.assign(RG_V,{tgmap:'g',tgchain:'g',tgday:'g'});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.tgent{margin:10px 0 4px}.tgent h2{margin:4px 0 2px}
+.tgcard{display:flex;gap:12px;align-items:center;width:100%;border:0;border-radius:18px;padding:14px;margin:8px 0;color:#fff;text-align:left;cursor:pointer;font-size:15px;min-height:76px}
+.tgcard>span{font-size:34px;line-height:1}.tgcard b{display:block;font-size:18px}.tgcard small{opacity:.93;font-size:13.5px}
+.tgcard.c1{background:linear-gradient(135deg,#1e4e8c,#2f8fbf)}.tgcard.c2{background:linear-gradient(135deg,#b4436c,#f0866b)}.tgcard.c3{background:linear-gradient(135deg,#d9822b,#7b4fa0)}
+.tgh2{margin:22px 0 2px;font-size:20px}
+.tgglobe{position:relative;max-width:420px;margin:6px auto 0}.tgglobe canvas{width:100%;height:auto;display:block;touch-action:pan-y;cursor:grab}
+.tgcnt{text-align:center;margin:-4px 0 6px}.tgcnt b{display:inline-block;background:#0b2545;color:#ffe27a;border-radius:99px;padding:4px 16px;font-size:21px}.tgcnt span{display:block;font-size:13.5px;color:var(--mut);margin-top:4px}
+.tgsm{display:grid;gap:10px;margin:10px 0}.tgsmi{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start;background:var(--bg2);border-radius:14px;padding:8px}
+.tgsmi>img,.tgfake{width:96px;height:96px;border-radius:12px;object-fit:cover;display:grid;place-items:center;position:relative}
+.tgfake b{font-size:46px}.tgfake i{position:absolute;right:6px;bottom:4px;font-style:normal;font-size:22px}
+.tgsmi span{display:block;font-size:15px;margin:2px 0}.tgtr,.tgog{display:block;font-size:12.5px;color:var(--mut)}.tgog{font-style:italic}
+.tgact{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.tgth{border:1.5px solid #e0a100;background:none;color:inherit;border-radius:99px;padding:6px 12px;font-weight:700;cursor:pointer;min-height:36px;font-size:14px}.tgth.on{background:#ffe9a8;color:#5a4200;border-color:#ffe9a8}
+.tgform label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}.tgform input:not([type=checkbox]):not([type=file]),.tgform select{width:100%;box-sizing:border-box;padding:11px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.tgform label.tgck{font-weight:500;display:flex;gap:8px;align-items:flex-start}.tgform .btn{margin-top:12px}
+.tgform label.tgpick{display:grid;place-items:center;border:2px dashed var(--line);border-radius:16px;min-height:110px;cursor:pointer;background:var(--bg2);overflow:hidden;margin:8px 0;font-weight:500}
+.tgpick img{width:100%;max-height:260px;object-fit:cover;display:block}.tgpick span{font-size:16px;color:var(--mut);padding:10px;text-align:center}
+.tgflat{width:100%;height:auto;display:block;border-radius:14px;background:#0b2545;margin:8px 0}
+.tgstat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.tgstat div{background:var(--bg2);border-radius:14px;padding:10px;text-align:center}.tgstat b{display:block;font-size:26px;color:light-dark(var(--co),#fff)}.tgstat small{color:var(--mut)}
+.tginb{background:linear-gradient(135deg,#fff1e6,#ffe3ec);color:#3a2230;border-radius:18px;padding:14px;margin:12px 0}.tginb p{margin:6px 0}.tginb small{color:#7a5a66}.tginb .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tggen h3{font-size:14px;margin:10px 0 4px;color:var(--mut)}.tggen .sfchips span{border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:13.5px;background:var(--bg2)}
+.tgpath{font-size:14px;line-height:1.7}
+.tgchc{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);padding:12px;margin:8px 0;cursor:pointer;font-size:15px}.tgchc b{display:block}.tgchc small{color:var(--mut)}
+.tgto{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tgto button{border:0;border-radius:99px;padding:7px 12px;background:#b4436c;color:#fff;font-size:14px;cursor:pointer;min-height:38px}
+.tgrow{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+.tgmo{flex:0 0 128px;scroll-snap-align:start;border:0;background:none;color:var(--ink);text-align:left;padding:0;cursor:pointer}
+.tgmo>img,.tgmos{width:128px;height:128px;border-radius:14px;object-fit:cover;display:grid;place-items:center;font-size:48px}
+.tgmo b{display:block;font-size:13.5px;margin-top:4px}.tgmo small{display:block;font-size:12px;color:var(--mut);line-height:1.3}
+.tgnow{background:var(--bg2);border-radius:16px;padding:12px 14px;margin:10px 0;font-size:15px;line-height:1.5}
+.tgss{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:1/1;max-height:58vh;margin:0 auto;background:#000}
+.tgss>img,.tgss .tgmos{width:100%;height:100%;object-fit:cover;font-size:110px;border-radius:0}
+.tgss .cap{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff}
+.tgss .cap b{display:block;font-size:19px}.tgss .bar{position:absolute;top:8px;left:10px;right:10px;height:4px;background:rgba(255,255,255,.35);border-radius:4px}.tgss .bar i{display:block;height:100%;background:#fff;border-radius:4px}
+.tgss .tag{position:absolute;top:18px;left:12px;background:rgba(0,0,0,.45);color:#fff;border-radius:99px;padding:4px 10px;font-size:13px}
+.tgssc{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.tgchk{text-align:center;padding:10px}.tgspin{font-size:48px;animation:tgsp 1s ease-in-out infinite}@keyframes tgsp{50%{transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.tgspin{animation:none}}
+</style>`);
+const TG=()=>S.tg||(S.tg={city:'hn',sm:[],th:{},hid:{},ch:[],mo:[],inb:{},ff:0});
+/* Bản đồ đất liền thế giới: lưới 180x90 ô 2 độ (1 bit/ô), tạo từ Natural Earth 110m (world-atlas, miền công cộng) */
+const TG_LAND='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAfAP8HAAAAAAAAAAAAAAAAAAAAAADo//z//wcAAAAAAAACAAAAAAAAAAAAhvvw//8PAPABAAAAwAMAAAAAAAAAwADkw////wEABAAAAABgAAAAAAAAAADAUT8A/v8PAAAAAAwA/j8AuAEAAAAAcBHtDcD/fwAAAAAwAPz/fwMAABCAAQD5w/wD8P8FAAAcAIL7//9//xOAAP/ff0668QD/HwAA+A8At///////v3/w/////x8++B8AAOD/1//7////////jP////+/+AE/gAcAn9f//////////w/w/////wEs4AEAAHz+////////////gL////8HeAAcAADg5///////////9ADgAf7/f4AnAAAAAH78////////H0QAAAiA//8f8AcAAIBB4////////38ADwAQAOD//5//AQAAHAT/////////A3AAAAAA/v//+T8AAGDz//////////8DAQAAAMD/////AwAAsP//////////LwAAAAAA6P///2IAAAD+//////////8CAAAAAAD///8/CAAA4P//////////JwAAAAAA8P///wYAAAD+/unz/////z8AAAAAAAD///8HAAAA/pgPPP//////MQAAAAAA8P//PwAAAMBD9v7n/////wcBAAAAAAD///8AAAAAPkD7f/7///8hEAAAAAAA4P//DwAAAIDhAv/n////f8YAAAAAAAD8//8AAAAA+AdE//////8jDwAAAAAAgP//AwAAAMD/APD/////PxgAAAAAAADw/x8AAAAA/n/v//////8HAAAAAAAAAPwDAgAAAOD////7////fwAAAAAAAACgHyAAAACA//9/f/7///8DAAAAAAAAAPQBAAAAAPj//+cv+P//PwAAAAAAAAAAHjAAAADA/////g/+//8EAAAAAAAAAOBhCAAAAP7//99/4D//AAAAAAAAAAAAPAMEAADA////+Qf84BcAAAAAAAAAAAA/AAAAAPz//58fgAf+QAAAAAAAAAAAAA8AAADg////ewA4gA8EAAAAAAAAAADAAAAAAPz//38BgAP4QQAAAAAAAAAAAAgPAADA////zwAwgAwQAAAAAAAAAAAA9Q8AAPj///8HAAVIAAAAAAAAAAAAAID/AQAA////fwBAAAAQAAAAAAAAAAAA+P8AAGDh//8DAAA0GAAAAAAAAAAAAID/HwAAAPj/HwAAgMIBAAAAAAAAAAAA/P8BAACA//8AAAAYXgAAAAAAAAAAAMD/fwAAAPz/BwAAAOOBAQAAAAAAAAAA/P8/AACA/z8AAABgbtQBAAAAAAAAAOD//w8AAPD/AwAAAAQIeAAAAAAAAAAA/P//AQAA/z8AAACAA4APAQAAAAAAAID//w8AAPD/AwAAAAARsEAAAAAAAAAA+P9/AAAA/j8AAAAAAAAAAAAAAAAAAAD//wcAAPD/QwAAAACAIwAAAAAAAAAA8P9/AAAA/z8EAAAAAD8GIAAAAAAAAAD8/wMAAPD/cQAAAAD4ZwAAAAAAAAAAgP8/AAAA/w8HAAAAgP8HAAAAAAAAAAD4/wMAAOD/MAAAAAD//wEBAAAAAAAAgP8PAAAA/g8DAAAA+P8fAAAAAAAAAAD4PwAAAOB/EAAAAID//wMAAAAAAAAAgP8DAAAA/AMAAAAA+P9/AAAAAAAAAAD8HwAAAMA/AAAAAID//wcAAAAAAAAAwP8BAAAA+AEAAAAA8P9/AAAAAAAAAAD8DwAAAIAPAAAAAAAP/gMAAAAAAAAAwB8AAAAAAAAAAAAAEIAfAAEAAAAAAAD+AwAAAAAAAAAAAAAA8AEgAAAAAAAA4AcAAAAAAAAAAAAAAAAAAAYAAAAAAABeAAAAAAAAAAAAAAAAwAAwAAAAAAAAwAMAAAAAAAAAAAAAAAAIgAEAAAAAAAAeAAAAAAAAAAAAAAAAAAAMAAAAAAAA4AEAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAABAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAB4AEDwn/8HAAAAAAAAAAAwAAAAAACA/P/h/////w8AAAAAAAAAwAcAAAD4////z///////PwAAAAAAHALwAACA//////////////8HAADw/y///wMAAP7/////////////HwAA+P///38AAID///////////////8AAPL/////BwAO////////////////DwAA8P////8HEPD//////////////z8AAOD/////////////////////////H/AfwP//////////////////////////////////////////////////////////////////////////////////////';
+/* [mã, tên vi, tên en, cờ, vĩ độ, kinh độ, múi giờ, ngôn ngữ, nước vi, nước en] */
+const TG_C=[['hn','Hà Nội','Hanoi','🇻🇳',21.03,105.85,'Asia/Ho_Chi_Minh','vi','Việt Nam','Vietnam'],['hcm','TP.HCM','Ho Chi Minh City','🇻🇳',10.78,106.7,'Asia/Ho_Chi_Minh','vi','Việt Nam','Vietnam'],
+ ['dn','Đà Nẵng','Da Nang','🇻🇳',16.05,108.2,'Asia/Ho_Chi_Minh','vi','Việt Nam','Vietnam'],['hue','Huế','Hue','🇻🇳',16.46,107.59,'Asia/Ho_Chi_Minh','vi','Việt Nam','Vietnam'],['ct','Cần Thơ','Can Tho','🇻🇳',10.03,105.78,'Asia/Ho_Chi_Minh','vi','Việt Nam','Vietnam'],
+ ['tyo','Tokyo','Tokyo','🇯🇵',35.68,139.69,'Asia/Tokyo','ja','Nhật Bản','Japan'],['osa','Osaka','Osaka','🇯🇵',34.69,135.5,'Asia/Tokyo','ja','Nhật Bản','Japan'],
+ ['sel','Seoul','Seoul','🇰🇷',37.57,126.98,'Asia/Seoul','ko','Hàn Quốc','South Korea'],['pus','Busan','Busan','🇰🇷',35.18,129.08,'Asia/Seoul','ko','Hàn Quốc','South Korea'],
+ ['pek','Bắc Kinh','Beijing','🇨🇳',39.9,116.4,'Asia/Shanghai','zh','Trung Quốc','China'],['sha','Thượng Hải','Shanghai','🇨🇳',31.23,121.47,'Asia/Shanghai','zh','Trung Quốc','China'],['tpe','Đài Bắc','Taipei','🇹🇼',25.03,121.56,'Asia/Taipei','zh','Đài Loan','Taiwan'],
+ ['sin','Singapore','Singapore','🇸🇬',1.35,103.82,'Asia/Singapore','en','Singapore','Singapore'],['mnl','Manila','Manila','🇵🇭',14.6,120.98,'Asia/Manila','en','Philippines','Philippines'],['bom','Mumbai','Mumbai','🇮🇳',19.08,72.88,'Asia/Kolkata','en','Ấn Độ','India'],
+ ['syd','Sydney','Sydney','🇦🇺',-33.87,151.21,'Australia/Sydney','en','Úc','Australia'],['akl','Auckland','Auckland','🇳🇿',-36.85,174.76,'Pacific/Auckland','en','New Zealand','New Zealand'],
+ ['nbo','Nairobi','Nairobi','🇰🇪',-1.29,36.82,'Africa/Nairobi','en','Kenya','Kenya'],['los','Lagos','Lagos','🇳🇬',6.52,3.38,'Africa/Lagos','en','Nigeria','Nigeria'],['cpt','Cape Town','Cape Town','🇿🇦',-33.92,18.42,'Africa/Johannesburg','en','Nam Phi','South Africa'],
+ ['dkr','Dakar','Dakar','🇸🇳',14.72,-17.47,'Africa/Dakar','fr','Senegal','Senegal'],['par','Paris','Paris','🇫🇷',48.86,2.35,'Europe/Paris','fr','Pháp','France'],['lon','Luân Đôn','London','🇬🇧',51.51,-.13,'Europe/London','en','Anh','UK'],
+ ['mad','Madrid','Madrid','🇪🇸',40.42,-3.7,'Europe/Madrid','es','Tây Ban Nha','Spain'],['lis','Lisboa','Lisbon','🇵🇹',38.72,-9.14,'Europe/Lisbon','pt','Bồ Đào Nha','Portugal'],
+ ['yto','Toronto','Toronto','🇨🇦',43.65,-79.38,'America/Toronto','en','Canada','Canada'],['ymq','Montréal','Montréal','🇨🇦',45.5,-73.57,'America/Toronto','fr','Canada','Canada'],
+ ['nyc','New York','New York','🇺🇸',40.71,-74.01,'America/New_York','en','Mỹ','USA'],['lax','Los Angeles','Los Angeles','🇺🇸',34.05,-118.24,'America/Los_Angeles','en','Mỹ','USA'],['hnl','Honolulu','Honolulu','🇺🇸',21.31,-157.86,'Pacific/Honolulu','en','Mỹ','USA'],
+ ['mex','Thành phố Mexico','Mexico City','🇲🇽',19.43,-99.13,'America/Mexico_City','es','Mexico','Mexico'],['bog','Bogotá','Bogotá','🇨🇴',4.71,-74.07,'America/Bogota','es','Colombia','Colombia'],['lim','Lima','Lima','🇵🇪',-12.05,-77.04,'America/Lima','es','Peru','Peru'],
+ ['sao','São Paulo','São Paulo','🇧🇷',-23.55,-46.63,'America/Sao_Paulo','pt','Brazil','Brazil'],['rio','Rio de Janeiro','Rio de Janeiro','🇧🇷',-22.91,-43.17,'America/Sao_Paulo','pt','Brazil','Brazil'],
+ ['bue','Buenos Aires','Buenos Aires','🇦🇷',-34.6,-58.38,'America/Argentina/Buenos_Aires','es','Argentina','Argentina']];
+const TGC={};TG_C.forEach(c=>TGC[c[0]]={id:c[0],vi:c[1],en:c[2],fl:c[3],lat:c[4],lon:c[5],tz:c[6],lg:c[7],cvi:c[8],cen:c[9]});
+const tgC=id=>TGC[id]||TGC.hn;
+const tgCN=id=>{const c=tgC(id);return c.fl+' '+(S.lang==='vi'?c.vi:c.en)};
+const tgCountry=id=>{const c=tgC(id);return S.lang==='vi'?c.cvi:c.cen};
+const tgNC=ids=>new Set(ids.map(i=>tgC(i).cen)).size;
+const tgRng=s=>{let a=wdH(s);return()=>{a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}};
+const tgPick=(r,a)=>a[Math.floor(r()*a.length)];
+const tgLH=(tz,ms=Date.now())=>{try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(ms),g=k=>+p.find(x=>x.type===k).value;return g('hour')%24+g('minute')/60}catch(e){return new Date(ms).getHours()}};
+const tgHM=h=>Math.floor(h)+':'+String(Math.floor(h%1*60)).padStart(2,'0');
+const tgList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' '+t('tg_and')+' '+a[a.length-1];
+const TG_NM={vi:['Minh Anh','Thu Trang','Quốc Bảo','Lan Hương','Đức Thắng','Ngọc Mai','Hoàng Nam','Bích Ngọc'],en:['Emma','Liam','Olivia','Noah','Grace','Daniel','Amara','Kofi'],ja:['Aiko','Haruto','Yui','Sota'],ko:['Ji-woo','Min-jun','Seo-yeon','Ha-eun'],
+ zh:['Li Na','Wei','Mei','Hao'],es:['Lucía','Mateo','Sofía','Diego'],pt:['Ana','João','Beatriz','Pedro'],fr:['Chloé','Lucas','Inès','Awa']};
+const TG_LG={vi:['tiếng Việt','Vietnamese'],en:['tiếng Anh','English'],ja:['tiếng Nhật','Japanese'],ko:['tiếng Hàn','Korean'],zh:['tiếng Trung','Chinese'],es:['tiếng Tây Ban Nha','Spanish'],pt:['tiếng Bồ Đào Nha','Portuguese'],fr:['tiếng Pháp','French']};
+const tgLg=l=>(TG_LG[l]||TG_LG.en)[S.lang==='vi'?0:1];
+/* Câu kèm nụ cười mẫu, có bản gốc 8 thứ tiếng để thử "tự dịch" */
+const TG_CAP=[{e:'🚲',vi:'Con gái mình hôm nay lần đầu tự đi xe đạp!',en:'My daughter rode her bike alone for the first time!',ja:'娘が今日初めて一人で自転車に乗れました！',ko:'딸이 오늘 처음으로 혼자 자전거를 탔어요!',zh:'我女儿今天第一次自己骑自行车！',es:'¡Mi hija montó en bici sola por primera vez!',pt:'Minha filha andou de bicicleta sozinha pela primeira vez!',fr:'Ma fille a fait du vélo toute seule pour la première fois !'},
+ {e:'👵',vi:'Bà cười khi cả nhà gọi video',en:'Grandma smiling on our family video call',ja:'家族のビデオ通話で笑うおばあちゃん',ko:'가족 영상통화에서 웃는 할머니',zh:'全家视频通话时奶奶笑了',es:'La abuela sonriendo en la videollamada familiar',pt:'Vovó sorrindo na chamada de vídeo da família',fr:'Mamie qui sourit pendant l’appel vidéo en famille'},
+ {e:'☀️',vi:'Trời đẹp quá, không cười không được',en:'Such a beautiful day, I had to smile',ja:'いい天気なので思わず笑顔に',ko:'날씨가 너무 좋아서 웃음이 나요',zh:'天气真好，忍不住笑了',es:'Qué día tan bonito, no pude evitar sonreír',pt:'Que dia lindo, impossível não sorrir',fr:'Quelle belle journée, impossible de ne pas sourire'},
+ {e:'📚',vi:'Vừa thi xong, nhẹ cả người!',en:'Just finished my exams, so relieved!',ja:'試験が終わってほっとした！',ko:'시험 끝나서 너무 홀가분해요!',zh:'刚考完试，终于轻松了！',es:'¡Acabo de terminar los exámenes, qué alivio!',pt:'Acabei as provas, que alívio!',fr:'Je viens de finir mes examens, quel soulagement !'},
+ {e:'🤗',vi:'Bạn thân đến thăm bất ngờ',en:'My best friend surprised me with a visit',ja:'親友がサプライズで遊びに来てくれた',ko:'친한 친구가 깜짝 방문했어요',zh:'好朋友突然来看我',es:'Mi mejor amiga me visitó por sorpresa',pt:'Minha melhor amiga me fez uma visita surpresa',fr:'Ma meilleure amie m’a rendu une visite surprise'},
+ {e:'🌳',vi:'Cả nhóm vừa trồng xong 50 cây',en:'Our group just planted 50 trees',ja:'みんなで木を50本植えました',ko:'우리 모임이 나무 50그루를 심었어요',zh:'我们一起种完了50棵树',es:'Nuestro grupo acaba de plantar 50 árboles',pt:'Nosso grupo acabou de plantar 50 árvores',fr:'Notre groupe vient de planter 50 arbres'},
+ {e:'🍲',vi:'Bữa cơm đầu tiên mình tự nấu cho bố mẹ',en:'The first meal I cooked for my parents',ja:'両親のために初めて作ったご飯',ko:'부모님께 처음 해드린 밥',zh:'第一次给爸妈做的饭',es:'La primera comida que cociné para mis padres',pt:'A primeira refeição que fiz para meus pais',fr:'Le premier repas que j’ai cuisiné pour mes parents'},
+ {e:'🐶',vi:'Chú chó nhà mình cũng cười nè',en:'Even our dog is smiling',ja:'うちの犬も笑ってる',ko:'우리 강아지도 웃고 있어요',zh:'我家狗狗也在笑',es:'Hasta nuestro perro sonríe',pt:'Até nosso cachorro está sorrindo',fr:'Même notre chien sourit'}];
+const TG_FACE=['😄','😁','😊','🥰','😆','🤗','😂','☺️'];
+const TG_BG=['linear-gradient(135deg,#ffd86f,#fc6262)','linear-gradient(135deg,#a1c4fd,#c2e9fb)','linear-gradient(135deg,#fbc2eb,#a6c1ee)','linear-gradient(135deg,#84fab0,#8fd3f4)','linear-gradient(135deg,#f6d365,#fda085)','linear-gradient(135deg,#d4fc79,#96e6a1)'];
+const tgCapTx=x=>S.lang==='vi'?TG_CAP[x.cap].vi:TG_CAP[x.cap].en;
+const tgTile=x=>x.img?`<img src="${x.img}" alt="">`:`<span class="tgfake" style="background:${TG_BG[x.bg||0]}"><b>${x.face||'😊'}</b><i>${TG_CAP[x.cap||0].e}</i></span>`;
+const tgCitySel=(id,cur)=>`<select id="${id}">${[...TG_C].sort((a,b)=>(a[7]==='vi'?0:1)-(b[7]==='vi'?0:1)).map(c=>`<option value="${c[0]}" ${c[0]===cur?'selected':''}>${esc(tgCN(c[0]))}, ${esc(tgCountry(c[0]))}</option>`).join('')}</select>`;
+/* Ảnh: thu nhỏ còn cạnh dài 420px để không làm đầy bộ nhớ máy */
+function tgPhoto(file,cb){if(!file||!/^image\//.test(file.type))return;const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const sc=Math.min(1,420/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.72))};img.onerror=()=>URL.revokeObjectURL(u);img.src=u}
+/* Kiểm duyệt ảnh: bản thử giả lập 1,3 giây; khi có máy chủ sẽ lọc tự động trước, người duyệt xem lại ảnh bị báo cáo */
+function tgCheck(done){modal(`<!--PU-02--><div class="tgchk"><div class="tgspin">🔎</div><h2>${t('tg_chk')}</h2><p class="mut">${t('tg_chk_s')}</p></div>`);setTimeout(()=>{closeModal();done()},1300)}
+let tgF={sm:{who:'me'},deed:{to:[]},mo:{}};
+function tgGrab(){const v=s=>$(s)?.value,c=s=>$(s)?.checked;
+ if($('#tgcap')){tgF.sm.cap=v('#tgcap');tgF.sm.city=v('#tgcity');tgF.sm.ok=c('#tgok');tgF.sm.kid=c('#tgkid')}
+ if($('#tgdx')){tgF.deed.x=v('#tgdx')}
+ if($('#tgmcap')){tgF.mo.cap=v('#tgmcap');tgF.mo.city=v('#tgmcity')}}
+
+/* ---------- 1. Bản đồ nụ cười ---------- */
+const tgW=id=>(tgC(id).lg==='vi'?4:1)*(300+wdH('w'+id)%2200);
+function tgSmiles(){const d=fDay(),mine=TG().sm.filter(x=>x.d===d&&!x.kid);return TG_C.map(c=>{const id=c[0],lh=tgLH(c[6]);return {id,n:Math.round(tgW(id)*(.12+.88*lh/24))+mine.filter(x=>x.city===id).length}})}
+function tgCityItems(id){const c=tgC(id),d=fDay(),r=tgRng(d+id),k=3+Math.floor(r()*3),o=[],T=TG();
+ for(let i=0;i<k;i++)o.push({id:'s'+d+id+i,nm:tgPick(r,TG_NM[c.lg]),cap:Math.floor(r()*TG_CAP.length),lg:c.lg,face:tgPick(r,TG_FACE),bg:Math.floor(r()*TG_BG.length),ago:3+Math.floor(r()*240)});
+ return [...T.sm.filter(x=>x.city===id&&x.d===d&&!x.kid).map(x=>({...x,me:1,ago:0})),...o.filter(x=>!T.hid[x.id]).sort((a,b)=>a.ago-b.ago)]}
+/* Lời cảm ơn gửi tới nụ cười của bạn: chỉ kể tên vài nơi, không đếm số */
+function tgThx(x){const k=Math.min(3,Math.floor((Date.now()-x.ts)/90e3));if(!k)return t('tg_thx0');const r=tgRng(x.id),cs=[];while(cs.length<k){const c=tgPick(r,TG_C)[0];if(c!==x.city&&!cs.includes(c))cs.push(c)}return t('tg_thx',{x:tgList(cs.map(c=>tgCN(c)))})}
+function tgCityPop(id){const it=tgCityItems(id),T=TG(),n=(tgSmiles().find(s=>s.id===id)||{}).n||0;
+ modal(`<!--PU-69--><h2 style="margin-top:0">${esc(tgCN(id))}</h2><p class="mut">${t('tg_city_s',{n:num(n),x:esc(tgCountry(id))})}</p>
+ <div class="tgsm">${it.map(x=>`<div class="tgsmi">${tgTile(x)}<div><b>${x.me?t('tg_you'):esc(x.nm)}</b><span>${esc(x.me?(x.cap||'😊'):tgCapTx(x))}</span>
+ ${!x.me&&x.lg!==S.lang?`<small class="tgtr">🌐 ${t('tg_tr',{x:tgLg(x.lg)})} · <button class="lnk" data-tgorig="${x.id}">${t('tg_orig')}</button></small><small class="tgog" id="og-${x.id}" hidden>${esc(TG_CAP[x.cap][x.lg])}</small>`:''}
+ <div class="tgact">${x.me?`<small class="mut">${esc(tgThx(x))}</small>`:`<button class="tgth ${T.th[x.id]?'on':''}" data-tgth="${x.id}">${T.th[x.id]?t('tg_thd'):t('tg_th')}</button><button class="lnk" data-tgrep="${x.id}">⚑ ${t('tg_rep')}</button>`}</div></div></div>`).join('')}</div>
+ <p class="note">${t('tg_nolike')}</p><button class="btn sec" data-close>${t('close')}</button>`)}
+V.tgmap=()=>{const T=TG(),d=fDay(),sm=tgSmiles(),tot=sm.reduce((a,b)=>a+b.n,0),mine=T.sm.find(x=>x.d===d),F=tgF.sm;
+ const form=mine?`<section class="sfbox"><h2>😊 ${t('tg_mine_t')}</h2><div class="tgsmi">${tgTile(mine)}<div><b>${esc(tgCN(mine.city))}</b><span>${esc(mine.cap||'')}</span><small class="mut">${esc(mine.kid?t('tg_kid_ok'):tgThx(mine))}</small><div class="tgact"><button class="lnk" data-tgcity="${mine.city}">${t('tg_see')}</button><button class="lnk" data-tgdel="sm|${mine.id}">${t('tg_rm')}</button></div></div></div><p class="mut" style="margin-bottom:0">${t('tg_tmr')}</p></section>`
+ :`<section class="sfbox tgform"><h2>📸 ${t('tg_send')}</h2><p class="mut">${t('tg_send_s')}</p>
+ <label class="tgpick">${F.img?`<img src="${F.img}" alt="">`:`<span>📷 ${t('tg_pick')}</span>`}<input type="file" accept="image/*" data-tgfile="sm" hidden></label>
+ <div class="sfchips"><button class="${F.who!=='fr'?'on':''}" data-tgwho="me">🙂 ${t('tg_who_me')}</button><button class="${F.who==='fr'?'on':''}" data-tgwho="fr">👫 ${t('tg_who_fr')}</button></div>
+ ${F.who==='fr'?`<label class="tgck"><input type="checkbox" id="tgok" ${F.ok?'checked':''}> ${t('tg_fr_ok')}</label>`:''}
+ <label class="tgck"><input type="checkbox" id="tgkid" ${F.kid?'checked':''}> ${t('tg_kid')}</label>
+ <label for="tgcity">${t('tg_city')}</label>${tgCitySel('tgcity',F.city||T.city)}
+ <label for="tgcap">${t('tg_cap')}</label><input id="tgcap" maxlength="80" placeholder="${esc(t('tg_cap_ph'))}" value="${esc(F.cap||'')}">
+ <button class="btn" data-tgsend="sm">${t('tg_send_btn')}</button></section>`;
+ const cs=[...TG_C].sort((a,b)=>b[5]-a[5]);
+ return `<h1>🌍 ${t('tg_map')}</h1><p class="mut">${t('tg_map_s')}</p>
+ <div class="tgglobe"><canvas id="tgglobe" width="640" height="640" role="img" aria-label="${esc(t('tg_map'))}"></canvas></div>
+ <div class="tgcnt"><b>😊 ${num(tot)}</b><span>${t('tg_cnt',{m:tgNC(sm.filter(s=>s.n>0).map(s=>s.id))})} · ${t('tg_drag')}</span></div>
+ ${form}
+ <section class="sfbox"><h2>📍 ${t('tg_cities')}</h2><p class="mut">${t('tg_cities_s')}</p><div class="sfchips">${cs.map(c=>`<button data-tgcity="${c[0]}">${esc(tgCN(c[0]))}</button>`).join('')}</div></section>
+ <p class="note">${t('tg_mod')} ${t('wd_demo')}</p>`};
+/* Quả địa cầu chấm: kéo ngang để xoay, chạm chấm sáng để xem nụ cười. Tự xoay chậm khi để yên (tắt nếu máy đặt giảm chuyển động). */
+const TG_PTS=(()=>{const b=atob(TG_LAND),o=[];for(let y=0;y<90;y++){const la=(90-(y+.5)*2)*Math.PI/180,st=Math.max(1,Math.round(1/Math.max(.2,Math.cos(la))));for(let x=0;x<180;x+=st){const i=y*180+x;if(b.charCodeAt(i>>3)>>(i&7)&1)o.push([Math.cos(la),Math.sin(la),(-180+(x+.5)*2)*Math.PI/180])}}return o})();
+function tgGlobe(cv){cv._on=1;const ctx=cv.getContext('2d'),W=cv.width,R=W*.45,cx=W/2,cy=W/2,D=Math.PI/180,T=TG(),d=fDay();
+ const me=tgC(T.city);let l0=me.lon*D,p0=Math.max(-.5,Math.min(.5,me.lat*D*.8)),drag=null,idle=0,vis=[];
+ const sm=tgSmiles().filter(s=>s.n>0).map(s=>{const c=tgC(s.id);return {id:s.id,cp:Math.cos(c.lat*D),sp:Math.sin(c.lat*D),l:c.lon*D,r:(2.5+Math.log10(s.n+1)*2.6)*W/640,mine:T.sm.some(x=>x.d===d&&x.city===s.id&&!x.kid)}});
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const proj=(cp,sp,l)=>{const dl=l-l0,cl=Math.cos(dl);return [cx+R*cp*Math.sin(dl),cy-R*(Math.cos(p0)*sp-Math.sin(p0)*cp*cl),Math.sin(p0)*sp+Math.cos(p0)*cp*cl]};
+ function draw(ts){if(!cv.isConnected)return;if(!drag&&!still&&ts-idle>2500)l0-=.0016;
+  ctx.clearRect(0,0,W,W);let g=ctx.createRadialGradient(cx,cy,R*.92,cx,cy,R*1.1);g.addColorStop(0,'rgba(110,180,255,.45)');g.addColorStop(1,'rgba(110,180,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.1,0,7);ctx.fill();
+  g=ctx.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);g.addColorStop(0,'#2c6db3');g.addColorStop(1,'#0a2342');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();
+  ctx.fillStyle='rgba(176,232,205,.9)';for(const p of TG_PTS){const q=proj(p[0],p[1],p[2]);if(q[2]>0){const s=(1.3+q[2]*1.6)*W/640;ctx.fillRect(q[0]-s/2,q[1]-s/2,s,s)}}
+  vis=[];const pu=.5+.5*Math.sin(ts/450);
+  for(const s of sm){const q=proj(s.cp,s.sp,s.l);if(q[2]<=.03)continue;vis.push([s.id,q[0],q[1]]);const r=s.r*(.85+.3*pu)*(s.mine?1.4:1)*(.6+.4*q[2]);
+   const gg=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],r*2.8);gg.addColorStop(0,s.mine?'rgba(255,140,210,1)':'rgba(255,236,140,1)');gg.addColorStop(.35,s.mine?'rgba(255,110,190,.55)':'rgba(255,205,70,.5)');gg.addColorStop(1,'rgba(255,200,80,0)');
+   ctx.fillStyle=gg;ctx.beginPath();ctx.arc(q[0],q[1],r*2.8,0,7);ctx.fill();ctx.fillStyle='#fffbe6';ctx.beginPath();ctx.arc(q[0],q[1],Math.max(1.6,r*.5),0,7);ctx.fill()}
+  requestAnimationFrame(draw)}
+ requestAnimationFrame(draw);
+ cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,l:l0,p:p0,m:0}});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;const k=W/cv.clientWidth,dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;drag.m=Math.max(drag.m,Math.abs(dx)+Math.abs(dy));l0=drag.l-dx/R;p0=Math.max(-1.2,Math.min(1.2,drag.p+dy/R))});
+ cv.addEventListener('pointercancel',()=>{drag=null;idle=performance.now()});
+ cv.addEventListener('pointerup',e=>{const dr=drag;drag=null;idle=performance.now();if(!dr||dr.m>10)return;const b=cv.getBoundingClientRect(),k=W/b.width,x=(e.clientX-b.left)*k,y=(e.clientY-b.top)*k;let best=null,bd=34*k;for(const v of vis){const dd=Math.hypot(v[1]-x,v[2]-y);if(dd<bd){bd=dd;best=v}}if(best)tgCityPop(best[0])})}
+
+/* ---------- 2. Chuyền tay điều tốt ---------- */
+const TG_DEED=[['Giúp một bà cụ mang đồ lên xe buýt','Helped an elderly woman carry her bags onto the bus'],['Trả lại chiếc ví nhặt được','Returned a wallet I found'],['Mua bữa sáng cho bác bảo vệ','Bought breakfast for the security guard'],
+ ['Nhặt rác ở bãi biển gần nhà','Picked up litter at the beach near home'],['Gọi điện hỏi thăm ông bà','Called my grandparents to check on them'],['Tặng sách cũ cho thư viện trường','Gave old books to the school library'],
+ ['Nhường chỗ trên tàu cho một mẹ bầu','Gave my seat on the train to a pregnant woman'],['Dạy em nhỏ hàng xóm học toán','Helped the neighbour’s kid with maths']];
+const TG_DK=['help','fam','green','share','cheer','other'];
+/* Chuỗi lan theo thời gian (mẫu): lượt 2 sau 1 phút, lượt 3 sau 10 phút, rồi 1 giờ, 6 giờ, 1 ngày, 3 ngày. Mỗi người chuyền tiếp 0 đến 3 người. */
+const TG_GEN=[0,0,60e3,600e3,3600e3,6*3600e3,864e5,3*864e5];
+function tgTree(ch){const r=tgRng(ch.id),el=Date.now()-ch.ts+(TG().ff?7*864e5:0),N=[{g:0,p:-1,n:t('tg_you'),c:ch.city}];
+ ch.to.forEach(x=>N.push({g:1,p:0,n:x.n,c:x.c||ch.city}));
+ for(let g=2;g<TG_GEN.length&&el>=TG_GEN[g];g++){const pv=N.map((x,i)=>[x,i]).filter(z=>z[0].g===g-1);for(const [px,pi] of pv){const v=r(),k=v<.2?0:v<.5?1:v<.82?2:3;
+  for(let i=0;i<k&&N.length<400;i++){const same=r()<.45,pool=same?TG_C.filter(c=>c[9]===tgC(px.c).cen):TG_C,c=tgPick(r,pool)[0];N.push({g,p:pi,n:tgPick(r,TG_NM[tgC(c).lg]),c})}}}
+ return N}
+const tgStat=(ch,N)=>({p:N.length-1+(ch.up||[]).length,c:tgNC([...N.map(x=>x.c),...(ch.up||[]).map(x=>x.c)])});
+/* Điều tốt được chuyền tới bạn hôm nay (mẫu): một chuỗi từ người lạ ở nước khác */
+function tgInbox(){const r=tgRng('inb'+fDay()),k=2+Math.floor(r()*4),up=[];for(let i=0;i<k;i++){const c=tgPick(r,TG_C.filter(x=>x[7]!=='vi'))[0];up.push({n:tgPick(r,TG_NM[tgC(c).lg]),c,dd:Math.floor(r()*TG_DEED.length)})}return up}
+const tgDeedTx=i=>TG_DEED[i][S.lang==='vi'?0:1];
+function tgFlat(cv){cv._on=1;const ch=TG().ch.find(c=>c.id===cv.dataset.tgflat);if(!ch)return;const N=tgTree(ch),up=ch.up||[],ctx=cv.getContext('2d'),W=cv.width,H=cv.height,b=atob(TG_LAND);
+ const LT=78,LB=-56,P=(id,s)=>{const c=tgC(id),r=tgRng(s||'');return [(c.lon+180)/360*W+(s?(r()-.5)*W*.012:0),(LT-c.lat)/(LT-LB)*H+(s?(r()-.5)*H*.02:0)]};
+ const E=[];up.forEach((u,i)=>E.push({a:u.c,b:i<up.length-1?up[i+1].c:ch.city,g:0,sa:'u'+i,sb:i<up.length-1?'u'+(i+1):'me',up:1}));
+ N.forEach((x,i)=>{if(x.p>=0)E.push({a:N[x.p].c,b:x.c,g:x.g,sa:x.p?ch.id+x.p:'me',sb:ch.id+i})});
+ const mg=Math.max(1,...N.map(x=>x.g)),t0=performance.now(),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function draw(ts){if(!cv.isConnected)return;const k=still?1:Math.min(1,(ts-t0)/2200);ctx.clearRect(0,0,W,H);ctx.fillStyle='#0b2545';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(150,205,185,.55)';
+  for(let y=0;y<90;y++){const la=90-(y+.5)*2;if(la>LT||la<LB)continue;for(let x=0;x<180;x++){const i=y*180+x;if(b.charCodeAt(i>>3)>>(i&7)&1){const px=(x+.5)/180*W,py=(LT-la)/(LT-LB)*H;ctx.fillRect(px-1,py-1,2.2,2.2)}}}
+  ctx.lineWidth=1.6;for(const e of E){const a=P(e.a,e.sa==='me'?'':e.sa),z=P(e.b,e.sb==='me'?'':e.sb),f=e.up?1:Math.max(0,Math.min(1,k*(mg+1)-e.g+.2));if(f<=0)continue;
+   const mx=(a[0]+z[0])/2,my=(a[1]+z[1])/2-Math.hypot(z[0]-a[0],z[1]-a[1])*.25;ctx.strokeStyle=e.up?'rgba(160,200,255,.7)':`hsla(${40-e.g*6},100%,${70-e.g*3}%,.75)`;ctx.beginPath();ctx.moveTo(a[0],a[1]);
+   for(let s=1;s<=20*f;s++){const u=s/20;ctx.lineTo((1-u)*(1-u)*a[0]+2*u*(1-u)*mx+u*u*z[0],(1-u)*(1-u)*a[1]+2*u*(1-u)*my+u*u*z[1])}ctx.stroke();
+   if(f>=1){ctx.fillStyle='#ffd86f';ctx.beginPath();ctx.arc(z[0],z[1],2.4,0,7);ctx.fill()}}
+  const m=P(ch.city,'');ctx.fillStyle='#ff6fb5';ctx.beginPath();ctx.arc(m[0],m[1],5,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  if(k<1)requestAnimationFrame(draw)}
+ requestAnimationFrame(draw)}
+function tgChainView(id){const T=TG(),ch=T.ch.find(c=>c.id===id);if(!ch)return `<p class="mut">${t('tg_ch_none')}</p>`;const N=tgTree(ch),st=tgStat(ch,N),mg=Math.max(...N.map(x=>x.g));
+ const gens=[];for(let g=1;g<=mg;g++){const L=N.filter(x=>x.g===g);gens.push(`<h3>${t('tg_gen',{n:g})} · ${t('tg_ppl',{n:num(L.length)})}</h3><div class="sfchips">${L.slice(0,14).map(x=>`<span>${esc(x.n)} · ${esc(tgCN(x.c))}</span>`).join('')}${L.length>14?`<span>+${num(L.length-14)}</span>`:''}</div>`)}
+ const nx=TG_GEN.find((ms,g)=>g>mg&&ms>0),left=nx?nx-(Date.now()-ch.ts+(T.ff?7*864e5:0)):0;
+ return `<h1>🤝 ${t('tg_chain')}</h1>${ch.img?`<img src="${ch.img}" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:16px">`:''}
+ <h2 style="margin:10px 0 2px">${esc(ch.x)}</h2><p class="mut" style="margin:0">${t('tg_dk_'+(ch.cat||'other'))} · ${new Date(ch.ts).toLocaleDateString(S.lang==='vi'?'vi-VN':'en-GB')}</p>
+ <div class="tgstat"><div><b>${num(st.p)}</b><small>${t('tg_st_p')}</small></div><div><b>${num(st.c)}</b><small>${t('tg_st_c')}</small></div></div>
+ <canvas class="tgflat" data-tgflat="${ch.id}" width="720" height="380" role="img" aria-label="${esc(t('tg_map_ch'))}"></canvas>
+ <p class="mut" style="font-size:13px;margin-top:0">${t('tg_map_leg')}${left>0?' · '+t('tg_next',{x:left<36e5?t('tg_min',{n:Math.max(1,Math.ceil(left/6e4))}):left<864e5?t('tg_hr',{n:Math.ceil(left/36e5)}):t('tg_day_n',{n:Math.ceil(left/864e5)})}):''}</p>
+ ${(ch.up||[]).length?`<section class="sfbox"><h2>⬅️ ${t('tg_before')}</h2><p class="tgpath">${ch.up.map(u=>`${esc(u.n)} (${esc(tgCN(u.c))}): <i>${esc(tgDeedTx(u.dd))}</i>`).join('<br>↓ ')}<br>↓ <b>${t('tg_you')}</b></p><small class="mut">🌐 ${t('tg_auto')}</small></section>`:''}
+ <section class="sfbox tggen"><h2>➡️ ${t('tg_after')}</h2>${gens.join('')}</section>
+ <button class="btn" data-tgshare="${ch.id}">📤 ${t('tg_share')}</button>
+ <label class="tgck" style="display:flex;gap:8px;margin-top:12px;font-size:14px"><input type="checkbox" data-tgff ${T.ff?'checked':''}> ⏩ ${t('tg_ff')}</label>
+ <p class="note">${t('tg_ch_note')} ${t('wd_demo')}</p>`}
+function tgPeople(){return [...new Set(['f','c','b','w'].flatMap(k=>drPeople(k)))].filter(Boolean).slice(0,24)}
+V.tgchain=()=>{if(arg)return tgChainView(arg);const T=TG(),F=tgF.deed,d=fDay(),inb=T.inb[d]?null:tgInbox(),open=F.open||F.up;
+ const ib=inb?(()=>{const l=inb[inb.length-1];return `<div class="tginb"><b>💌 ${t('tg_inb_t')}</b><p>${t('tg_inb',{n:esc(l.n),c:esc(tgCN(l.c)),x:esc(tgDeedTx(l.dd))})}</p><small>${t('tg_inb_path',{n:inb.length,m:tgNC(inb.map(x=>x.c))})} · 🌐 ${t('tg_tr',{x:tgLg(tgC(l.c).lg)})}</small>
+  <div class="row"><button class="btn sm" data-tginb="ok">🤝 ${t('tg_inb_ok')}</button><button class="btn sm sec" data-tginb="no">${t('tg_later')}</button></div></div>`})():'';
+ const ppl=tgPeople(),picked=F.to.map(x=>x.n);
+ const form=open?`<section class="sfbox tgform" id="tgdeed"><h2>🤝 ${t('tg_deed_t')}</h2>${F.up?`<p class="mut">${t('tg_from',{x:esc(F.up[F.up.length-1].n)})}</p>`:''}
+  <label for="tgdx">${t('tg_deed_q')}</label><input id="tgdx" maxlength="100" placeholder="${esc(t('tg_deed_ph'))}" value="${esc(F.x||'')}">
+  <div class="sfchips" style="margin-top:8px">${TG_DK.map(k=>`<button class="${F.cat===k?'on':''}" data-tgcat="${k}">${t('tg_dk_'+k)}</button>`).join('')}</div>
+  <label class="tgpick">${F.img?`<img src="${F.img}" alt="">`:`<span>📷 ${t('tg_pick_opt')}</span>`}<input type="file" accept="image/*" data-tgfile="deed" hidden></label>
+  <h3 class="sfh3">${t('tg_pass3')}</h3><p class="mut">${t('tg_pass3_s')}</p>
+  ${F.to.length?`<div class="tgto">${F.to.map((x,i)=>`<button data-tgtorm="${i}" aria-label="${esc(t('tg_rm'))}">${esc(x.n)}${x.c&&x.c!==T.city?' · '+esc(tgCN(x.c)):''} ✕</button>`).join('')}</div>`:''}
+  ${F.to.length<3?`<div class="sfchips">${ppl.filter(n=>!picked.includes(n)).map(n=>`<button data-tgto="${esc(n)}">${esc(n)}</button>`).join('')}<button data-tgto="~">🌏 ${t('tg_stranger')}</button><button data-tgto="@">📤 ${t('tg_link')}</button></div>${ppl.length?'':`<small class="mut">${t('tg_noppl')}</small>`}`:''}
+  <button class="btn" data-tgsend="deed" ${F.to.length?'':'disabled'}>${t('tg_pass_btn',{n:F.to.length})}</button>
+  <button class="btn sec" style="margin-top:8px" data-tgdeed="0">${t('cancel')}</button></section>`
+  :`<button class="btn" style="margin:8px 0" data-tgdeed="1">🤝 ${t('tg_deed_t')}</button>`;
+ const my=T.ch.map(ch=>{const N=tgTree(ch),st=tgStat(ch,N);return `<button class="tgchc" data-go="tgchain" data-arg="${ch.id}"><b>${esc(ch.x)}</b><small>${t('tg_ch_sum',{p:num(st.p),c:num(st.c)})} · ${new Date(ch.ts).toLocaleDateString(S.lang==='vi'?'vi-VN':'en-GB')}</small></button>`}).join('');
+ return `<h1>🤝 ${t('tg_chain')}</h1><p class="mut">${t('tg_chain_d')}</p>${ib}${form}
+ <section class="sfbox"><h2>🌱 ${t('tg_my')}</h2>${my||`<p class="mut">${t('tg_my0')}</p>`}</section><p class="note">${t('tg_ch_note')}</p>`};
+
+/* ---------- 3. Khoảnh khắc đẹp quanh tôi · Một ngày của thế giới ---------- */
+const TG_MK=['sky','meal','road','nature','pet','people','other'];
+const TG_ME={sky:'🌅',meal:'🍜',road:'🛣️',nature:'🌳',pet:'🐾',people:'😊',other:'✨'};
+const TG_FOOD={vi:'🍜',ja:'🍱',ko:'🍲',zh:'🥟',es:'🥘',pt:'🥖',fr:'🥐',en:'🥞'};
+const TG_MCAP={sky:[['Trời sáng dần trên mái nhà','Morning light over the rooftops'],['Mây hồng chiều nay','Pink clouds this evening'],['Trăng lên rồi','The moon is up']],meal:[['Bữa sáng ở góc phố','Breakfast on the street corner'],['Cơm trưa cùng đồng nghiệp','Lunch with colleagues'],['Bữa tối cả nhà','Family dinner']],
+ road:[['Con đường đi làm mỗi ngày','My daily road to work'],['Phố vắng sau cơn mưa','A quiet street after the rain'],['Đèn đường vừa bật','Street lights just came on']],nature:[['Hoa nở trước cửa','Flowers blooming at my door'],['Công viên gần nhà','The park near home'],['Lá đổi màu rồi','The leaves are turning']],
+ pet:[['Mèo nhà mình phơi nắng','Our cat sunbathing'],['Đi dạo cùng chú chó','A walk with the dog'],['Chim hót ngoài cửa sổ','Birds singing by the window']]};
+const tgPart=h=>h>=5&&h<8?'dawn':h>=8&&h<11?'morn':h>=11&&h<16?'noon':h>=16&&h<20?'eve':'night';
+const TG_PARTS=['dawn','morn','noon','eve','night'];
+const tgSky=h=>h<5||h>=21?'linear-gradient(#0b1d3a,#2b4a7e)':h<8?'linear-gradient(#56649e,#f3a29a 60%,#ffd59e)':h<11?'linear-gradient(#78c1ff,#e6f5ff)':h<16?'linear-gradient(#3a96f5,#bfe3ff)':h<19?'linear-gradient(#5d4f93,#ff8a65 55%,#ffd180)':'linear-gradient(#25224f,#b0587a)';
+function tgMoments(){const now=Date.now(),d=fDay(),o=[],T=TG();for(const c of TG_C){const r=tgRng('mo'+d+c[0]),lh=tgLH(c[6]);for(const h of [6,8,12,17,19,22]){if(r()<.5)continue;const hh=h+Math.floor(r()*50)/60,ago=((lh-hh)+24)%24;
+  const k=h===6||h===17||h===19?'sky':h===8||h===12?'meal':tgPick(r,['road','sky']),cap=k==='sky'?(h<10?0:h<20?1:2):k==='meal'?(h<11?0:1):2;o.push({id:'m'+d+c[0]+h,c:c[0],h:hh,k,ts:now-ago*36e5,cap,nm:tgPick(r,TG_NM[c[7]])})}}
+ T.mo.forEach(m=>{if(now-m.ts<864e5)o.push({...m,me:1})});return o.filter(x=>!T.hid[x.id])}
+/* Thứ tự "Một ngày của thế giới": bình minh → đêm, trong mỗi buổi đi từ đông sang tây (châu Á, châu Âu rồi châu Mỹ) */
+const tgDayOrder=L=>TG_PARTS.flatMap(p=>L.filter(m=>tgPart(m.h)===p).sort((a,b)=>tgC(b.c).lon-tgC(a.c).lon||a.h-b.h));
+const tgMoEm=m=>m.k==='meal'?TG_FOOD[tgC(m.c).lg]:m.k==='sky'?(m.h<5||m.h>=20?'🌙':m.h<10?'🌅':m.h>=16?'🌇':'☁️'):TG_ME[m.k]||'✨';
+const tgMoCap=m=>m.me?(m.cap||t('tg_mk_'+m.k)):(TG_MCAP[m.k]||TG_MCAP.sky)[m.cap][S.lang==='vi'?0:1];
+const tgMoCard=(m,i)=>`<button class="tgmo" data-tgmo="${i}">${m.img?`<img src="${m.img}" alt="">`:`<span class="tgmos" style="background:${tgSky(m.h)}">${tgMoEm(m)}</span>`}<b>${esc(tgCN(m.c))}</b><small>${tgHM(m.h)} · ${esc(m.me?t('tg_you'):m.nm)}<br>${esc(tgMoCap(m))}</small></button>`;
+function tgNowLine(){const L=TG_C.map(c=>({c:c[0],h:tgLH(c[6])})),dw=L.filter(x=>x.h>=5&&x.h<7.5),ev=L.filter(x=>x.h>=17&&x.h<19);
+ return [dw.length?t('tg_now_dawn',{x:tgList(dw.slice(0,2).map(x=>tgCN(x.c)))}):'',ev.length?t('tg_now_eve',{x:tgList(ev.slice(0,2).map(x=>tgCN(x.c)))}):''].filter(Boolean).join(' · ')||t('tg_day_s')}
+let tgSSL=[],tgSSi=0,tgSSp=0;
+function tgSSDraw(){const el=$('#tgss');if(!el)return false;const m=tgSSL[tgSSi];if(!m)return false;
+ el.innerHTML=`${m.img?`<img src="${m.img}" alt="">`:`<span class="tgmos" style="background:${tgSky(m.h)}">${tgMoEm(m)}</span>`}<div class="bar"><i style="width:${Math.round((tgSSi+1)/tgSSL.length*100)}%"></i></div><span class="tag">${t('tg_part_'+tgPart(m.h))}</span>
+ <div class="cap"><b>${esc(tgCN(m.c))} · ${tgHM(m.h)}</b>${esc(tgMoCap(m))}<br><small>${esc(m.me?t('tg_you'):m.nm)}${!m.me&&tgC(m.c).lg!==S.lang?' · 🌐 '+t('tg_tr',{x:tgLg(tgC(m.c).lg)}):''}</small></div>`;
+ const n=$('#tgssn');if(n)n.textContent=(tgSSi+1)+' / '+tgSSL.length;return true}
+function tgSSTick(){clearTimeout(tgSSTick.h);tgSSTick.h=setTimeout(()=>{if(!$('#tgss'))return;if(!tgSSp){tgSSi=(tgSSi+1)%tgSSL.length;tgSSDraw()}tgSSTick()},2600)}
+function tgSSOpen(i){tgSSL=tgDayOrder(tgMoments());tgSSi=Math.max(0,Math.min(i||0,tgSSL.length-1));tgSSp=0;
+ modal(`<!--PU-71--><h2 style="margin-top:0">🌏 ${t('tg_day_w')}</h2><div class="tgss" id="tgss"></div><div class="tgssc"><button class="btn sm sec" data-tgss="-1" aria-label="${esc(t('tg_prev'))}">◀</button><button class="btn sm sec" data-tgss="p" id="tgssb">❚❚</button><button class="btn sm sec" data-tgss="1" aria-label="${esc(t('tg_nextb'))}">▶</button></div>
+ <p class="mut" style="text-align:center;margin:0" id="tgssn"></p><button class="btn sec" style="margin-top:10px" data-close>${t('close')}</button>`);tgSSDraw();tgSSTick()}
+V.tgday=()=>{const T=TG(),F=tgF.mo,L=tgMoments(),O=tgDayOrder(L),mine=T.mo.map(m=>({...m,me:1})).sort((a,b)=>b.ts-a.ts),hc=tgLH(tgC(T.city).tz);
+ const rows=TG_PARTS.map(p=>{const P=O.map((m,i)=>[m,i]).filter(z=>tgPart(z[0].h)===p);return P.length?`<h3 class="sfh3">${t('tg_part_'+p)} <small class="mut">· ${t('tg_ppl_m',{n:P.length})}</small></h3><div class="tgrow">${P.map(z=>tgMoCard(z[0],z[1])).join('')}</div>`:''}).join('');
+ const form=F.open?`<section class="sfbox tgform"><h2>📷 ${t('tg_mo_t')}</h2><p class="mut">${t('tg_mo_s')}</p>
+  <label class="tgpick">${F.img?`<img src="${F.img}" alt="">`:`<span>📷 ${t('tg_pick_mo')}</span>`}<input type="file" accept="image/*" capture="environment" data-tgfile="mo" hidden></label>
+  <div class="sfchips">${TG_MK.map(k=>`<button class="${(F.k||'sky')===k?'on':''}" data-tgmk="${k}">${TG_ME[k]} ${t('tg_mk_'+k)}</button>`).join('')}</div>
+  <label for="tgmcity">${t('tg_city')}</label>${tgCitySel('tgmcity',F.city||T.city)}
+  <label for="tgmcap">${t('tg_cap')}</label><input id="tgmcap" maxlength="80" placeholder="${esc(t('tg_mcap_ph'))}" value="${esc(F.cap||'')}">
+  <button class="btn" data-tgsend="mo">${t('tg_mo_btn')}</button><button class="btn sec" style="margin-top:8px" data-tgmopen="0">${t('cancel')}</button></section>`
+  :`<button class="btn" style="margin:8px 0" data-tgmopen="1">📷 ${t('tg_mo_t')}</button>`;
+ return `<h1>🌅 ${t('tg_day')}</h1><p class="mut">${t('tg_day_d')}</p>
+ <div class="tgnow">🕰️ ${t('tg_now_me',{c:esc(tgCN(T.city)),h:tgHM(hc),p:t('tg_part_'+tgPart(hc)).replace(/^\S+\s/,'')})}<br>${esc(tgNowLine())}</div>${form}
+ ${mine.length?`<section class="sfbox"><h2>🙂 ${t('tg_mo_mine')}</h2><div class="tgrow">${mine.map(m=>`<div class="tgmo">${m.img?`<img src="${m.img}" alt="">`:`<span class="tgmos" style="background:${tgSky(m.h)}">${tgMoEm(m)}</span>`}<b>${esc(tgCN(m.c))}</b><small>${tgHM(m.h)} · ${esc(tgMoCap(m))}</small><button class="lnk" data-tgdel="mo|${m.id}">${t('tg_rm')}</button></div>`).join('')}</div></section>`:''}
+ <section class="sfbox"><h2>🌏 ${t('tg_day_w')}</h2><p class="mut">${t('tg_day_ws',{n:num(O.length),m:tgNC(O.map(m=>m.c))})}</p><button class="btn" data-tgss="open">▶ ${t('tg_play')}</button>${rows}
+ <button class="btn sec" style="margin-top:8px" data-tgshare="day">📤 ${t('tg_day_sh')}</button></section>
+ <p class="note">${t('tg_mo_note')} ${t('wd_demo')}</p>`};
+
+/* ---------- Lối vào trong vòng Thế giới ---------- */
+function tgEntry(){const T=TG(),tot=tgSmiles().reduce((a,b)=>a+b.n,0),inb=!T.inb[fDay()];
+ return `<section class="tgent"><h2>✨ ${t('tg_ent')}</h2><p class="mut" style="margin-top:0">${t('tg_ent_s')}</p>
+ <button class="tgcard c1" data-go="tgmap"><span>🌍</span><div><b>${t('tg_map')}</b><small>${t('tg_map_c',{n:num(tot)})}</small></div></button>
+ <button class="tgcard c2" data-go="tgchain"><span>🤝</span><div><b>${t('tg_chain')}</b><small>${inb?t('tg_chain_inb'):T.ch.length?t('tg_chain_c',{n:num(T.ch.length)}):t('tg_chain_s')}</small></div></button>
+ <button class="tgcard c3" data-go="tgday"><span>🌅</span><div><b>${t('tg_day')}</b><small>${esc(tgNowLine())}</small></div></button></section>`}
+{const _d=V.dream;V.dream=()=>{const h=_d();return drSc==='g'?h.replace(/^<h1>[\s\S]*?<\/p>/,()=>`<h1>🌏 ${t('rg_g')}</h1><p class="mut">${t('tg_world_s')}</p>${tgEntry()}<h2 class="tgh2">${RG.g.ic} ${t('dm_g')}</h2><p class="mut">${t('dm_g_s')}</p>`):h}}
+/* Bật quả địa cầu / bản đồ chuỗi sau mỗi lần vẽ lại màn hình */
+{const _r=render;render=function(){_r();try{const g=$('#tgglobe');if(g&&!g._on)tgGlobe(g);document.querySelectorAll('canvas[data-tgflat]').forEach(c=>{if(!c._on)tgFlat(c)})}catch(e){console.warn(e)}}}
+/* Các nút */
+document.addEventListener('click',e=>{const el=e.target.closest('[data-tgth],[data-tgrep],[data-tgorig],[data-tgwho],[data-tgsend],[data-tgcity],[data-tgcat],[data-tgto],[data-tgtorm],[data-tginb],[data-tgmk],[data-tgmo],[data-tgss],[data-tgdel],[data-tgshare],[data-tgdeed],[data-tgmopen]');if(!el)return;const d=el.dataset,T=TG();
+ if(d.tgth){T.th[d.tgth]=T.th[d.tgth]?0:1;save();el.classList.toggle('on',!!T.th[d.tgth]);el.textContent=T.th[d.tgth]?t('tg_thd'):t('tg_th');if(T.th[d.tgth])toast(t('tg_th_ok'));return}
+ if(d.tgrep){T.hid[d.tgrep]=1;save();el.closest('.tgsmi')?.remove();toast(t('tg_rep_ok'));return}
+ if(d.tgorig){const o=$('#og-'+d.tgorig);if(o)o.hidden=!o.hidden;return}
+ if(d.tgcity){tgCityPop(d.tgcity);return}
+ if(d.tgwho){tgGrab();tgF.sm.who=d.tgwho;render();return}
+ if(d.tgcat){tgGrab();tgF.deed.cat=d.tgcat;render();return}
+ if(d.tgmk){tgGrab();tgF.mo.k=d.tgmk;render();return}
+ if(d.tgdeed){tgGrab();if(d.tgdeed==='1')tgF.deed.open=1;else tgF.deed={to:[]};render();return}
+ if(d.tgmopen){tgGrab();if(d.tgmopen==='1')tgF.mo.open=1;else tgF.mo={};render();return}
+ if(d.tgto){tgGrab();const F=tgF.deed;if(F.to.length>=3)return;
+  if(d.tgto==='~'){const r=tgRng(uid()),c=tgPick(r,TG_C.filter(x=>x[7]!=='vi'))[0];F.to.push({n:tgPick(r,TG_NM[tgC(c).lg]),c,k:'stranger'})}
+  else if(d.tgto==='@'){F.to.push({n:t('tg_via_link'),c:T.city,k:'link'});const tx=t('tg_link_msg',{x:(F.x||'').trim()||t('tg_deed_t')})+' '+LIVE_URL+'choi-thu/';shTxt=tx;appShare('zalo',tx,LIVE_URL+'choi-thu/')}
+  else F.to.push({n:d.tgto,c:T.city});render();return}
+ if(d.tgtorm){tgGrab();tgF.deed.to.splice(+d.tgtorm,1);render();return}
+ if(d.tginb){const day=fDay();if(d.tginb==='ok'){tgF.deed={to:[],up:tgInbox(),open:1}}T.inb[day]=d.tginb;save();render();if(d.tginb==='ok')setTimeout(()=>$('#tgdeed')?.scrollIntoView({behavior:'smooth'}),60);return}
+ if(d.tgdel){const [k,id]=d.tgdel.split('|');T[k]=T[k].filter(x=>x.id!==id);save();render();return}
+ if(d.tgmo){tgSSOpen(+d.tgmo);return}
+ if(d.tgss){if(d.tgss==='open'){tgSSOpen(0);return}if(d.tgss==='p'){tgSSp=tgSSp?0:1;el.textContent=tgSSp?'▶︎':'❚❚';return}tgSSi=(tgSSi+ +d.tgss+tgSSL.length)%tgSSL.length;tgSSDraw();tgSSTick();return}
+ if(d.tgshare){let tx;if(d.tgshare==='day'){tx=t('tg_day_msg')}else{const ch=T.ch.find(c=>c.id===d.tgshare);if(!ch)return;const st=tgStat(ch,tgTree(ch));tx=t('tg_ch_msg',{x:ch.x,p:num(st.p),c:num(st.c)})}
+  const u=LIVE_URL+'choi-thu/';shTxt=tx+' '+u;appShare('zalo',tx+' '+u,u);return}
+ if(d.tgsend==='sm'){tgGrab();const F=tgF.sm;if(!F.img){toast(t('tg_need_img'));return}if(F.who==='fr'&&!F.ok){toast(t('tg_need_ok'));return}
+  tgCheck(()=>{const x={id:'my'+uid(),d:fDay(),ts:Date.now(),city:F.city||T.city,cap:(F.cap||'').trim().slice(0,80),img:F.img,kid:F.kid?1:0,fr:F.who==='fr'?1:0};T.city=x.city;T.sm.push(x);T.sm=T.sm.slice(-14);tgF.sm={who:'me'};save();render();toast(x.kid?t('tg_kid_ok'):t('tg_sent'))});return}
+ if(d.tgsend==='deed'){tgGrab();const F=tgF.deed,x=(F.x||'').trim();if(!x){toast(t('tg_need_x'));$('#tgdx')?.focus();return}if(!F.to.length)return;
+  const fin=()=>{const ch={id:'c'+uid(),ts:Date.now(),x:x.slice(0,100),cat:F.cat||'other',img:F.img||'',to:F.to.map(z=>({n:z.n,c:z.c})),city:T.city,up:F.up||null};T.ch.unshift(ch);T.ch=T.ch.slice(0,20);tgF.deed={to:[]};save();toast(t('tg_passed',{n:ch.to.length}));go('tgchain',ch.id)};
+  F.img?tgCheck(fin):fin();return}
+ if(d.tgsend==='mo'){tgGrab();const F=tgF.mo;if(!F.img){toast(t('tg_need_img'));return}
+  tgCheck(()=>{const c=F.city||T.city,m={id:'mm'+uid(),ts:Date.now(),c,h:tgLH(tgC(c).tz),k:F.k||'sky',cap:(F.cap||'').trim().slice(0,80),img:F.img};T.city=c;T.mo.push(m);T.mo=T.mo.slice(-30);tgF.mo={};save();render();toast(t('tg_mo_ok'))});return}});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.tgfile){const k=el.dataset.tgfile;tgGrab();tgPhoto(el.files&&el.files[0],u=>{tgF[k].img=u;render()});return}
+ if(el.matches&&el.matches('[data-tgff]')){TG().ff=el.checked?1:0;save();render()}});
+Object.assign(I18N.vi,{tg_world_s:'Nơi người khắp thế giới lan truyền điều tích cực cho nhau. Không xếp hạng, không đếm like từng người. Mỗi ngày ghé 1-2 phút, nhận một điều vui và cho đi một điều tốt.',
+ tg_ent:'Lan truyền điều tích cực',tg_ent_s:'Ba việc nhỏ để kết nối với người lạ ở khắp nơi.',tg_and:'và',tg_you:'Bạn',
+ tg_map:'Bản đồ nụ cười',tg_map_c:'Hôm nay {n} nụ cười đang sáng trên quả địa cầu',tg_map_s:'Mỗi nụ cười gửi vào là một chấm sáng trên quả địa cầu. Chạm vào chấm để xem nụ cười ở nơi đó.',
+ tg_cnt:'nụ cười hôm nay từ {m} nước',tg_drag:'Kéo để xoay, chạm chấm sáng để xem',tg_cities:'Xem theo thành phố',tg_cities_s:'Từ đông sang tây, không xếp theo số lượng.',
+ tg_city_s:'{n} nụ cười hôm nay ở {x}',tg_tr:'Tự dịch từ {x}',tg_orig:'Xem bản gốc',tg_th:'😊 Cảm ơn nụ cười',tg_thd:'💛 Đã cảm ơn',tg_th_ok:'Lời cảm ơn đã gửi tới người ấy 💛',tg_rep:'Báo cáo',tg_rep_ok:'Cảm ơn bạn. Ảnh đã ẩn, người kiểm duyệt sẽ xem lại.',
+ tg_nolike:'Không ai thấy số lượt cảm ơn của từng ảnh. Chỉ người gửi biết có người cảm ơn mình.',tg_thx0:'Nụ cười của bạn đã lên bản đồ. Lát nữa sẽ có người ghé xem 😊',tg_thx:'Người ở {x} đã gửi lời cảm ơn nụ cười của bạn 💛',
+ tg_send:'Gửi nụ cười hôm nay',tg_send_s:'Một ảnh cười của bạn hoặc bạn bè. Mỗi ngày một nụ cười, mai lại có khung mới.',tg_pick:'Chạm để chọn hoặc chụp ảnh',tg_pick_opt:'Thêm ảnh (không bắt buộc)',tg_pick_mo:'Chạm để chụp khoảnh khắc lúc này',
+ tg_who_me:'Ảnh của mình',tg_who_fr:'Ảnh bạn bè',tg_fr_ok:'Bạn ấy đã đồng ý cho mình đăng ảnh này',tg_kid:'Ảnh có trẻ em (ảnh sẽ chỉ lưu cho bạn, không lên bản đồ công khai)',
+ tg_city:'Thành phố của bạn (chỉ hiện tên thành phố)',tg_cap:'Đôi lời (không bắt buộc)',tg_cap_ph:'VD: Cả nhà vừa ăn cơm xong',tg_send_btn:'😊 Gửi nụ cười lên bản đồ',
+ tg_need_img:'Bạn chọn một ảnh nhé',tg_need_ok:'Bạn xác nhận bạn ấy đã đồng ý nhé',tg_chk:'Đang kiểm duyệt ảnh…',tg_chk_s:'Ảnh được lọc tự động trước khi hiện. Ảnh bị báo cáo sẽ có người xem lại.',
+ tg_sent:'Nụ cười của bạn đã sáng trên bản đồ 🌍',tg_kid_ok:'Ảnh có trẻ em: chỉ lưu cho bạn, không hiện công khai.',tg_mine_t:'Nụ cười hôm nay của bạn',tg_see:'Xem trên bản đồ',tg_rm:'Gỡ',tg_tmr:'Mai có khung mới, bạn lại gửi một nụ cười nhé. Không có chuỗi ngày nào phải giữ cả.',
+ tg_mod:'Ảnh được kiểm duyệt tự động, ảnh có trẻ em không lên khung công khai, chữ của người nước khác được tự dịch.',
+ tg_chain:'Chuyền tay điều tốt',tg_chain_s:'Làm một việc tốt rồi chuyền cho 3 người',tg_chain_inb:'💌 Có một điều tốt vừa được chuyền tới bạn',tg_chain_c:'Bạn đã bắt đầu {n} chuỗi điều tốt',
+ tg_chain_d:'Bạn làm một việc tốt nhỏ, rồi chuyền cho 3 người. Họ làm tiếp và chuyền tiếp. Bản đồ cho thấy việc tốt của bạn đã lan đi bao xa.',
+ tg_inb_t:'Điều tốt được chuyền tới bạn',tg_inb:'{n} ở {c} vừa "{x}" và chuyền điều tốt này cho bạn.',tg_inb_path:'Chuỗi đã qua {n} người ở {m} nước',tg_inb_ok:'Nhận và làm tiếp',tg_later:'Để sau',
+ tg_deed_t:'Làm việc tốt và chuyền đi',tg_from:'Nối tiếp chuỗi của {x}',tg_deed_q:'Hôm nay bạn đã làm việc tốt gì?',tg_deed_ph:'VD: Giúp bác hàng xóm xách đồ lên lầu',
+ tg_dk_help:'🤝 Giúp người',tg_dk_fam:'👪 Gia đình',tg_dk_green:'🌱 Môi trường',tg_dk_share:'🎁 Chia sẻ',tg_dk_cheer:'💬 Động viên',tg_dk_other:'✨ Khác',
+ tg_pass3:'Chuyền cho 3 người',tg_pass3_s:'Chọn người thân, bạn bè, một người lạ trên Ýkiến, hoặc gửi link qua Zalo.',tg_stranger:'Một người lạ',tg_link:'Gửi link',tg_via_link:'Bạn nhận qua link',
+ tg_noppl:'Chưa có ai trong các vòng của bạn. Bạn có thể chuyền cho người lạ hoặc gửi link.',tg_pass_btn:'🤝 Chuyền cho {n}/3 người',tg_need_x:'Bạn viết việc tốt đã làm nhé',tg_passed:'Đã chuyền cho {n} người 🌱',
+ tg_link_msg:'Mình vừa làm một việc tốt nhỏ: "{x}". Giờ mình chuyền cho bạn, bạn làm tiếp và chuyền cho 3 người nhé 💛',
+ tg_my:'Chuỗi của bạn',tg_my0:'Bạn chưa bắt đầu chuỗi nào. Một việc nhỏ thôi cũng được.',tg_ch_sum:'Đã lan qua {p} người ở {c} nước',tg_ch_none:'Không tìm thấy chuỗi này.',
+ tg_st_p:'người đã nhận',tg_st_c:'nước',tg_map_ch:'Bản đồ chuỗi điều tốt',tg_map_leg:'🩷 Bạn · 🟡 Người nhận · đường xanh: những người trước bạn',tg_next:'lượt tiếp theo sau khoảng {x}',
+ tg_min:'{n} phút',tg_hr:'{n} giờ',tg_day_n:'{n} ngày',tg_gen:'Lượt {n}',tg_ppl:'{n} người',tg_before:'Những người trước bạn',tg_after:'Điều tốt lan đi từ bạn',tg_auto:'Đã tự dịch sang tiếng Việt',
+ tg_share:'Chia sẻ chuỗi lên Zalo, Facebook',tg_ff:'Bản thử: xem chuỗi như sau 1 tuần',tg_ch_note:'Chỉ đếm số người và số nước của cả chuỗi, không ai bị xếp hạng.',
+ tg_ch_msg:'Việc tốt nhỏ của mình "{x}" đã lan qua {p} người ở {c} nước trên Ýkiến 💛 Cùng chuyền tay điều tốt nhé!',
+ tg_day:'Khoảnh khắc đẹp quanh tôi',tg_day_d:'Chụp bầu trời, bữa sáng, con đường nơi bạn sống lúc này. Mọi khoảnh khắc được gộp thành "Một ngày của thế giới", từ bình minh ở châu Á tới hoàng hôn ở châu Mỹ.',
+ tg_day_s:'Một ngày của thế giới theo múi giờ',tg_now_dawn:'Bình minh đang lên ở {x}',tg_now_eve:'Hoàng hôn ở {x}',tg_now_me:'Bây giờ ở {c} là {h} ({p}).',
+ tg_part_dawn:'🌅 Bình minh',tg_part_morn:'☀️ Buổi sáng',tg_part_noon:'🌤️ Buổi trưa',tg_part_eve:'🌇 Hoàng hôn',tg_part_night:'🌙 Buổi tối',tg_ppl_m:'{n} khoảnh khắc',
+ tg_mo_t:'Chụp khoảnh khắc lúc này',tg_mo_s:'Một góc nhỏ nơi bạn đang sống. Không cần đẹp, chỉ cần thật.',tg_mo_btn:'🌏 Góp vào Một ngày của thế giới',tg_mo_ok:'Khoảnh khắc của bạn đã vào Một ngày của thế giới 🌏',
+ tg_mk_sky:'Bầu trời',tg_mk_meal:'Bữa ăn',tg_mk_road:'Con đường',tg_mk_nature:'Thiên nhiên',tg_mk_pet:'Thú cưng',tg_mk_people:'Người thân',tg_mk_other:'Khác',tg_mcap_ph:'VD: Sáng nay sương mù dày quá',
+ tg_mo_mine:'Khoảnh khắc của bạn (24 giờ qua)',tg_day_w:'Một ngày của thế giới',tg_day_ws:'{n} khoảnh khắc từ {m} nước trong 24 giờ qua, xếp từ bình minh tới đêm, từ đông sang tây.',tg_play:'Xem liền mạch',
+ tg_prev:'Trước',tg_nextb:'Tiếp',tg_day_sh:'Mời bạn bè xem Một ngày của thế giới',tg_day_msg:'Xem "Một ngày của thế giới" trên Ýkiến: bình minh ở Tokyo, bữa trưa ở Paris, hoàng hôn ở Rio 🌏 Góp một khoảnh khắc nơi bạn sống nhé!',
+ tg_mo_note:'Chỉ hiện tên thành phố, không lộ vị trí chính xác. Tránh chụp rõ mặt người lạ và trẻ em. Ảnh được kiểm duyệt tự động.'});
+Object.assign(I18N.en,{tg_world_s:'Where people all over the world spread good things to each other. No rankings, no like counts. Drop by for a minute or two: receive something happy, give something kind.',
+ tg_ent:'Spread something good',tg_ent_s:'Three small ways to connect with strangers everywhere.',tg_and:'and',tg_you:'You',
+ tg_map:'Smile map',tg_map_c:'{n} smiles glowing on the globe today',tg_map_s:'Every smile sent in becomes a light on the globe. Tap a light to see the smiles there.',
+ tg_cnt:'smiles today from {m} countries',tg_drag:'Drag to spin, tap a light to look',tg_cities:'Browse by city',tg_cities_s:'East to west, never sorted by count.',
+ tg_city_s:'{n} smiles today in {x}',tg_tr:'Auto-translated from {x}',tg_orig:'See original',tg_th:'😊 Thanks for the smile',tg_thd:'💛 Thanked',tg_th_ok:'Your thanks has been sent 💛',tg_rep:'Report',tg_rep_ok:'Thank you. The photo is hidden and a moderator will review it.',
+ tg_nolike:'Nobody sees how many thanks a photo got. Only the sender knows someone said thanks.',tg_thx0:'Your smile is on the map. Someone will stop by soon 😊',tg_thx:'People in {x} thanked you for your smile 💛',
+ tg_send:'Send today’s smile',tg_send_s:'A smiling photo of you or a friend. One smile a day, a fresh map tomorrow.',tg_pick:'Tap to choose or take a photo',tg_pick_opt:'Add a photo (optional)',tg_pick_mo:'Tap to capture this moment',
+ tg_who_me:'Me',tg_who_fr:'A friend',tg_fr_ok:'My friend agreed to let me post this photo',tg_kid:'There are children in the photo (it stays private, not on the public map)',
+ tg_city:'Your city (only the city name is shown)',tg_cap:'A few words (optional)',tg_cap_ph:'e.g. Family dinner just finished',tg_send_btn:'😊 Put my smile on the map',
+ tg_need_img:'Please choose a photo',tg_need_ok:'Please confirm your friend agreed',tg_chk:'Checking the photo…',tg_chk_s:'Photos are filtered automatically before they appear. Reported photos are reviewed by people.',
+ tg_sent:'Your smile is glowing on the map 🌍',tg_kid_ok:'Photo with children: kept private, not shown publicly.',tg_mine_t:'Your smile today',tg_see:'See on the map',tg_rm:'Remove',tg_tmr:'A fresh map tomorrow. No streak to keep.',
+ tg_mod:'Photos are moderated automatically, photos with children never go public, other languages are auto-translated.',
+ tg_chain:'Pass on kindness',tg_chain_s:'Do a good deed, then pass it to 3 people',tg_chain_inb:'💌 Someone just passed a kindness to you',tg_chain_c:'You started {n} kindness chains',
+ tg_chain_d:'Do one small good deed, then pass it to 3 people. They do one and pass it on. The map shows how far your kindness travels.',
+ tg_inb_t:'A kindness passed to you',tg_inb:'{n} in {c} just "{x}" and passed this kindness on to you.',tg_inb_path:'This chain has gone through {n} people in {m} countries',tg_inb_ok:'Accept and pass it on',tg_later:'Later',
+ tg_deed_t:'Do a good deed and pass it on',tg_from:'Continuing {x}’s chain',tg_deed_q:'What good thing did you do today?',tg_deed_ph:'e.g. Carried groceries upstairs for my neighbour',
+ tg_dk_help:'🤝 Helping',tg_dk_fam:'👪 Family',tg_dk_green:'🌱 Planet',tg_dk_share:'🎁 Sharing',tg_dk_cheer:'💬 Cheering up',tg_dk_other:'✨ Other',
+ tg_pass3:'Pass it to 3 people',tg_pass3_s:'Pick family, friends, a stranger on Ýkiến, or send a link on Zalo.',tg_stranger:'A stranger',tg_link:'Send a link',tg_via_link:'Friend via link',
+ tg_noppl:'No one in your circles yet. Pass it to a stranger or send a link.',tg_pass_btn:'🤝 Pass to {n}/3 people',tg_need_x:'Please write the good deed',tg_passed:'Passed to {n} people 🌱',
+ tg_link_msg:'I just did a small good deed: "{x}". Now I pass it to you: do one and pass it to 3 people 💛',
+ tg_my:'Your chains',tg_my0:'You haven’t started a chain yet. Something small is enough.',tg_ch_sum:'Reached {p} people in {c} countries',tg_ch_none:'Chain not found.',
+ tg_st_p:'people reached',tg_st_c:'countries',tg_map_ch:'Kindness chain map',tg_map_leg:'🩷 You · 🟡 Receivers · blue lines: people before you',tg_next:'next round in about {x}',
+ tg_min:'{n} min',tg_hr:'{n} h',tg_day_n:'{n} days',tg_gen:'Round {n}',tg_ppl:'{n} people',tg_before:'People before you',tg_after:'How it spread from you',tg_auto:'Auto-translated',
+ tg_share:'Share the chain on Zalo, Facebook',tg_ff:'Preview: see the chain as it will be in a week',tg_ch_note:'Only the whole chain’s people and countries are counted. Nobody is ranked.',
+ tg_ch_msg:'My small good deed "{x}" has reached {p} people in {c} countries on Ýkiến 💛 Pass on kindness with me!',
+ tg_day:'Beautiful moments around me',tg_day_d:'Snap the sky, your breakfast, the street where you live right now. Every moment joins "A day of the world", from sunrise in Asia to sunset in the Americas.',
+ tg_day_s:'A day of the world by time zone',tg_now_dawn:'The sun is rising in {x}',tg_now_eve:'Sunset in {x}',tg_now_me:'It is {h} in {c} now ({p}).',
+ tg_part_dawn:'🌅 Sunrise',tg_part_morn:'☀️ Morning',tg_part_noon:'🌤️ Midday',tg_part_eve:'🌇 Sunset',tg_part_night:'🌙 Night',tg_ppl_m:'{n} moments',
+ tg_mo_t:'Capture this moment',tg_mo_s:'A little corner of where you live. It doesn’t need to be pretty, just real.',tg_mo_btn:'🌏 Add to A day of the world',tg_mo_ok:'Your moment joined A day of the world 🌏',
+ tg_mk_sky:'Sky',tg_mk_meal:'Meal',tg_mk_road:'Street',tg_mk_nature:'Nature',tg_mk_pet:'Pet',tg_mk_people:'Loved ones',tg_mk_other:'Other',tg_mcap_ph:'e.g. Thick fog this morning',
+ tg_mo_mine:'Your moments (last 24 hours)',tg_day_w:'A day of the world',tg_day_ws:'{n} moments from {m} countries in the last 24 hours, from sunrise to night, east to west.',tg_play:'Play through',
+ tg_prev:'Previous',tg_nextb:'Next',tg_day_sh:'Invite friends to watch A day of the world',tg_day_msg:'Watch "A day of the world" on Ýkiến: sunrise in Tokyo, lunch in Paris, sunset in Rio 🌏 Add a moment from where you live!',
+ tg_mo_note:'Only the city name is shown, never your exact location. Avoid clear faces of strangers and children. Photos are moderated automatically.'});
+
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
