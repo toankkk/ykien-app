@@ -343,11 +343,13 @@
     if (!A.token() || sock) return;
     sock = window.io(A.base, { transports: ['websocket'], query: { token: A.token(), mxh: '1' }, reconnectionDelayMax: 30000 });
     sock.on('mxh', onLive);
+    sock.on('mxh-rtc', onRtc);
     sock.on('connect', function () { poll(); });
   }
   function onLive(d) {
     d = d || {};
     clearTimeout(liveT); liveT = setTimeout(refreshMe, 300);
+    if (d.kind === 'call' && d.room) showRing(d);
     if (curChat && ((d.type === 'message' && curChat.id === 'th:' + d.from) || (d.type === 'group' && curChat.id === 'gr:' + d.groupId))) curChat.load();
     var sid = sheetId();
     if (d.type === 'notif') {
@@ -863,46 +865,230 @@
       try { var g = await A.post('/groups', { name: $('#mxNG', b).name.value, memberIds: ids }); openGroup(g.id); } catch (x) { err(x); busy(this, false); }
     };
   }
+  /* ------------------------------------------------------------ chat sinh động (20/12, lần 5):
+     tin nhắn thoại, thả cảm xúc + trả lời từng tin, sticker tiếng Việt, câu đố Nhanh và Đúng trong nhóm,
+     nhắc sinh nhật/giỗ/ngày lễ có nút chúc, ghim + album chung, gọi video cả nhà 1 chạm. */
+  Object.assign(EN, {
+    'Chúc mừng năm mới': 'Happy New Year', 'Chúc mừng': 'Congratulations', 'Nhớ nhà quá': 'Missing home', 'Về ăn cơm nhé': 'Come home for dinner',
+    'Cảm ơn cả nhà': 'Thanks, everyone', 'Thương cả nhà': 'Love you all', 'Sinh nhật vui vẻ': 'Happy birthday', 'Ngủ ngon nhé': 'Good night',
+    'Chào buổi sáng': 'Good morning', 'Cố lên': 'You got this', 'Đang về đây': 'On my way home', 'Hài quá': 'So funny',
+    'Trả lời': 'Reply', 'Ghim': 'Pin', 'Bỏ ghim': 'Unpin', 'Đang trả lời {x}': 'Replying to {x}', 'Sticker': 'Stickers', 'Ghi âm': 'Record voice',
+    'Đang ghi âm…': 'Recording…', 'Hủy': 'Cancel', 'Gửi tin thoại': 'Send voice message', 'Máy chưa cho ghi âm. Bạn cho phép micro nhé.': 'Microphone is blocked. Please allow it.',
+    '🎯 Câu đố': '🎯 Quiz', '🖼️ Album': '🖼️ Album', '📹 Gọi video': '📹 Video call', 'Câu đố cho cả nhóm': 'Quiz for the group', 'Gửi câu này': 'Send this one', 'Đổi câu khác': 'Another one',
+    'Đang tải câu hỏi…': 'Loading questions…', '{x} người đã trả lời': '{x} answered', 'Trả lời để xem ai nhanh nhất ⚡': 'Answer to see who is fastest ⚡', 'Nhanh nhất': 'Fastest',
+    'Album chung': 'Shared album', 'Chưa có ảnh nào. Gửi ảnh vào nhóm là ảnh tự vào album.': 'No photos yet. Photos sent to the group appear here.',
+    'Tin đã ghim': 'Pinned', 'Gửi lời chúc': 'Send wishes', 'Nhắc cả nhà': 'Remind everyone', 'Cuộc gọi video': 'Video call', 'Tham gia': 'Join', 'Đã kết thúc': 'Ended',
+    'Kết thúc': 'End', 'Tắt mic': 'Mute', 'Tắt camera': 'Camera off', 'Đang chờ mọi người vào…': 'Waiting for others to join…', 'Bạn cho phép dùng camera và micro nhé': 'Please allow camera and microphone',
+    '{x} đang gọi video': '{x} is video calling', 'Bỏ qua': 'Dismiss', 'Bạn đang trong một cuộc gọi': 'You are already in a call', 'Chưa kết nối được máy chủ, bạn thử lại nhé': 'Cannot reach the server, please try again',
+    'Tin nhắn thoại': 'Voice message', 'Ảnh': 'Photo', 'Mọi người': 'Everyone', 'Nhắc: ': 'Reminder: ', 'Chỉ ghim được tối đa 5 tin': 'You can pin up to 5 messages'
+  });
+  var STK = { tet: ['🧧', 'Chúc mừng năm mới'], chuc: ['🎉', 'Chúc mừng'], nho: ['🏡', 'Nhớ nhà quá'], comnha: ['🍚', 'Về ăn cơm nhé'], camon: ['🙏', 'Cảm ơn cả nhà'], thuong: ['❤️', 'Thương cả nhà'],
+    sinhnhat: ['🎂', 'Sinh nhật vui vẻ'], ngungon: ['🌙', 'Ngủ ngon nhé'], chaosang: ['☀️', 'Chào buổi sáng'], cofen: ['💪', 'Cố lên'], dangve: ['🛵', 'Đang về đây'], haha: ['😂', 'Hài quá'] };
+  var MEMO = ['❤️', '😂', '😮', '😢', '🙏', '👍'];
+  var chat = null; /* trạng thái khung chat đang mở */
+  function myId() { var u = A.user(); return u && u.id; }
+  function stkHtml(k) { var s = STK[k] || ['💬', k]; return '<div class="mx-stk"><span>' + s[0] + '</span>' + esc(L(s[1])) + '</div>'; }
+  function shortOf(m) { return m.kind === 'sticker' ? (STK[m.text] ? STK[m.text][0] + ' ' + L(STK[m.text][1]) : '') : m.kind === 'voice' ? '🎤 ' + L('Tin nhắn thoại') : m.kind === 'quiz' ? '🎯 ' + (m.text || '') : m.kind === 'call' ? '📹 ' + L('Cuộc gọi video') : (m.text || (m.image ? '📷 ' + L('Ảnh') : '')); }
+  function quizHtml(m) {
+    var q = m.quiz || {}, rev = q.r != null, h = '<div class="mx-quiz"><b>' + L('🎯 Câu đố') + (q.cat ? ' · <span>' + esc(q.cat) + '</span>' : '') + '</b><p>' + esc(String(q.q || '').replace(/\s*;\s*/g, '\n')) + '</p>';
+    (q.a || []).forEach(function (a, i) {
+      var n = i + 1, cls = rev ? (n === q.r ? ' ok' : (q.my === n ? ' bad' : '')) : '';
+      h += '<button class="mx-qa' + cls + '" data-qa="' + n + '"' + (rev || m.mine ? ' disabled' : '') + '>' + 'ABCD'[i] + '. ' + esc(a) + '</button>';
+    });
+    if (q.results && q.results.length) h += '<ol class="mx-qr">' + q.results.map(function (r, i) { return '<li' + (r.me ? ' class="me"' : '') + '>' + (r.ok ? (i === 0 ? '⚡ ' : '✓ ') : '✗ ') + esc(r.name) + ' <small>' + r.s + 's</small></li>'; }).join('') + '</ol>';
+    else if (!rev) h += '<small class="mx-qn">' + L('Trả lời để xem ai nhanh nhất ⚡') + '</small>';
+    h += '<small class="mx-qn">' + L('{x} người đã trả lời', { x: q.count || 0 }) + '</small></div>';
+    return h;
+  }
   function bubbles(msgs, group) {
     return msgs.map(function (m) {
-      return '<div class="mx-bub' + (m.mine ? ' me' : '') + '">' + (group && !m.mine && m.from ? '<span class="who">' + esc(m.from.name) + '</span>' : '') +
-        (m.image ? '<a href="' + esc(src(m.image)) + '" target="_blank" rel="noopener"><img src="' + esc(src(m.image)) + '" alt="" loading="lazy"></a>' : '') +
-        (m.text ? linkify(m.text) : '') + '<small>' + ago(m.createdAt) + '</small></div>';
+      var k = m.kind || 'text', body = '';
+      if (m.reply) body += '<div class="mx-rq">↩ <b>' + esc(m.reply.from) + '</b> ' + esc(shortOf(m.reply) || (m.reply.image ? '📷' : '')) + '</div>';
+      if (k === 'sticker') body += stkHtml(m.text);
+      else if (k === 'quiz') body += quizHtml(m);
+      else if (k === 'call') body += '<div class="mx-call">📹 <b>' + L('Cuộc gọi video') + '</b>' + (m.call && m.call.live ? '<button class="mx-btn sm" data-mxjoin="' + esc(m.call.room) + '">' + L('Tham gia') + '</button>' : '<small>' + L('Đã kết thúc') + '</small>') + '</div>';
+      else {
+        if (m.image) body += '<a href="' + esc(src(m.image)) + '" target="_blank" rel="noopener"><img src="' + esc(src(m.image)) + '" alt="" loading="lazy"></a>';
+        if (m.audio) body += '<audio controls preload="none" src="' + esc(src(m.audio)) + '"></audio>';
+        if (m.text) body += linkify(m.text);
+      }
+      var rx = (m.reactions || []).length ? '<div class="mx-brx">' + m.reactions.map(function (r) { return '<span' + (r.mine ? ' class="mine"' : '') + ' title="' + esc((r.who || []).join(', ')) + '">' + r.e + (r.n > 1 ? r.n : '') + '</span>'; }).join('') + '</div>' : '';
+      return '<div class="mx-bub k-' + k + (m.mine ? ' me' : '') + '" data-mid="' + esc(m.id) + '" id="mxm-' + esc(m.id) + '">' + (group && !m.mine && m.from ? '<span class="who">' + esc(m.from.name) + '</span>' : '') +
+        body + '<small>' + ago(m.createdAt) + '</small>' + rx + '</div>';
     }).join('');
   }
-  /* Khung trò chuyện dùng chung cho tin nhắn riêng và nhóm: chữ, ảnh, link bấm được */
-  async function chatView(id, title, loader, sender, extra, prefill) {
-    clearInterval(threadT);
+  function remKey(r) { return 'mxrem:' + new Date().toISOString().slice(0, 10) + ':' + r.text; }
+  function topHtml(r) {
+    var h = '';
+    (r.reminders || []).forEach(function (x, i) {
+      if (localStorage.getItem(remKey(x))) return;
+      h += '<div class="mx-rem"><span>' + esc(x.text) + '</span><button class="mx-btn sm" data-rem="' + i + '">' + (x.k === 'gio' ? '🙏 ' + L('Nhắc cả nhà') : '🎉 ' + L('Gửi lời chúc')) + '</button></div>';
+    });
+    if ((r.pins || []).length) h += '<div class="mx-pins"><b>📌 ' + L('Tin đã ghim') + '</b>' + r.pins.map(function (p) { return '<button data-pin="' + esc(p.id) + '">' + esc((p.from && p.from.name ? p.from.name + ': ' : '') + (shortOf(p) || '📷')).slice(0, 90) + '</button>'; }).join('') + '</div>';
+    return h;
+  }
+  function closeMenu() { var x = $('.mx-menu'); if (x) x.remove(); }
+  function popMenu(html, near) {
+    closeMenu();
+    var d = document.createElement('div'); d.className = 'mx-menu'; d.innerHTML = html;
+    document.body.appendChild(d);
+    if (near) { var r = near.getBoundingClientRect(), top = Math.min(window.innerHeight - d.offsetHeight - 8, Math.max(8, r.top - d.offsetHeight - 6)); d.style.top = top + 'px'; }
+    setTimeout(function () { document.addEventListener('click', function f(e) { if (!d.contains(e.target)) { d.remove(); document.removeEventListener('click', f, true); } }, true); }, 0);
+    return d;
+  }
+  function msgMenu(m, el) {
+    var pinned = (chat.pins || []).some(function (p) { return p.id === m.id; });
+    var d = popMenu('<div class="mx-emo">' + MEMO.map(function (e) { return '<button data-e="' + e + '">' + e + '</button>'; }).join('') + '</div>' +
+      '<button class="mx-mi" data-act="reply">↩ ' + L('Trả lời') + '</button>' + (chat.gid ? '<button class="mx-mi" data-act="pin">📌 ' + L(pinned ? 'Bỏ ghim' : 'Ghim') + '</button>' : ''), el);
+    d.onclick = async function (e) {
+      var b = e.target.closest('button'); if (!b) return; d.remove();
+      try {
+        if (b.dataset.e) { await A.post('/msg/' + m.id + '/react', { emoji: b.dataset.e }); chat.reload(); }
+        else if (b.dataset.act === 'reply') setReply(m);
+        else if (b.dataset.act === 'pin') { await A.post('/groups/' + chat.gid + '/pin', { messageId: m.id, on: !pinned }); chat.reload(); }
+      } catch (x) { err(x); }
+    };
+  }
+  function setReply(m) {
+    chat.reply = m; var rp = $('#mxRep');
+    if (!rp) return;
+    if (!m) { rp.hidden = true; rp.innerHTML = ''; return; }
+    rp.hidden = false;
+    rp.innerHTML = '<span>' + L('Đang trả lời {x}', { x: '<b>' + esc(m.from ? m.from.name : '') + '</b>' }) + ': ' + esc(shortOf(m)).slice(0, 80) + '</span><button type="button" aria-label="' + esc(L('Hủy')) + '">✕</button>';
+    $('button', rp).onclick = function () { setReply(null); };
+    var i = $('#mxSend input[name=t]'); i && i.focus();
+  }
+  async function sendBody(body) {
+    if (chat.reply) body.replyTo = chat.reply.id;
+    await chat.sender(body); setReply(null); chat.reload(true);
+  }
+  /* ghi âm: bấm 🎤 bắt đầu, ➤ gửi, ✕ hủy, tối đa 60 giây */
+  var rec = null;
+  async function startRec(f) {
+    if (rec) return;
+    if (!navigator.mediaDevices || !window.MediaRecorder) return toast(L('Máy chưa cho ghi âm. Bạn cho phép micro nhé.'));
+    var st;
+    try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast(L('Máy chưa cho ghi âm. Bạn cho phép micro nhé.')); }
+    var type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].filter(function (t) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t); })[0];
+    var mr = new MediaRecorder(st, type ? { mimeType: type, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 }), parts = [], t0 = Date.now();
+    rec = { mr: mr, st: st, send: false };
+    mr.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+    mr.onstop = function () {
+      st.getTracks().forEach(function (t) { t.stop(); });
+      var go = rec && rec.send; clearInterval(rec && rec.t); rec = null; f.classList.remove('rec');
+      if (!go || !parts.length) return;
+      var blob = new Blob(parts, { type: (mr.mimeType || type || 'audio/webm') }), fr = new FileReader();
+      fr.onload = function () { sendBody({ audio: String(fr.result).replace(/^data:audio\/([^;,]+)[^,]*?(;base64,)/, 'data:audio/$1$2') }).catch(err); };
+      fr.readAsDataURL(blob);
+    };
+    mr.start(500); f.classList.add('rec');
+    var lab = $('.mx-rtime', f);
+    rec.t = setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); if (lab) lab.textContent = '● ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if (s >= 60) stopRec(true); }, 250);
+  }
+  function stopRec(send) { if (!rec) return; rec.send = send; try { rec.mr.stop(); } catch (e) { } }
+  /* câu đố Nhanh và Đúng: lấy từ bộ câu hỏi của game */
+  var QDB = null;
+  async function pickQuiz() {
+    if (!QDB) { var r = await fetch(new URL('../questions.json', HERE).href); QDB = await r.json(); }
+    var bad = QDB.cats.map(function (c, i) { return /THOI_SU|HINH_ANH/.test(c.key) ? i : -1; });
+    for (var n = 0; n < 50; n++) {
+      var q = QDB.q[Math.floor(Math.random() * QDB.q.length)];
+      if (bad.indexOf(q[0]) < 0 && q[2] && q[2].length === 4) return { q: q[1], a: q[2], r: q[4], cat: (QDB.cats[q[0]] || {}).name || '' };
+    }
+  }
+  async function quizMenu(btn) {
+    var d = popMenu('<b>' + L('Câu đố cho cả nhóm') + '</b><p class="mx-mut">' + L('Đang tải câu hỏi…') + '</p>', btn), q;
+    async function show() {
+      try { q = await pickQuiz(); } catch (e) { d.innerHTML = '<p class="mx-mut">' + L('Có lỗi, bạn thử lại nhé') + '</p>'; return; }
+      d.innerHTML = '<b>' + L('Câu đố cho cả nhóm') + ' · <span class="mx-mut">' + esc(q.cat) + '</span></b><p>' + esc(q.q.replace(/\s*;\s*/g, '\n')) + '</p><ol class="mx-qpre">' + q.a.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ol>' +
+        '<div class="mx-row"><button class="mx-btn sm ghost" data-q="again">🔄 ' + L('Đổi câu khác') + '</button><button class="mx-btn sm" data-q="send">' + L('Gửi câu này') + '</button></div>';
+    }
+    d.onclick = async function (e) {
+      var b = e.target.closest('[data-q]'); if (!b) return;
+      if (b.dataset.q === 'again') return show();
+      d.remove();
+      try { await sendBody({ quiz: q }); } catch (x) { err(x); }
+    };
+    show();
+  }
+  function openAlbum(gid, name) {
+    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Album chung') + (name ? ' · ' + name : ''), id: 'album:' + gid });
+    A.get('/groups/' + gid + '/album').then(function (list) {
+      b.innerHTML = list.length ? '<div class="mx-album">' + list.map(function (p) { return '<a href="' + esc(src(p.image)) + '" target="_blank" rel="noopener" title="' + esc((p.from && p.from.name) || '') + '"><img src="' + esc(src(p.image)) + '" alt="" loading="lazy"></a>'; }).join('') + '</div>'
+        : '<p class="mx-mut">' + L('Chưa có ảnh nào. Gửi ảnh vào nhóm là ảnh tự vào album.') + '</p>';
+    }).catch(function (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; });
+  }
+
+  /* Khung trò chuyện dùng chung cho tin nhắn riêng và nhóm */
+  async function chatView(id, title, loader, sender, opt) {
+    opt = opt || {};
+    clearInterval(threadT); closeMenu(); stopRec(false);
     var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: title, id: id, keep: sheetId() === id });
-    var last = '';
-    async function load() {
+    var last = '', lastN = 0, st = chat = { id: id, gid: opt.gid, uid: opt.uid, sender: sender, reply: null, pins: [], msgs: {} };
+    async function load(force) {
+      if (chat !== st) return;
       try {
         var r = await loader();
-        var key = r.messages.length + ':' + (r.messages.length ? r.messages[r.messages.length - 1].id : '');
-        if (key === last) return; last = key;
+        var key = JSON.stringify([r.messages, r.pins, r.reminders]);
+        if (key === last && !force) return; last = key;
+        st.pins = r.pins || []; st.msgs = {}; st.info = r;
+        r.messages.forEach(function (m) { st.msgs[m.id] = m; });
         if (r.title) $('.mx-ttl').textContent = r.title;
-        var box = $('#mxTh', b);
+        var box = $('#mxTh', b), near = !box || b.scrollHeight - b.scrollTop - b.clientHeight < 120 || r.messages.length > lastN;
         var html = r.messages.length ? bubbles(r.messages, r.group) : '<p class="mx-mut">' + L('Gửi lời hỏi thăm đầu tiên nhé 👋') + '</p>';
         if (!box) {
-          b.innerHTML = (extra || '') + '<div id="mxTh" class="mx-th">' + html + '</div><form class="mx-send sticky" id="mxSend"><label class="mx-pic" aria-label="' + esc(L('Gửi ảnh')) + '">📷<input type="file" accept="image/*" hidden></label><input name="t" maxlength="2000" placeholder="' + esc(L('Nhắn tin…')) + '" autocomplete="off"><button class="mx-btn sm">' + L('Gửi') + '</button></form>';
+          b.innerHTML = (opt.bar || '') + '<div id="mxTop"></div><div id="mxTh" class="mx-th">' + html + '</div>' +
+            '<div class="mx-send sticky mx-sendw"><div id="mxRep" class="mx-rep" hidden></div><div id="mxStk" class="mx-stkp" hidden>' + Object.keys(STK).map(function (k) { return '<button type="button" data-stk="' + k + '">' + STK[k][0] + '<small>' + esc(L(STK[k][1])) + '</small></button>'; }).join('') + '</div>' +
+            '<form class="mx-send" id="mxSend"><label class="mx-pic" aria-label="' + esc(L('Gửi ảnh')) + '">📷<input type="file" accept="image/*" hidden></label><button type="button" class="mx-pic" data-tool="stk" aria-label="' + esc(L('Sticker')) + '">😊</button>' +
+            '<button type="button" class="mx-pic mx-mic" data-tool="mic" aria-label="' + esc(L('Ghi âm')) + '">🎤</button><span class="mx-rtime">● 0:00</span><button type="button" class="mx-pic mx-rx-x" data-tool="cancel" aria-label="' + esc(L('Hủy')) + '">✕</button>' +
+            '<input name="t" maxlength="2000" placeholder="' + esc(L('Nhắn tin…')) + '" autocomplete="off"><button class="mx-btn sm mx-sendb">' + L('Gửi') + '</button></form></div>';
           var f = $('#mxSend', b);
-          if (prefill) f.t.value = prefill;
+          if (opt.prefill) f.t.value = opt.prefill;
           f.onsubmit = async function (e) {
-            e.preventDefault(); var v = f.t.value.trim(); if (!v) return; var bt = $('button', f); busy(bt, true);
-            try { await sender({ text: v }); f.t.value = ''; last = ''; await load(); } catch (x) { err(x); }
+            e.preventDefault();
+            if (rec) return stopRec(true);
+            var v = f.t.value.trim(); if (!v) return; var bt = $('.mx-sendb', f); busy(bt, true);
+            try { await sendBody({ text: v }); f.t.value = ''; } catch (x) { err(x); }
             busy(bt, false); f.t.focus();
           };
           $('input[type=file]', f).onchange = async function () {
             var file = this.files[0]; if (!file) return; this.value = '';
-            try { var img = await A.shrink(file, 1080, 0.78); await sender({ text: f.t.value.trim(), image: img }); f.t.value = ''; last = ''; await load(); } catch (x) { err(x); }
+            try { var img = await A.shrink(file, 1080, 0.78); await sendBody({ text: f.t.value.trim(), image: img }); f.t.value = ''; } catch (x) { err(x); }
           };
-          if (extra && extra.bind) extra.bind(b);
+          f.addEventListener('click', function (e) {
+            var t = e.target.closest('[data-tool]'); if (!t) return;
+            if (t.dataset.tool === 'stk') { var p = $('#mxStk', b); p.hidden = !p.hidden; }
+            else if (t.dataset.tool === 'mic') startRec(f);
+            else if (t.dataset.tool === 'cancel') stopRec(false);
+          });
+          $('#mxStk', b).onclick = function (e) { var s = e.target.closest('[data-stk]'); if (!s) return; this.hidden = true; sendBody({ sticker: s.dataset.stk }).catch(err); };
+          $('#mxTh', b).addEventListener('click', function (e) {
+            var q = e.target.closest('[data-qa]'), j = e.target.closest('[data-mxjoin]'), bub = e.target.closest('.mx-bub');
+            if (q) { e.stopPropagation(); q.disabled = true; A.post('/msg/' + bub.dataset.mid + '/answer', { c: +q.dataset.qa }).then(function () { load(true); }, err); return; }
+            if (j) { joinCall(j.dataset.mxjoin, opt.targets ? opt.targets() : []); return; }
+            if (!bub || e.target.closest('a,audio,button')) return;
+            var m = st.msgs[bub.dataset.mid]; if (m) msgMenu(m, bub);
+          });
+          $('#mxTop', b).addEventListener('click', function (e) {
+            var p = e.target.closest('[data-pin]'), rb = e.target.closest('[data-rem]');
+            if (p) { var el = document.getElementById('mxm-' + p.dataset.pin); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash'); setTimeout(function () { el.classList.remove('flash'); }, 1500); } }
+            if (rb) {
+              var x = (st.info.reminders || [])[+rb.dataset.rem]; if (!x) return;
+              localStorage.setItem(remKey(x), '1');
+              var body = x.k === 'bday' ? { sticker: 'sinhnhat' } : x.k === 'gio' ? { text: L('Nhắc: ') + x.text.replace(/^\S+\s/, '') } : { sticker: /Tết/i.test(x.text) ? 'tet' : 'chuc' };
+              sendBody(body).catch(err);
+            }
+          });
+          if (opt.bind) opt.bind(b);
           setTimeout(function () { var i = $('#mxSend input[name=t]', b); i && i.focus(); }, 50);
         } else box.innerHTML = html;
-        b.scrollTop = b.scrollHeight;
+        $('#mxTop', b).innerHTML = topHtml(r);
+        if (near) b.scrollTop = b.scrollHeight;
+        lastN = r.messages.length;
         clearTimeout(liveT); liveT = setTimeout(refreshMe, 300);
       } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; clearInterval(threadT); }
     }
+    st.reload = load;
     curChat = { id: id, load: load };
     await load();
     threadT = setInterval(function () {
@@ -912,36 +1098,155 @@
     return b;
   }
   document.addEventListener('click', function (e) { var x = e.target.closest('[data-mxmsg]'); if (x && !x.onclick) openThread(x.dataset.mxmsg); });
+  async function startCallFrom(sender, targets) {
+    if (call) return toast(L('Bạn đang trong một cuộc gọi'));
+    try {
+      var r = await sender({ call: true });
+      var m = (r.messages || []).filter(function (x) { return x.kind === 'call' && x.mine; }).pop();
+      if (m) joinCall(m.call.room, targets);
+      if (chat) chat.reload(true);
+    } catch (x) { err(x); }
+  }
   function openThread(uid, keep, prefill) {
     if (needLogin()) return;
     backTo.th = function (x) { openThread(x, true); };
+    var bar = '<div class="mx-row mx-gbar"><span class="mx-mut mx-small" style="flex:1"></span><button class="mx-btn sm ghost" data-ga="call">' + L('📹 Gọi video') + '</button></div>';
     return chatView('th:' + uid, L('Tin nhắn'), async function () { var r = await A.get('/messages/' + uid); r.title = r.user.name; return r; },
-      function (body) { return A.post('/messages/' + uid, body); }, '', prefill);
+      function (body) { return A.post('/messages/' + uid, body); },
+      { uid: uid, prefill: prefill, bar: bar, targets: function () { return [uid]; },
+        bind: function (b) { $('[data-ga=call]', b).onclick = function () { startCallFrom(function (body) { return A.post('/messages/' + uid, body); }, [uid]); }; } });
   }
   async function openGroup(gid) {
+    if (needLogin()) return;
     backTo.gr = function (x) { openGroup(x); };
-    var info = null;
-    var b = await chatView('gr:' + gid, L('Nhóm chat'), async function () { var r = await A.get('/groups/' + gid); info = r; r.title = r.group.name; r.group = true; return r; },
-      function (body) { return A.post('/groups/' + gid + '/messages', body); });
-    if (!b || !$('#mxTh', b)) return;
-    var bar = document.createElement('div'); bar.className = 'mx-row'; bar.style.marginBottom = '8px';
-    bar.innerHTML = '<span class="mx-mut mx-small" style="flex:1;align-self:center">' + esc(((info && info.members) || []).map(function (u) { return u.name; }).join(', ')) + '</span><button class="mx-btn sm ghost" data-ga="add">' + L('＋ Thêm người') + '</button><button class="mx-btn sm ghost" data-ga="leave">' + L('Rời nhóm') + '</button>';
-    b.prepend(bar);
-    $('[data-ga=add]', bar).onclick = function () {
-      var have = ((info && info.members) || []).map(function (u) { return u.id; });
-      var rest = accepted().filter(function (m) { return have.indexOf(m.user.id) < 0; });
-      var s = sheet(rest.length ? memberChecks(rest, function () { return false; }) + '<button class="mx-btn" id="mxGAok" style="width:100%">' + L('Thêm vào nhóm') + '</button>' : '<p class="mx-mut">' + L('Mọi người thân đã ở trong nhóm.') + '</p>', { title: L('＋ Thêm người').replace('＋ ', ''), id: 'gadd:' + gid });
-      var ok = $('#mxGAok', s); if (ok) ok.onclick = async function () {
-        var ids = Array.prototype.map.call(s.querySelectorAll('.mx-chk input:checked'), function (x) { return x.value; });
-        if (!ids.length) return toast(L('Bạn chọn ít nhất 1 người nhé'));
-        busy(this, true);
-        try { await A.post('/groups/' + gid + '/members', { memberIds: ids }); stack.pop(); openGroup(gid); } catch (x) { err(x); busy(this, false); }
+    var info = null, send = function (body) { return A.post('/groups/' + gid + '/messages', body); };
+    var targets = function () { var me = myId(); return ((info && info.members) || []).map(function (u) { return u.id; }).filter(function (x) { return x !== me; }); };
+    var bar = '<div class="mx-gbar"><span class="mx-mut mx-small mx-gmem"></span><div class="mx-row"><button class="mx-btn sm" data-ga="call">' + L('📹 Gọi video') + '</button><button class="mx-btn sm ghost" data-ga="quiz">' + L('🎯 Câu đố') + '</button><button class="mx-btn sm ghost" data-ga="album">' + L('🖼️ Album') + '</button>' +
+      '<button class="mx-btn sm ghost" data-ga="add">' + L('＋ Thêm người') + '</button><button class="mx-btn sm ghost" data-ga="leave">' + L('Rời nhóm') + '</button></div></div>';
+    await chatView('gr:' + gid, L('Nhóm chat'), async function () {
+      var r = await A.get('/groups/' + gid); info = r; r.title = r.group.name; r.groupInfo = r.group; r.group = true;
+      var mm = $('.mx-gmem'); if (mm) mm.textContent = (r.members || []).map(function (u) { return u.name; }).join(', ');
+      return r;
+    }, send, { gid: gid, bar: bar, targets: targets, bind: function (bb) {
+      $('[data-ga=call]', bb).onclick = function () { startCallFrom(send, targets()); };
+      $('[data-ga=quiz]', bb).onclick = function () { quizMenu(this); };
+      $('[data-ga=album]', bb).onclick = function () { openAlbum(gid, info && info.groupInfo ? info.groupInfo.name : ''); };
+      $('[data-ga=add]', bb).onclick = function () {
+        var have = ((info && info.members) || []).map(function (u) { return u.id; });
+        var rest = accepted().filter(function (m) { return have.indexOf(m.user.id) < 0; });
+        var s = sheet(rest.length ? memberChecks(rest, function () { return false; }) + '<button class="mx-btn" id="mxGAok" style="width:100%">' + L('Thêm vào nhóm') + '</button>' : '<p class="mx-mut">' + L('Mọi người thân đã ở trong nhóm.') + '</p>', { title: L('＋ Thêm người').replace('＋ ', ''), id: 'gadd:' + gid });
+        var ok = $('#mxGAok', s); if (ok) ok.onclick = async function () {
+          var ids = Array.prototype.map.call(s.querySelectorAll('.mx-chk input:checked'), function (x) { return x.value; });
+          if (!ids.length) return toast(L('Bạn chọn ít nhất 1 người nhé'));
+          busy(this, true);
+          try { await A.post('/groups/' + gid + '/members', { memberIds: ids }); stack.pop(); openGroup(gid); } catch (x) { err(x); busy(this, false); }
+        };
       };
+      $('[data-ga=leave]', bb).onclick = async function () {
+        if (!confirm(L('Rời nhóm này?'))) return;
+        try { await A.post('/groups/' + gid + '/leave'); stack.pop(); openMsgs(); } catch (x) { err(x); }
+      };
+    } });
+  }
+
+  /* ------------------------------------------------------------ gọi video cả nhà (WebRTC nhiều người, tín hiệu qua Socket.IO) */
+  var call = null;
+  var ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
+  function rtcSend(to, type, data) { if (sock && call) sock.emit('mxh-rtc', { to: to, room: call.room, type: type, data: data }); }
+  async function joinCall(room, targets) {
+    if (call) { if (call.room === room) return; return toast(L('Bạn đang trong một cuộc gọi')); }
+    hideRing();
+    await connectLive();
+    if (!sock) return toast(L('Chưa kết nối được máy chủ, bạn thử lại nhé'));
+    var stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: true }); }
+    catch (e) { try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { return toast(L('Bạn cho phép dùng camera và micro nhé')); } }
+    call = { room: room, peers: {}, local: stream, targets: targets || [] };
+    var ov = document.createElement('div'); ov.className = 'mx-callov'; ov.id = 'mxCall';
+    ov.innerHTML = '<div class="mx-vgrid"><div class="mx-tile me"><video autoplay playsinline muted></video><span>' + esc((A.user() || {}).name || '') + '</span></div></div><p class="mx-cwait">' + L('Đang chờ mọi người vào…') + '</p>' +
+      '<div class="mx-cbar"><button data-c="mic" aria-label="' + esc(L('Tắt mic')) + '">🎤</button><button data-c="cam" aria-label="' + esc(L('Tắt camera')) + '">📷</button><button data-c="end" class="end" aria-label="' + esc(L('Kết thúc')) + '">📞 ' + L('Kết thúc') + '</button></div>';
+    document.body.appendChild(ov);
+    var v = $('.me video', ov); v.srcObject = stream;
+    ov.onclick = function (e) {
+      var b = e.target.closest('[data-c]'); if (!b) return;
+      if (b.dataset.c === 'end') return endCall();
+      var kind = b.dataset.c === 'mic' ? 'audio' : 'video';
+      stream.getTracks().forEach(function (t) { if (t.kind === kind) { t.enabled = !t.enabled; b.classList.toggle('off', !t.enabled); } });
     };
-    $('[data-ga=leave]', bar).onclick = async function () {
-      if (!confirm(L('Rời nhóm này?'))) return;
-      try { await A.post('/groups/' + gid + '/leave'); stack.pop(); openMsgs(); } catch (x) { err(x); }
+    call.targets.forEach(function (t) { rtcSend(t, 'join'); });
+  }
+  function peer(uid, name) {
+    var p = call.peers[uid];
+    if (p) return p;
+    var pc = new RTCPeerConnection({ iceServers: ICE });
+    p = call.peers[uid] = { pc: pc, name: name, q: [] };
+    call.local.getTracks().forEach(function (t) { pc.addTrack(t, call.local); });
+    pc.onicecandidate = function (e) { if (e.candidate) rtcSend(uid, 'ice', e.candidate.toJSON ? e.candidate.toJSON() : e.candidate); };
+    pc.ontrack = function (e) {
+      var ov = $('#mxCall'); if (!ov) return;
+      var tile = $('[data-peer="' + uid + '"]', ov);
+      if (!tile) { tile = document.createElement('div'); tile.className = 'mx-tile'; tile.dataset.peer = uid; tile.innerHTML = '<video autoplay playsinline></video><span>' + esc(name || '') + '</span>'; $('.mx-vgrid', ov).appendChild(tile); }
+      $('video', tile).srcObject = e.streams[0];
+      var w = $('.mx-cwait', ov); if (w) w.hidden = true;
     };
+    pc.onconnectionstatechange = function () { if (['failed', 'closed'].indexOf(pc.connectionState) >= 0) dropPeer(uid); };
+    return p;
+  }
+  function dropPeer(uid) {
+    if (!call || !call.peers[uid]) return;
+    try { call.peers[uid].pc.close(); } catch (e) { }
+    delete call.peers[uid];
+    var t = $('[data-peer="' + uid + '"]'); if (t) t.remove();
+  }
+  async function flushIce(p) { while (p.q.length) { try { await p.pc.addIceCandidate(p.q.shift()); } catch (e) { } } }
+  async function onRtc(d) {
+    if (!call || !d || d.room !== call.room) return;
+    try {
+      if (d.type === 'join') {
+        if (call.targets.indexOf(d.from) < 0) call.targets.push(d.from);
+        var p = peer(d.from, d.name);
+        await p.pc.setLocalDescription(await p.pc.createOffer());
+        rtcSend(d.from, 'offer', p.pc.localDescription);
+      } else if (d.type === 'offer') {
+        var p2 = peer(d.from, d.name);
+        if (p2.pc.signalingState !== 'stable') { if (String(myId()) < String(d.from)) return; await p2.pc.setLocalDescription({ type: 'rollback' }); }
+        await p2.pc.setRemoteDescription(d.data);
+        await flushIce(p2);
+        await p2.pc.setLocalDescription(await p2.pc.createAnswer());
+        rtcSend(d.from, 'answer', p2.pc.localDescription);
+      } else if (d.type === 'answer') {
+        var p3 = call.peers[d.from]; if (!p3) return;
+        await p3.pc.setRemoteDescription(d.data); await flushIce(p3);
+      } else if (d.type === 'ice') {
+        var p4 = call.peers[d.from]; if (!p4) return;
+        if (p4.pc.remoteDescription) await p4.pc.addIceCandidate(d.data); else p4.q.push(d.data);
+      } else if (d.type === 'bye') dropPeer(d.from);
+    } catch (e) { console.warn('rtc', e); }
+  }
+  function endCall() {
+    if (!call) return;
+    Object.keys(call.peers).forEach(function (u) { rtcSend(u, 'bye'); dropPeer(u); });
+    call.local.getTracks().forEach(function (t) { t.stop(); });
+    call = null;
+    var ov = $('#mxCall'); if (ov) ov.remove();
+  }
+  window.addEventListener('pagehide', endCall);
+  /* có người gọi: hiện dải mời tham gia */
+  var ringT = 0;
+  function hideRing() { var r = $('#mxRing'); if (r) r.remove(); clearTimeout(ringT); }
+  async function showRing(d) {
+    if (call || !d.room) return;
+    hideRing();
+    var targets = [], who = '';
+    try {
+      if (d.groupId) { var g = await A.get('/groups/' + d.groupId); var me = myId(); targets = g.members.map(function (u) { return u.id; }).filter(function (x) { return x !== me; }); who = g.group.name; }
+      else { targets = [d.from]; var t = await A.get('/messages/' + d.from); who = t.user.name; }
+    } catch (e) { return; }
+    var r = document.createElement('div'); r.id = 'mxRing'; r.className = 'mx-ring';
+    r.innerHTML = '<span>📹 ' + esc(L('{x} đang gọi video', { x: who })) + '</span><button class="mx-btn sm" data-r="join">' + L('Tham gia') + '</button><button class="mx-btn sm ghost" data-r="no">' + L('Bỏ qua') + '</button>';
+    document.body.appendChild(r);
+    r.onclick = function (e) { var b = e.target.closest('[data-r]'); if (!b) return; hideRing(); if (b.dataset.r === 'join') joinCall(d.room, targets); };
+    ringT = setTimeout(hideRing, 60000);
   }
 
   /* ------------------------------------------------------------ mở theo tên (dùng cho cả game ở trang ngoài) */
