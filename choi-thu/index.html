@@ -941,6 +941,7 @@ function endRoom(why){
  $('r-rows').innerHTML=ps.map(row).join('');
  $('r-me').innerHTML=row(me,myRank-1);
  show('s-game');openPopEl('p-rank');
+ if(G.chal&&!G.chal.sent){G.chal.sent=1;window.chalDone&&chalDone(G.chal,me.currentCorrect,G.max)}
 }
 // ===== CHƠI VỚI NGƯỜI THẬT trên máy chủ (phòng Liên tiếp) =====
 // Máy chủ: mã ở repo nhanh-va-dung-may-chu (NestJS + Socket.IO), chạy trên Render.
@@ -1546,6 +1547,9 @@ function mxBar(o,c){if(!o)return;c=c||{};const set=(k,n)=>{const i=o.querySelect
 addEventListener('mxh-counts',e=>{window.MXHCOUNTS=e.detail;mxBar(fullEl,e.detail)});
 /* Mở app là vào Ýkiến (bảng tin người thân) trước; game là nút "Chơi game". Link có ?choi thì vào thẳng game. */
 function socialStart(){let q;try{q=new URLSearchParams(location.search)}catch(e){q=new URLSearchParams('')}
+ /* Link thách đố từ người thân (?thach=<mã>&tu=<id>&ten=<tên>): vào thẳng 5 câu, làm xong gửi kết quả lại cho người thách */
+ const th=q.get('thach');if(th){const tu=q.get('tu')||'',ten=(q.get('ten')||'người thân').slice(0,40);['thach','tu','ten'].forEach(k=>q.delete(k));
+  try{history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}chal(th,tu,ten);return}
  if(q.has('choi')&&!q.has('moi')&&!q.has('mxh'))return;
  full('home');const m=q.get('mxh');if(m&&fullEl)fullEl.mxOpen=m==='msg'?'msgs':'notifs';
  if(m){try{q.delete('mxh');history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}}}
@@ -1573,6 +1577,18 @@ function play(id){
  $('gname').textContent=P.name;show('s-game');nextQ();
 }
 const pick2=a=>a[Math.floor(Math.random()*a.length)];
+/* Thách đố 5 câu: cùng mã thì ra cùng 5 câu (người thách và người được thách làm cùng đề) */
+function chal(seed,from,name){let h=1779033703;for(const ch of String(seed))h=Math.imul(h^ch.charCodeAt(0),3432918353),h=h<<13|h>>>19;
+ const rnd=()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+ const img=DB.cats.findIndex(c=>c.key==='HINH_ANH'),pool=DB.q.filter(x=>x[0]!==DB.trend&&x[0]!==img),qs=[],used=new Set();
+ while(qs.length<5&&used.size<pool.length){const i=Math.floor(rnd()*pool.length);if(used.has(i))continue;used.add(i);const x=pool[i];qs.push([x[0],x[1],x[2],Math.max(2,x[3]),x[4],''])}
+ closePops();last='self';ST.mode='NHA';const nm='Thử thách của '+name;
+ G={mode:'NHA',pack:qs,packName:nm,packId:'chal',cats:[],players:[mkPlayer('Bạn',false,0)],n:0,max:qs.length,bet:0,phase:'ask',used:new Set(),pot:0,q:null,chal:{from,name}};
+ $('gname').textContent=nm;show('s-game');nextQ()}
+/* Làm xong thử thách: gửi số câu đúng vào tin nhắn cho người thách (cần đăng nhập cùng tài khoản Ýkiến) */
+window.chalDone=async(c,ok,n)=>{const A=window.MXHAPI;if(!c.from||!A)return;
+ if(!A.token()){toast('Đăng nhập Ýkiến để gửi kết quả cho '+c.name);return}
+ try{await A.post('/messages/'+c.from,{text:`🎮 Mình làm xong thử thách 5 câu của ${c.name}: đúng ${ok}/${n} câu! Thách lại mình đi 😄`});toast('Đã gửi kết quả cho '+c.name)}catch(e){toast(e.message)}};
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-ring],[data-rplay],[data-qopen],[data-qget],[data-rmore],[data-rfull],#b-ring');if(!b)return;
  if(b.dataset.rmore!=null){moreOn=!moreOn;const m=$('r-more');m.hidden=!moreOn;if(moreOn){m.innerHTML=more();m.scrollTop=0}return}
