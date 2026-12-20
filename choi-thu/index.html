@@ -411,13 +411,14 @@ img{display:block}
 #yk-full{position:fixed;inset:0;z-index:9999;background:rgba(10,6,40,.78);display:flex;justify-content:center;animation:ykin .18s ease-out}
 @keyframes ykin{from{opacity:0;transform:scale(.97)}}
 @media (prefers-reduced-motion:reduce){#yk-full{animation:none}}
-#yk-full .ykbox{display:flex;flex-direction:column;width:min(100%,760px);height:100%;background:#fbf8f2;box-shadow:0 0 40px #0008}
-#yk-full .ykbar{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:#2f2a86;color:#fff;flex:none}
+#yk-full .ykbox{display:flex;flex-direction:column;width:100%;height:100%;background:#fbf8f2;box-shadow:0 0 40px #0008}
+#yk-full .ykbar{display:flex;align-items:center;gap:8px;padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));padding-top:max(6px,env(safe-area-inset-top));background:#2f2a86;color:#fff;flex:none}
 #yk-full .ykbar b{flex:1;text-align:center;font:800 17px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #yk-full .ykbar .dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;margin-right:6px;vertical-align:-1px}
 #yk-full .ykbar button{min-height:44px;border-radius:22px;border:2px solid #fff;background:#5a2bd0;color:#fff;font:800 15px system-ui;cursor:pointer;padding:0 14px;white-space:nowrap}
 #yk-full .ykbar button.x{width:44px;padding:0;font-size:20px;background:#e8384f}
 #yk-full iframe{flex:1;width:100%;min-height:0;border:0;background:#fbf8f2}
+@media (max-height:500px){#yk-full .ykbar{padding-top:4px;padding-bottom:4px}#yk-full .ykbar button{min-height:36px;font-size:14px}#yk-full .ykbar button.x{width:36px}}
 /* Logo Nhanh và Đúng đặt trên khu chế độ chơi (theo góp ý 17/12), các nút chế độ thu nhỏ 75% */
 #h-logo{display:block;left:1722px;top:178px;width:470px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
 #b-lt{left:1696px;top:478px;width:289px;height:556px}
@@ -1492,10 +1493,28 @@ function open(){qbadge();const ri=$('r-info');
 function pick(k){cur=RINGS.find(g=>g.k===k)||cur;paint();if(ready)ykNav(frame,k);full()}
 /* Mở to: nav = số thứ tự nút ở thanh dưới Ýkiến (để mở cả nút "Thêm"); không có thì mở đúng vòng đang chọn */
 let fullEl=null;
+/* Bố cục ngang cho khung to: thanh vòng chuyển sang cột dọc bên trái, nội dung dàn rộng như app trên máy tính bảng xoay ngang */
+const YKWIDE=`.app>header{display:none!important}
+@media (orientation:landscape),(min-width:700px){
+.app{max-width:none!important;box-shadow:none!important;padding-bottom:0!important;padding-left:92px!important}
+nav{left:0!important;top:0!important;bottom:0!important;transform:none!important;width:88px!important;max-width:none!important;grid-template-columns:1fr!important;grid-auto-rows:minmax(0,1fr);border-top:0!important;border-right:1px solid var(--line);padding:4px 2px env(safe-area-inset-bottom) max(2px,env(safe-area-inset-left))!important;overflow-y:auto}
+nav button{min-height:0!important}nav button svg{width:24px!important;height:24px!important}
+nav button.on::before{top:20%!important;bottom:20%!important;left:-2px!important;right:auto!important;width:4px!important;height:auto!important;border-radius:0 4px 4px 0!important}
+#adbar{left:92px!important;right:0!important;width:auto!important;max-width:none!important;transform:none!important;bottom:0!important}
+main{max-width:1180px;margin:0 auto;padding:16px 28px!important}
+.rband{width:auto!important;margin:-16px -28px 12px!important}
+.rgcards,.tgent{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.tgent>h2,.tgent>p{grid-column:1/-1}.tgcard{margin:0!important}
+.tgglobe{max-width:min(420px,70vh)!important}
+}
+@media (orientation:landscape) and (max-height:500px){nav button{font-size:10px!important}nav button svg{width:20px!important;height:20px!important}main{padding:10px 20px!important}}`;
 function full(nav){if(fullEl)return;const o=document.createElement('div');fullEl=o;o.id='yk-full';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Ýkiến');
  o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Về màn hình chính">‹ Màn hình chính</button><b><span class="dot"></span><span class="nm"></span></b><button class="x" data-ykclose aria-label="Đóng">✕</button></div><iframe title="Ýkiến" src="${YKSRC}"></iframe></div>`;
- document.body.appendChild(o);const f=o.querySelector('iframe'),k=cur.k,nm=()=>{const g=cur;o.querySelector('.dot').style.background=g.c;o.querySelector('.nm').textContent=g.n};nm();
- f.addEventListener('load',()=>{ykPrep(f);try{const d=f.contentWindow.document,st=d.createElement('style');st.textContent='.app>header{display:none!important}.app,nav,#adbar{max-width:none!important}.app{box-shadow:none!important}';d.head.appendChild(st);
+ document.body.appendChild(o);
+ /* Khung theo đúng phần màn hình đang thấy (điện thoại có thể đang thu nhỏ trang game): xoay máy thì khung xoay theo */
+ const fit=()=>{const v=window.visualViewport;if(!v||!o.isConnected)return;Object.assign(o.style,{left:v.offsetLeft+'px',top:v.offsetTop+'px',width:v.width+'px',height:v.height+'px',right:'auto',bottom:'auto'})};
+ fit();if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}addEventListener('orientationchange',()=>setTimeout(fit,300));
+ const f=o.querySelector('iframe'),k=cur.k,nm=()=>{const g=cur;o.querySelector('.dot').style.background=g.c;o.querySelector('.nm').textContent=g.n};nm();
+ f.addEventListener('load',()=>{ykPrep(f);try{const d=f.contentWindow.document,st=d.createElement('style');st.textContent=YKWIDE;d.head.appendChild(st);
   new MutationObserver(()=>{const rk=YKBACK[d.documentElement.dataset.ring];if(rk&&rk!==cur.k){cur=RINGS.find(g=>g.k===rk)||cur;nm()}}).observe(d.documentElement,{attributes:true,attributeFilter:['data-ring']})}catch(e){}
   if(nav!=null){try{const b=f.contentWindow.document.querySelectorAll('#nav button')[nav];if(b){b.click();return}}catch(e){}}ykNav(f,k)});
  o.addEventListener('click',e=>{if(e.target.closest('[data-ykclose]')||e.target===o)history.state&&history.state.ykfull?history.back():fullClose()});
