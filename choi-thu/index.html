@@ -418,6 +418,10 @@ img{display:block}
 #yk-full .ykbar .dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;margin-right:6px;vertical-align:-1px}
 #yk-full .ykbar button{min-height:44px;border-radius:22px;border:2px solid #fff;background:#5a2bd0;color:#fff;font:800 15px system-ui;cursor:pointer;padding:0 14px;white-space:nowrap}
 #yk-full .ykbar button.x{width:44px;padding:0;font-size:20px;background:#e8384f}
+#yk-full .mxb{display:flex;gap:6px}#yk-full .mxb button{position:relative;width:44px;padding:0;font-size:19px;background:#3d36a8}
+#yk-full .mxb button i{position:absolute;top:-4px;right:-4px;background:#e8384f;color:#fff;border-radius:9px;font:800 11px/18px system-ui;min-width:18px;height:18px;padding:0 4px;font-style:normal}#yk-full .mxb button i:empty{display:none}
+#yk-full .mxb .mxme img,#yk-full .mxb .mxme span{width:34px;height:34px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font:800 16px system-ui}
+#yk-full .ykbar button.mxlogin{width:auto;padding:0 12px;font-size:14px}
 #yk-full iframe{flex:1;width:100%;min-height:0;border:0;background:#fbf8f2}
 @media (max-height:500px){#yk-full .ykbar{padding-top:4px;padding-bottom:4px}#yk-full .ykbar button{min-height:36px;font-size:14px}#yk-full .ykbar button.x{width:36px}}
 /* Logo Nhanh và Đúng đặt trên khu chế độ chơi (theo góp ý 17/12), các nút chế độ thu nhỏ 75% */
@@ -604,6 +608,7 @@ img{display:block}
 </div>
 </div>
 
+<script src="mxh-api.js"></script>
 <script src="socket.io.min.js"></script>
 <script>
 {
@@ -661,8 +666,11 @@ async function boot(){
  }catch(e){$('loadtxt').textContent='Không tải được bộ câu hỏi. Hãy tải lại trang.';return}
  DB.trend=DB.cats.findIndex(c=>c.key==='THOI_SU');
  DB.byCat=DB.cats.map((c,i)=>DB.q.filter(q=>q[0]===i));
+ /* Một tài khoản cho cả game và Ýkiến: chưa đặt tên trong game thì dùng tên tài khoản Ýkiến */
+ try{const su=window.MXHAPI&&MXHAPI.user();if(su&&su.name&&(!W.name||W.name==='Bạn')){W.name=su.name.slice(0,20);saveW()}}catch(e){}
  renderMe();
  lobby();
+ window.socialStart&&socialStart();
 }
 function lobby(){clearTimeout(AUTO);G=null;show('s-lobby');renderW()}
 
@@ -955,6 +963,10 @@ async function api(method,path,body){
 }
 // tài khoản khách tự tạo, lưu trên máy này
 async function login(){
+ /* Đã đăng nhập Ýkiến: dùng luôn tài khoản đó để chơi với người thật (cùng máy chủ) */
+ const sx=window.MXHAPI&&MXHAPI.token(),su=window.MXHAPI&&MXHAPI.user();
+ if(sx&&su){const named=acc&&acc.social&&acc.id===su.id&&acc.name;acc={u:su.username,token:sx,id:su.id,name:named?acc.name:'',guest:!named,social:1};saveAcc();return acc}
+ if(acc&&acc.social)acc=null;
  if(!acc){const u='khach'+Math.random().toString(36).slice(2,10);acc={u,p:'K'+Math.random().toString(36).slice(2,12)+'9#',name:'',guest:true};
   await api('POST','auth/regigterNonVerify',{userNameLogin:u,password:acc.p,email:u+'@khach.nhanhvadung',name:u});saveAcc()}
  const l=await api('POST','auth/loginUserName',{userNameLogin:acc.u,password:acc.p});
@@ -962,7 +974,7 @@ async function login(){
  await api('POST','userGameInfos/get-user-game-info',{});
  return acc;
 }
-async function token(){if(!acc?.token)await login();return acc.token}
+async function token(){const sx=window.MXHAPI&&MXHAPI.token();if(!acc?.token||(sx&&acc.token!==sx)||(!sx&&acc.social))await login();return acc.token}
 async function setName(n){await token();await api('POST','userGameInfos/change-name',{userName:n});acc.name=n;acc.guest=false;saveAcc()}
 function connect(){
  return new Promise((ok,bad)=>{
@@ -1489,7 +1501,7 @@ function info(){return ''}
 function open(){qbadge();const ri=$('r-info');
  if(!frame){ri.innerHTML=`<div id="r-top"></div><div id="r-yk"><iframe title="Ýkiến" src="${YKSRC}"></iframe><div id="r-load" class="t">Đang mở Ýkiến…</div></div><div id="r-more" hidden></div>`;
   frame=ri.querySelector('iframe');setK();addEventListener('resize',()=>setTimeout(setK,50));
-  frame.addEventListener('load',()=>{ready=true;ykPrep(frame);try{const d=frame.contentWindow.document,st=d.createElement('style');st.textContent='.app>header,.rband{display:none!important}.app,nav,#adbar{max-width:none!important}.app{box-shadow:none!important}';d.head.appendChild(st)}catch(e){}ykNav(frame,cur.k);watch(frame);navGrab(frame);const l=$('r-load');if(l)l.remove()})}
+  frame.addEventListener('load',()=>{ready=true;ykPrep(frame);try{const d=frame.contentWindow.document,st=d.createElement('style');st.textContent='#mxFab,.app>header,.rband{display:none!important}.app,nav,#adbar{max-width:none!important}.app{box-shadow:none!important}';d.head.appendChild(st)}catch(e){}ykNav(frame,cur.k);watch(frame);navGrab(frame);const l=$('r-load');if(l)l.remove()})}
  paint()}
 function pick(k){cur=RINGS.find(g=>g.k===k)||cur;paint();if(ready)ykNav(frame,k);full()}
 /* Mở to: nav = số thứ tự nút ở thanh dưới Ýkiến (để mở cả nút "Thêm"); không có thì mở đúng vòng đang chọn */
@@ -1509,21 +1521,40 @@ main{max-width:1180px;margin:0 auto;padding:16px 28px!important}
 }
 @media (orientation:landscape) and (max-height:500px){nav button{font-size:10px!important}nav button svg{width:20px!important;height:20px!important}main{padding:10px 20px!important}}`;
 function full(nav){if(fullEl)return;const o=document.createElement('div');fullEl=o;o.id='yk-full';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Ýkiến');
- o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Về màn hình chính">‹ Màn hình chính</button><b><span class="dot"></span><span class="nm"></span></b><button class="x" data-ykclose aria-label="Đóng">✕</button></div><iframe title="Ýkiến" src="${YKSRC}"></iframe></div>`;
+ o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Vào game Nhanh và Đúng">🎮 Chơi game</button><b><span class="dot"></span><span class="nm"></span></b><span class="mxb"><button data-mxo="people" aria-label="Người thân">👥<i></i></button><button data-mxo="notifs" aria-label="Thông báo">🔔<i></i></button><button data-mxo="msgs" aria-label="Tin nhắn">💬<i></i></button><button data-mxo="me" class="mxme" aria-label="Tài khoản">🙂</button></span><button class="x" data-ykclose aria-label="Đóng">✕</button></div><iframe title="Ýkiến" src="${YKSRC}"></iframe></div>`;
  document.body.appendChild(o);
  /* Khung theo đúng phần màn hình đang thấy (điện thoại có thể đang thu nhỏ trang game): xoay máy thì khung xoay theo */
  /* Luôn ngang như game: máy đang cầm dọc thì xoay khung 90 độ (đầu khung về phía cạnh phải máy), người dùng xoay ngang máy như khi chơi game */
  const fit=()=>{const v=window.visualViewport,vw=v?v.width:innerWidth,vh=v?v.height:innerHeight,ox=v?v.offsetLeft:0,oy=v?v.offsetTop:0;if(!o.isConnected)return;const rot=vh>vw;
   Object.assign(o.style,{left:ox+'px',top:oy+'px',width:(rot?vh:vw)+'px',height:(rot?vw:vh)+'px',right:'auto',bottom:'auto',transformOrigin:'0 0',transform:rot?`translateX(${vw}px) rotate(90deg)`:'none'});o.classList.toggle('rot',rot)};
  fit();if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}addEventListener('orientationchange',()=>setTimeout(fit,300));
- const f=o.querySelector('iframe'),k=cur.k,nm=()=>{const g=cur;o.querySelector('.dot').style.background=g.c;o.querySelector('.nm').textContent=g.n};nm();
+ const f=o.querySelector('iframe'),k=cur.k,home=nav==='home';let atHome=home;
+ const nm=()=>{const g=cur;o.querySelector('.dot').style.display=atHome?'none':'';o.querySelector('.dot').style.background=g.c;o.querySelector('.nm').textContent=atHome?'Ýkiến · Bảng tin':g.n};nm();
+ o.addEventListener('click',e=>{const b=e.target.closest('[data-mxo]');if(!b)return;e.stopPropagation();try{f.contentWindow.MXH.open(b.dataset.mxo)}catch(x){}});
+ mxBar(o,window.MXHCOUNTS);
  f.addEventListener('load',()=>{ykPrep(f);try{const d=f.contentWindow.document,st=d.createElement('style');st.textContent=YKWIDE;d.head.appendChild(st);try{f.contentWindow.ykWide&&f.contentWindow.ykWide(true)}catch(e){}
-  new MutationObserver(()=>{const rk=YKBACK[d.documentElement.dataset.ring];if(rk&&rk!==cur.k){cur=RINGS.find(g=>g.k===rk)||cur;nm()}}).observe(d.documentElement,{attributes:true,attributeFilter:['data-ring']})}catch(e){}
+  new MutationObserver(()=>{const r=d.documentElement.dataset.ring,rk=YKBACK[r];atHome=r==='h';if(rk&&rk!==cur.k)cur=RINGS.find(g=>g.k===rk)||cur;nm()}).observe(d.documentElement,{attributes:true,attributeFilter:['data-ring']})}catch(e){}
+  if(home){if(fullEl&&fullEl.mxOpen){const k2=[].concat(fullEl.mxOpen);fullEl.mxOpen=null;setTimeout(()=>{try{f.contentWindow.MXH.open(...k2)}catch(e){}},400)}return}
   if(nav!=null){try{const b=f.contentWindow.document.querySelectorAll('#nav button')[nav];if(b){b.click();return}}catch(e){}}ykNav(f,k)});
  o.addEventListener('click',e=>{if(e.target.closest('[data-ykclose]')||e.target===o)history.state&&history.state.ykfull?history.back():fullClose()});
  try{history.pushState({ykfull:1},'')}catch(e){}setTimeout(()=>o.querySelector('[data-ykclose]').focus(),50)}
 function fullClose(){const o=fullEl;if(!o)return;fullEl=null;const f=o.querySelector('iframe');o.remove();
  try{frame.contentWindow.eval('load();render()')}catch(e){}paint();ready&&ykNav(frame,cur.k)}
+/* Mạng xã hội: số thông báo, tin nhắn, lời mời hiện ngay trên thanh của khung Ýkiến */
+function mxBar(o,c){if(!o)return;c=c||{};const set=(k,n)=>{const i=o.querySelector(`[data-mxo="${k}"] i`);if(i)i.textContent=n?(n>9?'9+':n):''};set('people',c.i);set('notifs',c.n);set('msgs',c.m);
+ const b=o.querySelector('.mxme');if(b){const u=c.user||(window.MXHAPI&&MXHAPI.user());b.classList.toggle('mxlogin',!u);b.innerHTML=u?(u.avatar?`<img src="${esc(u.avatar)}" alt="">`:`<span style="background:#ff7a59">${esc((u.name||'?').slice(0,1).toUpperCase())}</span>`):'Đăng nhập';b.setAttribute('aria-label',u?'Hồ sơ của tôi':'Đăng nhập')}}
+addEventListener('mxh-counts',e=>{window.MXHCOUNTS=e.detail;mxBar(fullEl,e.detail)});
+/* Mở app là vào Ýkiến (bảng tin người thân) trước; game là nút "Chơi game". Link có ?choi thì vào thẳng game. */
+function socialStart(){let q;try{q=new URLSearchParams(location.search)}catch(e){q=new URLSearchParams('')}
+ if(q.has('choi')&&!q.has('moi')&&!q.has('mxh'))return;
+ full('home');const m=q.get('mxh');if(m&&fullEl)fullEl.mxOpen=m==='msg'?'msgs':'notifs';
+ if(m){try{q.delete('mxh');history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}}}
+/* Bảng kết quả: khoe kết quả lên bảng tin người thân (không ghi thứ hạng, chỉ số câu đúng và vàng) */
+function mxOpen(...a){if(fullEl){try{fullEl.querySelector('iframe').contentWindow.MXH.open(...a)}catch(e){}return}full('home');if(fullEl)fullEl.mxOpen=a}
+function shareResult(){const ttl=($('r-ttl').textContent||'').trim(),m=$('r-me'),pt=(m&&m.querySelector('.pt')||{}).textContent||'',sc=(m&&m.querySelector('.sc')||{}).textContent||'0';
+ const t1=ttl.toLowerCase().replace(/^bạn /,'mình ').replace(/^phòng kết thúc$/,'');closePops();
+ mxOpen('compose',{kind:'game',circle:'family',text:`🎮 Mình vừa chơi Nhanh và Đúng${t1?': '+t1:''}${pt?', '+pt:''}, nhận ${sc} vàng. Cả nhà vào đố vui cùng mình nhé!`})}
+$('s3').textContent='📣 Khoe lên bảng tin';$('s3').onclick=shareResult;window.socialStart=socialStart;
 addEventListener('popstate',()=>{if(fullEl)fullClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fullEl){e.stopImmediatePropagation();history.state&&history.state.ykfull?history.back():fullClose()}},true);
 /* Bấm nút vòng ở thanh dưới của khung nhỏ: mở to đúng nút đó thay vì chuyển trong khung nhỏ */
