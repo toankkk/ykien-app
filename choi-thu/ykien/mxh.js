@@ -1,72 +1,187 @@
-/* Mạng xã hội trong Ýkiến (đề xuất 20/12/2026):
-   tài khoản, đăng bài theo vòng, bảng tin có giới hạn, cảm xúc tích cực + bình luận,
-   hồ sơ + kết nối người thân, thông báo + tin nhắn.
+/* Mạng xã hội trong Ýkiến (đề xuất 20/12/2026, lần 2):
+   tài khoản (quên mật khẩu, mã khôi phục, xóa tài khoản), đăng bài theo vòng, bảng tin có giới hạn,
+   cảm xúc tích cực + bình luận, sửa/báo cáo bài, chặn người, hồ sơ + kết nối người thân,
+   "Hôm nay" từ người thân thật (sinh nhật, lâu chưa hỏi thăm), người thân thật trong từng vòng,
+   thông báo + tin nhắn (ảnh, nhóm cả nhà), cập nhật tức thì qua Socket.IO, thách đố game, tiếng Anh.
    Nguyên tắc: xem hết là dừng, không đếm lượt thích công khai, không xếp hạng, không chuỗi. */
 (function () {
   var Y = window.YK, A = window.MXHAPI;
   if (!Y || !A) return;
+  var HERE = (document.currentScript && document.currentScript.src) || location.href;
   var esc = Y.esc, toast = Y.toast;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var CIR = A.CIRCLES, CM = {};
   CIR.forEach(function (c) { CM[c.k] = c; });
   var RING2C = { s: 'self', f: 'family', c: 'clan', b: 'friends', w: 'colleagues', g: 'world' };
+  var C2RING = { self: 's', family: 'f', clan: 'c', friends: 'b', colleagues: 'w', world: 'g' };
+
+  /* ------------------------------------------------------------ tiếng Anh cho phần mạng xã hội */
+  var EN = {
+    'Chỉ mình tôi': 'Only me', 'Gia đình': 'Family', 'Họ hàng': 'Relatives', 'Bạn thân': 'Close friends', 'Đồng nghiệp': 'Colleagues', 'Thế giới': 'World',
+    'Nhật ký riêng, không ai thấy': 'Private diary, nobody else sees it', 'Người trong nhà': 'People at home', 'Cả họ, gia đình cũng thấy': 'Whole clan, family sees it too',
+    'Những người bạn thân': 'Your close friends', 'Người cùng chỗ làm': 'People at work', 'Ai dùng Ýkiến cũng thấy': 'Everyone on Ýkiến sees it',
+    'Cảm ơn': 'Thanks', 'Thương': 'Love', 'Vỗ tay': 'Applause',
+    'Khoảnh khắc đẹp': 'Nice moment', 'Hôm nay có điều gì làm bạn vui?': 'What made you happy today?', 'Lời cảm ơn': 'Thank-you', 'Bạn muốn cảm ơn ai, vì điều gì?': 'Who do you want to thank, and for what?',
+    'Ảnh': 'Photo', 'Viết vài dòng cho bức ảnh…': 'Write a few words about the photo…', 'Kết quả game': 'Game result',
+    'vừa xong': 'just now', '{x} phút trước': '{x} min ago', '{x} giờ trước': '{x} h ago', 'hôm qua': 'yesterday',
+    'Có lỗi, bạn thử lại nhé': 'Something went wrong, please try again', 'Quay lại': 'Back', 'Đóng': 'Close', 'Đang tải…': 'Loading…',
+    '💌 <b>{x}</b> mời bạn vào vòng {c} trên Ýkiến. Đăng nhập hoặc tạo tài khoản để nhận lời mời.': '💌 <b>{x}</b> invites you to their {c} circle on Ýkiến. Log in or sign up to accept.',
+    'Một tài khoản dùng cho cả game Nhanh và Đúng lẫn Ýkiến. Người thân thấy bài của bạn, bạn thấy bài của người thân.': 'One account for both the Nhanh và Đúng game and Ýkiến. Your family sees your posts, you see theirs.',
+    'Tạo tài khoản': 'Sign up', 'Đăng nhập': 'Log in', 'Tên hiển thị': 'Display name', 'Ví dụ: Mẹ Lan, Toàn': 'e.g. Mom, Alex',
+    'Số điện thoại hoặc tên đăng nhập': 'Phone number or username', 'Mật khẩu': 'Password', 'Ít nhất 6 ký tự': 'At least 6 characters',
+    'Số điện thoại chỉ dùng làm tên đăng nhập để người thân tìm thấy bạn. Ýkiến không gửi tin nhắn quảng cáo.': 'Your phone number is only a username so family can find you. Ýkiến never sends ads.',
+    'Tham gia Ýkiến': 'Join Ýkiến', 'Chào mừng {x} tới Ýkiến!': 'Welcome to Ýkiến, {x}!', 'Chào {x}!': 'Hi {x}!', 'Quên mật khẩu?': 'Forgot password?',
+    'Lấy lại mật khẩu': 'Reset password', 'Cách 1: nhờ người thân. Ýkiến gửi mã 6 số tới người trong vòng Gia đình, Họ hàng của bạn. Bạn gọi điện hỏi mã.': 'Option 1: ask family. Ýkiến sends a 6-digit code to people in your Family and Relatives circles. Call them for the code.',
+    'Gửi mã cho người thân': 'Send code to family', 'Cách 2: nhập mã khôi phục 12 ký tự bạn đã lưu khi tạo tài khoản.': 'Option 2: enter the 12-character recovery code you saved when signing up.',
+    'Mã 6 số hoặc mã khôi phục': '6-digit code or recovery code', 'Mật khẩu mới': 'New password', 'Đặt mật khẩu mới': 'Set new password',
+    'Bạn nhập tên đăng nhập trước nhé': 'Enter your username first', 'Đã đặt mật khẩu mới': 'New password set',
+    'Mã khôi phục của bạn': 'Your recovery code', 'Chụp màn hình hoặc chép mã này cất đi. Khi quên mật khẩu mà không nhờ được người thân, mã này giúp bạn vào lại tài khoản. Mỗi mã dùng được một lần.': 'Take a screenshot or copy this code somewhere safe. If you forget your password and can\'t reach family, this code gets you back in. Each code works once.',
+    'Chép mã': 'Copy code', 'Tôi đã lưu mã': 'I saved it', 'Đã chép': 'Copied',
+    '{x} mời bạn vào vòng {c} của họ.': '{x} invites you to their {c} circle.', 'Bạn xếp {x} vào vòng nào của mình?': 'Which of your circles should {x} be in?',
+    'Đồng ý kết nối': 'Connect', 'Để sau': 'Later', 'Lời mời': 'Invitation', 'Đã kết nối với {x}': 'Connected with {x}',
+    '{x} mời bạn vào vòng {c} trên Ýkiến, nơi cả nhà chia sẻ điều tốt và chơi đố vui cùng nhau: ': '{x} invites you to their {c} circle on Ýkiến, where families share good things and play quizzes together: ',
+    'Lời mời Ýkiến': 'Ýkiến invitation', 'Đã chép link mời. Bạn dán vào Zalo gửi người thân nhé.': 'Invite link copied. Paste it in a chat to your family.', 'Chép link này gửi qua Zalo:': 'Copy this link and send it:',
+    'Người thân': 'Family & friends', 'Thông báo': 'Notifications', 'Tin nhắn': 'Messages', 'Hồ sơ của tôi': 'My profile', 'Đăng bài': 'Post', 'Đăng': 'Post',
+    '📰 Bảng tin người thân': '📰 Family feed', '👥 Người thân': '👥 People', 'Chia sẻ một điều tốt hôm nay…': 'Share something good today…', '✨ Tất cả': '✨ All', 'Của tôi': 'Mine',
+    'Đang tải bảng tin…': 'Loading feed…', 'Thử lại': 'Retry', '⏳ Máy chủ đang thức dậy (bản miễn phí), chờ khoảng 30 giây nhé…': '⏳ The free server is waking up, give it about 30 seconds…',
+    '👨‍👩‍👧 Bạn chưa kết nối với ai. Mời người thân vào vòng để thấy bài của nhau.': '👨‍👩‍👧 You are not connected with anyone yet. Invite family to see each other\'s posts.', 'Mời người thân': 'Invite family',
+    '🌿 Chưa có bài mới trong {x} ngày qua. Bạn mở lời trước nhé!': '🌿 No new posts in the last {x} days. Why not go first!', 'Chia sẻ điều tốt': 'Share something good',
+    '🌿 Bạn đã xem hết bài mới {x} ngày qua. Nghỉ tay, gọi điện hỏi thăm ai đó nhé.': '🌿 You\'re all caught up for the last {x} days. Take a break and call someone you love.',
+    'cảm ơn': 'thanks', ' và vài người nữa': ' and a few others', '💌 {x} đã gửi cảm xúc cho bạn': '💌 {x} reacted to your post', 'đã sửa': 'edited', 'Bình luận': 'Comments', 'Thêm': 'More',
+    'Ảnh của {x}': 'Photo by {x}', '👋 Đây là bài mẫu. <b>Tạo tài khoản miễn phí</b> để thấy bài thật của người thân và đăng điều tốt của bạn.': '👋 These are sample posts. <b>Create a free account</b> to see real posts from your family and share your own.',
+    'Tạo tài khoản / Đăng nhập': 'Sign up / Log in', 'Mẹ (bài mẫu)': 'Mom (sample)', 'Lan (bài mẫu)': 'Lan (sample)',
+    'Hôm nay mẹ nấu canh chua, nhớ mấy đứa nhỏ quá. Cuối tuần về ăn cơm nhé! 🍲': 'Made sour soup today and missed you kids. Come home for dinner this weekend! 🍲',
+    'Cảm ơn Mai đã chở mình đi khám hôm qua. Có bạn thân thật tốt 💛': 'Thanks Mai for driving me to the doctor yesterday. So lucky to have you 💛',
+    'Đăng nhập để chia sẻ điều tốt với người thân.': 'Log in to share good things with your family.', 'Gửi lời cảm ơn tới': 'Say thanks to', '(Không chọn ai cụ thể)': '(Nobody in particular)',
+    'Đổi ảnh': 'Change photo', 'Thêm ảnh': 'Add photo', 'Bỏ ảnh': 'Remove photo', 'Ai được xem?': 'Who can see it?',
+    'Ở Ýkiến không ai đếm lượt thích công khai. Người thân chỉ gửi lời cảm ơn, thương, vỗ tay.': 'Ýkiến shows no public like counts. Family can only send thanks, love or applause.',
+    'Bạn viết vài dòng hoặc thêm ảnh nhé': 'Write something or add a photo', 'Đã đăng cho vòng {x}': 'Posted to {x}',
+    'Sửa bài': 'Edit post', 'Lưu': 'Save', 'Đã lưu': 'Saved', 'Xóa bài': 'Delete post', 'Báo cáo bài': 'Report post', 'Chặn người này': 'Block this person',
+    'Xóa bài này? Bình luận và cảm xúc của bài cũng mất.': 'Delete this post? Its comments and reactions will be gone too.', 'Đã xóa bài': 'Post deleted',
+    'Bài này có vấn đề gì?': 'What is wrong with this post?', 'Nói tục, xúc phạm': 'Rude or insulting', 'Lừa đảo, quảng cáo': 'Scam or advertising', 'Nội dung không phù hợp': 'Inappropriate content', 'Lý do khác': 'Other reason',
+    'Gửi báo cáo': 'Send report', 'Đã báo cáo. Bạn sẽ không thấy bài này nữa, người quản trị sẽ xem lại.': 'Reported. You won\'t see this post again; a moderator will review it.',
+    'Chặn {x}? Hai bạn sẽ bỏ kết nối, không thấy bài và không nhắn tin cho nhau được nữa.': 'Block {x}? You will be disconnected and can no longer see each other\'s posts or message each other.', 'Đã chặn {x}': '{x} blocked',
+    'Chưa có bình luận. Bạn nói vài lời ấm áp nhé.': 'No comments yet. Say something kind.', 'Viết bình luận…': 'Write a comment…', 'Gửi': 'Send', 'Xóa': 'Delete', '📷 Ảnh': '📷 Photo',
+    'Hồ sơ': 'Profile', '💬 Nhắn tin': '💬 Message', '🙏 Gửi lời cảm ơn': '🙏 Say thanks', '🎮 Thách đố 5 câu': '🎮 5-question challenge', 'Trong vòng của bạn': 'In your circle', 'Bỏ kết nối': 'Disconnect',
+    '{x} muốn kết nối với bạn. Xếp vào vòng nào?': '{x} wants to connect. Which circle?', 'Đồng ý': 'Accept', '⏳ Đã gửi lời mời, chờ {x} đồng ý.': '⏳ Invitation sent, waiting for {x}.',
+    'Kết nối và xếp vào vòng': 'Connect and choose a circle', 'Gửi lời mời kết nối': 'Send connection request', 'Bài bạn được xem': 'Posts you can see', 'Chưa có bài nào bạn được xem.': 'No posts you can see yet.',
+    'Đã chuyển sang vòng {x}': 'Moved to {x}', 'Bỏ kết nối với {x}? Hai bạn sẽ không thấy bài trong vòng của nhau nữa.': 'Disconnect from {x}? You will no longer see each other\'s circle posts.',
+    'Tên đăng nhập: {x}': 'Username: {x}', 'Đôi dòng về bạn': 'About you', 'Ví dụ: Thích nấu ăn, mê đố vui': 'e.g. Loves cooking and quizzes',
+    'Sinh nhật (người thân sẽ được nhắc)': 'Birthday (your family gets a reminder)', 'Ngày': 'Day', 'Tháng': 'Month',
+    '👥 Người thân của tôi': '👥 My people', '🔔 Thông báo': '🔔 Notifications', 'Bài của tôi (gần nhất)': 'My recent posts', 'Bạn chưa đăng bài nào.': 'You have not posted yet.',
+    'Tài khoản': 'Account', '🔑 Tạo mã khôi phục mới': '🔑 New recovery code', '🚫 Người đã chặn': '🚫 Blocked people', 'Đăng xuất': 'Log out', 'Xóa tài khoản': 'Delete account',
+    'Đăng xuất khỏi Ýkiến trên máy này?': 'Log out of Ýkiến on this device?', 'Đã đổi ảnh đại diện': 'Profile photo updated',
+    'Chưa chặn ai.': 'You have not blocked anyone.', 'Bỏ chặn': 'Unblock', 'Đã bỏ chặn': 'Unblocked',
+    'Xóa vĩnh viễn tài khoản cùng mọi bài đăng, bình luận, tin nhắn, kết nối và ảnh của bạn. Không lấy lại được.': 'Permanently delete your account with all your posts, comments, messages, connections and photos. This cannot be undone.',
+    'Nhập mật khẩu để xác nhận': 'Enter your password to confirm', 'Xóa vĩnh viễn': 'Delete forever', 'Đã xóa tài khoản. Cảm ơn bạn đã dùng Ýkiến.': 'Account deleted. Thank you for using Ýkiến.',
+    'Đăng nhập để kết nối với người thân.': 'Log in to connect with your family.', 'Người thân của tôi': 'My people', '💌 Lời mời kết nối': '💌 Connection requests',
+    'muốn kết nối · {x}': 'wants to connect · {x}', 'Xếp vào vòng': 'Put in circle', 'Đã kết nối': 'Connected', '🔗 Mời qua Zalo': '🔗 Invite by link',
+    'Gửi link cho người thân. Họ mở link, tạo tài khoản là hai người nối với nhau luôn.': 'Send a link to family. When they open it and sign up, you are connected right away.', 'Mời vào {x}': 'Invite to {x}',
+    '🔎 Tìm theo số điện thoại hoặc tên': '🔎 Find by phone or name', '0901234567 hoặc tên': 'Phone number or name', 'Tìm': 'Search', '⏳ chờ đồng ý': '⏳ pending',
+    'Chưa có ai trong vòng của bạn.': 'Nobody in your circles yet.', 'Bạn nhập ít nhất 2 ký tự': 'Type at least 2 characters', 'Đang tìm…': 'Searching…', 'Đang chờ': 'Pending', 'Bấm để kết nối': 'Tap to connect',
+    'Không thấy ai. Bạn gửi link mời qua Zalo ở trên nhé.': 'Nobody found. Send an invite link above.',
+    '🔔 Bật thông báo để biết ngay khi người thân cảm ơn, nhắn tin cho bạn.': '🔔 Turn on notifications to know right away when family thanks or messages you.', 'Bật thông báo': 'Turn on notifications',
+    'Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.': 'On iPhone: add the app to your Home Screen (Safari > Share > Add to Home Screen) and open it from there to enable notifications.',
+    'Chưa có thông báo nào.': 'No notifications yet.', 'Bạn chưa cho phép thông báo. Có thể bật lại trong Cài đặt của máy.': 'Notifications are not allowed. You can enable them in your device settings.', 'Đã bật thông báo': 'Notifications on',
+    '{x} gửi cảm xúc cho bài của bạn': '{x} reacted to your post', '{x} bình luận bài của bạn': '{x} commented on your post', '{x} muốn kết nối với bạn': '{x} wants to connect with you',
+    '{x} đã kết nối với bạn': '{x} is now connected with you', '{x} vừa gửi lời cảm ơn tới bạn': '{x} sent you a thank-you', '{x} thêm bạn vào một nhóm chat': '{x} added you to a group chat',
+    '{x} đang lấy lại mật khẩu. Mã: {c}. Chỉ đọc mã khi chính {x} gọi nhờ bạn.': '{x} is resetting their password. Code: {c}. Only read it out if {x} personally calls you.',
+    'Nhắn cho': 'Message', 'Chọn người thân…': 'Choose someone…', 'Kết nối với người thân trước, rồi hai người nhắn tin cho nhau ở đây.': 'Connect with family first, then you can message each other here.',
+    'Chưa có cuộc trò chuyện nào.': 'No conversations yet.', '＋ Tạo nhóm cả nhà': '＋ New family group', 'Nhóm chat': 'Group chats', 'Trò chuyện riêng': 'Direct messages', '{x} người': '{x} people',
+    'Tên nhóm': 'Group name', 'Cả nhà': 'Whole family', 'Chọn người vào nhóm': 'Choose members', 'Tạo nhóm': 'Create group', 'Bạn chọn ít nhất 1 người nhé': 'Choose at least one person',
+    'Gửi lời hỏi thăm đầu tiên nhé 👋': 'Send the first hello 👋', 'Nhắn tin…': 'Message…', 'Gửi ảnh': 'Send photo', '＋ Thêm người': '＋ Add people', 'Rời nhóm': 'Leave group',
+    'Rời nhóm này?': 'Leave this group?', 'Thêm vào nhóm': 'Add to group', 'Mọi người thân đã ở trong nhóm.': 'Everyone is already in the group.',
+    '🎮 Chơi thử thách': '🎮 Play the challenge', 'Mình thách {x} làm 5 câu đố vui Nhanh và Đúng! Bấm để chơi:': 'I challenge you, {x}, to 5 Nhanh và Đúng quiz questions! Tap to play:', 'Đã gửi thử thách cho {x}': 'Challenge sent to {x}',
+    'Hôm nay': 'Today', 'Sinh nhật {x} hôm nay 🎂': '{x}\'s birthday is today 🎂', 'Sinh nhật {x} ngày mai': '{x}\'s birthday is tomorrow', 'Sinh nhật {x} còn {d} ngày': '{x}\'s birthday in {d} days',
+    'Gửi lời chúc': 'Send wishes', 'Đã {d} ngày chưa nhắn với {x}': '{d} days since you messaged {x}', 'Hỏi thăm một câu nhé': 'Say hello', '{x} lời mời kết nối đang chờ': '{x} connection requests waiting',
+    'Chúc mừng sinh nhật {x}! 🎂 Chúc {x} luôn mạnh khỏe và vui vẻ.': 'Happy birthday {x}! 🎂 Wishing you health and happiness.', 'Lâu rồi không hỏi thăm, {x} dạo này khỏe không?': 'It\'s been a while! How are you doing, {x}?',
+    'Người thân thật trong vòng {x}': 'Real people in your {x} circle', 'Chưa có ai trong vòng này. Mời người thân để thấy nhau ở đây.': 'Nobody in this circle yet. Invite family to see each other here.',
+    'Đăng nhập để thấy người thân thật của bạn ở đây, thay cho bản mẫu.': 'Log in to see your real family here instead of the sample.', '📰 Bảng tin vòng này': '📰 This circle\'s feed', '🔗 Mời vào vòng': '🔗 Invite to this circle',
+    'Phiên đăng nhập đã hết, bạn đăng nhập lại nhé.': 'Your session expired, please log in again.'
+  };
+  function lang() { return (Y.S && Y.S.lang) || 'vi'; }
+  function L(s, p) {
+    var r = lang() === 'vi' ? s : (EN[s] || s);
+    if (p) for (var k in p) r = r.split('{' + k + '}').join(p[k]);
+    return r;
+  }
+  function cn(k) { return L((CM[k] || CM.family).n); }
   var RX = [['thanks', '🙏', 'Cảm ơn'], ['love', '❤️', 'Thương'], ['clap', '👏', 'Vỗ tay']];
   var KIND = { moment: ['✨', 'Khoảnh khắc đẹp', 'Hôm nay có điều gì làm bạn vui?'], thanks: ['🙏', 'Lời cảm ơn', 'Bạn muốn cảm ơn ai, vì điều gì?'], photo: ['📷', 'Ảnh', 'Viết vài dòng cho bức ảnh…'], game: ['🎮', 'Kết quả game', ''] };
 
-  var me = null, counts = { n: 0, m: 0, i: 0 }, feedF = 'all', cache = {}, cacheAt = {}, links = null, pollT = 0;
+  var me = null, counts = { n: 0, m: 0, i: 0 }, feedF = 'all', cache = {}, cacheAt = {}, links = null, pollT = 0, todayD = null, todayAt = 0;
   var inGame = (function () { try { return window.parent !== window && !!window.parent.document; } catch (e) { return false; } })();
 
   /* ------------------------------------------------------------ tiện ích */
   function ago(d) {
     var s = (Date.now() - new Date(d).getTime()) / 1000;
-    if (s < 60) return 'vừa xong';
-    if (s < 3600) return Math.floor(s / 60) + ' phút trước';
-    if (s < 86400) return Math.floor(s / 3600) + ' giờ trước';
-    if (s < 172800) return 'hôm qua';
+    if (s < 60) return L('vừa xong');
+    if (s < 3600) return L('{x} phút trước', { x: Math.floor(s / 60) });
+    if (s < 86400) return L('{x} giờ trước', { x: Math.floor(s / 3600) });
+    if (s < 172800) return L('hôm qua');
     var x = new Date(d); return x.getDate() + '/' + (x.getMonth() + 1);
   }
+  /* Ảnh nay lưu riêng trên máy chủ: đường dẫn /v1/social/img/<id> */
+  function src(u) { return u && u.indexOf('/v1/') === 0 ? A.base + u : u; }
   var PAL = ['#ff7a59', '#2f7a4a', '#b23a2c', '#8a5a12', '#2563a6', '#7b4bd1', '#0f7b8a', '#c2410c'];
   function col(u) { var s = (u && u.id) || 'x', h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return PAL[Math.abs(h) % PAL.length]; }
   function av(u, size) {
     size = size || 40;
     var st = 'width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.42) + 'px';
-    if (u && u.avatar) return '<img class="mx-av" src="' + esc(u.avatar) + '" style="' + st + '" alt="">';
+    if (u && u.avatar) return '<img class="mx-av" src="' + esc(src(u.avatar)) + '" style="' + st + '" alt="">';
     return '<span class="mx-av" style="' + st + ';background:' + col(u) + '">' + esc(((u && u.name) || '?').trim().slice(0, 1).toUpperCase()) + '</span>';
   }
-  function ctag(k) { var c = CM[k] || CM.family; return '<span class="mx-ctag" style="--cc:' + c.c + '">' + c.ic + ' ' + esc(c.n) + '</span>'; }
+  function ctag(k) { var c = CM[k] || CM.family; return '<span class="mx-ctag" style="--cc:' + c.c + '">' + c.ic + ' ' + esc(cn(k)) + '</span>'; }
   function circleChips(name, sel, opts) {
     opts = opts || {};
     return '<div class="mx-cps" role="radiogroup">' + CIR.filter(function (c) { return !(opts.noSelf && c.k === 'self') && !(opts.noWorld && c.k === 'world'); }).map(function (c) {
-      return '<label class="mx-cp" style="--cc:' + c.c + '"><input type="radio" name="' + name + '" value="' + c.k + '"' + (c.k === sel ? ' checked' : '') + '><span>' + c.ic + ' ' + esc(c.n) + (opts.sub ? '<small>' + esc(c.s) + '</small>' : '') + '</span></label>';
+      return '<label class="mx-cp" style="--cc:' + c.c + '"><input type="radio" name="' + name + '" value="' + c.k + '"' + (c.k === sel ? ' checked' : '') + '><span>' + c.ic + ' ' + esc(cn(c.k)) + (opts.sub ? '<small>' + esc(L(c.s)) + '</small>' : '') + '</span></label>';
     }).join('') + '</div>';
   }
   function picked(root, name) { var x = $('input[name="' + name + '"]:checked', root); return x ? x.value : null; }
   function busy(btn, on) { if (!btn) return; btn.disabled = on; btn.classList.toggle('mx-busy', on); }
-  function err(e) { toast((e && e.message) || 'Có lỗi, bạn thử lại nhé'); }
+  function err(e) { toast((e && e.message) || L('Có lỗi, bạn thử lại nhé')); }
   function curCircle() { var r = document.documentElement.dataset.ring; return RING2C[r] && r !== 's' ? RING2C[r] : 'family'; }
   function topWin() { try { return window.top.location.href ? window.top : window; } catch (e) { return window; } }
+  function accepted() { return ((links && links.members) || []).filter(function (m) { return m.status === 'accepted'; }); }
+  async function ensureLinks() { if (!links) links = await A.get('/links'); return links; }
+  function linkify(s) {
+    return esc(s).replace(/https?:\/\/[^\s<]+/g, function (u) {
+      var lbl = u.indexOf('thach=') > 0 ? L('🎮 Chơi thử thách') : u;
+      return '<a href="' + u + '" target="_top" rel="noopener">' + lbl + '</a>';
+    });
+  }
+  /* Link vào game (trang choi-thu/index.html), dùng cho thách đố */
+  function gameUrl(params) {
+    var u = new URL('../', HERE);
+    for (var k in params) u.searchParams.set(k, params[k]);
+    return u.href;
+  }
 
   /* ------------------------------------------------------------ khung trượt (sheet) */
-  var stack = [];
+  var stack = [], curChat = null;
   function sheet(html, opt) {
     opt = opt || {};
     var o = $('#mxSheet');
     if (!o) {
       o = document.createElement('div'); o.id = 'mxSheet'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
-      o.innerHTML = '<div class="mx-in"><div class="mx-sh"><button class="mx-x" data-mxback aria-label="Quay lại">‹</button><b class="mx-ttl"></b><button class="mx-x" data-mxclose aria-label="Đóng">✕</button></div><div class="mx-body"></div></div>';
+      o.innerHTML = '<div class="mx-in"><div class="mx-sh"><button class="mx-x" data-mxback>‹</button><b class="mx-ttl"></b><button class="mx-x" data-mxclose>✕</button></div><div class="mx-body"></div></div>';
       document.body.appendChild(o);
       o.addEventListener('click', function (e) { if (e.target === o) close(); });
     }
+    $('[data-mxback]', o).setAttribute('aria-label', L('Quay lại'));
+    $('[data-mxclose]', o).setAttribute('aria-label', L('Đóng'));
     if (opt.keep && stack.length) stack[stack.length - 1] = opt.id || ''; else stack.push(opt.id || '');
     $('.mx-ttl', o).textContent = opt.title || '';
     $('[data-mxback]', o).style.visibility = stack.length > 1 ? 'visible' : 'hidden';
     var b = $('.mx-body', o); b.innerHTML = html; o.classList.add('on'); o.dataset.id = opt.id || '';
+    curChat = null;
     if (!opt.keepScroll) b.scrollTop = 0;
     if (opt.focus) setTimeout(function () { var f = $(opt.focus, o); f && f.focus(); }, 60);
     return b;
   }
   function sheetId() { var o = $('#mxSheet'); return o && o.classList.contains('on') ? o.dataset.id : ''; }
-  function close() { var o = $('#mxSheet'); if (o) o.classList.remove('on'); stack = []; clearInterval(threadT); }
+  function close() { var o = $('#mxSheet'); if (o) o.classList.remove('on'); stack = []; clearInterval(threadT); curChat = null; }
   var backTo = {};
   function back() {
     clearInterval(threadT); stack.pop();
@@ -79,22 +194,23 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetId() !== '') { e.stopPropagation(); close(); } }, true);
 
-  /* ------------------------------------------------------------ đăng nhập */
+  /* ------------------------------------------------------------ đăng nhập, quên mật khẩu */
   function needLogin(why) { if (A.token()) return false; openLogin(why); return true; }
   function openLogin(why, tab) {
     tab = tab || (localStorage.getItem('mxh-had') ? 'in' : 'up');
     var inv = pendingInvite;
     var b = sheet(
-      (inv ? '<div class="mx-note">💌 <b>' + esc(inv.user.name) + '</b> mời bạn vào vòng ' + ctag(inv.circle) + ' trên Ýkiến. Đăng nhập hoặc tạo tài khoản để nhận lời mời.</div>' : '') +
-      (why ? '<p class="mx-mut">' + esc(why) + '</p>' : '<p class="mx-mut">Một tài khoản dùng cho cả game Nhanh và Đúng lẫn Ýkiến. Người thân thấy bài của bạn, bạn thấy bài của người thân.</p>') +
-      '<div class="mx-tabs"><button data-mxtab="up" class="' + (tab === 'up' ? 'on' : '') + '">Tạo tài khoản</button><button data-mxtab="in" class="' + (tab === 'in' ? 'on' : '') + '">Đăng nhập</button></div>' +
+      (inv ? '<div class="mx-note">' + L('💌 <b>{x}</b> mời bạn vào vòng {c} trên Ýkiến. Đăng nhập hoặc tạo tài khoản để nhận lời mời.', { x: esc(inv.user.name), c: ctag(inv.circle) }) + '</div>' : '') +
+      '<p class="mx-mut">' + esc(why || L('Một tài khoản dùng cho cả game Nhanh và Đúng lẫn Ýkiến. Người thân thấy bài của bạn, bạn thấy bài của người thân.')) + '</p>' +
+      '<div class="mx-tabs"><button data-mxtab="up" class="' + (tab === 'up' ? 'on' : '') + '">' + L('Tạo tài khoản') + '</button><button data-mxtab="in" class="' + (tab === 'in' ? 'on' : '') + '">' + L('Đăng nhập') + '</button></div>' +
       '<form class="mx-form" id="mxLogin">' +
-      (tab === 'up' ? '<label>Tên hiển thị<input name="name" maxlength="40" autocomplete="name" placeholder="Ví dụ: Mẹ Lan, Toàn" required></label>' : '') +
-      '<label>Số điện thoại hoặc tên đăng nhập<input name="username" maxlength="30" autocomplete="username" inputmode="text" placeholder="0901234567" required></label>' +
-      '<label>Mật khẩu<input name="password" type="password" minlength="6" autocomplete="' + (tab === 'up' ? 'new-password' : 'current-password') + '" placeholder="Ít nhất 6 ký tự" required></label>' +
-      '<button class="mx-btn" type="submit">' + (tab === 'up' ? 'Tạo tài khoản' : 'Đăng nhập') + '</button></form>' +
-      '<p class="mx-mut mx-small">Số điện thoại chỉ dùng làm tên đăng nhập để người thân tìm thấy bạn. Ýkiến không gửi tin nhắn quảng cáo.</p>',
-      { title: tab === 'up' ? 'Tham gia Ýkiến' : 'Đăng nhập', id: 'login', keep: sheetId() === 'login', focus: 'input' });
+      (tab === 'up' ? '<label>' + L('Tên hiển thị') + '<input name="name" maxlength="40" autocomplete="name" placeholder="' + esc(L('Ví dụ: Mẹ Lan, Toàn')) + '" required></label>' : '') +
+      '<label>' + L('Số điện thoại hoặc tên đăng nhập') + '<input name="username" maxlength="30" autocomplete="username" inputmode="text" placeholder="0901234567" required></label>' +
+      '<label>' + L('Mật khẩu') + '<input name="password" type="password" minlength="6" autocomplete="' + (tab === 'up' ? 'new-password' : 'current-password') + '" placeholder="' + esc(L('Ít nhất 6 ký tự')) + '" required></label>' +
+      '<button class="mx-btn" type="submit">' + L(tab === 'up' ? 'Tạo tài khoản' : 'Đăng nhập') + '</button></form>' +
+      (tab === 'in' ? '<button class="mx-lnk" id="mxForgot" style="display:block;margin:6px auto 0">' + L('Quên mật khẩu?') + '</button>' : '') +
+      '<p class="mx-mut mx-small">' + L('Số điện thoại chỉ dùng làm tên đăng nhập để người thân tìm thấy bạn. Ýkiến không gửi tin nhắn quảng cáo.') + '</p>',
+      { title: L(tab === 'up' ? 'Tham gia Ýkiến' : 'Đăng nhập'), id: 'login', keep: sheetId() === 'login', focus: 'input' });
     $('#mxLogin', b).onsubmit = async function (e) {
       e.preventDefault();
       var f = e.target, bt = $('button', f); busy(bt, true);
@@ -103,14 +219,51 @@
         if (tab === 'up') body.name = f.name.value.trim();
         var r = await A.post(tab === 'up' ? '/register' : '/login', body);
         A.setAuth(r); localStorage.setItem('mxh-had', '1');
-        toast(tab === 'up' ? 'Chào mừng ' + r.user.name + ' tới Ýkiến!' : 'Chào ' + r.user.name + '!');
+        toast(tab === 'up' ? L('Chào mừng {x} tới Ýkiến!', { x: r.user.name }) : L('Chào {x}!', { x: r.user.name }));
         close(); await afterLogin();
+        if (r.recoveryCode) showRecovery(r.recoveryCode);
       } catch (x) { err(x); busy(bt, false); }
     };
     b.querySelectorAll('[data-mxtab]').forEach(function (x) { x.onclick = function () { openLogin(why, x.dataset.mxtab); }; });
+    var fg = $('#mxForgot', b); if (fg) fg.onclick = function () { openRecover($('#mxLogin', b).username.value.trim()); };
+  }
+  function openRecover(user) {
+    backTo.login = function () { openLogin(null, 'in'); };
+    var b = sheet(
+      '<form class="mx-form" id="mxRec"><label>' + L('Số điện thoại hoặc tên đăng nhập') + '<input name="username" maxlength="30" autocomplete="username" value="' + esc(user || '') + '" required></label>' +
+      '<p class="mx-mut mx-small">' + L('Cách 1: nhờ người thân. Ýkiến gửi mã 6 số tới người trong vòng Gia đình, Họ hàng của bạn. Bạn gọi điện hỏi mã.') + '</p>' +
+      '<button class="mx-btn ghost" type="button" id="mxAsk">' + L('Gửi mã cho người thân') + '</button>' +
+      '<p class="mx-mut mx-small">' + L('Cách 2: nhập mã khôi phục 12 ký tự bạn đã lưu khi tạo tài khoản.') + '</p>' +
+      '<label>' + L('Mã 6 số hoặc mã khôi phục') + '<input name="code" maxlength="20" autocomplete="one-time-code" required></label>' +
+      '<label>' + L('Mật khẩu mới') + '<input name="password" type="password" minlength="6" autocomplete="new-password" placeholder="' + esc(L('Ít nhất 6 ký tự')) + '" required></label>' +
+      '<button class="mx-btn" type="submit">' + L('Đặt mật khẩu mới') + '</button></form>',
+      { title: L('Lấy lại mật khẩu'), id: 'recover', focus: user ? 'input[name=code]' : 'input' });
+    var f = $('#mxRec', b);
+    $('#mxAsk', b).onclick = async function () {
+      var u = f.username.value.trim(); if (!u) return toast(L('Bạn nhập tên đăng nhập trước nhé'));
+      busy(this, true);
+      try { var r = await A.post('/recover/ask', { username: u }); toast(r.message); f.code.focus(); } catch (x) { err(x); }
+      busy(this, false);
+    };
+    f.onsubmit = async function (e) {
+      e.preventDefault(); var bt = $('button[type=submit]', f); busy(bt, true);
+      try {
+        var r = await A.post('/recover', { username: f.username.value.trim(), code: f.code.value.trim(), password: f.password.value });
+        A.setAuth(r); localStorage.setItem('mxh-had', '1'); toast(L('Đã đặt mật khẩu mới'));
+        close(); await afterLogin();
+        if (r.recoveryCode) showRecovery(r.recoveryCode);
+      } catch (x) { err(x); busy(bt, false); }
+    };
+  }
+  function showRecovery(code) {
+    var b = sheet('<p>' + L('Chụp màn hình hoặc chép mã này cất đi. Khi quên mật khẩu mà không nhờ được người thân, mã này giúp bạn vào lại tài khoản. Mỗi mã dùng được một lần.') + '</p>' +
+      '<div class="mx-code">' + esc(code) + '</div><div class="mx-row"><button class="mx-btn ghost" id="mxCopy">' + L('Chép mã') + '</button><button class="mx-btn" data-mxclose>' + L('Tôi đã lưu mã') + '</button></div>',
+      { title: L('Mã khôi phục của bạn'), id: 'rcode' });
+    $('#mxCopy', b).onclick = async function () { try { await navigator.clipboard.writeText(code); toast(L('Đã chép')); } catch (e) { prompt(L('Chép mã'), code); } };
   }
   async function afterLogin() {
     await refreshMe();
+    connectLive();
     if (pendingInvite) openJoin();
     rerenderFeed(true);
   }
@@ -131,12 +284,12 @@
   }
   function openJoin() {
     var inv = pendingInvite; if (!inv) return;
-    var b = sheet('<div class="mx-center">' + av(inv.user, 72) + '<h3>' + esc(inv.user.name) + '</h3><p>mời bạn vào vòng ' + ctag(inv.circle) + ' của họ.</p></div>' +
-      '<p class="mx-lbl">Bạn xếp ' + esc(inv.user.name) + ' vào vòng nào của mình?</p>' + circleChips('jc', inv.circle, { noSelf: true, noWorld: true }) +
-      '<div class="mx-row"><button class="mx-btn" id="mxJoinOk">Đồng ý kết nối</button><button class="mx-btn ghost" id="mxJoinNo">Để sau</button></div>', { title: 'Lời mời', id: 'join' });
+    var b = sheet('<div class="mx-center">' + av(inv.user, 72) + '<h3>' + esc(inv.user.name) + '</h3><p>' + L('{x} mời bạn vào vòng {c} của họ.', { x: '', c: ctag(inv.circle) }).trim() + '</p></div>' +
+      '<p class="mx-lbl">' + L('Bạn xếp {x} vào vòng nào của mình?', { x: esc(inv.user.name) }) + '</p>' + circleChips('jc', inv.circle, { noSelf: true, noWorld: true }) +
+      '<div class="mx-row"><button class="mx-btn" id="mxJoinOk">' + L('Đồng ý kết nối') + '</button><button class="mx-btn ghost" id="mxJoinNo">' + L('Để sau') + '</button></div>', { title: L('Lời mời'), id: 'join' });
     $('#mxJoinOk', b).onclick = async function () {
       busy(this, true);
-      try { await A.post('/links/join', { code: inv.code, circle: picked(b, 'jc') }); toast('Đã kết nối với ' + inv.user.name); localStorage.removeItem('mxh-moi'); pendingInvite = null; links = null; close(); rerenderFeed(true); }
+      try { await A.post('/links/join', { code: inv.code, circle: picked(b, 'jc') }); toast(L('Đã kết nối với {x}', { x: inv.user.name })); localStorage.removeItem('mxh-moi'); pendingInvite = null; links = null; todayAt = 0; close(); rerenderFeed(true); }
       catch (x) { err(x); busy(this, false); }
     };
     $('#mxJoinNo', b).onclick = function () { localStorage.removeItem('mxh-moi'); pendingInvite = null; close(); };
@@ -149,64 +302,150 @@
   async function shareInvite(circle, btn) {
     busy(btn, true);
     try {
-      var r = await A.get('/links/code?circle=' + circle), url = inviteUrl(r.code), c = CM[circle];
-      var text = r.user.name + ' mời bạn vào vòng ' + c.n + ' trên Ýkiến, nơi cả nhà chia sẻ điều tốt và chơi đố vui cùng nhau: ';
-      if (navigator.share) { try { await navigator.share({ title: 'Lời mời Ýkiến', text: text, url: url }); busy(btn, false); return; } catch (e) { if (e && e.name === 'AbortError') { busy(btn, false); return; } } }
-      try { await navigator.clipboard.writeText(text + url); toast('Đã chép link mời. Bạn dán vào Zalo gửi người thân nhé.'); }
-      catch (e) { prompt('Chép link này gửi qua Zalo:', url); }
+      var r = await A.get('/links/code?circle=' + circle), url = inviteUrl(r.code);
+      var text = L('{x} mời bạn vào vòng {c} trên Ýkiến, nơi cả nhà chia sẻ điều tốt và chơi đố vui cùng nhau: ', { x: r.user.name, c: cn(circle) });
+      if (navigator.share) { try { await navigator.share({ title: L('Lời mời Ýkiến'), text: text, url: url }); busy(btn, false); return; } catch (e) { if (e && e.name === 'AbortError') { busy(btn, false); return; } } }
+      try { await navigator.clipboard.writeText(text + url); toast(L('Đã chép link mời. Bạn dán vào Zalo gửi người thân nhé.')); }
+      catch (e) { prompt(L('Chép link này gửi qua Zalo:'), url); }
     } catch (x) { err(x); }
     busy(btn, false);
   }
 
   /* ------------------------------------------------------------ tài khoản của tôi */
   async function refreshMe() {
-    if (!A.token()) { me = null; counts = { n: 0, m: 0, i: 0 }; paintBadges(); return; }
+    if (!A.token()) { me = null; todayD = null; counts = { n: 0, m: 0, i: 0 }; paintBadges(); paintToday(); return; }
     try {
       me = await A.get('/me'); A.setUser(me.user);
-      counts = { n: me.unreadNotifs, m: me.unreadMessages, i: me.pendingInvites };
+      counts = { n: me.unreadNotifs, m: me.unreadMessages + (me.unreadGroups || 0), i: me.pendingInvites };
       /* Lời chào ở trang chủ dùng tên thật thay cho tên mẫu */
       var su = Y.S && Y.S.user;
       if (su && (!su.name || su.name === 'Alex') && su.name !== me.user.name) { su.name = me.user.name; if (Y.view === 'home') Y.render(); }
+      if (Date.now() - todayAt > 600000) { todayAt = Date.now(); todayD = await A.get('/today'); }
     } catch (e) { /* mất mạng: giữ nguyên */ }
-    paintBadges();
+    paintBadges(); paintToday();
   }
   function poll() {
     clearTimeout(pollT);
-    pollT = setTimeout(async function () { if (document.visibilityState === 'visible' && A.token()) await refreshMe(); poll(); }, 45000);
+    pollT = setTimeout(async function () { if (document.visibilityState === 'visible' && A.token()) await refreshMe(); poll(); }, sock && sock.connected ? 120000 : 45000);
+  }
+
+  /* ------------------------------------------------------------ cập nhật tức thì (Socket.IO) */
+  var sock = null, ioLoading = null, liveT = 0;
+  function loadIo() {
+    if (window.io) return Promise.resolve();
+    if (!ioLoading) ioLoading = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = new URL('../socket.io.min.js', HERE).href; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    return ioLoading;
+  }
+  async function connectLive() {
+    if (!A.token()) { if (sock) { sock.disconnect(); sock = null; } return; }
+    if (sock) return;
+    try { await loadIo(); } catch (e) { return; }
+    if (!A.token() || sock) return;
+    sock = window.io(A.base, { transports: ['websocket'], query: { token: A.token(), mxh: '1' }, reconnectionDelayMax: 30000 });
+    sock.on('mxh', onLive);
+    sock.on('connect', function () { poll(); });
+  }
+  function onLive(d) {
+    d = d || {};
+    clearTimeout(liveT); liveT = setTimeout(refreshMe, 300);
+    if (curChat && ((d.type === 'message' && curChat.id === 'th:' + d.from) || (d.type === 'group' && curChat.id === 'gr:' + d.groupId))) curChat.load();
+    var sid = sheetId();
+    if (d.type === 'notif') {
+      cacheAt = {};
+      if (sid === 'notifs') openNotifs(true);
+      if (d.postId && sid === 'cm:' + d.postId) openComments(d.postId, true);
+      if (d.kind === 'accepted' || d.kind === 'invite') { links = null; todayAt = 0; }
+    }
+    if (sid === 'msgs' && (d.type === 'message' || d.type === 'group')) openMsgs(true);
   }
 
   /* ------------------------------------------------------------ đầu trang: avatar, chuông, tin nhắn */
   function badge(n) { return n ? '<i class="mx-bd">' + (n > 9 ? '9+' : n) + '</i>' : ''; }
   function hdrHtml() {
     var u = A.user();
-    return '<button class="mx-hb" data-mx="people" aria-label="Người thân">👥' + badge(counts.i) + '</button>' +
-      '<button class="mx-hb" data-mx="notifs" aria-label="Thông báo">🔔' + badge(counts.n) + '</button>' +
-      '<button class="mx-hb" data-mx="msgs" aria-label="Tin nhắn">💬' + badge(counts.m) + '</button>' +
-      '<button class="mx-hb mx-me" data-mx="me" aria-label="' + (u ? 'Hồ sơ của tôi' : 'Đăng nhập') + '">' + (u ? av(u, 30) : 'Đăng nhập') + '</button>';
+    return '<button class="mx-hb" data-mx="people" aria-label="' + esc(L('Người thân')) + '">👥' + badge(counts.i) + '</button>' +
+      '<button class="mx-hb" data-mx="notifs" aria-label="' + esc(L('Thông báo')) + '">🔔' + badge(counts.n) + '</button>' +
+      '<button class="mx-hb" data-mx="msgs" aria-label="' + esc(L('Tin nhắn')) + '">💬' + badge(counts.m) + '</button>' +
+      '<button class="mx-hb mx-me" data-mx="me" aria-label="' + esc(L(u ? 'Hồ sơ của tôi' : 'Đăng nhập')) + '">' + (u ? av(u, 30) : L('Đăng nhập')) + '</button>';
   }
   function paintBadges() {
     var h = $('#hdr');
     if (h) { var g = $('.mx-hd', h); if (!g) { g = document.createElement('span'); g.className = 'mx-hd'; h.prepend(g); } g.innerHTML = hdrHtml(); }
-    var fab = $('#mxFab'); if (!fab) { fab = document.createElement('button'); fab.id = 'mxFab'; fab.setAttribute('data-mx', 'compose'); fab.setAttribute('aria-label', 'Đăng bài'); fab.innerHTML = '<b>＋</b><span>Đăng</span>'; document.body.appendChild(fab); }
+    var fab = $('#mxFab'); if (!fab) { fab = document.createElement('button'); fab.id = 'mxFab'; fab.setAttribute('data-mx', 'compose'); document.body.appendChild(fab); }
+    fab.setAttribute('aria-label', L('Đăng bài')); fab.innerHTML = '<b>＋</b><span>' + L('Đăng') + '</span>';
     var c = { n: counts.n, m: counts.m, i: counts.i, user: A.user() };
     window.MXH.counts = c;
     try { window.parent !== window && window.parent.dispatchEvent(new CustomEvent('mxh-counts', { detail: c })); } catch (e) {}
   }
-  new MutationObserver(function () { var h = $('#hdr'); if (h && !$('.mx-hd', h)) paintBadges(); }).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(function () {
+    var h = $('#hdr'); if (h && !$('.mx-hd', h)) paintBadges();
+    var t = $('.rgtoday'); if (t && !$('.mx-today', t)) { var h2 = $('h2', t); var d = document.createElement('div'); d.className = 'mx-today'; h2 ? h2.after(d) : t.prepend(d); paintToday(); }
+    ringPanel();
+  }).observe(document.body, { childList: true, subtree: true });
+
+  /* ------------------------------------------------------------ "Hôm nay" từ người thân thật */
+  function todayHtml() {
+    if (!A.token()) return '';
+    var RG = Y.RG || {}, out = [];
+    function item(ic, ring, text, sub, attr) {
+      var rc = (RG[ring] && RG[ring].c) || '#2f7a4a';
+      out.push('<button class="rgt" ' + attr + ' style="--rc:' + rc + '"><span class="ic">' + ic + '</span><span class="tx">' + esc(text) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></button>');
+    }
+    if (counts.i) item('💌', 'f', L('{x} lời mời kết nối đang chờ', { x: counts.i }), '', 'data-mx="people"');
+    var d = todayD || { birthdays: [], quiet: [] };
+    d.birthdays.forEach(function (b) {
+      var t = b.days === 0 ? L('Sinh nhật {x} hôm nay 🎂', { x: b.user.name }) : b.days === 1 ? L('Sinh nhật {x} ngày mai', { x: b.user.name }) : L('Sinh nhật {x} còn {d} ngày', { x: b.user.name, d: b.days });
+      item('🎂', C2RING[b.circle] || 'f', t, L('Gửi lời chúc'), 'data-mxbday="' + b.user.id + '"');
+    });
+    d.quiet.forEach(function (q) { item('💬', C2RING[q.circle] || 'f', L('Đã {d} ngày chưa nhắn với {x}', { d: q.days, x: q.user.name }), L('Hỏi thăm một câu nhé'), 'data-mxquiet="' + q.user.id + '"'); });
+    return out.join('');
+  }
+  function paintToday() { var el = $('.mx-today'); if (el) { var h = todayHtml(); if (el.innerHTML !== h) el.innerHTML = h; } }
+  function nameOf(uid) {
+    var d = todayD || { birthdays: [], quiet: [] }, all = d.birthdays.concat(d.quiet).map(function (x) { return x.user; }).concat(accepted().map(function (m) { return m.user; }));
+    var u = all.filter(function (x) { return x.id === uid; })[0]; return u ? u.name : '';
+  }
+
+  /* ------------------------------------------------------------ người thân thật trong từng vòng */
+  var RINGV = { famstart: 'family', famp: 'family', famc: 'family', clanstart: 'clan', clan: 'clan', bf: 'friends', co: 'colleagues' };
+  var ringBusy = false;
+  function ringPanel() {
+    var c = RINGV[Y.view], m = $('#main');
+    if (!c || !m || $('#mxRing', m)) return;
+    var d = document.createElement('section'); d.id = 'mxRing'; d.className = 'mx-ring'; d.dataset.c = c;
+    var band = $('.rband', m); band ? band.after(d) : m.prepend(d);
+    fillRing(d, c);
+  }
+  async function fillRing(d, c) {
+    var head = '<h3>' + CM[c].ic + ' ' + esc(L('Người thân thật trong vòng {x}', { x: cn(c) })) + '</h3>';
+    if (!A.token()) { d.innerHTML = head + '<p class="mx-mut mx-small">' + L('Đăng nhập để thấy người thân thật của bạn ở đây, thay cho bản mẫu.') + '</p><button class="mx-btn sm" data-mx="login">' + L('Tạo tài khoản / Đăng nhập') + '</button>'; return; }
+    if (!links) {
+      d.innerHTML = head + '<p class="mx-mut mx-small">' + L('Đang tải…') + '</p>';
+      if (ringBusy) return; ringBusy = true;
+      try { await ensureLinks(); } catch (e) { ringBusy = false; d.innerHTML = head + '<p class="mx-mut mx-small">' + esc(e.message) + '</p>'; return; }
+      ringBusy = false;
+      if (!d.isConnected) return;
+    }
+    var ms = accepted().filter(function (m) { return m.circle === c || (c === 'clan' && m.circle === 'family'); });
+    d.innerHTML = head + (ms.length ? '<div class="mx-strip">' + ms.map(function (m) { return '<button data-mxu="' + m.user.id + '">' + av(m.user, 48) + '<span class="n">' + esc(m.user.name) + '</span></button>'; }).join('') + '</div>'
+      : '<p class="mx-mut mx-small">' + L('Chưa có ai trong vòng này. Mời người thân để thấy nhau ở đây.') + '</p>') +
+      '<div class="mx-row"><button class="mx-btn sm ghost" data-mxringfeed="' + c + '">' + L('📰 Bảng tin vòng này') + '</button><button class="mx-btn sm" data-share="' + c + '">' + L('🔗 Mời vào vòng') + '</button></div>';
+  }
 
   /* ------------------------------------------------------------ bảng tin ở trang chủ */
   function feedShell() {
     var u = A.user();
-    return '<section class="mx-feed" aria-label="Bảng tin">' +
-      '<div class="mx-fh"><h2>📰 Bảng tin người thân</h2><button class="mx-lnk" data-mx="people">👥 Người thân' + badge(counts.i) + '</button></div>' +
-      '<button class="mx-comp" data-mx="compose">' + (u ? av(u, 38) : '<span class="mx-av" style="width:38px;height:38px;background:#ccc">🙂</span>') + '<span>Chia sẻ một điều tốt hôm nay…</span><i>📷</i></button>' +
-      '<div class="mx-filt">' + [['all', '✨ Tất cả']].concat(CIR.map(function (c) { return [c.k, c.ic + ' ' + (c.k === 'self' ? 'Của tôi' : c.n)]; })).map(function (x) {
+    return '<section class="mx-feed" aria-label="' + esc(L('📰 Bảng tin người thân')) + '">' +
+      '<div class="mx-fh"><h2>' + L('📰 Bảng tin người thân') + '</h2><button class="mx-lnk" data-mx="people">' + L('👥 Người thân') + badge(counts.i) + '</button></div>' +
+      '<button class="mx-comp" data-mx="compose">' + (u ? av(u, 38) : '<span class="mx-av" style="width:38px;height:38px;background:#ccc">🙂</span>') + '<span>' + L('Chia sẻ một điều tốt hôm nay…') + '</span><i>📷</i></button>' +
+      '<div class="mx-filt">' + [['all', L('✨ Tất cả')]].concat(CIR.map(function (c) { return [c.k, c.ic + ' ' + (c.k === 'self' ? L('Của tôi') : cn(c.k))]; })).map(function (x) {
         return '<button data-mxf="' + x[0] + '" class="' + (feedF === x[0] ? 'on' : '') + '">' + esc(x[1]) + '</button>';
       }).join('') + '</div>' +
-      '<div id="mxPosts">' + (cache[feedF] || '<p class="mx-mut">Đang tải bảng tin…</p>') + '</div></section>';
+      '<div id="mxPosts">' + (cache[feedF] || '<p class="mx-mut">' + L('Đang tải bảng tin…') + '</p>') + '</div></section>';
   }
-  var _home = Y.V.home;
+  var _home = Y.V.home, lastLang = null;
   Y.V.home = function () {
+    if (lastLang !== lang()) { if (lastLang) { cache = {}; cacheAt = {}; setTimeout(paintBadges, 0); } lastLang = lang(); }
     var h = _home(), i = h.indexOf('</section>');
     return i < 0 ? feedShell() + h : h.slice(0, i + 10) + feedShell() + h.slice(i + 10);
   };
@@ -217,69 +456,72 @@
     if (!A.token()) { cache[f] = demoFeed(); el.innerHTML = cache[f]; return; }
     if (!force && cacheAt[f] && Date.now() - cacheAt[f] < 30000) { if (el.innerHTML !== cache[f]) el.innerHTML = cache[f]; return; }
     if (loadingF[f]) return; loadingF[f] = 1;
+    var slow = setTimeout(function () { var e = $('#mxPosts'); if (e && loadingF[f] && !cache[f]) e.innerHTML = '<p class="mx-mut">' + L('⏳ Máy chủ đang thức dậy (bản miễn phí), chờ khoảng 30 giây nhé…') + '</p>'; }, 3500);
     try {
       var q = f === 'all' ? '' : '?circle=' + f;
       var r = await A.get('/feed' + q);
       if (f === 'self') r.posts = r.posts.filter(function (p) { return p.isAuthor; });
-      if (!links) { try { links = await A.get('/links'); } catch (e) {} }
+      if (!links) { try { await ensureLinks(); } catch (e) {} }
       cache[f] = postsHtml(r.posts, f, r.days); cacheAt[f] = Date.now();
     } catch (x) {
-      cache[f] = '<div class="mx-empty">😕 ' + esc(x.message) + '<br><button class="mx-btn sm" data-mxreload>Thử lại</button></div>'; cacheAt[f] = 0;
+      cache[f] = '<div class="mx-empty">😕 ' + esc(x.message) + '<br><button class="mx-btn sm" data-mxreload>' + L('Thử lại') + '</button></div>'; cacheAt[f] = 0;
     }
-    loadingF[f] = 0;
+    clearTimeout(slow); loadingF[f] = 0;
     var el2 = $('#mxPosts'); if (el2 && feedF === f) el2.innerHTML = cache[f];
   }
-  function rerenderFeed(force) { if (force) { cache = {}; cacheAt = {}; } var el = $('#mxPosts'); if (el) { if (force) el.innerHTML = '<p class="mx-mut">Đang tải bảng tin…</p>'; loadFeed(force); } }
+  function rerenderFeed(force) { if (force) { cache = {}; cacheAt = {}; } var el = $('#mxPosts'); if (el) { if (force) el.innerHTML = '<p class="mx-mut">' + L('Đang tải bảng tin…') + '</p>'; loadFeed(force); } }
   new MutationObserver(function () { var el = $('#mxPosts'); if (el && !el.dataset.mx) { el.dataset.mx = '1'; loadFeed(false); } }).observe(document.body, { childList: true, subtree: true });
 
   function postsHtml(posts, f, days) {
     var noLinks = links && !links.members.some(function (m) { return m.status === 'accepted'; });
     var head = '';
-    if (noLinks && f !== 'world' && f !== 'self') head = '<div class="mx-empty">👨‍👩‍👧 Bạn chưa kết nối với ai. Mời người thân vào vòng để thấy bài của nhau.<br><button class="mx-btn sm" data-mx="people">Mời người thân</button></div>';
-    if (!posts.length) return head + (noLinks ? '' : '<div class="mx-empty">🌿 Chưa có bài mới trong ' + (days || 14) + ' ngày qua. Bạn mở lời trước nhé!<br><button class="mx-btn sm" data-mx="compose">Chia sẻ điều tốt</button></div>');
-    return head + posts.map(postHtml).join('') + '<div class="mx-end">🌿 Bạn đã xem hết bài mới ' + (days || 14) + ' ngày qua. Nghỉ tay, gọi điện hỏi thăm ai đó nhé.</div>';
+    days = days || 14;
+    if (noLinks && f !== 'world' && f !== 'self') head = '<div class="mx-empty">' + L('👨‍👩‍👧 Bạn chưa kết nối với ai. Mời người thân vào vòng để thấy bài của nhau.') + '<br><button class="mx-btn sm" data-mx="people">' + L('Mời người thân') + '</button></div>';
+    if (!posts.length) return head + (noLinks ? '' : '<div class="mx-empty">' + L('🌿 Chưa có bài mới trong {x} ngày qua. Bạn mở lời trước nhé!', { x: days }) + '<br><button class="mx-btn sm" data-mx="compose">' + L('Chia sẻ điều tốt') + '</button></div>');
+    return head + posts.map(postHtml).join('') + '<div class="mx-end">' + L('🌿 Bạn đã xem hết bài mới {x} ngày qua. Nghỉ tay, gọi điện hỏi thăm ai đó nhé.', { x: days }) + '</div>';
   }
   var POSTS = {};
   function postHtml(p) {
     POSTS[p.id] = p;
     var k = KIND[p.kind] || KIND.moment;
-    var who = p.kind === 'thanks' && p.toUser ? ' <span class="mx-mut">cảm ơn</span> <b data-mxu="' + p.toUser.id + '">' + esc(p.toUser.name) + '</b>' : '';
-    var rx = RX.map(function (r) { return '<button class="mx-rx' + (p.myReaction === r[0] ? ' on' : '') + '" data-mxr="' + r[0] + '" data-id="' + p.id + '" aria-pressed="' + (p.myReaction === r[0]) + '">' + r[1] + ' ' + r[2] + '</button>'; }).join('');
-    var by = p.isAuthor && p.reactedBy && p.reactedBy.length ? '<div class="mx-by">💌 ' + esc(p.reactedBy.map(function (x) { return x.name; }).slice(0, 4).join(', ')) + (p.reactedBy.length > 4 ? ' và vài người nữa' : '') + ' đã gửi cảm xúc cho bạn</div>' : '';
+    var who = p.kind === 'thanks' && p.toUser ? ' <span class="mx-mut">' + L('cảm ơn') + '</span> <b data-mxu="' + p.toUser.id + '">' + esc(p.toUser.name) + '</b>' : '';
+    var rx = RX.map(function (r) { return '<button class="mx-rx' + (p.myReaction === r[0] ? ' on' : '') + '" data-mxr="' + r[0] + '" data-id="' + p.id + '" aria-pressed="' + (p.myReaction === r[0]) + '">' + r[1] + ' ' + L(r[2]) + '</button>'; }).join('');
+    var by = p.isAuthor && p.reactedBy && p.reactedBy.length ? '<div class="mx-by">' + L('💌 {x} đã gửi cảm xúc cho bạn', { x: esc(p.reactedBy.map(function (x) { return x.name; }).slice(0, 4).join(', ')) + (p.reactedBy.length > 4 ? L(' và vài người nữa') : '') }) + '</div>' : '';
     return '<article class="mx-post" data-post="' + p.id + '"><header><button class="mx-pu" data-mxu="' + p.author.id + '">' + av(p.author, 42) + '</button><div><b data-mxu="' + p.author.id + '">' + esc(p.author.name) + '</b>' + who +
-      '<div class="mx-meta">' + k[0] + ' ' + ago(p.createdAt) + ' · ' + ctag(p.circle) + '</div></div>' + (p.isAuthor ? '<button class="mx-more" data-mxdel="' + p.id + '" aria-label="Xóa bài">🗑</button>' : '') + '</header>' +
+      '<div class="mx-meta">' + k[0] + ' ' + ago(p.createdAt) + ' · ' + ctag(p.circle) + (p.edited ? ' · <span class="mx-edited">' + L('đã sửa') + '</span>' : '') + '</div></div>' +
+      '<button class="mx-more" data-mxmenu="' + p.id + '" aria-label="' + esc(L('Thêm')) + '">⋯</button></header>' +
       (p.text ? '<p class="mx-txt' + (p.text.length < 90 && !p.image ? ' big' : '') + '">' + esc(p.text) + '</p>' : '') +
-      (p.image ? '<img class="mx-img" src="' + esc(p.image) + '" alt="Ảnh của ' + esc(p.author.name) + '" loading="lazy">' : '') + by +
-      '<footer>' + rx + '<button class="mx-rx" data-mxc="' + p.id + '">💬 ' + (p.comments ? p.comments + ' ' : '') + 'Bình luận</button></footer></article>';
+      (p.image ? '<img class="mx-img" src="' + esc(src(p.image)) + '" alt="' + esc(L('Ảnh của {x}', { x: p.author.name })) + '" loading="lazy">' : '') + by +
+      '<footer>' + rx + '<button class="mx-rx" data-mxc="' + p.id + '">💬 ' + (p.comments ? p.comments + ' ' : '') + L('Bình luận') + '</button></footer></article>';
   }
   function demoFeed() {
     var d = [
-      { id: 'd1', author: { id: 'demo1', name: 'Mẹ (bài mẫu)' }, circle: 'family', kind: 'moment', text: 'Hôm nay mẹ nấu canh chua, nhớ mấy đứa nhỏ quá. Cuối tuần về ăn cơm nhé! 🍲', createdAt: new Date(Date.now() - 3600e3).toISOString(), comments: 2 },
-      { id: 'd2', author: { id: 'demo2', name: 'Lan (bài mẫu)' }, circle: 'friends', kind: 'thanks', toUser: { id: 'demo3', name: 'Mai' }, text: 'Cảm ơn Mai đã chở mình đi khám hôm qua. Có bạn thân thật tốt 💛', createdAt: new Date(Date.now() - 86400e3).toISOString(), comments: 0 }
+      { id: 'd1', author: { id: 'demo1', name: L('Mẹ (bài mẫu)') }, circle: 'family', kind: 'moment', text: L('Hôm nay mẹ nấu canh chua, nhớ mấy đứa nhỏ quá. Cuối tuần về ăn cơm nhé! 🍲'), createdAt: new Date(Date.now() - 3600e3).toISOString(), comments: 2 },
+      { id: 'd2', author: { id: 'demo2', name: L('Lan (bài mẫu)') }, circle: 'friends', kind: 'thanks', toUser: { id: 'demo3', name: 'Mai' }, text: L('Cảm ơn Mai đã chở mình đi khám hôm qua. Có bạn thân thật tốt 💛'), createdAt: new Date(Date.now() - 86400e3).toISOString(), comments: 0 }
     ];
-    return '<div class="mx-note">👋 Đây là bài mẫu. <b>Tạo tài khoản miễn phí</b> để thấy bài thật của người thân và đăng điều tốt của bạn.<br><button class="mx-btn sm" data-mx="login">Tạo tài khoản / Đăng nhập</button></div>' +
-      d.map(function (p) { return postHtml(p).replace(/data-mx(r|c|u|del)="[^"]*"/g, 'data-mx="login"'); }).join('');
+    return '<div class="mx-note">' + L('👋 Đây là bài mẫu. <b>Tạo tài khoản miễn phí</b> để thấy bài thật của người thân và đăng điều tốt của bạn.') + '<br><button class="mx-btn sm" data-mx="login">' + L('Tạo tài khoản / Đăng nhập') + '</button></div>' +
+      d.map(function (p) { return postHtml(p).replace(/data-mx(r|c|u|menu)="[^"]*"/g, 'data-mx="login"'); }).join('');
   }
 
-  /* ------------------------------------------------------------ đăng bài */
+  /* ------------------------------------------------------------ đăng bài, sửa bài */
   var draft = { kind: 'moment', img: null };
   function openCompose(opt) {
-    if (needLogin('Đăng nhập để chia sẻ điều tốt với người thân.')) return;
+    if (needLogin(L('Đăng nhập để chia sẻ điều tốt với người thân.'))) return;
     opt = opt || {};
     if (opt.kind) draft.kind = opt.kind;
     var circle = opt.circle || localStorage.getItem('mxh-lastc') || curCircle();
     var k = KIND[draft.kind];
-    var acc = (links && links.members || []).filter(function (m) { return m.status === 'accepted'; });
+    var acc = accepted();
     var b = sheet(
-      '<div class="mx-kinds">' + ['moment', 'thanks', 'photo'].map(function (x) { return '<button data-mxk="' + x + '" class="' + (draft.kind === x ? 'on' : '') + '">' + KIND[x][0] + ' ' + KIND[x][1] + '</button>'; }).join('') + '</div>' +
-      (draft.kind === 'thanks' ? '<label class="mx-lbl">Gửi lời cảm ơn tới<select id="mxTo"><option value="">(Không chọn ai cụ thể)</option>' + acc.map(function (m) { return '<option value="' + m.user.id + '">' + esc(m.user.name) + '</option>'; }).join('') + '</select></label>' : '') +
-      '<textarea id="mxText" maxlength="2000" rows="4" placeholder="' + esc(k[2]) + '">' + esc(opt.text || draft.text || '') + '</textarea>' +
-      '<div id="mxPrev">' + (draft.img ? '<div class="mx-prev"><img src="' + draft.img + '" alt=""><button data-mximgx aria-label="Bỏ ảnh">✕</button></div>' : '') + '</div>' +
-      '<label class="mx-btn ghost mx-file">📷 ' + (draft.img ? 'Đổi ảnh' : 'Thêm ảnh') + '<input type="file" accept="image/*" id="mxFile" hidden></label>' +
-      '<p class="mx-lbl">Ai được xem?</p>' + circleChips('pc', circle, { sub: true }) +
-      '<button class="mx-btn" id="mxPost">Đăng</button>' +
-      '<p class="mx-mut mx-small">Ở Ýkiến không ai đếm lượt thích công khai. Người thân chỉ gửi lời cảm ơn, thương, vỗ tay.</p>',
-      { title: 'Chia sẻ điều tốt', id: 'compose', focus: '#mxText', keep: sheetId() === 'compose' });
+      '<div class="mx-kinds">' + ['moment', 'thanks', 'photo'].map(function (x) { return '<button data-mxk="' + x + '" class="' + (draft.kind === x ? 'on' : '') + '">' + KIND[x][0] + ' ' + L(KIND[x][1]) + '</button>'; }).join('') + '</div>' +
+      (draft.kind === 'thanks' ? '<label class="mx-lbl">' + L('Gửi lời cảm ơn tới') + '<select id="mxTo"><option value="">' + L('(Không chọn ai cụ thể)') + '</option>' + acc.map(function (m) { return '<option value="' + m.user.id + '">' + esc(m.user.name) + '</option>'; }).join('') + '</select></label>' : '') +
+      '<textarea id="mxText" maxlength="2000" rows="4" placeholder="' + esc(L(k[2])) + '">' + esc(opt.text || draft.text || '') + '</textarea>' +
+      '<div id="mxPrev">' + (draft.img ? '<div class="mx-prev"><img src="' + draft.img + '" alt=""><button data-mximgx aria-label="' + esc(L('Bỏ ảnh')) + '">✕</button></div>' : '') + '</div>' +
+      '<label class="mx-btn ghost mx-file">📷 ' + L(draft.img ? 'Đổi ảnh' : 'Thêm ảnh') + '<input type="file" accept="image/*" id="mxFile" hidden></label>' +
+      '<p class="mx-lbl">' + L('Ai được xem?') + '</p>' + circleChips('pc', circle, { sub: true }) +
+      '<button class="mx-btn" id="mxPost">' + L('Đăng') + '</button>' +
+      '<p class="mx-mut mx-small">' + L('Ở Ýkiến không ai đếm lượt thích công khai. Người thân chỉ gửi lời cảm ơn, thương, vỗ tay.') + '</p>',
+      { title: L('Chia sẻ điều tốt'), id: 'compose', focus: '#mxText', keep: sheetId() === 'compose' });
     $('#mxText', b).oninput = function () { draft.text = this.value; };
     b.querySelectorAll('[data-mxk]').forEach(function (x) { x.onclick = function () { draft.kind = x.dataset.mxk; openCompose({ circle: picked(b, 'pc') }); }; });
     $('#mxFile', b).onchange = async function () {
@@ -289,19 +531,63 @@
     var ix = $('[data-mximgx]', b); if (ix) ix.onclick = function () { draft.img = null; openCompose({ circle: picked(b, 'pc') }); };
     $('#mxPost', b).onclick = async function () {
       var text = $('#mxText', b).value.trim(), c = picked(b, 'pc');
-      if (!text && !draft.img) return toast('Bạn viết vài dòng hoặc thêm ảnh nhé');
+      if (!text && !draft.img) return toast(L('Bạn viết vài dòng hoặc thêm ảnh nhé'));
       busy(this, true);
       try {
         await A.post('/posts', { circle: c, kind: draft.kind, text: text, image: draft.img, toUserId: ($('#mxTo', b) || {}).value || undefined });
         localStorage.setItem('mxh-lastc', c); draft = { kind: 'moment', img: null }; close();
-        toast('Đã đăng cho vòng ' + CM[c].n); feedF = 'all';
+        toast(L('Đã đăng cho vòng {x}', { x: cn(c) })); feedF = 'all';
         if (Y.view !== 'home') Y.go('home'); else Y.render();
         rerenderFeed(true);
       } catch (x) { err(x); busy(this, false); }
     };
   }
+  function openEdit(id) {
+    var p = POSTS[id]; if (!p) return;
+    var b = sheet('<textarea id="mxEdT" maxlength="2000" rows="5">' + esc(p.text || '') + '</textarea>' +
+      '<p class="mx-lbl">' + L('Ai được xem?') + '</p>' + circleChips('ec', p.circle, { sub: true }) +
+      '<button class="mx-btn" id="mxEdOk" style="width:100%">' + L('Lưu') + '</button>', { title: L('Sửa bài'), id: 'edit:' + id, focus: '#mxEdT' });
+    $('#mxEdOk', b).onclick = async function () {
+      busy(this, true);
+      try { await A.patch('/posts/' + id, { text: $('#mxEdT', b).value, circle: picked(b, 'ec') }); toast(L('Đã lưu')); close(); rerenderFeed(true); }
+      catch (x) { err(x); busy(this, false); }
+    };
+  }
+  function openMenu(id) {
+    var p = POSTS[id]; if (!p) return;
+    var b = sheet('<div class="mx-menu">' + (p.isAuthor
+      ? '<button data-a="edit">✏️ ' + L('Sửa bài') + '</button><button data-a="del" class="danger">🗑 ' + L('Xóa bài') + '</button>'
+      : '<button data-a="report">🚩 ' + L('Báo cáo bài') + '</button><button data-a="block" class="danger">🚫 ' + L('Chặn người này') + '</button>') + '</div>',
+    { title: p.author.name, id: 'menu:' + id });
+    b.querySelectorAll('[data-a]').forEach(function (x) {
+      x.onclick = async function () {
+        var a = x.dataset.a;
+        if (a === 'edit') return openEdit(id);
+        if (a === 'report') return openReport(id);
+        if (a === 'del') {
+          if (!confirm(L('Xóa bài này? Bình luận và cảm xúc của bài cũng mất.'))) return;
+          try { await A.del('/posts/' + id); toast(L('Đã xóa bài')); close(); rerenderFeed(true); } catch (y) { err(y); }
+        }
+        if (a === 'block') blockUser(p.author.id, p.author.name);
+      };
+    });
+  }
+  function openReport(id) {
+    var R = ['Nói tục, xúc phạm', 'Lừa đảo, quảng cáo', 'Nội dung không phù hợp', 'Lý do khác'];
+    var b = sheet('<p class="mx-lbl">' + L('Bài này có vấn đề gì?') + '</p><div class="mx-menu">' + R.map(function (r, i) { return '<label class="mx-chk"><input type="radio" name="rr" value="' + esc(r) + '"' + (i ? '' : ' checked') + '>' + esc(L(r)) + '</label>'; }).join('') + '</div>' +
+      '<button class="mx-btn" id="mxRepOk" style="width:100%">' + L('Gửi báo cáo') + '</button>', { title: L('Báo cáo bài'), id: 'report:' + id });
+    $('#mxRepOk', b).onclick = async function () {
+      busy(this, true);
+      try { await A.post('/posts/' + id + '/report', { reason: picked(b, 'rr') }); toast(L('Đã báo cáo. Bạn sẽ không thấy bài này nữa, người quản trị sẽ xem lại.')); close(); rerenderFeed(true); }
+      catch (x) { err(x); busy(this, false); }
+    };
+  }
+  async function blockUser(uid, name) {
+    if (!confirm(L('Chặn {x}? Hai bạn sẽ bỏ kết nối, không thấy bài và không nhắn tin cho nhau được nữa.', { x: name }))) return;
+    try { await A.post('/block', { userId: uid }); toast(L('Đã chặn {x}', { x: name })); links = null; todayAt = 0; close(); refreshMe(); rerenderFeed(true); } catch (x) { err(x); }
+  }
 
-  /* ------------------------------------------------------------ cảm xúc, bình luận, xóa */
+  /* ------------------------------------------------------------ bấm trong bảng tin */
   document.addEventListener('click', async function (e) {
     var r = e.target.closest('[data-mxr]');
     if (r) {
@@ -318,32 +604,32 @@
       return;
     }
     var c = e.target.closest('[data-mxc]'); if (c) { if (!needLogin()) openComments(c.dataset.mxc); return; }
-    var d = e.target.closest('[data-mxdel]');
-    if (d) {
-      if (!confirm('Xóa bài này? Bình luận và cảm xúc của bài cũng mất.')) return;
-      try { await A.del('/posts/' + d.dataset.mxdel); toast('Đã xóa bài'); rerenderFeed(true); if (sheetId().indexOf('prof') === 0) openProfile(sheetId().split(':')[1], true); } catch (x) { err(x); }
-      return;
-    }
+    var mn = e.target.closest('[data-mxmenu]'); if (mn) { if (!needLogin()) openMenu(mn.dataset.mxmenu); return; }
     var u = e.target.closest('[data-mxu]'); if (u) { if (!needLogin()) openProfile(u.dataset.mxu); return; }
+    var bd = e.target.closest('[data-mxbday]'); if (bd) { var nb = nameOf(bd.dataset.mxbday); openThread(bd.dataset.mxbday, false, L('Chúc mừng sinh nhật {x}! 🎂 Chúc {x} luôn mạnh khỏe và vui vẻ.', { x: nb })); return; }
+    var qt = e.target.closest('[data-mxquiet]'); if (qt) { openThread(qt.dataset.mxquiet, false, L('Lâu rồi không hỏi thăm, {x} dạo này khỏe không?', { x: nameOf(qt.dataset.mxquiet) })); return; }
+    var rf = e.target.closest('[data-mxringfeed]');
+    if (rf) { feedF = rf.dataset.mxringfeed; Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 80); return; }
+    var sh = e.target.closest('[data-share]'); if (sh && !sh.onclick && sh.closest('#mxRing')) { shareInvite(sh.dataset.share, sh); return; }
     var f = e.target.closest('[data-mxf]');
-    if (f) { feedF = f.dataset.mxf; document.querySelectorAll('[data-mxf]').forEach(function (x) { x.classList.toggle('on', x === f); }); var el = $('#mxPosts'); if (el) { el.innerHTML = cache[feedF] || '<p class="mx-mut">Đang tải…</p>'; loadFeed(false); } return; }
+    if (f) { feedF = f.dataset.mxf; document.querySelectorAll('[data-mxf]').forEach(function (x) { x.classList.toggle('on', x === f); }); var el = $('#mxPosts'); if (el) { el.innerHTML = cache[feedF] || '<p class="mx-mut">' + L('Đang tải…') + '</p>'; loadFeed(false); } return; }
     if (e.target.closest('[data-mxreload]')) { rerenderFeed(true); return; }
     var m = e.target.closest('[data-mx]'); if (m) { e.preventDefault(); open(m.dataset.mx); }
   });
 
   async function openComments(id, keep) {
     backTo.cm = function (x) { openComments(x, true); };
-    var b = sheet('<p class="mx-mut">Đang tải…</p>', { title: 'Bình luận', id: 'cm:' + id, keep: keep });
+    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Bình luận'), id: 'cm:' + id, keep: keep });
     try {
       var list = await A.get('/posts/' + id + '/comments'), p = POSTS[id];
-      b.innerHTML = (p ? '<div class="mx-qpost"><b>' + esc(p.author.name) + '</b>: ' + esc((p.text || '📷 Ảnh').slice(0, 140)) + '</div>' : '') +
+      b.innerHTML = (p ? '<div class="mx-qpost"><b>' + esc(p.author.name) + '</b>: ' + esc((p.text || L('📷 Ảnh')).slice(0, 140)) + '</div>' : '') +
         (list.length ? list.map(function (c) {
-          return '<div class="mx-cm">' + av(c.user, 34) + '<div><b data-mxu="' + c.user.id + '">' + esc(c.user.name) + '</b> <span class="mx-mut mx-small">' + ago(c.createdAt) + '</span><p>' + esc(c.text) + '</p></div>' + (c.mine || (p && p.isAuthor) ? '<button class="mx-more" data-mxcdel="' + c.id + '" aria-label="Xóa">✕</button>' : '') + '</div>';
-        }).join('') : '<p class="mx-mut">Chưa có bình luận. Bạn nói vài lời ấm áp nhé.</p>') +
-        '<form class="mx-send" id="mxCm"><input name="t" maxlength="1000" placeholder="Viết bình luận…" autocomplete="off"><button class="mx-btn sm">Gửi</button></form>';
+          return '<div class="mx-cm">' + av(c.user, 34) + '<div><b data-mxu="' + c.user.id + '">' + esc(c.user.name) + '</b> <span class="mx-mut mx-small">' + ago(c.createdAt) + '</span><p>' + esc(c.text) + '</p></div>' + (c.mine || (p && p.isAuthor) ? '<button class="mx-more" data-mxcdel="' + c.id + '" aria-label="' + esc(L('Xóa')) + '">✕</button>' : '') + '</div>';
+        }).join('') : '<p class="mx-mut">' + L('Chưa có bình luận. Bạn nói vài lời ấm áp nhé.') + '</p>') +
+        '<form class="mx-send" id="mxCm"><input name="t" maxlength="1000" placeholder="' + esc(L('Viết bình luận…')) + '" autocomplete="off"><button class="mx-btn sm">' + L('Gửi') + '</button></form>';
       $('#mxCm', b).onsubmit = async function (e) {
         e.preventDefault(); var v = this.t.value.trim(); if (!v) return; var bt = $('button', this); busy(bt, true);
-        try { await A.post('/posts/' + id + '/comments', { text: v }); if (p) p.comments++; cacheAt = {}; openComments(id, true); var cb = document.querySelector('[data-mxc="' + id + '"]'); if (cb && p) cb.textContent = '💬 ' + p.comments + ' Bình luận'; }
+        try { await A.post('/posts/' + id + '/comments', { text: v }); if (p) p.comments++; cacheAt = {}; openComments(id, true); var cb = document.querySelector('[data-mxc="' + id + '"]'); if (cb && p) cb.textContent = '💬 ' + p.comments + ' ' + L('Bình luận'); }
         catch (x) { err(x); busy(bt, false); }
       };
       b.querySelectorAll('[data-mxcdel]').forEach(function (x) { x.onclick = async function () { try { await A.del('/comments/' + x.dataset.mxcdel); if (p) p.comments--; cacheAt = {}; openComments(id, true); } catch (y) { err(y); } }; });
@@ -353,114 +639,174 @@
   }
 
   /* ------------------------------------------------------------ hồ sơ */
+  async function sendChallenge(uid, name, btn) {
+    busy(btn, true);
+    try {
+      var seed = Math.floor(Math.random() * 1e9).toString(36);
+      var url = gameUrl({ choi: '1', thach: seed, tu: me.user.id, ten: me.user.name });
+      await A.post('/messages/' + uid, { text: L('Mình thách {x} làm 5 câu đố vui Nhanh và Đúng! Bấm để chơi:', { x: name }) + ' ' + url });
+      toast(L('Đã gửi thử thách cho {x}', { x: name }));
+      openThread(uid);
+    } catch (x) { err(x); busy(btn, false); }
+  }
   async function openProfile(uid, keep) {
     backTo.prof = function (x) { openProfile(x, true); };
     if (me && uid === me.user.id) return openMe(keep);
-    var b = sheet('<p class="mx-mut">Đang tải…</p>', { title: 'Hồ sơ', id: 'prof:' + uid, keep: keep });
+    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Hồ sơ'), id: 'prof:' + uid, keep: keep });
     try {
       var r = await A.get('/people/' + uid), rel = r.relation;
       var acts = '';
       if (rel && rel.status === 'accepted') {
-        acts = '<div class="mx-row"><button class="mx-btn" data-mxmsg="' + uid + '">💬 Nhắn tin</button><button class="mx-btn ghost" data-mxthank>🙏 Gửi lời cảm ơn</button></div>' +
-          '<p class="mx-lbl">Trong vòng của bạn</p>' + circleChips('mv', rel.circle, { noSelf: true, noWorld: true }) + '<button class="mx-lnk danger" data-mxunlink>Bỏ kết nối</button>';
+        acts = '<div class="mx-row"><button class="mx-btn" data-mxmsg="' + uid + '">' + L('💬 Nhắn tin') + '</button><button class="mx-btn ghost" data-mxthank>' + L('🙏 Gửi lời cảm ơn') + '</button></div>' +
+          '<button class="mx-btn ghost" data-mxchal style="width:100%">' + L('🎮 Thách đố 5 câu') + '</button>' +
+          '<p class="mx-lbl">' + L('Trong vòng của bạn') + '</p>' + circleChips('mv', rel.circle, { noSelf: true, noWorld: true }) + '<button class="mx-lnk danger" data-mxunlink>' + L('Bỏ kết nối') + '</button>';
       } else if (rel && rel.direction === 'incoming') {
-        acts = '<p class="mx-lbl">' + esc(r.user.name) + ' muốn kết nối với bạn. Xếp vào vòng nào?</p>' + circleChips('ac', 'family', { noSelf: true, noWorld: true }) + '<button class="mx-btn" data-mxacc>Đồng ý</button>';
+        acts = '<p class="mx-lbl">' + L('{x} muốn kết nối với bạn. Xếp vào vòng nào?', { x: esc(r.user.name) }) + '</p>' + circleChips('ac', 'family', { noSelf: true, noWorld: true }) + '<button class="mx-btn" data-mxacc>' + L('Đồng ý') + '</button>';
       } else if (rel && rel.direction === 'outgoing') {
-        acts = '<div class="mx-note">⏳ Đã gửi lời mời, chờ ' + esc(r.user.name) + ' đồng ý.</div>';
+        acts = '<div class="mx-note">' + L('⏳ Đã gửi lời mời, chờ {x} đồng ý.', { x: esc(r.user.name) }) + '</div>';
       } else {
-        acts = '<p class="mx-lbl">Kết nối và xếp vào vòng</p>' + circleChips('iv', 'family', { noSelf: true, noWorld: true }) + '<button class="mx-btn" data-mxinv>Gửi lời mời kết nối</button>';
+        acts = '<p class="mx-lbl">' + L('Kết nối và xếp vào vòng') + '</p>' + circleChips('iv', 'family', { noSelf: true, noWorld: true }) + '<button class="mx-btn" data-mxinv>' + L('Gửi lời mời kết nối') + '</button>';
       }
       b.innerHTML = '<div class="mx-center">' + av(r.user, 84) + '<h3>' + esc(r.user.name) + '</h3>' + (rel && rel.circle ? ctag(rel.circle) : '') + (r.bio ? '<p>' + esc(r.bio) + '</p>' : '') + '</div>' + acts +
-        '<h4 class="mx-h4">Bài bạn được xem</h4>' + (r.posts.length ? r.posts.map(postHtml).join('') : '<p class="mx-mut">Chưa có bài nào bạn được xem.</p>');
+        '<h4 class="mx-h4">' + L('Bài bạn được xem') + '</h4>' + (r.posts.length ? r.posts.map(postHtml).join('') : '<p class="mx-mut">' + L('Chưa có bài nào bạn được xem.') + '</p>') +
+        '<button class="mx-lnk danger" data-mxblock>🚫 ' + L('Chặn người này') + '</button>';
       var q = function (s) { return $(s, b); };
       if (q('[data-mxmsg]')) q('[data-mxmsg]').onclick = function () { openThread(uid); };
+      if (q('[data-mxchal]')) q('[data-mxchal]').onclick = function () { sendChallenge(uid, r.user.name, this); };
       if (q('[data-mxthank]')) q('[data-mxthank]').onclick = function () { draft.kind = 'thanks'; openCompose({ circle: rel.circle }); setTimeout(function () { var s = $('#mxTo'); if (s) s.value = uid; }, 30); };
-      b.querySelectorAll('input[name="mv"]').forEach(function (x) { x.onchange = async function () { try { await A.post('/links/move', { userId: uid, circle: x.value }); links = null; toast('Đã chuyển sang vòng ' + CM[x.value].n); } catch (y) { err(y); } }; });
-      if (q('[data-mxunlink]')) q('[data-mxunlink]').onclick = async function () { if (!confirm('Bỏ kết nối với ' + r.user.name + '? Hai bạn sẽ không thấy bài trong vòng của nhau nữa.')) return; try { await A.post('/links/remove', { userId: uid }); links = null; rerenderFeed(true); openProfile(uid, true); } catch (y) { err(y); } };
+      b.querySelectorAll('input[name="mv"]').forEach(function (x) { x.onchange = async function () { try { await A.post('/links/move', { userId: uid, circle: x.value }); links = null; toast(L('Đã chuyển sang vòng {x}', { x: cn(x.value) })); } catch (y) { err(y); } }; });
+      if (q('[data-mxunlink]')) q('[data-mxunlink]').onclick = async function () { if (!confirm(L('Bỏ kết nối với {x}? Hai bạn sẽ không thấy bài trong vòng của nhau nữa.', { x: r.user.name }))) return; try { await A.post('/links/remove', { userId: uid }); links = null; rerenderFeed(true); openProfile(uid, true); } catch (y) { err(y); } };
       if (q('[data-mxacc]')) q('[data-mxacc]').onclick = async function () { try { await A.post('/links/accept', { userId: uid, circle: picked(b, 'ac') }); links = null; refreshMe(); rerenderFeed(true); openProfile(uid, true); } catch (y) { err(y); } };
       if (q('[data-mxinv]')) q('[data-mxinv]').onclick = async function () { busy(this, true); try { await A.post('/links/invite', { userId: uid, circle: picked(b, 'iv') }); links = null; openProfile(uid, true); } catch (y) { err(y); busy(this, false); } };
+      q('[data-mxblock]').onclick = function () { blockUser(uid, r.user.name); };
     } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
   }
   async function openMe(keep) {
     if (needLogin()) return;
     backTo.me = function () { openMe(true); };
-    var b = sheet('<p class="mx-mut">Đang tải…</p>', { title: 'Hồ sơ của tôi', id: 'me', keep: keep });
+    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Hồ sơ của tôi'), id: 'me', keep: keep });
     try {
       await refreshMe();
       var r = await A.get('/people/' + me.user.id);
-      b.innerHTML = '<div class="mx-center"><label class="mx-avedit">' + av(me.user, 96) + '<span>📷 Đổi ảnh</span><input type="file" accept="image/*" id="mxAv" hidden></label>' +
-        '<p class="mx-mut mx-small">Tên đăng nhập: ' + esc(me.user.username || '') + '</p></div>' +
-        '<form class="mx-form" id="mxMe"><label>Tên hiển thị<input name="name" maxlength="40" value="' + esc(me.user.name) + '"></label>' +
-        '<label>Đôi dòng về bạn<textarea name="bio" maxlength="300" rows="2" placeholder="Ví dụ: Thích nấu ăn, mê đố vui">' + esc(me.bio) + '</textarea></label><button class="mx-btn">Lưu</button></form>' +
-        '<div class="mx-row"><button class="mx-btn ghost" data-mx="people">👥 Người thân của tôi</button><button class="mx-btn ghost" data-mx="notifs">🔔 Thông báo</button></div>' +
-        '<h4 class="mx-h4">Bài của tôi (gần nhất)</h4>' + (r.posts.length ? r.posts.map(postHtml).join('') : '<p class="mx-mut">Bạn chưa đăng bài nào.</p>') +
-        '<button class="mx-lnk danger" id="mxOut">Đăng xuất</button>';
-      $('#mxMe', b).onsubmit = async function (e) { e.preventDefault(); var bt = $('button', this); busy(bt, true); try { me = await A.patch('/me', { name: this.name.value, bio: this.bio.value }); A.setUser(me.user); toast('Đã lưu'); paintBadges(); cache = {}; } catch (x) { err(x); } busy(bt, false); };
-      $('#mxAv', b).onchange = async function () { var f = this.files[0]; if (!f) return; try { var d = await A.shrink(f, 256, 0.8); me = await A.patch('/me', { avatar: d }); A.setUser(me.user); paintBadges(); cache = {}; openMe(true); toast('Đã đổi ảnh đại diện'); } catch (x) { err(x); } };
-      $('#mxOut', b).onclick = function () { if (!confirm('Đăng xuất khỏi Ýkiến trên máy này?')) return; A.logout(); me = null; links = null; close(); refreshMe(); rerenderFeed(true); Y.render(); };
+      var bd = (me.birthday || '').split('-'), bm = +bd[0] || 0, bdd = +bd[1] || 0, i, dOpt = '<option value="">' + L('Ngày') + '</option>', mOpt = '<option value="">' + L('Tháng') + '</option>';
+      for (i = 1; i <= 31; i++) dOpt += '<option' + (i === bdd ? ' selected' : '') + '>' + i + '</option>';
+      for (i = 1; i <= 12; i++) mOpt += '<option' + (i === bm ? ' selected' : '') + '>' + i + '</option>';
+      b.innerHTML = '<div class="mx-center"><label class="mx-avedit">' + av(me.user, 96) + '<span>📷 ' + L('Đổi ảnh') + '</span><input type="file" accept="image/*" id="mxAv" hidden></label>' +
+        '<p class="mx-mut mx-small">' + L('Tên đăng nhập: {x}', { x: esc(me.user.username || '') }) + '</p></div>' +
+        '<form class="mx-form" id="mxMe"><label>' + L('Tên hiển thị') + '<input name="name" maxlength="40" value="' + esc(me.user.name) + '"></label>' +
+        '<label>' + L('Đôi dòng về bạn') + '<textarea name="bio" maxlength="300" rows="2" placeholder="' + esc(L('Ví dụ: Thích nấu ăn, mê đố vui')) + '">' + esc(me.bio) + '</textarea></label>' +
+        '<label>' + L('Sinh nhật (người thân sẽ được nhắc)') + '<span class="mx-bday"><select name="bd" aria-label="' + esc(L('Ngày')) + '">' + dOpt + '</select><select name="bm" aria-label="' + esc(L('Tháng')) + '">' + mOpt + '</select></span></label>' +
+        '<button class="mx-btn">' + L('Lưu') + '</button></form>' +
+        '<div class="mx-row"><button class="mx-btn ghost" data-mx="people">' + L('👥 Người thân của tôi') + '</button><button class="mx-btn ghost" data-mx="notifs">' + L('🔔 Thông báo') + '</button></div>' +
+        '<h4 class="mx-h4">' + L('Bài của tôi (gần nhất)') + '</h4>' + (r.posts.length ? r.posts.map(postHtml).join('') : '<p class="mx-mut">' + L('Bạn chưa đăng bài nào.') + '</p>') +
+        '<h4 class="mx-h4">' + L('Tài khoản') + '</h4><div class="mx-menu"><button data-a="rc">' + L('🔑 Tạo mã khôi phục mới') + '</button><button data-a="bl">' + L('🚫 Người đã chặn') + '</button>' +
+        '<button data-a="out">↩️ ' + L('Đăng xuất') + '</button><button data-a="del" class="danger">⚠️ ' + L('Xóa tài khoản') + '</button></div>';
+      $('#mxMe', b).onsubmit = async function (e) {
+        e.preventDefault(); var bt = $('button', this); busy(bt, true);
+        var d = this.bd.value, m = this.bm.value, bday = d && m ? ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2) : '';
+        try { me = Object.assign(me, await A.patch('/me', { name: this.name.value, bio: this.bio.value, birthday: bday })); A.setUser(me.user); toast(L('Đã lưu')); paintBadges(); cache = {}; } catch (x) { err(x); } busy(bt, false);
+      };
+      $('#mxAv', b).onchange = async function () { var f = this.files[0]; if (!f) return; try { var d = await A.shrink(f, 256, 0.8); me = Object.assign(me, await A.patch('/me', { avatar: d })); A.setUser(me.user); paintBadges(); cache = {}; openMe(true); toast(L('Đã đổi ảnh đại diện')); } catch (x) { err(x); } };
+      b.querySelectorAll('.mx-menu [data-a]').forEach(function (x) {
+        x.onclick = async function () {
+          var a = x.dataset.a;
+          if (a === 'rc') { busy(x, true); try { var rc = await A.post('/me/recovery'); showRecovery(rc.recoveryCode); } catch (y) { err(y); busy(x, false); } }
+          if (a === 'bl') openBlocks();
+          if (a === 'del') openDelete();
+          if (a === 'out') { if (!confirm(L('Đăng xuất khỏi Ýkiến trên máy này?'))) return; logoutLocal(); }
+        };
+      });
     } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
+  }
+  function logoutLocal() { A.logout(); me = null; links = null; todayD = null; if (sock) { sock.disconnect(); sock = null; } close(); refreshMe(); rerenderFeed(true); Y.render(); }
+  async function openBlocks(keep) {
+    backTo.blocks = function () { openBlocks(true); };
+    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('🚫 Người đã chặn'), id: 'blocks', keep: keep });
+    try {
+      var list = await A.get('/blocks');
+      b.innerHTML = list.length ? list.map(function (u) { return '<div class="mx-nt">' + av(u, 40) + '<span style="flex:1"><b>' + esc(u.name) + '</b></span><button class="mx-btn sm ghost" data-ub="' + u.id + '">' + L('Bỏ chặn') + '</button></div>'; }).join('') : '<p class="mx-mut">' + L('Chưa chặn ai.') + '</p>';
+      b.querySelectorAll('[data-ub]').forEach(function (x) { x.onclick = async function () { try { await A.post('/unblock', { userId: x.dataset.ub }); toast(L('Đã bỏ chặn')); openBlocks(true); rerenderFeed(true); } catch (y) { err(y); } }; });
+    } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
+  }
+  function openDelete() {
+    var b = sheet('<div class="mx-note mx-warn">' + L('Xóa vĩnh viễn tài khoản cùng mọi bài đăng, bình luận, tin nhắn, kết nối và ảnh của bạn. Không lấy lại được.') + '</div>' +
+      '<form class="mx-form" id="mxDel"><label>' + L('Nhập mật khẩu để xác nhận') + '<input name="password" type="password" autocomplete="current-password" required></label><button class="mx-btn" style="background:#d6336c">' + L('Xóa vĩnh viễn') + '</button></form>',
+    { title: L('Xóa tài khoản'), id: 'delacc', focus: 'input' });
+    $('#mxDel', b).onsubmit = async function (e) {
+      e.preventDefault(); var bt = $('button', this); busy(bt, true);
+      try { await A.post('/me/delete', { password: this.password.value }); localStorage.removeItem('mxh-had'); logoutLocal(); toast(L('Đã xóa tài khoản. Cảm ơn bạn đã dùng Ýkiến.')); }
+      catch (x) { err(x); busy(bt, false); }
+    };
   }
 
   /* ------------------------------------------------------------ người thân: lời mời, tìm, danh sách theo vòng */
   async function openPeople(keep) {
-    if (needLogin('Đăng nhập để kết nối với người thân.')) return;
+    if (needLogin(L('Đăng nhập để kết nối với người thân.'))) return;
     backTo.people = function () { openPeople(true); };
-    var b = sheet('<p class="mx-mut">Đang tải…</p>', { title: 'Người thân của tôi', id: 'people', keep: keep });
+    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Người thân của tôi'), id: 'people', keep: keep });
     try {
       links = await A.get('/links');
       var inc = links.incoming, mem = links.members;
       var html = '';
-      if (inc.length) html += '<h4 class="mx-h4">💌 Lời mời kết nối</h4>' + inc.map(function (x) {
-        return '<div class="mx-inv" data-uid="' + x.user.id + '"><div class="mx-pl">' + av(x.user, 40) + '<div><b>' + esc(x.user.name) + '</b><div class="mx-mut mx-small">muốn kết nối · ' + ago(x.at) + '</div></div></div>' +
-          '<p class="mx-lbl">Xếp vào vòng</p>' + circleChips('ic' + x.user.id.slice(0, 8), x.theirCircle === 'world' ? 'friends' : x.theirCircle, { noSelf: true, noWorld: true }) +
-          '<div class="mx-row"><button class="mx-btn sm" data-acc>Đồng ý</button><button class="mx-btn sm ghost" data-dec>Để sau</button></div></div>';
+      if (inc.length) html += '<h4 class="mx-h4">' + L('💌 Lời mời kết nối') + '</h4>' + inc.map(function (x) {
+        return '<div class="mx-inv" data-uid="' + x.user.id + '"><div class="mx-pl">' + av(x.user, 40) + '<div><b>' + esc(x.user.name) + '</b><div class="mx-mut mx-small">' + L('muốn kết nối · {x}', { x: ago(x.at) }) + '</div></div></div>' +
+          '<p class="mx-lbl">' + L('Xếp vào vòng') + '</p>' + circleChips('ic' + x.user.id.slice(0, 8), x.theirCircle === 'world' ? 'friends' : x.theirCircle, { noSelf: true, noWorld: true }) +
+          '<div class="mx-row"><button class="mx-btn sm" data-acc>' + L('Đồng ý') + '</button><button class="mx-btn sm ghost" data-dec>' + L('Để sau') + '</button></div></div>';
       }).join('');
-      html += '<h4 class="mx-h4">🔗 Mời qua Zalo</h4><p class="mx-mut">Gửi link cho người thân. Họ mở link, tạo tài khoản là hai người nối với nhau luôn.</p>' +
-        '<div class="mx-invbtns">' + CIR.filter(function (c) { return c.k !== 'self' && c.k !== 'world'; }).map(function (c) { return '<button class="mx-btn ghost sm" data-share="' + c.k + '" style="--cc:' + c.c + '">' + c.ic + ' Mời vào ' + esc(c.n) + '</button>'; }).join('') + '</div>' +
-        '<h4 class="mx-h4">🔎 Tìm theo số điện thoại hoặc tên</h4><form class="mx-send" id="mxFind"><input name="q" placeholder="0901234567 hoặc tên" autocomplete="off"><button class="mx-btn sm">Tìm</button></form><div id="mxFound"></div>';
+      html += '<h4 class="mx-h4">' + L('🔗 Mời qua Zalo') + '</h4><p class="mx-mut">' + L('Gửi link cho người thân. Họ mở link, tạo tài khoản là hai người nối với nhau luôn.') + '</p>' +
+        '<div class="mx-invbtns">' + CIR.filter(function (c) { return c.k !== 'self' && c.k !== 'world'; }).map(function (c) { return '<button class="mx-btn ghost sm" data-share="' + c.k + '" style="--cc:' + c.c + '">' + c.ic + ' ' + esc(L('Mời vào {x}', { x: cn(c.k) })) + '</button>'; }).join('') + '</div>' +
+        '<h4 class="mx-h4">' + L('🔎 Tìm theo số điện thoại hoặc tên') + '</h4><form class="mx-send" id="mxFind"><input name="q" placeholder="' + esc(L('0901234567 hoặc tên')) + '" autocomplete="off"><button class="mx-btn sm">' + L('Tìm') + '</button></form><div id="mxFound"></div>';
       CIR.filter(function (c) { return c.k !== 'self'; }).forEach(function (c) {
         var ms = mem.filter(function (m) { return m.circle === c.k; });
         if (!ms.length) return;
-        html += '<h4 class="mx-h4">' + c.ic + ' ' + esc(c.n) + ' <span class="mx-mut">(' + ms.length + ')</span></h4><div class="mx-plist">' + ms.map(function (m) {
-          return '<button class="mx-pl" data-mxu="' + m.user.id + '">' + av(m.user, 40) + '<div><b>' + esc(m.user.name) + '</b>' + (m.status === 'pending' ? '<div class="mx-mut mx-small">⏳ chờ đồng ý</div>' : '') + '</div></button>';
+        html += '<h4 class="mx-h4">' + c.ic + ' ' + esc(cn(c.k)) + ' <span class="mx-mut">(' + ms.length + ')</span></h4><div class="mx-plist">' + ms.map(function (m) {
+          return '<button class="mx-pl" data-mxu="' + m.user.id + '">' + av(m.user, 40) + '<div><b>' + esc(m.user.name) + '</b>' + (m.status === 'pending' ? '<div class="mx-mut mx-small">' + L('⏳ chờ đồng ý') + '</div>' : '') + '</div></button>';
         }).join('') + '</div>';
       });
-      if (!mem.length && !inc.length) html += '<p class="mx-mut">Chưa có ai trong vòng của bạn.</p>';
+      if (!mem.length && !inc.length) html += '<p class="mx-mut">' + L('Chưa có ai trong vòng của bạn.') + '</p>';
       b.innerHTML = html;
       b.querySelectorAll('.mx-inv').forEach(function (el) {
         var uid = el.dataset.uid;
-        $('[data-acc]', el).onclick = async function () { busy(this, true); try { await A.post('/links/accept', { userId: uid, circle: picked(el, 'ic' + uid.slice(0, 8)) }); toast('Đã kết nối'); refreshMe(); rerenderFeed(true); openPeople(true); } catch (x) { err(x); busy(this, false); } };
+        $('[data-acc]', el).onclick = async function () { busy(this, true); try { await A.post('/links/accept', { userId: uid, circle: picked(el, 'ic' + uid.slice(0, 8)) }); toast(L('Đã kết nối')); todayAt = 0; refreshMe(); rerenderFeed(true); openPeople(true); } catch (x) { err(x); busy(this, false); } };
         $('[data-dec]', el).onclick = async function () { try { await A.post('/links/decline', { userId: uid }); refreshMe(); openPeople(true); } catch (x) { err(x); } };
       });
       b.querySelectorAll('[data-share]').forEach(function (x) { x.onclick = function () { shareInvite(x.dataset.share, x); }; });
       $('#mxFind', b).onsubmit = async function (e) {
         e.preventDefault(); var v = this.q.value.trim(), out = $('#mxFound', b);
-        if (v.length < 2) return toast('Bạn nhập ít nhất 2 ký tự');
-        out.innerHTML = '<p class="mx-mut">Đang tìm…</p>';
+        if (v.length < 2) return toast(L('Bạn nhập ít nhất 2 ký tự'));
+        out.innerHTML = '<p class="mx-mut">' + L('Đang tìm…') + '</p>';
         try {
           var rs = await A.get('/people?q=' + encodeURIComponent(v));
-          out.innerHTML = rs.length ? '<div class="mx-plist">' + rs.map(function (u) { return '<button class="mx-pl" data-mxu="' + u.id + '">' + av(u, 40) + '<div><b>' + esc(u.name) + '</b><div class="mx-mut mx-small">' + (u.relation ? (u.relation.status === 'accepted' ? 'Đã kết nối' : 'Đang chờ') : 'Bấm để kết nối') + '</div></div></button>'; }).join('') + '</div>'
-            : '<p class="mx-mut">Không thấy ai. Bạn gửi link mời qua Zalo ở trên nhé.</p>';
+          out.innerHTML = rs.length ? '<div class="mx-plist">' + rs.map(function (u) { return '<button class="mx-pl" data-mxu="' + u.id + '">' + av(u, 40) + '<div><b>' + esc(u.name) + '</b><div class="mx-mut mx-small">' + L(u.relation ? (u.relation.status === 'accepted' ? 'Đã kết nối' : 'Đang chờ') : 'Bấm để kết nối') + '</div></div></button>'; }).join('') + '</div>'
+            : '<p class="mx-mut">' + L('Không thấy ai. Bạn gửi link mời qua Zalo ở trên nhé.') + '</p>';
         } catch (x) { out.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
       };
     } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
   }
 
   /* ------------------------------------------------------------ thông báo */
-  var NIC = { reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️' };
+  var NIC = { reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧' };
+  var NEN = { reaction: '{x} gửi cảm xúc cho bài của bạn', comment: '{x} bình luận bài của bạn', invite: '{x} muốn kết nối với bạn', accepted: '{x} đã kết nối với bạn', thanks: '{x} vừa gửi lời cảm ơn tới bạn', group: '{x} thêm bạn vào một nhóm chat' };
+  function nText(n) {
+    if (lang() === 'vi') return n.text;
+    var x = (n.actor && n.actor.name) || '';
+    if (n.type === 'reset') { var m = /(\d{6})/.exec(n.text || ''); return L('{x} đang lấy lại mật khẩu. Mã: {c}. Chỉ đọc mã khi chính {x} gọi nhờ bạn.', { x: x, c: m ? m[1] : '' }); }
+    return NEN[n.type] ? L(NEN[n.type], { x: x }) : n.text;
+  }
   async function openNotifs(keep) {
     if (needLogin()) return;
     backTo.notifs = function () { openNotifs(true); };
-    var b = sheet('<p class="mx-mut">Đang tải…</p>', { title: 'Thông báo', id: 'notifs', keep: keep === true });
+    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Thông báo'), id: 'notifs', keep: keep === true, keepScroll: keep === true });
     try {
       var list = await A.get('/notifications');
       var pushOk = 'PushManager' in window && 'serviceWorker' in navigator && 'Notification' in window;
       var granted = pushOk && Notification.permission === 'granted' && localStorage.getItem('mxh-push') === '1';
-      b.innerHTML = (pushOk && !granted ? '<div class="mx-note">🔔 Bật thông báo để biết ngay khi người thân cảm ơn, nhắn tin cho bạn.<br><button class="mx-btn sm" id="mxPush">Bật thông báo</button></div>'
-        : !pushOk ? '<p class="mx-mut mx-small">Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.</p>' : '') +
+      b.innerHTML = (pushOk && !granted ? '<div class="mx-note">' + L('🔔 Bật thông báo để biết ngay khi người thân cảm ơn, nhắn tin cho bạn.') + '<br><button class="mx-btn sm" id="mxPush">' + L('Bật thông báo') + '</button></div>'
+        : !pushOk ? '<p class="mx-mut mx-small">' + L('Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.') + '</p>' : '') +
         (list.length ? list.map(function (n) {
-          return '<button class="mx-nt' + (n.read ? '' : ' new') + '" ' + (n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '') + '>' + (n.actor ? av(n.actor, 38) : '') + '<span><span class="mx-ni">' + (NIC[n.type] || '🔔') + '</span> ' + esc(n.text) + '<small>' + ago(n.createdAt) + '</small></span></button>';
-        }).join('') : '<p class="mx-mut">Chưa có thông báo nào.</p>');
+          var go = n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
+          return '<button class="mx-nt' + (n.read ? '' : ' new') + '" ' + go + '>' + (n.actor ? av(n.actor, 38) : '') + '<span><span class="mx-ni">' + (NIC[n.type] || '🔔') + '</span> ' + esc(nText(n)) + '<small>' + ago(n.createdAt) + '</small></span></button>';
+        }).join('') : '<p class="mx-mut">' + L('Chưa có thông báo nào.') + '</p>');
       var pb = $('#mxPush', b); if (pb) pb.onclick = function () { enablePush(pb); };
       if (list.some(function (n) { return !n.read; })) { await A.post('/notifications/read'); counts.n = 0; paintBadges(); }
     } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
@@ -470,63 +816,130 @@
     busy(btn, true);
     try {
       var perm = await Notification.requestPermission();
-      if (perm !== 'granted') throw new Error('Bạn chưa cho phép thông báo. Có thể bật lại trong Cài đặt của máy.');
+      if (perm !== 'granted') throw new Error(L('Bạn chưa cho phép thông báo. Có thể bật lại trong Cài đặt của máy.'));
       var scope = new URL('../', location.href).href;
       var reg = await navigator.serviceWorker.getRegistration(scope) || await navigator.serviceWorker.register('../sw.js', { scope: scope });
       if (!reg.active) await navigator.serviceWorker.ready;
       var k = await A.get('/push/key');
       var sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k.publicKey) });
       await A.post('/push/subscribe', sub.toJSON());
-      localStorage.setItem('mxh-push', '1'); toast('Đã bật thông báo'); openNotifs(true);
+      localStorage.setItem('mxh-push', '1'); toast(L('Đã bật thông báo')); openNotifs(true);
     } catch (x) { err(x); busy(btn, false); }
   }
 
-  /* ------------------------------------------------------------ tin nhắn */
+  /* ------------------------------------------------------------ tin nhắn: riêng + nhóm cả nhà */
   var threadT = 0;
   async function openMsgs(keep) {
     if (needLogin()) return;
     backTo.msgs = function () { openMsgs(true); };
-    var b = sheet('<p class="mx-mut">Đang tải…</p>', { title: 'Tin nhắn', id: 'msgs', keep: keep === true });
+    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Tin nhắn'), id: 'msgs', keep: keep === true, keepScroll: keep === true });
     try {
-      var cv = await A.get('/messages');
-      if (!links) links = await A.get('/links');
-      var acc = links.members.filter(function (m) { return m.status === 'accepted'; });
-      b.innerHTML = (acc.length ? '<label class="mx-lbl">Nhắn cho<select id="mxNew"><option value="">Chọn người thân…</option>' + acc.map(function (m) { return '<option value="' + m.user.id + '">' + CM[m.circle].ic + ' ' + esc(m.user.name) + '</option>'; }).join('') + '</select></label>'
-        : '<div class="mx-note">Kết nối với người thân trước, rồi hai người nhắn tin cho nhau ở đây.<br><button class="mx-btn sm" data-mx="people">Mời người thân</button></div>') +
-        (cv.length ? cv.map(function (c) { return '<button class="mx-nt' + (c.unread ? ' new' : '') + '" data-mxmsg="' + c.user.id + '">' + av(c.user, 42) + '<span><b>' + esc(c.user.name) + '</b>' + (c.unread ? ' ' + badge(c.unread) : '') + '<br>' + esc(c.last.slice(0, 80)) + '<small>' + ago(c.lastAt) + '</small></span></button>'; }).join('') : '<p class="mx-mut">Chưa có cuộc trò chuyện nào.</p>');
+      var res = await Promise.all([A.get('/messages'), A.get('/groups'), ensureLinks()]), cv = res[0], gs = res[1];
+      var acc = accepted();
+      b.innerHTML = (acc.length ? '<label class="mx-lbl">' + L('Nhắn cho') + '<select id="mxNew"><option value="">' + L('Chọn người thân…') + '</option>' + acc.map(function (m) { return '<option value="' + m.user.id + '">' + CM[m.circle].ic + ' ' + esc(m.user.name) + '</option>'; }).join('') + '</select></label>' +
+        '<button class="mx-btn ghost sm" id="mxNewG">' + L('＋ Tạo nhóm cả nhà') + '</button>'
+        : '<div class="mx-note">' + L('Kết nối với người thân trước, rồi hai người nhắn tin cho nhau ở đây.') + '<br><button class="mx-btn sm" data-mx="people">' + L('Mời người thân') + '</button></div>') +
+        (gs.length ? '<h4 class="mx-h4">' + L('Nhóm chat') + '</h4>' + gs.map(function (g) { return '<button class="mx-nt' + (g.unread ? ' new' : '') + '" data-gr="' + g.id + '"><span class="mx-av" style="width:42px;height:42px;background:#b23a2c;font-size:20px">👨‍👩‍👧</span><span><b>' + esc(g.name) + '</b> <span class="mx-mut mx-small">· ' + L('{x} người', { x: g.members }) + '</span>' + (g.unread ? ' ' + badge(g.unread) : '') + '<br>' + esc((g.last || '').slice(0, 80)) + '<small>' + ago(g.lastAt) + '</small></span></button>'; }).join('') : '') +
+        (cv.length ? '<h4 class="mx-h4">' + L('Trò chuyện riêng') + '</h4>' + cv.map(function (c) { return '<button class="mx-nt' + (c.unread ? ' new' : '') + '" data-mxmsg="' + c.user.id + '">' + av(c.user, 42) + '<span><b>' + esc(c.user.name) + '</b>' + (c.unread ? ' ' + badge(c.unread) : '') + '<br>' + esc((c.last || L('📷 Ảnh')).slice(0, 80)) + '<small>' + ago(c.lastAt) + '</small></span></button>'; }).join('') : (gs.length ? '' : '<p class="mx-mut">' + L('Chưa có cuộc trò chuyện nào.') + '</p>'));
       var s = $('#mxNew', b); if (s) s.onchange = function () { if (s.value) openThread(s.value); };
+      var ng = $('#mxNewG', b); if (ng) ng.onclick = function () { openNewGroup(); };
       b.querySelectorAll('[data-mxmsg]').forEach(function (x) { x.onclick = function () { openThread(x.dataset.mxmsg); }; });
+      b.querySelectorAll('[data-gr]').forEach(function (x) { x.onclick = function () { openGroup(x.dataset.gr); }; });
     } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
   }
-  document.addEventListener('click', function (e) { var x = e.target.closest('[data-mxmsg]'); if (x && !x.onclick) openThread(x.dataset.mxmsg); });
-  async function openThread(uid, keep) {
-    backTo.th = function (x) { openThread(x, true); };
+  function memberChecks(list, pre) {
+    return list.map(function (m) { return '<label class="mx-chk"><input type="checkbox" value="' + m.user.id + '"' + (pre(m) ? ' checked' : '') + '>' + av(m.user, 34) + '<span>' + esc(m.user.name) + ' <span class="mx-mut mx-small">' + CM[m.circle].ic + '</span></span></label>'; }).join('');
+  }
+  function openNewGroup() {
+    var acc = accepted();
+    var b = sheet('<form class="mx-form" id="mxNG"><label>' + L('Tên nhóm') + '<input name="name" maxlength="60" value="' + esc(L('Cả nhà')) + '"></label></form><p class="mx-lbl">' + L('Chọn người vào nhóm') + '</p>' +
+      memberChecks(acc, function (m) { return m.circle === 'family'; }) + '<button class="mx-btn" id="mxNGok" style="width:100%">' + L('Tạo nhóm') + '</button>', { title: L('＋ Tạo nhóm cả nhà').replace('＋ ', ''), id: 'newgroup' });
+    $('#mxNGok', b).onclick = async function () {
+      var ids = Array.prototype.map.call(b.querySelectorAll('.mx-chk input:checked'), function (x) { return x.value; });
+      if (!ids.length) return toast(L('Bạn chọn ít nhất 1 người nhé'));
+      busy(this, true);
+      try { var g = await A.post('/groups', { name: $('#mxNG', b).name.value, memberIds: ids }); openGroup(g.id); } catch (x) { err(x); busy(this, false); }
+    };
+  }
+  function bubbles(msgs, group) {
+    return msgs.map(function (m) {
+      return '<div class="mx-bub' + (m.mine ? ' me' : '') + '">' + (group && !m.mine && m.from ? '<span class="who">' + esc(m.from.name) + '</span>' : '') +
+        (m.image ? '<a href="' + esc(src(m.image)) + '" target="_blank" rel="noopener"><img src="' + esc(src(m.image)) + '" alt="" loading="lazy"></a>' : '') +
+        (m.text ? linkify(m.text) : '') + '<small>' + ago(m.createdAt) + '</small></div>';
+    }).join('');
+  }
+  /* Khung trò chuyện dùng chung cho tin nhắn riêng và nhóm: chữ, ảnh, link bấm được */
+  async function chatView(id, title, loader, sender, extra, prefill) {
     clearInterval(threadT);
-    var b = sheet('<p class="mx-mut">Đang tải…</p>', { title: 'Tin nhắn', id: 'th:' + uid, keep: keep });
+    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: title, id: id, keep: sheetId() === id });
     var last = '';
     async function load() {
       try {
-        var r = await A.get('/messages/' + uid);
+        var r = await loader();
         var key = r.messages.length + ':' + (r.messages.length ? r.messages[r.messages.length - 1].id : '');
         if (key === last) return; last = key;
-        $('.mx-ttl').textContent = r.user.name;
+        if (r.title) $('.mx-ttl').textContent = r.title;
         var box = $('#mxTh', b);
-        var html = r.messages.length ? r.messages.map(function (m) { return '<div class="mx-bub' + (m.mine ? ' me' : '') + '">' + esc(m.text) + '<small>' + ago(m.createdAt) + '</small></div>'; }).join('') : '<p class="mx-mut">Gửi lời hỏi thăm đầu tiên nhé 👋</p>';
+        var html = r.messages.length ? bubbles(r.messages, r.group) : '<p class="mx-mut">' + L('Gửi lời hỏi thăm đầu tiên nhé 👋') + '</p>';
         if (!box) {
-          b.innerHTML = '<div id="mxTh" class="mx-th">' + html + '</div><form class="mx-send sticky" id="mxSend"><input name="t" maxlength="2000" placeholder="Nhắn tin…" autocomplete="off"><button class="mx-btn sm">Gửi</button></form>';
-          $('#mxSend', b).onsubmit = async function (e) {
-            e.preventDefault(); var v = this.t.value.trim(); if (!v) return; var f = this, bt = $('button', f); busy(bt, true);
-            try { await A.post('/messages/' + uid, { text: v }); f.t.value = ''; last = ''; await load(); } catch (x) { err(x); }
+          b.innerHTML = (extra || '') + '<div id="mxTh" class="mx-th">' + html + '</div><form class="mx-send sticky" id="mxSend"><label class="mx-pic" aria-label="' + esc(L('Gửi ảnh')) + '">📷<input type="file" accept="image/*" hidden></label><input name="t" maxlength="2000" placeholder="' + esc(L('Nhắn tin…')) + '" autocomplete="off"><button class="mx-btn sm">' + L('Gửi') + '</button></form>';
+          var f = $('#mxSend', b);
+          if (prefill) f.t.value = prefill;
+          f.onsubmit = async function (e) {
+            e.preventDefault(); var v = f.t.value.trim(); if (!v) return; var bt = $('button', f); busy(bt, true);
+            try { await sender({ text: v }); f.t.value = ''; last = ''; await load(); } catch (x) { err(x); }
             busy(bt, false); f.t.focus();
           };
-          setTimeout(function () { var i = $('#mxSend input', b); i && i.focus(); }, 50);
+          $('input[type=file]', f).onchange = async function () {
+            var file = this.files[0]; if (!file) return; this.value = '';
+            try { var img = await A.shrink(file, 1080, 0.78); await sender({ text: f.t.value.trim(), image: img }); f.t.value = ''; last = ''; await load(); } catch (x) { err(x); }
+          };
+          if (extra && extra.bind) extra.bind(b);
+          setTimeout(function () { var i = $('#mxSend input[name=t]', b); i && i.focus(); }, 50);
         } else box.innerHTML = html;
         b.scrollTop = b.scrollHeight;
-        refreshMe();
+        clearTimeout(liveT); liveT = setTimeout(refreshMe, 300);
       } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; clearInterval(threadT); }
     }
+    curChat = { id: id, load: load };
     await load();
-    threadT = setInterval(function () { if (sheetId() === 'th:' + uid && document.visibilityState === 'visible') load(); else if (sheetId() !== 'th:' + uid) clearInterval(threadT); }, 6000);
+    threadT = setInterval(function () {
+      if (sheetId() !== id) return clearInterval(threadT);
+      if (document.visibilityState === 'visible' && !(sock && sock.connected)) load();
+    }, 6000);
+    return b;
+  }
+  document.addEventListener('click', function (e) { var x = e.target.closest('[data-mxmsg]'); if (x && !x.onclick) openThread(x.dataset.mxmsg); });
+  function openThread(uid, keep, prefill) {
+    if (needLogin()) return;
+    backTo.th = function (x) { openThread(x, true); };
+    return chatView('th:' + uid, L('Tin nhắn'), async function () { var r = await A.get('/messages/' + uid); r.title = r.user.name; return r; },
+      function (body) { return A.post('/messages/' + uid, body); }, '', prefill);
+  }
+  async function openGroup(gid) {
+    backTo.gr = function (x) { openGroup(x); };
+    var info = null;
+    var b = await chatView('gr:' + gid, L('Nhóm chat'), async function () { var r = await A.get('/groups/' + gid); info = r; r.title = r.group.name; r.group = true; return r; },
+      function (body) { return A.post('/groups/' + gid + '/messages', body); });
+    if (!b || !$('#mxTh', b)) return;
+    var bar = document.createElement('div'); bar.className = 'mx-row'; bar.style.marginBottom = '8px';
+    bar.innerHTML = '<span class="mx-mut mx-small" style="flex:1;align-self:center">' + esc(((info && info.members) || []).map(function (u) { return u.name; }).join(', ')) + '</span><button class="mx-btn sm ghost" data-ga="add">' + L('＋ Thêm người') + '</button><button class="mx-btn sm ghost" data-ga="leave">' + L('Rời nhóm') + '</button>';
+    b.prepend(bar);
+    $('[data-ga=add]', bar).onclick = function () {
+      var have = ((info && info.members) || []).map(function (u) { return u.id; });
+      var rest = accepted().filter(function (m) { return have.indexOf(m.user.id) < 0; });
+      var s = sheet(rest.length ? memberChecks(rest, function () { return false; }) + '<button class="mx-btn" id="mxGAok" style="width:100%">' + L('Thêm vào nhóm') + '</button>' : '<p class="mx-mut">' + L('Mọi người thân đã ở trong nhóm.') + '</p>', { title: L('＋ Thêm người').replace('＋ ', ''), id: 'gadd:' + gid });
+      var ok = $('#mxGAok', s); if (ok) ok.onclick = async function () {
+        var ids = Array.prototype.map.call(s.querySelectorAll('.mx-chk input:checked'), function (x) { return x.value; });
+        if (!ids.length) return toast(L('Bạn chọn ít nhất 1 người nhé'));
+        busy(this, true);
+        try { await A.post('/groups/' + gid + '/members', { memberIds: ids }); stack.pop(); openGroup(gid); } catch (x) { err(x); busy(this, false); }
+      };
+    };
+    $('[data-ga=leave]', bar).onclick = async function () {
+      if (!confirm(L('Rời nhóm này?'))) return;
+      try { await A.post('/groups/' + gid + '/leave'); stack.pop(); openMsgs(); } catch (x) { err(x); }
+    };
   }
 
   /* ------------------------------------------------------------ mở theo tên (dùng cho cả game ở trang ngoài) */
@@ -539,88 +952,15 @@
     if (k === 'login') return openLogin();
     if (k === 'feed') { if (Y.view !== 'home') Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 60); }
   }
-  window.MXH = { open: open, counts: counts, refresh: function () { refreshMe(); rerenderFeed(true); } };
+  window.MXH = { open: open, counts: counts, L: L, refresh: function () { refreshMe(); rerenderFeed(true); } };
 
-  /* ------------------------------------------------------------ CSS */
-  var css = document.createElement('style');
-  css.textContent = [
-    '.mx-hd{display:flex;gap:4px;align-items:center;margin-right:4px}',
-    '.mx-hb{position:relative;border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:99px;min-width:36px;min-height:36px;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 8px;font-weight:700}',
-    '.mx-hb.mx-me{padding:0 3px;font-size:13px}.mx-hb.mx-me .mx-av{border:2px solid #fff}',
-    '.mx-bd{position:absolute;top:-3px;right:-3px;background:#e8384f;color:#fff;border-radius:99px;font:800 10px/16px system-ui;min-width:16px;height:16px;padding:0 4px;font-style:normal}',
-    '.mx-lnk .mx-bd,.mx-nt .mx-bd{position:static;display:inline-block;vertical-align:middle}',
-    '.mx-av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:800;object-fit:cover;flex:none}',
-    '#mxFab{position:fixed;left:max(16px,calc(50% - 224px));bottom:calc(148px + env(safe-area-inset-bottom));z-index:7;border:0;border-radius:99px;background:var(--co);color:#fff;font:800 15px system-ui;min-height:48px;padding:0 18px 0 14px;display:flex;align-items:center;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}',
-    '#mxFab b{font-size:22px;line-height:1}',
-    'html.ykwide #mxFab{left:auto;right:24px;bottom:24px}',
-    'html.tvm #mxFab,html.tvm .mx-hd{display:none!important}',
-    '.mx-feed{margin:18px 0 8px}.mx-fh{display:flex;align-items:center;justify-content:space-between;gap:8px}.mx-fh h2{margin:0}',
-    '.mx-lnk{border:0;background:none;color:var(--co);font-weight:700;font-size:14px;cursor:pointer;padding:8px 4px;min-height:40px}.mx-lnk.danger{color:#d6336c;display:block;margin:16px auto 0}',
-    '.mx-comp{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--mut);font:inherit;font-size:15px;cursor:pointer;text-align:left;min-height:56px}',
-    '.mx-comp>span:not(.mx-av){flex:1}.mx-comp i{font-style:normal;font-size:20px}',
-    '.mx-filt{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.mx-filt::-webkit-scrollbar{display:none}',
-    '.mx-filt button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 12px;font:600 13px inherit;cursor:pointer;min-height:36px}',
-    '.mx-filt button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}',
-    '.mx-post{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0;max-width:680px}',
-    '.mx-post header{display:flex;gap:10px;align-items:flex-start;position:static;background:none;padding:0;color:var(--ink)}.mx-post header>div{flex:1;min-width:0}',
-    '.mx-post header b{cursor:pointer}.mx-pu{border:0;background:none;padding:0;cursor:pointer}',
-    '.mx-meta{font-size:12.5px;color:var(--mut);margin-top:2px;display:flex;gap:4px;align-items:center;flex-wrap:wrap}',
-    '.mx-ctag{display:inline-block;border-radius:99px;padding:1px 8px;font-size:11.5px;font-weight:700;color:var(--cc);background:color-mix(in srgb,var(--cc) 12%,transparent)}',
-    '.mx-txt{margin:10px 0 6px;white-space:pre-wrap;word-wrap:break-word;line-height:1.5}.mx-txt.big{font-size:19px;font-weight:600}',
-    '.mx-img{display:block;width:100%;max-height:560px;object-fit:cover;border-radius:12px;margin:8px 0}',
-    '.mx-post footer{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}',
-    '.mx-rx{border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:99px;padding:6px 11px;font:600 13px inherit;cursor:pointer;min-height:38px;transition:transform .15s}',
-    '.mx-rx.on{background:color-mix(in srgb,var(--co) 16%,var(--bg));border-color:var(--co);color:var(--co)}.mx-rx.pop{transform:scale(1.15)}',
-    '.mx-by{font-size:13px;color:var(--mut);margin-top:6px}',
-    '.mx-more{border:0;background:none;cursor:pointer;font-size:16px;opacity:.6;min-width:36px;min-height:36px;color:var(--ink)}',
-    '.mx-end,.mx-empty,.mx-note{text-align:center;color:var(--mut);padding:16px;border:1px dashed var(--line);border-radius:16px;margin:12px 0;line-height:1.5}',
-    '.mx-note{text-align:left;border-style:solid;background:var(--bg2);color:var(--ink)}',
-    '.mx-mut{color:var(--mut)}.mx-small{font-size:12.5px}',
-    '.mx-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:99px;background:var(--co);color:#fff;font:800 15px inherit;padding:0 20px;min-height:46px;cursor:pointer;margin-top:10px}',
-    '.mx-btn.sm{min-height:38px;font-size:14px;padding:0 14px}.mx-btn.ghost{background:var(--bg2);color:var(--ink);border:1px solid var(--line)}',
-    '.mx-btn:disabled{opacity:.6;cursor:wait}',
-    '#mxSheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}#mxSheet.on{display:flex}',
-    '#mxSheet .mx-in{background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:92%;border-radius:22px 22px 0 0;display:flex;flex-direction:column;animation:mxup .18s ease-out}',
-    'html.ykwide #mxSheet{align-items:center}html.ykwide #mxSheet .mx-in{border-radius:22px;max-height:94%;max-width:620px}',
-    '@keyframes mxup{from{transform:translateY(30px);opacity:.5}}@media (prefers-reduced-motion:reduce){#mxSheet .mx-in{animation:none}}',
-    '.mx-sh{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}.mx-sh b{flex:1;text-align:center;font-size:17px}',
-    '.mx-x{border:0;background:var(--bg2);color:var(--ink);border-radius:50%;width:40px;height:40px;font-size:18px;cursor:pointer}',
-    '.mx-body{overflow-y:auto;padding:14px 16px calc(18px + env(safe-area-inset-bottom));flex:1}',
-    '.mx-form label,.mx-lbl{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}',
-    '.mx-form input,.mx-form textarea,.mx-body textarea,.mx-body select,.mx-send input{display:block;width:100%;box-sizing:border-box;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:var(--bg2);color:var(--ink)}',
-    '.mx-form .mx-btn{width:100%}',
-    '.mx-tabs{display:flex;gap:6px;background:var(--bg2);padding:4px;border-radius:99px;margin:10px 0}.mx-tabs button{flex:1;border:0;background:none;border-radius:99px;min-height:40px;font:700 14px inherit;color:var(--ink);cursor:pointer}.mx-tabs button.on{background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.12)}',
-    '.mx-kinds{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.mx-kinds button{border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:99px;padding:7px 12px;font:700 13.5px inherit;cursor:pointer;min-height:38px}.mx-kinds button.on{background:var(--ink);color:var(--bg)}',
-    '.mx-cps{display:flex;flex-wrap:wrap;gap:6px}.mx-cp input{position:absolute;opacity:0;pointer-events:none}',
-    '.mx-cp span{display:block;border:2px solid var(--line);border-radius:14px;padding:7px 12px;cursor:pointer;font-weight:700;font-size:14px}.mx-cp small{display:block;font-weight:500;color:var(--mut);font-size:11.5px}',
-    '.mx-cp input:checked+span{border-color:var(--cc);background:color-mix(in srgb,var(--cc) 12%,transparent);color:var(--cc)}.mx-cp input:focus-visible+span{outline:3px solid var(--cc);outline-offset:2px}',
-    '#mxPost{width:100%;margin-top:16px}',
-    '.mx-file{margin-top:8px}.mx-prev{position:relative;margin-top:8px}.mx-prev img{width:100%;max-height:260px;object-fit:cover;border-radius:12px}.mx-prev button{position:absolute;top:6px;right:6px;border:0;border-radius:50%;width:34px;height:34px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}',
-    '.mx-center{text-align:center}.mx-center h3{margin:8px 0 4px}.mx-center .mx-av{margin:0 auto}',
-    '.mx-row{display:flex;gap:8px;flex-wrap:wrap}.mx-row .mx-btn{flex:1}',
-    '.mx-h4{margin:20px 0 8px;font-size:15px}',
-    '.mx-plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}',
-    '.mx-pl{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:8px 10px;text-align:left;font:inherit;cursor:pointer;min-height:56px}',
-    '.mx-inv{border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:8px 0}.mx-inv .mx-pl{border:0;padding:0}',
-    '.mx-invbtns{display:flex;flex-wrap:wrap;gap:6px}.mx-invbtns .mx-btn{margin-top:4px}',
-    '.mx-send{display:flex;gap:6px;align-items:center;margin-top:10px}.mx-send input{margin:0}.mx-send .mx-btn{margin:0;flex:none}',
-    '.mx-send.sticky{position:sticky;bottom:-18px;background:var(--bg);padding:8px 0}',
-    '.mx-cm{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.mx-cm>div{flex:1}.mx-cm p{margin:2px 0 0;white-space:pre-wrap}',
-    '.mx-qpost{background:var(--bg2);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:14px}',
-    '.mx-nt{display:flex;gap:10px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit;padding:10px 4px;cursor:pointer;min-height:56px}',
-    '.mx-nt.new{background:color-mix(in srgb,var(--co) 8%,transparent)}.mx-nt small{display:block;color:var(--mut);font-size:12px;margin-top:2px}',
-    '.mx-th{display:flex;flex-direction:column;gap:6px;min-height:200px}',
-    '.mx-bub{align-self:flex-start;max-width:78%;background:var(--bg2);border-radius:16px 16px 16px 4px;padding:8px 12px;white-space:pre-wrap;word-wrap:break-word}',
-    '.mx-bub.me{align-self:flex-end;background:var(--co);color:#fff;border-radius:16px 16px 4px 16px}.mx-bub small{display:block;font-size:10.5px;opacity:.7;margin-top:2px}',
-    '.mx-avedit{display:inline-block;cursor:pointer}.mx-avedit span{display:block;font-size:13px;color:var(--co);font-weight:700;margin-top:4px}',
-    '.mx-busy{position:relative;color:transparent!important}.mx-busy::after{content:"…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff}.mx-btn.ghost.mx-busy::after{color:var(--ink)}'
-  ].join('\n');
-  document.head.appendChild(css);
+  /* ------------------------------------------------------------ CSS (file riêng mxh.css) */
+  var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = new URL('mxh.css', HERE).href; document.head.appendChild(lk);
 
   /* ------------------------------------------------------------ khởi động */
-  A.on(function () { refreshMe(); });
+  A.on(function () { refreshMe(); connectLive(); });
   paintBadges();
-  refreshMe().then(function () { readInvite(); var f = $('#mxPosts'); if (f) loadFeed(true); });
+  refreshMe().then(function () { readInvite(); var f = $('#mxPosts'); if (f) loadFeed(true); connectLive(); });
   poll();
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && A.token()) { refreshMe(); if ($('#mxPosts')) loadFeed(false); } });
   Y.render();
