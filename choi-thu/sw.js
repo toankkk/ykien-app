@@ -1,9 +1,9 @@
 /* Service worker cho app Nhanh và Đúng (Nhanh và Đúng 2026).
-   Trang (HTML) và questions.json: lấy mạng trước, mất mạng thì dùng bản đã lưu, nên sửa game trên GitHub là app tự nhận bản mới.
+   Trang (HTML, JS) và questions.json: lấy mạng trước, mất mạng thì dùng bản đã lưu, nên sửa game trên GitHub là app tự nhận bản mới.
    Ảnh, icon: lấy bản đã lưu trước cho nhanh. Đổi số phiên bản dưới đây khi đổi nhiều ảnh. */
-const CACHE = 'nvd-app-v2';
+const CACHE = 'nvd-app-v3';
 const CORE = [
-  './', './index.html', './questions.json', './ykien/index.html', './manifest.webmanifest',
+  './', './index.html', './questions.json', './ykien/index.html', './manifest.webmanifest', './mxh-api.js', './ykien/mxh.js',
   './app-icon/icon-192.png', './app-icon/icon-512.png', './app-icon/apple-touch-icon.png',
    "img/ans-blue.webp",  "img/ans-green.webp",  "img/av-earth.webp",  "img/av-galaxy.webp",  "img/av-normal.webp",  "img/av-sun.webp",  "img/av-universe.webp",  "img/avatar-empty.webp",  "img/bg-game.webp",  "img/bg-home.webp",  "img/bg-load.webp",  "img/booster-count.webp",  "img/btn-advanced.webp",  "img/btn-chat.webp",  "img/btn-gold.webp",  "img/btn-green-slant.webp",  "img/btn-green.webp",  "img/btn-lientiep.webp",  "img/btn-rank.webp",  "img/btn-round.webp",  "img/btn-square.webp",  "img/btn-team.webp",  "img/btn-yellow.webp",  "img/camera.webp",  "img/checkbox.webp",  "img/close.webp",  "img/crown.webp",  "img/decor.webp",  "img/desavatar.webp",  "img/fail.webp",  "img/gold.webp",  "img/heart.webp",  "img/hex-blue.webp",  "img/hex-red.webp",  "img/i5050.webp",  "img/ico-chat.webp",  "img/ico-event.webp",  "img/ico-rank-big.webp",  "img/ico-rank.webp",  "img/ico-shop.webp",  "img/ico-user.webp",  "img/ico-vip.webp",  "img/isave.webp",  "img/lock.webp",  "img/logo-home.webp",  "img/logo-text.webp",  "img/logo.webp",  "img/namebar.webp",  "img/notice.webp",  "img/ok.webp",  "img/pbar-fill.webp",  "img/pbar-frame.webp",  "img/popup-head.webp",  "img/popup.webp",  "img/qframe.webp",  "img/quantity.webp",  "img/r1.webp",  "img/r2.webp",  "img/r3.webp",  "img/rank-base.webp",  "img/rank-title.webp",  "img/rn.webp",  "img/row-blue.webp",  "img/row-vip.webp",  "img/score.webp",  "img/scorebox.webp",  "img/scroll.webp",  "img/setting.webp",  "img/star.webp",  "img/status.webp",  "img/tab-green.webp",  "img/tab-normal.webp",  "img/tab-off.webp",  "img/tab-player.webp",  "img/tab-top.webp",  "img/tabc.webp",  "img/tabl.webp",  "img/tabr.webp",  "img/time.webp",  "img/topbar.webp",  "img/txt-lientiep.webp",
 ];
@@ -20,7 +20,7 @@ self.addEventListener('fetch', e => {
   const same = url.origin === location.origin;
   const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!same && !isFont) return; // máy chủ khác (Firebase, AI...) đi thẳng mạng
-  const fresh = req.mode === 'navigate' || /\.(html|json|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/');
+  const fresh = req.mode === 'navigate' || /\.(html|json|webmanifest|js)$/.test(url.pathname) || url.pathname.endsWith('/');
   if (same && fresh) {
     e.respondWith(fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } return r; })
       .catch(() => caches.match(req, {ignoreSearch: true}).then(r => r || caches.match('./index.html'))));
@@ -30,4 +30,23 @@ self.addEventListener('fetch', e => {
     if (r.ok || r.type === 'opaque') { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); }
     return r;
   })));
+});
+
+/* Thông báo đẩy của mạng xã hội Ýkiến (người thân cảm ơn, bình luận, nhắn tin) */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
+  const msg = String(d.tag || '').startsWith('msg');
+  e.waitUntil(self.registration.showNotification(d.title || 'Ýkiến', {
+    body: d.body || '', tag: d.tag || 'ykien', icon: 'app-icon/icon-192.png', badge: 'app-icon/icon-192.png',
+    data: { url: './index.html?mxh=' + (msg ? 'msg' : 'notif') }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './index.html', self.registration.scope).href;
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) if (c.url.startsWith(self.registration.scope) && 'focus' in c) return c.navigate(url).then(w => (w || c).focus()).catch(() => c.focus());
+    return clients.openWindow(url);
+  }));
 });

@@ -964,7 +964,7 @@ V.friends=()=>{const so=S.social,done=so.last===today(),dq=dqToday(),myDq=so.dq[
  return `<h1>${t('fr_t')}</h1>
  <div class="box" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;background:var(--co2)"><div><b>${t('ci_t')}</b><div class="big" style="font-size:30px">${t('streak',{n:so.streak})}</div><p class="mut">${t('ci_hint')}</p></div><button class="btn sm" data-ci ${done?'disabled':''}>${done?t('ci_done'):t('ci_btn',{n:nxt})}</button></div>
  <div class="ai"><b>${t('dq_t')}: ${esc(L(dq.q.q))}</b><div style="margin-top:8px">${myDq==null?L(dq.q.o).map((o,j)=>`<button class="cat" style="margin:0 6px 6px 0" data-dq="${j}">${esc(o)}</button>`).join(''):bars(L(dq.q.o),dq.c.map((c,j)=>c+(j===myDq?1:0)))+`<p class="mut">${t('dq_done',{n:num(dq.c.reduce((a,b)=>a+b,0)+1)})}</p>`}</div></div>
- <h2>${t('gr_t')}</h2>${so.groups.map(g=>`<div class="card" data-go="group" data-arg="${g.id}" style="grid-template-columns:52px minmax(0,1fr)"><div class="thumb" style="width:52px;height:52px;background:${catColor(CATS[hsh(g.id)%CATS.length][0])};color:#fff;font-weight:800;font-size:20px">${esc(L(g.name).slice(0,1))}</div><div><h3>${esc(L(g.name))}</h3><div class="meta"><span>${t('gr_members',{n:g.members.length+1})}</span><span>🔥 ${t('streak',{n:g.streak})}</span></div><div class="prog"><i style="width:${g.ch.done/g.ch.goal*100}%;background:var(--gr)"></i></div></div></div>`).join('')}
+ <h2>${t('gr_t')}</h2>${so.groups.map(g=>`<div class="card" data-go="group" data-arg="${g.id}" style="grid-template-columns:52px minmax(0,1fr)"><div class="thumb" style="width:52px;height:52px;background:${catColor(CATS[hsh(g.id)%CATS.length][0])};color:#fff;font-weight:800;font-size:20px">${esc(L(g.name).slice(0,1))}</div><div><h3>${esc(L(g.name))}</h3><div class="meta"><span>${t('gr_members',{n:g.members.length+1})}</span></div><div class="prog"><i style="width:${g.ch.done/g.ch.goal*100}%;background:var(--gr)"></i></div></div></div>`).join('')}
  <div class="qb"><input type="text" id="grname" placeholder="${esc(t('gr_name_ph'))}" maxlength="40"><p class="mut" style="margin:8px 0 4px">${t('gr_pick')}</p><div style="display:flex;flex-wrap:wrap;gap:6px">${so.friends.map(n=>`<label class="cat" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-gm value="${esc(n)}" style="accent-color:var(--co)">${esc(n)}</label>`).join('')}</div><button class="btn sm" style="margin-top:10px" data-grnew>${t('gr_new')}</button></div>
  <h2>${t('fs_t')}</h2><input type="text" id="fsearch" placeholder="${esc(t('fs_ph'))}" value="${esc(fq)}" autocomplete="off"><div id="fres">${fresHtml()}</div>
  <h2>${t('qz_t')}</h2><div class="box"><p class="mut" style="margin-top:0">${t('qz_s')}</p><div class="cats" style="flex-wrap:wrap">${allFriends().map(n=>`<button class="cat" data-qzf="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>
@@ -7582,8 +7582,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rtdemo]');
 /* Trang ngoài (game) bật chế độ này cho khung to */
 window.ykWide=on=>{document.documentElement.classList.toggle('ykwide',!!on);render()};
 
+/* Cầu nối cho mạng xã hội (mxh.js): bảng tin, đăng bài, hồ sơ, thông báo, tin nhắn */
+window.YK={V,get S(){return S},t,esc,toast,RG,go:(v,a)=>go(v,a),render:()=>render(),get view(){return view}};
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
+<script src="../mxh-api.js"></script>
+<script src="mxh.js"></script>
 </body>
 </html>
