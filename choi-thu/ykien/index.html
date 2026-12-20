@@ -3337,7 +3337,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-clhome],[
  if(d.cldel){const p=clP(c,d.cldel);if(!p)return;if(clKids(c,p).length||clSps(c,p).length){toast(t('cn_del_no'));return}if(clDelQ!==p.id){clDelQ=p.id;clGrab();clFormDraw();return}clDelQ=null;clDelP(c,p.id);closeModal();go('clan');return}
  if(d.clme){c.myPid=d.clme;save();clMem(c);closeModal();toast(t('cn_claimed'));clUi.scr=1;clQz=null;clXH={a:null,b:null};if(view!=='clanp')go('clan');else render();return}
  if('clclaim' in d){clCQ='';clClaim();return}
- if('clchat' in d){const g=clGroupMake(c);go('group',g.id);return}
+ if('clchat' in d){if(window.GP)return GP.chat(c);const g=clGroupMake(c);go('group',g.id);return}
  if('clinv' in d){clInvite();return}
  if('clinvgo' in d){if(window.GP)return GP.invite(c);const u=lk(clLink(c)),txt=t('cn_inv_msg',{x:c.name,u});shTxt=txt;appShare('clan',txt,u);return}
  if('climg' in d){clImgPop();return}
