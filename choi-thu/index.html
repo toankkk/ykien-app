@@ -1517,7 +1517,7 @@ function full(nav){if(fullEl)return;const o=document.createElement('div');fullEl
   Object.assign(o.style,{left:ox+'px',top:oy+'px',width:(rot?vh:vw)+'px',height:(rot?vw:vh)+'px',right:'auto',bottom:'auto',transformOrigin:'0 0',transform:rot?`translateX(${vw}px) rotate(90deg)`:'none'});o.classList.toggle('rot',rot)};
  fit();if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}addEventListener('orientationchange',()=>setTimeout(fit,300));
  const f=o.querySelector('iframe'),k=cur.k,nm=()=>{const g=cur;o.querySelector('.dot').style.background=g.c;o.querySelector('.nm').textContent=g.n};nm();
- f.addEventListener('load',()=>{ykPrep(f);try{const d=f.contentWindow.document,st=d.createElement('style');st.textContent=YKWIDE;d.head.appendChild(st);
+ f.addEventListener('load',()=>{ykPrep(f);try{const d=f.contentWindow.document,st=d.createElement('style');st.textContent=YKWIDE;d.head.appendChild(st);try{f.contentWindow.ykWide&&f.contentWindow.ykWide(true)}catch(e){}
   new MutationObserver(()=>{const rk=YKBACK[d.documentElement.dataset.ring];if(rk&&rk!==cur.k){cur=RINGS.find(g=>g.k===rk)||cur;nm()}}).observe(d.documentElement,{attributes:true,attributeFilter:['data-ring']})}catch(e){}
   if(nav!=null){try{const b=f.contentWindow.document.querySelectorAll('#nav button')[nav];if(b){b.click();return}}catch(e){}}ykNav(f,k)});
  o.addEventListener('click',e=>{if(e.target.closest('[data-ykclose]')||e.target===o)history.state&&history.state.ykfull?history.back():fullClose()});
