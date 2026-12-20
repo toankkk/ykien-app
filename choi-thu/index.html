@@ -409,6 +409,7 @@ img{display:block}
 #r-more h3{margin:0 0 6px;font-size:44px}
 /* Khung Ýkiến mở to: bấm một vòng (ở sơ đồ vòng hoặc thanh dưới khung nhỏ) thì Ýkiến mở gần toàn màn hình; nút Màn hình chính / ✕ / phím Esc / nút Back của điện thoại để về sảnh */
 #yk-full{position:fixed;inset:0;z-index:9999;background:rgba(10,6,40,.78);display:flex;justify-content:center;animation:ykin .18s ease-out}
+#yk-full.rot{animation:none}#yk-full.rot .ykbar{padding:4px 10px}
 @keyframes ykin{from{opacity:0;transform:scale(.97)}}
 @media (prefers-reduced-motion:reduce){#yk-full{animation:none}}
 #yk-full .ykbox{display:flex;flex-direction:column;width:100%;height:100%;background:#fbf8f2;box-shadow:0 0 40px #0008}
@@ -1511,7 +1512,9 @@ function full(nav){if(fullEl)return;const o=document.createElement('div');fullEl
  o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Về màn hình chính">‹ Màn hình chính</button><b><span class="dot"></span><span class="nm"></span></b><button class="x" data-ykclose aria-label="Đóng">✕</button></div><iframe title="Ýkiến" src="${YKSRC}"></iframe></div>`;
  document.body.appendChild(o);
  /* Khung theo đúng phần màn hình đang thấy (điện thoại có thể đang thu nhỏ trang game): xoay máy thì khung xoay theo */
- const fit=()=>{const v=window.visualViewport;if(!v||!o.isConnected)return;Object.assign(o.style,{left:v.offsetLeft+'px',top:v.offsetTop+'px',width:v.width+'px',height:v.height+'px',right:'auto',bottom:'auto'})};
+ /* Luôn ngang như game: máy đang cầm dọc thì xoay khung 90 độ (đầu khung về phía cạnh phải máy), người dùng xoay ngang máy như khi chơi game */
+ const fit=()=>{const v=window.visualViewport,vw=v?v.width:innerWidth,vh=v?v.height:innerHeight,ox=v?v.offsetLeft:0,oy=v?v.offsetTop:0;if(!o.isConnected)return;const rot=vh>vw;
+  Object.assign(o.style,{left:ox+'px',top:oy+'px',width:(rot?vh:vw)+'px',height:(rot?vw:vh)+'px',right:'auto',bottom:'auto',transformOrigin:'0 0',transform:rot?`translateX(${vw}px) rotate(90deg)`:'none'});o.classList.toggle('rot',rot)};
  fit();if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}addEventListener('orientationchange',()=>setTimeout(fit,300));
  const f=o.querySelector('iframe'),k=cur.k,nm=()=>{const g=cur;o.querySelector('.dot').style.background=g.c;o.querySelector('.nm').textContent=g.n};nm();
  f.addEventListener('load',()=>{ykPrep(f);try{const d=f.contentWindow.document,st=d.createElement('style');st.textContent=YKWIDE;d.head.appendChild(st);
