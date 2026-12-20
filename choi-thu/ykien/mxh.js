@@ -96,7 +96,7 @@
     'Gửi lời chúc': 'Send wishes', 'Đã {d} ngày chưa nhắn với {x}': '{d} days since you messaged {x}', 'Hỏi thăm một câu nhé': 'Say hello', '{x} lời mời kết nối đang chờ': '{x} connection requests waiting',
     'Chúc mừng sinh nhật {x}! 🎂 Chúc {x} luôn mạnh khỏe và vui vẻ.': 'Happy birthday {x}! 🎂 Wishing you health and happiness.', 'Lâu rồi không hỏi thăm, {x} dạo này khỏe không?': 'It\'s been a while! How are you doing, {x}?',
     'Người thân thật trong vòng {x}': 'Real people in your {x} circle', 'Chưa có ai trong vòng này. Mời người thân để thấy nhau ở đây.': 'Nobody in this circle yet. Invite family to see each other here.',
-    'Đăng nhập để thấy người thân thật của bạn ở đây, thay cho bản mẫu.': 'Log in to see your real family here instead of the sample.', '📰 Bảng tin vòng này': '📰 This circle\'s feed', '🔗 Mời vào vòng': '🔗 Invite to this circle',
+    'Đăng nhập để thấy người thân thật của bạn ở đây, thay cho bản mẫu.': 'Log in to see your real family here instead of the sample.', '📰 Bảng tin vòng này': '📰 This circle\'s feed', '🔗 Mời vào vòng': '🔗 Invite to this circle', '💬 Nhóm chat vòng này': '💬 This circle\'s group chat',
     'Phiên đăng nhập đã hết, bạn đăng nhập lại nhé.': 'Your session expired, please log in again.'
   };
   function lang() { return (Y.S && Y.S.lang) || 'vi'; }
@@ -429,7 +429,7 @@
     var ms = accepted().filter(function (m) { return m.circle === c || (c === 'clan' && m.circle === 'family'); });
     d.innerHTML = head + (ms.length ? '<div class="mx-strip">' + ms.map(function (m) { return '<button data-mxu="' + m.user.id + '">' + av(m.user, 48) + '<span class="n">' + esc(m.user.name) + '</span></button>'; }).join('') + '</div>'
       : '<p class="mx-mut mx-small">' + L('Chưa có ai trong vòng này. Mời người thân để thấy nhau ở đây.') + '</p>') +
-      '<div class="mx-row"><button class="mx-btn sm ghost" data-mxringfeed="' + c + '">' + L('📰 Bảng tin vòng này') + '</button><button class="mx-btn sm" data-share="' + c + '">' + L('🔗 Mời vào vòng') + '</button></div>';
+      '<div class="mx-row">' + (ms.length ? '<button class="mx-btn sm" data-mxringchat="' + c + '">' + L('💬 Nhóm chat vòng này') + '</button>' : '') + '<button class="mx-btn sm ghost" data-mxringfeed="' + c + '">' + L('📰 Bảng tin vòng này') + '</button><button class="mx-btn sm" data-share="' + c + '">' + L('🔗 Mời vào vòng') + '</button></div>';
   }
 
   /* ------------------------------------------------------------ bảng tin ở trang chủ */
@@ -608,6 +608,8 @@
     var u = e.target.closest('[data-mxu]'); if (u) { if (!needLogin()) openProfile(u.dataset.mxu); return; }
     var bd = e.target.closest('[data-mxbday]'); if (bd) { var nb = nameOf(bd.dataset.mxbday); openThread(bd.dataset.mxbday, false, L('Chúc mừng sinh nhật {x}! 🎂 Chúc {x} luôn mạnh khỏe và vui vẻ.', { x: nb })); return; }
     var qt = e.target.closest('[data-mxquiet]'); if (qt) { openThread(qt.dataset.mxquiet, false, L('Lâu rồi không hỏi thăm, {x} dạo này khỏe không?', { x: nameOf(qt.dataset.mxquiet) })); return; }
+    var rc = e.target.closest('[data-mxringchat]');
+    if (rc) { busy(rc, true); try { var g = await A.post('/groups/ring', { circle: rc.dataset.mxringchat, name: cn(rc.dataset.mxringchat) }); openGroup(g.id); } catch (x) { err(x); } busy(rc, false); return; }
     var rf = e.target.closest('[data-mxringfeed]');
     if (rf) { feedF = rf.dataset.mxringfeed; Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 80); return; }
     var sh = e.target.closest('[data-share]'); if (sh && !sh.onclick && sh.closest('#mxRing')) { shareInvite(sh.dataset.share, sh); return; }
@@ -952,7 +954,7 @@
     if (k === 'login') return openLogin();
     if (k === 'feed') { if (Y.view !== 'home') Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 60); }
   }
-  window.MXH = { open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, refresh: function () { refreshMe(); rerenderFeed(true); } };
+  window.MXH = { open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, refresh: function () { refreshMe(); rerenderFeed(true); } };
 
   /* ------------------------------------------------------------ CSS (file riêng mxh.css) */
   var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = new URL('mxh.css', HERE).href; document.head.appendChild(lk);

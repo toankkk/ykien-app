@@ -305,7 +305,13 @@
     'html.gp-hide #main{filter:blur(18px)}@media print{html.gp-priv body{display:none!important}}';
   document.head.appendChild(css);
 
-  window.GP = { L: L, invite: invite, sync: syncAll };
+  /* Ô "Chat cả họ": nhóm chat thật của mọi người trong gia phả */
+  async function chat(c) {
+    try { var mo = document.querySelector('#modal.on'); if (mo) mo.classList.remove('on'); } catch (e) {}
+    if (!c.srv) { if (!(await upload(c))) return; }
+    try { var g = await A.post('/trees/' + c.srv + '/group'); M.openGroup(g.id); } catch (e) { err(e); }
+  }
+  window.GP = { L: L, invite: invite, sync: syncAll, chat: chat };
   A.on(function () { if (A.token()) { if (pending) showInvite(pending); pullMine(); } });
   readInvite(); pullMine();
 })();
