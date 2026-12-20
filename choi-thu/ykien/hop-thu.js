@@ -32,20 +32,60 @@
     'Tuổi 30 là lúc…': 'Thirty is when…', 'Hôm nay con lấy chồng/vợ. Điều bố/mẹ mong nhất là…': 'Today you get married. What I wish most is…',
     'Khi hai vợ chồng giận nhau, hãy nhớ…': 'When you two are angry with each other, remember…', 'Người mình thương cần mình nhất khi…': 'The ones you love need you most when…',
     'Những điều bố/mẹ đã học được, mong con biết sớm hơn…': 'Things I learned that I hope you learn sooner…', 'Chúc mừng sinh nhật! Hôm nay…': 'Happy birthday! Today…', 'Viết điều bạn muốn gửi gắm…': 'Write what you want to tell them…',
-    'Khi vợ chồng con cãi nhau': 'When you and your partner quarrel', 'Khi con thấy lạc lối': 'When you feel lost'
+    'Khi vợ chồng con cãi nhau': 'When you and your partner quarrel', 'Khi con thấy lạc lối': 'When you feel lost',
+    'Bản thân': 'Myself', 'Gia đình': 'Family', 'Họ hàng': 'Relatives', 'Bạn thân': 'Close friends', 'Đồng nghiệp': 'Colleagues', 'Thế giới': 'World', 'Gửi tới': 'Send to',
+    '🌍 Thế giới': '🌍 World', 'Thư gửi chính mình': 'Letter to myself', 'Gửi thế giới': 'To the world',
+    'Thông điệp gửi thế giới sẽ công khai cho mọi người vào ngày mở.': 'Messages to the world become public to everyone on the opening day.',
+    'Chưa có thông điệp nào tới ngày mở. Hãy là người đầu tiên gửi thông điệp cho thế giới 10 năm sau!': 'No messages have opened yet. Be the first to send a message to the world 10 years from now!',
+    '📬 Năm {y}: {n} thông điệp đang chờ mở': '📬 {y}: {n} messages waiting to open', 'Gửi tương lai': 'Letters to the future',
+    'Viết cho chính mình: mục tiêu, mình 5 năm nữa, khi mình nản…': 'Write to yourself: goals, you in 5 years, when you feel down…',
+    'Gửi thông điệp cho thế giới 10 năm sau: nhiều cây xanh hơn, hòa bình hơn…': 'Send a message to the world 10 years from now: greener, more peaceful…',
+    'Viết thư cho người trong vòng này, hẹn ngày mới được mở.': 'Write to people in this circle, to be opened on a chosen day.',
+    'Mục tiêu của mình': 'My goals', 'Mình 5 năm nữa': 'Me in 5 years', 'Khi mình nản': 'When I feel down', 'Sinh nhật mình': 'My birthday', 'Gửi con cháu đời sau': 'To future generations', 'Ngày giỗ': 'Memorial day', 'Tết sum họp': 'Tet reunion',
+    'Tình bạn 10 năm': 'Friendship in 10 years', 'Ngày ra trường': 'Graduation day', 'Ngày cưới của bạn': 'Your wedding day', 'Khi bạn buồn': 'When you are sad', 'Khi dự án xong': 'When the project is done', 'Khi chia tay công ty': 'When leaving the company', 'Ngày thành công': 'Day of success',
+    'Nhiều cây xanh hơn': 'More trees', 'Hòa bình': 'Peace', 'Ước mơ cho thế giới': 'Dreams for the world'
+
   };
   function lang() { return (Y.S && Y.S.lang) || 'vi'; }
   function L(s, p) { var r = lang() === 'vi' ? s : (EN[s] || s); if (p) for (var k in p) r = r.split('{' + k + '}').join(p[k]); return r; }
-  var TOP = {
+  var FAM = {
     '18': ['🎂', 'Tuổi 18', 'Gửi con tuổi 18', 'Khi con đọc thư này, con đã 18 tuổi. Bố/mẹ muốn con biết rằng…', 'date', ''],
     '30': ['🧭', 'Tuổi 30', 'Gửi con tuổi 30', 'Tuổi 30 là lúc…', 'date', ''],
     cuoi: ['💍', 'Ngày cưới', 'Gửi con ngày cưới', 'Hôm nay con lấy chồng/vợ. Điều bố/mẹ mong nhất là…', 'need', 'Ngày cưới'],
     caunhau: ['🤝', 'Khi vợ chồng cãi nhau', 'Mở khi vợ chồng cãi nhau', 'Khi hai vợ chồng giận nhau, hãy nhớ…', 'need', 'Khi vợ chồng con cãi nhau'],
     baove: ['🛡️', 'Bảo vệ người mình thương', 'Để bảo vệ người con thương', 'Người mình thương cần mình nhất khi…', 'need', ''],
     kinhnghiem: ['📖', 'Kinh nghiệm sống', 'Những điều bố mẹ đã học được', 'Những điều bố/mẹ đã học được, mong con biết sớm hơn…', 'need', 'Khi con thấy lạc lối'],
-    sinhnhat: ['🎁', 'Sinh nhật', 'Chúc mừng sinh nhật', 'Chúc mừng sinh nhật! Hôm nay…', 'date', ''],
-    other: ['✍️', 'Chủ đề khác', '', 'Viết điều bạn muốn gửi gắm…', 'date', '']
+    sinhnhat: ['🎁', 'Sinh nhật', 'Chúc mừng sinh nhật', 'Chúc mừng sinh nhật! Hôm nay…', 'date', '']
   };
+  var OTHER = ['✍️', 'Chủ đề khác', '', 'Viết điều bạn muốn gửi gắm…', 'date', ''];
+  var CIRC = {
+    self: { ic: '🌱', n: 'Bản thân', t: {
+      muctieu: ['🎯', 'Mục tiêu của mình', 'Mục tiêu của mình', 'Đến ngày này, mình mong đã làm được…', 'date', ''],
+      nam5: ['🌱', 'Mình 5 năm nữa', 'Gửi mình 5 năm nữa', 'Chào mình của 5 năm sau, bây giờ mình đang…', 'date', ''],
+      khinan: ['💪', 'Khi mình nản', 'Mở khi mình muốn bỏ cuộc', 'Nếu đang đọc thư này, chắc mình đang mệt. Hãy nhớ…', 'need', 'Khi mình muốn bỏ cuộc'],
+      sn: ['🎂', 'Sinh nhật mình', 'Gửi mình ngày sinh nhật', 'Chúc mừng sinh nhật mình! Một năm qua…', 'date', ''] } },
+    family: { ic: '🏡', n: 'Gia đình', t: FAM },
+    clan: { ic: '🌳', n: 'Họ hàng', t: {
+      chauchat: ['📜', 'Gửi con cháu đời sau', 'Gửi con cháu đời sau', 'Gửi các cháu, khi các cháu đọc thư này…', 'date', ''],
+      gio: ['🕯️', 'Ngày giỗ', 'Nhân ngày giỗ', 'Nhân ngày giỗ ông bà, con cháu nhớ…', 'date', ''],
+      tet: ['🧧', 'Tết sum họp', 'Gửi cả họ dịp Tết', 'Tết này cả họ sum họp…', 'date', ''] } },
+    friends: { ic: '💛', n: 'Bạn thân', t: {
+      tinhban: ['🤝', 'Tình bạn 10 năm', 'Gửi bạn 10 năm nữa', '10 năm nữa, mong hai đứa mình vẫn…', 'date', ''],
+      ratruong: ['🎓', 'Ngày ra trường', 'Gửi bạn ngày ra trường', 'Hôm nay ra trường rồi…', 'date', ''],
+      cuoiban: ['💍', 'Ngày cưới của bạn', 'Gửi bạn ngày cưới', 'Hôm nay bạn lấy chồng/vợ…', 'need', 'Ngày cưới của bạn'],
+      khibuon: ['🫂', 'Khi bạn buồn', 'Mở khi bạn buồn', 'Nếu bạn đang buồn, nhớ là luôn có mình…', 'need', 'Khi bạn thấy buồn'] } },
+    colleagues: { ic: '👔', n: 'Đồng nghiệp', t: {
+      duan: ['🚀', 'Khi dự án xong', 'Mở khi dự án hoàn thành', 'Nếu đang đọc thư này, dự án đã xong rồi…', 'need', 'Khi dự án hoàn thành'],
+      chiatay: ['👋', 'Khi chia tay công ty', 'Mở ngày chia tay', 'Cảm ơn những ngày làm việc cùng nhau…', 'need', 'Ngày bạn rời công ty'],
+      thanhcong: ['🏆', 'Ngày thành công', 'Gửi đội ngày thành công', 'Đến ngày này, mong cả đội đã…', 'date', ''] } },
+    world: { ic: '🌍', n: 'Thế giới', t: {
+      cayxanh: ['🌳', 'Nhiều cây xanh hơn', 'Thế giới xanh hơn', '10 năm nữa, mình mong thế giới có nhiều cây xanh hơn…', 'date', ''],
+      hoabinh: ['🕊️', 'Hòa bình', 'Thế giới hòa bình', 'Mình mong 10 năm nữa thế giới…', 'date', ''],
+      uocmo: ['💡', 'Ước mơ cho thế giới', 'Ước mơ của mình cho thế giới', 'Ước mơ của mình cho thế giới là…', 'date', ''] } }
+  };
+  var TOP = { other: OTHER };
+  Object.keys(CIRC).forEach(function (k) { CIRC[k].t.other = OTHER; Object.keys(CIRC[k].t).forEach(function (x) { TOP[x] = TOP[x] || CIRC[k].t[x]; }); });
+  var R2C = { s: 'self', f: 'family', c: 'clan', b: 'friends', w: 'colleagues', g: 'world' };
   function err(e) { toast((e && e.message) || 'Error'); }
   function dmy(s) { if (!s) return ''; var p = String(s).slice(0, 10).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
   function dLocal(d) { d = new Date(d); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); }
@@ -65,20 +105,28 @@
   function tomorrow(add) { var d = new Date(Date.now() + 7 * 36e5); d.setUTCDate(d.getUTCDate() + 1); if (add) d.setUTCFullYear(d.getUTCFullYear() + add); return d.toISOString().slice(0, 10); }
 
   /* ---------------------------------------------------------------- danh sách */
-  var tab = 'in', data = null;
-  async function openList(t, keep) {
+  var tab = 'in', data = null, defCircle = 'family', worldD = null;
+  async function openList(t, keep, circle) {
     if (M.needLogin()) return;
+    if (circle) defCircle = circle;
     if (t) tab = t;
     var b = M.sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('💌 Hộp thư thời gian'), id: 'ht', keep: keep });
-    try { data = await A.get('/capsules'); } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; return; }
+    try { data = await A.get('/capsules'); if (tab === 'world') worldD = await A.get('/capsules/world'); } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; return; }
     paint(b);
   }
   function paint(b) {
     var list = tab === 'in' ? data.received : data.sent;
     b.innerHTML = '<p class="mx-mut mx-small">' + L('Viết thư cho người thân, hẹn ngày mới được mở: tuổi 18 của con, ngày cưới, khi vợ chồng cãi nhau…') + '</p>' +
       '<button class="mx-btn" data-htnew style="width:100%">' + L('✍️ Viết thư mới') + '</button>' +
-      '<div class="ht-tabs"><button data-httab="in" class="' + (tab === 'in' ? 'on' : '') + '">' + L('Thư cho tôi') + ' (' + data.received.length + ')</button><button data-httab="out" class="' + (tab === 'out' ? 'on' : '') + '">' + L('Thư tôi viết') + ' (' + data.sent.length + ')</button></div>' +
-      (list.length ? list.map(item).join('') : '<p class="mx-mut">' + (tab === 'in' ? L('Chưa có thư nào cho bạn.') : L('Bạn chưa viết thư nào. Viết cho con, cho vợ/chồng, cho bố mẹ một lá thư để mở sau này nhé.')) + '</p>');
+      '<div class="ht-tabs"><button data-httab="in" class="' + (tab === 'in' ? 'on' : '') + '">' + L('Thư cho tôi') + ' (' + data.received.length + ')</button><button data-httab="out" class="' + (tab === 'out' ? 'on' : '') + '">' + L('Thư tôi viết') + ' (' + data.sent.length + ')</button><button data-httab="world" class="' + (tab === 'world' ? 'on' : '') + '">' + L('🌍 Thế giới') + '</button></div>' +
+      (tab === 'world' ? worldHtml() : list.length ? list.map(item).join('') : '<p class="mx-mut">' + (tab === 'in' ? L('Chưa có thư nào cho bạn.') : L('Bạn chưa viết thư nào. Viết cho con, cho vợ/chồng, cho bố mẹ một lá thư để mở sau này nhé.')) + '</p>');
+  }
+  function worldHtml() {
+    if (!worldD) return '<p class="mx-mut">' + L('Đang tải…') + '</p>';
+    return '<p class="mx-mut mx-small">' + L('Thông điệp gửi thế giới sẽ công khai cho mọi người vào ngày mở.') + '</p>' +
+      worldD.sealed.map(function (s) { return '<div class="ht-seald">' + esc(L('📬 Năm {y}: {n} thông điệp đang chờ mở', { y: s.year, n: s.n })) + '</div>'; }).join('') +
+      (worldD.opened.length ? worldD.opened.map(function (c) { var t = TOP[c.topic] || OTHER; return '<div class="ht-item"><div class="ht-env">' + t[0] + '</div><div class="ht-b"><b>' + esc(c.title || L(t[1])) + '</b><small>' + esc(L('Từ {x}', { x: (c.from && c.from.name) || '' })) + ' · ' + esc(L('Viết ngày {d}', { d: dLocal(c.createdAt) })) + '</small><p class="ht-wtext">' + esc(c.text || '') + '</p></div></div>'; }).join('')
+        : '<p class="mx-mut">' + L('Chưa có thông điệp nào tới ngày mở. Hãy là người đầu tiên gửi thông điệp cho thế giới 10 năm sau!') + '</p>');
   }
   function status(c) {
     if (c.openedAt) return '✅ ' + L('Đã mở {d}', { d: dLocal(c.openedAt) });
@@ -86,15 +134,20 @@
     return L('🔒 Mở ngày {d}', { d: dmy(c.openAt) }) + (c.openable ? '' : ' · ' + L('còn {x}', { x: left(c.openAt) }));
   }
   function item(c) {
-    var t = TOP[c.topic] || TOP.other, who = c.sent ? L('Gửi {x}', { x: (c.to && c.to.name) || c.toName || '?' }) : L('Từ {x}', { x: (c.from && c.from.name) || '' });
+    var t = TOP[c.topic] || OTHER, self = c.circle === 'self';
+    var who = self ? L('Thư gửi chính mình') : c.circle === 'world' ? L('Gửi thế giới') : c.sent ? L('Gửi {x}', { x: (c.to && c.to.name) || c.toName || '?' }) : L('Từ {x}', { x: (c.from && c.from.name) || '' });
+    who = (CIRC[c.circle] ? CIRC[c.circle].ic + ' ' : '') + who;
     var btns = '';
-    if (c.sent) {
+    if (self) {
+      btns = (c.openedAt ? '<button class="mx-btn sm ghost" data-htview="' + c.id + '">' + L('Đọc lại') + '</button>' : c.openable ? '<button class="mx-btn sm" data-htopen="' + c.id + '">💌 ' + L('Mở thư') + '</button>' : '') +
+        (c.openedAt ? '' : '<button class="mx-btn sm ghost" data-htedit="' + c.id + '">' + L('Sửa') + '</button><button class="mx-btn sm ghost" data-htdel="' + c.id + '">' + L('Xóa') + '</button>');
+    } else if (c.sent) {
       btns = '<button class="mx-btn sm ghost" data-htview="' + c.id + '">' + L('Xem lại') + '</button>' + (c.openedAt ? '' : '<button class="mx-btn sm ghost" data-htedit="' + c.id + '">' + L('Sửa') + '</button><button class="mx-btn sm ghost" data-htdel="' + c.id + '">' + L('Xóa') + '</button>') +
-        (!c.to && !c.openedAt ? '<button class="mx-btn sm" data-htlink="' + c.id + '">' + L('Gắn tài khoản') + '</button>' : '');
+        (!c.to && !c.openedAt && c.circle !== 'world' ? '<button class="mx-btn sm" data-htlink="' + c.id + '">' + L('Gắn tài khoản') + '</button>' : '');
     } else if (c.openedAt) btns = '<button class="mx-btn sm ghost" data-htview="' + c.id + '">' + L('Đọc lại') + '</button>';
     else if (c.openable) btns = '<button class="mx-btn sm" data-htopen="' + c.id + '">💌 ' + L('Mở thư') + '</button>';
-    var cls = !c.sent && c.openable && !c.openedAt ? ' ready' : (!c.openable ? ' locked' : '');
-    return '<div class="ht-item' + cls + '"><div class="ht-env">' + t[0] + '</div><div class="ht-b"><b>' + esc(c.title || L(t[1])) + '</b><small>' + esc(who) + (c.sent && !c.to ? ' · ' + L('Chưa gắn tài khoản') : '') + (c.sent && c.secret ? ' · ' + L('🤫 Bí mật đến ngày mở') : '') + '</small>' +
+    var cls = (!c.sent || self) && c.openable && !c.openedAt ? ' ready' : (!c.openable ? ' locked' : '');
+    return '<div class="ht-item' + cls + '"><div class="ht-env">' + t[0] + '</div><div class="ht-b"><b>' + esc(c.title || L(t[1])) + '</b><small>' + esc(who) + (c.sent && !c.to && c.circle !== 'world' ? ' · ' + L('Chưa gắn tài khoản') : '') + (c.sent && c.secret ? ' · ' + L('🤫 Bí mật đến ngày mở') : '') + '</small>' +
       '<small class="ht-st">' + esc(status(c)) + '</small>' + (c.thanks ? '<small class="ht-th">' + esc(L('Lời cảm ơn: "{x}"', { x: c.thanks })) + '</small>' : '') + '<div class="mx-row">' + btns + '</div></div></div>';
   }
 
@@ -102,42 +155,54 @@
   var rec = null, audio = null;
   async function people() {
     var l = await A.get('/links'), seen = {}, out = [];
-    (l.members || []).forEach(function (m) { if (m.status === 'accepted' && !seen[m.user.id]) { seen[m.user.id] = 1; out.push(m.user); } });
+    (l.members || []).forEach(function (m) {
+      if (m.status !== 'accepted') return;
+      if (!seen[m.user.id]) { seen[m.user.id] = { id: m.user.id, name: m.user.name, cs: [] }; out.push(seen[m.user.id]); }
+      seen[m.user.id].cs.push(m.circle);
+    });
     return out;
   }
-  async function compose(id) {
+  async function compose(id, circle) {
     if (M.needLogin()) return;
     var old = null, ps = [];
     var b = M.sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('✍️ Viết thư mới').replace('✍️ ', ''), id: 'htc:' + (id || '') });
     try { ps = await people(); if (id) old = await A.get('/capsules/' + id); } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; return; }
     audio = old && old.audio ? old.audio : null; stopRec(false);
-    var topic = (old && old.topic) || '18', t = TOP[topic];
-    var toSel = old ? (old.to ? old.to.id : '_') : (ps[0] ? ps[0].id : '_');
+    var cir = (old && old.circle) || circle || defCircle || 'family'; if (!CIRC[cir]) cir = 'family';
+    var tops = CIRC[cir].t, topic = (old && old.topic) || Object.keys(tops)[0], t = TOP[topic] || OTHER;
+    var inCir = function (p) { return p.cs.indexOf(cir) >= 0 || (cir === 'clan' && p.cs.indexOf('family') >= 0); };
+    var ps2 = ps.filter(inCir).concat(ps.filter(function (p) { return !inCir(p); }));
+    var toSel = old ? (old.to ? old.to.id : '_') : (ps.filter(inCir)[0] ? ps.filter(inCir)[0].id : '_');
+    var who = cir === 'self' || cir === 'world';
     b.innerHTML = '<form class="mx-form ht-form" id="htF">' +
-      '<label>' + L('Người nhận') + '<select name="to">' + ps.map(function (p) { return '<option value="' + esc(p.id) + '"' + (toSel === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') +
+      '<p class="mx-lbl">' + L('Gửi tới') + '</p><div class="ht-chips ht-cir">' + Object.keys(CIRC).map(function (k) { return '<button type="button" data-cir="' + k + '" class="' + (k === cir ? 'on' : '') + '"' + (old ? ' disabled' : '') + '>' + CIRC[k].ic + ' ' + esc(L(CIRC[k].n)) + '</button>'; }).join('') + '</div>' +
+      (cir === 'world' ? '<p class="mx-mut mx-small">🌍 ' + L('Thông điệp gửi thế giới sẽ công khai cho mọi người vào ngày mở.') + '</p>' : '') +
+      '<label' + (who ? ' hidden' : '') + '>' + L('Người nhận') + '<select name="to">' + ps2.map(function (p) { return '<option value="' + esc(p.id) + '"' + (toSel === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') +
       '<option value="_"' + (toSel === '_' ? ' selected' : '') + '>' + L('✍️ Người chưa có tài khoản (ghi tên)') + '</option></select></label>' +
-      '<label class="ht-name"' + (toSel === '_' ? '' : ' hidden') + '><input name="toName" maxlength="60" placeholder="' + esc(L('Tên người nhận, ví dụ: Bé Na')) + '" value="' + esc(old && !old.to ? old.toName : '') + '"></label>' +
-      '<p class="mx-lbl">' + L('Chủ đề') + '</p><div class="ht-chips">' + Object.keys(TOP).map(function (k) { return '<button type="button" data-tp="' + k + '" class="' + (k === topic ? 'on' : '') + '">' + TOP[k][0] + ' ' + esc(L(TOP[k][1])) + '</button>'; }).join('') + '</div>' +
+      '<label class="ht-name"' + (toSel === '_' && !who ? '' : ' hidden') + '><input name="toName" maxlength="60" placeholder="' + esc(L('Tên người nhận, ví dụ: Bé Na')) + '" value="' + esc(old && !old.to ? old.toName : '') + '"></label>' +
+      '<p class="mx-lbl">' + L('Chủ đề') + '</p><div class="ht-chips">' + Object.keys(tops).map(function (k) { return '<button type="button" data-tp="' + k + '" class="' + (k === topic ? 'on' : '') + '">' + tops[k][0] + ' ' + esc(L(tops[k][1])) + '</button>'; }).join('') + '</div>' +
       '<label>' + L('Tiêu đề') + '<input name="title" maxlength="120" value="' + esc(old ? old.title : L(t[2])) + '"></label>' +
       '<label>' + L('Nội dung thư') + '<textarea name="text" rows="8" maxlength="8000" placeholder="' + esc(L(t[3])) + '">' + esc(old ? old.text || '' : '') + '</textarea></label>' +
       '<div class="ht-voice"></div>' +
       '<p class="mx-lbl">' + L('Khi nào được mở?') + '</p>' +
-      '<label class="ht-rad"><input type="radio" name="mode" value="date"> ' + L('Đến ngày') + '</label>' +
+      '<label class="ht-rad"' + (cir === 'world' ? ' hidden' : '') + '><input type="radio" name="mode" value="date"> ' + L('Đến ngày') + '</label>' +
       '<div class="ht-date"><input type="date" name="openAt" min="' + tomorrow() + '" value="' + esc((old && old.openAt) || tomorrow(1)) + '"><div class="mx-row"><button type="button" class="mx-btn sm ghost" data-add="1">' + L('+1 năm') + '</button><button type="button" class="mx-btn sm ghost" data-add="5">' + L('+5 năm') + '</button><button type="button" class="mx-btn sm ghost" data-add="10">' + L('+10 năm') + '</button></div>' +
-      '<label class="ht-rad mx-small"><input type="checkbox" name="secret"' + (old && old.secret ? ' checked' : '') + '> ' + L('Giữ bí mật: người nhận không biết có thư cho tới ngày mở') + '</label></div>' +
-      '<label class="ht-rad"><input type="radio" name="mode" value="need"> ' + L('Khi cần (người nhận mở lúc nào cũng được)') + '</label>' +
+      '<label class="ht-rad mx-small"' + (who ? ' hidden' : '') + '><input type="checkbox" name="secret"' + (old && old.secret ? ' checked' : '') + '> ' + L('Giữ bí mật: người nhận không biết có thư cho tới ngày mở') + '</label></div>' +
+      '<label class="ht-rad"' + (cir === 'world' ? ' hidden' : '') + '><input type="radio" name="mode" value="need"> ' + L('Khi cần (người nhận mở lúc nào cũng được)') + '</label>' +
       '<div class="ht-need"><input name="hint" maxlength="120" placeholder="' + esc(L('Nên mở khi…')) + '" value="' + esc(old ? old.hint : L(t[5])) + '"></div>' +
       '<p class="mx-mut mx-small">🔐 ' + L('Chỉ người nhận mới mở được thư. Bạn sửa hoặc xóa được trước khi thư được mở.') + '</p>' +
       '<button class="mx-btn" style="width:100%">' + (old ? L('Lưu thay đổi') : L('Gửi thư')) + '</button></form>';
     var f = $('#htF', b);
-    f.mode.value = old ? old.mode : t[4];
+    f.mode.value = old ? old.mode : cir === 'world' ? 'date' : t[4];
+    if (!old && cir === 'world') f.openAt.value = (function () { var d = new Date(Date.now() + 7 * 36e5); d.setUTCFullYear(d.getUTCFullYear() + 10); return d.toISOString().slice(0, 10); })();
     function modeUi() { $('.ht-date', f).hidden = f.mode.value !== 'date'; $('.ht-need', f).hidden = f.mode.value !== 'need'; }
     modeUi(); paintVoice(f);
     f.addEventListener('change', function (e) { if (e.target.name === 'mode') modeUi(); if (e.target.name === 'to') $('.ht-name', f).hidden = f.to.value !== '_'; });
     f.addEventListener('click', function (e) {
-      var tp = e.target.closest('[data-tp]'), ad = e.target.closest('[data-add]');
+      var tp = e.target.closest('[data-tp]'), ad = e.target.closest('[data-add]'), cb = e.target.closest('[data-cir]');
+      if (cb && !old && cb.dataset.cir !== cir) { defCircle = cb.dataset.cir; compose(null, cb.dataset.cir); return; }
       if (tp) {
-        var prev = TOP[topic]; topic = tp.dataset.tp; var nt = TOP[topic];
+        var prev = tops[topic] || OTHER; topic = tp.dataset.tp; var nt = tops[topic] || OTHER;
         f.querySelectorAll('[data-tp]').forEach(function (x) { x.classList.toggle('on', x === tp); });
         if (!f.title.value || f.title.value === L(prev[2])) f.title.value = L(nt[2]);
         f.text.placeholder = L(nt[3]);
@@ -150,8 +215,8 @@
     f.onsubmit = async function (e) {
       e.preventDefault();
       if (rec) stopRec(true);
-      var body = { topic: topic, title: f.title.value, text: f.text.value, mode: f.mode.value, openAt: f.mode.value === 'date' ? f.openAt.value : null, hint: f.hint.value, secret: f.secret.checked, audio: audio };
-      if (f.to.value === '_') body.toName = f.toName.value; else body.toId = f.to.value;
+      var body = { circle: cir, topic: topic, title: f.title.value, text: f.text.value, mode: f.mode.value, openAt: f.mode.value === 'date' ? f.openAt.value : null, hint: f.hint.value, secret: f.secret.checked, audio: audio };
+      if (!who) { if (f.to.value === '_') body.toName = f.toName.value; else body.toId = f.to.value; }
       var bt = $('button:not([type])', f) || f.querySelector('.mx-btn:last-child'); M.busy(bt, true);
       try {
         if (old) await A.patch('/capsules/' + old.id, body); else await A.post('/capsules', body);
@@ -237,9 +302,13 @@
     var x = e.target.closest('[data-ht],[data-htnew],[data-httab],[data-htopen],[data-htview],[data-htedit],[data-htdel],[data-htlink]');
     if (!x) return;
     e.preventDefault();
-    if (x.hasAttribute('data-ht')) return openList(x.dataset.ht === 'new' ? null : x.dataset.ht || null);
-    if (x.hasAttribute('data-htnew')) return compose();
-    if (x.hasAttribute('data-httab')) { tab = x.dataset.httab; var b = $('#mxSheet .mx-body'); if (b && data) paint(b); return; }
+    if (x.hasAttribute('data-ht')) {
+      var v = x.dataset.ht || 'in';
+      if (v.indexOf('c:') === 0) { var cc = v.slice(2); return openList(cc === 'world' ? 'world' : cc === 'self' ? 'in' : 'out', false, cc); }
+      return openList(v === 'new' ? null : v);
+    }
+    if (x.hasAttribute('data-htnew')) return compose(null, defCircle);
+    if (x.hasAttribute('data-httab')) { tab = x.dataset.httab; if (tab === 'world') { worldD = null; A.get('/capsules/world').then(function (w) { worldD = w; var bb = $('#mxSheet .mx-body'); if (bb && tab === 'world') paint(bb); }, err); } var b = $('#mxSheet .mx-body'); if (b && data) paint(b); return; }
     if (x.hasAttribute('data-htedit')) return compose(x.dataset.htedit);
     try {
       if (x.hasAttribute('data-htopen')) { M.busy(x, true); var c = await A.post('/capsules/' + x.dataset.htopen + '/open'); M.busy(x, false); letter(c, true); openList('in', true); return; }
@@ -260,12 +329,21 @@
     d.innerHTML = '<span class="ht-env">💌</span><span><b>' + L('💌 Hộp thư thời gian').replace('💌 ', '') + '</b><small>' + L('Viết thư cho người thân, hẹn ngày mới được mở: tuổi 18 của con, ngày cưới, khi vợ chồng cãi nhau…') + '</small></span><button class="mx-btn sm" data-ht="in">' + L('Viết thư') + '</button>';
     hc.after(d);
   }
-  new MutationObserver(card).observe(document.body, { childList: true, subtree: true });
+  /* ô "Gửi tương lai" trong màn Bản thân và Thế giới (các vòng khác có nút trong khung người thân) */
+  function ringCard() {
+    var v = Y.view, c = v === 'self' ? 'self' : (v === 'dream' && Y.arg === 'g') || /^tg/.test(v || '') ? 'world' : null, m = $('#main');
+    if (!c || !m || $('#htRing', m)) return;
+    var d = document.createElement('div'); d.id = 'htRing'; d.className = 'ht-card';
+    d.innerHTML = '<span class="ht-env">💌</span><span><b>' + L('Gửi tương lai') + '</b><small>' + (c === 'self' ? L('Viết cho chính mình: mục tiêu, mình 5 năm nữa, khi mình nản…') : L('Gửi thông điệp cho thế giới 10 năm sau: nhiều cây xanh hơn, hòa bình hơn…')) + '</small></span><button class="mx-btn sm" data-ht="c:' + c + '">' + L('Viết thư') + '</button>';
+    var band = $('.rband', m); band ? band.after(d) : m.prepend(d);
+  }
+  new MutationObserver(function () { card(); ringCard(); }).observe(document.body, { childList: true, subtree: true });
   window.HT = { open: openList, compose: compose };
   var css = document.createElement('style');
   css.textContent = '.ht-card{display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,#fff5e6,#fde8ef);color:#5a2a1a;border-radius:18px;padding:12px 14px;margin:0 0 12px}.ht-card span:nth-child(2){flex:1}.ht-card small{display:block;opacity:.8;margin-top:2px;font-size:12.5px}.ht-card .mx-btn{margin:0;flex:none}.ht-env{font-size:30px;line-height:1}' +
     '.ht-tabs{display:flex;gap:6px;margin:12px 0}.ht-tabs button{flex:1;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:99px;padding:9px;font:600 14px inherit;cursor:pointer}.ht-tabs button.on{background:var(--ink);color:var(--bg)}' +
     '.ht-item{display:flex;gap:12px;background:var(--bg2);border-radius:16px;padding:12px;margin-bottom:8px}.ht-item.ready{background:linear-gradient(135deg,#fff1d6,#ffe1e8);color:#4a2412}.ht-item.locked .ht-env{filter:grayscale(.4)}.ht-b{flex:1;min-width:0}.ht-b b{display:block}.ht-b small{display:block;opacity:.8;margin-top:2px}.ht-st{font-weight:600}.ht-th{font-style:italic}.ht-b .mx-row{flex-wrap:wrap;gap:6px;margin-top:6px}.ht-b .mx-btn{margin:0}' +
+    '.ht-seald{background:var(--bg2);border-radius:12px;padding:10px 12px;margin-bottom:6px;font-weight:600}.ht-wtext{white-space:pre-wrap;margin:6px 0 0}.ht-form label[hidden],.ht-form .ht-rad[hidden]{display:none}.ht-chips button:disabled{opacity:.5}.ht-cir button.on{background:var(--ink);border-color:var(--ink)}' +
     '.ht-chips{display:flex;flex-wrap:wrap;gap:6px}.ht-chips button{border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:99px;padding:7px 11px;font:13px inherit;cursor:pointer}.ht-chips button.on{background:var(--co);border-color:var(--co);color:#fff}' +
     '.ht-form .ht-rad{display:flex;gap:8px;align-items:center;margin-top:8px}.ht-form .ht-rad input{width:auto;margin:0}.ht-date,.ht-need{padding-left:26px}.ht-date[hidden],.ht-need[hidden],.ht-name[hidden]{display:none}.ht-date .mx-row{gap:6px;margin-top:6px}.ht-date .mx-btn{margin:0}.ht-voice{margin:10px 0}.ht-voice audio{width:100%}.ht-recon{background:#e5484d}' +
     '.ht-ov{position:fixed;inset:0;z-index:100003;background:rgba(30,20,10,.55);display:flex;align-items:center;justify-content:center;padding:14px}.ht-paper{position:relative;width:min(560px,100%);max-height:92vh;overflow:auto;background-color:#fffaf0;background-repeat:repeat;color:#3b2a1a;border-radius:10px;padding:76px 22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.4);font-family:Georgia,"Times New Roman",serif}' +

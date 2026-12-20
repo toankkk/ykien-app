@@ -432,7 +432,7 @@
     var ms = accepted().filter(function (m) { return m.circle === c || (c === 'clan' && m.circle === 'family'); });
     d.innerHTML = head + (ms.length ? '<div class="mx-strip">' + ms.map(function (m) { return '<button data-mxu="' + m.user.id + '">' + av(m.user, 48) + '<span class="n">' + esc(m.user.name) + '</span></button>'; }).join('') + '</div>'
       : '<p class="mx-mut mx-small">' + L('Chưa có ai trong vòng này. Mời người thân để thấy nhau ở đây.') + '</p>') +
-      '<div class="mx-row">' + (ms.length ? '<button class="mx-btn sm" data-mxringchat="' + c + '">' + L('💬 Nhóm chat vòng này') + '</button>' : '') + '<button class="mx-btn sm ghost" data-mxringfeed="' + c + '">' + L('📰 Bảng tin vòng này') + '</button><button class="mx-btn sm" data-share="' + c + '">' + L('🔗 Mời vào vòng') + '</button></div>';
+      '<div class="mx-row">' + (ms.length ? '<button class="mx-btn sm" data-mxringchat="' + c + '">' + L('💬 Nhóm chat vòng này') + '</button>' : '') + '<button class="mx-btn sm ghost" data-mxringfeed="' + c + '">' + L('📰 Bảng tin vòng này') + '</button><button class="mx-btn sm" data-share="' + c + '">' + L('🔗 Mời vào vòng') + '</button><button class="mx-btn sm ghost" data-ht="c:' + c + '">' + L('💌 Gửi tương lai') + '</button></div>';
   }
 
   /* ------------------------------------------------------------ bảng tin ở trang chủ */
@@ -1270,7 +1270,7 @@
     'Chưa có ngày nào trong 90 ngày tới.': 'Nothing in the next 90 days.', '📷 Album chung của nhà': '📷 Family shared album', '📷 Thêm ảnh': '📷 Add photo',
     'Ảnh gửi vào nhóm chat Gia đình tự vào đây, ai trong nhà cũng xem được.': 'Photos sent to the family chat appear here for everyone at home.', 'Album theo từng người (lưu trên máy này)': 'Albums by person (stored on this device)',
     'Đang làm lại để cả nhà cùng dùng thật': 'Being rebuilt so the whole family can use it for real', 'Tạm thời bạn bàn chuyện này trong nhóm chat Gia đình nhé.': 'For now, discuss this in the family chat.',
-    'Mời ít nhất 1 người vào vòng Gia đình trước nhé': 'Invite at least one person to your Family circle first'
+    'Mời ít nhất 1 người vào vòng Gia đình trước nhé': 'Invite at least one person to your Family circle first', '💌 Gửi tương lai': '💌 Letters to the future'
   });
   var famGid = null, peaceD = null, peaceAt = 0, evD = null, evAt = 0, albD = null, albAt = 0;
   function famN() { return (me && me.familyLinked) || 0; }
