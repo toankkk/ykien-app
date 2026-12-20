@@ -322,7 +322,7 @@
       if (su && (!su.name || su.name === 'Alex') && su.name !== me.user.name) { su.name = me.user.name; if (Y.view === 'home') Y.render(); }
       if (Date.now() - todayAt > 600000) { todayAt = Date.now(); todayD = await A.get('/today'); }
     } catch (e) { /* mất mạng: giữ nguyên */ }
-    paintBadges(); paintToday();
+    paintBadges(); paintToday(); paintHC(); loadPeace();
   }
   function poll() {
     clearTimeout(pollT);
@@ -350,6 +350,7 @@
     d = d || {};
     clearTimeout(liveT); liveT = setTimeout(refreshMe, 300);
     if (d.kind === 'call' && d.room) showRing(d);
+    if (d.type === 'peace') loadPeace(true);
     if (curChat && ((d.type === 'message' && curChat.id === 'th:' + d.from) || (d.type === 'group' && curChat.id === 'gr:' + d.groupId))) curChat.load();
     var sid = sheetId();
     if (d.type === 'notif') {
@@ -439,6 +440,7 @@
     var u = A.user();
     return '<section class="mx-feed" aria-label="' + esc(L('📰 Bảng tin người thân')) + '">' +
       '<div class="mx-fh"><h2>' + L('📰 Bảng tin người thân') + '</h2><button class="mx-lnk" data-mx="people">' + L('👥 Người thân') + badge(counts.i) + '</button></div>' +
+      '<div id="mxHC">' + hcHtml() + '</div>' +
       '<button class="mx-comp" data-mx="compose">' + (u ? av(u, 38) : '<span class="mx-av" style="width:38px;height:38px;background:#ccc">🙂</span>') + '<span>' + L('Chia sẻ một điều tốt hôm nay…') + '</span><i>📷</i></button>' +
       '<div class="mx-filt">' + [['all', L('✨ Tất cả')]].concat(CIR.map(function (c) { return [c.k, c.ic + ' ' + (c.k === 'self' ? L('Của tôi') : cn(c.k))]; })).map(function (x) {
         return '<button data-mxf="' + x[0] + '" class="' + (feedF === x[0] ? 'on' : '') + '">' + esc(x[1]) + '</button>';
@@ -816,7 +818,7 @@
     } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
   }
   function b64u(s) { var p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
-  async function enablePush(btn) {
+  async function enablePush(btn, quiet) {
     busy(btn, true);
     try {
       var perm = await Notification.requestPermission();
@@ -827,7 +829,7 @@
       var k = await A.get('/push/key');
       var sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k.publicKey) });
       await A.post('/push/subscribe', sub.toJSON());
-      localStorage.setItem('mxh-push', '1'); toast(L('Đã bật thông báo')); openNotifs(true);
+      localStorage.setItem('mxh-push', '1'); toast(L('Đã bật thông báo')); if (!quiet) openNotifs(true);
     } catch (x) { err(x); busy(btn, false); }
   }
 
@@ -1233,7 +1235,7 @@
   window.addEventListener('pagehide', endCall);
   /* có người gọi: hiện dải mời tham gia */
   var ringT = 0;
-  function hideRing() { var r = $('#mxRing'); if (r) r.remove(); clearTimeout(ringT); }
+  function hideRing() { var r = $('#mxCallRing'); if (r) r.remove(); clearTimeout(ringT); }
   async function showRing(d) {
     if (call || !d.room) return;
     hideRing();
@@ -1242,12 +1244,155 @@
       if (d.groupId) { var g = await A.get('/groups/' + d.groupId); var me = myId(); targets = g.members.map(function (u) { return u.id; }).filter(function (x) { return x !== me; }); who = g.group.name; }
       else { targets = [d.from]; var t = await A.get('/messages/' + d.from); who = t.user.name; }
     } catch (e) { return; }
-    var r = document.createElement('div'); r.id = 'mxRing'; r.className = 'mx-ring';
+    var r = document.createElement('div'); r.id = 'mxCallRing'; r.className = 'mx-callring';
     r.innerHTML = '<span>📹 ' + esc(L('{x} đang gọi video', { x: who })) + '</span><button class="mx-btn sm" data-r="join">' + L('Tham gia') + '</button><button class="mx-btn sm ghost" data-r="no">' + L('Bỏ qua') + '</button>';
     document.body.appendChild(r);
     r.onclick = function (e) { var b = e.target.closest('[data-r]'); if (!b) return; hideRing(); if (b.dataset.r === 'join') joinCall(d.room, targets); };
     ringT = setTimeout(hideRing, 60000);
   }
+
+  /* ------------------------------------------------------------ giữ chân (đánh giá lần 4, 20/12):
+     mở đầu "Mời 3 người thân", Bố mẹ bình an 1 chạm, Đố vui 8 giờ tối của cả nhà,
+     màn mẫu nối dữ liệu thật (Phòng gọi, Lịch giỗ, Album), ẩn Quỹ chung + Lịch chăm bố mẹ mẫu. */
+  Object.assign(EN, {
+    '🏡 Nhà mình trên Ýkiến: {n}/3 người': '🏡 Your family on Ýkiến: {n}/3 people', 'Mời người thân vào vòng Gia đình': 'Invite family members to your Family circle',
+    '🔗 Mời qua Zalo': '🔗 Invite via Zalo', 'Thêm ngày sinh để cả nhà nhớ chúc': 'Add your birthday so family remembers', 'Thêm': 'Add',
+    'Bật thông báo khi người thân nhắn': 'Turn on notifications for family messages', 'Bật': 'Turn on', 'Để sau': 'Later',
+    'Khi có người thân, bạn có nhóm chat cả nhà, đố vui 8 giờ tối và nút Bình an.': 'With family here you get a family chat, an 8 PM quiz and the Safe & sound button.',
+    '☀️ Báo bình an': '☀️ I am safe & sound', '💚 Hôm nay đã báo bình an': '💚 Reported safe today', 'chưa báo': 'not yet', 'Bình an hôm nay': 'Safe & sound today',
+    'Nhắc người thân gọi hỏi thăm nếu tôi quên báo (cho ông bà, bố mẹ)': 'Remind my family to call if I forget (for grandparents, parents)',
+    'Đã báo cả nhà: bạn bình an 💚': 'Your family knows you are fine 💚',
+    '🎯 Đố vui 8 giờ tối của cả nhà đã có': '🎯 Tonight\'s 8 PM family quiz is ready', '🎯 8 giờ tối nay có 3 câu đố cho cả nhà': '🎯 3 quiz questions for the family at 8 PM tonight',
+    'Vào chơi': 'Play', 'Mở nhóm Gia đình': 'Open family chat', 'Ai cũng trả lời được, xem ai nhanh nhất hôm nay. Không tính chuỗi ngày.': 'Everyone answers, see who is fastest today. No streaks.',
+    'Gọi video cả nhà': 'Family video call', 'Cuộc gọi thật với những người trong vòng Gia đình. Ai đang mở app sẽ thấy lời mời tham gia.': 'A real call with your Family circle. Anyone with the app open sees an invite to join.',
+    '📹 Gọi cả nhà ngay': '📹 Call the family now', '💬 Mở nhóm chat Gia đình': '💬 Open family chat',
+    'Lịch giỗ, sinh nhật, ngày lễ': 'Memorials, birthdays, holidays', 'Lấy từ người thân đã kết nối và gia phả của họ (ngày giỗ âm lịch). Nhóm chat cả nhà cũng tự nhắc trước vài ngày.': 'From connected family members and your family trees (lunar memorial days). The family chat also reminds a few days ahead.',
+    'Chưa có ngày nào trong 90 ngày tới.': 'Nothing in the next 90 days.', '📷 Album chung của nhà': '📷 Family shared album', '📷 Thêm ảnh': '📷 Add photo',
+    'Ảnh gửi vào nhóm chat Gia đình tự vào đây, ai trong nhà cũng xem được.': 'Photos sent to the family chat appear here for everyone at home.', 'Album theo từng người (lưu trên máy này)': 'Albums by person (stored on this device)',
+    'Đang làm lại để cả nhà cùng dùng thật': 'Being rebuilt so the whole family can use it for real', 'Tạm thời bạn bàn chuyện này trong nhóm chat Gia đình nhé.': 'For now, discuss this in the family chat.',
+    'Mời ít nhất 1 người vào vòng Gia đình trước nhé': 'Invite at least one person to your Family circle first'
+  });
+  var famGid = null, peaceD = null, peaceAt = 0, evD = null, evAt = 0, albD = null, albAt = 0;
+  function famN() { return (me && me.familyLinked) || 0; }
+  function realOn() { return !!(A.token() && famN() > 0); }
+  function vnHour() { return (new Date().getUTCHours() + 7) % 24; }
+  async function famGroup() {
+    if (famGid) return famGid;
+    if (!famN()) throw new Error(L('Mời ít nhất 1 người vào vòng Gia đình trước nhé'));
+    var r = await A.post('/groups/ring', { circle: 'family', name: cn('family') }); famGid = r.id; return famGid;
+  }
+  function hcHtml() {
+    if (!A.token() || !me) return '';
+    var h = '', n = famN();
+    if (n < 3 && !localStorage.getItem('mx-ob')) {
+      var pushOn = 'Notification' in window && Notification.permission === 'granted' && localStorage.getItem('mxh-push') === '1';
+      var st = [[n > 0, L('Mời người thân vào vòng Gia đình'), '<button class="mx-btn sm" data-obshare>' + L('🔗 Mời qua Zalo') + '</button>'],
+        [!!me.birthday, L('Thêm ngày sinh để cả nhà nhớ chúc'), '<button class="mx-btn sm ghost" data-mx="me">' + L('Thêm') + '</button>']];
+      if ('PushManager' in window) st.push([pushOn, L('Bật thông báo khi người thân nhắn'), '<button class="mx-btn sm ghost" data-obpush>' + L('Bật') + '</button>']);
+      h += '<div class="mx-ob"><b>' + L('🏡 Nhà mình trên Ýkiến: {n}/3 người', { n: n }) + '</b><div class="mx-obbar"><i style="width:' + Math.round(Math.min(n, 3) / 3 * 100) + '%"></i></div>' +
+        '<ol>' + st.map(function (s, i) { return '<li class="' + (s[0] ? 'done' : '') + '"><span>' + (s[0] ? '✅ ' : '') + esc(s[1]) + '</span>' + (s[0] && i ? '' : s[2]) + '</li>'; }).join('') + '</ol>' +
+        '<p class="mx-mut mx-small">' + L('Khi có người thân, bạn có nhóm chat cả nhà, đố vui 8 giờ tối và nút Bình an.') + '</p><button class="mx-lnk" data-obhide>' + L('Để sau') + '</button></div>';
+    }
+    if (n > 0 || me.peace) {
+      var d = peaceD, today = d ? d.me.today : me.peaceToday;
+      h += '<div class="mx-peace"><button class="mx-pbtn' + (today ? ' ok' : '') + '" data-peace' + (today ? ' disabled' : '') + '>' + (today ? L('💚 Hôm nay đã báo bình an') : L('☀️ Báo bình an')) + '</button>' +
+        (d && d.family.length ? '<div class="mx-pfam"><small>' + L('Bình an hôm nay') + ':</small> ' + d.family.map(function (r) {
+          return '<span class="' + (r.today ? 'ok' : '') + '">' + (r.today ? '💚 ' : '⏳ ') + esc(r.user.name) + ' ' + (r.today ? new Date(r.at).toLocaleTimeString(lang() === 'vi' ? 'vi-VN' : 'en-US', { hour: '2-digit', minute: '2-digit' }) : L('chưa báo')) + '</span>';
+        }).join('') + '</div>' : '') +
+        '<label class="mx-small mx-pon"><input type="checkbox" data-peaceon' + (me.peace ? ' checked' : '') + '> ' + L('Nhắc người thân gọi hỏi thăm nếu tôi quên báo (cho ông bà, bố mẹ)') + '</label></div>';
+    }
+    if (n > 0) {
+      var ready = vnHour() >= 20;
+      h += '<div class="mx-daily' + (ready ? ' on' : '') + '"><span><b>' + (ready ? L('🎯 Đố vui 8 giờ tối của cả nhà đã có') : L('🎯 8 giờ tối nay có 3 câu đố cho cả nhà')) + '</b><small>' + L('Ai cũng trả lời được, xem ai nhanh nhất hôm nay. Không tính chuỗi ngày.') + '</small></span><button class="mx-btn sm' + (ready ? '' : ' ghost') + '" data-daily>' + (ready ? L('Vào chơi') : L('Mở nhóm Gia đình')) + '</button></div>';
+    }
+    return h;
+  }
+  function paintHC() { var el = $('#mxHC'); if (el) { var h = hcHtml(); if (el.innerHTML !== h) el.innerHTML = h; } }
+  async function loadPeace(force) {
+    if (!A.token() || !me || (!famN() && !me.peace)) return;
+    if (!force && Date.now() - peaceAt < 60000) return;
+    peaceAt = Date.now();
+    try { peaceD = await A.get('/peace'); } catch (e) { }
+    paintHC();
+  }
+  function evHtml() {
+    if (!evD) return '<p class="mx-mut">' + L('Đang tải…') + '</p>';
+    if (!evD.length) return '<p class="mx-mut">' + L('Chưa có ngày nào trong 90 ngày tới.') + '</p>';
+    return '<div class="mx-evl">' + evD.map(function (e) { return '<div class="mx-ev k-' + e.k + '"><b>' + esc(e.date || '') + '</b><span>' + esc(e.text) + '</span></div>'; }).join('') + '</div>';
+  }
+  async function loadEvents() {
+    if (Date.now() - evAt < 300000 && evD) return;
+    evAt = Date.now();
+    try { evD = await A.get('/events?days=90'); } catch (e) { evD = []; }
+    var el = $('#mxEv'); if (el) el.innerHTML = evHtml();
+  }
+  function albHtml() {
+    if (!albD) return '<p class="mx-mut">' + L('Đang tải…') + '</p>';
+    if (!albD.length) return '<p class="mx-mut mx-small">' + L('Ảnh gửi vào nhóm chat Gia đình tự vào đây, ai trong nhà cũng xem được.') + '</p>';
+    return '<div class="mx-album">' + albD.slice(0, 60).map(function (p) { return '<a href="' + esc(src(p.image)) + '" target="_blank" rel="noopener"><img src="' + esc(src(p.image)) + '" alt="" loading="lazy"></a>'; }).join('') + '</div>';
+  }
+  async function loadAlb(force) {
+    if (!force && Date.now() - albAt < 120000 && albD) return;
+    albAt = Date.now();
+    try { albD = await A.get('/groups/' + (await famGroup()) + '/album'); } catch (e) { albD = []; }
+    var el = $('#mxAlb'); if (el) el.innerHTML = albHtml();
+  }
+  var _vcall = Y.V.vcall;
+  Y.V.vcall = function () {
+    if (Y.arg !== 'f' || !realOn()) return _vcall();
+    return '<h1>📹 ' + L('Gọi video cả nhà') + '</h1><p class="mut">' + L('Cuộc gọi thật với những người trong vòng Gia đình. Ai đang mở app sẽ thấy lời mời tham gia.') + '</p>' +
+      '<div class="mx-row"><button class="mx-btn" data-famcall>' + L('📹 Gọi cả nhà ngay') + '</button><button class="mx-btn ghost" data-daily>' + L('💬 Mở nhóm chat Gia đình') + '</button></div>';
+  };
+  var _famcal = Y.V.famcal;
+  Y.V.famcal = function () {
+    if (!realOn()) return _famcal();
+    loadEvents();
+    return '<h1>🕯️ ' + L('Lịch giỗ, sinh nhật, ngày lễ') + '</h1><p class="mut">' + L('Lấy từ người thân đã kết nối và gia phả của họ (ngày giỗ âm lịch). Nhóm chat cả nhà cũng tự nhắc trước vài ngày.') + '</p><div id="mxEv">' + evHtml() + '</div>';
+  };
+  var _famalb = Y.V.famalb;
+  Y.V.famalb = function () {
+    var h = _famalb();
+    if (!realOn()) return h;
+    loadAlb();
+    return '<section class="mx-ralb"><div class="mx-row" style="align-items:center"><h2 style="flex:1;margin:0">' + L('📷 Album chung của nhà') + '</h2><label class="mx-btn sm">' + L('📷 Thêm ảnh') + '<input type="file" accept="image/*" hidden data-albup></label></div><div id="mxAlb">' + albHtml() + '</div></section>' +
+      '<h2 class="mx-small" style="opacity:.75">' + L('Album theo từng người (lưu trên máy này)') + '</h2>' + h;
+  };
+  function soon(title) {
+    return function () { return '<h1>' + title + '</h1><div class="mx-note">🛠️ ' + L('Đang làm lại để cả nhà cùng dùng thật') + '<br>' + L('Tạm thời bạn bàn chuyện này trong nhóm chat Gia đình nhé.') + '<br><button class="mx-btn sm" data-daily>' + L('💬 Mở nhóm chat Gia đình') + '</button></div>'; };
+  }
+  Y.V.famfund = soon('💰 ' + Y.t('rt_famfund'));
+  Y.V.famcare = soon('🧓 ' + Y.t('rt_famcare'));
+  document.addEventListener('click', async function (e) {
+    var t = e.target.closest('[data-peace],[data-obshare],[data-obpush],[data-obhide],[data-daily],[data-famcall]');
+    if (!t) return;
+    if (t.hasAttribute('data-obhide')) { localStorage.setItem('mx-ob', '1'); paintHC(); return; }
+    if (needLogin()) return;
+    if (t.hasAttribute('data-obshare')) return shareInvite('family', t);
+    if (t.hasAttribute('data-obpush')) { await enablePush(t, true); paintHC(); return; }
+    if (t.hasAttribute('data-peace')) {
+      busy(t, true);
+      try { peaceD = await A.post('/peace'); peaceAt = Date.now(); me.peaceToday = true; toast(L('Đã báo cả nhà: bạn bình an 💚')); } catch (x) { err(x); }
+      busy(t, false); paintHC(); return;
+    }
+    busy(t, true);
+    try {
+      var gid = await famGroup();
+      await openGroup(gid);
+      if (t.hasAttribute('data-famcall')) { var c = $('[data-ga=call]'); if (c) c.click(); }
+      else { var q = document.querySelectorAll('#mxTh .mx-bub.k-quiz'); if (q.length) q[Math.max(0, q.length - 3)].scrollIntoView({ block: 'center' }); }
+    } catch (x) { err(x); }
+    busy(t, false);
+  });
+  document.addEventListener('change', async function (e) {
+    var t = e.target;
+    if (t.matches && t.matches('[data-peaceon]')) {
+      try { me = await A.patch('/me', { peace: t.checked }); peaceAt = 0; loadPeace(true); } catch (x) { err(x); t.checked = !t.checked; }
+    }
+    if (t.matches && t.matches('[data-albup]')) {
+      var file = t.files[0]; if (!file) return; t.value = '';
+      try { var img = await A.shrink(file, 1080, 0.78); await A.post('/groups/' + (await famGroup()) + '/messages', { text: '', image: img }); loadAlb(true); } catch (x) { err(x); }
+    }
+  });
 
   /* ------------------------------------------------------------ mở theo tên (dùng cho cả game ở trang ngoài) */
   function open(k, arg) {
