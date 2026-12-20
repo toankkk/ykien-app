@@ -7492,6 +7492,93 @@ function rtStrip(){if(!document.documentElement.classList.contains('ykwide'))ret
  const band=m.querySelector('.rband');band?band.after(st):m.prepend(st);const on=st.querySelector('.on');if(on)st.scrollLeft=Math.max(0,on.offsetLeft-st.clientWidth/2+on.offsetWidth/2)}
 {const _r=render;render=function(){_r();try{rtStrip()}catch(e){console.warn(e)}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rtsc]');if(!b)return;const el=document.getElementById(b.dataset.rtsc);if(el){const top=el.getBoundingClientRect().top+scrollY-($('.rtstrip')?.offsetHeight||0)-10;scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}});
+/* ===== Hướng dẫn cho từng ô tiện ích (khung to): bấm ô nào thì ngay dưới dải hiện 1 dòng "tính năng này là gì, dùng để làm gì".
+ Tiện ích của Gia đình, Họ hàng, Đồng nghiệp dùng chung trong nhóm nên cần lập nhóm trước; khi chưa có nhóm, app mở màn lập nhóm
+ (trước đây trông như mọi ô đều ra một màn). Giờ có lời giải thích và nút "Xem thử với bản mẫu" để vào thẳng tiện ích đó. */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.rtguide{display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:12px 14px;margin:0 0 14px;background:color-mix(in srgb,var(--co) 10%,var(--bg));border:1.5px solid color-mix(in srgb,var(--co) 35%,var(--line))}
+.rtguide>span{font-size:30px;line-height:1}.rtguide b{display:block;font-size:17px;margin-bottom:2px}.rtguide p{margin:0;font-size:15px;line-height:1.45}
+.rtguide .need{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:14.5px}.rtguide .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+</style>`);
+Object.assign(I18N.vi,{rd_rt_fhome:'Mỗi sáng bố mẹ bấm 1 nút "Bố mẹ khỏe", con cháu ở xa thấy dấu xanh là yên tâm. Quá giờ hẹn chưa thấy bấm, app nhắc các con gọi hỏi thăm.',
+ rd_rt_flich:'Lịch chung cả nhà: ai đi đâu, mấy giờ về, ai đón con. Mọi người cùng thấy, khỏi hỏi đi hỏi lại.',
+ rd_rt_famcal:'Ghi ngày giỗ theo âm lịch, ngày lễ, sinh nhật. App tự đổi sang dương lịch, nhắc trước, chia việc và chia tiền cho từng người.',
+ rd_rt_famfund:'Quỹ chung của cả nhà: ai góp bao nhiêu, chi việc gì, còn lại bao nhiêu. Minh bạch, ai trong nhà cũng xem được.',
+ rd_rt_famcare:'Chia lịch thay nhau chăm bố mẹ (đưa đi khám, nấu cơm, ở cùng). Ai bận thì đổi ca, cả nhà cùng thấy.',
+ rd_rt_famalb:'Chụp và lưu ảnh gia đình vào album chung, ghép ảnh cùng người thân ở xa thành một tấm.',
+ rd_rt_nr:'Những quy tắc cả nhà cùng thống nhất (giờ ăn, giờ ngủ, dùng điện thoại...). Ai cũng xem và bấm đồng ý.',
+ rd_rt_ck:'Bố mẹ, ông bà cùng ghi giờ ăn, pha sữa, giấc ngủ, lịch học của bé để chăm con không trùng, không sót.',
+ rd_rt_meal:'Ghi ai thích món gì, ai kiêng gì, ai đang ốm để người nấu biết, kèm gợi ý thực đơn cho cả nhà.',
+ rd_rt_vcf:'Phòng gọi video cho cả nhà, hẹn giờ "bữa cơm online" với người thân ở xa.',
+ rd_rt_jr:'Ghi lại khoảnh khắc đáng nhớ của từng người trong nhà, sau này mở lại xem cùng nhau.',
+ rd_rt_wish:'Gửi lời chúc sinh nhật, ngày lễ, Tết cho người thân. Có mẫu sẵn, gửi qua app hoặc Zalo.',
+ rd_rt_tv:'Chiếu gia phả, album, lời chúc lên tivi cho cả nhà cùng xem dịp Tết, điện thoại làm điều khiển.',
+ rd_rt_dream:'Ước mơ chung của vòng này và những việc nhỏ mỗi người góp để biến ước mơ thành thật.',
+ rd_rt_clhome:'Vẽ sơ đồ họ như gia phả: ai là ai, đời thứ mấy, mỗi nhà mấy người. Chỉ người trong họ được xem.',
+ rd_rt_clancal:'Lịch ngày giỗ, sinh nhật, sự kiện của cả họ, nhắc trước để con cháu sắp xếp về dự.',
+ rd_rt_clanxh:'Chọn 2 người trong họ, app chỉ cách xưng hô cho đúng vai vế (chú, bác, cô, dì, anh em họ...).',
+ rd_rt_clantet:'Tết về quê nên ghé nhà ai trước, theo thứ tự vai vế, kèm gợi ý lời chúc cho từng nhà.',
+ rd_rt_clanvc:'Nhà có việc (cưới, mừng thọ, tang...): tạo lời mời, mọi người trong họ báo đi được hay không.',
+ rd_rt_vcc:'Họp họ online qua video, hẹn giờ để con cháu ở xa cùng vào.',
+ rd_rt_clanmy:'Các dòng họ bạn tham gia (nội, ngoại, nhà vợ/chồng), người giữ gia phả, bầu người giữ và lịch sử sửa.',
+ rd_rt_bfhome:'Sơ đồ bạn thân: thêm bạn, ghi sinh nhật, sở thích để không quên hỏi thăm. Mức thân thiết chỉ mình bạn thấy.',
+ rd_rt_eat:'Tạo câu hỏi nhanh rủ bạn đi ăn: mọi người chọn quán, chốt trong vài phút.',
+ rd_rt_pick:'Vòng quay chọn giúp: đi đâu, ăn gì, ai trả tiền. Quay một cái là xong, khỏi bàn lâu.',
+ rd_rt_rent:'Thuê đồ đi chơi (lều, vali, máy ảnh...) từ người quanh bạn, hoặc cho thuê đồ mình ít dùng.',
+ rd_rt_friends:'Nhóm chat với bạn bè, câu hỏi mỗi ngày và thử thách nhỏ làm cùng nhau.',
+ rd_rt_cohome:'Nhóm đồng nghiệp của bạn: mời vào bằng link, xem thành viên và mở các tiện ích của nhóm.',
+ rd_rt_wk:'Bảng việc, hôm nay làm gì, lịch họp, tài liệu, nghỉ phép và chấm công cho cả nhóm.',
+ rd_rt_cot:'Bình chọn ăn trưa, nhắc sinh nhật và quỹ chung, đổi ca, gửi lời cảm ơn, ký thiệp chung.',
+ rd_rt_lunch:'Vòng quay chọn quán ăn trưa cho cả nhóm, hết cảnh "ăn gì cũng được".',
+ rd_rt_qk:'Hỏi nhanh cả nhóm một câu (ăn gì, họp lúc nào...), mọi người bấm chọn, có kết quả ngay.',
+ rd_rg_g:'Trang chính của vòng Thế giới: lan truyền điều tích cực với người khắp nơi và xem ước mơ chung của mọi người.',
+ rd_tg_map:'Mỗi ngày gửi một ảnh cười, nụ cười thành chấm sáng trên quả địa cầu. Chạm vào chấm để xem nụ cười khắp nơi.',
+ rd_tg_chain:'Làm một việc tốt rồi chuyền cho 3 người. Bản đồ cho thấy việc tốt của bạn đã lan bao xa.',
+ rd_tg_day:'Chụp khoảnh khắc nơi bạn sống. Mọi khoảnh khắc ghép thành "Một ngày của thế giới" theo múi giờ.',
+ rd_rt_ctt:'Đọc bài chia sẻ theo chủ đề: nấu ăn, học tập, nuôi con, sống xanh... Mỗi chủ đề riêng, không lẫn lộn.',
+ rd_rt_ctnew:'Đăng bài chia sẻ kinh nghiệm, công thức, cách làm vào đúng chủ đề.',
+ rd_rt_sv:'Làm khảo sát của doanh nghiệp để nhận điểm, dùng điểm đổi quà.',
+ rd_rg_s:'Báo khỏe, ghi sức khỏe, tâm trạng, lòng biết ơn và ước mơ của riêng bạn. Chỉ mình bạn xem.',
+ rd_rt_pf:'Hồ sơ của bạn: ngày sinh, sở thích, ước mơ. Người thân dựa vào đây để chúc mừng và đố vui về bạn.',
+ rd_rt_me:'Điểm, ví, lịch sử đổi quà và cài đặt tài khoản.',rd_sc:'Nhảy tới phần này trong trang Bản thân.',
+ rd_need:'Tính năng này dùng chung trong {x}, nên cần lập {x} trước (điền ở bên dưới) rồi mời người thân vào.',rd_demo:'👀 Xem thử với bản mẫu',rd_demo_ok:'Đã mở bản mẫu để bạn xem thử',
+ rd_g_f:'nhóm Gia đình',rd_g_c:'sơ đồ họ',rd_g_w:'nhóm đồng nghiệp'});
+Object.assign(I18N.en,{rd_rt_fhome:'Each morning parents tap one "We are fine" button; children far away see a green tick. If nobody taps by the set time, the app reminds the kids to call.',
+ rd_rt_flich:'A shared family calendar: who goes where, when they are back, who picks up the kids.',rd_rt_famcal:'Lunar memorial days, holidays, birthdays, with reminders, task and cost splitting.',
+ rd_rt_famfund:'The family fund: who paid in, what was spent, what is left. Open to everyone in the family.',rd_rt_famcare:'Take turns caring for parents; swap shifts when busy.',
+ rd_rt_famalb:'Shared family album and photo collages with relatives far away.',rd_rt_nr:'House rules everyone agrees on (meals, bedtime, phones...).',rd_rt_ck:'Parents and grandparents log the baby’s meals, sleep and classes together.',
+ rd_rt_meal:'Who likes or avoids what, who is ill, with menu ideas.',rd_rt_vcf:'A family video room and "online dinner" schedule.',rd_rt_jr:'Save memorable moments of each family member.',
+ rd_rt_wish:'Send birthday, holiday and Tết wishes with ready templates.',rd_rt_tv:'Show the family tree, albums and wishes on the TV at Tết.',rd_rt_dream:'This circle’s shared dreams and the small steps everyone takes.',
+ rd_rt_clhome:'Draw the clan tree: who is who, which generation. Only clan members can see it.',rd_rt_clancal:'Clan memorials, birthdays and events with early reminders.',rd_rt_clanxh:'Pick two relatives and see how they should address each other.',
+ rd_rt_clantet:'Which relatives to visit first at Tết, with wish ideas.',rd_rt_clanvc:'Weddings, longevity parties, funerals: invite and collect replies.',rd_rt_vcc:'Online clan meetings by video.',rd_rt_clanmy:'Your clans, record keepers and edit history.',
+ rd_rt_bfhome:'Your friend map with birthdays and interests. Closeness is private.',rd_rt_eat:'Quick poll to pick a place to eat.',rd_rt_pick:'A spinner to decide where to go, what to eat, who pays.',rd_rt_rent:'Rent trip gear from people nearby or rent out yours.',
+ rd_rt_friends:'Group chats, daily questions and small challenges.',rd_rt_cohome:'Your team: invite by link, see members and team tools.',rd_rt_wk:'Task board, today’s plan, meetings, docs, leave and timesheets.',
+ rd_rt_cot:'Lunch votes, birthdays and fund, shift swaps, thank-yous, group cards.',rd_rt_lunch:'Spin to choose the team lunch spot.',rd_rt_qk:'Ask the team a quick question and see results instantly.',
+ rd_rg_g:'The World circle home: spread good things and see shared dreams.',rd_tg_map:'Send a smile a day and it lights up on the globe.',rd_tg_chain:'Do a good deed and pass it to 3 people; watch it travel.',rd_tg_day:'Capture a moment where you live; it joins "A day of the world".',
+ rd_rt_ctt:'Read posts by topic: cooking, study, parenting, green living...',rd_rt_ctnew:'Share your tips or recipes in the right topic.',rd_rt_sv:'Answer surveys to earn points for rewards.',
+ rd_rg_s:'Check in, track health, mood, gratitude and your own dreams. Private to you.',rd_rt_pf:'Your profile: birthday, interests, dreams.',rd_rt_me:'Points, wallet, history and settings.',rd_sc:'Jump to this part of the Myself page.',
+ rd_need:'This is shared within {x}, so set up {x} first (below) and invite your family.',rd_demo:'👀 Try with a sample',rd_demo_ok:'Sample opened for you to try',rd_g_f:'a family group',rd_g_c:'a clan tree',rd_g_w:'a team'});
+let rtSel=null;
+const rtMatch=(x,v=view,a=String(arg??'').split('|')[0])=>!!x[3]&&x[3].split('|').includes(v)&&(!x[4]||x[4]===a);
+function rtGuide(st,r,L){let x=L.find(z=>rtMatch(z));
+ /* Ô không mở màn riêng (Rủ đi ăn, Hỏi nhanh mở bảng hỏi): vẫn hiện hướng dẫn của ô vừa bấm */
+ if(rtSel&&rtSel.r===r&&Date.now()-rtSel.t<2500){const s=L.find(z=>z[2]===rtSel.k);if(s&&!s[3])x=s}
+ if(!x)return;
+ /* Chưa lập nhóm: màn của tiện ích tự chuyển sang màn lập nhóm, nên giải thích và cho xem thử bản mẫu */
+ const fb=['f','c','w'].includes(r)&&!!$('#main').querySelector('[data-frole],[data-fcreate],[data-clcreate],[data-conew]');const em=x[1];
+ const need=fb?`<div class="need">ℹ️ ${t('rd_need',{x:t('rd_g_'+r)})}<div class="row"><button class="btn sm" data-rtdemo="${r}">${t('rd_demo')}</button></div></div>`:'';
+ const g=document.createElement('div');g.className='rtguide';g.setAttribute('role','note');g.innerHTML=`<span>${em}</span><div><b>${esc(t(x[2]))}</b><p>${esc(t('rd_'+x[2]))}</p>${need}</div>`;st.after(g);
+}
+{const _s=rtStrip;rtStrip=function(){_s();const st=$('#main .rtstrip');if(!st)return;const r=ringOf(),rr=RT[r]?r:rtLast,L=RT[rr];if(!L)return;
+ [...st.querySelectorAll('button:not(.sc)')].forEach((b,i)=>{if(L[i])b.setAttribute('data-rtk',L[i][2])});rtGuide(st,rr,L)}}
+document.addEventListener('click',e=>{const b=e.target.closest('.rtstrip button[data-rtk]');if(!b)return;const r=RT[ringOf()]?ringOf():rtLast;rtSel={r,k:b.dataset.rtk,t:Date.now()};const x=RT[r]&&RT[r].find(z=>z[2]===rtSel.k);if(x&&!x[3])setTimeout(()=>{const st=$('#main .rtstrip');if(st){$('#main .rtguide')?.remove();rtGuide(st,r,RT[r])}},30)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('.rtstrip button.sc');if(b)rtSel=null},true);
+/* Xem thử với bản mẫu: Họ hàng và Đồng nghiệp dùng bản mẫu có sẵn; Gia đình tạo nhanh một nhà mẫu trên máy */
+function rtDemoFam(){const F=FM();if(F.fid)return;const me=S.user.name||t('tg_you');Object.assign(F,{role:'child',me,fid:uid()+uid(),name:t('fm_home_def'),par:t('fm_par_def'),dl:'10:00',tz:'Asia/Ho_Chi_Minh',meds:[],rota:{},extra:[],members:[{id:'me',n:me,role:'child'},{id:'p1',n:t('fm_par_def'),role:'parent'}],log:[],cl:0,auto:true,since:fDay(),demo:1});save()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rtdemo]');if(!b)return;const r=b.dataset.rtdemo,sel=rtSel;
+ if(r==='f')rtDemoFam();else{const x=document.createElement('button');x.setAttribute(r==='c'?'data-cldemo':'data-codemo','');x.hidden=true;document.body.appendChild(x);x.click();x.remove()}
+ toast(t('rd_demo_ok'));setTimeout(()=>{const k=sel&&RT[sel.r].find(z=>z[2]===sel.k);if(k){const y=document.createElement('div');y.innerHTML=`<button ${k[0]}></button>`;const bt=y.firstChild;bt.hidden=true;document.body.appendChild(bt);bt.click();bt.remove()}},120)});
+
 /* Trang ngoài (game) bật chế độ này cho khung to */
 window.ykWide=on=>{document.documentElement.classList.toggle('ykwide',!!on);render()};
 
