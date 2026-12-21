@@ -32,12 +32,27 @@ jobs:
         run: |
           mkdir apk && cd apk
           npm init -y > /dev/null
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/screen-orientation@7
           mkdir www
           cp -r ../choi-thu/. www/
           rm -rf www/sw.js www/app-icon/android
           npx cap init "Nhanh và Đúng 2026" vn.ykien.nhanhvadung --web-dir www
           npx cap add android
+
+      # Thông báo cho app Android: WebView không có Web Push, nên dùng Firebase Cloud Messaging.
+      # Bật bằng cách thêm secret GOOGLE_SERVICES_JSON (nội dung file google-services.json của app
+      # vn.ykien.nhanhvadung trong Firebase Console) ở Settings > Secrets and variables > Actions.
+      # Chưa có secret thì APK vẫn build như cũ, chỉ chưa có thông báo.
+      - name: Thông báo đẩy (Firebase, nếu có secret)
+        working-directory: apk
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then echo "Chưa có secret GOOGLE_SERVICES_JSON: bỏ qua thông báo đẩy"; exit 0; fi
+          npm install @capacitor/push-notifications@7
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          npx cap sync android
+          echo "Đã bật thông báo đẩy Firebase"
 
       - name: Màn hình ngang, toàn màn hình, icon
         working-directory: apk/android/app/src/main

@@ -21,7 +21,31 @@
     user: function () { try { return JSON.parse(localStorage.getItem(UK) || 'null'); } catch (e) { return null; } },
     setUser: function (u) { localStorage.setItem(UK, JSON.stringify(u)); },
     setAuth: function (r) { localStorage.setItem(TK, r.accessToken); A.setUser(r.user); A.emit(); },
-    logout: function () { localStorage.removeItem(TK); localStorage.removeItem(UK); A.emit(); },
+    logout: function () { localStorage.removeItem(TK); localStorage.removeItem(UK); A.clearCache(); A.emit(); },
+    /* Máy chủ miễn phí ngủ sau 15 phút, lần mở đầu chờ 30-50 giây. Các màn chính hiện ngay dữ liệu lần trước
+       (lưu trên máy), khi máy chủ trả lời thì tự cập nhật (sự kiện 'mxh-fresh'). */
+    CACHE: /^\/(me|today|peace|links|groups|feed|events|notifications|messages|elder)(\b|\?|$)/,
+    clearCache: function () { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('mxh-c:') === 0) localStorage.removeItem(k); }); } catch (e) {} },
+    get: function (p) {
+      if (!A.token() || !A.CACHE.test(p)) return A.req('GET', p);
+      var key = 'mxh-c:' + p, old = null;
+      try { old = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+      var live = A.req('GET', p).then(function (d) {
+        try { localStorage.setItem(key, JSON.stringify(d)); } catch (e) {}
+        if (live.stale) dispatchEvent(new CustomEvent('mxh-fresh', { detail: p }));
+        return d;
+      });
+      if (!old) return live;
+      return new Promise(function (ok, no) {
+        var done = false;
+        var t = setTimeout(function () { if (done) return; done = true; live.stale = true; dispatchEvent(new CustomEvent('mxh-stale', { detail: p })); ok(old); }, 2500);
+        live.then(function (d) { if (done) return; done = true; clearTimeout(t); ok(d); }, function (e) {
+          if (done) return; done = true; clearTimeout(t);
+          if (/401|đăng nhập/.test(e.message)) return no(e);
+          live.stale = true; dispatchEvent(new CustomEvent('mxh-stale', { detail: p })); ok(old);
+        });
+      });
+    },
     req: async function (method, path, body) {
       var h = { 'Content-Type': 'application/json' }, t = A.token();
       if (t) h.Authorization = 'Bearer ' + t;
@@ -37,7 +61,6 @@
       if (!r.ok) throw new Error((d && (Array.isArray(d.message) ? d.message[0] : d.message)) || ('Lỗi máy chủ ' + r.status));
       return d;
     },
-    get: function (p) { return A.req('GET', p); },
     post: function (p, b) { return A.req('POST', p, b || {}); },
     patch: function (p, b) { return A.req('PATCH', p, b || {}); },
     del: function (p) { return A.req('DELETE', p); },

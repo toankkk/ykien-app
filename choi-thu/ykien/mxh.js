@@ -294,11 +294,15 @@
     };
     $('#mxJoinNo', b).onclick = function () { localStorage.removeItem('mxh-moi'); pendingInvite = null; close(); };
   }
-  function inviteUrl(code) {
+  /* App cài từ APK chạy ở địa chỉ nội bộ (localhost), link gửi người khác phải là địa chỉ web công khai */
+  var PUBLIC_URL = 'https://toankkk.github.io/ykien-app/choi-thu/';
+  function publicUrl() {
     var w = topWin(), u;
     try { u = new URL(w.location.href); } catch (e) { u = new URL(location.href); }
-    u.search = ''; u.hash = ''; u.searchParams.set('moi', code); return u.href;
+    if (isNative() || /^(localhost|127\.)/.test(u.hostname) && !localStorage.getItem('mxh-srv')) u = new URL(PUBLIC_URL);
+    u.search = ''; u.hash = ''; return u;
   }
+  function inviteUrl(code) { var u = publicUrl(); u.searchParams.set('moi', code); return u.href; }
   async function shareInvite(circle, btn) {
     busy(btn, true);
     try {
@@ -313,9 +317,9 @@
 
   /* ------------------------------------------------------------ tài khoản của tôi */
   async function refreshMe() {
-    if (!A.token()) { me = null; todayD = null; counts = { n: 0, m: 0, i: 0 }; paintBadges(); paintToday(); return; }
+    if (!A.token()) { document.documentElement.classList.remove('mx-elder'); me = null; todayD = null; counts = { n: 0, m: 0, i: 0 }; paintBadges(); paintToday(); return; }
     try {
-      me = await A.get('/me'); A.setUser(me.user);
+      var fam0 = famN(); me = await A.get('/me'); A.setUser(me.user); document.documentElement.classList.toggle('mx-elder', !!me.elder); if ((fam0 > 0) !== (famN() > 0) && Y.view === 'home') Y.render();
       counts = { n: me.unreadNotifs, m: me.unreadMessages + (me.unreadGroups || 0), i: me.pendingInvites };
       /* Lời chào ở trang chủ dùng tên thật thay cho tên mẫu */
       var su = Y.S && Y.S.user;
@@ -498,13 +502,11 @@
       (p.image ? '<img class="mx-img" src="' + esc(src(p.image)) + '" alt="' + esc(L('Ảnh của {x}', { x: p.author.name })) + '" loading="lazy">' : '') + by +
       '<footer>' + rx + '<button class="mx-rx" data-mxc="' + p.id + '">💬 ' + (p.comments ? p.comments + ' ' : '') + L('Bình luận') + '</button></footer></article>';
   }
+  /* Chưa đăng nhập: không bày bài mẫu giả nữa (đánh giá lần 6), chỉ giải thích bảng tin là gì. */
   function demoFeed() {
-    var d = [
-      { id: 'd1', author: { id: 'demo1', name: L('Mẹ (bài mẫu)') }, circle: 'family', kind: 'moment', text: L('Hôm nay mẹ nấu canh chua, nhớ mấy đứa nhỏ quá. Cuối tuần về ăn cơm nhé! 🍲'), createdAt: new Date(Date.now() - 3600e3).toISOString(), comments: 2 },
-      { id: 'd2', author: { id: 'demo2', name: L('Lan (bài mẫu)') }, circle: 'friends', kind: 'thanks', toUser: { id: 'demo3', name: 'Mai' }, text: L('Cảm ơn Mai đã chở mình đi khám hôm qua. Có bạn thân thật tốt 💛'), createdAt: new Date(Date.now() - 86400e3).toISOString(), comments: 0 }
-    ];
-    return '<div class="mx-note">' + L('👋 Đây là bài mẫu. <b>Tạo tài khoản miễn phí</b> để thấy bài thật của người thân và đăng điều tốt của bạn.') + '<br><button class="mx-btn sm" data-mx="login">' + L('Tạo tài khoản / Đăng nhập') + '</button></div>' +
-      d.map(function (p) { return postHtml(p).replace(/data-mx(r|c|u|menu)="[^"]*"/g, 'data-mx="login"'); }).join('');
+    return '<div class="mx-note mx-intro"><b>' + L('📰 Bảng tin của người thân') + '</b><br>' +
+      L('Ở đây bạn thấy ảnh, lời cảm ơn, điều tốt mà người trong nhà, họ hàng, bạn thân đăng. Mỗi bài chỉ người trong vòng bạn chọn mới thấy, không quảng cáo, không đếm like.') +
+      '<br><button class="mx-btn sm" data-mx="login">' + L('Tạo tài khoản / Đăng nhập') + '</button></div>';
   }
 
   /* ------------------------------------------------------------ đăng bài, sửa bài */
@@ -805,10 +807,10 @@
     var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Thông báo'), id: 'notifs', keep: keep === true, keepScroll: keep === true });
     try {
       var list = await A.get('/notifications');
-      var pushOk = 'PushManager' in window && 'serviceWorker' in navigator && 'Notification' in window;
-      var granted = pushOk && Notification.permission === 'granted' && localStorage.getItem('mxh-push') === '1';
+      var pushOk = webPushOk() || !!nativePush();
+      var granted = pushIsOn();
       b.innerHTML = (pushOk && !granted ? '<div class="mx-note">' + L('🔔 Bật thông báo để biết ngay khi người thân cảm ơn, nhắn tin cho bạn.') + '<br><button class="mx-btn sm" id="mxPush">' + L('Bật thông báo') + '</button></div>'
-        : !pushOk ? '<p class="mx-mut mx-small">' + L('Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.') + '</p>' : '') +
+        : !pushOk ? '<p class="mx-mut mx-small">' + (isNative() ? L('Bản app Android này chưa bật thông báo. Bản cập nhật sau sẽ có.') : L('Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.')) + '</p>' : '') +
         (list.length ? list.map(function (n) {
           var go = n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
           return '<button class="mx-nt' + (n.read ? '' : ' new') + '" ' + go + '>' + (n.actor ? av(n.actor, 38) : '') + '<span><span class="mx-ni">' + (NIC[n.type] || '🔔') + '</span> ' + esc(nText(n)) + '<small>' + ago(n.createdAt) + '</small></span></button>';
@@ -818,7 +820,42 @@
     } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
   }
   function b64u(s) { var p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+  /* App Android (APK): WebView không có Web Push, dùng plugin PushNotifications (Firebase) của trang ngoài. */
+  function isNative() { try { var C = topWin().Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform()); } catch (e) { return false; } }
+  function nativePush() {
+    try { var C = topWin().Capacitor; return isNative() && C.isPluginAvailable && C.isPluginAvailable('PushNotifications') ? C.Plugins.PushNotifications : null; } catch (e) { return null; }
+  }
+  function webPushOk() { return !isNative() && 'PushManager' in window && 'serviceWorker' in navigator && 'Notification' in window; }
+  function pushIsOn() {
+    if (localStorage.getItem('mxh-push') !== '1') return false;
+    return nativePush() ? true : webPushOk() && Notification.permission === 'granted';
+  }
+  var npHooked = false;
+  async function enableNativePush(np, quiet) {
+    var p = await np.checkPermissions();
+    if (p.receive !== 'granted') p = await np.requestPermissions();
+    if (p.receive !== 'granted') throw new Error(L('Bạn chưa cho phép thông báo. Có thể bật lại trong Cài đặt của máy.'));
+    if (!npHooked) {
+      npHooked = true;
+      await np.addListener('registration', function (t) {
+        A.post('/push/fcm', { token: t.value }).then(function () { localStorage.setItem('mxh-push', '1'); if (!quiet) toast(L('Đã bật thông báo')); paintHC(); }).catch(err);
+      });
+      await np.addListener('registrationError', function (e) { err(new Error(L('Máy chưa đăng ký được thông báo') + ' (' + ((e && e.error) || '') + ')')); });
+      await np.addListener('pushNotificationActionPerformed', function (a) {
+        var d = (a && a.notification && a.notification.data) || {};
+        try { if (d.groupId) openGroup(d.groupId); else if (/^msg-/.test(d.tag || '')) openMsgs(); else openNotifs(); } catch (e) { }
+      });
+    }
+    await np.register();
+  }
   async function enablePush(btn, quiet) {
+    var np = nativePush();
+    if (np) {
+      busy(btn, true);
+      try { await enableNativePush(np, quiet); if (!quiet) openNotifs(true); } catch (x) { err(x); }
+      busy(btn, false);
+      return;
+    }
     busy(btn, true);
     try {
       var perm = await Notification.requestPermission();
@@ -1153,13 +1190,15 @@
 
   /* ------------------------------------------------------------ gọi video cả nhà (WebRTC nhiều người, tín hiệu qua Socket.IO) */
   var call = null;
-  var ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
+  var ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }]; var iceAt = 0;
   function rtcSend(to, type, data) { if (sock && call) sock.emit('mxh-rtc', { to: to, room: call.room, type: type, data: data }); }
   async function joinCall(room, targets) {
     if (call) { if (call.room === room) return; return toast(L('Bạn đang trong một cuộc gọi')); }
     hideRing();
     await connectLive();
     if (!sock) return toast(L('Chưa kết nối được máy chủ, bạn thử lại nhé'));
+    /* Máy chủ chuyển tiếp (TURN) để gọi được cả qua 4G, mạng công ty; máy chủ chưa cấu hình thì vẫn dùng STUN */
+    if (!iceAt || Date.now() - iceAt > 3600e3) { try { var ic = await A.get('/rtc/ice'); if (ic && ic.iceServers && ic.iceServers.length) { ICE = ic.iceServers; iceAt = Date.now(); } } catch (e) { } }
     var stream;
     try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: true }); }
     catch (e) { try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { return toast(L('Bạn cho phép dùng camera và micro nhé')); } }
@@ -1283,25 +1322,27 @@
   }
   function hcHtml() {
     if (!A.token() || !me) return '';
-    var h = '', n = famN();
-    if (n < 3 && !localStorage.getItem('mx-ob')) {
-      var pushOn = 'Notification' in window && Notification.permission === 'granted' && localStorage.getItem('mxh-push') === '1';
+    var h = me.elder ? elderHtml() : '', n = famN();
+    if (n < 3 && !me.elder && !localStorage.getItem('mx-ob')) {
+      var pushOn = pushIsOn();
       var st = [[n > 0, L('Mời người thân vào vòng Gia đình'), '<button class="mx-btn sm" data-obshare>' + L('🔗 Mời qua Zalo') + '</button>'],
+        [!!localStorage.getItem('mx-eld-made'), L('Bố mẹ, ông bà không rành điện thoại? Tạo sẵn tài khoản, gửi 1 link là vào'), '<button class="mx-btn sm" data-elder>' + L('👵 Mời bố mẹ') + '</button>'],
         [!!me.birthday, L('Thêm ngày sinh để cả nhà nhớ chúc'), '<button class="mx-btn sm ghost" data-mx="me">' + L('Thêm') + '</button>']];
-      if ('PushManager' in window) st.push([pushOn, L('Bật thông báo khi người thân nhắn'), '<button class="mx-btn sm ghost" data-obpush>' + L('Bật') + '</button>']);
+      if (webPushOk() || nativePush()) st.push([pushOn, L('Bật thông báo khi người thân nhắn'), '<button class="mx-btn sm ghost" data-obpush>' + L('Bật') + '</button>']);
       h += '<div class="mx-ob"><b>' + L('🏡 Nhà mình trên Ýkiến: {n}/3 người', { n: n }) + '</b><div class="mx-obbar"><i style="width:' + Math.round(Math.min(n, 3) / 3 * 100) + '%"></i></div>' +
         '<ol>' + st.map(function (s, i) { return '<li class="' + (s[0] ? 'done' : '') + '"><span>' + (s[0] ? '✅ ' : '') + esc(s[1]) + '</span>' + (s[0] && i ? '' : s[2]) + '</li>'; }).join('') + '</ol>' +
         '<p class="mx-mut mx-small">' + L('Khi có người thân, bạn có nhóm chat cả nhà, đố vui 8 giờ tối và nút Bình an.') + '</p><button class="mx-lnk" data-obhide>' + L('Để sau') + '</button></div>';
     }
-    if (n > 0 || me.peace) {
+    if (!me.elder && (n > 0 || me.peace)) {
       var d = peaceD, today = d ? d.me.today : me.peaceToday;
       h += '<div class="mx-peace"><button class="mx-pbtn' + (today ? ' ok' : '') + '" data-peace' + (today ? ' disabled' : '') + '>' + (today ? L('💚 Hôm nay đã báo bình an') : L('☀️ Báo bình an')) + '</button>' +
         (d && d.family.length ? '<div class="mx-pfam"><small>' + L('Bình an hôm nay') + ':</small> ' + d.family.map(function (r) {
           return '<span class="' + (r.today ? 'ok' : '') + '">' + (r.today ? '💚 ' : '⏳ ') + esc(r.user.name) + ' ' + (r.today ? new Date(r.at).toLocaleTimeString(lang() === 'vi' ? 'vi-VN' : 'en-US', { hour: '2-digit', minute: '2-digit' }) : L('chưa báo')) + '</span>';
         }).join('') + '</div>' : '') +
+        (me.elder ? '' : '<button class="mx-lnk mx-small" data-elder>' + L('👵 Tài khoản cho bố mẹ, ông bà (vào bằng link, chữ to)') + '</button> ') +
         '<label class="mx-small mx-pon"><input type="checkbox" data-peaceon' + (me.peace ? ' checked' : '') + '> ' + L('Nhắc người thân gọi hỏi thăm nếu tôi quên báo (cho ông bà, bố mẹ)') + '</label></div>';
     }
-    if (n > 0) {
+    if (n > 0 && !me.elder) {
       var ready = vnHour() >= 20;
       h += '<div class="mx-daily' + (ready ? ' on' : '') + '"><span><b>' + (ready ? L('🎯 Đố vui 8 giờ tối của cả nhà đã có') : L('🎯 8 giờ tối nay có 3 câu đố cho cả nhà')) + '</b><small>' + L('Ai cũng trả lời được, xem ai nhanh nhất hôm nay. Không tính chuỗi ngày.') + '</small></span><button class="mx-btn sm' + (ready ? '' : ' ghost') + '" data-daily>' + (ready ? L('Vào chơi') : L('Mở nhóm Gia đình')) + '</button></div>';
     }
@@ -1394,6 +1435,100 @@
     }
   });
 
+
+  /* ------------------------------------------------------------ mời bố mẹ 1 chạm (đánh giá lần 6)
+     Con cháu tạo sẵn tài khoản cho bố mẹ, ông bà; gửi 1 link qua Zalo; bố mẹ bấm là vào, không cần mật khẩu.
+     Link dùng 1 lần, mất máy thì con tạo link mới. Tài khoản này mở giao diện chữ to: Bình an, đố vui, nhắn, gọi. */
+  function elderUrl(code) { var u = publicUrl(); u.searchParams.set('ongba', code); return u.href; }
+  async function shareElder(r, btn) {
+    var url = elderUrl(r.code), text = L('{x} ơi, bấm vào link này là vào app nhà mình, không cần mật khẩu. Mỗi sáng bấm nút "Bình an" cho cả nhà yên tâm nhé: ', { x: r.user.name });
+    localStorage.setItem('mx-eld-made', '1');
+    if (navigator.share) { try { await navigator.share({ title: L('Vào app nhà mình'), text: text, url: url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text + url); toast(L('Đã chép link. Bạn dán vào Zalo gửi {x} nhé.', { x: r.user.name })); }
+    catch (e) { prompt(L('Chép link này gửi qua Zalo:'), url); }
+  }
+  async function openElder() {
+    if (needLogin()) return;
+    var b = sheet('<h2>' + L('👵 Tài khoản cho bố mẹ, ông bà') + '</h2><p class="mx-mut">' + L('Bạn tạo sẵn tài khoản, gửi 1 link qua Zalo. Bố mẹ bấm link là vào app, không cần nhớ mật khẩu, chữ to, chỉ có nút Bình an, đố vui, nhắn tin và gọi cả nhà.') + '</p><div id="mxEldL"><p class="mx-mut">' + L('Đang tải…') + '</p></div>' +
+      '<form id="mxEldF" class="mx-form"><label>' + L('Cách gọi trong nhà') + '<input name="n" maxlength="40" required placeholder="' + esc(L('Ví dụ: Mẹ, Bố, Bà nội')) + '"></label>' +
+      '<button class="mx-btn">' + L('Tạo và gửi link') + '</button></form><p class="mx-mut mx-small">' + L('Người được tạo vào sẵn vòng Gia đình của bạn và của những người trong nhà bạn đã kết nối.') + '</p>', { id: 'elder' });
+    var paint = async function () {
+      var el = $('#mxEldL', b); if (!el) return;
+      try {
+        var l = await A.get('/elder');
+        el.innerHTML = l.length ? l.map(function (x) { return '<div class="mx-eldrow">' + av(x.user, 36) + '<span><b>' + esc(x.user.name) + '</b><small>' + (x.peaceToday ? L('💚 Hôm nay đã báo bình an') : L('⏳ Hôm nay chưa báo')) + '</small></span><button class="mx-btn sm ghost" data-eldlink="' + x.user.id + '">' + L('Gửi lại link') + '</button></div>'; }).join('') : '';
+      } catch (x) { el.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
+    };
+    paint();
+    b.onclick = async function (e) {
+      var t = e.target.closest('[data-eldlink]'); if (!t) return;
+      busy(t, true);
+      try { await shareElder(await A.post('/elder/' + t.dataset.eldlink + '/link'), t); } catch (x) { err(x); }
+      busy(t, false);
+    };
+    $('#mxEldF', b).onsubmit = async function (e) {
+      e.preventDefault(); var btn = $('button', this); busy(btn, true);
+      try { var r = await A.post('/elder', { name: this.n.value }); this.reset(); await shareElder(r, btn); links = null; refreshMe(); paint(); } catch (x) { err(x); }
+      busy(btn, false);
+    };
+  }
+  async function readElder() {
+    var w = topWin(), code = null;
+    try { code = new URL(w.location.href).searchParams.get('ongba'); } catch (e) { }
+    if (!code) return;
+    try { var u = new URL(w.location.href); u.searchParams.delete('ongba'); w.history.replaceState(w.history.state, '', u.href); } catch (e) { }
+    /* Khung nhỏ và khung to cùng đọc link: chỉ một khung được dùng mã (link chỉ dùng 1 lần) */
+    var lk = 'mx-eld-claim:' + code.slice(-12);
+    if (localStorage.getItem(lk)) return;
+    localStorage.setItem(lk, String(Date.now()));
+    var go = async function () {
+      try {
+        var r = await A.post('/elder/claim', { code: code });
+        A.setAuth(r); localStorage.setItem('mx-ob', '1'); close();
+        toast(L('Chào {x}! Mỗi sáng bấm nút Bình an cho cả nhà yên tâm nhé 💚', { x: r.user.name }));
+      } catch (x) { toast(x.message); }
+    };
+    if (A.token() && A.user()) {
+      var b = sheet('<h2>' + L('Link vào app cho bố mẹ, ông bà') + '</h2><p>' + L('Máy này đang đăng nhập tài khoản {x}. Chuyển sang tài khoản trong link?', { x: esc(A.user().name) }) + '</p><div class="mx-row"><button class="mx-btn" data-eldyes>' + L('Chuyển tài khoản') + '</button><button class="mx-btn ghost" data-eldno>' + L('Để sau') + '</button></div>', { id: 'eldclaim' });
+      b.onclick = function (e) { if (e.target.closest('[data-eldyes]')) { close(); go(); } else if (e.target.closest('[data-eldno]')) { localStorage.removeItem(lk); close(); } };
+      return;
+    }
+    go();
+  }
+  function elderHtml() {
+    var today = peaceD ? peaceD.me.today : me.peaceToday, ready = vnHour() >= 20;
+    return '<div class="mx-eld"><button class="mx-eldbig' + (today ? ' ok' : '') + '" data-peace' + (today ? ' disabled' : '') + '>' + (today ? L('💚 Hôm nay đã báo bình an') : L('☀️ Báo cả nhà: tôi bình an')) + '</button>' +
+      '<div class="mx-eldgrid"><button data-daily>' + (ready ? L('🎯 Đố vui tối nay') : L('🎯 Đố vui (8 giờ tối)')) + '</button><button data-daily>' + L('💬 Nhắn cả nhà') + '</button><button data-famcall>' + L('📹 Gọi cả nhà') + '</button></div></div>';
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-elder]')) { e.preventDefault(); openElder(); } });
+  Object.assign(EN, {
+    'Bố mẹ, ông bà không rành điện thoại? Tạo sẵn tài khoản, gửi 1 link là vào': 'Parents not good with phones? Create their account and send one link', '👵 Mời bố mẹ': '👵 Invite parents',
+    '👵 Tài khoản cho bố mẹ, ông bà (vào bằng link, chữ to)': '👵 Accounts for parents & grandparents (link sign-in, big text)', '👵 Tài khoản cho bố mẹ, ông bà': '👵 Accounts for parents & grandparents',
+    'Bạn tạo sẵn tài khoản, gửi 1 link qua Zalo. Bố mẹ bấm link là vào app, không cần nhớ mật khẩu, chữ to, chỉ có nút Bình an, đố vui, nhắn tin và gọi cả nhà.': 'Create the account and send one link. Your parents tap it to get in: no password, big text, just Safe & sound, the quiz, messages and family calls.',
+    'Cách gọi trong nhà': 'What you call them', 'Ví dụ: Mẹ, Bố, Bà nội': 'e.g. Mum, Dad, Grandma', 'Tạo và gửi link': 'Create & send link', 'Gửi lại link': 'Send a new link',
+    'Người được tạo vào sẵn vòng Gia đình của bạn và của những người trong nhà bạn đã kết nối.': 'They join your Family circle and that of family members you are connected with.',
+    '⏳ Hôm nay chưa báo': '⏳ Not yet today', '{x} ơi, bấm vào link này là vào app nhà mình, không cần mật khẩu. Mỗi sáng bấm nút "Bình an" cho cả nhà yên tâm nhé: ': '{x}, tap this link to open our family app, no password needed. Each morning tap "Safe & sound" so we know you are well: ',
+    'Vào app nhà mình': 'Open our family app', 'Đã chép link. Bạn dán vào Zalo gửi {x} nhé.': 'Link copied. Paste it in a message to {x}.',
+    'Chào {x}! Mỗi sáng bấm nút Bình an cho cả nhà yên tâm nhé 💚': 'Hi {x}! Each morning tap Safe & sound so the family knows you are well 💚',
+    'Link vào app cho bố mẹ, ông bà': 'Sign-in link for parents & grandparents', 'Máy này đang đăng nhập tài khoản {x}. Chuyển sang tài khoản trong link?': 'This phone is signed in as {x}. Switch to the account in the link?',
+    'Chuyển tài khoản': 'Switch account', '☀️ Báo cả nhà: tôi bình an': '☀️ Tell the family: I am well', '🎯 Đố vui tối nay': '🎯 Tonight’s quiz', '🎯 Đố vui (8 giờ tối)': '🎯 Quiz (8 pm)',
+    '💬 Nhắn cả nhà': '💬 Message the family', '📹 Gọi cả nhà': '📹 Call the family', 'Bản app Android này chưa bật thông báo. Bản cập nhật sau sẽ có.': 'This Android app does not have notifications yet. A later update will add them.',
+    'Máy chưa đăng ký được thông báo': 'This phone could not register for notifications', '📰 Bảng tin của người thân': '📰 Your family feed',
+    'Ở đây bạn thấy ảnh, lời cảm ơn, điều tốt mà người trong nhà, họ hàng, bạn thân đăng. Mỗi bài chỉ người trong vòng bạn chọn mới thấy, không quảng cáo, không đếm like.': 'Here you see photos, thank-yous and good news from family, relatives and close friends. Each post is seen only by the circle chosen, with no ads and no like counts.',
+    'Máy chủ đang thức dậy, đang hiện dữ liệu lần trước…': 'Server is waking up, showing your last data…'
+  });
+
+  /* Máy chủ đang thức dậy: hiện dải nhỏ, dữ liệu lần trước vẫn dùng được; máy chủ trả lời thì cập nhật */
+  var freshT = 0;
+  addEventListener('mxh-stale', function () {
+    var m = document.getElementById('main'); if (!m || document.querySelector('.mx-stale')) return;
+    var d = document.createElement('div'); d.className = 'mx-stale'; d.textContent = L('Máy chủ đang thức dậy, đang hiện dữ liệu lần trước…'); m.prepend(d);
+  });
+  addEventListener('mxh-fresh', function () {
+    clearTimeout(freshT);
+    freshT = setTimeout(function () { var x = document.querySelector('.mx-stale'); if (x) x.remove(); todayAt = 0; refreshMe(); if ($('#mxPosts')) loadFeed(true); }, 300);
+  });
+
   /* ------------------------------------------------------------ mở theo tên (dùng cho cả game ở trang ngoài) */
   function open(k, arg) {
     if (k === 'compose') return openCompose(arg || {});
@@ -1405,7 +1540,7 @@
     if (k === 'capsule') return window.HT && window.HT.open();
     if (k === 'feed') { if (Y.view !== 'home') Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 60); }
   }
-  window.MXH = { open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, refresh: function () { refreshMe(); rerenderFeed(true); } };
+  window.MXH = { famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, refresh: function () { refreshMe(); rerenderFeed(true); } };
 
   /* ------------------------------------------------------------ CSS (file riêng mxh.css) */
   var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = new URL('mxh.css', HERE).href; document.head.appendChild(lk);
@@ -1413,7 +1548,7 @@
   /* ------------------------------------------------------------ khởi động */
   A.on(function () { refreshMe(); connectLive(); });
   paintBadges();
-  refreshMe().then(function () { readInvite(); var f = $('#mxPosts'); if (f) loadFeed(true); connectLive(); });
+  refreshMe().then(function () { if (A.token() && nativePush() && localStorage.getItem('mxh-push') === '1') enableNativePush(nativePush(), true).catch(function () { }); readInvite(); readElder(); var f = $('#mxPosts'); if (f) loadFeed(true); connectLive(); });
   poll();
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && A.token()) { refreshMe(); if ($('#mxPosts')) loadFeed(false); } });
   Y.render();
