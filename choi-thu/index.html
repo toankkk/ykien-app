@@ -449,9 +449,9 @@ img{display:block}
   <button class="ab rbtn" id="b-gear" data-open="SETTINGS" aria-label="Cài đặt"><img src="img/setting.webp" alt=""></button>
 
   <button class="ab sq" id="b-shop" data-sh="open"><img src="img/ico-shop.webp" alt=""><span class="t">CỬA HÀNG</span></button>
-  <button class="ab sq" id="b-vote" data-y="open" aria-label="Khảo sát"><svg viewBox="0 0 92 84" aria-hidden="true"><rect x="20" y="8" width="54" height="70" rx="8" fill="#ff5d6c" transform="rotate(-8 47 43)"/><rect x="24" y="10" width="48" height="64" rx="6" fill="#fff" transform="rotate(-8 47 43)"/><circle cx="46" cy="32" r="12" fill="#3cc76b"/><path d="M40 32l4 4 8-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="32" y="52" width="30" height="4" rx="2" fill="#c9c9e0" transform="rotate(-8 47 54)"/><rect x="33" y="60" width="24" height="4" rx="2" fill="#c9c9e0" transform="rotate(-8 45 62)"/></svg><span class="t">KHẢO SÁT</span></button>
+  <button class="ab sq" id="b-vote" data-hoidap="hoi" aria-label="Khảo sát"><svg viewBox="0 0 92 84" aria-hidden="true"><rect x="20" y="8" width="54" height="70" rx="8" fill="#ff5d6c" transform="rotate(-8 47 43)"/><rect x="24" y="10" width="48" height="64" rx="6" fill="#fff" transform="rotate(-8 47 43)"/><circle cx="46" cy="32" r="12" fill="#3cc76b"/><path d="M40 32l4 4 8-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="32" y="52" width="30" height="4" rx="2" fill="#c9c9e0" transform="rotate(-8 47 54)"/><rect x="33" y="60" width="24" height="4" rx="2" fill="#c9c9e0" transform="rotate(-8 45 62)"/></svg><span class="t">KHẢO SÁT</span></button>
   <div class="ab vbadge" id="v-badge"></div>
-  <button class="ab sq" id="b-event" data-ev="pick"><img src="img/ico-event.webp" alt=""><span class="t">SÁNG TẠO</span></button>
+  <button class="ab sq" id="b-event" data-hoidap="do"><img src="img/ico-event.webp" alt=""><span class="t">SÁNG TẠO</span></button>
   <button class="ab sq" id="b-quiz" data-h="open"><svg viewBox="0 0 92 84" aria-hidden="true"><rect x="6" y="6" width="46" height="38" rx="10" fill="#ffb52e"/><path d="M16 44l-4 12 14-12" fill="#ffb52e"/><text x="29" y="36" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">Q</text><rect x="40" y="34" width="46" height="38" rx="10" fill="#ff5d6c"/><path d="M76 72l4 10-14-10" fill="#ff5d6c"/><text x="63" y="63" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">A</text></svg><span class="t">HOLAQUIZ</span></button>
 
   <div class="ab" id="h-rankbar2"></div>
@@ -591,6 +591,7 @@ img{display:block}
 <script src="mxh-api.js"></script>
 <script src="socket.io.min.js"></script>
 <script src="nhom.js"></script>
+<script src="hoi-dap.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -693,6 +694,7 @@ function roomPop(){
 /* Sảnh: Nhanh và Đúng thu gọn thành một logo, bấm vào mới chọn kiểu chơi; bên dưới là các game nhóm (nhom.js) */
 $('gz').insertAdjacentHTML('beforeend',Object.entries(NHOM.G).map(([k,g])=>`${k==='caro'?'<h2>CỜ · ĐẤU 2 NGƯỜI</h2>':''}<button class="gn g-${k}${g.co?' co':''}" data-nhom="${k}">${NHOM.icon(k)}<b>${g.n}</b><i>${g.s}</i></button>`).join(''));
 document.querySelector('[data-nd]').onclick=()=>{smallKind='';small('NHANH VÀ ĐÚNG',`<div class="nd-modes t">${[['LIENTIEP','btn-lientiep','Liên tiếp','Đua chuỗi câu đúng'],['CHUYENSAU','btn-advanced','Nâng cao','Chọn 1 đến 3 lĩnh vực'],['TEAM','btn-team','Đấu đội','3 đội, mỗi đội 2 người'],['VANG','btn-gold','Thách vàng','Góp vàng, thắng lấy hết']].map(([k,im,n,d])=>`<button data-open="${k}"><img src="img/${im}.webp" alt="">${n}<small>${d}</small></button>`).join('')}</div>`,[['close','y','ĐÓNG']])};
+window.nvdPurse=()=>{if(!W)loadW();return W.gold};window.nvdSpend=n=>{if(nvdPurse()<n)return false;W.gold-=n;saveW();return true};window.nvdGive=n=>{nvdPurse();W.gold+=n;saveW()};
 window.nvdGold=n=>{if(!W)loadW();W.gold+=n;W.earned+=n;saveW()};
 function openMode(m){ST.mode=m;ST.cats=[];makeRooms();if(m==='CHUYENSAU')catsPop();else roomPop()}
 
@@ -2227,6 +2229,7 @@ document.addEventListener('input',ev=>{if(ev.target.id==='ev-q'){q=ev.target.val
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='ev-w'&&view?.k==='play')document.querySelector('[data-ev="answ"]')?.click()});
 return {open};
 })();
+window.NVDCU={ev:()=>EV.open(),sang:()=>SANG.open(),ci:()=>Y.open('ci'),mj:()=>Y.open('mj'),sv:()=>Y.open('sv')}; // hoi-dap.js mở các mục cũ
 
 boot();
 }
