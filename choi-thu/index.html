@@ -58,21 +58,11 @@ img{display:block}
 .sq span{position:absolute;left:0;right:0;bottom:28px;text-align:center;font-size:23px;font-weight:700}
 #b-shop{left:49px;top:240px}#b-vote{left:49px;top:417px}#b-event{left:49px;top:594px}#b-quiz{left:49px;top:774px}
 .dot{width:40px;height:40px}
-#h-logo{left:735px;top:237px;width:608px}
 #h-cup{left:288px;top:833px;width:140px}
 #h-rankbar{left:418px;top:907px;width:592px;height:70px;border-radius:12px;background:linear-gradient(#5aa8ff,#2b62d9);border:4px solid #8fd0ff;box-shadow:0 0 0 4px #1d1b6a;display:grid;place-items:center;font-size:34px;font-weight:700;letter-spacing:1px}
 #h-rankbar2{left:300px;top:896px;width:722px;height:92px;border-radius:18px;background:rgba(60,70,170,.55);border:3px solid rgba(140,180,255,.6)}
 #h-rec{left:420px;top:990px;width:590px;text-align:center;font-size:24px;font-weight:600;color:#d4d0ff}
-.mb{width:284px;height:238px}
-.mb>img{width:100%;height:100%}
-.mb b{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:37px;font-style:italic;font-weight:700;letter-spacing:.5px}
-.mb.locked>img{filter:grayscale(.8) brightness(.55)}
-#b-adv{left:2021px;top:210px}#b-team{left:2021px;top:479px}#b-gold{left:2021px;top:746px}
-#b-lt{left:1609px;top:219px;width:385px;height:741px}
-#b-lt img.bg{width:100%;height:100%}
-#b-lt img.tx{position:absolute;left:30px;width:325px;bottom:105px}
-#b-lt i{position:absolute;left:0;right:0;bottom:44px;text-align:center;font-style:normal;font-size:46px;font-weight:800;color:#5a1f06;opacity:.75}
-.mb:hover>img,#b-lt:hover img.bg,.sq:hover,.ibtn:not(:disabled):hover,.room:not(:disabled):hover{filter:brightness(1.12)}
+.sq:hover,.ibtn:not(:disabled):hover,.room:not(:disabled):hover{filter:brightness(1.12)}
 
 /* ---------- popup ---------- */
 .veil{position:absolute;inset:-3000px;background:rgba(6,4,28,.66);display:none;z-index:20}
@@ -425,16 +415,10 @@ img{display:block}
 #yk-full iframe{flex:1;width:100%;min-height:0;border:0;background:#fbf8f2}
 @media (max-height:500px){#yk-full .ykbar{padding-top:4px;padding-bottom:4px}#yk-full .ykbar button{min-height:36px;font-size:14px}#yk-full .ykbar button.x{width:36px}}
 /* Logo Nhanh và Đúng đặt trên khu chế độ chơi (theo góp ý 17/12), các nút chế độ thu nhỏ 75% */
-#h-logo{display:block;left:1722px;top:178px;width:470px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
-#b-lt{left:1696px;top:478px;width:289px;height:556px}
-#b-lt img.tx{left:22px;width:245px;bottom:78px}
-#b-lt i{bottom:30px;font-size:35px}
-#b-adv,#b-team,#b-gold{left:2005px;width:213px;height:178px}
-#b-adv{top:478px}#b-team{top:667px}#b-gold{top:856px}
-#b-adv b,#b-team b,#b-gold b{font-size:28px;bottom:15px}
 #msg.long{font-size:26px;top:528px;line-height:1.25}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="nhom.css">
 </head>
 <body class="load">
 <div id="rot" role="dialog" aria-label="Xoay ngang điện thoại"><div>
@@ -470,7 +454,6 @@ img{display:block}
   <button class="ab sq" id="b-event" data-ev="pick"><img src="img/ico-event.webp" alt=""><span class="t">SÁNG TẠO</span></button>
   <button class="ab sq" id="b-quiz" data-h="open"><svg viewBox="0 0 92 84" aria-hidden="true"><rect x="6" y="6" width="46" height="38" rx="10" fill="#ffb52e"/><path d="M16 44l-4 12 14-12" fill="#ffb52e"/><text x="29" y="36" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">Q</text><rect x="40" y="34" width="46" height="38" rx="10" fill="#ff5d6c"/><path d="M76 72l4 10-14-10" fill="#ff5d6c"/><text x="63" y="63" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">A</text></svg><span class="t">HOLAQUIZ</span></button>
 
-  <img class="ab" id="h-logo" src="img/logo-text.webp" alt="Nhanh và Đúng – Đấu trí so tài">
   <div class="ab" id="h-rankbar2"></div>
   <button class="ab t" id="h-rankbar" data-open="RANK">BẢNG XẾP HẠNG</button>
   <img class="ab" id="h-cup" src="img/ico-rank-big.webp" alt="">
@@ -478,10 +461,7 @@ img{display:block}
   <div class="ab vbadge" id="ring-badge" style="left:1555px;top:180px"></div>
   <div class="ab t" id="h-rec">Chuỗi đúng dài nhất: <span id="wbest">0</span> · Số trận: <span id="wgames">0</span></div>
 
-  <button class="ab" id="b-lt" data-open="LIENTIEP" aria-label="Liên tiếp: đua top câu đúng liên tiếp, chơi ngay"><img class="bg" src="img/btn-lientiep.webp" alt=""><img class="tx" src="img/txt-lientiep.webp" alt=""><i>Chơi Ngay</i></button>
-  <button class="ab mb" id="b-adv" data-open="CHUYENSAU"><img src="img/btn-advanced.webp" alt=""><b class="t">NÂNG CAO</b></button>
-  <button class="ab mb" id="b-team" data-open="TEAM"><img src="img/btn-team.webp" alt=""><b class="t">ĐẤU ĐỘI</b></button>
-  <button class="ab mb" id="b-gold" data-open="VANG"><img src="img/btn-gold.webp" alt=""><b class="t">THÁCH VÀNG</b></button>
+  <div class="ab t" id="gz"><button class="nd" data-nd aria-label="Nhanh và Đúng, đấu trí so tài: bấm để chọn kiểu chơi"><img src="img/logo-text.webp" alt=""><span>CHƠI NGAY</span></button><h2>GAME NHÓM · RỦ CẢ NHÀ CÙNG CHƠI</h2></div>
 </section>
 
 <section class="layer" id="s-game">
@@ -610,6 +590,7 @@ img{display:block}
 
 <script src="mxh-api.js"></script>
 <script src="socket.io.min.js"></script>
+<script src="nhom.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -709,6 +690,10 @@ function roomPop(){
  $('quick').disabled=!ST.rooms.some(r=>W.gold>=r.bet);
  openPopEl('p-room');
 }
+/* Sảnh: Nhanh và Đúng thu gọn thành một logo, bấm vào mới chọn kiểu chơi; bên dưới là các game nhóm (nhom.js) */
+$('gz').insertAdjacentHTML('beforeend',Object.entries(NHOM.G).map(([k,g])=>`<button class="gn g-${k}" data-nhom="${k}">${NHOM.icon(k)}<b>${g.n}</b><i>${g.s}</i></button>`).join(''));
+document.querySelector('[data-nd]').onclick=()=>{smallKind='';small('NHANH VÀ ĐÚNG',`<div class="nd-modes t">${[['LIENTIEP','btn-lientiep','Liên tiếp','Đua chuỗi câu đúng'],['CHUYENSAU','btn-advanced','Nâng cao','Chọn 1 đến 3 lĩnh vực'],['TEAM','btn-team','Đấu đội','3 đội, mỗi đội 2 người'],['VANG','btn-gold','Thách vàng','Góp vàng, thắng lấy hết']].map(([k,im,n,d])=>`<button data-open="${k}"><img src="img/${im}.webp" alt="">${n}<small>${d}</small></button>`).join('')}</div>`,[['close','y','ĐÓNG']])};
+window.nvdGold=n=>{if(!W)loadW();W.gold+=n;W.earned+=n;saveW()};
 function openMode(m){ST.mode=m;ST.cats=[];makeRooms();if(m==='CHUYENSAU')catsPop();else roomPop()}
 
 document.addEventListener('click',e=>{
@@ -1546,7 +1531,7 @@ function mxBar(o,c){if(!o)return;c=c||{};const set=(k,n)=>{const i=o.querySelect
  const b=o.querySelector('.mxme');if(b){const u=c.user||(window.MXHAPI&&MXHAPI.user());b.classList.toggle('mxlogin',!u);b.innerHTML=u?(u.avatar?`<img src="${esc(u.avatar)}" alt="">`:`<span style="background:#ff7a59">${esc((u.name||'?').slice(0,1).toUpperCase())}</span>`):'Đăng nhập';b.setAttribute('aria-label',u?'Hồ sơ của tôi':'Đăng nhập')}}
 addEventListener('mxh-counts',e=>{window.MXHCOUNTS=e.detail;mxBar(fullEl,e.detail)});
 /* Mở app là vào Ýkiến (bảng tin người thân) trước; game là nút "Chơi game". Link có ?choi thì vào thẳng game. */
-function socialStart(){let q;try{q=new URLSearchParams(location.search)}catch(e){q=new URLSearchParams('')}
+function socialStart(){if(window.NHOM&&NHOM.active)return;let q;try{q=new URLSearchParams(location.search)}catch(e){q=new URLSearchParams('')}
  /* Link thách đố từ người thân (?thach=<mã>&tu=<id>&ten=<tên>): vào thẳng 5 câu, làm xong gửi kết quả lại cho người thách */
  const th=q.get('thach');if(th){const tu=q.get('tu')||'',ten=(q.get('ten')||'người thân').slice(0,40);['thach','tu','ten'].forEach(k=>q.delete(k));
   try{history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}chal(th,tu,ten);return}
