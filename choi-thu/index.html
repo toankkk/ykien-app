@@ -622,22 +622,6 @@ const ST={mode:'LIENTIEP',cats:[],botStar:5,nq:10,bots:5,rooms:[]};
 
 function loadW(){try{W=JSON.parse(localStorage.getItem('nvd-wallet'))}catch(e){}W={gold:100,h50:1,save:1,best:0,games:0,amb:0,name:'Bạn',color:COLORS[0],photo:'',ok:0,bad:0,earned:0,...(W||{})};if(!W.uid)W.uid=String(1000+Math.floor(Math.random()*9000));if(!(W.amb>=0&&W.amb<=4))W.amb=0}
 function saveW(){try{localStorage.setItem('nvd-wallet',JSON.stringify(W))}catch(e){}renderW()}
-/* ===== Ví game theo tài khoản (đánh giá lần 6): vàng, Ruby, Sứ giả, nhiệm vụ, HolaQuiz, sự kiện (mọi khóa nvd-*) lưu lên máy chủ.
- Đổi máy, xóa trình duyệt thì đăng nhập lại là có lại. Bản lưu nào mới hơn thì thắng. */
-const GS={skip:/^nvd-(online|sync-at|sync-uid|yklang)$/,applying:false,t:0,reload:false};
-const gsUid=()=>{try{return (window.MXHAPI&&MXHAPI.user()||{}).id||''}catch(e){return ''}};
-const gsAt=()=>+localStorage.getItem('nvd-sync-at')||0;
-{const _si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){_si.call(this,k,v);if(this===localStorage&&/^nvd-/.test(k)&&!GS.skip.test(k)&&!GS.applying){_si.call(this,'nvd-sync-at',String(Date.now()));gsPush()}}}
-function gsData(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^nvd-/.test(k)&&!GS.skip.test(k))d[k]=localStorage.getItem(k)}return d}
-function gsPush(){clearTimeout(GS.t);GS.t=setTimeout(async()=>{const A=window.MXHAPI;if(!A||!A.token()||localStorage.getItem('nvd-sync-uid')!==gsUid())return;try{const r=await A.post('/game',{at:gsAt()||Date.now(),data:gsData()});if(r&&r.newer)gsApply(r)}catch(e){}},2500)}
-function gsApply(r){GS.applying=true;try{Object.entries(r.data||{}).forEach(([k,v])=>localStorage.setItem(k,v));localStorage.setItem('nvd-sync-at',String(r.at))}finally{GS.applying=false}
- /* các phần của game đọc dữ liệu lúc mở: tải lại trang để dùng ví vừa lấy (đang mở Ýkiến thì chờ đóng) */
- if(document.getElementById('yk-full'))GS.reload=true;else location.reload()}
-/* Máy này chưa từng đồng bộ với tài khoản đang đăng nhập (máy mới, hoặc đổi tài khoản): tài khoản đã có ví thì lấy ví tài khoản,
- chưa có thì đưa ví trên máy lên. Đã đồng bộ rồi thì bản nào lưu sau thắng. */
-async function gsPull(){const A=window.MXHAPI,uid=gsUid();if(!A||!A.token()||!uid)return;try{const r=await A.req('GET','/game'),linked=localStorage.getItem('nvd-sync-uid')===uid;
- if(r&&r.data&&(!linked||r.at>gsAt())){localStorage.setItem('nvd-sync-uid',uid);gsApply(r)}else{localStorage.setItem('nvd-sync-uid',uid);if(!gsAt())localStorage.setItem('nvd-sync-at',String(Date.now()));gsPush()}}catch(e){}}
-if(window.MXHAPI){MXHAPI.on(()=>gsPull());setTimeout(gsPull,1500)}
 function myFace(){return W.photo?`<img src="${W.photo}" alt="">`:face(W.color||COLORS[0],false)}
 function renderMe(){const n=document.querySelector('#s-lobby .namepill');if(n)n.textContent=W.name;if(DB){$('h-av').innerHTML=myFace();$('g-av').innerHTML=myFace()}$('h-avring').src=`img/${AMBC[W.amb].img}.webp`;$('g-avring').src=`img/${AMBC[W.amb].img}.webp`;const b=$('shop-badge');if(b){const g=W.gift!==new Date().toLocaleDateString('sv');b.textContent=g?'1':'';b.style.display=g?'':'none'}}
 function renderW(){renderMe();$('wgold').textContent=W.gold.toLocaleString('vi-VN');$('wh50').textContent=W.h50;$('wsave').textContent=W.save;$('wbest').textContent=W.best;$('wgames').textContent=W.games}
@@ -1575,7 +1559,7 @@ function full(nav){if(fullEl)return;nativeOri(true);const o=document.createEleme
   if(nav!=null){try{const b=f.contentWindow.document.querySelectorAll('#nav button')[nav];if(b){b.click();return}}catch(e){}}ykNav(f,k)});
  o.addEventListener('click',e=>{if(e.target.closest('[data-ykclose]')||e.target===o)history.state&&history.state.ykfull?history.back():fullClose()});
  try{history.pushState({ykfull:1},'')}catch(e){}setTimeout(()=>o.querySelector('[data-ykclose]').focus(),50)}
-function fullClose(){const o=fullEl;if(!o)return;fullEl=null;nativeOri(false);if(GS.reload){GS.reload=false;setTimeout(()=>location.reload(),50)}const f=o.querySelector('iframe');o.remove();
+function fullClose(){const o=fullEl;if(!o)return;fullEl=null;nativeOri(false);const f=o.querySelector('iframe');o.remove();
  try{frame.contentWindow.eval('load();render()')}catch(e){}paint();ready&&ykNav(frame,cur.k)}
 /* Mạng xã hội: số thông báo, tin nhắn, lời mời hiện ngay trên thanh của khung Ýkiến */
 function mxBar(o,c){if(!o)return;c=c||{};const set=(k,n)=>{const i=o.querySelector(`[data-mxo="${k}"] i`);if(i)i.textContent=n?(n>9?'9+':n):''};set('people',c.i);set('notifs',c.n);set('msgs',c.m);
