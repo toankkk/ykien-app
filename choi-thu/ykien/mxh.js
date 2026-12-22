@@ -91,7 +91,7 @@
     'Tên nhóm': 'Group name', 'Cả nhà': 'Whole family', 'Chọn người vào nhóm': 'Choose members', 'Tạo nhóm': 'Create group', 'Bạn chọn ít nhất 1 người nhé': 'Choose at least one person',
     'Gửi lời hỏi thăm đầu tiên nhé 👋': 'Send the first hello 👋', 'Nhắn tin…': 'Message…', 'Gửi ảnh': 'Send photo', '＋ Thêm người': '＋ Add people', 'Rời nhóm': 'Leave group',
     'Rời nhóm này?': 'Leave this group?', 'Thêm vào nhóm': 'Add to group', 'Mọi người thân đã ở trong nhóm.': 'Everyone is already in the group.',
-    '🎮 Chơi thử thách': '🎮 Play the challenge', 'Mình thách {x} làm 5 câu đố vui Nhanh và Đúng! Bấm để chơi:': 'I challenge you, {x}, to 5 Nhanh và Đúng quiz questions! Tap to play:', 'Đã gửi thử thách cho {x}': 'Challenge sent to {x}',
+    '🎮 Chơi thử thách': '🎮 Play the challenge', '🎮 Vào phòng chơi': '🎮 Join the game room', '💬 Mở câu này để trả lời': '💬 Open this question to answer', 'Mình thách {x} làm 5 câu đố vui Nhanh và Đúng! Bấm để chơi:': 'I challenge you, {x}, to 5 Nhanh và Đúng quiz questions! Tap to play:', 'Đã gửi thử thách cho {x}': 'Challenge sent to {x}',
     'Hôm nay': 'Today', 'Sinh nhật {x} hôm nay 🎂': '{x}\'s birthday is today 🎂', 'Sinh nhật {x} ngày mai': '{x}\'s birthday is tomorrow', 'Sinh nhật {x} còn {d} ngày': '{x}\'s birthday in {d} days',
     'Gửi lời chúc': 'Send wishes', 'Đã {d} ngày chưa nhắn với {x}': '{d} days since you messaged {x}', 'Hỏi thăm một câu nhé': 'Say hello', '{x} lời mời kết nối đang chờ': '{x} connection requests waiting',
     'Chúc mừng sinh nhật {x}! 🎂 Chúc {x} luôn mạnh khỏe và vui vẻ.': 'Happy birthday {x}! 🎂 Wishing you health and happiness.', 'Lâu rồi không hỏi thăm, {x} dạo này khỏe không?': 'It\'s been a while! How are you doing, {x}?',
@@ -147,7 +147,7 @@
   async function ensureLinks() { if (!links) links = await A.get('/links'); return links; }
   function linkify(s) {
     return esc(s).replace(/https?:\/\/[^\s<]+/g, function (u) {
-      var lbl = u.indexOf('thach=') > 0 ? L('🎮 Chơi thử thách') : u;
+      var lbl = u.indexOf('thach=') > 0 ? L('🎮 Chơi thử thách') : u.indexOf('nhom=') > 0 ? L('🎮 Vào phòng chơi') : u.indexOf('cau=') > 0 ? L('💬 Mở câu này để trả lời') : u;
       return '<a href="' + u + '" target="_top" rel="noopener">' + lbl + '</a>';
     });
   }
