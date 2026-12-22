@@ -1001,7 +1001,7 @@ async function login(){
  return acc;
 }
 async function token(){const sx=window.MXHAPI&&MXHAPI.token();if(!acc?.token||(sx&&acc.token!==sx)||(!sx&&acc.social))await login();return acc.token}
-async function setName(n){await token();await api('POST','userGameInfos/change-name',{userName:n});acc.name=n;acc.guest=false;saveAcc()}
+async function setName(n){await token();await api('POST','userGameInfos/get-user-game-info',{});/* tài khoản Ýkiến chưa có hồ sơ game thì máy chủ tạo ở đây */await api('POST','userGameInfos/change-name',{userName:n});acc.name=n;acc.guest=false;saveAcc()}
 function connect(){
  return new Promise((ok,bad)=>{
   if(sock&&sock.connected)return ok();
