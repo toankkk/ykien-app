@@ -42,10 +42,10 @@
   function busy(t) { screen('wait', '<p class="hd-mid">' + (t || 'Đang tải…') + '</p>'); }
   function oops(e, again) { screen('list', '<div class="nh-card hd-mid"><p>' + esc(e.message) + '</p><div class="nh-row" style="justify-content:center;margin-top:12px"><button class="nh-btn g" data-nh="' + (again || 'tab') + '" data-v="' + (again ? '' : tab) + '">Thử lại</button></div></div>'); }
 
-  /* Nhận vàng đang chờ ở máy chủ, mỗi khoản một lần */
+  /* Vàng do máy chủ cộng thẳng vào ví; ở đây chỉ báo các khoản mới và cập nhật số hiển thị */
   async function gold(quiet) {
-    if (!A.token() || !window.nvdGold) return 0;
-    try { var r = await api('POST', '/gold'); if (r.gold) { window.nvdGold(r.gold); if (u && !quiet) u.toast('+' + num(r.gold) + ' vàng' + (r.list.length === 1 ? ': ' + r.list[0].text : '')); purse(); } return r.gold; } catch (e) { return 0; }
+    if (!A.token() || !window.nvdWallet) return 0;
+    try { var r = await api('POST', '/gold'); await window.nvdWallet(); purse(); if (r.gold) { if (u && !quiet) u.toast('+' + num(r.gold) + ' vàng' + (r.list.length === 1 ? ': ' + r.list[0].text : '')); purse(); } return r.gold; } catch (e) { return 0; }
   }
   function purse() { if (u && u.$('#hd-gold')) u.$('#hd-gold').textContent = num(window.nvdPurse ? window.nvdPurse() : 0); }
 
@@ -166,10 +166,9 @@
     var t = d ? form.pay * form.slots : 0, b = u.$('#hd-post'); if (b.disabled) return; b.disabled = true;
     var send = { kind: kind, q: q, opts: opts, anon: !!form.anon };
     if (d) Object.assign(send, { note: u.$('#hd-note').value, answer: all.slice(0, form.answer).filter(Boolean).length, level: form.level, pay: form.pay, slots: form.slots, days: form.days });
-    if (t && !window.nvdSpend(t)) { sum(); return; }
     var my = gen;
     try { var r = await api('POST', '', send); if (!u || my !== gen) return; cur = r; tab = 'mine'; result(); u.toast(d ? 'Đã đăng. Gửi link rủ mọi người vào giải nhé!' : 'Đã đăng câu hỏi.'); gold(); }
-    catch (e) { if (t) window.nvdGive(t); if (!u || my !== gen) return; u.toast(e.message); b.disabled = false; }
+    catch (e) { if (!u || my !== gen) return; u.toast(e.message); b.disabled = false; }
   }
 
   // ---------------------------------------------------------------- đăng nhập
