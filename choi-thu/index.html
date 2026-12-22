@@ -629,13 +629,13 @@ function saveW(){try{localStorage.setItem('nvd-wallet',JSON.stringify(W))}catch(
 const WAL=(()=>{
 const A=()=>window.MXHAPI,uid=()=>{const a=A(),u=a&&a.token()&&a.user();return u&&u.id||''};
 const on=()=>!!uid(),linked=()=>!!W&&!!W.acc&&W.acc===uid(),BK='ykv-khach',FRESH={gold:100,h50:1,save:1,amb:0};
-const ok=()=>'ykv-cho-'+(W.acc||opening);let t=0,busy=false,again=false,opening='';
+const ok=()=>'ykv-cho-'+W.acc;let t=0,busy=false,again=false;
 const load=()=>{try{return JSON.parse(localStorage.getItem(ok()))||[]}catch(e){return[]}},store=l=>{try{l.length?localStorage.setItem(ok(),JSON.stringify(l)):localStorage.removeItem(ok())}catch(e){}};
 const pack=w=>({gold:w.gold,h50:w.h50,save:w.save,amb:w.amb});
 const call=(p,b)=>A().req(b?'POST':'GET','/../wallet'+p,b);
 /* k = loại lệnh, d = [vàng, 50/50, Cứu mạng] cộng vào số đang hiển thị, o = {n, ref, h, s} gửi máy chủ */
 function op(k,d,o){W.gold=Math.max(0,W.gold+(d[0]||0));W.h50=Math.max(0,W.h50+(d[1]||0));W.save=Math.max(0,W.save+(d[2]||0));saveW();
- if(!linked()&&!(opening&&opening===uid()))return;const l=load();l.push({id:'a-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),k,...o,d});store(l);soon(700)}
+ if(!linked())return;const l=load();l.push({id:'a-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),k,...o,d});store(l);soon(700)}
 const soon=ms=>{clearTimeout(t);t=setTimeout(sync,ms)};
 function show(r){const l=load(),s=i=>l.reduce((a,o)=>a+(o.d[i]||0),0);
  W.gold=Math.max(0,r.gold+s(0));W.h50=Math.max(0,r.h50+s(1));W.save=Math.max(0,r.save+s(2));if(!l.some(o=>o.k==='amb'))W.amb=r.amb;
@@ -646,13 +646,13 @@ async function sync(){clearTimeout(t);if(!W)return;if(busy){again=true;return}
  if(W.acc&&!linked())guest();
  if(!on())return;busy=true;const me=uid();let wait=0;
  try{
-  if(!W.acc){opening=me;const r=await call('/open',{local:pack(W),locks:window.nvdLocks?nvdLocks():[]});if(uid()!==me)return;
-   localStorage.setItem(BK,JSON.stringify(r.imported?FRESH:pack(W)));W.acc=me;show(r);if(load().length)wait=300}
-  else{const l=load().slice(0,50),r=l.length?await call('/ops',{ops:l.map(({d,...o})=>o)}):await call('');if(!linked()||uid()!==me)return;
+  // ví theo tài khoản: vào máy nào cũng cùng số vàng; ví khách cất riêng, đăng xuất thì hiện lại
+  if(!W.acc){localStorage.setItem(BK,JSON.stringify(pack(W)));Object.assign(W,FRESH);W.acc=me;saveW()}
+  {const l=load().slice(0,50),r=l.length?await call('/ops',{ops:l.map(({d,...o})=>o)}):await call('');if(!linked()||uid()!==me)return;
    const sent=new Set(l.map(o=>o.id)),rest=load().filter(o=>!sent.has(o.id));store(rest);show(r);
    const no=(r.bad||[])[0];if(no)toast(no.m);if(rest.length)wait=300}
- }catch(e){if(!W.acc)store([]);wait=on()?20000:0} // chưa chuyển được ví: số trong máy vẫn đủ, lần sau chuyển lại
- finally{busy=false;opening='';if(again){again=false;wait=wait||300}if(wait)soon(wait)}}
+ }catch(e){wait=on()?20000:0}
+ finally{busy=false;if(again){again=false;wait=wait||300}if(wait)soon(wait)}}
 addEventListener('online',()=>soon(300));document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon(300)});
 A()&&A().on(()=>soon(50));
 return{op,sync,on,linked};
@@ -2271,9 +2271,6 @@ document.addEventListener('input',ev=>{if(ev.target.id==='ev-q'){q=ev.target.val
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='ev-w'&&view?.k==='play')document.querySelector('[data-ev="answ"]')?.click()});
 return {open};
 })();
-/* Quỹ thưởng đang treo của quiz và sự kiện do bạn tạo, chuyển lên máy chủ cùng ví */
-window.nvdLocks=()=>{const g=(k,f)=>{try{return(JSON.parse(localStorage.getItem(k))||{})[f]||[]}catch(e){return[]}};
- return[...g('nvd-holaquiz','quizzes').filter(q=>q.mine&&!q.settled).map(q=>({ref:'q:'+q.id,n:q.reward})),...g('nvd-sukien','evs').filter(e=>e.mine&&!e.settled).map(e=>({ref:'e:'+e.id,n:e.reward}))].filter(x=>x.n>0)};
 window.NVDCU={ev:()=>EV.open(),sang:()=>SANG.open(),ci:()=>Y.open('ci'),mj:()=>Y.open('mj'),sv:()=>Y.open('sv')}; // hoi-dap.js mở các mục cũ
 
 boot();
