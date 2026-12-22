@@ -1496,13 +1496,44 @@ dn:[['d1','MH-52','Tạo nhóm đồng nghiệp và mời vào bằng link',30,0
 tg:[['t1','MH-72','Chia sẻ 1 cách thực hiện ước mơ',20,0,0],['t2','MH-81','Đọc 1 chủ đề sáng tạo',10,0,0]]};
 let QS={};try{QS=JSON.parse(localStorage.getItem('nvd-quest'))||{}}catch(e){}
 const qsave=()=>{try{localStorage.setItem('nvd-quest',JSON.stringify(QS))}catch(e){}qbadge()};
-const qleft=k=>(QUEST[k]||[]).filter(q=>!QS[q[0]]?.got).length;
+/* Nhiệm vụ mỗi ngày (đánh giá lần 6): việc có người thân thật, máy chủ xác nhận. Không tính chuỗi ngày, bỏ một ngày không mất gì. */
+const QDAY=[['dq1','MH-31','Báo bình an hôm nay cho cả nhà',10,0,0],['dq2','MH-31','Trả lời Đố vui 8 giờ tối cùng cả nhà',20,0,0],['dq3','MH-31','Nhắn 1 tin cho người thân',10,0,0]];
+const qday=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
+const qid=q=>q[0].startsWith('dq')?q[0]+':'+qday():q[0];
+const qAll=()=>Object.values(QUEST).flat().concat(QDAY);
+const qleft=k=>(QUEST[k]||[]).concat(k==='nha'?QDAY:[]).filter(q=>!QS[qid(q)]?.got).length;
+/* Kiểm tra đã làm thật: việc trên máy chủ hỏi /social/quests, việc trong Ýkiến đọc dữ liệu Ýkiến trên máy (cùng tên miền). Trả về lời nhắc nếu chưa xong. */
+async function qCheck(q){let Y={},seen={};try{Y=JSON.parse(localStorage.getItem('ykien-v1'))||{}}catch(e){}try{seen=JSON.parse(localStorage.getItem('yk-seen'))||{}}catch(e){}
+ const A=window.MXHAPI,srvNeed=['n1','h1','h3','f2','d1','dq1','dq2','dq3','b1'];let sv=null;
+ if(srvNeed.includes(q[0])&&A&&A.token()){try{sv=await A.req('GET','/quests')}catch(e){}}
+ const self=Y.self||{},days=self.days||{},td=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),d=days[td]||{};
+ const clans=((Y.clans||{}).list||[]).filter(c=>!c.demo),F=Y.fam&&!Y.fam.demo?Y.fam:{},teams=((Y.co||{}).teams||[]).filter(t=>!t.demo),pf=Y.pf||{};
+ const login='Bạn cần đăng nhập Ýkiến trước nhé.';
+ const R={
+  b1:[!!(d.ck||d.mood!=null)||!!(sv&&sv.peaceToday),'Bạn chưa báo khỏe hoặc chưa chọn tâm trạng hôm nay ở vòng Bản thân.'],
+  b2:[!!((self.dreams||[]).length||(self.goals||[]).length),'Bạn chưa ghi ước mơ nào ở vòng Bản thân.'],
+  n1:[!!(sv&&sv.familyLinked>0),sv?'Chưa có người thân nào vào vòng Gia đình của bạn. Gửi link mời hoặc tạo tài khoản cho bố mẹ nhé.':login],
+  n2:[!!((F.evs||[]).length||clans.some(c=>(c.evs||[]).length)),'Bạn chưa thêm ngày giỗ hay ngày lễ nào của nhà mình.'],
+  n3:[['dav','dsk','menu'].some(k=>(F[k]||[]).length>0),'Bạn chưa ghi món kiêng, món thích của ai trong nhà.'],
+  h1:[clans.some(c=>(c.ps||[]).length>=5)||!!(sv&&sv.treeMax>=5),'Gia phả của bạn chưa có đủ 5 người.'],
+  h2:[!!seen.clanxh&&clans.some(c=>(c.ps||[]).length>=2),'Bạn chưa xem "Gọi sao cho đúng" giữa 2 người trong gia phả của mình.'],
+  h3:[!!(sv&&sv.treeMembersMax>=2),sv?'Chưa có người họ hàng nào vào gia phả chung của bạn.':login],
+  f1:[['bd','so','st','mo'].some(k=>String(pf[k]||'').trim()),'Bạn chưa điền hồ sơ (sinh nhật, sở thích, ước mơ).'],
+  f2:[!!(sv&&sv.friendsLinked>0),sv?'Chưa có bạn thân nào vào vòng của bạn qua link.':login],
+  d1:[!!(sv&&sv.colleaguesLinked>0)||teams.length>0,'Bạn chưa tạo nhóm đồng nghiệp.'],
+  d2:[!!(seen.cot||seen.picker)&&teams.length>0,'Bạn chưa mở bình chọn ăn trưa trong nhóm đồng nghiệp.'],
+  t1:[((Y.ct||{}).posts||[]).some(p=>p.mine),'Bạn chưa đăng bài chia sẻ nào ở Chủ đề sáng tạo.'],
+  t2:[!!(seen.ctt||seen.ctme),'Bạn chưa mở Chủ đề sáng tạo.'],
+  dq1:[!!(sv&&sv.peaceToday),sv?'Hôm nay bạn chưa bấm Bình an.':login],
+  dq2:[!!(sv&&sv.quizToday),sv?'Bạn chưa trả lời câu đố 8 giờ tối nay trong nhóm Gia đình.':login],
+  dq3:[!!(sv&&sv.msgToday),sv?'Hôm nay bạn chưa nhắn tin cho người thân.':login]};
+ const r=R[q[0]];return !r||r[0]?null:r[1]}
 function qbadge(){const n=RINGS.reduce((a,g)=>a+qleft(g.k),0),e=$('ring-badge');if(e){e.textContent=n;e.style.display=n?'':'none'}}
 const qrew=q=>[q[3]?`+${q[3]} vàng`:'',q[4]?`+${q[4]} lượt 50/50`:'',q[5]?`+${q[5]} Cứu mạng`:''].filter(Boolean).join(', ');
-function questHtml(k){const qs=QUEST[k]||[];if(!qs.length)return '';
- return `<h4 class="t" style="font-size:34px;color:var(--hi);margin:22px 0 10px">Nhiệm vụ trong Ýkiến</h4>`+qs.map(q=>{const st=QS[q[0]]||{};return `<div class="rplay" style="grid-template-columns:minmax(0,1fr) auto auto"><div><b class="t" style="font-size:30px">${esc(q[2])}</b><span><span class="vpill" style="height:42px;font-size:24px;display:inline-flex">${qrew(q)}</span> <span style="display:inline;font-size:22px;color:#a9b4ff">· ${q[1]}</span></span></div>
- ${st.got?`<span class="vpill g">✓ Đã nhận</span>`:`<button class="ibtn y" style="width:210px;height:92px;font-size:30px" data-qopen="${q[0]}"><span>LÀM NGAY</span></button><button class="ibtn g" style="width:190px;height:92px;font-size:30px" data-qget="${q[0]}" ${st.open?'':'disabled'}><span>NHẬN</span></button>`}</div>`}).join('')+
- `<p class="rnote">Bấm Làm ngay: Ýkiến mở đúng vòng này ở khung bên cạnh, làm xong quay lại bấm Nhận. Bản thật dùng chung tài khoản nên game tự biết bạn đã làm xong.</p>`}
+function questHtml(k){const qs=(QUEST[k]||[]).concat(k==='nha'?QDAY:[]);if(!qs.length)return '';
+ return `<h4 class="t" style="font-size:34px;color:var(--hi);margin:22px 0 10px">Nhiệm vụ trong Ýkiến</h4>`+qs.map(q=>{const st=QS[qid(q)]||{};return `<div class="rplay" style="grid-template-columns:minmax(0,1fr) auto auto"><div><b class="t" style="font-size:30px">${esc(q[2])}</b><span><span class="vpill" style="height:42px;font-size:24px;display:inline-flex">${qrew(q)}</span> <span style="display:inline;font-size:22px;color:#a9b4ff">· ${q[1]}</span></span></div>
+ ${st.got?`<span class="vpill g">✓ Đã nhận</span>`:`<button class="ibtn y" style="width:210px;height:92px;font-size:30px" data-qopen="${q[0]}"><span>LÀM NGAY</span></button><button class="ibtn g" style="width:190px;height:92px;font-size:30px" data-qget="${q[0]}"><span>NHẬN</span></button>`}</div>`}).join('')+
+ `<p class="rnote">Bấm Làm ngay: Ýkiến mở đúng vòng này. Làm xong quay lại bấm Nhận, game kiểm tra bạn đã làm thật rồi mới trao thưởng.${k==='nha'?' Nhiệm vụ mỗi ngày làm lại được mỗi ngày, bỏ một ngày không mất gì.':''}</p>`}
 let cur=RINGS[0],last=null;
 function svg(){return `<svg viewBox="-260 -260 520 520" aria-label="Các vòng quan hệ">${[...RINGS].reverse().map(g=>`<g class="ring${g===cur?' on':''}" data-ring="${g.k}" role="button" aria-label="${g.n}"><circle r="${g.r}" fill="${g.c}" stroke="#140c40" stroke-width="4" opacity="${g.k==='tg'?.55:1}"/></g>`).join('')}
 ${RINGS.map(g=>`<text x="0" y="${g.k==='ban'?10:-g.r+30}" text-anchor="middle" font-size="${g.k==='ban'?22:24}" font-weight="800" fill="#fff" style="pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:4px">${g.n}</text>`).join('')}</svg>`}
@@ -1548,12 +1579,14 @@ main{max-width:1180px;margin:0 auto;padding:16px 28px!important}
 .tgglobe{max-width:min(420px,70vh)!important}
 }
 @media (orientation:landscape) and (max-height:500px){nav button{font-size:10px!important}nav button svg{width:20px!important;height:20px!important}main{padding:10px 20px!important}}`;
-function full(nav){if(fullEl)return;const o=document.createElement('div');fullEl=o;o.id='yk-full';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Ýkiến');
+/* App Android (APK): màn game khóa ngang; mở Ýkiến thì mở khóa để xoay theo máy (plugin ScreenOrientation) */
+function nativeOri(free){try{const C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.isPluginAvailable&&C.isPluginAvailable('ScreenOrientation')&&C.Plugins.ScreenOrientation;if(!P)return;free?P.unlock():P.lock({orientation:'landscape'})}catch(e){}}
+function full(nav){if(fullEl)return;nativeOri(true);const o=document.createElement('div');fullEl=o;o.id='yk-full';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Ýkiến');
  o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Vào game Nhanh và Đúng">🎮 Chơi game</button><b><span class="dot"></span><span class="nm"></span></b><span class="mxb"><button data-mxo="people" aria-label="Người thân">👥<i></i></button><button data-mxo="notifs" aria-label="Thông báo">🔔<i></i></button><button data-mxo="msgs" aria-label="Tin nhắn">💬<i></i></button><button data-mxo="me" class="mxme" aria-label="Tài khoản">🙂</button></span><button class="x" data-ykclose aria-label="Đóng">✕</button></div><iframe title="Ýkiến" allow="camera; microphone; autoplay; fullscreen" src="${YKSRC}"></iframe></div>`;
  document.body.appendChild(o);
  /* Khung theo đúng phần màn hình đang thấy (điện thoại có thể đang thu nhỏ trang game): xoay máy thì khung xoay theo */
- /* Luôn ngang như game: máy đang cầm dọc thì xoay khung 90 độ (đầu khung về phía cạnh phải máy), người dùng xoay ngang máy như khi chơi game */
- const fit=()=>{const v=window.visualViewport,vw=v?v.width:innerWidth,vh=v?v.height:innerHeight,ox=v?v.offsetLeft:0,oy=v?v.offsetTop:0;if(!o.isConnected)return;const rot=vh>vw;
+ /* Ýkiến theo chiều máy (đánh giá lần 6): cầm dọc là bố cục điện thoại như Zalo, cầm ngang là bố cục rộng. Game vẫn nằm ngang. */
+ const fit=()=>{const v=window.visualViewport,vw=v?v.width:innerWidth,vh=v?v.height:innerHeight,ox=v?v.offsetLeft:0,oy=v?v.offsetTop:0;if(!o.isConnected)return;const rot=false;
   Object.assign(o.style,{left:ox+'px',top:oy+'px',width:(rot?vh:vw)+'px',height:(rot?vw:vh)+'px',right:'auto',bottom:'auto',transformOrigin:'0 0',transform:rot?`translateX(${vw}px) rotate(90deg)`:'none'});o.classList.toggle('rot',rot)};
  fit();if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}addEventListener('orientationchange',()=>setTimeout(fit,300));
  const f=o.querySelector('iframe'),k=cur.k,home=nav==='home';let atHome=home;
@@ -1566,7 +1599,7 @@ function full(nav){if(fullEl)return;const o=document.createElement('div');fullEl
   if(nav!=null){try{const b=f.contentWindow.document.querySelectorAll('#nav button')[nav];if(b){b.click();return}}catch(e){}}ykNav(f,k)});
  o.addEventListener('click',e=>{if(e.target.closest('[data-ykclose]')||e.target===o)history.state&&history.state.ykfull?history.back():fullClose()});
  try{history.pushState({ykfull:1},'')}catch(e){}setTimeout(()=>o.querySelector('[data-ykclose]').focus(),50)}
-function fullClose(){const o=fullEl;if(!o)return;fullEl=null;const f=o.querySelector('iframe');o.remove();
+function fullClose(){const o=fullEl;if(!o)return;fullEl=null;nativeOri(false);const f=o.querySelector('iframe');o.remove();
  try{frame.contentWindow.eval('load();render()')}catch(e){}paint();ready&&ykNav(frame,cur.k)}
 /* Mạng xã hội: số thông báo, tin nhắn, lời mời hiện ngay trên thanh của khung Ýkiến */
 function mxBar(o,c){if(!o)return;c=c||{};const set=(k,n)=>{const i=o.querySelector(`[data-mxo="${k}"] i`);if(i)i.textContent=n?(n>9?'9+':n):''};set('people',c.i);set('notifs',c.n);set('msgs',c.m);
@@ -1620,8 +1653,9 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-ring],[data-rplay],[data-qopen],[data-qget],[data-rmore],[data-rfull],#b-ring');if(!b)return;
  if(b.dataset.rmore!=null){moreOn=!moreOn;const m=$('r-more');m.hidden=!moreOn;if(moreOn){m.innerHTML=more();m.scrollTop=0}return}
  if(b.dataset.rfull!=null)return full();
- if(b.dataset.qopen){QS[b.dataset.qopen]={open:1};qsave();moreOn=false;$('r-more').hidden=true;paint();if(ready)ykNav(frame,cur.k);return}
- if(b.dataset.qget){const q=Object.values(QUEST).flat().find(x=>x[0]===b.dataset.qget);if(q&&QS[q[0]]?.open&&!QS[q[0]].got){QS[q[0]].got=1;WAL.op('quest',[q[3],q[4],q[5]],{n:q[3],ref:q[0],h:q[4],s:q[5]});qsave();toast(`Nhận ${qrew(q)}`);const m=$('r-more'),y=m.scrollTop;paint();m.scrollTop=y}return}
+ if(b.dataset.qopen){const qq=qAll().find(x=>x[0]===b.dataset.qopen);if(qq&&!QS[qid(qq)])QS[qid(qq)]={open:1};qsave();moreOn=false;$('r-more').hidden=true;paint();if(ready)ykNav(frame,cur.k);return}
+ if(b.dataset.qget){const q=qAll().find(x=>x[0]===b.dataset.qget),id=q&&qid(q);if(!q||QS[id]?.got||b.disabled)return;b.disabled=true;
+  qCheck(q).then(msg=>{b.disabled=false;if(msg){toast('Chưa xong: '+msg);return}QS[id]={...(QS[id]||{}),got:1};WAL.op('quest',[q[3],q[4],q[5]],{n:q[3],ref:id,h:q[4],s:q[5]});qsave();toast(`Nhận ${qrew(q)}`);const m=$('r-more'),y=m.scrollTop;paint();m.scrollTop=y});return}
  if(b.id==='b-ring')open();else if(b.dataset.ring)pick(b.dataset.ring);else if(b.dataset.rplay)play(b.dataset.rplay);});
 qbadge();open();
 return {open,play,pick,refresh:paint,again:()=>play(last)};

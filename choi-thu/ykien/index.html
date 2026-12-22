@@ -555,9 +555,11 @@ function predictDraft(d){return d.qs.map(q=>{if(q.type==='text')return null;if(q
  const n=q.opts.split(',').map(x=>x.trim()).filter(Boolean).length;if(n<2)return null;return norm(Array.from({length:n},(_,j)=>Math.random()+(j===0?.5:0)+.2))})}
 const accuracy=s=>{const v=s.qs.map((q,i)=>s.pred&&s.pred[i]&&q.type!=='text'?1-norm(s.agg[i]).reduce((a,x,j)=>a+Math.abs(x-s.pred[i][j]),0)/2:null).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*100):null};
 function seed(){const now=Date.now();return {v:1,lang:(navigator.language||'vi').toLowerCase().startsWith('vi')?'vi':'en',
-user:{name:'Alex',city:'bn',gender:'f',age:27,points:1250,wallet:500000,trust:newTrust()},surveys:seedSurveys(),polls:seedPolls(),done:{},voted:{},
+user:{name:'',city:'bn',gender:'f',age:27,points:1250,wallet:500000,trust:newTrust()},surveys:seedSurveys(),polls:seedPolls(),done:{},voted:{},
 social:seedSocial(),hist:[{t:now,p:1250,w:1,x:{vi:'Quà chào mừng',en:'Welcome bonus'}}],redeems:[],cat:'all',wait:false,rent:seedRent()};}
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||S.v!==1)S=seed();
+ /* Bỏ tên mẫu 'Alex' (đánh giá lần 6): người mới không thấy tên giả, tên lấy từ tài khoản khi đăng nhập */
+ if(S.user&&S.user.name==='Alex')S.user.name='';
  if(!S.user.trust)S.user.trust=newTrust();if(!S.social)S.social=seedSocial();if(!S.social.friends)S.social.friends=[...new Set(S.social.groups.flatMap(g=>g.members.map(m=>typeof m==='object'?m.vi:m)))];
  S.social.groups.forEach(g=>{if(!g.chat){g.chat=g.id==='g1'?[{n:'Lan',x:{vi:'Cuối tuần này tụ tập không mọi người?',en:'Hang out this weekend, everyone?'}},{n:'Hùng',x:{vi:'Ok, để mình tạo bình chọn',en:'Sure, let me make a vote'}}]:g.id==='g2'?[{n:{vi:'Em Vy',en:'Vy'},x:{vi:'Sắp sinh nhật mẹ rồi, mua gì đây?',en:"Mom's birthday is coming, what do we get?"}}]:[];g.votes.slice().reverse().forEach(v=>g.chat.push({n:g.members[0]||'me',v:v.id}))}});S.surveys.forEach(s=>{if(!s.pred)s.pred=predFromAgg(s);if(s.filtered==null)s.filtered=Math.round(s.got*.06)});
  if(!S.rent)S.rent=seedRent();
@@ -3855,7 +3857,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bfmem{background:#fff9db;color:#3b2a00;border-radius:14px;padding:10px 12px;margin:6px 0}.bfmem p{margin:0;white-space:pre-wrap}.bfmem small{color:#8a6d3b}.bfmem img{width:100%;border-radius:10px;margin-top:6px}
 .bfmut{border-radius:16px;padding:12px 14px;margin:10px 0;background:#fff0f6;color:#5c1033}.bfmut b{display:block;font-size:16px}
 </style>`);
-const BF=()=>{if(!S.bf)S.bf={list:[],seeded:0};if(!S.bf.seeded){S.bf.seeded=1;bfSeed()}return S.bf};
+/* Không tự thêm 6 bạn thân mẫu nữa (Lan, Mai…) và bỏ bạn mẫu cũ: người dùng chỉ thấy bạn thật của mình */
+const BF=()=>{if(!S.bf)S.bf={list:[],seeded:1};if(!S.bf.seeded)S.bf.seeded=1;if(!S.bf.clean6){S.bf.clean6=1;S.bf.list=S.bf.list.filter(f=>!f.demo)}return S.bf};
 function bfSeed(){const vi=S.lang==='vi',G=t('bf_grps'),now=Date.now(),D=864e5,y=new Date().getFullYear(),soon=k=>{const d=new Date(now+k*D);return y-26+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
  const L_=[{n:'Lan',ring:1,grp:G[1],mut:2,last:now-3*D,bd:soon(6),pf:{so:vi?'Đọc sách, chạy bộ sáng':'Reading, morning runs',st:vi?'Lắng nghe, khuyên rất có tâm':'Listens well, gives heartfelt advice',mo:vi?'Mở tiệm sách nhỏ ở Đà Lạt':'Open a small bookshop in Da Lat'}},
  {n:'Mai',ring:1,grp:G[0],mut:0,last:now-41*D,pf:{}},{n:'Hùng',ring:2,grp:G[1],mut:0,last:now-9*D,pf:{so:vi?'Bóng đá, nấu lẩu':'Football, hotpot'}},
@@ -4502,7 +4505,7 @@ function rgToday(){const out=[],fd=fDay(),F=FM();
   try{const {evs,cs}=fxSoon();evs.forEach(e=>out.push({r:'f',o:e.n,ic:fxIcon[e.ev.ty]||'📅',x:e.ev.n,w:inDays(e.n),go:'data-go="famcal"'}));cs.forEach(o=>out.push({r:'f',o:o.s===fd?0:1,ic:careIc[o.c.ty]||'✏️',x:o.c.x+(o.c.time?' · '+o.c.time:''),w:o.s===fd?t('fx_is_today'):t('fx_tmr'),go:'data-go="famcare"'}))}catch(e){}
   try{const cx=jrCtx('f');if(cx){const n=jrVisible(cx).filter(p=>!p.mine&&Date.now()-(p.at||0)<48*36e5).length;if(n)out.push({r:'f',o:2,ic:'💌',x:t('rg_t_jr',{n}),go:'data-go="jr" data-arg="f"'})}}catch(e){}
   try{const s=vcSoon(vcCtx('f'));if(s&&s.ms-Date.now()<20*36e5)out.push({r:'f',o:0,ic:'📹',x:t('rg_t_call',{x:new Date(s.ms).toLocaleTimeString(LOCALE[S.lang].loc,{hour:'2-digit',minute:'2-digit'})}),go:'data-go="vcall" data-arg="f"'})}catch(e){}}
- else out.push({r:'f',o:50,ic:'🏡',x:t('rg_t_fam0'),go:'data-fhome'});
+ else if(!(window.MXH&&MXH.famN&&MXH.famN()>0))out.push({r:'f',o:50,ic:'🏡',x:t('rg_t_fam0'),go:'data-fhome'});
  CLS().list.forEach(c=>{try{clDates(c).filter(d=>d.dd<=7).forEach(d=>out.push({r:'c',o:d.dd,ic:d.ic,x:d.n+(CLS().list.length>1?' · '+c.name:''),w:inDays(d.dd)+' · '+d.l,go:'data-clhome'}))}catch(e){}});
  BF().list.forEach(f=>{const bd=bfBd(f);if(bd&&/^\d{4}-\d\d-\d\d$/.test(bd)){const x=pYmd(bd),n=dDiff(fd,evNext({cal:'duong',d:x[2],m:x[1]}).s);if(n<=7)out.push({r:'b',o:n,ic:'🎂',x:t('rg_t_bd',{x:f.n}),w:inDays(n),go:`data-go="bfp" data-arg="${esc(f.id)}"`})}});
  const lng=BF().list.filter(f=>f.ring===1&&bfDays(f)>30).sort((a,b)=>bfDays(b)-bfDays(a))[0];if(lng)out.push({r:'b',o:20,ic:'👋',x:t('rg_t_hi',{x:lng.n,n:bfDays(lng)}),go:'data-bfhome'});
@@ -4522,7 +4525,7 @@ V.home=()=>{const h=new Date().getHours(),nm=pfName()||S.user.name||'',fd=fDay()
  <section class="rgtoday" aria-label="${esc(t('rg_today'))}"><h2>☀️ ${t('rg_today')}</h2>${td.length?show.map(x=>`<button class="rgt${x.warn?' warn':''}" ${x.go} style="--rc:${RG[x.r].c}"><span class="ic">${x.ic}</span><span class="tx">${esc(x.x)}${x.w?`<small>${esc(x.w)}</small>`:''}</span><i>${esc(t('rg_'+x.r))}</i></button>`).join('')+(td.length>5?`<button class="lnk" data-rgmore>${rgMore?t('rg_today_less'):t('rg_today_more',{n:td.length-5})}</button>`:''):`<p class="mut">${t('rg_today_none')}</p>`}</section>
  <h2>${t('rg_rings')}</h2><p class="mut" style="margin-top:-4px">${t('rg_rings_s')}</p>${rgSvg()}
  <div class="rgcards"><button class="rgcard wide" data-go="self" style="--rc:${RG.s.c}"><span class="ic">${RG.s.ic}</span><span><b>${t('rg_s')}</b><small>${esc(slfSub())}</small></span></button>${['f','c','b','w'].map(k=>`<button class="rgcard" ${rgGo[k]} style="--rc:${RG[k].c}"><span class="ic">${RG[k].ic}</span><b>${t('rg_'+k)}</b><small>${esc(sub[k])}</small></button>`).join('')}<button class="rgcard wide" data-go="dream" data-arg="g" style="--rc:${RG.g.c}"><span class="ic">${RG.g.ic}</span><span><b>${t('rg_g')}</b><small>${t('rg_g_s')}</small></span></button></div>
- <h2>${t('rg_together')}</h2><div class="rgtools"><button data-qkopen><span>⚡</span>${t('qk')}</button><button data-go="picker"><span>🎡</span>${t('tool_picker')}</button>${F.fid?`<button data-go="vcall" data-arg="f"><span>📹</span>${t('rg_call_f')}</button>`:''}<button data-go="more"><span>🧰</span>${t('rg_all')}</button></div>`};
+ <h2>${t('rg_together')}</h2><div class="rgtools">${F.fid?`<button data-go="vcall" data-arg="f"><span>📹</span>${t('rg_call_f')}</button>`:''}<button data-go="more"><span>🧰</span>${t('rg_all')}</button></div>`};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-rgmore]');if(!el)return;rgMore=!rgMore;render()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.rgsvg g[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 /* MH-55 Thêm: mọi tiện ích dùng chung, tên mỗi nút trùng tên màn hình nó mở */
@@ -7583,6 +7586,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rtdemo]');
 window.ykWide=on=>{document.documentElement.classList.toggle('ykwide',!!on);render()};
 
 /* Cầu nối cho mạng xã hội (mxh.js): bảng tin, đăng bài, hồ sơ, thông báo, tin nhắn */
+/* ===== Gọn tiện ích (đánh giá lần 6): mỗi vòng chỉ hiện 4-5 ô chính trên dải, các ô còn lại gom sau nút "＋ Thêm".
+ Thế giới bỏ 3 màn còn dùng người dùng mẫu (Bản đồ nụ cười, Chuyền tay, Khoảnh khắc) cho tới khi đủ người thật.
+ "Gửi tương lai" chỉ là ô chính ở Gia đình và Bản thân (trang chủ có thẻ riêng). */
+const RTF=JSON.parse(JSON.stringify(RT)),RT_CORE={f:['rt_fhome','rt_famcal','rt_famalb','rt_vcf','rt_ht'],c:['rt_clhome','rt_clancal','rt_clanxh','rt_vcc'],b:['rt_bfhome','rt_friends','rt_wish','rt_eat'],
+ w:['rt_cohome','rt_wk','rt_cot','rt_lunch'],g:['rg_g','rt_ctt','rt_ctnew'],s:['rg_s','rt_pf','rt_me','rt_ht']},RT_HIDE=['tg_map','tg_chain','tg_day'],rtExp={};
+function rtPrep(){for(const k in RTF){const all=RTF[k].filter(x=>!RT_HIDE.includes(x[2])),core=RT_CORE[k]||[],a=String(arg??'').split('|')[0];
+ const on=x=>x[3]&&x[3].split('|').includes(view)&&(!x[4]||x[4]===a);
+ const main=core.map(c=>all.find(x=>x[2]===c)).filter(Boolean),rest=all.filter(x=>!core.includes(x[2]));
+ RT[k]=rtExp[k]||rest.some(on)?main.concat(rest):main;RT[k].more=rest.length;RT[k].exp=!!(rtExp[k]||rest.some(on))}}
+{const _s=rtStrip;rtStrip=function(){rtPrep();_s();const st=$('#main .rtstrip');if(!st||st.querySelector('[data-rtmore]'))return;const r=RT[ringOf()]?ringOf():rtLast,L=RT[r];if(!L||!L.more)return;
+ const b=document.createElement('button');b.className='sc';b.setAttribute('data-rtmore',r);b.innerHTML=L.exp?`<span>－</span>${esc(t('rt_less'))}`:`<span>＋</span>${esc(t('rt_more',{n:L.more}))}`;
+ const firstSc=st.querySelector('button.sc:not([data-rtmore])');firstSc?st.insertBefore(b,firstSc):st.appendChild(b)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rtmore]');if(!b)return;const r=b.dataset.rtmore;rtExp[r]=!(RT[r]&&RT[r].exp);render()});
+/* Ghi lại màn đã mở (cho nhiệm vụ game "Gọi sao cho đúng", "Chủ đề sáng tạo", "Bình chọn ăn trưa") */
+{const _r=render;render=function(){_r();try{const k='yk-seen',o=JSON.parse(localStorage.getItem(k)||'{}');if(!o[view]){o[view]=Date.now();localStorage.setItem(k,JSON.stringify(o))}}catch(e){}}}
+Object.assign(I18N.vi,{rt_more:'Thêm {n} tiện ích',rt_less:'Thu gọn'});Object.assign(I18N.en,{rt_more:'{n} more tools',rt_less:'Show less'});
 window.YK={V,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),render:()=>render(),get view(){return view},get arg(){return arg}};
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
