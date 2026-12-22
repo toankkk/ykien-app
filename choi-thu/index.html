@@ -691,7 +691,7 @@ function roomPop(){
  openPopEl('p-room');
 }
 /* Sảnh: Nhanh và Đúng thu gọn thành một logo, bấm vào mới chọn kiểu chơi; bên dưới là các game nhóm (nhom.js) */
-$('gz').insertAdjacentHTML('beforeend',Object.entries(NHOM.G).map(([k,g])=>`<button class="gn g-${k}" data-nhom="${k}">${NHOM.icon(k)}<b>${g.n}</b><i>${g.s}</i></button>`).join(''));
+$('gz').insertAdjacentHTML('beforeend',Object.entries(NHOM.G).map(([k,g])=>`${k==='caro'?'<h2>CỜ · ĐẤU 2 NGƯỜI</h2>':''}<button class="gn g-${k}${g.co?' co':''}" data-nhom="${k}">${NHOM.icon(k)}<b>${g.n}</b><i>${g.s}</i></button>`).join(''));
 document.querySelector('[data-nd]').onclick=()=>{smallKind='';small('NHANH VÀ ĐÚNG',`<div class="nd-modes t">${[['LIENTIEP','btn-lientiep','Liên tiếp','Đua chuỗi câu đúng'],['CHUYENSAU','btn-advanced','Nâng cao','Chọn 1 đến 3 lĩnh vực'],['TEAM','btn-team','Đấu đội','3 đội, mỗi đội 2 người'],['VANG','btn-gold','Thách vàng','Góp vàng, thắng lấy hết']].map(([k,im,n,d])=>`<button data-open="${k}"><img src="img/${im}.webp" alt="">${n}<small>${d}</small></button>`).join('')}</div>`,[['close','y','ĐÓNG']])};
 window.nvdGold=n=>{if(!W)loadW();W.gold+=n;W.earned+=n;saveW()};
 function openMode(m){ST.mode=m;ST.cats=[];makeRooms();if(m==='CHUYENSAU')catsPop();else roomPop()}
