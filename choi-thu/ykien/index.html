@@ -571,6 +571,9 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){/* ản
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
 function modal(html){$('#modal').classList.toggle('sheet',html.includes('<!--sheet-->'));const m=/^<!--(PU-\d+)-->/.exec(html);$('#modalIn').innerHTML=(m?popTag(m[1]):'')+html;$('#modal').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on')}
+/* Mục ghi trong Gia đình: "Cả nhà xem" (mặc định) hoặc "Chỉ mình tôi" (máy chủ chỉ trả mục này cho người ghi) */
+function pvRow(on){return `<div class="pfv" id="ykpv" data-v="${on?1:0}" style="margin-top:12px"><button type="button" class="${on?'':'on'}" data-ykpv="0">${t('pv_all')}</button><button type="button" class="${on?'on':''}" data-ykpv="1">${t('pv_me')}</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ykpv]');if(!b)return;e.stopPropagation();const w=b.parentNode;w.dataset.v=b.dataset.ykpv;w.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))},true);
 function addPts(p,x){S.user.points+=p;S.hist.unshift({t:Date.now(),p,x})}
 const matches=(tg,u)=>{const c=cityOf(u.city);return (tg.country==='ALL'||tg.country===c.c)&&(tg.city==='ALL'||tg.city===u.city)&&(tg.gender==='all'||tg.gender===u.gender)&&u.age>=tg.age[0]&&u.age<=tg.age[1]};
 function targetLabel(tg){const p=[];if(tg.city!=='ALL')p.push(cityOf(tg.city).n);else if(tg.country!=='ALL')p.push(L(COUNTRIES[tg.country]));else p.push(t('everywhere'));if(tg.gender!=='all')p.push(t(tg.gender==='f'?'women':'men'));p.push(t('age',{a:tg.age[0],b:tg.age[1]}));return p.join(' · ')}
@@ -3539,7 +3542,7 @@ SCR.jr=['MH-49','Nhật ký yêu thương','Loving journal'];SCR.pf=['MH-54','H�
 POP['PU-41']=['Nhật ký yêu thương · Viết lời yêu thương','Loving journal · Write'];POP['PU-42']=['Nhật ký yêu thương · Ẩn / báo cáo / xóa bài','Loving journal · Hide / report / delete'];
 POP['PU-43']=['Hồ sơ một người','Person profile'];POP['PU-44']=['Hồ sơ · Góp một điều về bạn','Profile · Add something about a friend'];POP['PU-48']=['Nhật ký yêu thương · Xem ảnh','Loving journal · Photo'];
 SCR_NOARG.push('pf');
-Object.assign(I18N.vi,{jr:'Nhật ký yêu thương',jr_s:'Lời yêu thương, động viên, cảm ơn gửi nhau',jr_new:'✍️ Viết lời yêu thương',jr_n_new:'{n} lời mới',jr_demo:'lời mẫu',
+Object.assign(I18N.vi,{pv_all:'👪 Cả nhà xem',pv_me:'🔒 Chỉ mình tôi',jr:'Nhật ký yêu thương',jr_s:'Lời yêu thương, động viên, cảm ơn gửi nhau',jr_new:'✍️ Viết lời yêu thương',jr_n_new:'{n} lời mới',jr_demo:'lời mẫu',
 jr_hint_f:'Cả nhà viết cho nhau những lời khó nói thành tiếng. Chỉ người trong nhà đọc được.',jr_hint_c:'Con cháu trong họ gửi nhau lời thương, lời chúc. Chỉ người trong họ đọc được.',
 jr_c_thuong:'💖 Yêu thương',jr_c_dv:'💪 Động viên',jr_c_cam:'🙏 Cảm ơn',jr_c_chuc:'🎉 Chúc mừng',jr_c_nho:'🌱 Kỷ niệm',jr_c_me:'💌 Gửi bạn',
 jr_none:'Chưa có lời nào trong mục này. Hãy là người viết đầu tiên.',jr_none_me:'Chưa có ai gửi riêng cho bạn. Khi có, lời đó hiện ở đây.',
@@ -3564,7 +3567,7 @@ pf_cons:'Bạn bè góp về bạn',pf_cons_s:'Chỉ hiện trên hồ sơ khi b
 pf_empty:'{x} chưa chia sẻ gì. Hồ sơ chỉ hiện những gì {x} tự chia sẻ hoặc bạn bè góp và {x} đồng ý.',pf_by_fr:'Bạn bè kể về {x}',pf_add:'✍️ Góp một điều về {x}',pf_edit:'✏️ Sửa hồ sơ của tôi',
 pf_c_t:'Góp một điều về {x}',pf_c_s:'Viết điều tốt đẹp bạn thấy ở {x}. Sở đoản hãy nói nhẹ nhàng, như góp ý của người thương. {x} duyệt rồi mới hiện.',pf_c_k:'Bạn muốn góp về',pf_c_go:'Gửi cho {x} duyệt',
 pf_c_ok:'Đã gửi. {x} đồng ý thì lời góp sẽ hiện trên hồ sơ.',pf_c_mine:'Bạn đã góp (chờ {x} duyệt)',pf_c_from:'— {x}',pf_bd_n:'{d}/{m} · {w}',pf_me:'(bạn)'});
-Object.assign(I18N.en,{jr:'Loving journal',jr_s:'Loving, encouraging and thankful words',jr_new:'✍️ Write a loving note',jr_n_new:'{n} new',jr_demo:'sample',
+Object.assign(I18N.en,{pv_all:'👪 Whole family',pv_me:'🔒 Only me',jr:'Loving journal',jr_s:'Loving, encouraging and thankful words',jr_new:'✍️ Write a loving note',jr_n_new:'{n} new',jr_demo:'sample',
 jr_hint_f:'Write each other the words that are hard to say out loud. Only your family can read them.',jr_hint_c:'Relatives send each other love and wishes. Only the clan can read them.',
 jr_c_thuong:'💖 Love',jr_c_dv:'💪 Encouragement',jr_c_cam:'🙏 Thanks',jr_c_chuc:'🎉 Congrats',jr_c_nho:'🌱 Memories',jr_c_me:'💌 For you',
 jr_none:'Nothing in this section yet. Be the first to write.',jr_none_me:'Nobody has written to you personally yet. When they do, it shows here.',
@@ -3718,7 +3721,7 @@ function jrSeed(cx){const vi=S.lang==='vi',me=cx.me,o=cx.ppl.filter(n=>n!==me),A
  JR().p[cx.key]=L_.map(p=>({id:'d'+uid(),anon:0,pics:[],...p,demo:1}))}
 function jrWatch(cx){if(!cx||!cx.cloud)return;const k=cx.key,P=cx.cloud;
  cWatch('jr'+k,P+'/jr',list=>{JR().p[k]=list.filter(x=>x.x&&JRC.includes(x.cat)).map(x=>({id:x._id,cat:x.cat,x:String(x.x).slice(0,500),to:String(x.to||'').slice(0,50),anon:x.anon?1:0,n:x.anon?'':String(x.n||'?').slice(0,40),
-  pics:Array.isArray(x.pics)?x.pics.filter(u=>typeof u==='string'&&u.startsWith('data:image/')).slice(0,3):[],at:+x.at||0,mine:x.by===CLOUD.uid?1:0}));jrR()},{order:['at','desc'],limit:300});
+  pics:Array.isArray(x.pics)?x.pics.filter(u=>typeof u==='string'&&u.startsWith('data:image/')).slice(0,3):[],at:+x.at||0,mine:x.by===CLOUD.uid?1:0,priv:x.priv?1:0}));jrR()},{order:['at','desc'],limit:300});
  cWatch('jrr'+k,P+'/jrrep',list=>{const c=jrC(k);c.rep={};list.forEach(x=>{c.rep[x.p]=(c.rep[x.p]||0)+1});jrR()});
  cWatch('jrl'+k,P+'/jrlv',list=>{const c=jrC(k);c.lv={};c.lvMe={};list.forEach(x=>{c.lv[x.p]=(c.lv[x.p]||0)+1;if(x.by===CLOUD.uid)c.lvMe[x.p]=1});jrR()})}
 let jrRT=0;function jrR(){save();if(!['jr','famp','famc','clan'].includes(view))return;clearTimeout(jrRT);jrRT=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if($('#modal').classList.contains('on'))return;render()},250)}
@@ -3745,7 +3748,7 @@ V.jr=()=>{const cx=jrCtx(arg);if(!cx)return V.home();const J=JR(),posts=jrPosts(
   <button class="lnk" style="font-size:18px;padding:0 4px" data-jrmore="${p.id}">${t('jr_more')}</button></div>
   ${rep?`<p class="mut" style="font-size:13px">${t('jr_rep_mine')}</p>`:''}<p>${esc(p.x)}</p>
   ${(p.pics||[]).length?`<div class="jrpics">${p.pics.map((u,i)=>`<img src="${u}" alt="" data-jrpic="${p.id}|${i}">`).join('')}</div>`:''}
-  <div class="ft"><button class="${jrLvMe(cx,p)?'on':''}" data-jrlv="${p.id}">❤️ ${jrLv(cx,p)||''}</button>${p.mine?`<span class="mut" style="font-size:12px">${p.anon?t('jr_anon'):''}</span>`:''}</div></div>`};
+  <div class="ft"><button class="${jrLvMe(cx,p)?'on':''}" data-jrlv="${p.id}">❤️ ${jrLv(cx,p)||''}</button>${p.mine?`<span class="mut" style="font-size:12px">${p.priv?t('pv_me')+' ':''}${p.anon?t('jr_anon'):''}</span>`:''}</div></div>`};
  return `<h1>💌 ${t('jr')}</h1><p class="mut" style="margin:0">${cx.f?'🏡':'🌳'} ${esc(cx.name)}</p><p class="mut">${t(cx.f?'jr_hint_f':'jr_hint_c')}</p>
  <button class="btn" data-jrw="${esc(cx.a)}">${t('jr_new')}</button>
  <div class="jrcats">${['me'].concat(JRC).map(k=>`<button class="${cat===k?'on':''}" data-jrcat="${k}">${t('jr_c_'+k)}<small>${cnt(k)}</small></button>`).join('')}</div>
@@ -3762,7 +3765,7 @@ function jwDraw(){const cx=jrCtx(jw.a);if(!cx)return;const sug=jw.cat?t('jr_sug_
  <label>${t('jr_w_x')}</label>${sug.length?`<div class="jrsug">${sug.map((s,i)=>`<button data-jwsg="${i}">${esc(s)}</button>`).join('')}</div>`:''}
  <textarea id="jwx" rows="4" maxlength="500" placeholder="${esc(t('jr_w_ph'))}">${esc(jw.x)}</textarea>
  <label>${t('jr_w_pics')}</label><div class="jrth">${jw.pics.map((u,i)=>`<span><img src="${u}" alt=""><button data-jwrm="${i}">✕</button></span>`).join('')}${jw.pics.length<3?`<label class="btn sec sm" style="width:auto;margin:0;display:inline-grid;place-items:center">📷<input type="file" id="jwf" accept="image/*" multiple style="display:none"></label>`:''}</div>
- <div class="pfv" style="margin-top:12px"><button class="${jw.anon?'':'on'}" data-jwanon="0">${t('jr_named')}</button><button class="${jw.anon?'on':''}" data-jwanon="1">${t('jr_anon')}</button></div>
+ <div class="pfv" style="margin-top:12px"><button class="${jw.anon?'':'on'}" data-jwanon="0">${t('jr_named')}</button><button class="${jw.anon?'on':''}" data-jwanon="1">${t('jr_anon')}</button></div>${cx.f&&cx.cloud?`<div class="pfv" style="margin-top:8px"><button class="${jw.priv?'':'on'}" data-jwpv="0">${t('pv_all')}</button><button class="${jw.priv?'on':''}" data-jwpv="1">${t('pv_me')}</button></div>`:''}
  ${jw.anon?`<p class="note" style="margin-top:0">${t('jr_w_anon_n')}</p>`:''}</div>
  ${jw.msg?`<div class="jrmsg ${jw.msg.c}">${jw.msg.h}</div>`:''}
  <button class="btn" style="margin-top:10px" data-jwgo ${jw.busy?'disabled':''}>${jw.busy?t('jr_chk'):t('jr_w_go')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button></div>`)}
@@ -3773,7 +3776,7 @@ async function jwPost(force){jwKeep();const x=(jw.x||'').trim(),cx=jrCtx(jw.a);i
  if(m.lvl==='soft'&&!force){jw.msg={c:'soft',h:t('jr_soft',{x:esc(m.w.join(', '))})+`<div style="margin-top:8px"><button class="btn sm sec" data-jwforce>${t('jr_soft_go')}</button></div>`};jwDraw();return}
  jw.msg={c:'wait',h:esc(t('jr_chk'))};jw.busy=1;jwDraw();const ai=await modAI(x,jw.pics);jw.busy=0;
  if(ai&&!ai.ok){jw.sug=ai.suggest;jw.msg={c:'bad',h:t('jr_ai_no',{x:esc(ai.why)})+(ai.suggest?`<div style="margin-top:6px"><b>${t('jr_ai_sug')}</b> ${esc(ai.suggest)}</div><button class="btn sm" style="margin-top:6px" data-jwsug>${t('jr_ai_use')}</button>`:'')};jwDraw();return}
- const o={cat:jw.cat,x:x.slice(0,500),to:(jw.to||'').slice(0,50),anon:jw.anon?1:0,n:jw.anon?'':String(cx.me||'?').slice(0,40),pics:jw.pics.slice(0,3)};
+ const o={cat:jw.cat,x:x.slice(0,500),to:(jw.to||'').slice(0,50),anon:jw.anon?1:0,...(jw.priv&&cx.f&&cx.cloud?{priv:1}:{}),n:jw.anon?'':String(cx.me||'?').slice(0,40),pics:jw.pics.slice(0,3)};
  if(cx.cloud)cAdd(cx.cloud+'/jr',o);else{jrPosts(cx).unshift({...o,id:uid(),at:Date.now(),mine:1});save()}
  JR().cat=jw.cat;jw=null;closeModal();toast(t('jr_ok'));render()}
 async function jwFiles(files){for(const f of files){if(jw.pics.length>=3)break;if(!f.type.startsWith('image/'))continue;const u=await alFileUrl(f);try{jw.pics.push(await alShrink(u,800,.7))}catch(e){}URL.revokeObjectURL(u)}jwDraw()}
@@ -3782,7 +3785,7 @@ function jrMore(id){const r=jrFind(id);if(!r||!r.cx)return;const p=r.p;
  modal(`<!--PU-42--><h2 style="margin-top:0">${t('jr')}</h2><p class="mut">${esc(p.x.slice(0,90))}${p.x.length>90?'…':''}</p>
  ${p.mine?`<button class="btn sec" style="margin-bottom:8px;color:var(--re)" data-jrdel="${p.id}">${jrDelQ===p.id?t('jr_del_q'):t('jr_del')}</button>`:`<button class="btn sec" style="margin-bottom:8px" data-jrhide="${p.id}">${t('jr_hide')}</button><button class="btn sec" style="margin-bottom:8px" data-jrrep="${p.id}">${t('jr_rep')}</button>`}
  <p class="note">${t('jr_rule')}</p><button class="btn sec" data-close>${t('close')}</button>`)}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-jrw],[data-jrcat],[data-jwcat],[data-jwsg],[data-jwrm],[data-jwanon],[data-jwgo],[data-jwforce],[data-jwsug],[data-jrmore],[data-jrhide],[data-jrrep],[data-jrdel],[data-jrlv],[data-jrpic],[data-jrunhide],[data-jrclp],[data-jrgo]');if(!el)return;const d=el.dataset,J=JR();
+document.addEventListener('click',e=>{const el=e.target.closest('[data-jrw],[data-jrcat],[data-jwcat],[data-jwsg],[data-jwrm],[data-jwanon],[data-jwpv],[data-jwgo],[data-jwforce],[data-jwsug],[data-jrmore],[data-jrhide],[data-jrrep],[data-jrdel],[data-jrlv],[data-jrpic],[data-jrunhide],[data-jrclp],[data-jrgo]');if(!el)return;const d=el.dataset,J=JR();
  if(d.jrgo){go('jr',d.jrgo);return}
  if(d.jrw){jwOpen(d.jrw);return}
  if(d.jrcat){J.cat=d.jrcat;save();render();return}
@@ -3790,6 +3793,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-jrw],[dat
  if(d.jwsg){jwKeep();const s=t('jr_sug_'+jw.cat)[+d.jwsg];jw.x=jw.x.trim()?jw.x.trim()+' '+s:s;jwDraw();return}
  if(d.jwrm){jwKeep();jw.pics.splice(+d.jwrm,1);jwDraw();return}
  if(d.jwanon){jwKeep();jw.anon=d.jwanon==='1';jwDraw();return}
+ if(d.jwpv){jwKeep();jw.priv=d.jwpv==='1';jwDraw();return}
  if('jwgo' in d){if(!jw.busy)jwPost(false);return}
  if('jwforce' in d){jwPost(true);return}
  if('jwsug' in d){jw.x=jw.sug||jw.x;jw.msg=null;jwDraw();return}
@@ -5877,8 +5881,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 const HHK={nr:'nr',kid:'kids',dav:'dav',dsk:'dsk',menu:'menu',shop:'shop',vote:'vote'};
 const HH=()=>{const F=FM();for(const k in HHK)F[HHK[k]]=F[HHK[k]]||[];return F};
 const hhCloud=()=>{const F=FM();return F.fid&&F.cl===2&&CLOUD.on};
-function hhPut(k,o){const F=HH(),arr=F[HHK[k]],i=arr.findIndex(x=>x.id===o.id);if(i<0)arr.push(o);else arr[i]=o;save();
- if(hhCloud())CLOUD.be.set('families/'+F.fid+'/items/'+o.id,{k,j:cJ(o),by:CLOUD.uid,at:Date.now()}).catch(e=>console.warn('cloud hh put',e))}
+function hhPut(k,o){const F=HH(),arr=F[HHK[k]],i=arr.findIndex(x=>x.id===o.id),pv=$('#modal').classList.contains('on')&&$('#ykpv');
+ if(pv){if(pv.dataset.v==='1')o.priv=1;else delete o.priv}if(i<0)arr.push(o);else arr[i]=o;save();
+ if(hhCloud())CLOUD.be.set('families/'+F.fid+'/items/'+o.id,{k,j:cJ(o),priv:o.priv?1:0,by:CLOUD.uid,at:Date.now()}).catch(e=>console.warn('cloud hh put',e))}
 function hhDel(k,id){const F=HH();F[HHK[k]]=F[HHK[k]].filter(x=>x.id!==id);save();if(hhCloud())CLOUD.be.del('families/'+F.fid+'/items/'+id).catch(e=>console.warn('cloud hh del',e))}
 let hhRT=0;function hhR(){save();if(!['nr','ck','ckk','meal','famc','famstart','home'].includes(view))return;clearTimeout(hhRT);hhRT=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('#main').contains(a))return;if($('#modal').classList.contains('on'))return;render()},250)}
 {const _w=fWatch;fWatch=function(){_w();const F=HH();if(!CLOUD.on||F.cl!==2)return;const id=F.fid;
@@ -5887,7 +5892,7 @@ let hhRT=0;function hhR(){save();if(!['nr','ck','ckk','meal','famc','famstart','
 const hhMe=()=>pfName()||t('hh_me');
 const hhToday=()=>fDay();
 const hhNow=()=>fHM();
-const hhBy=o=>o&&o.by?`<small class="by">${esc(t('hh_by',{x:o.by,y:o.at?new Date(o.at).toLocaleString(LOCALE[S.lang].loc,{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'}):''}))}</small>`:'';
+const hhBy=o=>o&&o.by?`<small class="by">${o.priv?'🔒 ':''}${esc(t('hh_by',{x:o.by,y:o.at?new Date(o.at).toLocaleString(LOCALE[S.lang].loc,{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'}):''}))}</small>`:'';
 function hhPeople(){const F=HH(),a=[];const add=n=>{n=String(n||'').trim();if(n&&!a.includes(n))a.push(n)};add(hhMe());F.members.forEach(m=>add(m.n));F.extra.forEach(add);F.kids.forEach(k=>add(k.n));return a}
 const hhSel=(id,v,extra)=>{const ps=hhPeople();if(v&&!ps.includes(v))ps.push(v);return `<select id="${id}" ${extra||''}>${ps.map(p=>`<option ${p===v?'selected':''}>${esc(p)}</option>`).join('')}<option value="__o">${t('hh_other')}</option></select>`};
 const hhSelVal=id=>{const s=$('#'+id);return s&&s.value!=='__o'?s.value:''};
@@ -5938,7 +5943,7 @@ function nrPop(col,id){const F=HH(),r=id?F.nr.find(x=>x.id===id):null;col=r?r.co
  <label>${t('nr_x')}</label><textarea id="nrx" maxlength="160" placeholder="${esc(t('nr_x_ph'))}">${esc(r?r.x:'')}</textarea><div class="nrneg ${r&&nrNeg(r.x)?'on':''}" id="nrneg">${t('nr_neg')}</div>
  ${!r&&sug.length?`<div class="mut" style="font-size:14px;margin-top:6px">${t('nr_sug')}</div><div class="nrsug">${sug.map(s=>`<button data-nrsug="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
  <div id="nrrwbox" style="${kid?'':'display:none'}"><label>${t('nr_rw')}</label><input id="nrrw" maxlength="80" placeholder="${esc(t('nr_rw_ph'))}" value="${esc(r&&r.rw||'')}"><div class="nrsug">${rw.map(s=>`<button data-nrrws="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
- <button class="btn" style="margin-top:14px" data-nrsave="${r?r.id:''}">${t('hh_save')}</button>${r?`<button class="btn sec" style="margin-top:8px" data-nrdel="${r.id}">${t('hh_del')}</button>`:''}<button class="btn sec" style="margin-top:8px" data-hhclose>${t('hh_cancel')}</button></div>`)}
+ ${hhCloud()?pvRow(r&&r.priv):''}<button class="btn" style="margin-top:14px" data-nrsave="${r?r.id:''}">${t('hh_save')}</button>${r?`<button class="btn sec" style="margin-top:8px" data-nrdel="${r.id}">${t('hh_del')}</button>`:''}<button class="btn sec" style="margin-top:8px" data-hhclose>${t('hh_cancel')}</button></div>`)}
 document.addEventListener('input',e=>{if(e.target.id==='nrx'){const n=$('#nrneg');if(n)n.classList.toggle('on',nrNeg(e.target.value))}});
 document.addEventListener('change',e=>{if(e.target.id==='nrc'){const b=$('#nrrwbox');if(b)b.style.display=e.target.value.startsWith('k:')?'':'none'}});
 
@@ -6015,7 +6020,7 @@ function ckCollect(k){let dayTouched=false;document.querySelectorAll('#main [dat
 function ckPop(id){const k=id?ckKid(id):null,ic=k?k.ic||'🧒':'👶';
  modal(`<!--PU-59--><h2>${t(k?'ck_editk':'ck_new')}</h2><div class="hhf"><label>${t('ck_n')}</label><input id="ckn" maxlength="24" placeholder="${esc(t('ck_n_ph'))}" value="${esc(k?k.n:'')}">
  <label>${t('ck_bd')}</label><input id="ckbd" type="date" value="${esc(k&&k.bd||'')}"><label>${t('ck_ic')}</label><div class="hhic">${CK_IC.map(x=>`<button class="${x===ic?'on':''}" data-ckic="${x}">${x}</button>`).join('')}</div><input type="hidden" id="ckic" value="${ic}">
- <button class="btn" style="margin-top:14px" data-cksavek="${k?k.id:''}">${t('hh_save')}</button>${k?`<button class="btn sec" style="margin-top:8px" data-ckdelk="${k.id}">${t('hh_del')}</button>`:''}<button class="btn sec" style="margin-top:8px" data-hhclose>${t('hh_cancel')}</button></div>`)}
+ ${hhCloud()?pvRow(k&&k.priv):''}<button class="btn" style="margin-top:14px" data-cksavek="${k?k.id:''}">${t('hh_save')}</button>${k?`<button class="btn sec" style="margin-top:8px" data-ckdelk="${k.id}">${t('hh_del')}</button>`:''}<button class="btn sec" style="margin-top:8px" data-hhclose>${t('hh_cancel')}</button></div>`)}
 
 /* ===== MH-76 Bữa ăn nhà mình ===== */
 const ML_SYN={'hải sản':['tôm','cua','mực','cá','nghêu','ngao','sò','ốc','ghẹ','hàu','bạch tuộc','hải sản'],'đồ tanh':['cá','tôm','cua','mực','ốc','ghẹ'],'đồ cay':['ớt','cay','sa tế'],'đồ lạnh':['đá','kem','lạnh','sinh tố'],
@@ -6074,7 +6079,7 @@ function mlPop(k,id){const F=HH(),o=id?F[HHK[k]].find(x=>x.id===id):null,sick=k=
  ${sick?`<label>${t('ml_f_why')}</label><input id="mlwhy" maxlength="60" placeholder="${esc(t('ml_f_why_ph'))}" value="${esc(o&&o.why||'')}"><label>${t('ml_f_eat')}</label><input id="mleat" maxlength="120" placeholder="${esc(t('ml_f_eat_ph'))}" value="${esc(o&&o.eat||'')}">
   <label>${t('ml_f_until')}</label><input id="mlun" type="date" value="${esc(o&&o.until||dAdd(hhToday(),3))}">`
  :`<label>${t('ml_f_r')}</label><select id="mlr">${['allg','no','veg','dis','dl'].map(r=>`<option value="${r}" ${o&&o.r===r?'selected':''}>${t('ml_r_'+r)}</option>`).join('')}</select>`}
- <button class="btn" style="margin-top:14px" data-mlpsave="${k}|${o?o.id:''}">${t('hh_save')}</button>${o?`<button class="btn sec" style="margin-top:8px" data-mlpdel="${k}|${o.id}">${t('hh_del')}</button>`:''}<button class="btn sec" style="margin-top:8px" data-hhclose>${t('hh_cancel')}</button></div>`)}
+ ${hhCloud()?pvRow(o&&o.priv):''}<button class="btn" style="margin-top:14px" data-mlpsave="${k}|${o?o.id:''}">${t('hh_save')}</button>${o?`<button class="btn sec" style="margin-top:8px" data-mlpdel="${k}|${o.id}">${t('hh_del')}</button>`:''}<button class="btn sec" style="margin-top:8px" data-hhclose>${t('hh_cancel')}</button></div>`)}
 
 /* --- Bấm nút --- */
 document.addEventListener('click',e=>{const el=e.target.closest('[data-hhclose],[data-nradd],[data-nredit],[data-nrsave],[data-nrdel],[data-nrok],[data-nrst],[data-nrrv],[data-nrsug],[data-nrrws],[data-ckaddk],[data-ckeditk],[data-cksavek],[data-ckdelk],[data-ckic],[data-cktab],[data-cksave],[data-ckaddrow],[data-ckrm],[data-ckvac],[data-ckshare],[data-mlsave],[data-mlpop],[data-mledit],[data-mlpsave],[data-mlpdel],[data-mlwell],[data-mlvote],[data-mlfin],[data-mlvadd],[data-mlfrom],[data-mlsh],[data-mlshrm],[data-mlshadd],[data-mlshclr],[data-mlshsend]');if(!el)return;
@@ -6493,7 +6498,7 @@ function lgAddPop(id){const o=id?LGC().find(x=>x.id===id):null;if(o)lgAty=o.ty;c
  <div class="row2"><div><label>${t('lg_a_from')}</label><input type="time" id="lgat1" value="${esc(o?o.t1||'':ty==='work'?'08:00':'')}"></div><div><label>${t('lg_a_to')}</label><input type="time" id="lgat2" value="${esc(o?o.t2||'':ty==='work'?'17:00':'')}"></div></div>
  ${ty==='co'?`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lgarep" style="width:24px;height:24px" ${o&&o.rep?'checked':''}>${t('lg_a_rep')}</label>`:''}
  <label>${t('lg_a_note')}</label><input id="lganote" maxlength="120" value="${esc(o?o.note||'':'')}">
- <button class="btn" style="margin-top:12px;min-height:54px" data-lgasave="${esc(id||'')}">${t('lg_a_save')}</button>${o?`<button class="btn sec" style="margin-top:8px;color:var(--re)" data-lgadel="${esc(id)}">${t('lg_a_del')}</button>`:''}<button class="btn sec" style="margin-top:8px" data-hhclose>${t('hh_cancel')}</button></div>`)}
+ ${hhCloud()?pvRow(o&&o.priv):''}<button class="btn" style="margin-top:12px;min-height:54px" data-lgasave="${esc(id||'')}">${t('lg_a_save')}</button>${o?`<button class="btn sec" style="margin-top:8px;color:var(--re)" data-lgadel="${esc(id)}">${t('lg_a_del')}</button>`:''}<button class="btn sec" style="margin-top:8px" data-hhclose>${t('hh_cancel')}</button></div>`)}
 function lgDemo(){const me=hhMe(),td=hhToday(),B=t('lg_dm1'),M=t('lg_dm2'),K=t('lg_dm3'),now=Date.now(),who=me===B?M:B;
  const add=o=>hhPut('cal',{id:'lg'+uid(),by:me,at:now,...o});
  add({ty:'out',w:who,x:t('lg_dm_x1'),with:t('lg_dm_w1'),pl:t('lg_dm_p1'),d:td,t1:'19:00',t2:'22:00',ap:[me],msg:t('lg_dm_m1'),st:'wait'});
@@ -7602,11 +7607,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rtmore]');
 /* Ghi lại màn đã mở (cho nhiệm vụ game "Gọi sao cho đúng", "Chủ đề sáng tạo", "Bình chọn ăn trưa") */
 {const _r=render;render=function(){_r();try{const k='yk-seen',o=JSON.parse(localStorage.getItem(k)||'{}');if(!o[view]){o[view]=Date.now();localStorage.setItem(k,JSON.stringify(o))}}catch(e){}}}
 Object.assign(I18N.vi,{rt_more:'Thêm {n} tiện ích',rt_less:'Thu gọn'});Object.assign(I18N.en,{rt_more:'{n} more tools',rt_less:'Show less'});
+/* cầu nối cho gia-dinh-chung.js (dữ liệu nhóm gia đình trên máy chủ) */
+window.YKC={CLOUD,cBoot:ok=>cBoot(ok),FM:()=>FM(),JR:()=>JR(),fApply:o=>fApply(o),cP,save:()=>save(),fWatch:()=>fWatch(),render:()=>render(),pfName:()=>pfName(),fDay:()=>fDay(),cAdd:(p,d)=>cAdd(p,d),wrapFUp:f=>{const _u=fUp;fUp=f(_u)}};
 window.YK={V,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),render:()=>render(),get view(){return view},get arg(){return arg}};
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
 <script src="../mxh-api.js"></script>
-<script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
+<script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
 </body>
 </html>

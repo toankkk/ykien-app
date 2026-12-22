@@ -352,6 +352,7 @@
   }
   function onLive(d) {
     d = d || {};
+    if (d.type === 'fam') { window.dispatchEvent(new CustomEvent('ykfam', { detail: d })); return; }
     clearTimeout(liveT); liveT = setTimeout(refreshMe, 300);
     if (d.kind === 'call' && d.room) showRing(d);
     if (d.type === 'peace') loadPeace(true);
