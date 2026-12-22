@@ -61,6 +61,7 @@
   function link(c) { var native = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform(); return (native ? SITE : location.origin + location.pathname.replace(/index\.html$/, '')) + '?choi=1&nhom=' + c + '&tro=' + st.game; }
 
   // ------------------------------------------------------------------ khung
+  var ext = null; /* màn khác mượn khung này (hoi-dap.js) */
   function frame() {
     if (el) return;
     el = document.createElement('div'); el.id = 'nh'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Góc game nhóm');
@@ -85,7 +86,7 @@
   if (window.visualViewport) { visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); }
   function close() {
     if (sock) { if (code) sock.emit('do', { a: 'leave' }); var s = sock; sock = null; setTimeout(function () { s.disconnect(); }, 300); }
-    code = ''; st = null; album = {}; chat = []; pad = null; want = null; setUrl('');
+    code = ''; st = null; album = {}; chat = []; pad = null; want = null; setUrl(''); if (ext) { ext.closed(); ext = null; }
     if (el) { el.remove(); el = body = null; }
     var g = document.getElementById('stage'), r = document.getElementById('rot'); if (g) g.style.display = ''; if (r) r.style.display = '';
     ori(false); dispatchEvent(new Event('resize'));
@@ -101,8 +102,8 @@
     o.addEventListener('click', function (e) { var b = e.target.closest('button'); e.stopPropagation(); if (!b && e.target !== o) return; o.remove(); if (b && b.classList.contains('r')) fn(); });
     el.appendChild(o); $('button', o).focus();
   }
-  function back() { if ($('.nh-ask2')) return; if (code && st && st.phase !== 'cho' && st.phase !== 'het') ask(!st.bd ? 'Bạn muốn rời ván đang chơi? Máy sẽ chơi thay bạn.' : st.bd.seats.indexOf(st.me) < 0 ? 'Bạn thôi xem ván này?' : 'Rời ván cờ đang đánh là thua. Bạn vẫn muốn rời?', 'Rời phòng', close); else close(); }
-  addEventListener('popstate', function () { if (!el) return; if (code && st && st.phase !== 'cho' && st.phase !== 'het') { try { history.pushState({ nh: 1 }, ''); } catch (e) {} } back(); });
+  function back() { if ($('.nh-ask2')) return; if (ext && ext.back()) return; if (code && st && st.phase !== 'cho' && st.phase !== 'het') ask(!st.bd ? 'Bạn muốn rời ván đang chơi? Máy sẽ chơi thay bạn.' : st.bd.seats.indexOf(st.me) < 0 ? 'Bạn thôi xem ván này?' : 'Rời ván cờ đang đánh là thua. Bạn vẫn muốn rời?', 'Rời phòng', close); else close(); }
+  addEventListener('popstate', function () { if (!el) return; if (ext) { if ($('.nh-ask2')) $('.nh-ask2').remove(); else if (!ext.back()) { close(); return; } try { history.pushState({ nh: 1 }, ''); } catch (e) {} return; } if (code && st && st.phase !== 'cho' && st.phase !== 'het') { try { history.pushState({ nh: 1 }, ''); } catch (e) {} } back(); });
   document.addEventListener('keydown', function (e) { if (el && e.key === 'Escape') { e.stopImmediatePropagation(); back(); } }, true);
   /* Dựng lại màn hình chỉ khi sang màn khác, để không mất chữ đang gõ và nét đang vẽ */
   function mount(k, html) { if (body.dataset.k === k) return false; body.dataset.k = k; pad = null; body.innerHTML = html; return true; }
@@ -472,7 +473,7 @@
 
   // ------------------------------------------------------------------ thao tác
   function onSubmit(e) {
-    e.preventDefault(); e.stopPropagation(); var f = e.target.dataset.f, v;
+    e.preventDefault(); e.stopPropagation(); var f = e.target.dataset.f, v; if (ext) { ext.submit(f, e.target); return; }
     if (f === 'in') { var b = $('[data-nh=join],[data-nh=make]', e.target), c0 = $('#nh-code'); if (c0 && c0.value.trim()) b = $('[data-nh=joinc]'); act(b); }
     else if (f === 'say') { var i = $('#nh-say'); v = i.value.trim(); if (v) send('say', { t: v }); i.value = ''; }
     else if (f === 'ts') tsSend();
@@ -484,6 +485,7 @@
   function act(b) {
     var v = b.dataset.v, a = b.dataset.nh, now = Date.now();
     if (a === 'back') back();
+    else if (ext) ext.act(a, v, b);
     else if (a === 'home') { if (sock) { sock.disconnect(); sock = null; } intro('ve'); }
     else if (a === 'make') go({ game: v });
     else if (a === 'join') go({ code: v });
@@ -526,7 +528,12 @@
   }
   function mark(a, v) { el.querySelectorAll('[data-nh=' + a + ']').forEach(function (x) { x.classList.toggle('on', x.dataset.v === v); }); }
 
-  var N = window.NHOM = { active: false, open: intro, G: G, icon: icon };
+  var N = window.NHOM = { active: false, open: intro, G: G, icon: icon,
+    /* Mở khung cho màn khác: x = {act(a, v, nút), back() trả true nếu đã tự xử lý, closed(), submit(form)} */
+    screen: function (x) {
+      if (el) close(); ext = x; N.active = true; frame();
+      return { el: el, body: body, $: $, mount: mount, put: put, title: title, toast: toast, ask: ask, esc: esc, close: close };
+    } };
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-nhom]'); if (b) intro(b.dataset.nhom); });
   /* Mở bằng link mời (hoặc tải lại trang giữa ván): vào thẳng phòng, không chờ game chính tải xong */
   var c = '', k0 = 've'; try { var q0 = new URLSearchParams(location.search); c = (q0.get('nhom') || '').toUpperCase(); if (Object.keys(G).indexOf(q0.get('tro')) >= 0) k0 = q0.get('tro'); } catch (e) {}
