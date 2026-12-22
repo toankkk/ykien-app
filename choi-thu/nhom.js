@@ -374,7 +374,7 @@
   }
 
   // ---------- cờ caro, cờ tướng, cờ vua
-  var sel = null, promo = null, viet = ls('nh-viet') === '1';
+  var rwd = '', sel = null, promo = null, viet = ls('nh-viet') === '1';
   var HAN = { K: '帥', A: '仕', E: '相', H: '傌', R: '俥', C: '炮', P: '兵', k: '將', a: '士', e: '象', h: '馬', r: '車', c: '砲', p: '卒' };
   var TV = { K: 'Tướng', A: 'Sĩ', E: 'Tượng', H: 'Mã', R: 'Xe', C: 'Pháo', P: 'Tốt' };
   function flip() { return st.bd.seats[1] === st.me; }
@@ -451,7 +451,8 @@
 
   // ---------- kết thúc ván
   function reward() {
-    if (!st.gold || !window.nvdGold) return; var l = []; try { l = JSON.parse(ls('nh-paid') || '[]'); } catch (e) {}
+    if (st.acc) { if (rwd !== st.match) { rwd = st.match; if (window.nvdWallet) setTimeout(window.nvdWallet, 1200); } return; } /* có tài khoản: máy chủ đã cộng vào ví */
+    if (!st.gold || !window.nvdGold || (A && A.token())) return; var l = []; try { l = JSON.parse(ls('nh-paid') || '[]'); } catch (e) {}
     if (l.indexOf(st.match) >= 0) return; l.push(st.match); ls('nh-paid', JSON.stringify(l.slice(-30))); window.nvdGold(st.gold);
   }
   var WHY = { bi: 'Chiếu hết.', het: 'Đối phương hết nước đi.', gio: 'Hết giờ một nước đi.', roi: 'Đối phương đã rời phòng.', thua: 'Đối phương chịu thua.', chieu: 'Chiếu lặp lại mãi là thua.', 5: 'Nối đủ 5 quân.', pat: 'Hết nước đi nhưng không bị chiếu.', lap: 'Thế cờ lặp lại 3 lần.', lau: 'Quá lâu không ăn quân.', thieu: 'Không đủ quân để chiếu hết.', xin: 'Hai bên đồng ý hòa.', day: 'Bàn cờ đã đầy.' };
