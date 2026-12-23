@@ -48,6 +48,10 @@
     'Người muốn nhận': 'People who asked', 'Người muốn giúp': 'People offering help', 'Chưa có ai nhắn. Chia sẻ tin để nhiều người thấy hơn nhé.': 'No one yet. Share it so more people see it.', '📞 Cho xem số': '📞 Share number', 'Thôi cho xem số': 'Hide number', '✅ Chọn người này': '✅ Choose', 'Bỏ chọn': 'Undo', '🤝 Đã trao xong': '🤝 Handed over', '🤝 Đã nhận xong': '🤝 Received', 'Từ chối': 'Decline',
     'Cho {x} xem số điện thoại của bạn?': 'Share your phone number with {x}?', 'Đã từ chối': 'Declined', 'Đã xong 💚': 'Done 💚', 'Sửa': 'Edit', 'Xóa tin': 'Delete', 'Khép tin lại': 'Close', 'Mở lại': 'Reopen', 'Xóa tin này?': 'Delete this post?', '🚩 Báo cáo': '🚩 Report', 'Báo cáo tin này là lừa đảo hoặc không phù hợp?': 'Report this as a scam or inappropriate?', 'Đã báo cáo, bạn sẽ không thấy tin này nữa': 'Reported. You will not see it again',
     'Tôi đang cho': 'I am giving', 'Tôi đang cần': 'I need', 'Tôi đã nhắn': 'I asked about', '💚 Những điều tôi đã cho': '💚 What I have given', 'Chưa có gì ở đây. Bắt đầu bằng một món bạn không dùng nữa nhé.': 'Nothing yet. Start with one thing you no longer use.', '{n} người nhắn': '{n} asked', 'Có lỗi, bạn thử lại nhé': 'Something went wrong, please try again',
+    '🎁 Đang chờ chủ mới': '🎁 Waiting for a new home', 'Chưa có món nào đang chờ. Món đầu tiên có thể là của bạn.': 'Nothing is waiting yet. The first one could be yours.', '📷 Cho món đầu tiên': '📷 Give the first thing', 'Chưa tải được các món đang cho.': 'Could not load what people are giving.',
+    'Thứ bạn không dùng nữa, có người đang cần.': 'What you no longer use, someone needs.', 'Cho và nhận trong 3 bước': 'Give and receive in 3 steps', 'Chụp món bạn không dùng nữa': 'Photograph something you no longer use', 'Đăng chưa tới một phút, không mất tiền.': 'Posting takes under a minute and is free.',
+    'Người cần nhắn cho bạn': 'People who need it write to you', 'Họ kể vì sao cần, bạn chọn người nhận.': 'They say why, you choose who gets it.', 'Trao tay': 'Hand it over', 'Món đồ có chủ mới và bắt đầu một hành trình.': 'It finds a new home and starts a journey.',
+    '🔒 Số điện thoại của bạn được giấu, chỉ người bạn đồng ý mới thấy.': '🔒 Your phone number stays hidden until you agree to share it.', 'Tạo tài khoản miễn phí': 'Create a free account', 'Xem thì không cần tài khoản.': 'No account needed to look around.',
     'Xem hết': 'See all', '🧳 Chỉ cần dùng vài ngày? Thuê đồ': '🧳 Only need it for a few days? Rent it', 'Đồ dùng, thời gian, kinh nghiệm sống': 'Things, time, life experience', 'Tìm thứ có người đang cho, miễn phí': 'Find what others are giving, free',
     'Tin cho nhận': 'Giving', 'Sửa tin': 'Edit post', 'Đã lưu': 'Saved', '📋 Xem tin này': '📋 See the post'
   };
@@ -404,46 +408,73 @@
   }
 
   /* ------------------------------------------------------------ đầu trang chủ (người dùng chốt 24/12): hai nút to, dưới là vài món đang chờ chủ mới */
-  var topL = null, topAt = 0, topBusy = false;
-  function topItems() {
-    return topL && topL.length ? '<div class="cn-th2"><b>' + L('🎁 Đang có người cho') + '</b><button class="mx-lnk" data-cn="need">' + L('Xem hết') + '</button></div><div class="cn-strip">' + topL.map(function (p) {
-      return '<button class="cn-mini" data-cho="' + p.id + '">' + (p.image ? '<img src="' + esc(X.src(p.image)) + '" alt="" loading="lazy">' : '<span class="cn-ph">' + KIND[p.kind].ic + '</span>') + '<b>' + esc(p.title) + '</b><small>' + where(p) + '</small></button>';
-    }).join('') + '</div>' : '';
+  var topL = null, needL = null, topAt = 0, topBusy = false, topSt = 'load';
+  /* Người mới: chưa đăng nhập và chưa ghi gì trên máy. Trang chủ của họ chỉ nói về cho và nhận, không có bảng tin trống. */
+  function isNew() { return !A.token() && !!Y.isNew && Y.isNew(); }
+  function mini(p) {
+    return '<button class="cn-mini" data-cho="' + p.id + '">' + (p.image ? '<img src="' + esc(X.src(p.image)) + '" alt="" loading="lazy">' : '<span class="cn-ph">' + KIND[p.kind].ic + '</span>') + '<b>' + esc(p.title) + '</b><small>' + where(p) + '</small></button>';
   }
+  function topItems() {
+    var nw = Y.view === 'home' && isNew(), full = nw || Y.view === 'chonhan', head = '<div class="cn-th2"><b>' + L(nw ? '🎁 Đang chờ chủ mới' : '🎁 Đang có người cho') + '</b>', h = '';
+    if (topL && topL.length) h = head + '<button class="mx-lnk" data-cn="need">' + L('Xem hết') + '</button></div><div class="cn-strip' + (nw ? ' cn-grid' : '') + '">' + topL.slice(0, nw ? 6 : 8).map(mini).join('') + '</div>';
+    else if (full) h = head + '</div><div class="mx-empty">' + (topL ? L('Chưa có món nào đang chờ. Món đầu tiên có thể là của bạn.') + '<br><button class="mx-btn sm" data-cn-new="give:item">' + L('📷 Cho món đầu tiên') + '</button>'
+      : topSt === 'err' ? L('Chưa tải được các món đang cho.') + '<br><button class="mx-btn sm" data-cn-retop>' + L('Thử lại') + '</button>' : L(topSt === 'slow' ? 'Máy chủ đang thức dậy, chờ khoảng 30 giây nhé…' : 'Đang tải…')) + '</div>';
+    if (full && needL && needL.length) h += '<div class="cn-th2"><b>' + L('🙋 Có người đang cần') + '</b><button class="mx-lnk" data-cn="give">' + L('Xem hết') + '</button></div>' + cards(needL.slice(0, 3));
+    return h;
+  }
+  function paintTop() { var el = $('#cnTop'); if (el) el.innerHTML = topItems(); }
   function topHtml() {
-    return '<section class="cn-top" aria-label="' + esc(L('Cho đi là còn mãi')) + '"><h2>' + L('Cho đi là còn mãi') + '</h2><div class="cn-two">' +
+    return '<section class="cn-top" aria-label="' + esc(L('Cho đi là còn mãi')) + '"><h2>' + L('Cho đi là còn mãi') + '</h2>' + (Y.view === 'home' && isNew() ? '<p class="cn-lead">' + L('Thứ bạn không dùng nữa, có người đang cần.').split(', ').map(function (x) { return '<span>' + x + '</span>'; }).join(', ') + '</p>' : '') + '<div class="cn-two">' +
       '<button class="give" data-cn="give"><i>🎁</i><b>' + L('Tôi muốn cho') + '</b><small>' + L('Đồ dùng, thời gian, kinh nghiệm sống') + '</small></button>' +
       '<button class="need" data-cn="need"><i>🙋</i><b>' + L('Tôi cần') + '</b><small>' + L('Tìm thứ có người đang cho, miễn phí') + '</small></button></div><div id="cnTop">' + topItems() + '</div></section>';
   }
-  /* Tải lỗi hoặc chưa có món nào thì không hiện gì: hai nút vẫn dùng được */
+  function newHtml() {
+    var st = [['📷', 'Chụp món bạn không dùng nữa', 'Đăng chưa tới một phút, không mất tiền.'], ['💬', 'Người cần nhắn cho bạn', 'Họ kể vì sao cần, bạn chọn người nhận.'], ['🤝', 'Trao tay', 'Món đồ có chủ mới và bắt đầu một hành trình.']];
+    return '<section class="cn-how"><h2>' + L('Cho và nhận trong 3 bước') + '</h2><ol>' + st.map(function (x) { return '<li><i>' + x[0] + '</i><span><b>' + L(x[1]) + '</b><small>' + L(x[2]) + '</small></span></li>'; }).join('') + '</ol>' +
+      '<p class="cn-safe">' + L('🔒 Số điện thoại của bạn được giấu, chỉ người bạn đồng ý mới thấy.') + '</p>' +
+      '<button class="mx-btn cn-wide" data-mx="login">' + L('Tạo tài khoản miễn phí') + '</button><p class="mx-mut mx-small" style="text-align:center">' + L('Xem thì không cần tài khoản.') + '</p></section>';
+  }
   async function loadTop() {
     if (topBusy || Date.now() - topAt < 60000) return;
-    topBusy = true;
+    topBusy = true; if (!topL) topSt = 'load';
+    var slow = setTimeout(function () { if (!topL) { topSt = 'slow'; paintTop(); } }, 3500);
     try {
-      var get = async function (area) { return (await A.get('/give' + (A.token() ? '' : '/open') + '?side=give&kind=&area=' + encodeURIComponent(area) + '&q=')).items.filter(function (p) { return !p.mine && p.status === 'open'; }).slice(0, 8); };
-      var near = await get(place()); topL = near.length || !place() ? near : await get('');
-      var el = $('#cnTop'); if (el) el.innerHTML = topItems();
-    } catch (e) { /* bỏ qua, lần mở trang chủ sau thử lại */ }
-    topAt = Date.now(); topBusy = false;
+      var get = async function (side, area) { return (await A.get('/give' + (A.token() ? '' : '/open') + '?side=' + side + '&kind=&area=' + encodeURIComponent(area) + '&q=')).items.filter(function (p) { return !p.mine && p.status === 'open'; }).slice(0, 8); };
+      var near = await get('give', place()); topL = near.length || !place() ? near : await get('give', '');
+      try { needL = await get('need', place()); } catch (e) { needL = null; }
+    } catch (e) { topSt = 'err'; }
+    clearTimeout(slow); topAt = topL ? Date.now() : 0; topBusy = false; paintTop();
   }
-  A.on(function () { topAt = 0; });
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-cn-retop]')) { topAt = 0; topSt = 'load'; paintTop(); loadTop(); } });
+  var hadTk = !!A.token();
+  A.on(function () { topAt = 0; if (hadTk !== !!A.token()) { hadTk = !hadTk; topL = needL = null; if (Y.view === 'home') Y.render(); } });
   var _home = Y.V.home;
-  Y.V.home = function () { setTimeout(loadTop, 0); return topHtml() + _home(); };
+  Y.V.home = function () {
+    var nw = isNew(); document.documentElement.classList.toggle('cn-new', nw);
+    setTimeout(loadTop, 0); return topHtml() + (nw ? newHtml() : _home());
+  };
   var _cn = Y.V.chonhan;
   if (_cn) Y.V.chonhan = function () { setTimeout(loadTop, 0); return topHtml() + _cn(); };
-  /* Hai nút nổi chỉ hiện khi khối đầu trang chủ không còn trên màn */
-  var seen = window.IntersectionObserver && new IntersectionObserver(function (es) { document.documentElement.classList.toggle('cn-attop', es[es.length - 1].isIntersecting); });
-  var watched = null;
+  /* Hai nút nổi chỉ hiện khi khối đầu trang và nút Tạo tài khoản của người mới đều không còn trên màn */
+  var watched = [], inView = [];
+  function attop() { document.documentElement.classList.toggle('cn-attop', inView.length > 0); }
+  var seen = window.IntersectionObserver && new IntersectionObserver(function (es) {
+    es.forEach(function (e) { inView = inView.filter(function (x) { return x !== e.target; }); if (e.isIntersecting) inView.push(e.target); });
+    attop();
+  });
   function watchTop() {
-    var el = $('.cn-top .cn-two'); if (el === watched || !seen) return;
-    seen.disconnect(); watched = el;
-    document.documentElement.classList.toggle('cn-attop', !!el); if (el) seen.observe(el);
+    var els = [].slice.call(document.querySelectorAll('.cn-top .cn-two,.cn-how .cn-wide'));
+    if (!seen || els.length === watched.length && els.every(function (el, k) { return el === watched[k]; })) return;
+    seen.disconnect(); watched = els; inView = els.slice(0, 1); attop();
+    els.forEach(function (el) { seen.observe(el); });
   }
   new MutationObserver(watchTop).observe(document.body, { childList: true, subtree: true });
   document.head.insertAdjacentHTML('beforeend', '<style>html.cn-attop #mxFab{display:none}' +
     '.cn-top{margin:4px 0 18px}.cn-top h2{margin:0 0 10px;text-align:center;font-size:22px;color:#2f7a4a}' +
     '.cn-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cn-two button{border:0;border-radius:18px;color:#fff;background:#2f7a4a;padding:14px 10px;min-height:116px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}.cn-two .need{background:#c2410c}' +
-    '.cn-two i{font-style:normal;font-size:30px;line-height:1}.cn-two b{font-size:18px}.cn-two small{font-size:13px;line-height:1.35;color:#fff}@media (max-width:359px){.cn-two{gap:8px}.cn-two button{padding:12px 6px}.cn-two b{font-size:16px}}' +
+    '.cn-two i{font-style:normal;font-size:30px;line-height:1}.cn-two b{font-size:18px}.cn-two small{font-size:13px;line-height:1.35;color:#fff}html.cn-new[data-ring=h] #main>.sid{display:none}.cn-lead{text-align:center;margin:-6px 0 12px}.cn-lead span{display:inline-block}.cn-strip.cn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));overflow:visible}.cn-strip.cn-grid .cn-mini{width:auto}.cn-strip.cn-grid .cn-mini img,.cn-strip.cn-grid .cn-mini .cn-ph{height:120px}' +
+    '.cn-how{margin:20px 0}.cn-how ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.cn-how li{display:flex;gap:12px;align-items:center;background:var(--bg2);border-radius:14px;padding:12px}.cn-how li i{font-style:normal;font-size:28px}.cn-how li small{display:block;color:var(--mut);font-size:14px;margin-top:2px}' +
+    '@media (max-width:359px){.cn-two{gap:8px}.cn-two button{padding:12px 6px}.cn-two b{font-size:16px}}' +
     '.cn-th2{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.cn-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.cn-strip::-webkit-scrollbar{display:none}' +
     '.cn-mini{flex:none;width:128px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:0 0 8px;font:inherit;text-align:left;cursor:pointer;overflow:hidden}.cn-mini img,.cn-mini .cn-ph{display:flex;align-items:center;justify-content:center;width:100%;height:92px;object-fit:cover;border-radius:0;font-size:34px;background:var(--bg2)}' +
     '.cn-mini b,.cn-mini small{display:block;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cn-mini b{font-size:14px;margin-top:6px}.cn-mini small{font-size:12px;color:var(--mut)}</style>');
