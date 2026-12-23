@@ -4484,7 +4484,7 @@ ADS.free.splice(ADS.free.indexOf('home'),1,'sv','more');
 const RG={s:{ic:'🌱',c:'#2f7a4a'},f:{ic:'🏡',c:'#b23a2c'},c:{ic:'🌳',c:'#8a5a12'},b:{ic:'💛',c:'#b0500a'},w:{ic:'👔',c:'#2563a6'},m:{ic:'🧰',c:'#55606b'}};
 const RG_V={self:'s',pf:'s',famstart:'f',famp:'f',famc:'f',famcal:'f',famev:'f',famfund:'f',famcare:'f',famalb:'f',famper:'f',famcomp:'f',
  clanstart:'c',clan:'c',clanp:'c',clancal:'c',clanxh:'c',clantet:'c',bf:'b',bfp:'b',co:'w',cot:'w',home:''};
-const ringOf=(v=view,a=arg)=>v==='wdh'?'g':v==='wish'?(['f','c','b','w'].includes(a)?a:'f'):v==='dream'?String(a||'g').split('|')[0]:v==='me'?'m':v==='jr'?(String(a||'f').startsWith('c')?'c':'f'):(v==='vcall'||v==='vcplan')?(a==='f'?'f':'c'):(v in RG_V?RG_V[v]:'m');
+const ringOf=(v=view,a=arg)=>v==='wdh'?'g':v==='wish'?(['f','c','b','w'].includes(a)?a:'f'):v==='angi'?(a==='w'?'w':'b'):v==='dream'?String(a||'g').split('|')[0]:v==='me'?'m':v==='jr'?(String(a||'f').startsWith('c')?'c':'f'):(v==='vcall'||v==='vcplan')?(a==='f'?'f':'c'):(v in RG_V?RG_V[v]:'m');
 const rgGo={s:'data-go="self"',f:'data-fhome',c:'data-clhome',b:'data-bfhome',w:'data-cohome',m:'data-go="more"'};
 const RG_ICON={s:'<circle cx="12" cy="12" r="8.5"/><path d="M12 16.5v-5M12 11.5c0-2.5 2-4 4.2-4-.1 2.5-1.8 4-4.2 4zM12 13c0-2-1.6-3.2-3.4-3.2.1 2 1.4 3.2 3.4 3.2z"/>',f:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M12 18s-3.5-2-3.5-4.2a1.8 1.8 0 0 1 3.5-.6 1.8 1.8 0 0 1 3.5.6C15.5 16 12 18 12 18z"/>',
  c:'<path d="M12 21v-7"/><circle cx="12" cy="8" r="5"/><circle cx="6" cy="13" r="3"/><circle cx="18" cy="13" r="3"/>',
@@ -4544,8 +4544,8 @@ V.more=()=>{const it=(go,ic,k,c)=>`<button class="motile" ${go}><span class="ic"
 const rgStrip=k=>{const b=(go,ic,x)=>`<button ${go}><span>${ic}</span>${x}</button>`;
  const L_={f:[b('data-qkopen','⚡',t('rg_qk_f')),b('data-go="picker"','🎡',t('rg_pick_f')),FM().fid?b('data-go="vcall" data-arg="f"','📹',t('rg_call_f')):''],
   c:[b('data-qkopen','⚡',t('rg_qk_c')),b('data-go="picker"','🎡',t('rg_pick_c'))],
-  b:[b('data-qkopen','🍜',t('rg_qk_b')),b('data-go="picker"','🎡',t('rg_pick_b')),b('data-go="rent"','🧳',t('rg_rent_b'))],
-  w:[b('data-go="picker"','🎡',t('rg_pick_w')),b('data-qkopen','⚡',t('rg_qk_w'))]}[k];
+  b:[b('data-go="angi" data-arg="b"','🍜',t('rt_eat')),b('data-go="picker"','🎡',t('rg_pick_b')),b('data-go="rent"','🧳',t('rg_rent_b'))],
+  w:[b('data-go="angi" data-arg="w"','🍜',t('rt_lunch')),b('data-qkopen','⚡',t('rg_qk_w'))]}[k];
  return `<h2>${t('rg_tools')}</h2><div class="rgtools"><button class="dmbtn" data-go="dream" data-arg="${k}"><span>✨</span>${t('dm_'+k)}</button>${L_.join('')}</div>`};
 [['famp','f'],['famc','f'],['clan','c'],['bf','b'],['co','w']].forEach(([v,k])=>{const _v=V[v];V[v]=()=>{const h=_v();return /data-(fcreate|clcreate|conew)\b/.test(h)?h:h+rgStrip(k)}});
 /* ===== Bản thân (MH-57): vòng ở giữa. Mình khỏe, mình vui thì mới chăm lo được cho người khác.
@@ -5759,12 +5759,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>
  Chăm con: mỗi con một trang: hôm nay (đổi món, mặc gì, ai đón), giờ ăn, thích / không thích, pha sữa, lịch học, ngoại khóa, tiêm chủng, cân nặng chiều cao,
  dị ứng / thuốc, khám bệnh, số khẩn cấp, ghi chú cho ông bà / người trông. Gửi tóm tắt hôm nay qua Zalo.
  Bữa ăn: kiêng lâu dài / dị ứng theo người, ai đang ốm kiêng gì đến ngày nào (ai cũng điền được), thực đơn hôm nay + đổi món + ai nấu,
- tự cảnh báo khi món ăn trùng thứ ai đó phải kiêng, bình chọn tối nay ăn gì, danh sách đi chợ lấy từ thực đơn.
+ tự cảnh báo khi món ăn trùng thứ ai đó phải kiêng, gợi ý + bình chọn + chat trưa nay / tối nay ăn gì (an-gi.js), danh sách đi chợ lấy từ thực đơn.
  Đồng bộ: families/{fid}/items/{id} với k = 'nr' (quy tắc) | 'kid' (con) | 'dav' (kiêng lâu dài) | 'dsk' (đang ốm) | 'menu' | 'shop' | 'vote'.
  Chưa tạo nhóm gia đình: vẫn dùng được, lưu trên máy này. */
 SCR.nr=['MH-73','Quy tắc nhà mình','Our family rules'];SCR.ck=['MH-74','Cùng chăm con','Raising kids together'];SCR.ckk=['MH-75','Cùng chăm con · Trang của một bé','Raising kids · One child'];SCR.meal=['MH-76','Bữa ăn nhà mình','Our family meals'];
 POP['PU-58']=['Quy tắc nhà mình · Thêm / sửa quy tắc','Family rules · Add / edit rule'];POP['PU-59']=['Cùng chăm con · Thêm / sửa thông tin bé','Raising kids · Add / edit child'];POP['PU-60']=['Bữa ăn nhà mình · Kiêng lâu dài / Ai đang ốm','Family meals · Avoid list / Who is sick'];
-SCR_NOARG.push('nr','ck','meal');Object.assign(RG_V,{nr:'f',ck:'f',ckk:'f',meal:'f'});
+SCR.angi=['MH-89','Bạn bè, Đồng nghiệp · Nay ăn gì?','Friends, colleagues · Where to eat'];SCR_NOARG.push('nr','ck','meal');Object.assign(RG_V,{nr:'f',ck:'f',ckk:'f',meal:'f'});
 Object.assign(I18N.vi,{hh_sec:'Chăm lo nhà mình',hh_sec_s:'Ai trong nhà cũng xem và ghi được, ghi rõ ai ghi lúc nào.',hh_local:'Đang lưu trên máy này. Tạo nhóm “Nhà mình bình an” để cả nhà cùng thấy.',
  nr:'Quy tắc nhà mình',nr_s:'Chung, chồng, vợ, bố, mẹ, từng con',ck:'Cùng chăm con',ck_s:'Giờ ăn, pha sữa, lịch học, ai đón',meal:'Bữa ăn nhà mình',meal_s:'Ai kiêng gì, ai đang ốm, nay ăn gì',
  hh_me:'Tôi',hh_by:'{x} ghi lúc {y}',hh_save:'Lưu',hh_saved:'Đã lưu, cả nhà đều thấy',hh_saved_lo:'Đã lưu trên máy này',hh_del:'Xóa',hh_del_q:'Bấm lần nữa để xóa',hh_cancel:'Đóng',hh_add:'+ Thêm',hh_who:'Ai',hh_other:'Người khác…',hh_send:'📤 Gửi qua Zalo / Messenger',
@@ -5885,7 +5885,7 @@ function hhPut(k,o){const F=HH(),arr=F[HHK[k]],i=arr.findIndex(x=>x.id===o.id),p
  if(pv){if(pv.dataset.v==='1')o.priv=1;else delete o.priv}if(i<0)arr.push(o);else arr[i]=o;save();
  if(hhCloud())CLOUD.be.set('families/'+F.fid+'/items/'+o.id,{k,j:cJ(o),priv:o.priv?1:0,by:CLOUD.uid,at:Date.now()}).catch(e=>console.warn('cloud hh put',e))}
 function hhDel(k,id){const F=HH();F[HHK[k]]=F[HHK[k]].filter(x=>x.id!==id);save();if(hhCloud())CLOUD.be.del('families/'+F.fid+'/items/'+id).catch(e=>console.warn('cloud hh del',e))}
-let hhRT=0;function hhR(){save();if(!['nr','ck','ckk','meal','famc','famstart','home'].includes(view))return;clearTimeout(hhRT);hhRT=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('#main').contains(a))return;if($('#modal').classList.contains('on'))return;render()},250)}
+let hhRT=0;function hhR(){save();if(!['nr','ck','ckk','meal','famc','famstart','home'].includes(view))return;clearTimeout(hhRT);hhRT=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('#main').contains(a)){if(a.closest('#agBox'))a.addEventListener('blur',hhR,{once:true});return}if($('#modal').classList.contains('on'))return;render()},250)}
 {const _w=fWatch;fWatch=function(){_w();const F=HH();if(!CLOUD.on||F.cl!==2)return;const id=F.fid;
  Object.keys(HHK).forEach(k=>cWatch('fh'+k+id,'families/'+id+'/items',list=>{F[HHK[k]]=list.map(x=>cP(x.j)).filter(o=>o&&o.id);hhR()},{where:['k','==',k]}))}}
 {const _u=fUp;fUp=async function(){const F=HH(),loc={};for(const k in HHK)loc[k]=F[HHK[k]].slice();await _u();if(F.cl!==2)return;for(const k in loc)loc[k].forEach(o=>hhPut(k,o))}}
@@ -6023,16 +6023,17 @@ function ckPop(id){const k=id?ckKid(id):null,ic=k?k.ic||'🧒':'👶';
  ${hhCloud()?pvRow(k&&k.priv):''}<button class="btn" style="margin-top:14px" data-cksavek="${k?k.id:''}">${t('hh_save')}</button>${k?`<button class="btn sec" style="margin-top:8px" data-ckdelk="${k.id}">${t('hh_del')}</button>`:''}<button class="btn sec" style="margin-top:8px" data-hhclose>${t('hh_cancel')}</button></div>`)}
 
 /* ===== MH-76 Bữa ăn nhà mình ===== */
-const ML_SYN={'hải sản':['tôm','cua','mực','cá','nghêu','ngao','sò','ốc','ghẹ','hàu','bạch tuộc','hải sản'],'đồ tanh':['cá','tôm','cua','mực','ốc','ghẹ'],'đồ cay':['ớt','cay','sa tế'],'đồ lạnh':['đá','kem','lạnh','sinh tố'],
- 'thịt đỏ':['bò','lợn','heo','dê','cừu'],'đồ ngọt':['chè','bánh ngọt','kem','nước ngọt'],'đồ chiên':['chiên','rán','quay'],'đồ nếp':['xôi','nếp','bánh chưng','bánh tét'],'sữa':['sữa','phô mai','bơ sữa'],
- 'thịt':['thịt','bò','gà','lợn','heo','vịt','sườn','chả','nem'],'cá':['cá','canh chua'],'seafood':['shrimp','crab','squid','fish','clam','oyster','prawn','seafood'],'spicy':['chili','spicy','pepper'],'meat':['beef','pork','chicken','lamb','meat'],'dairy':['milk','cheese','butter','yogurt'],'egg':['egg']};
+const ML_PORK=['lợn','heo','thịt ba chỉ','thịt băm','thịt nạc','sườn','chân giò','xương heo','bì','tóp mỡ','ruốc'];
+const ML_SYN={'hải sản':['tôm','cua','mực','cá','nghêu','ngao','sò','ốc','ghẹ','hàu','bạch tuộc','hến','lươn','hải sản'],'đồ tanh':['cá','tôm','cua','mực','ốc','ghẹ'],'đồ cay':['ớt','cay','sa tế'],'đồ lạnh':['đá','kem','lạnh','sinh tố'],
+ 'thịt đỏ':['bò','lợn','heo','dê','cừu','sườn','chân giò','thịt ba chỉ','thịt băm'],'đồ ngọt':['chè','bánh ngọt','kem','nước ngọt'],'đồ chiên':['chiên','rán','quay'],'đồ nếp':['xôi','nếp','bánh chưng','bánh tét'],'sữa':['sữa','phô mai','bơ sữa'],
+ 'thịt':['thịt','bò','gà','lợn','heo','vịt','sườn','chả','nem','chân giò','xương','ruốc','bì','tóp mỡ'],'thịt lợn':ML_PORK,'thịt heo':ML_PORK,'lợn':ML_PORK,'heo':ML_PORK,'thịt bò':['bò'],'đậu phộng':['lạc'],'lạc':['đậu phộng'],'tinh bột':['cơm','gạo','bún','phở','mì','miến','xôi','bánh mì'],'cá':['cá','canh chua'],'seafood':['shrimp','crab','squid','fish','clam','oyster','prawn','seafood'],'spicy':['chili','spicy','pepper'],'meat':['beef','pork','chicken','lamb','meat'],'dairy':['milk','cheese','butter','yogurt'],'egg':['egg']};
 const ML_DISH=[['cơm rang',['cơm nguội','trứng','hành']],['cơm',['gạo']],['canh chua',['cá','me','cà chua','dứa','giá','rau thơm']],['thịt kho',['thịt ba chỉ','trứng','nước dừa']],['cá kho',['cá','nước màu','tiêu']],['phở',['bánh phở','thịt bò','hành','rau thơm']],['bún chả',['bún','thịt lợn','rau sống','nước mắm']],
  ['bún riêu',['bún','cua đồng','cà chua','đậu phụ']],['canh cua',['cua đồng','rau đay','mồng tơi']],['rau muống',['rau muống','tỏi']],['đậu sốt',['đậu phụ','cà chua','hành']],['gà luộc',['gà','lá chanh']],['gà rang',['gà','gừng','sả']],
  ['tôm rang',['tôm','hành']],['tôm',['tôm']],['trứng rán',['trứng','hành']],['trứng',['trứng']],['canh bí',['bí xanh','tôm khô']],['canh rau ngót',['rau ngót','thịt băm']],['cháo',['gạo','thịt băm','hành']],['bò xào',['thịt bò','hành tây','tỏi']],
  ['mực',['mực','cần tây','hành tây']],['sườn',['sườn','cà chua','dứa']],['lẩu',['nước dùng','rau','nấm','thịt']],['nem',['thịt băm','miến','mộc nhĩ','bánh đa nem']],['cá rán',['cá','dầu ăn']],['đậu rán',['đậu phụ']],['canh',['rau']],['salad',['rau xà lách','cà chua','dưa chuột']]];
 const mlLow=s=>String(s||'').normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
 const mlHas=(hay,k)=>{const plain=hhNorm(k)===k;const h=plain?hhNorm(hay):hay;return new RegExp('(^|[^\\p{L}])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\p{L}])','u').test(h)};
-const mlDishIng=d=>{const n=mlLow(d);const hit=ML_DISH.find(([k])=>mlHas(n,k));return hit?hit[1]:[]};
+const mlDishIng=d=>{const g=window.ANGI?ANGI.ing(d):[];if(g.length)return g;const n=mlLow(d);const hit=ML_DISH.find(([k])=>mlHas(n,k));return hit?hit[1]:[]};
 const mlDishes=m=>['s','tr','t'].flatMap(x=>String((m&&m[x])||'').split(/[,;\n+]/).map(s=>s.trim()).filter(Boolean));
 const mlMenu=d=>HH().menu.find(m=>m.d===(d||hhToday()));
 const mlSickNow=()=>HH().dsk.filter(s=>!s.ok&&(!s.until||s.until>=hhToday()));
@@ -6043,13 +6044,12 @@ const mlTerms=x=>String(x||'').split(/[,;\n/]|\bvà\b|\band\b/).map(s=>s.trim())
 function mlWarn(m){const out=[],ds=mlDishes(m);if(!ds.length)return out;const av=mlAvoids();
  ds.forEach(d=>{const hay=mlLow(d+' , '+mlDishIng(d).join(' , '));av.forEach(a=>mlTerms(a.x).forEach(term=>{const lt=mlLow(term),keys=(ML_SYN[lt]||[]).concat([lt]);
   const hit=keys.find(k=>mlHas(hay,k));if(hit&&!out.some(o=>o.d===d&&o.w===a.w&&o.i===term))out.push({d,i:term,w:a.w,r:a.r})}))});return out}
-let mlVoteX='';
-V.meal=()=>{const F=HH(),d=hhToday(),m=mlMenu(d)||{},me=hhMe(),wr=mlWarn(m),sick=mlSickNow(),vt=F.vote.find(v=>v.d===d)||{o:[]};
- const tv=vt.o.reduce((s,o)=>s+(o.v||[]).length,0)||1;
+V.meal=()=>{const F=HH(),d=hhToday(),m=mlMenu(d)||{},me=hhMe(),wr=mlWarn(m),sick=mlSickNow();
  const avBy={};F.dav.forEach(x=>{(avBy[x.w]=avBy[x.w]||[]).push(x)});F.kids.forEach(k=>{if(k.allg)(avBy[k.n]=avBy[k.n]||[]).push({kid:1,x:k.allg,r:'allg'})});
  const rl={allg:t('ml_r_allg'),no:t('ml_r_no'),veg:t('ml_r_veg'),dis:t('ml_r_dis'),dl:t('ml_r_dl')};
  const shop=F.shop.slice().sort((a,b)=>(a.done?1:0)-(b.done?1:0)||a.at-b.at);
- return `<h1>🍲 ${t('meal')}</h1><p class="mut">${t('ml_intro')}</p>${hhLo()}
+ return `<h1>🍲 ${t('meal')}</h1><p class="mut">${t('ml_intro')}</p>
+ <section class="mlbox" id="agBox" data-c="family"></section>${hhLo()}
  <section class="mlbox"><h2>${t('ml_today')}</h2><p class="mut">${esc(dLabel(d))}</p>
   ${['s','tr','t'].map(x=>`<div class="mlmeal"><b>${t('ml_'+x)}</b><input id="ml_${x}" maxlength="200" placeholder="${esc(t('ml_ph'))}" value="${esc(m[x]||'')}"></div>`).join('')}
   <div class="hhf"><label>${t('ml_cook')}</label>${hhSel('mlcook',m.cook||'')}<label>${t('ml_chg')}</label><textarea id="mlchg" maxlength="300" placeholder="${esc(t('ml_chg_ph'))}">${esc(m.chg||'')}</textarea></div>
@@ -6062,12 +6062,6 @@ V.meal=()=>{const F=HH(),d=hhToday(),m=mlMenu(d)||{},me=hhMe(),wr=mlWarn(m),sick
  <section class="mlbox"><h2>${t('ml_av')}</h2><p class="mut">${t('ml_av_s')}</p>
   ${Object.keys(avBy).length?Object.entries(avBy).map(([w,xs])=>`<div class="mlp"><b>${esc(w)}</b>${xs.map(x=>`<div>🚫 ${esc(x.x)} <span class="mut">· ${esc(x.kid?t('ml_kid_allg'):rl[x.r]||'')}</span>${x.kid?'':` <button class="lnk" data-mledit="dav|${x.id}">✏️</button>`}</div>`).join('')}</div>`).join(''):`<p class="mut">${t('ml_av_none')}</p>`}
   <button class="btn sec" data-mlpop="dav">${t('ml_av_add')}</button></section>
- <section class="mlbox"><h2>${t('ml_vote')}</h2><p class="mut">${t('ml_vote_s')}</p>
-  ${vt.fin?`<div class="mlok">${esc(t('ml_vote_done',{x:vt.fin}))}</div>`:''}
-  ${vt.o.map((o,i)=>{const on=(o.v||[]).includes(me),n=(o.v||[]).length;return `<div class="mlvo ${vt.fin===o.x?'on':''}"><span class="nm">${esc(o.x)}<small>${t('ml_vote_n',{n})}${n?' · '+esc(o.v.join(', ')):''}</small><span class="mlbar"><i style="width:${Math.round(n/tv*100)}%"></i></span></span>
-   <button class="v ${on?'on':''}" data-mlvote="${i}">👍</button>${vt.fin?'':`<button data-mlfin="${i}">${t('ml_vote_fin')}</button>`}</div>`}).join('')}
-  <div class="hhadd"><input id="mlvx" maxlength="60" placeholder="${esc(t('ml_vote_ph'))}" value="${esc(mlVoteX)}"><button class="btn" data-mlvadd>${t('hh_add').replace('+ ','+')}</button></div>
-  <button class="lnk" style="margin-top:8px" data-go="picker">${t('ml_vote_spin')}</button></section>
  <section class="mlbox"><h2>${t('ml_shop')}</h2>${mlDishes(m).length?`<button class="btn sec" data-mlfrom>${t('ml_shop_from')}</button>`:''}
   ${shop.length?shop.map(s=>`<label class="mlsh ${s.done?'done':''}"><input type="checkbox" data-mlsh="${s.id}" ${s.done?'checked':''}><span>${esc(s.x)}${s.for?` <small>· ${esc(t('ml_shop_for',{x:s.for}))}</small>`:''}</span><button class="rm" data-mlshrm="${s.id}">✕</button></label>`).join(''):`<p class="mut">${t('ml_shop_none')}</p>`}
   <div class="hhadd"><input id="mlshx" maxlength="60" placeholder="${esc(t('ml_shop_ph'))}"><button class="btn" data-mlshadd>${t('hh_add').replace('+ ','+')}</button></div>
@@ -6082,7 +6076,7 @@ function mlPop(k,id){const F=HH(),o=id?F[HHK[k]].find(x=>x.id===id):null,sick=k=
  ${hhCloud()?pvRow(o&&o.priv):''}<button class="btn" style="margin-top:14px" data-mlpsave="${k}|${o?o.id:''}">${t('hh_save')}</button>${o?`<button class="btn sec" style="margin-top:8px" data-mlpdel="${k}|${o.id}">${t('hh_del')}</button>`:''}<button class="btn sec" style="margin-top:8px" data-hhclose>${t('hh_cancel')}</button></div>`)}
 
 /* --- Bấm nút --- */
-document.addEventListener('click',e=>{const el=e.target.closest('[data-hhclose],[data-nradd],[data-nredit],[data-nrsave],[data-nrdel],[data-nrok],[data-nrst],[data-nrrv],[data-nrsug],[data-nrrws],[data-ckaddk],[data-ckeditk],[data-cksavek],[data-ckdelk],[data-ckic],[data-cktab],[data-cksave],[data-ckaddrow],[data-ckrm],[data-ckvac],[data-ckshare],[data-mlsave],[data-mlpop],[data-mledit],[data-mlpsave],[data-mlpdel],[data-mlwell],[data-mlvote],[data-mlfin],[data-mlvadd],[data-mlfrom],[data-mlsh],[data-mlshrm],[data-mlshadd],[data-mlshclr],[data-mlshsend]');if(!el)return;
+document.addEventListener('click',e=>{const el=e.target.closest('[data-hhclose],[data-nradd],[data-nredit],[data-nrsave],[data-nrdel],[data-nrok],[data-nrst],[data-nrrv],[data-nrsug],[data-nrrws],[data-ckaddk],[data-ckeditk],[data-cksavek],[data-ckdelk],[data-ckic],[data-cktab],[data-cksave],[data-ckaddrow],[data-ckrm],[data-ckvac],[data-ckshare],[data-mlsave],[data-mlpop],[data-mledit],[data-mlpsave],[data-mlpdel],[data-mlwell],[data-mlfrom],[data-mlsh],[data-mlshrm],[data-mlshadd],[data-mlshclr],[data-mlshsend]');if(!el)return;
  const d=el.dataset,F=HH(),me=hhMe(),today=hhToday();
  if('hhclose' in d){closeModal();return}
  /* Quy tắc */
@@ -6123,11 +6117,6 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-hhclose],
   hhPut(k,o);closeModal();render();hhSaved();return}
  if(d.mlpdel){const [k,id]=d.mlpdel.split('|');if(!hhConfirm(id))return;hhDel(k,id);closeModal();render();return}
  if(d.mlwell){const s=F.dsk.find(x=>x.id===d.mlwell);if(!s)return;hhDel('dsk',s.id);render();toast(t('ml_well_ok',{x:s.w}));return}
- if(d.mlvote!=null||'mlvadd' in d||d.mlfin!=null){const old=F.vote.find(v=>v.d===today),v=old?{...old,o:old.o.map(o=>({...o,v:(o.v||[]).slice()}))}:{id:'vt'+today.replace(/-/g,''),d:today,o:[]};
-  if('mlvadd' in d){const x=($('#mlvx').value||'').trim().slice(0,60);if(!x)return;if(!v.o.some(o=>hhNorm(o.x)===hhNorm(x)))v.o.push({x,v:[me],by:me});mlVoteX=''}
-  else if(d.mlvote!=null){const o=v.o[+d.mlvote];if(!o)return;o.v=o.v.includes(me)?o.v.filter(n=>n!==me):o.v.concat(me)}
-  else{const o=v.o[+d.mlfin];if(!o)return;v.fin=o.x;const mo=mlMenu(today),m={...(mo||{}),id:mo?mo.id:'mn'+today.replace(/-/g,''),d:today};m.t=m.t?(hhNorm(m.t).includes(hhNorm(o.x))?m.t:m.t+', '+o.x):o.x;m.by=me;m.at=Date.now();hhPut('menu',m);toast(t('ml_vote_ok',{x:o.x}))}
-  F.vote.filter(x=>x.d<today).forEach(x=>hhDel('vote',x.id));hhPut('vote',v);render();return}
  if('mlfrom' in d){const m=mlMenu(today);if(!m)return;let n=0;const have=F.shop.filter(s=>!s.done).map(s=>hhNorm(s.x));
   mlDishes(m).forEach(dsh=>{const ing=mlDishIng(dsh);(ing.length?ing:[dsh]).forEach(x=>{if(have.includes(hhNorm(x)))return;have.push(hhNorm(x));n++;hhPut('shop',{id:'sh'+uid(),x,for:ing.length?dsh:'',by:me,at:Date.now()+n})})});
   render();toast(n?t('ml_shop_added',{n}):t('ml_shop_same'));return}
@@ -6136,8 +6125,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-hhclose],
  if('mlshadd' in d){const x=($('#mlshx').value||'').trim().slice(0,60);if(!x)return;hhPut('shop',{id:'sh'+uid(),x,by:me,at:Date.now()});render();setTimeout(()=>$('#mlshx')?.focus(),50);return}
  if('mlshclr' in d){F.shop.filter(s=>s.done).forEach(s=>hhDel('shop',s.id));render();return}
  if('mlshsend' in d){const L_=F.shop.filter(s=>!s.done).map(s=>'☐ '+s.x+(s.for?' ('+s.for+')':''));appShare('zalo',t('ml_shop_sh',{d:dLabel(today)})+'\n'+L_.join('\n'));return}});
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;if(id==='mlvx'){e.preventDefault();document.querySelector('[data-mlvadd]')?.click()}else if(id==='mlshx'){e.preventDefault();document.querySelector('[data-mlshadd]')?.click()}});
-document.addEventListener('input',e=>{if(e.target.id==='mlvx')mlVoteX=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;if(id==='mlshx'){e.preventDefault();document.querySelector('[data-mlshadd]')?.click()}});
 document.addEventListener('change',e=>{const s=e.target;if(s.tagName!=='SELECT'||s.value!=='__o'||!(s.id==='ckpick'||s.id==='mlcook'||s.id==='mlw'))return;const n=(prompt(t('hh_who'))||'').trim().slice(0,30);if(!n){s.selectedIndex=0;return}const o=document.createElement('option');o.textContent=n;s.insertBefore(o,s.lastElementChild);s.value=n});
 /* "Hôm nay" ở trang chủ: sinh nhật con, ai đang ốm, ai đón con */
 {const _t=rgToday;rgToday=function(){const out=_t();try{const F=HH(),fd=hhToday();
@@ -7484,8 +7472,8 @@ const RT={f:[['data-ht="c:family"','💌','rt_ht',''],['data-fhome','🏡','rt_f
   ['data-go="jr" data-arg="f"','💌','rt_jr','jr'],['data-go="wish" data-arg="f"','✍️','rt_wish','wish','f'],['data-go="tv"','📺','rt_tv','tv|tvtet|tvtree|albs|albe|tvwish'],['data-go="dream" data-arg="f"','✨','rt_dream','dream','f']],
  c:[['data-ht="c:clan"','💌','rt_ht',''],['data-clhome','🌳','rt_clhome','clan|clanstart|clanp'],['data-go="clancal"','🕯️','rt_clancal','clancal'],['data-go="clanxh"','🗣️','rt_clanxh','clanxh'],['data-go="clantet"','🧧','rt_clantet','clantet'],['data-go="clanvc"','📣','rt_clanvc','clanvc|clanvcnew|clanvcv'],
   ['data-go="vcall" data-arg="c"','📹','rt_vcc','vcall','c'],['data-go="wish" data-arg="c"','✍️','rt_wish','wish','c'],['data-go="clanmy"','📚','rt_clanmy','clanmy|clankeep|clanpend|clanlog|clanvote'],['data-go="dream" data-arg="c"','✨','rt_dream','dream','c']],
- b:[['data-ht="c:friends"','💌','rt_ht',''],['data-bfhome','💛','rt_bfhome','bf|bfp'],['data-go="wish" data-arg="b"','✍️','rt_wish','wish','b'],['data-qkopen','🍜','rt_eat',''],['data-go="picker"','🎡','rt_pick','picker'],['data-go="rent"','🧳','rt_rent','rent|ritem|rnew|rmine'],['data-go="friends"','💬','rt_friends','friends'],['data-go="dream" data-arg="b"','✨','rt_dream','dream','b']],
- w:[['data-ht="c:colleagues"','💌','rt_ht',''],['data-cohome','👔','rt_cohome','co'],['data-go="wk"','📋','rt_wk','wk|wkm'],['data-go="cot"','🎂','rt_cot','cot'],['data-go="picker"','🎡','rt_lunch','picker'],['data-qkopen','⚡','rt_qk',''],['data-go="wish" data-arg="w"','✍️','rt_wish','wish','w'],['data-go="dream" data-arg="w"','✨','rt_dream','dream','w']],
+ b:[['data-ht="c:friends"','💌','rt_ht',''],['data-bfhome','💛','rt_bfhome','bf|bfp'],['data-go="wish" data-arg="b"','✍️','rt_wish','wish','b'],['data-go="angi" data-arg="b"','🍜','rt_eat','angi','b'],['data-go="picker"','🎡','rt_pick','picker'],['data-go="rent"','🧳','rt_rent','rent|ritem|rnew|rmine'],['data-go="friends"','💬','rt_friends','friends'],['data-go="dream" data-arg="b"','✨','rt_dream','dream','b']],
+ w:[['data-ht="c:colleagues"','💌','rt_ht',''],['data-cohome','👔','rt_cohome','co'],['data-go="wk"','📋','rt_wk','wk|wkm'],['data-go="cot"','🎂','rt_cot','cot'],['data-go="angi" data-arg="w"','🍜','rt_lunch','angi','w'],['data-qkopen','⚡','rt_qk',''],['data-go="wish" data-arg="w"','✍️','rt_wish','wish','w'],['data-go="dream" data-arg="w"','✨','rt_dream','dream','w']],
  g:[['data-ht="c:world"','💌','rt_ht',''],['data-go="dream" data-arg="g"','🌏','rg_g','dream','g'],['data-go="tgmap"','🌍','tg_map','tgmap'],['data-go="tgchain"','🤝','tg_chain','tgchain'],['data-go="tgday"','🌅','tg_day','tgday'],['data-go="ctt" data-arg="explore"','🎨','rt_ctt','ctt|ctme'],['data-go="ctnew"','✍️','rt_ctnew','ctnew'],['data-go="sv"','📝','rt_sv','sv']],
  s:[['data-ht="c:self"','💌','rt_ht',''],['data-go="self"','🌱','rg_s','self'],['data-go="pf"','🪪','rt_pf','pf'],['data-go="me"','🙂','rt_me','me']]};
 let rtLast=null;
@@ -7530,14 +7518,14 @@ Object.assign(I18N.vi,{rd_rt_fhome:'Mỗi sáng bố mẹ bấm 1 nút "Bố m�
  rd_rt_vcc:'Họp họ online qua video, hẹn giờ để con cháu ở xa cùng vào.',
  rd_rt_clanmy:'Các dòng họ bạn tham gia (nội, ngoại, nhà vợ/chồng), người giữ gia phả, bầu người giữ và lịch sử sửa.',
  rd_rt_bfhome:'Sơ đồ bạn thân: thêm bạn, ghi sinh nhật, sở thích để không quên hỏi thăm. Mức thân thiết chỉ mình bạn thấy.',
- rd_rt_eat:'Tạo câu hỏi nhanh rủ bạn đi ăn: mọi người chọn quán, chốt trong vài phút.',
+ rd_rt_eat:'Gợi ý món theo vùng và thời tiết, cả nhóm bấm chọn, chat và chốt ngay ở đây.',
  rd_rt_pick:'Vòng quay chọn giúp: đi đâu, ăn gì, ai trả tiền. Quay một cái là xong, khỏi bàn lâu.',
  rd_rt_rent:'Thuê đồ đi chơi (lều, vali, máy ảnh...) từ người quanh bạn, hoặc cho thuê đồ mình ít dùng.',
  rd_rt_friends:'Nhóm chat với bạn bè, câu hỏi mỗi ngày và thử thách nhỏ làm cùng nhau.',
  rd_rt_cohome:'Nhóm đồng nghiệp của bạn: mời vào bằng link, xem thành viên và mở các tiện ích của nhóm.',
  rd_rt_wk:'Bảng việc, hôm nay làm gì, lịch họp, tài liệu, nghỉ phép và chấm công cho cả nhóm.',
  rd_rt_cot:'Bình chọn ăn trưa, nhắc sinh nhật và quỹ chung, đổi ca, gửi lời cảm ơn, ký thiệp chung.',
- rd_rt_lunch:'Vòng quay chọn quán ăn trưa cho cả nhóm, hết cảnh "ăn gì cũng được".',
+ rd_rt_lunch:'Gợi ý món trưa theo vùng và thời tiết, cả nhóm bấm chọn, hết cảnh "ăn gì cũng được".',
  rd_rt_qk:'Hỏi nhanh cả nhóm một câu (ăn gì, họp lúc nào...), mọi người bấm chọn, có kết quả ngay.',
  rd_rg_g:'Trang chính của vòng Thế giới: lan truyền điều tích cực với người khắp nơi và xem ước mơ chung của mọi người.',
  rd_tg_map:'Mỗi ngày gửi một ảnh cười, nụ cười thành chấm sáng trên quả địa cầu. Chạm vào chấm để xem nụ cười khắp nơi.',
@@ -7594,7 +7582,7 @@ window.ykWide=on=>{document.documentElement.classList.toggle('ykwide',!!on);rend
 /* ===== Gọn tiện ích (đánh giá lần 6): mỗi vòng chỉ hiện 4-5 ô chính trên dải, các ô còn lại gom sau nút "＋ Thêm".
  Thế giới bỏ 3 màn còn dùng người dùng mẫu (Bản đồ nụ cười, Chuyền tay, Khoảnh khắc) cho tới khi đủ người thật.
  "Gửi tương lai" chỉ là ô chính ở Gia đình và Bản thân (trang chủ có thẻ riêng). */
-const RTF=JSON.parse(JSON.stringify(RT)),RT_CORE={f:['rt_fhome','rt_famcal','rt_famalb','rt_vcf','rt_ht'],c:['rt_clhome','rt_clancal','rt_clanxh','rt_vcc'],b:['rt_bfhome','rt_friends','rt_wish','rt_eat'],
+const RTF=JSON.parse(JSON.stringify(RT)),RT_CORE={f:['rt_fhome','rt_meal','rt_famcal','rt_famalb','rt_vcf','rt_ht'],c:['rt_clhome','rt_clancal','rt_clanxh','rt_vcc'],b:['rt_bfhome','rt_friends','rt_wish','rt_eat'],
  w:['rt_cohome','rt_wk','rt_cot','rt_lunch'],g:['rg_g','rt_ctt','rt_ctnew'],s:['rg_s','rt_pf','rt_me','rt_ht']},RT_HIDE=['tg_map','tg_chain','tg_day'],rtExp={};
 function rtPrep(){for(const k in RTF){const all=RTF[k].filter(x=>!RT_HIDE.includes(x[2])),core=RT_CORE[k]||[],a=String(arg??'').split('|')[0];
  const on=x=>x[3]&&x[3].split('|').includes(view)&&(!x[4]||x[4]===a);
@@ -7608,13 +7596,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rtmore]');
 {const _r=render;render=function(){_r();try{const k='yk-seen',o=JSON.parse(localStorage.getItem(k)||'{}');if(!o[view]){o[view]=Date.now();localStorage.setItem(k,JSON.stringify(o))}}catch(e){}}}
 Object.assign(I18N.vi,{rt_more:'Thêm {n} tiện ích',rt_less:'Thu gọn'});Object.assign(I18N.en,{rt_more:'{n} more tools',rt_less:'Show less'});
 /* cầu nối cho gia-dinh-chung.js (dữ liệu nhóm gia đình trên máy chủ) */
-window.YKC={CLOUD,cBoot:ok=>cBoot(ok),FM:()=>FM(),JR:()=>JR(),fApply:o=>fApply(o),cP,save:()=>save(),fWatch:()=>fWatch(),render:()=>render(),pfName:()=>pfName(),fDay:()=>fDay(),cAdd:(p,d)=>cAdd(p,d),wrapFUp:f=>{const _u=fUp;fUp=f(_u)}};
+/* cầu nối cho an-gi.js (Trưa nay / Tối nay ăn gì?) */
+function mlSlot(sl,fn){const F=HH(),d=hhToday(),o=mlMenu(d),m={...(o||{}),id:o?o.id:'mn'+d.replace(/-/g,''),d};m[sl]=fn(String(m[sl]||'').split(/\s*,\s*/).filter(Boolean)).join(', ').slice(0,200);m.by=hhMe();m.at=Date.now();hhPut('menu',m)}
+const MLB={mealBad:(x,ing)=>{const hay=mlLow([x,...(ing.length?ing:mlDishIng(x))].join(' , ')),out=[];
+  mlAvoids().forEach(a=>mlTerms(a.x).forEach(tm=>{const lt=mlLow(tm);if((ML_SYN[lt]||[]).concat([lt]).some(k=>mlHas(hay,k))&&!out.some(o=>o.w===a.w&&o.i===tm))out.push({w:a.w,i:tm})}));return out},
+ mealAvoids:()=>mlAvoids().length,mealSet:(sl,x)=>mlSlot(sl,a=>a.some(y=>hhNorm(y)===hhNorm(x))?a:a.concat(x)),mealUnset:(sl,x)=>{const m=mlMenu();if(m&&m[sl])mlSlot(sl,a=>a.filter(y=>hhNorm(y)!==hhNorm(x)))},
+ mealShop:(x,ing)=>{const F=HH(),have=F.shop.filter(s=>!s.done).map(s=>hhNorm(s.x));let n=0;ing.forEach(i=>{if(have.includes(hhNorm(i)))return;have.push(hhNorm(i));n++;hhPut('shop',{id:'sh'+uid(),x:i,for:x.slice(0,60),by:hhMe(),at:Date.now()+n})});return n}};
+window.YKC={...MLB,CLOUD,cBoot:ok=>cBoot(ok),FM:()=>FM(),JR:()=>JR(),fApply:o=>fApply(o),cP,save:()=>save(),fWatch:()=>fWatch(),render:()=>render(),pfName:()=>pfName(),fDay:()=>fDay(),cAdd:(p,d)=>cAdd(p,d),wrapFUp:f=>{const _u=fUp;fUp=f(_u)}};
 window.YK={V,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),render:()=>render(),get view(){return view},get arg(){return arg}};
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
 <script src="../mxh-api.js"></script>
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
+<script src="mon-an.js"></script><script src="an-gi.js"></script>
 <script src="nut-trong.js"></script>
 </body>
 </html>
