@@ -8,7 +8,21 @@
   var esc = Y.esc, toast = Y.toast, sheet = X.sheet;
   var EN = {
     'Tôi muốn cho': 'I want to give', 'Tôi cần': 'I need', 'Đồ dùng': 'Things', 'Thời gian': 'Time', 'Kinh nghiệm sống': 'Life experience', 'Tất cả': 'All',
-    'Thứ bạn không dùng nữa, có người đang cần.': 'What you no longer use, someone needs.', 'Cho đi để không lãng phí, và bớt một món thành rác.': 'Giving it away saves waste and keeps one more thing out of the bin.', 'Vì sao bạn cần món này?': 'Why do you need it?', 'Ví dụ: Con mình sắp vào lớp 1 mà chưa có xe. Chiều thứ Bảy mình qua lấy được.': 'e.g. My child starts school soon and has no bike. I can pick it up on Saturday afternoon.', '🌱 Lại thêm một món không thành rác.': '🌱 One more thing kept out of the bin.', 'Bạn viết vài lời để người cho hiểu nhé': 'Write a few words so the giver understands',
+    'Cho đi là còn mãi': 'What you give lives on', 'Thứ bạn không dùng nữa, có người đang cần. Cho đi một món, bớt đi một túi rác.': 'What you no longer use, someone needs. One thing given, one less bag of rubbish.',
+    'Cần gì cứ nói, có người đang muốn cho. Mọi thứ ở đây đều miễn phí.': 'Just ask, someone is glad to give. Everything here is free.',
+    'Đã có chủ mới': 'Has a new home', 'Đã qua {n} nhà': 'Lived in {n} homes', 'Xem hành trình': 'See its journey', 'Hành trình món đồ': 'The journey of a thing', 'Bạn sẽ là nhà thứ {n}': 'Yours would be home number {n}',
+    '“{x}” đã làm vui {n} nhà': '“{x}” has made {n} homes happy', '“{x}” đang chờ nhà tiếp theo': '“{x}” is waiting for its next home',
+    'Món đồ này không bị vứt đi. Nhà này không dùng nữa thì trao cho nhà khác, mỗi nhà để lại một câu chuyện.': 'This was never thrown away. When one home no longer needs it, they hand it to the next, and each leaves a story.', 'Ai nhận món này sẽ là nhà thứ 2 và viết tiếp câu chuyện.': 'Whoever takes it becomes home number 2 and continues the story.',
+    'Nơi bắt đầu': 'Where it began', 'Nhà thứ {n}': 'Home number {n}', 'Đang ở đây': 'It lives here now', 'Một nhà': 'A home', 'ở {x}': 'in {x}', 'Nhà này chưa kể chuyện.': 'No story from this home yet.',
+    'Tiếp theo có thể là nhà bạn': 'Next could be your home', 'Món này đang tìm chủ mới, miễn phí.': 'Looking for a new home, for free.', 'Đang có người hẹn nhận.': 'Someone has arranged to collect it.', 'Xem và xin nhận': 'See it and ask',
+    'Nhà bạn có món nào đang chờ chủ mới không?': 'Is something at your home waiting for a new owner?', 'Viết tiếp hành trình': 'Continue the story', 'Món đồ giờ ở nhà bạn. Để lại một câu và một tấm ảnh, người cho trước và người nhận sau đều đọc được.': 'It is yours now. Leave a line and a photo for those before and after you.',
+    'Ví dụ: Bé nhà mình mê chiếc xe này, chiều nào cũng đòi đi': 'e.g. My daughter loves this bike and rides it every afternoon', 'Ai có link cũng đọc được phần này. Đừng để lộ số nhà hoặc mặt trẻ nhỏ.': 'Anyone with the link can read this. Avoid house numbers and children’s faces.',
+    'Hiện tên tôi trong hành trình': 'Show my name in the journey', 'Lưu vào hành trình': 'Save to the journey', 'Đã viết vào hành trình 🧭': 'Added to the journey 🧭', 'Sửa chặng của tôi': 'Edit my part', 'Không dùng nữa? Trao tiếp': 'No longer need it? Pass it on', 'Trao tiếp món này': 'Pass this on', 'Xem tin trao tiếp của tôi': 'See my pass-on post',
+    'Một câu về món này': 'One line about it', 'Ví dụ: Con tôi tập xe bằng chiếc này, nay bé lớn rồi, xin gửi bạn tiếp theo': 'e.g. My child learned to ride on this. Now it is for the next one', '🧭 Câu này mở đầu hành trình của món đồ, ai xem cũng đọc được.': '🧭 This opens the journey. Everyone can read it.', '🧭 Câu này là chặng của nhà bạn trong hành trình, ai xem cũng đọc được.': '🧭 This is your part of the journey. Everyone can read it.',
+    'Chia sẻ hành trình': 'Share the journey', '🏡 Món đang ở nhà tôi': '🏡 Now at my home',
+    'Dọn nhà cuối năm': 'Year-end clear-out', 'Chọn nhiều ảnh, đăng cả loạt một lượt': 'Pick many photos, post them all at once', 'Chụp mỗi món một tấm, chọn hết một lượt (tối đa {n} món).': 'One photo per thing, pick them all at once (up to {n}).', '📷 Chọn nhiều ảnh': '📷 Choose photos', 'Thêm ảnh': 'Add more', 'Món này là gì?': 'What is this?', 'Bỏ món này': 'Remove', 'Đăng {n} món': 'Post {n} things', 'Bạn ghi tên cho món này nhé': 'Name this one please', 'Bạn chọn ảnh trước nhé': 'Choose photos first', 'Tối đa {n} món một lượt': 'Up to {n} at once',
+    'Đang đăng {i}/{n}…': 'Posting {i}/{n}…', 'Còn {n} món chưa đăng được, bạn bấm lại nhé': '{n} not posted yet, please try again', '💚 Đã đăng {n} món!': '💚 {n} things posted!', 'Gửi một link là người ta thấy hết các món này.': 'One link shows them all.', 'Dọn nhà, cho {n} món': 'Clear-out: {n} things to give', 'Các món này đã có chủ mới rồi.': 'These have all found new homes.', 'Bấm vào món bạn cần để xin nhận.': 'Tap what you need to ask for it.',
+    '🔔 Báo tôi khi có': '🔔 Tell me when there is one', '🔔 Báo tôi khi có “{x}”': '🔔 Tell me when “{x}” appears', 'Chưa có “{x}”.': 'No “{x}” yet.', '🔔 Đăng rồi thì khi có người ở gần cho món hợp, app báo bạn ngay.': '🔔 Once posted, we tell you as soon as someone nearby gives a match.', '🔔 Bật thông báo để không lỡ': '🔔 Turn on notifications', 'Vì sao bạn cần món này?': 'Why do you need it?', 'Ví dụ: Con mình sắp vào lớp 1 mà chưa có xe. Chiều thứ Bảy mình qua lấy được.': 'e.g. My child starts school soon and has no bike. I can pick it up on Saturday afternoon.', '🌱 Lại thêm một món không thành rác.': '🌱 One more thing kept out of the bin.', 'Bạn viết vài lời để người cho hiểu nhé': 'Write a few words so the giver understands',
     'Cần gì cứ nói, có người đang muốn cho.': 'Just ask. Someone is glad to give.', 'Mọi thứ ở đây đều miễn phí.': 'Everything here is free.',
     'Quần áo, sách vở, đồ em bé, xe đạp…': 'Clothes, books, baby gear, a bike…', 'Trò chuyện với người già, trông giúp một buổi…': 'Chat with an elderly person, help out for a morning…', 'Điều bạn từng trải qua, ai cần thì hỏi': 'What you have lived through, for anyone who asks',
     'Bạn cho được gì hôm nay?': 'What can you give today?', '🙋 Có người đang cần': '🙋 People who need something', '🎁 Đang có người cho': '🎁 Being given away', '✍️ Đăng điều tôi cần': '✍️ Post what I need', '📋 Tin của tôi': '📋 My posts',
@@ -81,11 +95,11 @@
 
   /* ------------------------------------------------------------ thẻ một tin */
   function where(p) { return p.area || p.spot ? '📍 ' + esc([p.spot, p.area].filter(Boolean).join(', ')) : '🌐 ' + L('Qua mạng, ở đâu cũng được'); }
-  function stat(p) { return p.status === 'done' ? '<em class="cn-st done">' + L('Đã xong') + '</em>' : p.status === 'held' ? '<em class="cn-st">' + L('Đang giữ cho một người') + '</em>' : ''; }
+  function stat(p) { return p.homed ? '<em class="cn-st done">' + L('Đã có chủ mới') + '</em>' : p.status === 'done' ? '<em class="cn-st done">' + L('Đã xong') + '</em>' : p.status === 'held' ? '<em class="cn-st">' + L('Đang giữ cho một người') + '</em>' : ''; }
   function card(p) {
     var n = p.asks ? p.asks.filter(function (a) { return a.status !== 'no'; }).length : 0;
     return '<button class="cn-card" data-cho="' + p.id + '">' + (p.image ? '<img src="' + esc(X.src(p.image)) + '" alt="" loading="lazy">' : '<span class="cn-ph">' + KIND[p.kind].ic + '</span>') +
-      '<span class="cn-ct"><b>' + esc(p.title) + '</b><small>' + where(p) + '</small><small>' + KIND[p.kind].ic + ' ' + L(KIND[p.kind].n) + ' · ' + X.ago(p.createdAt) + (n ? ' · <u>' + L('{n} người nhắn', { n: n }) + '</u>' : '') + '</small>' + stat(p) + '</span></button>';
+      '<span class="cn-ct"><b>' + esc(p.title) + '</b><small>' + where(p) + '</small><small>' + KIND[p.kind].ic + ' ' + L(KIND[p.kind].n) + ' · ' + X.ago(p.createdAt) + (n ? ' · <u>' + L('{n} người nhắn', { n: n }) + '</u>' : '') + '</small>' + (p.homes > 1 ? '<em class="cn-st jr">🧭 ' + L('Đã qua {n} nhà', { n: p.homes }) + '</em> ' : '') + stat(p) + '</span></button>';
   }
   function cards(list) { return '<div class="cn-list">' + list.map(card).join('') + '</div>'; }
   function hero(a, b) { return '<div class="cn-hero"><b>' + L(a) + '</b><span>' + L(b) + '</span></div>'; }
@@ -97,8 +111,8 @@
     var f = F[side], giving = side === 'give';
     var tiles = Object.keys(KIND).map(function (k) { return '<button class="cn-tile" data-cn-new="' + side + ':' + k + '"><i>' + KIND[k].ic + '</i><span><b>' + L(KIND[k].n) + '</b><small>' + L(KIND[k].s) + '</small></span></button>'; }).join('');
     var b = sheet((giving
-      ? hero('Thứ bạn không dùng nữa, có người đang cần.', 'Cho đi để không lãng phí, và bớt một món thành rác.') + '<h4 class="mx-h4">' + L('Bạn cho được gì hôm nay?') + '</h4><div class="cn-tiles">' + tiles + '</div>'
-      : hero('Cần gì cứ nói, có người đang muốn cho.', 'Mọi thứ ở đây đều miễn phí.') + '<button class="mx-btn cn-wide" data-cn-pick>' + L('✍️ Đăng điều tôi cần') + '</button>') +
+      ? hero('Cho đi là còn mãi', 'Thứ bạn không dùng nữa, có người đang cần. Cho đi một món, bớt đi một túi rác.') + '<h4 class="mx-h4">' + L('Bạn cho được gì hôm nay?') + '</h4><div class="cn-tiles">' + tiles + '<button class="cn-tile cn-bulk" data-cn-bulk><i>🧹</i><span><b>' + L('Dọn nhà cuối năm') + '</b><small>' + L('Chọn nhiều ảnh, đăng cả loạt một lượt') + '</small></span></button></div>'
+      : hero('Cho đi là còn mãi', 'Cần gì cứ nói, có người đang muốn cho. Mọi thứ ở đây đều miễn phí.') + '<button class="mx-btn cn-wide" data-cn-pick>' + L('✍️ Đăng điều tôi cần') + '</button><p class="mx-mut mx-small">' + L('🔔 Đăng rồi thì khi có người ở gần cho món hợp, app báo bạn ngay.') + '</p>') +
       (A.token() ? '<button class="mx-lnk" data-cn-mine>' + L('📋 Tin của tôi') + '</button>' : '') +
       '<h4 class="mx-h4">' + L(giving ? '🙋 Có người đang cần' : '🎁 Đang có người cho') + '</h4>' +
       '<div class="cn-loc"><select id="cnLoc" aria-label="' + esc(L('Ở đâu?')) + '">' + placeOpts(place(), 'Mọi nơi') + '</select><button class="mx-btn sm ghost" id="cnGeo">' + L('📍 Vị trí của tôi') + '</button></div>' +
@@ -120,7 +134,8 @@
     try {
       var r = await A.get('/give' + (A.token() ? '' : '/open') + '?side=' + (side === 'give' ? 'need' : 'give') + '&kind=' + f.kind + '&area=' + encodeURIComponent(place()) + '&q=' + encodeURIComponent(f.q || ''));
       var list = r.items.filter(function (p) { return !p.mine; });
-      if (my === seq && el.isConnected) el.innerHTML = list.length ? cards(list) : '<div class="mx-empty">' + L(side === 'give' ? 'Chưa có ai cần gì ở mục này. Bạn cứ đăng món muốn cho, có người cần là app báo.' : 'Chưa có món nào ở mục này. Bạn đăng điều mình cần, có người cho là app báo.') + '</div>';
+      var ask = side === 'need' && f.q ? '<div class="mx-empty">' + (list.length ? '' : L('Chưa có “{x}”.', { x: esc(f.q) }) + '<br>') + '<button class="mx-btn sm" data-cn-want="' + esc(f.q) + '">' + L('🔔 Báo tôi khi có “{x}”', { x: esc(f.q) }) + '</button></div>' : '';
+      if (my === seq && el.isConnected) el.innerHTML = list.length || ask ? cards(list) + ask : '<div class="mx-empty">' + L(side === 'give' ? 'Chưa có ai cần gì ở mục này. Bạn cứ đăng món muốn cho, có người cần là app báo.' : 'Chưa có món nào ở mục này. Bạn đăng điều mình cần, có người cho là app báo.') + '</div>';
     } catch (x) {
       if (my === seq && el.isConnected) { el.innerHTML = '<div class="mx-empty">😕 ' + esc(x.message) + '<br><button class="mx-btn sm">' + L('Thử lại') + '</button></div>'; $('button', el).onclick = function () { loadList(b, side); }; }
     }
@@ -143,22 +158,27 @@
     var go = pend, n = 0; pend = null;
     var t = setInterval(function () { if (n++ > 600) return clearInterval(t); if (n < 3 || X.sheetId()) return; clearInterval(t); go(); }, 400);
   });
-  function openForm(side, kind, old) {
-    var key = side + ':' + kind;
-    if (login(function () { openForm(side, kind, old); })) return;
+  /* pass = tin mình đã nhận, nay trao tiếp: nối vào hành trình cũ */
+  function openForm(side, kind, old, pass) {
+    var key = pass ? 'pass:' + pass.id : side + ':' + kind;
+    if (login(function () { openForm(side, kind, old, pass); })) return;
+    if (pass && !drafts[key]) { var ms = pass.my.stop || {}; drafts[key] = { title: pass.title, image: ms.image || pass.image, story: ms.story, named: ms.named, anon: false }; }
+    var tells = side === 'give' && kind === 'item' && !(old && old.homes > 1);
     var d = old ? Object.assign({}, old) : drafts[key] = drafts[key] || { anon: side === 'need' }, T = FORM[side][kind], item = kind === 'item';
     if (d.area === undefined) d.area = place();
     var b = sheet('<form class="mx-form" id="cnForm">' +
       (item || d.image || d.img ? '<div id="cnPic"></div><label class="mx-btn ghost mx-file"><span id="cnPicT"></span><input type="file" accept="image/*" id="cnFile" hidden></label>' + (side === 'give' ? '<p class="mx-mut mx-small">' + L('Có ảnh thì người ta dễ nhận hơn.') + '</p>' : '') : '') +
       '<label>' + L(T[1]) + '<input name="title" maxlength="120" placeholder="' + esc(L(T[2])) + '" value="' + esc(d.title || '') + '" autocomplete="off"></label>' +
       '<label>' + L('Kể thêm một chút') + '<textarea name="note" rows="3" maxlength="1000" placeholder="' + esc(L(T[3])) + '">' + esc(d.note || '') + '</textarea></label>' +
+      (tells ? '<label>' + L('Một câu về món này') + '<textarea name="story" rows="2" maxlength="300" placeholder="' + esc(L('Ví dụ: Con tôi tập xe bằng chiếc này, nay bé lớn rồi, xin gửi bạn tiếp theo')) + '">' + esc(d.story || '') + '</textarea></label><p class="mx-mut mx-small">' + L(pass ? '🧭 Câu này là chặng của nhà bạn trong hành trình, ai xem cũng đọc được.' : '🧭 Câu này mở đầu hành trình của món đồ, ai xem cũng đọc được.') + '</p>' +
+        '<label class="cn-chk"><input type="checkbox" name="named"' + (d.named ? ' checked' : '') + '><span>' + L('Hiện tên tôi trong hành trình') + '</span></label>' : '') +
       '<label>' + L('Ở đâu?') + '<select name="area">' + placeOpts(d.area, item ? 'Chọn tỉnh, thành' : 'Qua mạng, ở đâu cũng được') + '</select></label><button type="button" class="mx-lnk" id="cnGeo2">' + L('📍 Vị trí của tôi') + '</button>' +
       '<label>' + L('Phường, khu vực') + '<input name="spot" maxlength="80" placeholder="' + esc(L('Chỉ ghi phường hoặc khu, đừng ghi số nhà')) + '" value="' + esc(d.spot || '') + '"></label>' +
       '<label>' + L('Số điện thoại (không bắt buộc)') + '<input name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" value="' + esc(d.phone || '') + '"></label><p class="mx-mut mx-small">' + L('🔒 Không ai thấy số này cho tới khi bạn bấm "Cho xem số" với đúng người đó.') + '</p>' +
       '<label class="cn-chk"><input type="checkbox" name="anon"' + (d.anon ? ' checked' : '') + '><span>' + L('Ẩn tên tôi cho tới khi tôi trả lời') + '</span></label>' +
-      '<button class="mx-btn" type="submit">' + L(old ? 'Lưu' : side === 'give' ? 'Đăng để cho' : 'Đăng điều tôi cần') + '</button></form>', { title: L(old ? 'Sửa tin' : T[0]), id: old ? 'cnedit:' + old.id : 'cnform:' + side + '-' + kind, keep: /^cn(form|edit)/.test(X.sheetId()) });
+      '<button class="mx-btn" type="submit">' + L(old ? 'Lưu' : side === 'give' ? 'Đăng để cho' : 'Đăng điều tôi cần') + '</button></form>', { title: L(old ? 'Sửa tin' : pass ? 'Trao tiếp món này' : T[0]), id: old ? 'cnedit:' + old.id : pass ? 'cnpass:' + pass.id : 'cnform:' + side + '-' + kind, keep: /^cn(form|edit|pass)/.test(X.sheetId()) });
     var f = $('#cnForm', b);
-    function grab() { ['title', 'note', 'area', 'spot', 'phone'].forEach(function (k) { d[k] = f[k].value.trim(); }); d.anon = f.anon.checked; }
+    function grab() { ['title', 'note', 'area', 'spot', 'phone'].forEach(function (k) { d[k] = f[k].value.trim(); }); d.anon = f.anon.checked; if (tells) { d.story = f.story.value.trim(); d.named = f.named.checked; } }
     f.oninput = f.onchange = grab;
     function pic() {
       var el = $('#cnPic', b); if (!el) return;
@@ -175,7 +195,7 @@
       if (d.title.length < 2) { f.title.focus(); return toast(L('Bạn ghi ngắn gọn đó là gì nhé')); }
       if (item && !d.area) { f.area.focus(); return toast(L('Bạn chọn tỉnh, thành để người ở gần tìm thấy nhé')); }
       var bt = $('[type=submit]', f); X.busy(bt, true);
-      var body = { side: side, kind: kind, title: d.title, note: d.note, area: d.area, spot: d.spot, phone: d.phone, anon: d.anon, image: d.img || undefined };
+      var body = { side: side, kind: kind, title: d.title, note: d.note, area: d.area, spot: d.spot, phone: d.phone, anon: d.anon, image: d.img || undefined, story: tells ? d.story || '' : undefined, named: tells ? !!d.named : undefined, from: pass ? pass.my.id : undefined };
       try {
         if (old) { await A.patch('/give/' + old.id, body); toast(L('Đã lưu')); X.back(); return; }
         var r = await A.post('/give', body); delete drafts[key];
@@ -185,17 +205,17 @@
     };
   }
   /* ------------------------------------------------------------ chia sẻ */
-  function shareUrl(p) { return A.srv + '/give/share/' + p.id; }
+  function shareUrl(p) { return A.srv + '/give/share/' + p.id + (p.k ? '?k=' + p.k : ''); }
   function shareBar(p) { SHARE[p.id] = p; return '<div class="mx-row"><button class="mx-btn cn-fb" data-cn-fb="' + p.id + '">' + L('Chia sẻ Facebook') + '</button><button class="mx-btn ghost" data-cn-sh="' + p.id + '">' + L('Gửi Zalo, tin nhắn') + '</button></div>'; }
   var SHARE = {}, wrote = {};
   async function shareAny(p) {
-    var url = shareUrl(p), text = (p.side === 'give' ? '🎁 ' : '🙋 ') + p.title;
+    var url = shareUrl(p), text = (p.k ? '' : p.side === 'give' ? '🎁 ' : '🙋 ') + p.title;
     if (navigator.share) { try { await navigator.share({ title: 'Ýkiến', text: text, url: url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(text + ' ' + url); toast(L('Đã chép link, bạn dán vào Zalo nhé')); } catch (e) { prompt(L('Chép link này'), url); }
   }
   function openPosted(r) {
     var p = r.item;
-    sheet('<div class="mx-center"><h2>' + L('💚 Đã đăng rồi!') + '</h2><p>' + L(p.side === 'give' ? 'Cảm ơn bạn. Tin cứ nằm đó tới khi có người cần tìm tới. Chia sẻ thì họ thấy nhanh hơn.' : 'Giờ chia sẻ để người có thể giúp nhìn thấy nhé.') + '</p></div>' + card(p) + shareBar(p) +
+    sheet('<div class="mx-center"><h2>' + L('💚 Đã đăng rồi!') + '</h2><p>' + L(p.side === 'give' ? 'Cảm ơn bạn. Tin cứ nằm đó tới khi có người cần tìm tới. Chia sẻ thì họ thấy nhanh hơn.' : 'Giờ chia sẻ để người có thể giúp nhìn thấy nhé.') + '</p></div>' + card(p) + shareBar(p) + (p.side === 'need' && localStorage.getItem('mxh-push') !== '1' ? '<button class="mx-btn ghost cn-wide" data-mx="notifs">' + L('🔔 Bật thông báo để không lỡ') + '</button>' : '') +
       (r.matches.length ? '<h4 class="mx-h4">' + L(p.side === 'give' ? 'Có người đang cần đúng thứ này' : 'Có người đang cho đúng thứ này') + '</h4>' + cards(r.matches) : ''), { title: L('Tin cho nhận'), id: 'cnok:' + p.id, keep: true });
   }
 
@@ -210,8 +230,10 @@
     var h = (p.image ? '<img class="cn-big" src="' + esc(X.src(p.image)) + '" alt="' + esc(p.title) + '">' : '') +
       '<p class="cn-tag">' + (p.side === 'give' ? '🎁 ' : '🙋 ') + L(FORM[p.side][p.kind][0]).replace(/^Tôi (cho|cần) /, function (_, w) { return w === 'cho' ? 'Cho ' : 'Cần '; }) + ' ' + stat(p) + '</p><h2 class="cn-h">' + esc(p.title) + '</h2>' +
       (p.note ? '<p class="mx-txt">' + esc(p.note) + '</p>' : '') + '<p>' + where(p) + '</p><p class="cn-who"' + (u && !p.mine ? ' data-mxu="' + u.id + '"' : '') + '>' + (u ? X.av(u, 34) : '<span class="cn-an">🙂</span>') + ' <b>' + who + '</b> <span class="mx-mut">· ' + X.ago(p.createdAt) + '</span></p>';
+    if (p.homes > 1) h += '<button class="cn-jrow" data-cn-jr="' + p.id + '"><i>🧭</i><span><b>' + L('Đã qua {n} nhà', { n: p.homes }) + '</b><small>' + L('Xem hành trình') + '</small></span><em>›</em></button>';
+    else if (p.story) h += '<div class="cn-story">“' + esc(p.story) + '”</div>';
     b.innerHTML = h + (p.mine ? ownerHtml(p) : guestHtml(p)) + '<h4 class="mx-h4"></h4>' + shareBar(p) +
-      (p.mine ? '<div class="cn-own"><button class="mx-lnk" data-o="edit">' + L('Sửa') + '</button><button class="mx-lnk" data-o="' + (p.status === 'done' ? 'open' : 'done') + '">' + L(p.status === 'done' ? 'Mở lại' : 'Khép tin lại') + '</button><button class="mx-lnk danger" data-o="del">' + L('Xóa tin') + '</button></div>'
+      (p.mine ? '<div class="cn-own"><button class="mx-lnk" data-o="edit">' + L('Sửa') + '</button><button class="mx-lnk" data-o="' + (p.status === 'done' ? 'open' : 'done') + '"' + (p.homed ? ' hidden' : '') + '>' + L(p.status === 'done' ? 'Mở lại' : 'Khép tin lại') + '</button><button class="mx-lnk danger" data-o="del">' + L('Xóa tin') + '</button></div>'
         : A.token() ? '<button class="mx-lnk danger" data-o="report">' + L('🚩 Báo cáo') + '</button>' : '');
     b.querySelectorAll('[data-o]').forEach(function (x) { x.onclick = function () { own(b, p, x); }; });
     b.querySelectorAll('[data-ask]').forEach(function (x) { x.onclick = function () { act(b, p, x); }; });
@@ -222,6 +244,8 @@
       var bt = $('button', g); X.busy(bt, true);
       try { var r = await A.post('/give/' + p.id + '/ask', { text: g.t.value }); toast(L('Đã gửi. Người đăng sẽ thấy ngay.')); if (r.my && r.my.groupId) { paint(b, r); X.openGroup(r.my.groupId); } else paint(b, r); } catch (x) { err(x); X.busy(bt, false); }
     };
+    var sf = $('#cnStop', b); if (sf) bindStop(b, p, sf);
+    var ps = $('[data-cn-pass]', b); if (ps) ps.onclick = function () { openForm('give', 'item', null, p); };
     var th = $('#cnThank', b);
     if (th) th.onsubmit = async function (e) {
       e.preventDefault(); var bt = $('button', th); X.busy(bt, true);
@@ -234,13 +258,98 @@
   }
   function guestHtml(p) {
     var m = p.my, R = reply(p), safe = '<p class="cn-safe">' + L(SAFE) + '</p>';
-    if (!m) return p.status === 'done' ? '' : '<form class="mx-form" id="cnAsk"><label>' + L(R[1] ? 'Viết vài lời cho người đăng' : 'Vì sao bạn cần món này?') + '<textarea name="t" rows="3" maxlength="500"' + (R[1] ? '' : ' placeholder="' + esc(L('Ví dụ: Con mình sắp vào lớp 1 mà chưa có xe. Chiều thứ Bảy mình qua lấy được.')) + '"') + '>' + esc(wrote[p.id] || (R[1] && L(R[1]))) + '</textarea></label><button class="mx-btn">' + L(R[0]) + '</button></form>' + safe;
+    if (!m) return p.status === 'done' ? '' : (p.homes > 1 ? '<p class="mx-mut">' + L('Bạn sẽ là nhà thứ {n}', { n: p.homes + 1 }) + '</p>' : '') + '<form class="mx-form" id="cnAsk"><label>' + L(R[1] ? 'Viết vài lời cho người đăng' : 'Vì sao bạn cần món này?') + '<textarea name="t" rows="3" maxlength="500"' + (R[1] ? '' : ' placeholder="' + esc(L('Ví dụ: Con mình sắp vào lớp 1 mà chưa có xe. Chiều thứ Bảy mình qua lấy được.')) + '"') + '>' + esc(wrote[p.id] || (R[1] && L(R[1]))) + '</textarea></label><button class="mx-btn">' + L(R[0]) + '</button></form>' + safe;
     var chat = m.groupId && m.status !== 'no' ? '<button class="mx-btn" data-cn-chat="' + m.groupId + '">' + L('💬 Trò chuyện') + '</button>' : '';
     var call = p.phone ? '<a class="mx-btn" href="tel:' + esc(p.phone) + '">' + L('📞 Gọi {x}', { x: esc(p.phone) }) + '</a>' : '';
-    if (m.status === 'done') return (p.kind === 'item' ? '<p><b>' + L('🌱 Lại thêm một món không thành rác.') + '</b></p>' : '') + '<div class="mx-row">' + chat + '</div>' + (p.side === 'give' ? thankHtml(m.id, m.thanks) : '<div class="mx-note">' + L('Đã xong 💚') + (m.thanks ? '<br>🙏 ' + esc(m.thanks) : '') + '</div>');
+    if (m.status === 'done' && m.stop) return '<div class="mx-row">' + chat + (m.next ? '<button class="mx-btn" data-cho="' + m.next + '">' + L('Xem tin trao tiếp của tôi') + '</button>' : '<button class="mx-btn cn-go" data-cn-pass>🎁 ' + L('Không dùng nữa? Trao tiếp') + '</button>') + '</div>' +
+      (m.thanks ? '<div class="mx-note">🙏 ' + esc(m.thanks) + '</div>' : thankHtml(m.id)) + stopHtml(m);
+    if (m.status === 'done') return '<div class="mx-row">' + chat + '</div>' + (p.side === 'give' ? thankHtml(m.id, m.thanks) : '<div class="mx-note">' + L('Đã xong 💚') + (m.thanks ? '<br>🙏 ' + esc(m.thanks) : '') + '</div>');
     return (m.status === 'pick' ? '<div class="mx-note"><b>' + L('🤝 Người đăng đã chọn bạn!') + '</b></div>' : p.status === 'held' || p.status === 'done' || m.status === 'no' ? '<div class="mx-note">' + L('Người đăng đã chọn người khác.') + '</div>' : m.groupId ? '' : '<div class="mx-note">' + L('⏳ Đã gửi, chờ người đăng trả lời.') + '</div>') +
       '<div class="mx-row">' + chat + call + '</div>' + safe + (m.status === 'new' || m.status === 'chat' ? '<button class="mx-lnk" data-ask="' + m.id + ':cancel">' + L('Rút lại') + '</button>' : '');
   }
+  /* Người nhận viết chặng của nhà mình */
+  function stopHtml(m) {
+    var s = m.stop, has = s.story || s.image;
+    return '<details class="cn-stop"' + (has ? '' : ' open') + '><summary>🧭 ' + L(has ? 'Sửa chặng của tôi' : 'Viết tiếp hành trình') + '</summary><form class="mx-form" id="cnStop"><p class="mx-mut">' + L('Món đồ giờ ở nhà bạn. Để lại một câu và một tấm ảnh, người cho trước và người nhận sau đều đọc được.') + '</p>' +
+      '<textarea name="t" rows="2" maxlength="300" placeholder="' + esc(L('Ví dụ: Bé nhà mình mê chiếc xe này, chiều nào cũng đòi đi')) + '">' + esc(s.story) + '</textarea><div class="cn-sp">' + (s.image ? '<div class="mx-prev"><img src="' + esc(X.src(s.image)) + '" alt=""></div>' : '') + '</div>' +
+      '<label class="mx-btn ghost mx-file"><span>' + L(s.image ? 'Đổi ảnh' : '📷 Chụp hoặc chọn ảnh') + '</span><input type="file" accept="image/*" hidden></label><label>' + L('Ở đâu?') + '<select name="area">' + placeOpts(s.area || place(), 'Chọn tỉnh, thành') + '</select></label>' +
+      '<label class="cn-chk"><input type="checkbox" name="named"' + (s.named ? ' checked' : '') + '><span>' + L('Hiện tên tôi trong hành trình') + '</span></label><p class="mx-mut mx-small">' + L('Ai có link cũng đọc được phần này. Đừng để lộ số nhà hoặc mặt trẻ nhỏ.') + '</p><button class="mx-btn">' + L('Lưu vào hành trình') + '</button></form></details>';
+  }
+  function bindStop(b, p, f) {
+    var img = null;
+    $('input[type=file]', f).onchange = async function () { var x = this.files[0]; this.value = ''; if (!x) return; try { img = await A.shrink(x, 1280, 0.78); $('.cn-sp', f).innerHTML = '<div class="mx-prev"><img src="' + img + '" alt=""></div>'; } catch (e) { err(e); } };
+    f.onsubmit = async function (e) {
+      e.preventDefault(); var bt = $('button', f); X.busy(bt, true);
+      try { await A.post('/give/ask/' + p.my.id, { op: 'stop', text: f.t.value, area: f.area.value, named: f.named.checked, image: img || undefined }); toast(L('Đã viết vào hành trình 🧭')); await openItem(p.id, true); openJourney(p.id); } catch (x) { err(x); X.busy(bt, false); }
+    };
+  }
+
+  /* ------------------------------------------------------------ hành trình món đồ (ai có link cũng xem được) */
+  async function openJourney(id, keep) {
+    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Hành trình món đồ'), id: 'cnjr:' + id, keep: keep });
+    try {
+      var j = await A.req('GET', '/give/open/' + id + '/journey'), n = j.stops.length; if (X.sheetId() !== 'cnjr:' + id) return;
+      var sh = { id: j.id, k: 'j', title: '🧭 ' + L(n > 1 ? '“{x}” đã làm vui {n} nhà' : '“{x}” đang chờ nhà tiếp theo', { x: j.title, n: n }) + '. ' + L('Cho đi là còn mãi') };
+      b.innerHTML = '<div class="cn-hero cn-jh"><small>' + L('Cho đi là còn mãi') + '</small><b>' + esc(L(n > 1 ? '“{x}” đã làm vui {n} nhà' : '“{x}” đang chờ nhà tiếp theo', { x: j.title, n: n })) + '</b><span>' + L(n > 1 ? 'Món đồ này không bị vứt đi. Nhà này không dùng nữa thì trao cho nhà khác, mỗi nhà để lại một câu chuyện.' : 'Ai nhận món này sẽ là nhà thứ 2 và viết tiếp câu chuyện.') + '</span></div><ol class="cn-tl">' +
+        j.stops.map(function (s, i) {
+          var here = i === n - 1 && !j.waiting, d = new Date(s.at);
+          return '<li' + (here ? ' class="here"' : '') + '><i>' + (i + 1) + '</i><div><small>' + (i ? L('Nhà thứ {n}', { n: i + 1 }) : L('Nơi bắt đầu')) + ' · ' + (d.getMonth() + 1) + '/' + d.getFullYear() + (here ? ' <em class="cn-st done">' + L('Đang ở đây') + '</em>' : '') + '</small><b>' + esc(s.name || L('Một nhà')) + (s.area ? ' ' + esc(L('ở {x}', { x: s.area })) : '') + '</b>' +
+            (s.image ? '<img src="' + esc(X.src(s.image)) + '" alt="" loading="lazy">' : '') + (s.text ? '<p>“' + esc(s.text) + '”</p>' : i ? '<p class="mx-mut">' + L('Nhà này chưa kể chuyện.') + '</p>' : '') + '</div></li>';
+        }).join('') +
+        (j.waiting ? '<li class="next"><i>?</i><div><b>' + L('Tiếp theo có thể là nhà bạn') + '</b><p>' + L(j.waiting.status === 'held' ? 'Đang có người hẹn nhận.' : 'Món này đang tìm chủ mới, miễn phí.') + '</p><button class="mx-btn cn-go" data-cho="' + j.waiting.id + '">' + L('Xem và xin nhận') + '</button></div></li>' : '') + '</ol>' +
+        '<h4 class="mx-h4">' + L('Chia sẻ hành trình') + '</h4>' + shareBar(sh) +
+        '<div class="cn-hero cn-end"><b>' + L('Nhà bạn có món nào đang chờ chủ mới không?') + '</b><button class="mx-btn cn-go" data-cn="give">🎁 ' + L('Tôi muốn cho') + '</button></div>';
+    } catch (x) { b.innerHTML = '<div class="mx-empty">' + esc(x.message) + '</div>'; }
+  }
+
+  /* ------------------------------------------------------------ dọn nhà: chọn nhiều ảnh, đăng cả loạt */
+  var MAXB = 12, bulk = null;
+  function openBulk(keep) {
+    if (login(function () { openBulk(); })) return;
+    bulk = bulk || { list: [], area: place(), spot: '', phone: '', batch: '' };
+    var b = sheet('<form class="mx-form" id="cnBulk"><p>' + L('Chụp mỗi món một tấm, chọn hết một lượt (tối đa {n} món).', { n: MAXB }) + '</p><div id="cnRows"></div><label class="mx-btn ghost mx-file"><span id="cnBt"></span><input type="file" accept="image/*" multiple id="cnFiles" hidden></label>' +
+      '<label>' + L('Ở đâu?') + '<select name="area">' + placeOpts(bulk.area, 'Chọn tỉnh, thành') + '</select></label><label>' + L('Phường, khu vực') + '<input name="spot" maxlength="80" placeholder="' + esc(L('Chỉ ghi phường hoặc khu, đừng ghi số nhà')) + '" value="' + esc(bulk.spot) + '"></label>' +
+      '<label>' + L('Số điện thoại (không bắt buộc)') + '<input name="phone" type="tel" maxlength="20" autocomplete="tel" value="' + esc(bulk.phone) + '"></label><p class="mx-mut mx-small">' + L('🔒 Không ai thấy số này cho tới khi bạn bấm "Cho xem số" với đúng người đó.') + '</p><button class="mx-btn" type="submit"></button></form>', { title: L('Dọn nhà cuối năm'), id: 'cnbulk', keep: keep || X.sheetId() === 'cnbulk' });
+    var f = $('#cnBulk', b), go = $('[type=submit]', f);
+    f.oninput = f.onchange = function (e) { var i = e.target.dataset.i; if (i !== undefined) bulk.list[i].title = e.target.value; else if (/^(area|spot|phone)$/.test(e.target.name)) bulk[e.target.name] = e.target.value.trim(); };
+    function rows() {
+      $('#cnRows', b).innerHTML = bulk.list.map(function (x, i) { return '<div class="cn-br"><img src="' + x.img + '" alt=""><input data-i="' + i + '" maxlength="120" aria-label="' + esc(L('Món này là gì?')) + '" placeholder="' + esc(L('Món này là gì?')) + '" value="' + esc(x.title) + '"' + (x.id ? ' disabled' : '') + '>' + (x.id ? '<em>✅</em>' : '<button type="button" data-x="' + i + '" aria-label="' + esc(L('Bỏ món này')) + '">✕</button>') + '</div>'; }).join('');
+      $('#cnBt', b).textContent = L(bulk.list.length ? 'Thêm ảnh' : '📷 Chọn nhiều ảnh'); go.textContent = L('Đăng {n} món', { n: bulk.list.filter(function (x) { return !x.id; }).length });
+      b.querySelectorAll('[data-x]').forEach(function (x) { x.onclick = function () { bulk.list.splice(+x.dataset.x, 1); rows(); }; });
+    }
+    rows();
+    $('#cnFiles', b).onchange = async function () {
+      var fs = [].slice.call(this.files); this.value = '';
+      if (bulk.list.length + fs.length > MAXB) { toast(L('Tối đa {n} món một lượt', { n: MAXB })); fs = fs.slice(0, MAXB - bulk.list.length); }
+      for (var i = 0; i < fs.length; i++) { try { bulk.list.push({ img: await A.shrink(fs[i], 1080, 0.74), title: '' }); if (f.isConnected) rows(); } catch (x) { err(x); } }
+    };
+    f.onsubmit = async function (e) {
+      e.preventDefault(); var L0 = bulk.list, todo = L0.filter(function (x) { return !x.id; });
+      if (!L0.length) return toast(L('Bạn chọn ảnh trước nhé'));
+      var bad = L0.findIndex(function (x) { return !x.id && x.title.trim().length < 2; });
+      if (bad >= 0) { $('[data-i="' + bad + '"]', b).focus(); return toast(L('Bạn ghi tên cho món này nhé')); }
+      if (!bulk.area) { f.area.focus(); return toast(L('Bạn chọn tỉnh, thành để người ở gần tìm thấy nhé')); }
+      if (!bulk.batch) bulk.batch = '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, function (c) { return (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16); });
+      go.disabled = true; var fail = null;
+      for (var i = 0; i < todo.length; i++) {
+        go.textContent = L('Đang đăng {i}/{n}…', { i: i + 1, n: todo.length });
+        try { todo[i].id = (await A.post('/give', { side: 'give', kind: 'item', title: todo[i].title.trim(), area: bulk.area, spot: bulk.spot, phone: bulk.phone, image: todo[i].img, batch: bulk.batch })).item.id; } catch (x) { fail = fail || x; }
+      }
+      go.disabled = false; localStorage.setItem('ag-loc', bulk.area);
+      if (fail) { if (f.isConnected) rows(); return toast(L('Còn {n} món chưa đăng được, bạn bấm lại nhé', { n: L0.filter(function (x) { return !x.id; }).length }) + ': ' + fail.message); }
+      var id = bulk.batch; bulk = null; if (f.isConnected) openBatch(id, true, true);
+    };
+  }
+  async function openBatch(id, keep, fresh) {
+    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Cho đi là còn mãi'), id: 'cnlo:' + id, keep: keep });
+    try {
+      var r = await A.get('/give' + (A.token() ? '' : '/open') + '?side=give&batch=' + id), n = r.items.length; if (X.sheetId() !== 'cnlo:' + id) return;
+      var sh = { id: id, k: 'b', title: '🧹 ' + L('Dọn nhà, cho {n} món', { n: n }) + '. ' + L('Cho đi là còn mãi') };
+      b.innerHTML = n ? '<div class="cn-hero"><b>' + (fresh ? L('💚 Đã đăng {n} món!', { n: n }) : '🧹 ' + L('Dọn nhà, cho {n} món', { n: n })) + '</b><span>' + L(fresh ? 'Gửi một link là người ta thấy hết các món này.' : 'Bấm vào món bạn cần để xin nhận.') + '</span></div>' + shareBar(sh) + '<h4 class="mx-h4"></h4>' + cards(r.items)
+        : '<div class="mx-empty">' + L('Các món này đã có chủ mới rồi.') + '<br><button class="mx-btn sm" data-cn="need">🙋 ' + L('Tôi cần') + '</button></div>';
+    } catch (x) { b.innerHTML = '<div class="mx-empty">' + esc(x.message) + '</div>'; }
+  }
+
   function ownerHtml(p) {
     var as = p.asks || [];
     return '<h4 class="mx-h4">' + L(p.side === 'give' ? 'Người muốn nhận' : 'Người muốn giúp') + '</h4>' + (as.length ? as.map(function (a) {
@@ -281,9 +390,10 @@
     try {
       var r = await A.get('/give/mine'); if (X.sheetId() !== 'cnmine') return;
       var gave = r.posts.filter(function (p) { return p.side === 'give' && p.asks.some(function (a) { return a.status === 'done'; }); }).concat(r.joined.filter(function (p) { return p.side === 'need' && p.my.status === 'done'; }));
+      var home = r.joined.filter(function (p) { return p.homed && p.my.status === 'done' && !p.my.next; });
       var sec = function (t, l) { return l.length ? '<h4 class="mx-h4">' + L(t) + '</h4>' + cards(l) : ''; };
       var live = function (s) { return r.posts.filter(function (p) { return p.side === s && gave.indexOf(p) < 0; }); };
-      b.innerHTML = (sec('Tôi đang cho', live('give')) + sec('Tôi đang cần', live('need')) + sec('Tôi đã nhắn', r.joined.filter(function (p) { return gave.indexOf(p) < 0; })) +
+      b.innerHTML = (sec('Tôi đang cho', live('give')) + sec('Tôi đang cần', live('need')) + sec('🏡 Món đang ở nhà tôi', home) + sec('Tôi đã nhắn', r.joined.filter(function (p) { return gave.indexOf(p) < 0 && home.indexOf(p) < 0 && !(p.my && p.my.next); })) +
         (gave.length ? '<h4 class="mx-h4">' + L('💚 Những điều tôi đã cho') + '</h4>' + gave.map(function (p) {
           var th = (p.asks ? p.asks.map(function (a) { return a.thanks; }) : [p.my.thanks]).filter(Boolean);
           return card(p) + th.map(function (t) { return '<div class="cn-th">🙏 ' + esc(t) + '</div>'; }).join('');
@@ -296,23 +406,33 @@
   X.backTo.cnpick = openPick;
   X.backTo.cnform = function (x) { var k = x.split('-'); sheet('', { id: 'cnform:' + x, keep: true }); openForm(k[0], k[1]); };
   X.backTo.cnok = X.backTo.cn1 = function (id) { openItem(id, true); };
+  X.backTo.cnjr = function (id) { openJourney(id, true); };
+  X.backTo.cnlo = function (id) { openBatch(id, true); };
+  X.backTo.cnbulk = function () { openBulk(true); };
+  X.backTo.cnpass = function (id) { openItem(id, true); };
   X.backTo.cnmine = function () { openMine(true); };
   document.addEventListener('click', function (e) {
-    var x = e.target.closest('[data-cho],[data-cn],[data-cn-new],[data-cn-mine],[data-cn-chat],[data-cn-fb],[data-cn-sh]'); if (!x) return;
+    var x = e.target.closest('[data-cho],[data-cn],[data-cn-new],[data-cn-mine],[data-cn-chat],[data-cn-fb],[data-cn-sh],[data-cn-jr],[data-cn-bulk],[data-cn-want]'); if (!x) return;
     var d = x.dataset;
     if (d.cho) return openItem(d.cho);
     if (d.cn) return openSide(d.cn);
+    if (d.cnJr) return openJourney(d.cnJr);
+    if (d.cnBulk !== undefined) return openBulk();
+    if (d.cnWant) { drafts['need:item'] = Object.assign({ anon: true }, drafts['need:item'], { title: d.cnWant }); return openForm('need', 'item'); }
     if (d.cnNew) { var k = d.cnNew.split(':'); return openForm(k[0], k[1]); }
     if (d.cnChat) return X.openGroup(d.cnChat);
     if (d.cnFb) return void window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl(SHARE[d.cnFb])), '_blank', 'noopener');
     if (d.cnSh) return void shareAny(SHARE[d.cnSh]);
     openMine();
   });
-  window.CHONHAN = { L: L, open: openSide, item: openItem, mine: openMine };
+  function link(k, id) { return k === 'hanhtrinh' ? openJourney(id) : k === 'lo' ? openBatch(id) : openItem(id); }
+  window.CHONHAN = { link: link, L: L, open: openSide, item: openItem, mine: openMine };
 
-  /* Link ?cho=<id> từ Facebook, Zalo: trang ngoài (index.html) đọc rồi gọi MXH.open('cho', id). Mở thẳng trang Ýkiến thì tự đọc. */
+  /* Link ?cho=, ?hanhtrinh=, ?lo= từ Facebook, Zalo: trang ngoài (index.html) đọc rồi gọi MXH.open(tên, id). Mở thẳng trang Ýkiến thì tự đọc. */
   if (window.top === window) {
-    var id = new URLSearchParams(location.search).get('cho');
-    if (id && /^[0-9a-f-]{36}$/i.test(id)) setTimeout(function () { openItem(id); }, 300);
+    ['cho', 'hanhtrinh', 'lo'].forEach(function (k) {
+      var id = new URLSearchParams(location.search).get(k);
+      if (id && /^[0-9a-f-]{36}$/i.test(id)) setTimeout(function () { link(k, id); }, 300);
+    });
   }
 })();

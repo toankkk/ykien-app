@@ -1543,7 +1543,7 @@
     if (k === 'msgs') return openMsgs();
     if (k === 'me') return A.token() ? openMe() : openLogin();
     if (k === 'login') return openLogin();
-    if (k === 'cho' && window.CHONHAN && /^[0-9a-f-]{36}$/i.test(arg)) return window.CHONHAN.item(arg);
+    if (/^(cho|hanhtrinh|lo)$/.test(k) && window.CHONHAN && /^[0-9a-f-]{36}$/i.test(arg)) return window.CHONHAN.link(k, arg);
     if ((k === 'give' || k === 'need') && window.CHONHAN) return window.CHONHAN.open(k);
     if (k === 'capsule') return window.HT && window.HT.open();
     if (k === 'feed') { if (Y.view !== 'home') Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 60); }
