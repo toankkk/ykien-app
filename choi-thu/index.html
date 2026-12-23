@@ -1513,7 +1513,7 @@ async function qCheck(q){let Y={},seen={};try{Y=JSON.parse(localStorage.getItem(
   f1:[['bd','so','st','mo'].some(k=>String(pf[k]||'').trim()),'Bạn chưa điền hồ sơ (sinh nhật, sở thích, ước mơ).'],
   f2:[!!(sv&&sv.friendsLinked>0),sv?'Chưa có bạn thân nào vào vòng của bạn qua link.':login],
   d1:[!!(sv&&sv.colleaguesLinked>0)||teams.length>0,'Bạn chưa tạo nhóm đồng nghiệp.'],
-  d2:[!!(seen.cot||seen.picker)&&teams.length>0,'Bạn chưa mở bình chọn ăn trưa trong nhóm đồng nghiệp.'],
+  d2:[!!(seen.cot||seen.picker||seen.angi)&&teams.length>0,'Bạn chưa mở bình chọn ăn trưa trong nhóm đồng nghiệp.'],
   t1:[((Y.ct||{}).posts||[]).some(p=>p.mine),'Bạn chưa đăng bài chia sẻ nào ở Chủ đề sáng tạo.'],
   t2:[!!(seen.ctt||seen.ctme),'Bạn chưa mở Chủ đề sáng tạo.'],
   dq1:[!!(sv&&sv.peaceToday),sv?'Hôm nay bạn chưa bấm Bình an.':login],
