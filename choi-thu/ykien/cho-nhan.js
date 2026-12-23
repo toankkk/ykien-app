@@ -48,6 +48,7 @@
     'Người muốn nhận': 'People who asked', 'Người muốn giúp': 'People offering help', 'Chưa có ai nhắn. Chia sẻ tin để nhiều người thấy hơn nhé.': 'No one yet. Share it so more people see it.', '📞 Cho xem số': '📞 Share number', 'Thôi cho xem số': 'Hide number', '✅ Chọn người này': '✅ Choose', 'Bỏ chọn': 'Undo', '🤝 Đã trao xong': '🤝 Handed over', '🤝 Đã nhận xong': '🤝 Received', 'Từ chối': 'Decline',
     'Cho {x} xem số điện thoại của bạn?': 'Share your phone number with {x}?', 'Đã từ chối': 'Declined', 'Đã xong 💚': 'Done 💚', 'Sửa': 'Edit', 'Xóa tin': 'Delete', 'Khép tin lại': 'Close', 'Mở lại': 'Reopen', 'Xóa tin này?': 'Delete this post?', '🚩 Báo cáo': '🚩 Report', 'Báo cáo tin này là lừa đảo hoặc không phù hợp?': 'Report this as a scam or inappropriate?', 'Đã báo cáo, bạn sẽ không thấy tin này nữa': 'Reported. You will not see it again',
     'Tôi đang cho': 'I am giving', 'Tôi đang cần': 'I need', 'Tôi đã nhắn': 'I asked about', '💚 Những điều tôi đã cho': '💚 What I have given', 'Chưa có gì ở đây. Bắt đầu bằng một món bạn không dùng nữa nhé.': 'Nothing yet. Start with one thing you no longer use.', '{n} người nhắn': '{n} asked', 'Có lỗi, bạn thử lại nhé': 'Something went wrong, please try again',
+    'Xem hết': 'See all', 'Đồ dùng, thời gian, kinh nghiệm sống': 'Things, time, life experience', 'Tìm thứ có người đang cho, miễn phí': 'Find what others are giving, free',
     'Tin cho nhận': 'Giving', 'Sửa tin': 'Edit post', 'Đã lưu': 'Saved', '📋 Xem tin này': '📋 See the post'
   };
   function lang() { return Y.S && Y.S.lang && Y.S.lang !== 'vi' ? 'en' : 'vi'; }
@@ -400,6 +401,50 @@
         }).join('') : '')) || '<div class="mx-empty">' + L('Chưa có gì ở đây. Bắt đầu bằng một món bạn không dùng nữa nhé.') + '<br><button class="mx-btn sm" data-cn="give">🎁 ' + L('Tôi muốn cho') + '</button></div>';
     } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
   }
+
+  /* ------------------------------------------------------------ đầu trang chủ (người dùng chốt 24/12): hai nút to, dưới là vài món đang chờ chủ mới */
+  var topL = null, topAt = 0, topBusy = false;
+  function topItems() {
+    return topL && topL.length ? '<div class="cn-th2"><b>' + L('🎁 Đang có người cho') + '</b><button class="mx-lnk" data-cn="need">' + L('Xem hết') + '</button></div><div class="cn-strip">' + topL.map(function (p) {
+      return '<button class="cn-mini" data-cho="' + p.id + '">' + (p.image ? '<img src="' + esc(X.src(p.image)) + '" alt="" loading="lazy">' : '<span class="cn-ph">' + KIND[p.kind].ic + '</span>') + '<b>' + esc(p.title) + '</b><small>' + where(p) + '</small></button>';
+    }).join('') + '</div>' : '';
+  }
+  function topHtml() {
+    return '<section class="cn-top" aria-label="' + esc(L('Cho đi là còn mãi')) + '"><h2>' + L('Cho đi là còn mãi') + '</h2><div class="cn-two">' +
+      '<button class="give" data-cn="give"><i>🎁</i><b>' + L('Tôi muốn cho') + '</b><small>' + L('Đồ dùng, thời gian, kinh nghiệm sống') + '</small></button>' +
+      '<button class="need" data-cn="need"><i>🙋</i><b>' + L('Tôi cần') + '</b><small>' + L('Tìm thứ có người đang cho, miễn phí') + '</small></button></div><div id="cnTop">' + topItems() + '</div></section>';
+  }
+  /* Tải lỗi hoặc chưa có món nào thì không hiện gì: hai nút vẫn dùng được */
+  async function loadTop() {
+    if (topBusy || Date.now() - topAt < 60000) return;
+    topBusy = true;
+    try {
+      var get = async function (area) { return (await A.get('/give' + (A.token() ? '' : '/open') + '?side=give&kind=&area=' + encodeURIComponent(area) + '&q=')).items.filter(function (p) { return !p.mine && p.status === 'open'; }).slice(0, 8); };
+      var near = await get(place()); topL = near.length || !place() ? near : await get('');
+      var el = $('#cnTop'); if (el) el.innerHTML = topItems();
+    } catch (e) { /* bỏ qua, lần mở trang chủ sau thử lại */ }
+    topAt = Date.now(); topBusy = false;
+  }
+  A.on(function () { topAt = 0; });
+  var _home = Y.V.home;
+  Y.V.home = function () { setTimeout(loadTop, 0); return topHtml() + _home(); };
+  /* Hai nút nổi chỉ hiện khi khối đầu trang chủ không còn trên màn */
+  var seen = window.IntersectionObserver && new IntersectionObserver(function (es) { document.documentElement.classList.toggle('cn-attop', es[es.length - 1].isIntersecting); });
+  var watched = null;
+  function watchTop() {
+    var el = $('.cn-top .cn-two'); if (el === watched || !seen) return;
+    seen.disconnect(); watched = el;
+    document.documentElement.classList.toggle('cn-attop', !!el); if (el) seen.observe(el);
+  }
+  new MutationObserver(watchTop).observe(document.body, { childList: true, subtree: true });
+  document.head.insertAdjacentHTML('beforeend', '<style>html.cn-attop #mxFab{display:none}' +
+    '.cn-top{margin:4px 0 18px}.cn-top h2{margin:0 0 10px;text-align:center;font-size:22px;color:#2f7a4a}' +
+    '.cn-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cn-two button{border:0;border-radius:18px;color:#fff;background:#2f7a4a;padding:14px 10px;min-height:116px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}.cn-two .need{background:#c2410c}' +
+    '.cn-two i{font-style:normal;font-size:30px;line-height:1}.cn-two b{font-size:18px}.cn-two small{font-size:13px;line-height:1.35;color:#fff}@media (max-width:359px){.cn-two{gap:8px}.cn-two button{padding:12px 6px}.cn-two b{font-size:16px}}' +
+    '.cn-th2{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.cn-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.cn-strip::-webkit-scrollbar{display:none}' +
+    '.cn-mini{flex:none;width:128px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:0 0 8px;font:inherit;text-align:left;cursor:pointer;overflow:hidden}.cn-mini img,.cn-mini .cn-ph{display:flex;align-items:center;justify-content:center;width:100%;height:92px;object-fit:cover;border-radius:0;font-size:34px;background:var(--bg2)}' +
+    '.cn-mini b,.cn-mini small{display:block;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cn-mini b{font-size:14px;margin-top:6px}.cn-mini small{font-size:12px;color:var(--mut)}</style>');
+  watchTop(); if (Y.view === 'home') Y.render();
 
   X.backTo.cngive = function () { openSide('give', true); };
   X.backTo.cnneed = function () { openSide('need', true); };
