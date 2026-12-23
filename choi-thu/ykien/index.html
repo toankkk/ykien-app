@@ -4547,7 +4547,7 @@ const rgStrip=k=>{const b=(go,ic,x)=>`<button ${go}><span>${ic}</span>${x}</butt
 /* ===== Bản thân (MH-57): vòng ở giữa. Mình khỏe, mình vui thì mới chăm lo được cho người khác.
  Sức khỏe (nước, ngủ, đi bộ, thuốc của tôi, báo khỏe 1 chạm), tâm trạng + 1 câu biết ơn mỗi tối, sống tử tế (chỉ mình xem, không xếp hạng),
  ước mơ (nối với "Ước mơ" trong Hồ sơ của tôi) và việc nhỏ mỗi tuần. Dữ liệu chỉ lưu trên máy. Không quảng cáo. */
-Object.assign(I18N.vi,{sf_quote:'Mình khỏe, mình vui, sống tử tế thì mới chăm lo được cho người thân.',sf_priv:'🔒 Mọi thứ ở đây chỉ mình bạn xem, lưu trên máy này.',
+Object.assign(I18N.vi,{sf_quote:'Mình khỏe, mình vui, sống tử tế thì mới chăm lo được cho người thân.',sf_priv:'🔒 Chỉ mình bạn xem. Bản đồ suy nghĩ lưu trong tài khoản, phần còn lại lưu trên máy này.',
  sf_ck:'Hôm nay bạn thấy thế nào?',sf_ck_ok:'💚 Tôi khỏe',sf_ck_tired:'😮‍💨 Hơi mệt',sf_ck_help:'🆘 Cần người hỏi thăm',sf_ck_done:'Bạn đã báo: {x} lúc {y}',sf_ck_fam:'Cả nhà "{x}" cũng thấy báo này.',sf_ck_redo:'Báo lại',
  sf_health:'Sức khỏe hôm nay',sf_water:'Nước',sf_water_u:'{n}/{g} cốc',sf_sleep:'Giấc ngủ đêm qua',sf_sleep_u:'{n} giờ',sf_walk:'Đi bộ, vận động',sf_walk_u:'{n} phút',
  sf_meds:'Thuốc của tôi',sf_meds_none:'Chưa có. Thêm thuốc hoặc vitamin bạn uống hằng ngày để nhớ uống đúng giờ.',sf_med_add:'+ Thêm thuốc',sf_med_n:'Tên thuốc',sf_med_ph:'VD: Vitamin D, thuốc huyết áp',sf_med_t:'Giờ uống',sf_med_taken:'Đã uống',sf_med_due:'Chưa uống',
@@ -4557,7 +4557,7 @@ Object.assign(I18N.vi,{sf_quote:'Mình khỏe, mình vui, sống tử tế thì 
  sf_dream:'Ước mơ & việc nhỏ mỗi tuần',sf_dream_none:'Bạn chưa ghi ước mơ.',sf_dream_edit:'Ghi ước mơ trong Hồ sơ của tôi',sf_goal_ph:'Việc nhỏ tuần này, VD: để dành 200 nghìn',sf_goal_add:'Thêm việc',sf_goal_none:'Chia ước mơ thành việc nhỏ làm được trong tuần.',sf_goal_n:'Tuần này: {a}/{b} việc xong',
  sf_more:'Của riêng tôi',sf_sub:'💧 {w}/{g} cốc · {m}',sf_sub0:'Sức khỏe, tâm trạng, lòng biết ơn, ước mơ',
  rg_t_ck:'Hôm nay bạn thấy thế nào? Báo 1 chạm',rg_t_med:'Uống {x} lúc {y}',rg_t_gr:'Tối rồi, hôm nay bạn biết ơn điều gì?'});
-Object.assign(I18N.en,{sf_quote:'When you are healthy, happy and kind, you can care for the people you love.',sf_priv:'🔒 Everything here is only for you, saved on this device.',
+Object.assign(I18N.en,{sf_quote:'When you are healthy, happy and kind, you can care for the people you love.',sf_priv:'🔒 Only you can see this. Your mind map is kept in your account, the rest on this device.',
  sf_ck:'How are you today?',sf_ck_ok:'💚 I’m fine',sf_ck_tired:'😮‍💨 A bit tired',sf_ck_help:'🆘 Please check on me',sf_ck_done:'You said: {x} at {y}',sf_ck_fam:'Your family "{x}" sees this too.',sf_ck_redo:'Change',
  sf_health:'Health today',sf_water:'Water',sf_water_u:'{n}/{g} glasses',sf_sleep:'Sleep last night',sf_sleep_u:'{n} h',sf_walk:'Walking, exercise',sf_walk_u:'{n} min',
  sf_meds:'My medicine',sf_meds_none:'None yet. Add the medicine or vitamins you take daily so you remember on time.',sf_med_add:'+ Add medicine',sf_med_n:'Name',sf_med_ph:'e.g. Vitamin D, blood pressure pill',sf_med_t:'Time',sf_med_taken:'Taken',sf_med_due:'Not yet',
@@ -7690,7 +7690,7 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 </script>
 <script src="../mxh-api.js"></script>
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
-<script src="mon-an.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script>
+<script src="mon-an.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="suy-nghi.js"></script>
 <script src="nut-trong.js"></script>
 </body>
 </html>

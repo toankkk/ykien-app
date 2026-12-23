@@ -1610,9 +1610,11 @@ function socialStart(){if(window.NHOM&&NHOM.active)return;let q;try{q=new URLSea
   try{history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}chal(th,tu,ten);return}
  /* Link chia sẻ cho nhận: ?cho= một món, ?hanhtrinh= hành trình món đồ, ?lo= cả loạt khi dọn nhà */
  const lk=['cho','hanhtrinh','lo'].find(k=>q.get(k)),cho=lk&&q.get(lk);if(lk)q.delete(lk);
- if(q.has('choi')&&!cho&&!q.has('moi')&&!q.has('mxh'))return;
- full('home');const m=q.get('mxh');if(m&&fullEl)fullEl.mxOpen=m==='msg'?'msgs':'notifs';if(cho&&fullEl)fullEl.mxOpen=[lk,cho];
- if(m||cho){try{q.delete('mxh');history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}}}
+ /* ?suynghi=1: rủ bạn trả lời Bản đồ suy nghĩ */
+ const sn=q.has('suynghi');q.delete('suynghi');
+ if(q.has('choi')&&!cho&&!sn&&!q.has('moi')&&!q.has('mxh'))return;
+ full('home');const m=q.get('mxh');if(m&&fullEl)fullEl.mxOpen=m==='msg'?'msgs':'notifs';if(cho&&fullEl)fullEl.mxOpen=[lk,cho];if(sn&&fullEl)fullEl.mxOpen=['suynghi','hoi'];
+ if(m||cho||sn){try{q.delete('mxh');history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}}}
 /* Bảng kết quả: khoe kết quả lên bảng tin người thân (không ghi thứ hạng, chỉ số câu đúng và vàng) */
 function mxOpen(...a){if(fullEl){try{fullEl.querySelector('iframe').contentWindow.MXH.open(...a)}catch(e){}return}full('home');if(fullEl)fullEl.mxOpen=a}
 function shareResult(){const ttl=($('r-ttl').textContent||'').trim(),m=$('r-me'),pt=(m&&m.querySelector('.pt')||{}).textContent||'',sc=(m&&m.querySelector('.sc')||{}).textContent||'0';
