@@ -52,7 +52,7 @@
   function keepKey(k) { key = k; ss('nh-key', k); ls('nh-key', k); }
   function myName() {
     var n = ls('nh-name'); if (n) return n;
-    var u = A && A.user(); if (u && u.name) return u.name.slice(0, 16);
+    var u = A && A.user(); if (u && u.name) return u.name.slice(0, 16).trim();
     try { n = JSON.parse(localStorage.getItem('nvd-wallet') || '{}').name; } catch (e) {}
     return n && n !== 'Bạn' ? n.slice(0, 16) : '';
   }
@@ -119,7 +119,7 @@
     sock.on('connect', function () { if (me === sock) enter(); });
     sock.on('connect_error', function () { if (!code && me === sock) wait('Đang gọi máy chủ… Máy chủ miễn phí có thể mất gần 1 phút để thức dậy.'); });
     sock.on('disconnect', function (r) { if (me !== sock || !el) return; if (r === 'io server disconnect') { sock = null; code = ''; st = null; wait('Bạn đã mở phòng này ở một cửa sổ khác.', true); } else toast('Mất kết nối, đang nối lại…'); });
-    sock.on('st', function (d) { if (me !== sock || !el) return; st = d; endAt = d.left ? Date.now() + d.left : 0; paint(); });
+    sock.on('st', function (d) { if (me !== sock || !el) return; st = d; endAt = d.left ? Date.now() + d.left : 0; autoAt = d.auto ? Date.now() + d.auto : 0; paint(); });
     sock.on('ch', function (c) { chat.push(c); if (chat.length > 80) chat.shift(); addLog(c); });
     sock.on('chs', function (l) { chat = l; fillLog(); });
     sock.on('dr', function (d) { if (pad && pad.remote) pad.remote(d); else if (st && st.game === 've') early.push(d); });
@@ -128,15 +128,15 @@
     sock.on('warn', toast);
     sock.on('bye', function (m) { code = ''; st = null; setUrl(''); if (sock) { sock.disconnect(); sock = null; } wait(m, true); });
   }
-  var early = [];
+  var early = [], autoAt = 0, lastG = 've';
   function enter() {
     if (!want && !code) return;
-    var q = code ? { code: code, name: myName(), key: key, tk: A && A.token() } : { code: want.code, tk: A && A.token(), game: want.game, name: want.name, key: key, copied: copied };
+    var q = code ? { code: code, name: myName(), key: key, tk: A && A.token() } : { code: want.code, tk: A && A.token(), game: want.game, name: want.name, key: key, copied: copied, quick: want.quick };
     busyIn = true;
     sock.emit('in', q, function (r) {
       busyIn = false; if (!el) return;
       if (r.dup) { copied = false; keepKey(newKey()); enter(); return; }
-      if (r.err) { code = ''; st = null; setUrl(''); var g = (want && want.game) || 've'; want = null; intro(g); toast(r.err); return; }
+      if (r.err) { code = ''; st = null; setUrl(''); var g = (want && want.game) || lastG; want = null; intro(g); toast(r.err); return; }
       copied = false; keepKey(key); code = r.code; want = null; setUrl(code); if (st) paint();
     });
   }
@@ -146,19 +146,21 @@
   // ------------------------------------------------------------------ giới thiệu, tạo phòng, nhập mã
   function intro(k, c) {
     N.active = true; frame(); title('Góc game'); $('#nh-time').hidden = true; body.dataset.k = '';
-    var g = G[k];
+    var g = G[k]; lastG = k;
     mount('intro', '<div class="nh-scroll"><div class="nh-wrap"><div class="nh-hero">' + icon(k) + '<div><h2>' + g.n + '</h2><p>' + g.d + '</p><p class="nh-mut">' + g.s + ' · ' + (g.co ? 'chưa có bạn thì đấu với máy' : 'thiếu người thì có máy chơi cùng') + '</p></div></div>' +
       '<div class="nh-two"><form class="nh-card" data-f="in" style="display:grid;gap:12px;align-content:start"><label><h3>Tên của bạn</h3><input id="nh-name" maxlength="16" autocomplete="nickname" placeholder="Ví dụ: Bố, Mẹ, Tí…" value="' + esc(myName()) + '"></label>' +
       (c ? '<p>Bạn được mời vào phòng <b style="color:var(--hi)">' + esc(c) + '</b></p><button class="nh-btn g big" data-nh="join" data-v="' + esc(c) + '">Vào phòng ' + esc(c) + '</button>'
-        : '<button class="nh-btn g big" data-nh="make" data-v="' + k + '">Tạo phòng mới</button><div class="nh-row" style="flex-wrap:nowrap"><input id="nh-code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Hoặc nhập mã 4 chữ" aria-label="Mã phòng" style="text-transform:uppercase"><button class="nh-btn" data-nh="joinc" style="white-space:nowrap">Vào phòng</button></div>') +
+        : '<button class="nh-btn g big nh-play" data-nh="quick" data-v="' + k + '">▶ Chơi ngay</button><p class="nh-mut" style="text-align:center">Chơi online với người đang chờ. Chưa có ai thì máy vào chơi cùng sau vài giây.</p><button class="nh-btn" data-nh="make" data-v="' + k + '">Tạo phòng riêng, mời người thân</button><div class="nh-row" style="flex-wrap:nowrap"><input id="nh-code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Hoặc nhập mã 4 chữ" aria-label="Mã phòng" style="text-transform:uppercase"><button class="nh-btn" data-nh="joinc" style="white-space:nowrap">Vào phòng</button></div>') +
       '</form><div class="nh-card"><h3>Cách chơi</h3><ol class="nh-steps">' + g.r.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div></div>' + (c ? '' : '<div class="nh-card" id="nh-bx"></div>') + '</div></div>');
     if (!c) rank(k, 'mine');
   }
+  var slow = 0;
   function go(w) {
-    var n = ($('#nh-name').value || '').replace(/\s+/g, ' ').trim().slice(0, 16);
-    if (!n) { toast('Bạn nhập tên để mọi người nhận ra nhé.'); $('#nh-name').focus(); return; }
-    ls('nh-name', n); w.name = n; want = w; code = ''; st = null; chat = []; album = {}; early = [];
-    wait('Đang vào phòng…'); connect(); if (sock && sock.connected && !busyIn) enter();
+    var n = ($('#nh-name') ? $('#nh-name').value : myName()).replace(/\s+/g, ' ').trim().slice(0, 16);
+    if (n) ls('nh-name', n); else n = 'Khách ' + (10 + Math.floor(Math.random() * 90)); /* chưa nhập tên vẫn chơi được ngay */
+    w.name = n; want = w; code = ''; st = null; chat = []; album = {}; early = [];
+    wait(w.quick ? 'Đang tìm người chơi…' : 'Đang vào phòng…'); connect(); clearTimeout(slow);
+    slow = setTimeout(function () { if (el && want && !code) wait('Đang gọi máy chủ… Máy chủ miễn phí có thể mất gần 1 phút để thức dậy, bạn chờ chút nhé.'); }, 4000); if (sock && sock.connected && !busyIn) enter();
   }
 
   // ------------------------------------------------------------------ vẽ màn hình theo trạng thái
@@ -174,6 +176,7 @@
     else ({ ve: ve, tamsao: ts, matma: mm, giamao: gm })[st.game] ? ({ ve: ve, tamsao: ts, matma: mm, giamao: gm })[st.game]() : co();
   }
   function tick() {
+    var q = el && $('#nh-auto'); if (q && autoAt) q.textContent = Math.max(0, Math.ceil((autoAt - Date.now()) / 1000));
     if (!el || !st || !endAt) return;
     var s = Math.max(0, Math.ceil((endAt - Date.now()) / 1000)), t = $('#nh-time');
     t.textContent = s; t.classList.toggle('low', s <= 10);
@@ -181,8 +184,20 @@
   }
   setInterval(tick, 250);
 
+  // ---------- Chơi ngay: chờ ghép người, tự bắt đầu
+  function finding() {
+    var g = G[st.game], ps = st.players.filter(function (p) { return p.on; });
+    title(g.n, 'Chơi ngay');
+    mount('find:' + st.code, '<div class="nh-scroll"><div class="nh-wrap nh-find"><div class="nh-card">' + icon(st.game) + '<h2 id="nh-fh"></h2><p>Bắt đầu sau <b class="nh-big" id="nh-auto"></b> giây</p><div class="nh-ps" id="nh-ps"></div><div class="nh-row" id="nh-go"></div></div><div class="nh-card"><h3>Cách chơi ' + g.n + '</h3><ol class="nh-steps">' + g.r.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div></div></div>');
+    put('#nh-fh', ps.length > 1 ? 'Đã có ' + ps.length + ' người!' : 'Đang tìm người chơi…');
+    put('#nh-ps', ps.map(function (p) { return '<div class="nh-p' + (p.id === st.me ? ' me' : '') + '">' + av(p) + '<span class="nm">' + esc(p.n) + '<small>' + (p.id === st.me ? 'Bạn' : 'Đã vào') + '</small></span></div>'; }).join(''));
+    put('#nh-go', (isHost() ? '<button class="nh-btn g big" data-nh="start">' + (ps.length > 1 ? 'Bắt đầu luôn' : 'Chơi luôn với máy') + '</button>' : '') + '<button class="nh-btn" data-nh="share">Gửi link mời</button>');
+    tick();
+  }
+
   // ---------- phòng chờ
   function lobby() {
+    if (st.quick) { finding(); return; }
     var g = G[st.game], h = isHost(), on = st.players.filter(function (p) { return p.on; }).length;
     title(g.n, 'Phòng ' + st.code);
     mount('lobby', '<div class="nh-scroll"><div class="nh-wrap"><div class="nh-two"><div class="nh-card" style="display:grid;gap:12px;align-content:start"><div class="nh-row"><div><h3>Mã phòng</h3><div class="nh-code">' + st.code + '</div></div><button class="nh-btn g big" data-nh="share" style="margin-left:auto">Gửi link mời</button></div>' +
@@ -463,7 +478,7 @@
     mount('het:' + st.match, '<div class="nh-scroll"><div class="nh-wrap"><div class="nh-hero">' + icon(st.game) + '<div><h2>' + esc(hd) + '</h2><p id="nh-why"></p></div></div><div class="nh-row" id="nh-go"></div><div class="nh-two"><div class="nh-card"><h3>' + (st.game === 'tamsao' ? 'Được cười nhiều nhất' : 'Kết quả') + '</h3><div class="nh-rank" id="nh-rk"></div></div><div class="nh-card" id="nh-ex"></div></div></div></div>');
     if (b) sel = null;
     put('#nh-why', (b ? (b.win >= 0 && b.seats[1 - b.win] === st.me ? { thua: 'Bạn đã chịu thua.', gio: 'Bạn hết giờ.', het: 'Bạn hết nước đi.' }[b.why] || WHY[b.why] : WHY[b.why]) + ' ' : '') + (st.why === 'bom' ? 'Đội kia lật trúng bom. ' : st.why === 'het' ? 'Đã tìm hết từ của đội mình. ' : '') + (st.gold && window.nvdGold ? 'Bạn nhận <b style="color:var(--hi)">+' + st.gold + ' vàng</b>.' : ''));
-    put('#nh-go', h ? '<button class="nh-btn g big" data-nh="start">Chơi ván nữa</button><button class="nh-btn" data-nh="lobby">Đổi game, mời thêm người</button>' : '<p>Đang chờ <b style="color:var(--hi)">' + esc(P(st.host).n) + '</b> mở ván mới…</p>');
+    put('#nh-go', (h ? '<button class="nh-btn g big" data-nh="start">Chơi ván nữa</button><button class="nh-btn" data-nh="lobby">Đổi game, mời thêm người</button>' : '<p>Đang chờ <b style="color:var(--hi)">' + esc(P(st.host).n) + '</b> mở ván mới…</p>') + (st.quick ? '<button class="nh-btn" data-nh="quick" data-v="' + st.game + '">Tìm người chơi khác</button>' : ''));
     put('#nh-rk', ps.map(function (p, i) { return '<div class="' + (p.id === st.me ? 'me' : '') + '"><span style="width:26px;text-align:center">' + (st.game === 'matma' ? (p.team === st.win ? '🏆' : '') : ['🥇', '🥈', '🥉'][i] || i + 1) + '</span>' + av(p) + esc(p.n) + '<b>' + p.s + '</b></div>'; }).join(''));
     if (st.game === 'tamsao') put('#nh-ex', '<h3>Xem lại các chuyện</h3>' + Object.keys(album).map(function (c) { return '<details><summary style="cursor:pointer;padding:8px 0;font-size:17px">' + esc(album[c][0].v) + '</summary><div class="nh-al">' + album[c].map(function (x, i) { return itemHtml(x, c, i); }).join('') + '</div></details>'; }).join(''));
     else if (b) put('#nh-ex', '<h3>Thế cờ cuối</h3><div class="nh-board" style="--r:' + b.W / b.H + ';width:min(100%,420px);margin:0 auto">' + boardSvg() + '</div>');
@@ -475,7 +490,7 @@
   // ------------------------------------------------------------------ thao tác
   function onSubmit(e) {
     e.preventDefault(); e.stopPropagation(); var f = e.target.dataset.f, v; if (ext) { ext.submit(f, e.target); return; }
-    if (f === 'in') { var b = $('[data-nh=join],[data-nh=make]', e.target), c0 = $('#nh-code'); if (c0 && c0.value.trim()) b = $('[data-nh=joinc]'); act(b); }
+    if (f === 'in') { var b = $('[data-nh=join],[data-nh=quick]', e.target), c0 = $('#nh-code'); if (c0 && c0.value.trim()) b = $('[data-nh=joinc]'); act(b); }
     else if (f === 'say') { var i = $('#nh-say'); v = i.value.trim(); if (v) send('say', { t: v }); i.value = ''; }
     else if (f === 'ts') tsSend();
     else if (f === 'clue') send('clue', { w: $('#nh-cl').value, n: +$('#nh-cn').value || 1 });
@@ -487,7 +502,8 @@
     var v = b.dataset.v, a = b.dataset.nh, now = Date.now();
     if (a === 'back') back();
     else if (ext) ext.act(a, v, b);
-    else if (a === 'home') { if (sock) { sock.disconnect(); sock = null; } intro('ve'); }
+    else if (a === 'home') { if (sock) { sock.disconnect(); sock = null; } intro(lastG); }
+    else if (a === 'quick') { if (now - lastTry < 800) return; lastTry = now; if (code) { send('leave'); code = ''; st = null; } go({ game: v, quick: 1 }); }
     else if (a === 'make') go({ game: v });
     else if (a === 'join') go({ code: v });
     else if (a === 'joinc') { var c = $('#nh-code').value.trim().toUpperCase(); if (c.length !== 4) { toast('Mã phòng gồm 4 chữ cái.'); $('#nh-code').focus(); } else go({ code: c }); }
