@@ -143,9 +143,11 @@
     var k = mode === 'cover' ? Math.max(w / iw, h / ih) : Math.min(w / iw, h / ih), dw = iw * k, dh = ih * k;
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.drawImage(i, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); ctx.restore();
   }
+  /* Khung đang xoay 90 độ (chieu-man.js): đổi tọa độ về chiều đọc được để ảnh chụp nằm ngang */
+  function upright(r, win) { return win === window && CHIEU.turned() ? { left: r.top, top: innerWidth - r.right, width: r.height, height: r.width } : r; }
   async function draw(ctx, el, win, k, ox, oy, ps) {
     var cs = win.getComputedStyle(el); if (!shown(cs)) return;
-    var q = el.getBoundingClientRect(), x = ox + q.left * k, y = oy + q.top * k, w = q.width * k, h = q.height * k;
+    var q = upright(el.getBoundingClientRect(), win), x = ox + q.left * k, y = oy + q.top * k, w = q.width * k, h = q.height * k;
     var tr = cs.transform !== 'none' && /matrix\(([^,]+),([^,]+)/.exec(cs.transform), rot = tr && Math.abs(+tr[2]) > 0.001;
     var s = rot ? ps : (tr ? ps * +tr[1] : ps), clip = cs.overflowX !== 'visible' || cs.overflowY !== 'visible', tag = el.tagName;
     ctx.save(); ctx.globalAlpha *= +cs.opacity;
@@ -179,7 +181,7 @@
       if (n.nodeType === 1) { if (!/^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(n.tagName)) await draw(ctx, n, win, k, ox, oy, s); }
       else if (n.nodeType === 3 && n.nodeValue.trim()) {
         var re = /\S+/g, m, r = win.document.createRange();
-        while ((m = re.exec(n.nodeValue))) { r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); var c = r.getClientRects()[0]; if (c && c.width) word(ctx, cs, s, m[0], ox + c.left * k, oy + c.top * k, false); }
+        while ((m = re.exec(n.nodeValue))) { r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); var c = r.getClientRects()[0]; if (c) c = upright(c, win); if (c && c.width) word(ctx, cs, s, m[0], ox + c.left * k, oy + c.top * k, false); }
       }
     }
     ctx.restore();
@@ -195,7 +197,7 @@
     ctx.fillStyle = cs.color; ctx.fillText(t, x, b);
   }
   async function shoot() {
-    var W = innerWidth, H = innerHeight, k = Math.min(3, Math.max(1, 1500 / Math.max(W, H))), c = document.createElement('canvas');
+    var tn = CHIEU.turned(), W = tn ? innerHeight : innerWidth, H = tn ? innerWidth : innerHeight, k = Math.min(3, Math.max(1, 1500 / Math.max(W, H))), c = document.createElement('canvas');
     c.width = Math.round(W * k); c.height = Math.round(H * k);
     var ctx = c.getContext('2d'), cs = getComputedStyle(document.body);
     ctx.fillStyle = '#140c40'; ctx.fillRect(0, 0, c.width, c.height);
