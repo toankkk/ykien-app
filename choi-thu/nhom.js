@@ -68,12 +68,10 @@
     el.innerHTML = '<div class="nh-bar"><button class="nh-back" data-nh="back" aria-label="Quay lại">‹</button><b id="nh-ttl"></b><span class="nh-time" id="nh-time" hidden></span></div><div id="nh-body"></div>';
     document.body.appendChild(el); body = $('#nh-body');
     var s = document.getElementById('stage'), r = document.getElementById('rot'); if (s) s.style.display = 'none'; if (r) r.style.display = 'none';
-    ori(true); fit();
+    fit();
     el.addEventListener('click', onClick); el.addEventListener('submit', onSubmit);
     try { history.pushState({ nh: 1 }, ''); } catch (e) {}
   }
-  /* App Android khóa màn ngang cho game chính; góc game nhóm chơi được cả dọc */
-  function ori(free) { try { var C = window.Capacitor, P = C && C.isNativePlatform() && C.isPluginAvailable('ScreenOrientation') && C.Plugins.ScreenOrientation; if (P) { if (free) P.unlock(); else P.lock({ orientation: 'landscape' }); } } catch (e) {} }
   function fit() {
     if (!el) return;
     var v = window.visualViewport, h = v ? v.height : innerHeight;
@@ -89,7 +87,7 @@
     code = ''; st = null; album = {}; chat = []; pad = null; want = null; setUrl(''); if (ext) { ext.closed(); ext = null; }
     if (el) { el.remove(); el = body = null; }
     var g = document.getElementById('stage'), r = document.getElementById('rot'); if (g) g.style.display = ''; if (r) r.style.display = '';
-    ori(false); dispatchEvent(new Event('resize'));
+    dispatchEvent(new Event('resize'));
     N.active = false;
   }
   function setUrl(c) {

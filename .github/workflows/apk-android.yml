@@ -54,10 +54,10 @@ jobs:
           npx cap sync android
           echo "Đã bật thông báo đẩy Firebase"
 
-      - name: Màn hình ngang, toàn màn hình, icon
+      - name: Mở app ở màn dọc (chieu-man.js đổi chiều theo từng game), toàn màn hình, icon
         working-directory: apk/android/app/src/main
         run: |
-          sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/' AndroidManifest.xml
+          sed -i 's/<activity/<activity android:screenOrientation="portrait"/' AndroidManifest.xml
           # Tin nhắn thoại và gọi video cả nhà cần micro + camera
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n</manifest>#' AndroidManifest.xml
           grep -n "uses-permission" AndroidManifest.xml

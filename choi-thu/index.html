@@ -572,6 +572,7 @@ img{display:block}
 
 <script src="mxh-api.js"></script>
 <script src="socket.io.min.js"></script>
+<script src="chieu-man.js"></script>
 <script src="nhom.js"></script>
 <script src="hoi-dap.js"></script>
 <script src="tien-ich.js"></script>
@@ -583,10 +584,10 @@ const rnd=n=>Math.floor(Math.random()*n);
 const pick=a=>a[rnd(a.length)];
 
 // ===== khung thiết kế: cầm ngang 2341x1080 theo ảnh gốc, cầm dọc rộng 900 (bố cục ở man-hinh.css), co giãn vừa màn hình =====
-let fitW=0;
-function fit(){const w=innerWidth,h=innerHeight,ae=document.activeElement;if(!w||!h)return;
- if(w===fitW&&ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return; // bàn phím đang mở: giữ nguyên bố cục
- fitW=w;const doc=h>w,s=doc?Math.min(w/900,h/1240):Math.min(w/2341,h/1080),vw=w/s,vh=h/s,dw=doc?900:2341,dh=doc?vh:1080,z=doc?1:Math.max(1,Math.min(1.35,.42/s));
+let fitW='';
+function fit(){const xo=CHIEU.turned(),w=xo?innerHeight:innerWidth,h=xo?innerWidth:innerHeight,ae=document.activeElement,fk=innerWidth+(xo?'x':'');if(!w||!h)return;
+ if(fk===fitW&&ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return; // bàn phím đang mở: giữ nguyên bố cục
+ fitW=fk;$('khung').classList.toggle('xoay',xo);const doc=h>w,s=doc?Math.min(w/900,h/1240):Math.min(w/2341,h/1080),vw=w/s,vh=h/s,dw=doc?900:2341,dh=doc?vh:1080,z=doc?1:Math.max(1,Math.min(1.35,.42/s));
  document.body.classList.toggle('doc',doc);document.body.classList.toggle('thap',doc&&dh<1430);
  const st=document.documentElement.style;for(const [k,v] of Object.entries({s,z,vw,vh,dh,px:(dw-vw)/2+'px',py:(dh-vh)/2+'px'}))st.setProperty('--'+k,v);
  $('stage').style.width=dw+'px';$('stage').style.height=dh+'px'}
@@ -768,7 +769,7 @@ function startRoom(nb,bet){
  if(ST.mode==='TEAM')ps.forEach((p,i)=>p.team=i>>1); // ghế hàng 1 = Đội Xanh (bạn + 1 bot), hàng 2 = Đội Đỏ, hàng 3 = Đội Vàng
  G={mode:ST.mode,cats:ST.mode==='CHUYENSAU'?[...ST.cats]:[],players:ps,n:0,max:ST.mode==='RIENG'?ST.nq:-1,bet:bet||0,phase:'ask',used:new Set(),pot:0,q:null};
  $('gname').textContent=MODES[G.mode]+(G.mode==='VANG'?` · cược ${G.bet}`:'');
- show('s-game');nextQ();
+ show('s-game');vaoVan();
 }
 function alive(){return G.players.filter(p=>!p.out)}
 function drawQ(){
@@ -781,6 +782,7 @@ function drawQ(){
  else pool=G.cats.flatMap(i=>DB.byCat[i]);
  let q,t=0;do{q=pick(pool);t++}while(G.used.has(q)&&t<50);G.used.add(q);return q;
 }
+function vaoVan(){const g=G;CHIEU.start(()=>{if(G===g)nextQ()})}
 function nextQ(){
  if(!G)return;
  if(G.max>0&&G.n>=G.max)return endRoom('HẾT SỐ CÂU CỦA PHÒNG');
@@ -1571,13 +1573,11 @@ main{max-width:1180px;margin:0 auto;padding:16px 28px!important}
 .tgglobe{max-width:min(420px,70vh)!important}
 }
 @media (orientation:landscape) and (max-height:500px){nav button{font-size:10px!important}nav button svg{width:20px!important;height:20px!important}main{padding:10px 20px!important}}`;
-/* App Android (APK): màn game khóa ngang; mở Ýkiến thì mở khóa để xoay theo máy (plugin ScreenOrientation) */
-function nativeOri(free){try{const C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.isPluginAvailable&&C.isPluginAvailable('ScreenOrientation')&&C.Plugins.ScreenOrientation;if(!P)return;free?P.unlock():P.lock({orientation:'landscape'})}catch(e){}}
-function full(nav){if(fullEl)return;nativeOri(true);const o=document.createElement('div');fullEl=o;o.id='yk-full';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Ýkiến');
+function full(nav){if(fullEl)return;const o=document.createElement('div');fullEl=o;o.id='yk-full';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Ýkiến');
  o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Vào game Nhanh và Đúng">🎮 Chơi game</button><b><span class="dot"></span><span class="nm"></span></b><span class="mxb"><button data-mxo="people" aria-label="Người thân">👥<i></i></button><button data-mxo="notifs" aria-label="Thông báo">🔔<i></i></button><button data-mxo="msgs" aria-label="Tin nhắn">💬<i></i></button><button data-mxo="me" class="mxme" aria-label="Tài khoản">🙂</button></span><button class="x" data-ykclose aria-label="Đóng">✕</button></div><iframe title="Ýkiến" allow="camera; microphone; autoplay; fullscreen" src="${YKSRC}"></iframe></div>`;
  document.body.appendChild(o);
  /* Khung theo đúng phần màn hình đang thấy (điện thoại có thể đang thu nhỏ trang game): xoay máy thì khung xoay theo */
- /* Ýkiến theo chiều máy (đánh giá lần 6): cầm dọc là bố cục điện thoại như Zalo, cầm ngang là bố cục rộng. Game vẫn nằm ngang. */
+ /* Ýkiến theo chiều máy (đánh giá lần 6): cầm dọc là bố cục điện thoại như Zalo, máy tính, máy tính bảng nằm ngang là bố cục rộng. Chiều màn trên điện thoại do chieu-man.js giữ. */
  const fit=()=>{const v=window.visualViewport,vw=v?v.width:innerWidth,vh=v?v.height:innerHeight,ox=v?v.offsetLeft:0,oy=v?v.offsetTop:0;if(!o.isConnected)return;const rot=false;
   Object.assign(o.style,{left:ox+'px',top:oy+'px',width:(rot?vh:vw)+'px',height:(rot?vw:vh)+'px',right:'auto',bottom:'auto',transformOrigin:'0 0',transform:rot?`translateX(${vw}px) rotate(90deg)`:'none'});o.classList.toggle('rot',rot)};
  fit();if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}addEventListener('orientationchange',()=>setTimeout(fit,300));
@@ -1591,7 +1591,7 @@ function full(nav){if(fullEl)return;nativeOri(true);const o=document.createEleme
   if(nav!=null){try{const b=f.contentWindow.document.querySelectorAll('#nav button')[nav];if(b){b.click();return}}catch(e){}}ykNav(f,k)});
  o.addEventListener('click',e=>{if(e.target.closest('[data-ykclose]')||e.target===o)history.state&&history.state.ykfull?history.back():fullClose()});
  try{history.pushState({ykfull:1},'')}catch(e){}setTimeout(()=>o.querySelector('[data-ykclose]').focus(),50)}
-function fullClose(){const o=fullEl;if(!o)return;fullEl=null;nativeOri(false);const f=o.querySelector('iframe');o.remove();
+function fullClose(){const o=fullEl;if(!o)return;fullEl=null;const f=o.querySelector('iframe');o.remove();
  try{frame.contentWindow.eval('load();render()')}catch(e){}paint();ready&&ykNav(frame,cur.k)}
 /* Mạng xã hội: số thông báo, tin nhắn, lời mời hiện ngay trên thanh của khung Ýkiến */
 function mxBar(o,c){if(!o)return;c=c||{};const set=(k,n)=>{const i=o.querySelector(`[data-mxo="${k}"] i`);if(i)i.textContent=n?(n>9?'9+':n):''};set('people',c.i);set('notifs',c.n);set('msgs',c.m);
@@ -1626,7 +1626,7 @@ function play(id){
  const ps=[mkPlayer('Bạn',false,0)];P.who.forEach(([n,s],i)=>{const p=mkPlayer(n,true,i+1);p.botStar=s;p.botCat=P.q?-1:-2;ps.push(p)});
  if(P.q)ps.forEach(p=>p.botCat=-1); // sở trường = gói câu hỏi riêng
  G={mode:'NHA',pack:qs,packName:P.name,packId:id,cats:[],players:ps,n:0,max:qs.length,bet:0,phase:'ask',used:new Set(),pot:0,q:null,};
- $('gname').textContent=P.name;show('s-game');nextQ();
+ $('gname').textContent=P.name;show('s-game');vaoVan();
 }
 const pick2=a=>a[Math.floor(Math.random()*a.length)];
 /* Thách đố 5 câu: cùng mã thì ra cùng 5 câu (người thách và người được thách làm cùng đề) */
@@ -1636,7 +1636,7 @@ function chal(seed,from,name){let h=1779033703;for(const ch of String(seed))h=Ma
  while(qs.length<5&&used.size<pool.length){const i=Math.floor(rnd()*pool.length);if(used.has(i))continue;used.add(i);const x=pool[i];qs.push([x[0],x[1],x[2],Math.max(2,x[3]),x[4],''])}
  closePops();last='self';ST.mode='NHA';const nm='Thử thách của '+name;
  G={mode:'NHA',pack:qs,packName:nm,packId:'chal',cats:[],players:[mkPlayer('Bạn',false,0)],n:0,max:qs.length,bet:0,phase:'ask',used:new Set(),pot:0,q:null,chal:{from,name}};
- $('gname').textContent=nm;show('s-game');nextQ()}
+ $('gname').textContent=nm;show('s-game');vaoVan()}
 /* Làm xong thử thách: gửi số câu đúng vào tin nhắn cho người thách (cần đăng nhập cùng tài khoản Ýkiến) */
 window.chalDone=async(c,ok,n)=>{const A=window.MXHAPI;if(!c.from||!A)return;
  if(!A.token()){toast('Đăng nhập Ýkiến để gửi kết quả cho '+c.name);return}
@@ -2066,7 +2066,7 @@ function start(){const r=room;if(!r)return;const me=meIn(r);if(!me.q&&r.mine)ret
  const pack=r.ps.filter(p=>p.q).map(p=>[-1,p.q.c,p.q.a,p.q.s,p.q.r,'',order.indexOf(p)]);
  G={mode:'SANGTAO',pack,packName:'Sáng tạo · '+r.name,cats:[],players:ps,n:0,max:pack.length,bet:0,phase:'ask',used:new Set(),pot:0,q:null,host:order.indexOf(r.ps[r.host]),reward:r.reward,sref:r.mine?r.sref:''};
  rooms=rooms.filter(x=>x!==r);room=null;view=null;
- $('gname').textContent='Sáng tạo';show('s-game');nextQ()}
+ $('gname').textContent='Sáng tạo';show('s-game');vaoVan()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const a=b.dataset.e,i=b.dataset.i,f=b.dataset.f;
  if(a==='open')open();
  else if(a==='home'){view=null;render()}
