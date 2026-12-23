@@ -31,13 +31,16 @@
         list(); return true;
       },
       closed: function () {
-        stop(); u = null; view = ''; opened = null; cur = null; form = null; gen++;
+        var back = ret; ret = false; stop(); u = null; view = ''; opened = null; cur = null; form = null; gen++;
         try { var q = new URLSearchParams(location.search); q.delete('cau'); history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '')); } catch (e) {}
+        if (back) setTimeout(function () { window.mxOpen('hoi'); }, 60);
       }
     });
     u.el.setAttribute('aria-label', 'Sáng tạo và Khảo sát');
   }
-  var leaving = false;
+  var leaving = false, ret = false;
+  /* Mở từ mục Hỏi ý kiến trong Ýkiến: khép khung Ýkiến, xem xong thì trở lại đó */
+  function fromYk() { var x = document.querySelector('#yk-full [data-ykclose]'); if (x) x.click(); setTimeout(function () { open('hoi'); ret = !!x; }, 350); }
   function screen(v, html, sub) { stop(); view = v; u.title(NAME[kind], sub); u.body.dataset.k = ''; u.mount('hd-' + v, '<div class="nh-scroll"><div class="nh-wrap hd">' + html + '</div></div>'); }
   function busy(t) { screen('wait', '<p class="hd-mid">' + (t || 'Đang tải…') + '</p>'); }
   function oops(e, again) { screen('list', '<div class="nh-card hd-mid"><p>' + esc(e.message) + '</p><div class="nh-row" style="justify-content:center;margin-top:12px"><button class="nh-btn g" data-nh="' + (again || 'tab') + '" data-v="' + (again ? '' : tab) + '">Thử lại</button></div></div>'); }
@@ -114,12 +117,13 @@
   function result(fresh) {
     var it = cur, d = it.kind === 'do', m = it.me && it.me.pick ? it.me : null, tot = it.counts.reduce(function (a, b) { return a + b; }, 0), pc = function (n) { return tot ? Math.round(n / tot * 100) : 0; }, h = '';
     if (m && d) h = '<div class="hd-res ' + (m.ok ? 'ok' : 'no') + '"><b>' + (m.ok ? 'Đúng rồi!' : m.pick < 0 ? 'Hết giờ' : 'Chưa đúng') + '</b>' + (m.gold ? '<span>+' + m.gold + ' vàng</span>' : m.ok ? '<span>Quỹ thưởng của câu này đã trao hết</span>' : '') + '</div>';
-    else if (m) h = '<div class="hd-res ok"><b>' + (tot > 1 ? pc(it.counts[m.pick - 1]) + '% nghĩ giống bạn' : 'Bạn là người trả lời đầu tiên') + '</b>' + (m.gold ? '<span>+' + m.gold + ' vàng</span>' : fresh ? '<span>Hôm nay bạn đã nhận đủ vàng khảo sát</span>' : '') + '</div>';
+    else if (m) h = '<div class="hd-res ok"><b>' + (tot < 2 ? 'Bạn là người trả lời đầu tiên' : it.counts[m.pick - 1] > 1 ? num(it.counts[m.pick - 1] - 1) + ' trong ' + num(tot - 1) + ' người nghĩ giống bạn' : 'Chưa có ai khác chọn giống bạn') + '</b>' + (m.gold ? '<span>+' + m.gold + ' vàng</span>' : fresh ? '<span>Hôm nay bạn đã nhận đủ vàng khảo sát</span>' : '') + '</div>';
     var w = it.whys || [], mine = m && m.pick; w = w.slice().sort(function (a, b) { return (b.pick === mine) - (a.pick === mine); });
     screen('item', '<div class="nh-card">' + head(it) + h + '<div class="hd-bars">' + it.opts.map(function (o, i) { return '<div class="hd-b' + (d && it.right === i + 1 ? ' right' : '') + (m && m.pick === i + 1 ? ' me' : '') + '"><i style="width:' + pc(it.counts[i]) + '%"></i><span>' + (d && it.right === i + 1 ? '✓ ' : '') + esc(o) + (m && m.pick === i + 1 ? ' (bạn chọn)' : '') + '</span><b>' + pc(it.counts[i]) + '%</b></div>'; }).join('') + '</div>' +
+      (it.think && m ? '<p class="hd-note">Câu này đã vào Bản đồ suy nghĩ của bạn.</p>' : '') +
       (it.note ? '<p class="hd-note">' + esc(it.note) + '</p>' : '') +
       '<p class="nh-mut">' + num(it.tries) + ' người trả lời' + (d && it.tries ? ' · ' + it.rate + '% đúng' + (it.real && it.real !== it.level ? ' · thực tế là câu ' + LV[it.real].toLowerCase() : '') : '') + (d && it.slots ? ' · đã trao ' + (it.slots - it.left) + '/' + it.slots + ' suất ' + it.pay + ' vàng' : '') + (it.hide ? ' · câu này bị ẩn vì nhiều người báo chưa đúng' : '') + '</p>' +
-      '<div class="nh-row" style="margin-top:12px">' + (it.own ? '' : '<button class="nh-btn g" data-nh="next">Câu tiếp theo</button>') + (it.open ? '<button class="nh-btn" data-nh="share">Gửi link</button>' : '') + (m && !it.own ? '<button class="nh-btn" data-nh="like"' + (m.liked ? ' disabled' : '') + '>👍 ' + (m.liked ? 'Đã thích' : 'Câu hay') + '</button><button class="nh-btn" data-nh="report"' + (m.reported ? ' disabled' : '') + '>' + (m.reported ? 'Đã báo' : d ? 'Báo câu sai' : 'Báo không phù hợp') + '</button>' : '') + (it.own && it.open ? '<button class="nh-btn r" data-nh="close">Kết thúc sớm</button>' : '') + '</div>' +
+      '<div class="nh-row" style="margin-top:12px">' + (it.own ? '' : '<button class="nh-btn g" data-nh="next">Câu tiếp theo</button>') + (it.think && m ? '<button class="nh-btn" data-nh="map">🧭 Bản đồ suy nghĩ của tôi</button>' : '') + (it.open ? '<button class="nh-btn" data-nh="share">Gửi link</button>' : '') + (m && !it.own ? '<button class="nh-btn" data-nh="like"' + (m.liked ? ' disabled' : '') + '>👍 ' + (m.liked ? 'Đã thích' : 'Câu hay') + '</button><button class="nh-btn" data-nh="report"' + (m.reported ? ' disabled' : '') + '>' + (m.reported ? 'Đã báo' : d ? 'Báo câu sai' : 'Báo không phù hợp') + '</button>' : '') + (it.own && it.open ? '<button class="nh-btn r" data-nh="close">Kết thúc sớm</button>' : '') + '</div>' +
       (it.open && it.own ? '<h3 style="margin-top:16px!important">Gửi thẳng vào nhóm chat Ýkiến</h3><div class="nh-row">' + A.CIRCLES.filter(function (c) { return c.k !== 'self' && c.k !== 'world'; }).map(function (c) { return chip('ring', c.k, c.ic + ' ' + c.n, 0); }).join('') + '</div>' : '') + '</div>' +
       (!d ? '<div class="nh-card"><h3>Vì sao mọi người chọn vậy</h3>' + (w.length ? w.map(function (x) { return '<div class="hd-w' + (x.pick === mine ? ' me' : '') + '"><small>' + esc(it.opts[x.pick - 1]) + (x.me ? ' · bạn' : x.pick === mine ? ' · nghĩ giống bạn' : '') + '</small>' + esc(x.t) + '</div>'; }).join('') : '<p class="nh-mut">Chưa có ai viết lý do.</p>') + '</div>' : ''));
   }
@@ -205,6 +209,7 @@
     else if (a === 'ans') { b.classList.add('on'); answer(+v); }
     else if (a === 'sel') { sel = +v; u.el.querySelectorAll('[data-nh=sel]').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); u.$('#hd-send').disabled = false; }
     else if (a === 'next') next();
+    else if (a === 'map') { ret = false; u.close(); setTimeout(function () { window.mxOpen('suynghi'); }, 350); }
     else if (a === 'share') share();
     else if (a === 'ring') ring(b);
     else if (a === 'like') { b.disabled = true; b.textContent = '👍 Đã thích'; api('POST', '/' + cur.id + '/like').catch(function (e) { if (u) u.toast(e.message); }); }
@@ -220,7 +225,7 @@
     else if (a === 'old') { u.close(); window.NVDCU[v](); }
   }
 
-  window.HOIDAP = { open: open };
+  window.HOIDAP = { open: open, fromYk: fromYk };
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-hoidap]'); if (b) open(b.dataset.hoidap); });
   /* Mở bằng link chia sẻ */
   var id = ''; try { id = new URLSearchParams(location.search).get('cau') || ''; } catch (e) {}
