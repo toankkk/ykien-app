@@ -1602,9 +1602,11 @@ function socialStart(){if(window.NHOM&&NHOM.active)return;let q;try{q=new URLSea
  /* Link thách đố từ người thân (?thach=<mã>&tu=<id>&ten=<tên>): vào thẳng 5 câu, làm xong gửi kết quả lại cho người thách */
  const th=q.get('thach');if(th){const tu=q.get('tu')||'',ten=(q.get('ten')||'người thân').slice(0,40);['thach','tu','ten'].forEach(k=>q.delete(k));
   try{history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}chal(th,tu,ten);return}
- if(q.has('choi')&&!q.has('moi')&&!q.has('mxh'))return;
- full('home');const m=q.get('mxh');if(m&&fullEl)fullEl.mxOpen=m==='msg'?'msgs':'notifs';
- if(m){try{q.delete('mxh');history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}}}
+ /* Link chia sẻ cho nhận: ?cho= một món, ?hanhtrinh= hành trình món đồ, ?lo= cả loạt khi dọn nhà */
+ const lk=['cho','hanhtrinh','lo'].find(k=>q.get(k)),cho=lk&&q.get(lk);if(lk)q.delete(lk);
+ if(q.has('choi')&&!cho&&!q.has('moi')&&!q.has('mxh'))return;
+ full('home');const m=q.get('mxh');if(m&&fullEl)fullEl.mxOpen=m==='msg'?'msgs':'notifs';if(cho&&fullEl)fullEl.mxOpen=[lk,cho];
+ if(m||cho){try{q.delete('mxh');history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}}}
 /* Bảng kết quả: khoe kết quả lên bảng tin người thân (không ghi thứ hạng, chỉ số câu đúng và vàng) */
 function mxOpen(...a){if(fullEl){try{fullEl.querySelector('iframe').contentWindow.MXH.open(...a)}catch(e){}return}full('home');if(fullEl)fullEl.mxOpen=a}
 function shareResult(){const ttl=($('r-ttl').textContent||'').trim(),m=$('r-me'),pt=(m&&m.querySelector('.pt')||{}).textContent||'',sc=(m&&m.querySelector('.sc')||{}).textContent||'0';
