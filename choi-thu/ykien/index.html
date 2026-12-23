@@ -7681,7 +7681,10 @@ const MLB={mealBad:(x,ing)=>{const hay=mlLow([x,...(ing.length?ing:mlDishIng(x))
  mealAvoids:()=>mlAvoids().length,mealSet:(sl,x)=>mlSlot(sl,a=>a.some(y=>hhNorm(y)===hhNorm(x))?a:a.concat(x)),mealUnset:(sl,x)=>{const m=mlMenu();if(m&&m[sl])mlSlot(sl,a=>a.filter(y=>hhNorm(y)!==hhNorm(x)))},
  mealShop:(x,ing)=>{const F=HH(),have=F.shop.filter(s=>!s.done).map(s=>hhNorm(s.x));let n=0;ing.forEach(i=>{if(have.includes(hhNorm(i)))return;have.push(hhNorm(i));n++;hhPut('shop',{id:'sh'+uid(),x:i,for:x.slice(0,60),by:hhMe(),at:Date.now()+n})});return n}};
 window.YKC={...MLB,CLOUD,cBoot:ok=>cBoot(ok),FM:()=>FM(),JR:()=>JR(),fApply:o=>fApply(o),cP,save:()=>save(),fWatch:()=>fWatch(),render:()=>render(),pfName:()=>pfName(),fDay:()=>fDay(),cAdd:(p,d)=>cAdd(p,d),wrapFUp:f=>{const _u=fUp;fUp=f(_u)}};
-window.YK={V,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),render:()=>render(),get view(){return view},get arg(){return arg}};
+/* Người mới: chưa ghi gì trên máy (sức khỏe, việc tốt, ước mơ, nhóm nhà, họ, bạn, đồng nghiệp). Bản mẫu xem thử không tính. */
+const ykNew=()=>{try{const s=S.self||{},F=S.fam||{},real=a=>(a||[]).some(x=>!x.demo);
+ return !(Object.values(s.days||{}).some(d=>d.w||d.sl||d.wk||d.mood!=null||d.gr||d.ck||d.sm||Object.keys(d.med||{}).length)||[s.meds,s.deeds,s.goals,s.dreams].some(a=>a&&a.length)||F.fid&&!F.demo||real(CLS().list)||real(BF().list)||real(CO().teams))}catch(e){return false}};
+window.YK={isNew:ykNew,V,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),render:()=>render(),get view(){return view},get arg(){return arg}};
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
