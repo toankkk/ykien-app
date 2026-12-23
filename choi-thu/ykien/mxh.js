@@ -513,6 +513,7 @@
   /* ------------------------------------------------------------ đăng bài, sửa bài */
   var draft = { kind: 'moment', img: null };
   function openCompose(opt) {
+    if (opt && opt.image) { draft.img = opt.image; draft.kind = 'photo'; }
     if (needLogin(L('Đăng nhập để chia sẻ điều tốt với người thân.'))) return;
     opt = opt || {};
     if (opt.kind) draft.kind = opt.kind;
