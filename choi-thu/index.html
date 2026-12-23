@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nhanh và Đúng 2026</title>
+<!-- Ảnh xem trước khi gửi link app (lời mời vào vòng, gia phả, link bố mẹ) qua Zalo, Facebook. Link từng game, từng câu có trang riêng: moi/, máy chủ /v1/ask/share -->
+<meta name="description" content="Cho món đồ bạn không dùng, nhận thứ bạn đang cần, vui chơi cùng người thân.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Ýkiến"><meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Ýkiến: Cho đi là còn mãi"><meta property="og:description" content="Cho món đồ bạn không dùng, nhận thứ bạn đang cần, vui chơi cùng người thân.">
+<meta property="og:image" content="https://toankkk.github.io/ykien-app/choi-thu/moi/ykien.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#140c40">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2267,7 +2272,7 @@ function joinedView(){const es=S.evs.filter(e=>e.me&&!e.me.hidden).sort((a,b)=>b
  (ml?`<div class="vsec" style="margin-top:16px"><h4>Thông báo</h4>${ml}</div>`:'')+
  `<div class="vsec"><h4>Kho câu hỏi đã lưu (${S.saved.length})</h4>${S.saved.length?S.saved.map(x=>`<div class="hmail t"><span>${esc(x.ev)}</span>${esc(x.c)}${x.mix?' · '+esc(x.mix):''}</div>`).join(''):'<div class="ptext" style="font-size:26px">Bấm “Lưu vào kho câu hỏi” sau khi trả lời để giữ lại câu hay.</div>'}</div>`+clock}
 function shareTxt(e){return `Mời bạn tham gia sự kiện “${e.name}” trên Nhanh và Đúng 2026, thưởng ${num(e.reward)} vàng cho ${e.win} người nhanh nhất, lúc ${when(e.start)}.`}
-function doShare(e,where){const url=location.href.split('#')[0],txt=shareTxt(e);
+function doShare(e,where){const url='https://toankkk.github.io/ykien-app/choi-thu/moi/nhanh-va-dung.html',txt=shareTxt(e);
  if(where==='fb'){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)+'&quote='+encodeURIComponent(txt),'_blank','noopener');return}
  if(navigator.share){navigator.share({title:e.name,text:txt,url}).catch(()=>{});return}
  navigator.clipboard?.writeText(txt+' '+url).then(()=>{flash='Đã chép lời mời, dán vào Zalo để gửi bạn bè.';render()},()=>{flash='Hãy chép link trang này để gửi qua Zalo.';render()})}

@@ -17,6 +17,8 @@
   }
   function native() { var C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform(); }
   function link(id) { return (native() ? SITE : location.origin + location.pathname.replace(/index\.html$/, '')) + '?choi=1&cau=' + id; }
+  /* Link gửi ra ngoài: trang của máy chủ có ảnh vẽ sẵn câu hỏi để Zalo, Facebook hiện, bấm vào thì về link(id). Trong nhóm chat Ýkiến vẫn dùng link(id). */
+  function linkOut(id) { return A.srv.replace(/social$/, 'ask/share/') + id; }
   function stop() { clearInterval(tm); tm = null; }
 
   // ---------------------------------------------------------------- khung
@@ -128,7 +130,7 @@
     try { var r = await api('GET', '?kind=' + kind + '&tab=new&level=' + (kind === 'do' ? lv : 0)); if (my !== gen || !u) return; var n = r.items.find(function (x) { return x.id !== id; }); if (n) item(n.id); else { tab = 'new'; list(); } } catch (e) { if (my === gen && u) oops(e); }
   }
   async function share() {
-    var d = cur.kind === 'do', x = link(cur.id), t = d ? 'Đố bạn: ' + cur.q + (cur.left ? ' Trả lời đúng nhận ' + cur.pay + ' vàng.' : '') : 'Bạn nghĩ sao: ' + cur.q;
+    var d = cur.kind === 'do', x = linkOut(cur.id), t = d ? 'Đố bạn: ' + cur.q + (cur.left ? ' Trả lời đúng nhận ' + cur.pay + ' vàng.' : '') : 'Bạn nghĩ sao: ' + cur.q;
     if (navigator.share) { try { await navigator.share({ title: NAME[cur.kind], text: t, url: x }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(t + ' ' + x); u.toast('Đã chép link. Dán vào Zalo hay Messenger để gửi nhé.'); } catch (e) { u.ask(x, 'Đóng', function () {}); }
   }
