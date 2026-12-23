@@ -621,7 +621,7 @@ function submitSurvey(f){const s=S.surveys.find(x=>x.id===arg);const ao=t('attn_
  const sg=ans.filter(([i])=>s.qs[i].type==='single');const agree=sg.filter(([i,v])=>{const a=s.agg[i];return a[v]===Math.max(...a)}).length;if(sg.length&&agree/sg.length>=.5){tr.agree++;d+=2}
  tr.s=Math.max(0,Math.min(100,tr.s+d));const lv=level(old);const pts=Math.round(s.points*lv[2]);
  if(attnOk&&lv[1]!=='low'||attnOk)addPts(pts,{vi:I18N.vi.h_survey.replace('{x}',L(s.title)),en:I18N.en.h_survey.replace('{x}',L(s.title))});
- save();go('res',s.id);modal(`<!--PU-01--><h2 style="margin-top:0">${attnOk?'🎉':''}</h2><p>${esc(attnOk?t('thanks',{n:pts}):t('attn_fail'))}</p>${tooFast?`<p class="mut">${t('tr_tooFast')}</p>`:''}<p class="mut">${t('tr_up',{d:old,n:tr.s})} · ${t('tr_lv_'+level(tr.s)[1])}</p><button class="btn" data-close>${t('close')}</button>`)}
+ save();go('res',s.id);modal(`<!--PU-01--><h2 style="margin-top:0">${attnOk?'🎉':''}</h2><p>${esc(attnOk?t('thanks',{n:pts}):t('attn_fail'))}</p>${tooFast?`<p class="mut">${t('tr_tooFast')}</p>`:''}<button class="btn" data-close>${t('close')}</button>`)}
 
 const bars=(labels,counts,pred)=>{const tot=counts.reduce((a,b)=>a+b,0)||1;return labels.map((l,j)=>`<div class="bar"><div class="t"><span>${esc(l)}</span><b>${pred?`<span class="mut" style="font-weight:500">${t('pr_ai',{n:Math.round(pred[j]*100)})} · </span>`:''}${Math.round(counts[j]/tot*100)}% · ${num(counts[j])}</b></div><div class="k"><i style="width:${counts[j]/tot*100}%"></i>${pred?`<u style="left:${pred[j]*100}%"></u>`:''}</div></div>`).join('')};
 function resLive(s){return `<p class="mut"><span class="pill ${s.got<s.want&&s.owner==='me'?'r':'g'}">${s.owner==='me'&&s.got<s.want?t('live'):t('total_resp',{n:num(s.got)})}</span> ${t('responses',{a:num(s.got),b:num(s.want)})}</p><div class="prog"><i style="width:${Math.min(100,s.got/s.want*100)}%"></i></div>`+
@@ -4526,25 +4526,21 @@ V.home=()=>{const h=new Date().getHours(),nm=pfName()||S.user.name||'',fd=fDay()
  const famS=F.fid?(F.role==='parent'?(F.name||t('fm_home_def')):(()=>{const st=fState(fd);return (F.name||t('fm_home_def'))+' · '+(st==='ok'?'💚':st==='wait'?'⏳':st?'❗':'')})()):t('rg_f_s0');
  const sub={f:famS,c:cc?t('rg_c_s',{x:cc.name,n:cc.ps.length}):t('rg_c_s0'),b:B.length?t('rg_b_s',{n:B.length}):t('rg_b_s0'),w:T.length?t('rg_w_s',{n:T.length,x:T.map(x=>x.name).join(', ')}):t('rg_w_s0')};
  return `<div class="rghi"><h1>${t(h<11?'rg_hi_m':h<18?'rg_hi_a':'rg_hi_e')}${nm?', '+esc(nm):''}</h1><p class="mut" style="margin:0">${esc(dt)}${esc(lu)}</p></div>
- <section class="rgtoday" aria-label="${esc(t('rg_today'))}"><h2>☀️ ${t('rg_today')}</h2>${td.length?show.map(x=>`<button class="rgt${x.warn?' warn':''}" ${x.go} style="--rc:${RG[x.r].c}"><span class="ic">${x.ic}</span><span class="tx">${esc(x.x)}${x.w?`<small>${esc(x.w)}</small>`:''}</span><i>${esc(t('rg_'+x.r))}</i></button>`).join('')+(td.length>5?`<button class="lnk" data-rgmore>${rgMore?t('rg_today_less'):t('rg_today_more',{n:td.length-5})}</button>`:''):`<p class="mut">${t('rg_today_none')}</p>`}</section>
- <h2>${t('rg_rings')}</h2><p class="mut" style="margin-top:-4px">${t('rg_rings_s')}</p>${rgSvg()}
- <div class="rgcards"><button class="rgcard wide" data-go="self" style="--rc:${RG.s.c}"><span class="ic">${RG.s.ic}</span><span><b>${t('rg_s')}</b><small>${esc(slfSub())}</small></span></button>${['f','c','b','w'].map(k=>`<button class="rgcard" ${rgGo[k]} style="--rc:${RG[k].c}"><span class="ic">${RG[k].ic}</span><b>${t('rg_'+k)}</b><small>${esc(sub[k])}</small></button>`).join('')}<button class="rgcard wide" data-go="dream" data-arg="g" style="--rc:${RG.g.c}"><span class="ic">${RG.g.ic}</span><span><b>${t('rg_g')}</b><small>${t('rg_g_s')}</small></span></button></div>
- <h2>${t('rg_together')}</h2><div class="rgtools">${F.fid?`<button data-go="vcall" data-arg="f"><span>📹</span>${t('rg_call_f')}</button>`:''}<button data-go="more"><span>🧰</span>${t('rg_all')}</button></div>`};
+ <section class="rgtoday" aria-label="${esc(t('rg_today'))}"><h2>☀️ ${t('rg_today')}</h2>${td.length?show.map(x=>`<button class="rgt${x.warn?' warn':''}" ${x.go} style="--rc:${RG[x.r].c}"><span class="ic">${x.ic}</span><span class="tx">${esc(x.x)}${x.w?`<small>${esc(x.w)}</small>`:''}</span><i>${esc(t('rg_'+x.r))}</i></button>`).join('')+(td.length>5?`<button class="lnk" data-rgmore>${rgMore?t('rg_today_less'):t('rg_today_more',{n:td.length-5})}</button>`:''):`<p class="mut">${t('rg_today_none')}</p>`}</section>`};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-rgmore]');if(!el)return;rgMore=!rgMore;render()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.rgsvg g[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 /* MH-55 Thêm: mọi tiện ích dùng chung, tên mỗi nút trùng tên màn hình nó mở */
 V.more=()=>{const it=(go,ic,k,c)=>`<button class="motile" ${go}><span class="ic" style="background:${c}">${ic}</span><b>${t(k)}</b><small>${t(k+'_s')}</small></button>`;
  const tl=(go,ic,n,s,c)=>`<button class="motile" ${go}><span class="ic" style="background:${c}">${ic}</span><b>${n}</b><small>${s}</small></button>`;
  return `<h1>🧰 ${t('mo_t')}</h1><p class="mut">${t('mo_s')}</p>
- <h2>${t('mo_g1')}</h2><div class="motiles">${tl('data-qkopen','⚡',t('qk'),t('qk_hero_s'),'#fde8d7')}${tl('data-go="picker"','🎡',t('tool_picker'),t('tool_picker_s'),'#e6f1ee')}${tl('data-go="quick"','👗',t('tool_quick'),t('tool_quick_s'),'#fbe4ea')}${it('data-go="friends"','💬','mo_fr','#e5edf7')}</div>
- <h2>${t('mo_g2')}</h2><div class="motiles">${it('data-go="sv"','📝','mo_sv','#fff2cc')}${it('data-go="create"','➕','mo_create','#e6f1ee')}${it('data-go="rewards"','🎁','mo_rw','#fde8d7')}${tl('data-go="teach"','🍎',t('tc'),t('tc_hero_s'),'#e3f3ef')}</div>
- <h2>${t('mo_g3')}</h2><div class="motiles">${tl('data-go="rent"','🧳',t('tool_rent'),t('tool_rent_s'),'#efe7f8')}${it('data-go="shop"','🛍️','mo_shop','#fbe4ea')}</div>
- <h2>${t('mo_g4')}</h2><div class="motiles">${it('data-go="self"','🌱','rg_s','#e3f1e6')}${it('data-go="me"','🙂','mo_me','#f3ede4')}</div>`};
+ <h2>${t('mo_g1')}</h2><div class="motiles">${it('data-go="hoi"','🙋','ho_t','#fff2cc')}${tl('data-go="picker"','🎡',t('tool_picker'),t('tool_picker_s'),'#e6f1ee')}${it('data-go="friends"','💬','mo_fr','#e5edf7')}</div>
+ <h2>${t('mo_g3')}</h2><div class="motiles">${it('data-go="shop"','🛍️','mo_shop','#fbe4ea')}${tl('data-go="teach"','🍎',t('tc'),t('tc_hero_s'),'#e3f3ef')}</div>
+ <h2>${t('mo_g4')}</h2><div class="motiles">${it('data-go="me"','🙂','mo_me','#f3ede4')}</div>`};
 /* Tiện ích chung mở ngay trong từng vòng (lối tắt, không trùng màn hình) */
 const rgStrip=k=>{const b=(go,ic,x)=>`<button ${go}><span>${ic}</span>${x}</button>`;
  const L_={f:[b('data-qkopen','⚡',t('rg_qk_f')),b('data-go="picker"','🎡',t('rg_pick_f')),FM().fid?b('data-go="vcall" data-arg="f"','📹',t('rg_call_f')):''],
   c:[b('data-qkopen','⚡',t('rg_qk_c')),b('data-go="picker"','🎡',t('rg_pick_c'))],
-  b:[b('data-go="angi" data-arg="b"','🍜',t('rt_eat')),b('data-go="picker"','🎡',t('rg_pick_b')),b('data-go="rent"','🧳',t('rg_rent_b'))],
+  b:[b('data-go="angi" data-arg="b"','🍜',t('rt_eat')),b('data-go="picker"','🎡',t('rg_pick_b'))],
   w:[b('data-go="angi" data-arg="w"','🍜',t('rt_lunch')),b('data-qkopen','⚡',t('rg_qk_w'))]}[k];
  return `<h2>${t('rg_tools')}</h2><div class="rgtools"><button class="dmbtn" data-go="dream" data-arg="${k}"><span>✨</span>${t('dm_'+k)}</button>${L_.join('')}</div>`};
 [['famp','f'],['famc','f'],['clan','c'],['bf','b'],['co','w']].forEach(([v,k])=>{const _v=V[v];V[v]=()=>{const h=_v();return /data-(fcreate|clcreate|conew)\b/.test(h)?h:h+rgStrip(k)}});
@@ -7595,6 +7591,88 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rtmore]');
 /* Ghi lại màn đã mở (cho nhiệm vụ game "Gọi sao cho đúng", "Chủ đề sáng tạo", "Bình chọn ăn trưa") */
 {const _r=render;render=function(){_r();try{const k='yk-seen',o=JSON.parse(localStorage.getItem(k)||'{}');if(!o[view]){o[view]=Date.now();localStorage.setItem(k,JSON.stringify(o))}}catch(e){}}}
 Object.assign(I18N.vi,{rt_more:'Thêm {n} tiện ích',rt_less:'Thu gọn'});Object.assign(I18N.en,{rt_more:'{n} more tools',rt_less:'Show less'});
+/* ===== Gộp phần (người dùng chốt 24/12/2026): thanh dưới còn 5 mục Trang chủ, Cho & nhận, Người thân, Bản thân, Thêm.
+ Bốn vòng Gia đình, Họ hàng, Bạn thân, Đồng nghiệp nằm trong Người thân; Thế giới nằm trong Cho & nhận; các mục hỏi và khảo sát gộp thành Hỏi ý kiến (trong Thêm);
+ Thuê đồ mở từ "Tôi cần". Điểm, ví, đổi quà mẫu và các con số tự sinh ở Thế giới không hiện nữa (dữ liệu cũ trên máy vẫn giữ). Vàng của game không đổi. */
+Object.assign(I18N.vi,{nv_h:'Trang chủ',nv_cn:'Cho & nhận',nv_p:'Người thân',nv_p_s:'Chọn một vòng để vào.',nv_people:'Danh sách người thân',nv_people_s:'Mời, chấp nhận kết nối, xem ai ở vòng nào',
+ cn_mine:'Tin của tôi',cn_mine_s:'Món đang cho, điều đang cần, người đã nhắn',cn_bulk:'Dọn nhà cuối năm',cn_bulk_s:'Chọn nhiều ảnh, đăng cả loạt một lượt',
+ cn_world:'Lan truyền điều tốt',cn_world_s:'Cho đi không chỉ là đồ vật: một nụ cười, một việc tốt cũng là cho.',cn_dream:'Ước mơ cho thế giới',cn_dream_s:'Viết ước mơ lớn và việc nhỏ góp phần',cn_ctt:'Chủ đề sáng tạo',cn_ctt_s:'Đọc và chia sẻ cách làm: nấu ăn, học tập, nuôi con…',cn_fut:'Gửi tương lai cho thế giới',cn_fut_s:'Viết thông điệp, hẹn năm mở',
+ ho_t:'Hỏi ý kiến',ho_t_s:'Hỏi nhanh, hỏi chọn đồ, làm và tạo khảo sát',ho_qk_s:'Một câu hỏi, gửi bạn bè hoặc hỏi mọi người',ho_out:'Hỏi chọn đồ bằng ảnh',ho_out_s:'Đăng 2 đến 3 ảnh, nhờ chọn giúp',ho_sv:'Trả lời khảo sát',ho_sv_s:'Góp ý kiến cho cửa hàng, thương hiệu',
+ sample:'🧪 Bản xem thử: người, bài đăng và con số ở đây là mẫu, chưa phải người dùng thật.',mo_g1:'Hỏi & chọn cùng nhau',mo_g3:'Tiện ích khác',
+ hero_t:'Trả lời khảo sát',earn:'Chưa trả lời',thanks:'Cảm ơn bạn đã trả lời!',attn_fail:'Bạn trả lời sai câu kiểm tra nên lần này không được tính.',voted:'Đã bình chọn. Cảm ơn bạn!',fast:'Trả lời nhanh giúp người hỏi nhé',
+ tr_tooFast:'Bạn trả lời hơi nhanh, lần sau đọc kỹ hơn nhé.',pay_publish:'Đăng khảo sát',qp_pay:'Hỏi người thật',demo_pay:'',wallet:'',r_done_s:'{o} sẽ xác nhận trong ít phút.',r_dep_back:'Đã hoàn cọc {x}',r_cancelled:'Đã huỷ và hoàn {x}',r_thanks:'Cảm ơn bạn!',
+ ci_btn:'Điểm danh',ci_hint:'Ghé mỗi ngày một chút.',dq_done:'{n} người đã trả lời',gr_ch_s:'Cả nhóm cùng trả lời đủ {g} khảo sát',gr_ch_ok:'Hoàn thành! Cả nhóm giỏi quá',ref_t:'Mời bạn bè',ref_s:'Gửi mã này cho bạn bè để cùng dùng Ýkiến.',ref_got:'Đã ghi nhận lời mời',ref_big:'Bạn đã mời đủ 5 người!',
+ gu_cta:'Tải Ýkiến để xem kết quả',qk_pub_note:'Câu hỏi hiện ở mục "Mọi người đang hỏi".',qk_link:'{n} người trả lời qua link của bạn',qk_guest_pts:'Một người bạn vừa trả lời qua link',qk_ans_pts:'Chưa trả lời',qg_gift:'{x} mời bạn dùng Ýkiến',qg_install:'Người chưa có app chỉ trả lời và bình luận một lần. Cài app (miễn phí) để tự hỏi bạn bè.',
+ mo_me_s:'Tên, nơi ở, bài của tôi, cài đặt',mo_sv:'Khảo sát',sv_t:'Khảo sát',rt_sv:'Khảo sát',rd_rt_sv:'Trả lời khảo sát để góp ý cho cửa hàng, thương hiệu.',rd_rt_me:'Tên, nơi ở, bài của tôi và cài đặt tài khoản.',
+ wd_shared:'🌏 Đã chia sẻ ẩn danh',wd_shared_n:'🌏 Đã chia sẻ, hiện tên',wd_named_more:'Những người khác chọn ẩn danh',tg_chain_inb:'Làm một việc tốt, rồi chuyền cho 3 người',mo_fr_s:'Câu hỏi mỗi ngày, nhóm chat',tg_map_c:'Gửi một ảnh cười, thành một chấm sáng trên quả địa cầu',tg_city_s:'Nụ cười ở {x}',tg_day_ws:'Xếp từ bình minh tới đêm, từ đông sang tây.'});
+Object.assign(I18N.en,{nv_h:'Home',nv_cn:'Give & get',nv_p:'My people',nv_p_s:'Pick a circle to step in.',nv_people:'My connections',nv_people_s:'Invite, accept, see who is in which circle',
+ cn_mine:'My posts',cn_mine_s:'What I give, what I need, who wrote to me',cn_bulk:'Year-end clear-out',cn_bulk_s:'Pick many photos, post them all at once',
+ cn_world:'Spread good things',cn_world_s:'Giving is more than things: a smile or a good deed counts too.',cn_dream:'Dreams for the world',cn_dream_s:'Write a big dream and the small steps',cn_ctt:'Creative topics',cn_ctt_s:'Read and share how-tos: cooking, study, parenting…',cn_fut:'A letter to the future world',cn_fut_s:'Write a message and choose when it opens',
+ ho_t:'Ask for opinions',ho_t_s:'Quick asks, outfit photos, surveys',ho_qk_s:'One question, to friends or everyone',ho_out:'Outfit photo poll',ho_out_s:'Post 2 or 3 photos and let people pick',ho_sv:'Answer surveys',ho_sv_s:'Give feedback to shops and brands',
+ sample:'🧪 Preview: the people, posts and numbers here are samples, not real users.',mo_g1:'Ask & choose together',mo_g3:'Other tools',
+ hero_t:'Answer surveys',earn:'Not answered',thanks:'Thank you for answering!',attn_fail:'The check question was answered wrong, so this one was not counted.',voted:'Voted. Thank you!',fast:'A quick answer helps a lot',
+ tr_tooFast:'That was very fast. Please read more carefully next time.',pay_publish:'Publish survey',qp_pay:'Ask real people',demo_pay:'',wallet:'',r_done_s:'{o} will confirm in a few minutes.',r_dep_back:'Deposit {x} refunded',r_cancelled:'Cancelled, {x} refunded',r_thanks:'Thanks!',
+ ci_btn:'Check in',ci_hint:'Drop by a little every day.',dq_done:'{n} people answered',gr_ch_s:'Answer {g} surveys together',gr_ch_ok:'Done! Great teamwork',ref_t:'Invite friends',ref_s:'Send this code to friends to use Ykien together.',ref_got:'Invite counted',ref_big:'You invited 5 friends!',
+ gu_cta:'Get Ykien to see the results',qk_pub_note:'Shows in "People are asking".',qk_link:'{n} people answered via your link',qk_guest_pts:'A friend just answered via your link',qk_ans_pts:'Not answered',qg_gift:'{x} invites you to Ykien',qg_install:'Without the app you can answer and comment once. Get the free app to ask your friends.',
+ mo_me_s:'Name, city, my posts, settings',mo_sv:'Surveys',sv_t:'Surveys',rt_sv:'Surveys',rd_rt_sv:'Answer surveys to help shops and brands.',rd_rt_me:'Name, city, my posts and account settings.',
+ wd_shared:'🌏 Shared anonymously',wd_shared_n:'🌏 Shared with my name',wd_named_more:'Others chose to stay anonymous',tg_chain_inb:'Do a good deed, then pass it to 3 people',mo_fr_s:'Question of the day, group chats',tg_map_c:'Send a smile and it lights up on the globe',tg_city_s:'Smiles in {x}',tg_day_ws:'From sunrise to night, east to west.'});
+['vi','en'].forEach(k=>{I18N[k].qg_f=I18N[k].qg_f.filter((x,i)=>i!==2)});
+SCR.home=['MH-01','Trang chủ','Home'];SCR.nguoithan=['MH-95','Người thân · 4 vòng quan hệ','My people · 4 circles'];SCR.chonhan=['MH-96','Cho & nhận','Give & get'];SCR.hoi=['MH-97','Hỏi ý kiến','Ask for opinions'];SCR.sv=['MH-56','Khảo sát','Surveys'];SCR.me=['MH-19','Tài khoản','Account'];
+SCR_NOARG.push('nguoithan','chonhan','hoi');
+document.head.insertAdjacentHTML('beforeend',`<style>
+nav{grid-template-columns:repeat(5,minmax(0,1fr))}nav button{font-size:12.5px;letter-spacing:0}
+:root[data-ring=cn]{--co:#2f7a4a;--co2:light-dark(#e6f3ea,#1d3125)}
+.rsw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:-4px 0 12px}.rsw button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;min-height:54px;padding:5px 2px;font-family:inherit;font-weight:700;font-size:12.5px;line-height:1.15;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.rsw button span{font-size:19px;line-height:1}.rsw button.on{background:color-mix(in srgb,var(--rc) 14%,var(--bg));border-color:var(--rc);color:light-dark(var(--rc),#fff)}.rsw~.rband,html.tvm .rsw{display:none!important}
+.smp{background:#fff4cf;color:#5a4200;border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:14px;line-height:1.4}
+.durs label span{display:none}
+/* Hai nút nổi không đè lên thanh quảng cáo */
+html.ykwide body.hasad #mxFab{bottom:76px}@media (orientation:portrait){html.ykwide body.hasad #mxFab{bottom:calc(148px + env(safe-area-inset-bottom))}}
+.motiles>.motile:last-child:nth-child(odd){grid-column:1/-1;min-height:0}
+</style>`);
+/* Điểm và ví mẫu: ẩn hết chỗ hiện, đăng khảo sát và hỏi gấp miễn phí */
+addPts=()=>{};priceOf=(_p=>d=>{const c=_p(d);return {...c,total:0,pts:0}})(priceOf);
+for(const k in DUR)DUR[k]=0;for(const k in AUD)AUD[k]=0;
+{const _c=V.create;V.create=()=>_c().replace(/<div class="box"><b>[^<]*<\/b><div id="price">[\s\S]*?<\/div><\/div>(?=<button class="btn" data-publish>)/,'<div id="price" hidden></div>')}
+{const _q=V.quick;V.quick=()=>_q().replace(/<span class="pill">\+5–10[^<]*<\/span>/g,'')}
+{const _s=V.survey;V.survey=()=>_s().replace(/<p><span class="pill">[^<]*<\/span> <span class="mut">[^<]*· ([^<]*)<\/span><\/p>/,'<p class="mut">$1</p>')}
+{const _s=V.sv;V.sv=()=>_s().replace(/<text x="82"[^>]*>\+P<\/text>/,'<text x="82" y="86" text-anchor="middle" font-size="22" fill="#1d1a2b">✓</text>')}
+{const _m=V.me,cut=(h,a,b)=>{const i=h.indexOf(a),j=i<0?-1:h.indexOf(b,i+1);return i<0||j<0?h:h.slice(0,i)+h.slice(j)};
+ V.me=()=>cut(cut(_m(),'<div class="box"><div class="mut">','<button class="qkhero"'),'<h2>'+t('pts_hist')+'</h2>','<h2>🏷')}
+/* Nhóm chat: bỏ điểm danh lấy điểm và bảng xếp hạng mẫu (app không xếp hạng) */
+{const _f=V.friends;V.friends=()=>{let h=_f();const a=h.indexOf('<div class="box"'),b=h.indexOf('<div class="ai">',a);if(a>=0&&b>a)h=h.slice(0,a)+h.slice(b);const c=h.lastIndexOf('<h2>'+t('lb_t'));return c<0?h:h.slice(0,c)}}
+rgGo.g='data-go="chonhan"';{const _s=rgSvg;rgSvg=()=>_s().replace('data-go="dream" data-arg="g"',rgGo.g)}
+V.rewards=()=>V.me();
+/* Số tự sinh ở Thế giới: chỉ còn chủ đề ước mơ, không đếm người */
+wdPanel=()=>{const mine=[...new Set(wdMine().map(x=>x.wd))],row=k=>`<div class="wdrow"><span><b>${esc(wdN(k))}</b>${mine.includes(k)?`<small>💚 ${t('wd_you')}</small>`:''}<button class="lnk" style="font-size:13.5px" data-go="wdh" data-arg="${k}">💡 ${t('wh_t')}</button></span></div>`;
+ return `<section class="sfbox"><h2>🌏 ${t('wd_top')}</h2>${WD.filter(w=>w[0]!=='other').slice(0,10).map(w=>row(w[0])).join('')}</section>`};
+{const _d=V.dream;V.dream=()=>{const h=_d();return drSc==='g'?h.replace(/<h1>[\s\S]*?<h2 class="tgh2">[^<]*<\/h2>/,()=>`<h1>🌏 ${t('cn_dream')}</h1>`):h}}
+{const _m=V.tgmap;V.tgmap=()=>_m().replace(/<div class="tgcnt">[\s\S]*?<\/div>/,()=>`<p class="mut" style="text-align:center">${t('tg_drag')}</p>`)}
+/* Ba màn mới */
+V.nguoithan=()=>{const F=FM(),cl=CLS().list,cc=cl.find(x=>x.id===CLS().cur)||cl[0],B=BF().list,T=CO().teams;
+ const sub={f:F.fid?(F.name||t('fm_home_def')):t('rg_f_s0'),c:cc?t('rg_c_s',{x:cc.name,n:cc.ps.length}):t('rg_c_s0'),b:B.length?t('rg_b_s',{n:B.length}):t('rg_b_s0'),w:T.length?t('rg_w_s',{n:T.length,x:T.map(x=>x.name).join(', ')}):t('rg_w_s0')};
+ return `<h1>👥 ${t('nv_p')}</h1><p class="mut">${t('nv_p_s')}</p><div class="rgcards">${['f','c','b','w'].map(k=>`<button class="rgcard" ${rgGo[k]} style="--rc:${RG[k].c}"><span class="ic">${RG[k].ic}</span><b>${t('rg_'+k)}</b><small>${esc(sub[k])}</small></button>`).join('')}<button class="rgcard wide" data-mx="people" style="--rc:#4a3b32"><span class="ic">🤝</span><span><b>${t('nv_people')}</b><small>${t('nv_people_s')}</small></span></button></div>
+ <h2>${t('rg_rings')}</h2><p class="mut" style="margin-top:-4px">${t('rg_rings_s')}</p>${rgSvg()}`};
+const gpTile=(go,ic,k,c,s)=>`<button class="motile" ${go}><span class="ic" style="background:${c}">${ic}</span><b>${t(k)}</b><small>${t(s||k+'_s')}</small></button>`;
+/* Khối hai nút to và dải món đang cho do cho-nhan.js thêm vào đầu màn này */
+V.chonhan=()=>`<div class="motiles">${gpTile('data-cn-mine','📋','cn_mine','#e6f1ee')}${gpTile('data-cn-bulk','🧹','cn_bulk','#fff2cc')}</div>
+ ${tgEntry().replace(/<h2>[\s\S]*?<\/p>/,()=>`<h2>✨ ${t('cn_world')}</h2><p class="mut" style="margin-top:0">${t('cn_world_s')}</p>`)}
+ <div class="motiles">${gpTile('data-go="dream" data-arg="g"','🌏','cn_dream','#e5edf7')}${gpTile('data-go="ctt" data-arg="explore"','🎨','cn_ctt','#fbe4ea')}${gpTile('data-ht="c:world"','💌','cn_fut','#fde8d7')}</div>`;
+V.hoi=()=>`<h1>🙋 ${t('ho_t')}</h1><div class="motiles">${gpTile('data-qkopen','⚡','qk','#fde8d7','ho_qk_s')}${gpTile('data-go="quick"','👗','ho_out','#fbe4ea')}${gpTile('data-go="sv"','📝','ho_sv','#fff2cc')}${gpTile('data-go="create"','➕','mo_create','#e6f1ee')}</div>`;
+/* Thanh dưới */
+const NV={h:['data-go="home"','#4a3b32','nv_h','<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'],cn:['data-go="chonhan"','#2f7a4a','nv_cn','<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>'],p:['data-go="nguoithan"','#b23a2c','nv_p',RG_ICON.b],s:['data-go="self"',RG.s.c,'rg_s',RG_ICON.s],m:['data-go="more"',RG.m.c,'nav_more',RG_ICON.m]};
+const navOf=()=>{const r=ringOf();return view==='nguoithan'||['f','c','b','w'].includes(r)?'p':r==='g'||['chonhan','ctt','ctme','ctnew','rent','ritem','rnew','rmine'].includes(view)?'cn':r==='s'||r==='m'?r:'h'};
+{const _n=renderNav;renderNav=function(){_n();const on=navOf();if(view==='nguoithan')document.documentElement.dataset.ring='p';if(view==='chonhan')document.documentElement.dataset.ring='cn';
+ $('#nav').innerHTML=Object.keys(NV).map(k=>`<button ${NV[k][0]} class="${k===on?'on':''}" style="--rc:${NV[k][1]}" ${k===on?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NV[k][3]}</svg>${t(NV[k][2])}</button>`).join('');
+ document.querySelectorAll('#hdr .chip.y,#hdr>span>[data-go="home"],#hdr>span>[data-go="self"]').forEach(x=>x.remove())}}
+/* Đầu mỗi vòng: chuyển nhanh giữa 4 vòng; màn còn dữ liệu mẫu thì nói rõ */
+const SAMPLE=['sv','survey','res','quick','poll','qa','rent','ritem','tgmap','tgchain','tgday','wdh','ctt','friends','group'];
+{const _r=render;render=function(){_r();const m=$('#main'),r=ringOf();if(!m)return;
+ if(['f','c','b','w'].includes(r))m.insertAdjacentHTML('afterbegin',`<div class="rsw" role="navigation" aria-label="${esc(t('nv_p'))}">${['f','c','b','w'].map(k=>`<button ${rgGo[k]} class="${k===r?'on':''}" style="--rc:${RG[k].c}" ${k===r?'aria-current="page"':''}><span>${RG[k].ic}</span>${t('rg_'+k)}</button>`).join('')}</div>`);
+ if(SAMPLE.includes(view)){const h1=m.querySelector('h1'),h=h1&&h1.closest('.hero')||h1;if(h)h.insertAdjacentHTML(h===h1?'afterend':'beforebegin',`<p class="smp" role="note">${t('sample')}</p>`)}
+ $('#fab')?.classList.remove('on'); /* Hỏi nhanh đã nằm trong Hỏi ý kiến, nút nổi này từng đè lên Tôi cần */
+ if(S.user.wallet<1e8)S.user.wallet=1e9}}
+RTF.b=RTF.b.filter(x=>x[2]!=='rt_rent');RTF.g=RTF.g.filter(x=>x[2]!=='rt_sv');
 /* cầu nối cho gia-dinh-chung.js (dữ liệu nhóm gia đình trên máy chủ) */
 /* cầu nối cho an-gi.js (Trưa nay / Tối nay ăn gì?) */
 function mlSlot(sl,fn){const F=HH(),d=hhToday(),o=mlMenu(d),m={...(o||{}),id:o?o.id:'mn'+d.replace(/-/g,''),d};m[sl]=fn(String(m[sl]||'').split(/\s*,\s*/).filter(Boolean)).join(', ').slice(0,200);m.by=hhMe();m.at=Date.now();hhPut('menu',m)}

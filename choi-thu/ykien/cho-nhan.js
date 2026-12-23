@@ -48,7 +48,7 @@
     'Người muốn nhận': 'People who asked', 'Người muốn giúp': 'People offering help', 'Chưa có ai nhắn. Chia sẻ tin để nhiều người thấy hơn nhé.': 'No one yet. Share it so more people see it.', '📞 Cho xem số': '📞 Share number', 'Thôi cho xem số': 'Hide number', '✅ Chọn người này': '✅ Choose', 'Bỏ chọn': 'Undo', '🤝 Đã trao xong': '🤝 Handed over', '🤝 Đã nhận xong': '🤝 Received', 'Từ chối': 'Decline',
     'Cho {x} xem số điện thoại của bạn?': 'Share your phone number with {x}?', 'Đã từ chối': 'Declined', 'Đã xong 💚': 'Done 💚', 'Sửa': 'Edit', 'Xóa tin': 'Delete', 'Khép tin lại': 'Close', 'Mở lại': 'Reopen', 'Xóa tin này?': 'Delete this post?', '🚩 Báo cáo': '🚩 Report', 'Báo cáo tin này là lừa đảo hoặc không phù hợp?': 'Report this as a scam or inappropriate?', 'Đã báo cáo, bạn sẽ không thấy tin này nữa': 'Reported. You will not see it again',
     'Tôi đang cho': 'I am giving', 'Tôi đang cần': 'I need', 'Tôi đã nhắn': 'I asked about', '💚 Những điều tôi đã cho': '💚 What I have given', 'Chưa có gì ở đây. Bắt đầu bằng một món bạn không dùng nữa nhé.': 'Nothing yet. Start with one thing you no longer use.', '{n} người nhắn': '{n} asked', 'Có lỗi, bạn thử lại nhé': 'Something went wrong, please try again',
-    'Xem hết': 'See all', 'Đồ dùng, thời gian, kinh nghiệm sống': 'Things, time, life experience', 'Tìm thứ có người đang cho, miễn phí': 'Find what others are giving, free',
+    'Xem hết': 'See all', '🧳 Chỉ cần dùng vài ngày? Thuê đồ': '🧳 Only need it for a few days? Rent it', 'Đồ dùng, thời gian, kinh nghiệm sống': 'Things, time, life experience', 'Tìm thứ có người đang cho, miễn phí': 'Find what others are giving, free',
     'Tin cho nhận': 'Giving', 'Sửa tin': 'Edit post', 'Đã lưu': 'Saved', '📋 Xem tin này': '📋 See the post'
   };
   function lang() { return Y.S && Y.S.lang && Y.S.lang !== 'vi' ? 'en' : 'vi'; }
@@ -113,7 +113,7 @@
     var tiles = Object.keys(KIND).map(function (k) { return '<button class="cn-tile" data-cn-new="' + side + ':' + k + '"><i>' + KIND[k].ic + '</i><span><b>' + L(KIND[k].n) + '</b><small>' + L(KIND[k].s) + '</small></span></button>'; }).join('');
     var b = sheet((giving
       ? hero('Cho đi là còn mãi', 'Thứ bạn không dùng nữa, có người đang cần. Cho đi một món, bớt đi một túi rác.') + '<h4 class="mx-h4">' + L('Bạn cho được gì hôm nay?') + '</h4><div class="cn-tiles">' + tiles + '<button class="cn-tile cn-bulk" data-cn-bulk><i>🧹</i><span><b>' + L('Dọn nhà cuối năm') + '</b><small>' + L('Chọn nhiều ảnh, đăng cả loạt một lượt') + '</small></span></button></div>'
-      : hero('Cho đi là còn mãi', 'Cần gì cứ nói, có người đang muốn cho. Mọi thứ ở đây đều miễn phí.') + '<button class="mx-btn cn-wide" data-cn-pick>' + L('✍️ Đăng điều tôi cần') + '</button><p class="mx-mut mx-small">' + L('🔔 Đăng rồi thì khi có người ở gần cho món hợp, app báo bạn ngay.') + '</p>') +
+      : hero('Cho đi là còn mãi', 'Cần gì cứ nói, có người đang muốn cho. Mọi thứ ở đây đều miễn phí.') + '<button class="mx-btn cn-wide" data-cn-pick>' + L('✍️ Đăng điều tôi cần') + '</button><p class="mx-mut mx-small">' + L('🔔 Đăng rồi thì khi có người ở gần cho món hợp, app báo bạn ngay.') + '</p><button class="mx-lnk" data-cn-rent>' + L('🧳 Chỉ cần dùng vài ngày? Thuê đồ') + '</button><br>') +
       (A.token() ? '<button class="mx-lnk" data-cn-mine>' + L('📋 Tin của tôi') + '</button>' : '') +
       '<h4 class="mx-h4">' + L(giving ? '🙋 Có người đang cần' : '🎁 Đang có người cho') + '</h4>' +
       '<div class="cn-loc"><select id="cnLoc" aria-label="' + esc(L('Ở đâu?')) + '">' + placeOpts(place(), 'Mọi nơi') + '</select><button class="mx-btn sm ghost" id="cnGeo">' + L('📍 Vị trí của tôi') + '</button></div>' +
@@ -125,6 +125,7 @@
     $('#cnGeo', b).onclick = function () { locate(function (n) { if ($('#cnLoc', b)) { $('#cnLoc', b).value = n; load(); } }); };
     b.querySelectorAll('[data-cn-k]').forEach(function (x) { x.onclick = function () { f.kind = x.dataset.cnK; b.querySelectorAll('[data-cn-k]').forEach(function (y) { y.classList.toggle('on', y === x); }); load(); }; });
     var q = $('#cnQ', b), qt = 0; if (q) q.oninput = function () { f.q = q.value.trim(); clearTimeout(qt); qt = setTimeout(load, 350); };
+    var rt = $('[data-cn-rent]', b); if (rt) rt.onclick = function () { X.close(); Y.go('rent'); };
     var pk = $('[data-cn-pick]', b); if (pk) pk.onclick = function () { openPick(); };
     load();
   }
@@ -428,6 +429,8 @@
   A.on(function () { topAt = 0; });
   var _home = Y.V.home;
   Y.V.home = function () { setTimeout(loadTop, 0); return topHtml() + _home(); };
+  var _cn = Y.V.chonhan;
+  if (_cn) Y.V.chonhan = function () { setTimeout(loadTop, 0); return topHtml() + _cn(); };
   /* Hai nút nổi chỉ hiện khi khối đầu trang chủ không còn trên màn */
   var seen = window.IntersectionObserver && new IntersectionObserver(function (es) { document.documentElement.classList.toggle('cn-attop', es[es.length - 1].isIntersecting); });
   var watched = null;
@@ -444,7 +447,7 @@
     '.cn-th2{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.cn-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.cn-strip::-webkit-scrollbar{display:none}' +
     '.cn-mini{flex:none;width:128px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:0 0 8px;font:inherit;text-align:left;cursor:pointer;overflow:hidden}.cn-mini img,.cn-mini .cn-ph{display:flex;align-items:center;justify-content:center;width:100%;height:92px;object-fit:cover;border-radius:0;font-size:34px;background:var(--bg2)}' +
     '.cn-mini b,.cn-mini small{display:block;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cn-mini b{font-size:14px;margin-top:6px}.cn-mini small{font-size:12px;color:var(--mut)}</style>');
-  watchTop(); if (Y.view === 'home') Y.render();
+  watchTop(); if (Y.view === 'home' || Y.view === 'chonhan') Y.render();
 
   X.backTo.cngive = function () { openSide('give', true); };
   X.backTo.cnneed = function () { openSide('need', true); };

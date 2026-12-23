@@ -1531,8 +1531,9 @@ function svg(){return `<svg viewBox="-260 -260 520 520" aria-label="Các vòng q
 ${RINGS.map(g=>`<text x="0" y="${g.k==='ban'?10:-g.r+30}" text-anchor="middle" font-size="${g.k==='ban'?22:24}" font-weight="800" fill="#fff" style="pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:4px">${g.n}</text>`).join('')}</svg>`}
 // Khung bên phải là CHÍNH app Ýkiến (bản đầy đủ từ GitHub toankkk/ykien-app), chạy trong khung; bấm vòng nào thì app mở đúng vòng đó.
 const YKSRC=INAPP?'../index.html':'ykien/index.html';
-const YKMAP={ban:'data-go="self"',nha:'data-fhome',ho:'data-clhome',ban2:'data-bfhome',dn:'data-cohome',tg:'data-go="dream" data-arg="g"'};
-const YKBACK={s:'ban',f:'nha',c:'ho',b:'ban2',w:'dn',g:'tg'};
+const YKMAP={ban:'data-go="self"',nha:'data-fhome',ho:'data-clhome',ban2:'data-bfhome',dn:'data-cohome',tg:'data-go="chonhan"'};
+const YKBACK={s:'ban',f:'nha',c:'ho',b:'ban2',w:'dn',g:'tg',cn:'tg'};
+const YKTEN={h:'Ýkiến · Trang chủ',cn:'Ýkiến · Cho & nhận',p:'Ýkiến · Người thân',m:'Ýkiến · Thêm'};
 function ykNav(fr,k){try{const w=fr.contentWindow,d=w.document;if(!d||!d.body||typeof w.go!=='function')return false;
  const x=d.createElement('button');x.style.display='none';YKMAP[k].split(' ').forEach(t=>{const i=t.indexOf('=');i<0?x.setAttribute(t,''):x.setAttribute(t.slice(0,i),t.slice(i+2,-1))});
  d.body.appendChild(x);x.click();x.remove();return true}catch(e){return false}}
@@ -1582,11 +1583,11 @@ function full(nav){if(fullEl)return;nativeOri(true);const o=document.createEleme
   Object.assign(o.style,{left:ox+'px',top:oy+'px',width:(rot?vh:vw)+'px',height:(rot?vw:vh)+'px',right:'auto',bottom:'auto',transformOrigin:'0 0',transform:rot?`translateX(${vw}px) rotate(90deg)`:'none'});o.classList.toggle('rot',rot)};
  fit();if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}addEventListener('orientationchange',()=>setTimeout(fit,300));
  const f=o.querySelector('iframe'),k=cur.k,home=nav==='home';let atHome=home;
- const nm=()=>{const g=cur;o.querySelector('.dot').style.display=atHome?'none':'';o.querySelector('.dot').style.background=g.c;o.querySelector('.nm').textContent=atHome?'Ýkiến · Bảng tin':g.n};nm();
+ let ten=home?YKTEN.h:'';const nm=()=>{const g=cur;o.querySelector('.dot').style.display=atHome?'none':'';o.querySelector('.dot').style.background=g.c;o.querySelector('.nm').textContent=atHome?ten:g.n};nm();
  o.addEventListener('click',e=>{const b=e.target.closest('[data-mxo]');if(!b)return;e.stopPropagation();try{f.contentWindow.MXH.open(b.dataset.mxo)}catch(x){}});
  mxBar(o,window.MXHCOUNTS);
  f.addEventListener('load',()=>{ykPrep(f);try{const d=f.contentWindow.document,st=d.createElement('style');st.textContent=YKWIDE;d.head.appendChild(st);try{f.contentWindow.ykWide&&f.contentWindow.ykWide(true)}catch(e){}
-  new MutationObserver(()=>{const r=d.documentElement.dataset.ring,rk=YKBACK[r];atHome=r==='h';if(rk&&rk!==cur.k)cur=RINGS.find(g=>g.k===rk)||cur;nm()}).observe(d.documentElement,{attributes:true,attributeFilter:['data-ring']})}catch(e){}
+  new MutationObserver(()=>{const r=d.documentElement.dataset.ring,rk=YKBACK[r];ten=YKTEN[r]||'';atHome=!!ten;if(rk&&rk!==cur.k)cur=RINGS.find(g=>g.k===rk)||cur;nm()}).observe(d.documentElement,{attributes:true,attributeFilter:['data-ring']})}catch(e){}
   if(home){if(fullEl&&fullEl.mxOpen){const k2=[].concat(fullEl.mxOpen);fullEl.mxOpen=null;setTimeout(()=>{try{f.contentWindow.MXH.open(...k2)}catch(e){}},400)}return}
   if(nav!=null){try{const b=f.contentWindow.document.querySelectorAll('#nav button')[nav];if(b){b.click();return}}catch(e){}}ykNav(f,k)});
  o.addEventListener('click',e=>{if(e.target.closest('[data-ykclose]')||e.target===o)history.state&&history.state.ykfull?history.back():fullClose()});
@@ -1617,7 +1618,7 @@ addEventListener('popstate',()=>{if(fullEl)fullClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fullEl){e.stopImmediatePropagation();history.state&&history.state.ykfull?history.back():fullClose()}},true);
 /* Bấm nút vòng ở thanh dưới của khung nhỏ: mở to đúng nút đó thay vì chuyển trong khung nhỏ */
 function navGrab(fr){try{const d=fr.contentWindow.document;d.addEventListener('click',e=>{const b=e.target.closest('#nav button');if(!b||!e.isTrusted)return;e.preventDefault();e.stopImmediatePropagation();
- const i=[...d.querySelectorAll('#nav button')].indexOf(b),rk=['ban','nha','ho','ban2','dn','tg'][i];if(rk){cur=RINGS.find(g=>g.k===rk)||cur;paint()}full(i)},true)}catch(e){}}
+ const i=[...d.querySelectorAll('#nav button')].indexOf(b),rk=[,'tg',,'ban'][i]; /* thanh dưới Ýkiến: Trang chủ, Cho & nhận, Người thân, Bản thân, Thêm */if(rk){cur=RINGS.find(g=>g.k===rk)||cur;paint()}full(i)},true)}catch(e){}}
 function play(id){
  if(id==='lt'){closePops();return openMode('LIENTIEP')}
  if(id==='sv'){closePops();return Y.open('sv')}
