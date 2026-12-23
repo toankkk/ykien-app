@@ -148,7 +148,7 @@
   async function ensureLinks() { if (!links) links = await A.get('/links'); return links; }
   function linkify(s) {
     return esc(s).replace(/https?:\/\/[^\s<]+/g, function (u) {
-      var lbl = u.indexOf('thach=') > 0 ? L('🎮 Chơi thử thách') : u.indexOf('nhom=') > 0 ? L('🎮 Vào phòng chơi') : u.indexOf('cau=') > 0 ? L('💬 Mở câu này để trả lời') : u;
+      var lbl = u.indexOf('thach=') > 0 ? L('🎮 Chơi thử thách') : u.indexOf('nhom=') > 0 ? L('🎮 Vào phòng chơi') : /cau=|\/ask\/share\//.test(u) ? L('💬 Mở câu này để trả lời') : u;
       return '<a href="' + u + '" target="_top" rel="noopener">' + lbl + '</a>';
     });
   }

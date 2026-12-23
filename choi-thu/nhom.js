@@ -58,7 +58,10 @@
   }
   function base() { return (window.NVD_SERVER || (A && A.base) || 'https://nhanh-va-dung-may-chu.onrender.com').replace(/\/$/, ''); }
   /* Link mời: trong app Android trang chạy ở https://localhost nên phải dùng địa chỉ web */
-  function link(c) { var native = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform(); return (native ? SITE : location.origin + location.pathname.replace(/index\.html$/, '')) + '?choi=1&nhom=' + c + '&tro=' + st.game; }
+  function site() { var native = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform(); return native ? SITE : location.origin + location.pathname.replace(/index\.html$/, ''); }
+  function link(c) { return site() + '?choi=1&nhom=' + c + '&tro=' + st.game; }
+  /* Link gửi ra ngoài: trang moi/<game>.html có ảnh xem trước cho Zalo, Facebook, rồi chuyển về link(c). Thêm game mới thì chạy lại cong-cu/tao-trang-moi.js */
+  function linkOut(c) { return site() + 'moi/' + st.game + '.html?nhom=' + c; }
 
   // ------------------------------------------------------------------ khung
   var ext = null; /* màn khác mượn khung này (hoi-dap.js) */
@@ -219,7 +222,7 @@
     put('#nh-gn', 'Cách chơi ' + g.n); put('#nh-rl', g.r.map(function (x) { return '<li>' + x + '</li>'; }).join(''));
   }
   async function share() {
-    var u = link(st.code), t = 'Vào chơi ' + G[st.game].n + ' cùng mình nhé! Mã phòng ' + st.code;
+    var u = linkOut(st.code), t = 'Vào chơi ' + G[st.game].n + ' cùng mình nhé! Mã phòng ' + st.code;
     if (navigator.share) { try { await navigator.share({ title: G[st.game].n, text: t, url: u }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(t + ' ' + u); toast('Đã chép link. Dán vào Zalo hay Messenger để mời nhé.'); } catch (e) { ask(u, 'Đóng', function () {}); }
   }
