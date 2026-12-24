@@ -220,7 +220,7 @@
       var bt = $('button:not([type])', f) || f.querySelector('.mx-btn:last-child'); M.busy(bt, true);
       try {
         if (old) await A.patch('/capsules/' + old.id, body); else await A.post('/capsules', body);
-        toast(old ? L('Đã lưu') : L('Đã gửi thư 💌')); openList('out');
+        toast(old ? L('Đã lưu') : L('Đã gửi thư 💌')); openList(cir === 'self' ? 'in' : 'out');
       } catch (x) { err(x); M.busy(bt, false); }
     };
   }

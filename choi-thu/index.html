@@ -1568,6 +1568,8 @@ function open(){qbadge();const ri=$('r-info');
 function pick(k){cur=RINGS.find(g=>g.k===k)||cur;paint();if(ready)ykNav(frame,k);full()}
 /* Mở to: nav = số thứ tự nút ở thanh dưới Ýkiến (để mở cả nút "Thêm"); không có thì mở đúng vòng đang chọn */
 let fullEl=null;
+/* Link chia sẻ của Ýkiến (#a-…, #f-…, #h-…, #tv-…): trang ngoài nhận rồi chuyển vào khung Ýkiến đúng một lần */
+const YKHASH=/^#(tv(-[A-Z0-9]+)?|(wck|[aprgjtsfhwb])-.+)$/;let ykHash='';
 /* Bố cục ngang cho khung to: thanh vòng chuyển sang cột dọc bên trái, nội dung dàn rộng như app trên máy tính bảng xoay ngang */
 const YKWIDE=`.app>header{display:none!important}
 @media (orientation:landscape),(min-width:700px){
@@ -1585,7 +1587,7 @@ main{max-width:1180px;margin:0 auto;padding:16px 28px 96px!important}body.hasad 
 /* App Android (APK): màn game khóa ngang; mở Ýkiến thì mở khóa để xoay theo máy (plugin ScreenOrientation) */
 function nativeOri(free){try{const C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.isPluginAvailable&&C.isPluginAvailable('ScreenOrientation')&&C.Plugins.ScreenOrientation;if(!P)return;free?P.unlock():P.lock({orientation:'landscape'})}catch(e){}}
 function full(nav){if(fullEl)return;nativeOri(true);const o=document.createElement('div');fullEl=o;o.id='yk-full';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Ýkiến');
- o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Chơi game Nhanh và Đúng">${YKICON('game')}<span>Chơi game</span></button><b><span class="dot"></span><span class="nm"></span></b><span class="mxb"><button data-mxo="people" aria-label="Người thân">${YKICON('people')}<i></i></button><button data-mxo="notifs" aria-label="Thông báo">${YKICON('bell')}<i></i></button><button data-mxo="msgs" aria-label="Tin nhắn">${YKICON('chat')}<i></i></button><button data-nendoi class="nen"></button><button data-mxo="me" class="mxme" aria-label="Tài khoản">🙂</button></span></div><iframe title="Ýkiến" allow="camera; microphone; autoplay; fullscreen" src="${YKSRC}"></iframe></div>`;
+ o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Chơi game Nhanh và Đúng">${YKICON('game')}<span>Chơi game</span></button><b><span class="dot"></span><span class="nm"></span></b><span class="mxb"><button data-mxo="people" aria-label="Người thân">${YKICON('people')}<i></i></button><button data-mxo="notifs" aria-label="Thông báo">${YKICON('bell')}<i></i></button><button data-mxo="msgs" aria-label="Tin nhắn">${YKICON('chat')}<i></i></button><button data-nendoi class="nen"></button><button data-mxo="me" class="mxme" aria-label="Tài khoản">🙂</button></span></div><iframe title="Ýkiến" allow="camera; microphone; autoplay; fullscreen" src="${YKSRC+esc(ykHash)}"></iframe></div>`;ykHash='';
  document.body.appendChild(o);NEN.put();
  /* Khung theo đúng phần màn hình đang thấy (điện thoại có thể đang thu nhỏ trang game): xoay máy thì khung xoay theo */
  /* Ýkiến theo chiều máy (đánh giá lần 6): cầm dọc là bố cục điện thoại như Zalo, cầm ngang là bố cục rộng. Game vẫn nằm ngang. */
@@ -1607,9 +1609,12 @@ function fullClose(){const o=fullEl;if(!o)return;fullEl=null;nativeOri(false);co
 /* Mạng xã hội: số thông báo, tin nhắn, lời mời hiện ngay trên thanh của khung Ýkiến */
 function mxBar(o,c){if(!o)return;c=c||{};const set=(k,n)=>{const i=o.querySelector(`[data-mxo="${k}"] i`);if(i)i.textContent=n?(n>9?'9+':n):''};set('people',c.i);set('notifs',c.n);set('msgs',c.m);
  const b=o.querySelector('.mxme');if(b){const u=c.user||(window.MXHAPI&&MXHAPI.user());b.classList.toggle('mxlogin',!u);b.innerHTML=u?(u.avatar?`<img src="${esc(u.avatar)}" alt="">`:`<span style="background:#ff7a59">${esc((u.name||'?').slice(0,1).toUpperCase())}</span>`):'Đăng nhập';b.setAttribute('aria-label',u?'Hồ sơ của tôi':'Đăng nhập')}}
+addEventListener('hashchange',()=>{if(YKHASH.test(location.hash))location.reload()});
 addEventListener('mxh-counts',e=>{window.MXHCOUNTS=e.detail;mxBar(fullEl,e.detail)});
 /* Mở app là vào Ýkiến (bảng tin người thân) trước; game là nút "Chơi game". Link có ?choi thì vào thẳng game. */
-function socialStart(){if(window.NHOM&&NHOM.active)return;let q;try{q=new URLSearchParams(location.search)}catch(e){q=new URLSearchParams('')}
+function socialStart(){if(window.NHOM&&NHOM.active)return;
+ if(YKHASH.test(location.hash)){ykHash=location.hash;try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}full('home');return}
+ let q;try{q=new URLSearchParams(location.search)}catch(e){q=new URLSearchParams('')}
  /* Link thách đố từ người thân (?thach=<mã>&tu=<id>&ten=<tên>): vào thẳng 5 câu, làm xong gửi kết quả lại cho người thách */
  const th=q.get('thach');if(th){const tu=q.get('tu')||'',ten=(q.get('ten')||'người thân').slice(0,40);['thach','tu','ten'].forEach(k=>q.delete(k));
   try{history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}chal(th,tu,ten);return}

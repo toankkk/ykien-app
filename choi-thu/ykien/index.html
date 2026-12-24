@@ -921,7 +921,7 @@ document.addEventListener('input',e=>{const el=e.target;if(el.id==='rq'){S.rent.
  if(el.classList.contains('rocc')&&rd){rd.occ=[...document.querySelectorAll('.rocc:checked')].map(x=>x.value);el.closest('label').classList.toggle('on',el.checked);return}});
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='rmaxd'){S.rent.maxd=+el.value;save();$('#rlist').innerHTML=rListHtml();return}if(el.id==='rsort'){S.rent.sort=el.value;save();$('#rlist').innerHTML=rListHtml();return}if(el.id==='rfile'&&el.files[0]&&rd){rPhoto(el.files[0]);return}});
 /* Mô phỏng: người khác xem và đặt thuê đồ của bạn */
-setInterval(()=>{if(!S||!S.rent)return;let ch=false;S.rent.items.forEach(it=>{if(!it.mine||it.hide)return;if(Math.random()<.5){it.views=(it.views||0)+1+Math.floor(Math.random()*3);ch=true}
+setInterval(()=>{if(!S||!S.rent)return;let ch=false;if(!FAKE)return;S.rent.items.forEach(it=>{if(!it.mine||it.hide)return;if(Math.random()<.5){it.views=(it.views||0)+1+Math.floor(Math.random()*3);ch=true}
  if(Math.random()<.05+Math.min(.1,(it.shared||0)*.03)){const r={n:rnd(NAMES),d:1+Math.floor(Math.random()*3),f:dk(1+Math.floor(Math.random()*10))};r.m=Math.round(it.price*r.d*.95);it.req=it.req||[];it.req.unshift(r);it.earn=(it.earn||0)+r.m;toast(t('r_new_req',{n:r.n,x:L(it.n)}));ch=true}});
  if(ch){save();if(view==='rmine'||(view==='ritem'&&rItem(arg)?.mine))render()}},4000);
 
@@ -1091,7 +1091,9 @@ qk_txt:'{q} 👉 Help me decide, no app needed: {u}',
 qg_ask:'{x} asks you',qg_gift:'{x} gives you {n} pts when you get Ykien',qg_also:'Ykien also helps you:',qg_f:['Outfit polls: AI score plus real votes','"What to eat / who pays" wheel for your group','Answer surveys, earn points for gift cards','Group chats with built-in votes'],qg_turn:'Your turn: ask your friends something',qg_fwd:'Send this question to someone else',qg_install_t:'Get Ykien to ask your own',qg_install:'Without the app you can answer and comment once. Get the free app to ask your friends and receive {n} welcome points.',
 qk_ended:'Closed',qk_hero_s:'Ask everyone, or send to friends via chat apps and Facebook. Answers in minutes.',qk_cm:'Comments'});
 
-const LINK_BASE='https://toankkk.github.io/ykien-app/',LINK_SHORT='toankkk.github.io/ykien-app';
+/* Lượt trả lời, lượt xem tự sinh cho bài của chính người dùng (dùng khi dựng bản mẫu). Tắt: bài của người dùng chỉ có số thật. */
+const FAKE=false;
+const LINK_BASE='https://toankkk.github.io/ykien-app/choi-thu/',LINK_SHORT='toankkk.github.io/ykien-app/choi-thu';
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=x=>JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g,'+').replace(/_/g,'/')))));
 const liveLink=(k,id,p)=>LINK_BASE+'#'+k+'-'+id+(p?'.'+b64e(p):'');
@@ -1285,6 +1287,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qkadd
 setInterval(()=>{if(!S||!S.qa)return;const now=Date.now();let ch=false,pts=false;
  S.qa.forEach(q=>{if(q.end<now||q.cl)return;const n=q.c.length,tot=qkTot(q);
   if(q.owner!=='me'){if(Math.random()<.35){q.c[Math.floor(Math.random()*n)]++;ch=true}return}
+  if(!FAKE)return;
   if(q.mode==='public'){if(Math.random()<.6){const k=1+Math.floor(Math.random()*2);for(let i=0;i<k;i++)q.c[Math.random()<.45?0:Math.floor(Math.random()*n)]++;ch=true}
    if(Math.random()<.08&&tot>3){q.cm.unshift({n:rnd(NAMES),x:rnd(t('rep'))});ch=true}return}
   if(tot<14&&Math.random()<.18){q.c[Math.floor(Math.random()*n)]++;q.link=(q.link||0)+1;addPts(5,{vi:I18N.vi.h_qk_link,en:I18N.en.h_qk_link});pts=true;if(view==='qa'&&arg===q.id)toast(t('qk_guest_pts'));if(Math.random()<.3)q.cm.unshift({n:t('guest_n'),web:1,x:rnd(t('rep'))});ch=true}});
@@ -1349,9 +1352,9 @@ document.addEventListener('change',e=>{const el=e.target;
 /* ===== Mô phỏng người dùng khác trả lời theo thời gian thực ===== */
 const NAMES=['Lan','Hùng','Mai','Quân','Trang','Emma','Jake','Linh','Phong','Sofia'];
 setInterval(()=>{const now=Date.now();let ch=false;
- S.surveys.forEach(s=>{if(s.cl||s.owner!=='me'||s.got>=s.want||Math.random()<.35)return;const k=Math.min(s.want-s.got,1+Math.floor(Math.random()*3));
+ S.surveys.forEach(s=>{if(!FAKE||s.cl||s.owner!=='me'||s.got>=s.want||Math.random()<.35)return;const k=Math.min(s.want-s.got,1+Math.floor(Math.random()*3));
   for(let r=0;r<k;r++){s.qs.forEach((q,i)=>{if(q.type==='rating'){const w=(s.w&&s.w[i])||[.05,.1,.25,.35,.25];let x=Math.random(),j=0;while(x>w[j]&&j<4){x-=w[j];j++}s.agg[i][j]++}else if(q.type==='text'){if(Math.random()<.2)s.agg[i].unshift(rnd(S.lang==='vi'?['Ý tưởng hay','Giá nên mềm hơn','Mình sẽ giới thiệu bạn bè','Cần thêm màu']:['Nice idea','Price should be lower','Would tell friends','More colours please']))}else{const w=(s.w&&s.w[i])||q.opts.map(()=>1);const tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot,j=0;while(x>w[j]&&j<w.length-1){x-=w[j];j++}s.agg[i][j]++}});s.got++;if(Math.random()<.07)s.filtered=(s.filtered||0)+1}ch=true});
- S.polls.forEach(p=>{if(p.cl||p.deadline<now||Math.random()<.3)return;const i=Math.random()<.5?p.bias:Math.floor(Math.random()*p.imgs.length);const j=i===p.bias?(Math.random()<.7?0:1):Math.floor(Math.random()*3);p.votes[i][j]+=1+(p.owner==='me'&&p.aud==='stylist'?0:Math.floor(Math.random()*2));
+ S.polls.forEach(p=>{if(p.cl||p.deadline<now||(p.owner==='me'&&!FAKE)||Math.random()<.3)return;const i=Math.random()<.5?p.bias:Math.floor(Math.random()*p.imgs.length);const j=i===p.bias?(Math.random()<.7?0:1):Math.floor(Math.random()*3);p.votes[i][j]+=1+(p.owner==='me'&&p.aud==='stylist'?0:Math.floor(Math.random()*2));
   if(p.owner==='me'&&Math.random()<.25){const cm=rnd(QCOM[S.lang]||QCOM.vi);if(toxic(cm))p.blocked++;else p.comments.unshift({n:rnd(NAMES),x:cm})}ch=true});
  S.social.groups.forEach(g=>{if(g.cl)return;g.votes.forEach(v=>{if(v.c.reduce((a,b)=>a+b,0)<g.members.length+(v.my!=null?1:0)&&Math.random()<.15){v.c[Math.floor(Math.random()*v.c.length)]++;ch=true}});if(!g.members.length&&Math.random()<.1){g.members.push(rnd(NAMES));ch=true}if(!g.ch.ok&&Math.random()<.04){g.ch.done++;ch=true}});
  if(ch){save();refreshLive()}
@@ -2008,9 +2011,9 @@ let cRT=0;function cRefresh(){clearTimeout(cRT);cRT=setTimeout(()=>{save();
 /* Ảnh bình chọn của người khác chỉ giữ trong bộ nhớ, không lưu vào máy (localStorage chỉ ~5 MB) */
 {const _s=save;save=function(){if(!S||!S.polls)return _s();const all=S.polls;S.polls=all.filter(p=>!(p.cl&&p.owner!=='me'));try{_s()}finally{S.polls=all}}}
 
-Object.assign(I18N.vi,{cl_on:'☁️ Đang đồng bộ: mọi người thấy cùng dữ liệu',cl_off:'📱 Chỉ lưu trên máy này (chưa nối máy chủ)',cl_wait:'⏳ Đang nối máy chủ…',cl_err:'⚠️ Không nối được máy chủ, đang lưu trên máy',
+Object.assign(I18N.vi,{cl_on:'☁️ Đã đăng nhập: dữ liệu nhóm Gia đình lưu trên máy chủ, các mục khác lưu trên máy này',cl_off:'📱 Chỉ lưu trên máy này (chưa nối máy chủ)',cl_wait:'⏳ Đang nối máy chủ…',cl_err:'⚠️ Không nối được máy chủ, đang lưu trên máy',
 cl_auto:'✓ Bài đã tự gửi tới {x}. Không cần gửi lại qua Zalo.',cl_note_ok:'Đã gửi lời nhắn cho {x}',cl_new_sub:'📥 {x} vừa nộp bài',cl_join:'Đã vào nhóm {x}',cl_nogroup:'Không tìm thấy nhóm này'});
-Object.assign(I18N.en,{cl_on:'☁️ Synced: everyone sees the same data',cl_off:'📱 Saved on this device only (no server yet)',cl_wait:'⏳ Connecting to server…',cl_err:'⚠️ Could not reach the server, saving on this device',
+Object.assign(I18N.en,{cl_on:'☁️ Signed in: Family group data is on the server, other items stay on this device',cl_off:'📱 Saved on this device only (no server yet)',cl_wait:'⏳ Connecting to server…',cl_err:'⚠️ Could not reach the server, saving on this device',
 cl_auto:'✓ Sent to {x} automatically. No need to resend via chat.',cl_note_ok:'Note sent to {x}',cl_new_sub:'📥 {x} just submitted',cl_join:'Joined {x}',cl_nogroup:'Group not found'});
 const cloudPill=()=>`<p class="pill ${CLOUD.on?'g':''}" style="display:inline-block;margin:0 0 8px">${t(CLOUD.on?'cl_on':CLOUD.st==='wait'?'cl_wait':CLOUD.st==='err'?'cl_err':'cl_off')}</p>`;
 {const _r=V.res;V.res=()=>{const s=S.surveys.find(x=>x.id===arg);if(s)svWatch(s);return _r()}}
@@ -3747,7 +3750,7 @@ function jrPerson(cx,name){if(!name)return null;const me=name===cx.me;if(me)retu
  const m=Object.values(famPf).find(x=>x.n===name);return m?{n:name,pf:m.pf,uid:m.uid}:{n:name,pf:{}}}
 const jrWho=(cx,name)=>pfWho('jr:'+cx.key+':'+name,()=>jrPerson(cx,name)||{n:name},name);
 /* ---- MH-47 ---- */
-V.jr=()=>{const cx=jrCtx(arg);if(!cx)return V.home();const J=JR(),posts=jrPosts(cx),vis=jrVisible(cx);jrWatch(cx);
+V.jr=()=>{const cx=jrCtx(arg);if(!cx)return String(arg||'f')[0]==='c'?V.clanstart():V.famstart();const J=JR(),posts=jrPosts(cx),vis=jrVisible(cx);jrWatch(cx);
  const cnt=k=>k==='me'?vis.filter(p=>p.to&&p.to===cx.me).length:vis.filter(p=>p.cat===k).length;const cat=J.cat||'thuong';
  const list=vis.filter(p=>cat==='me'?(p.to&&p.to===cx.me):p.cat===cat).sort((a,b)=>b.at-a.at);const hid=posts.filter(p=>J.hide[p.id]).length;
  J.seen[cx.key]=Date.now();save();
@@ -4299,7 +4302,7 @@ function vcLabel(p){const x=VCA.x;let top=p.me?t('vc_you'):p.n;
  const tz=p.tz||'',loc=tz&&tz!==myTZ()?vcTzN(tz)+' · '+vcAt(Date.now(),tz):'';return {top,loc}}
 const vcInit=n=>String(n||'?').trim().split(/\s+/).pop().charAt(0).toUpperCase();
 /* --- MH-47 Phòng gọi --- */
-V.vcall=()=>{if(!VCA.on||VCA.x.k!==arg){const x=vcCtx(arg);if(!x)return `<p class="mut">${t('vc_empty')}</p>`;
+V.vcall=()=>{if(!VCA.on||VCA.x.k!==arg){const x=vcCtx(arg);if(!x)return arg==='f'?V.famstart():V.clanstart();
   return `<h1>📹 ${t(arg==='f'?'vc':'vc_c')}</h1><p class="mut">${esc(t('vc_room',{x:x.name}))}</p><button class="btn" data-vcjoin="${arg}">${t('vc_join')}</button>`}
  return `<div class="vcwrap"><div class="vchead"><h1 style="flex:1">📹 ${esc(t('vc_room',{x:VCA.x.name}))}</h1>${VCA.mock?`<span class="pill">${t('vc_mock')}</span>`:''}</div><div id="vcin"></div></div>`};
 let vcMT=0;function vcMount(){if(view!=='vcall'){vcPill();return}const box=$('#vcin');if(!box||!VCA.on)return;$('#vcpill')?.remove();
@@ -4386,7 +4389,7 @@ function vcNext(x,p,now=Date.now()){const tz=x.tz;if(p.ty==='day'){const ms=vcMs
 function vcSoon(x){const now=Date.now();return vcPlanOf(x).map(p=>({p,ms:vcNext(x,p)})).filter(o=>o.ms).sort((a,b)=>a.ms-b.ms)[0]||null}
 function vcTzs(x){const L=vcL(x),m={};m[x.tz]=[t('vc_home_time')];const my=myTZ();(m[my]=m[my]||[]).push(t('vc_you'));for(const k in L.tz){if(k===CLOUD.uid)continue;const [n,tz]=L.tz[k].split('|');if(tz)(m[tz]=m[tz]||[]).push(n)}return m}
 const vcWhen=(x,ms)=>{const mine=myTZ(),h=vcAt(ms,x.tz,true);return mine===x.tz?h:`${h} (${t('vc_home_time')}) · ${vcAt(ms,mine,true)} (${t('vc_your_time')})`};
-V.vcplan=()=>{const x=vcCtx(arg);if(!x)return V.home();const list=vcPlanOf(x),tzs=vcTzs(x),now=Date.now();const dows=[1,2,3,4,5,6,0],wd=w=>fWd(dows.map(i=>vcDayIn(now+i*864e5,x.tz)).find(d=>fDow(d)===w)||fDay(),'long');
+V.vcplan=()=>{const x=vcCtx(arg);if(!x)return arg==='f'?V.famstart():V.clanstart();const list=vcPlanOf(x),tzs=vcTzs(x),now=Date.now();const dows=[1,2,3,4,5,6,0],wd=w=>fWd(dows.map(i=>vcDayIn(now+i*864e5,x.tz)).find(d=>fDow(d)===w)||fDay(),'long');
  const items=list.map((p,i)=>{const ms=vcNext(x,p),live=ms&&ms<=now&&now-ms<90*60e3;const host=x.k==='f'&&ms?fRotaWho(vcDayIn(ms,x.tz)):'';
   return `<div class="it"><span style="font-size:28px">${x.k==='f'?'🍚':'🏯'}</span><span style="flex:1;min-width:0"><h3>${esc(p.n)}</h3><p>${p.ty==='wk'?esc(t('vc_p_wk')+' · '+wd(+p.dow)+' '+p.hm):esc(p.d.split('-').reverse().join('/')+' · '+p.hm)} (${t('vc_home_time')})</p>
   ${ms?`<p><b>${live?t('vc_p_now'):esc(vcWhen(x,ms))}</b></p><div class="vctz">${Object.keys(tzs).map(tz=>`<span>${esc(vcTzN(tz))} ${esc(vcAt(ms,tz,true))}${tzs[tz].length?' · '+esc(tzs[tz].slice(0,3).join(', ')):''}</span>`).join('')}</div>`:''}
@@ -7592,7 +7595,8 @@ const RTF=JSON.parse(JSON.stringify(RT)),RT_CORE={f:['rt_fhome','rt_meal','rt_fa
 function rtPrep(){for(const k in RTF){const all=RTF[k].filter(x=>!RT_HIDE.includes(x[2])),core=RT_CORE[k]||[],a=String(arg??'').split('|')[0];
  const on=x=>x[3]&&x[3].split('|').includes(view)&&(!x[4]||x[4]===a);
  const main=core.map(c=>all.find(x=>x[2]===c)).filter(Boolean),rest=all.filter(x=>!core.includes(x[2]));
- RT[k]=rtExp[k]||rest.some(on)?main.concat(rest):main;RT[k].more=rest.length;RT[k].exp=!!(rtExp[k]||rest.some(on))}}
+ /* Người dùng đã bấm mở / thu thì theo họ; chưa bấm thì tự mở khi đang ở một ô nằm trong phần gom */
+ const ex=rtExp[k]??rest.some(on);RT[k]=ex?main.concat(rest):main;RT[k].more=rest.length;RT[k].exp=ex}}
 {const _s=rtStrip;rtStrip=function(){rtPrep();_s();const st=$('#main .rtstrip');if(!st||st.querySelector('[data-rtmore]'))return;const r=RT[ringOf()]?ringOf():rtLast,L=RT[r];if(!L||!L.more)return;
  const b=document.createElement('button');b.className='sc';b.setAttribute('data-rtmore',r);b.innerHTML=L.exp?`<span>－</span>${esc(t('rt_less'))}`:`<span>＋</span>${esc(t('rt_more',{n:L.more}))}`;
  const firstSc=st.querySelector('button.sc:not([data-rtmore])');firstSc?st.insertBefore(b,firstSc):st.appendChild(b)}}
@@ -7689,7 +7693,7 @@ const navOf=()=>{const r=ringOf();return view==='nguoithan'||['f','c','b','w'].i
  $('#nav').innerHTML=Object.keys(NV).map(k=>`<button ${NV[k][0]} class="${k===on?'on':''}" style="--rc:${NV[k][1]}" ${k===on?'aria-current="page"':''}>${k===on&&window.YKICON?YKICON(NVI[k],28):`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NV[k][3]}</svg>`}${t(NV[k][2])}</button>`).join('');
  document.querySelectorAll('#hdr .chip.y,#hdr>span>[data-go="home"],#hdr>span>[data-go="self"]').forEach(x=>x.remove())}}
 /* Đầu mỗi vòng: chuyển nhanh giữa 4 vòng; màn còn dữ liệu mẫu thì nói rõ */
-const SAMPLE=['sv','survey','res','quick','poll','qa','rent','ritem','tgmap','tgchain','tgday','wdh','ctt','friends','group'];
+const SAMPLE=['ask','quiz','tpar','sv','survey','res','quick','poll','qa','rent','ritem','tgmap','tgchain','tgday','wdh','ctt','friends','group'];
 {const _r=render;render=function(){_r();const m=$('#main'),r=ringOf();if(!m)return;
  if(['f','c','b','w'].includes(r))m.insertAdjacentHTML('afterbegin',`<div class="rsw" role="navigation" aria-label="${esc(t('nv_p'))}">${['f','c','b','w'].map(k=>`<button ${rgGo[k]} class="${k===r?'on':''}" style="--rc:${RG[k].c}" ${k===r?'aria-current="page"':''}><span>${RG[k].ic}</span>${t('rg_'+k)}</button>`).join('')}</div>`);
  if(SAMPLE.includes(view)){const h1=m.querySelector('h1'),h=h1&&h1.closest('.hero')||h1;if(h)h.insertAdjacentHTML(h===h1?'afterend':'beforebegin',`<p class="smp" role="note">${t('sample')}</p>`)}
