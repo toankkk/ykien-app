@@ -90,7 +90,7 @@
     'Nhắn cho': 'Message', 'Chọn người thân…': 'Choose someone…', 'Kết nối với người thân trước, rồi hai người nhắn tin cho nhau ở đây.': 'Connect with family first, then you can message each other here.',
     'Chưa có cuộc trò chuyện nào.': 'No conversations yet.', '＋ Tạo nhóm cả nhà': '＋ New family group', 'Nhóm chat': 'Group chats', 'Trò chuyện riêng': 'Direct messages', '{x} người': '{x} people',
     'Tên nhóm': 'Group name', 'Cả nhà': 'Whole family', 'Chọn người vào nhóm': 'Choose members', 'Tạo nhóm': 'Create group', 'Bạn chọn ít nhất 1 người nhé': 'Choose at least one person',
-    'Gửi lời hỏi thăm đầu tiên nhé 👋': 'Send the first hello 👋', 'Nhắn tin…': 'Message…', 'Gửi ảnh': 'Send photo', '＋ Thêm người': '＋ Add people', 'Rời nhóm': 'Leave group',
+    'Gửi lời hỏi thăm đầu tiên nhé 👋': 'Send the first hello 👋', 'Nhắn tin…': 'Message…', 'Gửi ảnh': 'Send photo', '＋ Thêm người': '＋ Add people', '🔗 Gửi link mời vào nhóm': '🔗 Send group invite link', 'Rời nhóm': 'Leave group',
     'Rời nhóm này?': 'Leave this group?', 'Thêm vào nhóm': 'Add to group', 'Mọi người thân đã ở trong nhóm.': 'Everyone is already in the group.',
     '🎮 Chơi thử thách': '🎮 Play the challenge', '🎮 Vào phòng chơi': '🎮 Join the game room', '💬 Mở câu này để trả lời': '💬 Open this question to answer', 'Mình thách {x} làm 5 câu đố vui Nhanh và Đúng! Bấm để chơi:': 'I challenge you, {x}, to 5 Nhanh và Đúng quiz questions! Tap to play:', 'Đã gửi thử thách cho {x}': 'Challenge sent to {x}',
     'Hôm nay': 'Today', 'Sinh nhật {x} hôm nay 🎂': '{x}\'s birthday is today 🎂', 'Sinh nhật {x} ngày mai': '{x}\'s birthday is tomorrow', 'Sinh nhật {x} còn {d} ngày': '{x}\'s birthday in {d} days',
@@ -957,6 +957,7 @@
       if (k === 'sticker') body += stkHtml(m.text);
       else if (k === 'quiz') body += quizHtml(m);
       else if (k === 'meal' && m.meal && window.ANGI) body += window.ANGI.card(m);
+      else if (k === 'fund' && m.fund && window.QUY) body += window.QUY.card(m);
       else if (k === 'call') body += '<div class="mx-call">📹 <b>' + L('Cuộc gọi video') + '</b>' + (m.call && m.call.live ? '<button class="mx-btn sm" data-mxjoin="' + esc(m.call.room) + '">' + L('Tham gia') + '</button>' : '<small>' + L('Đã kết thúc') + '</small>') + '</div>';
       else {
         if (m.image) body += '<a href="' + esc(src(m.image)) + '" target="_blank" rel="noopener"><img src="' + esc(src(m.image)) + '" alt="" loading="lazy"></a>';
@@ -1074,7 +1075,7 @@
   async function chatView(id, title, loader, sender, opt) {
     opt = opt || {};
     clearInterval(threadT); closeMenu(); stopRec(false);
-    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: title, id: id, keep: sheetId() === id });
+    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: title, id: id, keep: opt.keep || sheetId() === id });
     var last = '', lastN = 0, st = chat = { id: id, gid: opt.gid, uid: opt.uid, sender: sender, reply: null, pins: [], msgs: {} };
     async function load(force) {
       if (chat !== st) return;
@@ -1167,7 +1168,18 @@
       { uid: uid, prefill: prefill, bar: bar, targets: function () { return [uid]; },
         bind: function (b) { $('[data-ga=call]', b).onclick = function () { startCallFrom(function (body) { return A.post('/messages/' + uid, body); }, [uid]); }; } });
   }
-  async function openGroup(gid) {
+  /* Thêm người đã kết nối vào nhóm; have: những người đang ở trong nhóm; done: chạy sau khi thêm xong */
+  function addPeople(gid, have, done, invite) {
+    var rest = accepted().filter(function (m) { return have.indexOf(m.user.id) < 0; });
+    var s = sheet((invite ? '<button class="mx-btn ghost" data-qy-inv="' + esc(gid) + '" style="width:100%">' + L('🔗 Gửi link mời vào nhóm') + '</button>' : '') + (rest.length ? memberChecks(rest, function () { return false; }) + '<button class="mx-btn" id="mxGAok" style="width:100%">' + L('Thêm vào nhóm') + '</button>' : '<p class="mx-mut">' + L('Mọi người thân đã ở trong nhóm.') + '</p>'), { title: L('＋ Thêm người').replace('＋ ', ''), id: 'gadd:' + gid });
+    var ok = $('#mxGAok', s); if (ok) ok.onclick = async function () {
+      var ids = Array.prototype.map.call(s.querySelectorAll('.mx-chk input:checked'), function (x) { return x.value; });
+      if (!ids.length) return toast(L('Bạn chọn ít nhất 1 người nhé'));
+      busy(this, true);
+      try { await A.post('/groups/' + gid + '/members', { memberIds: ids }); done(); } catch (x) { err(x); busy(this, false); }
+    };
+  }
+  async function openGroup(gid, keep) {
     if (needLogin()) return;
     backTo.gr = function (x) { openGroup(x); };
     var info = null, send = function (body) { return A.post('/groups/' + gid + '/messages', body); };
@@ -1178,21 +1190,14 @@
       var r = await A.get('/groups/' + gid); info = r; r.title = r.group.name; r.groupInfo = r.group; r.group = true;
       var mm = $('.mx-gmem'); if (mm) mm.textContent = (r.members || []).map(function (u) { return u.name; }).join(', ');
       return r;
-    }, send, { gid: gid, bar: bar, targets: targets, bind: function (bb) {
+    }, send, { gid: gid, keep: keep, bar: bar, targets: targets, bind: function (bb) {
+      if (info.groupInfo.fund && window.QUY) $('.mx-gbar', bb).insertAdjacentHTML('beforebegin', window.QUY.tabs(gid, 'c'));
       if (info.groupInfo.give) $('.mx-gbar', bb).classList.add('give');
       $('[data-ga=call]', bb).onclick = function () { startCallFrom(send, targets()); };
       $('[data-ga=quiz]', bb).onclick = function () { quizMenu(this); };
       $('[data-ga=album]', bb).onclick = function () { openAlbum(gid, info && info.groupInfo ? info.groupInfo.name : ''); };
       $('[data-ga=add]', bb).onclick = function () {
-        var have = ((info && info.members) || []).map(function (u) { return u.id; });
-        var rest = accepted().filter(function (m) { return have.indexOf(m.user.id) < 0; });
-        var s = sheet(rest.length ? memberChecks(rest, function () { return false; }) + '<button class="mx-btn" id="mxGAok" style="width:100%">' + L('Thêm vào nhóm') + '</button>' : '<p class="mx-mut">' + L('Mọi người thân đã ở trong nhóm.') + '</p>', { title: L('＋ Thêm người').replace('＋ ', ''), id: 'gadd:' + gid });
-        var ok = $('#mxGAok', s); if (ok) ok.onclick = async function () {
-          var ids = Array.prototype.map.call(s.querySelectorAll('.mx-chk input:checked'), function (x) { return x.value; });
-          if (!ids.length) return toast(L('Bạn chọn ít nhất 1 người nhé'));
-          busy(this, true);
-          try { await A.post('/groups/' + gid + '/members', { memberIds: ids }); stack.pop(); openGroup(gid); } catch (x) { err(x); busy(this, false); }
-        };
+        addPeople(gid, ((info && info.members) || []).map(function (u) { return u.id; }), function () { stack.pop(); openGroup(gid); }, info && info.groupInfo.own && info.groupInfo.fund);
       };
       $('[data-ga=leave]', bb).onclick = async function () {
         if (!confirm(L('Rời nhóm này?'))) return;
@@ -1559,6 +1564,7 @@
     if (k === 'feed') { if (Y.view !== 'home') Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 60); }
   }
   window.MXH = { backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, shortOf: shortOf, live: function () { return !!(sock && sock.connected); },
+    addPeople: addPeople, accepted: accepted, ensureLinks: ensureLinks, memberChecks: memberChecks, publicUrl: publicUrl, topWin: topWin,
     reloadChat: function () { if (chat && sheetId() === chat.id) chat.reload(true); }, chatMsgs: function () { return chat ? Object.keys(chat.msgs).map(function (k) { return chat.msgs[k]; }) : []; }, refresh: function () { refreshMe(); rerenderFeed(true); } };
 
   /* ------------------------------------------------------------ CSS (file riêng mxh.css) */

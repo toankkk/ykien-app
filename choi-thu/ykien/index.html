@@ -7638,6 +7638,10 @@ SCR_NOARG.push('nguoithan','chonhan','hoi');
 SCR.tien=['MH-99','Tài chính của bạn','Your money'];SCR.tiennha=['MH-100','Tài chính gia đình','Family money'];SCR_NOARG.push('tien','tiennha');Object.assign(RG_V,{tien:'s',tiennha:'f'});
 Object.assign(I18N.vi,{rt_tien:'Tài chính',rd_rt_tien:'Ghi nhanh thu chi, xem tháng này còn tiêu được bao nhiêu. Khoản riêng của bạn không tự hiện sang gia đình.',rt_tienf:'Tài chính',rd_rt_tienf:'Cả nhà ghi chung một sổ chi, cùng thấy hóa đơn nào đã trả, hóa đơn nào sắp đến hạn.'});Object.assign(I18N.en,{rt_tien:'Money',rd_rt_tien:'Track spending and see what is left this month. Your own entries never show up in the family book by themselves.',rt_tienf:'Money',rd_rt_tienf:'One shared book for the family, plus which bills are paid and which are due soon.'});
 RTF.s.splice(2,0,['data-go="tien"','💰','rt_tien','tien']);RTF.f.splice(2,0,['data-go="tiennha"','💰','rt_tienf','tiennha']);RT_CORE.s.splice(1,0,'rt_tien');RT_CORE.f.splice(1,0,'rt_tienf');
+/* Nhóm bạn, quỹ nhóm (quy.js) */
+SCR.nhomban=['MH-102','Nhóm bạn và quỹ nhóm','Friend groups and funds'];SCR_NOARG.push('nhomban');Object.assign(RG_V,{nhomban:'b'});
+Object.assign(I18N.vi,{rt_quy:'Quỹ nhóm',rd_rt_quy:'Mỗi nhóm bạn có chỗ chat và một cuốn sổ quỹ. Chi gì thì chụp bill, nói nội dung, cả nhóm thấy quỹ còn bao nhiêu.'});Object.assign(I18N.en,{rt_quy:'Group fund',rd_rt_quy:'Each friend group has a chat and a fund book. Take a photo of the bill, say what it was for, and everyone sees what is left.'});
+RTF.b.splice(2,0,['data-go="nhomban"','👥','rt_quy','nhomban']);RT_CORE.b.splice(1,0,'rt_quy');
 document.head.insertAdjacentHTML('beforeend',`<style>
 nav{grid-template-columns:repeat(5,minmax(0,1fr))}nav button{font-size:12.5px;letter-spacing:0}
 :root[data-ring=cn]{--co:#2f7a4a;--co2:light-dark(#e6f3ea,#1d3125)}
@@ -7789,7 +7793,14 @@ const SHPU={'login':['PU-83','Tham gia Ýkiến, đăng nhập','Join or log in'
 'tiensua':['PU-143','Tài chính · Sửa một khoản','Money · Edit an entry'],
 'tienmuc':['PU-144','Tài chính · Mức chi mỗi tháng','Money · Monthly limit'],
 'tienhd':['PU-145','Tài chính gia đình · Hóa đơn','Family money · Bill'],
-'tientra':['PU-146','Tài chính gia đình · Ghi đã trả','Family money · Mark paid']};
+'tientra':['PU-146','Tài chính gia đình · Ghi đã trả','Family money · Mark paid'],
+'quy':['PU-150','Quỹ nhóm · Sổ quỹ','Group fund · Book'],
+'quychi':['PU-151','Quỹ nhóm · Ghi khoản chi','Group fund · Expense'],
+'quygop':['PU-152','Quỹ nhóm · Ghi tiền góp','Group fund · Money in'],
+'quyct':['PU-153','Quỹ nhóm · Xem một khoản','Group fund · Entry'],
+'quymem':['PU-154','Quỹ nhóm · Thành viên, link mời','Group fund · Members'],
+'quynhom':['PU-155','Tạo nhóm bạn','New friend group'],
+'quyvao':['PU-156','Lời mời vào nhóm bạn','Group invite']};
 Object.values(SHPU).forEach(x=>{POP[x[0]]=[x[1],x[2]]});
 /* Chỉ in số, vì tên bảng đã nằm trên tiêu đề; bấm vào thì chép cả số và tên */
 function shTag(id){id=String(id||'');const x=SHPU[id]||SHPU[id.split(':')[0]];if(!x||S.ids===false)return '';const n=x[S.lang==='vi'?1:2];return `<button class="sid" data-sid="${esc(x[0]+' · '+n)}" title="${esc(t('sid_tip'))}">${x[0]}</button>`}
@@ -7800,7 +7811,7 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 <script src="../mxh-api.js"></script>
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
 <script src="mon-an.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
-<link rel="stylesheet" href="giao-dien.css"><script src="hom-nay.js"></script><link rel="stylesheet" href="tien.css"><script src="tien.js"></script><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
+<link rel="stylesheet" href="giao-dien.css"><script src="hom-nay.js"></script><link rel="stylesheet" href="tien.css"><script src="tien.js"></script><link rel="stylesheet" href="quy.css"><script src="quy.js"></script><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
 <script src="nut-trong.js"></script>
 </body>
 </html>
