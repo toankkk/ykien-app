@@ -53,6 +53,9 @@
     'Người cần nhắn cho bạn': 'People who need it write to you', 'Họ kể vì sao cần, bạn chọn người nhận.': 'They say why, you choose who gets it.', 'Trao tay': 'Hand it over', 'Món đồ có chủ mới và bắt đầu một hành trình.': 'It finds a new home and starts a journey.',
     '🔒 Số điện thoại của bạn được giấu, chỉ người bạn đồng ý mới thấy.': '🔒 Your phone number stays hidden until you agree to share it.', 'Tạo tài khoản miễn phí': 'Create a free account', 'Xem thì không cần tài khoản.': 'No account needed to look around.',
     'Xem hết': 'See all', '🧳 Chỉ cần dùng vài ngày? Thuê đồ': '🧳 Only need it for a few days? Rent it', 'Đồ dùng, thời gian, kinh nghiệm sống': 'Things, time, life experience', 'Tìm thứ có người đang cho, miễn phí': 'Find what others are giving, free',
+    'Cách bạn dưới 2 km': 'Less than 2 km away', 'Cách bạn khoảng {n} km': 'About {n} km away', '📍 Xem cách bạn bao xa': '📍 See how far it is', 'Đang lấy vị trí…': 'Finding you…',
+    '📍 Dùng vị trí hiện tại': '📍 Use my current location', '✅ Đã có vị trí': '✅ Location added', 'Bỏ vị trí': 'Remove location', '🔒 Người xem chỉ thấy cách họ khoảng bao nhiêu km. App chỉ lưu vị trí ước chừng trong khoảng 1 km, không lưu số nhà.': '🔒 People only see roughly how many km away you are. We keep an approximate spot, within about 1 km, never your address.',
+    'Tìm món đồ': 'Find things', 'Mọi khoảng cách': 'Any distance', 'Dưới {n} km': 'Within {n} km', 'Gần bạn nhất hiện trước.': 'Nearest first.', 'Chưa có món nào trong {n} km quanh bạn.': 'Nothing within {n} km of you yet.', 'Xem xa hơn': 'Look further',
     'Tin cho nhận': 'Giving', 'Sửa tin': 'Edit post', 'Đã lưu': 'Saved', '📋 Xem tin này': '📋 See the post'
   };
   function lang() { return Y.S && Y.S.lang && Y.S.lang !== 'vi' ? 'en' : 'vi'; }
@@ -89,17 +92,65 @@
   function placeOpts(sel, first) {
     return '<option value="">' + esc(L(first)) + '</option>' + M.places.map(function (p) { return '<option' + (p.n === sel ? ' selected' : '') + '>' + esc(p.n) + '</option>'; }).join('');
   }
-  function locate(done) {
-    if (!navigator.geolocation) return toast(L('Máy chưa cho dùng vị trí, bạn chọn trong danh sách nhé'));
+  /* Vị trí ước chừng: làm tròn 2 số lẻ (khoảng 1 km) ngay trên máy, vị trí chính xác không rời khỏi điện thoại.
+     Lưu kèm tên tỉnh, thành; người dùng chọn tỉnh, thành khác trong danh sách thì vị trí này thôi dùng. */
+  function here() {
+    try { var h = JSON.parse(localStorage.getItem('cn-pos')); return h && h.n === place() && typeof h.la === 'number' && typeof h.lo === 'number' ? h : null; } catch (e) { return null; }
+  }
+  function at() { var h = here(); return h ? '&lat=' + h.la + '&lng=' + h.lo : ''; }
+  function r2(x) { return Math.round(x * 100) / 100; }
+  /* quiet: không báo gì khi máy không cho; fail: gọi khi không lấy được */
+  function locate(done, fail, quiet) {
+    function no() { if (!quiet) toast(L('Máy chưa cho dùng vị trí, bạn chọn trong danh sách nhé')); if (fail) fail(); }
+    if (!navigator.geolocation) return no();
     navigator.geolocation.getCurrentPosition(function (g) {
       var la = g.coords.latitude, k = Math.cos(la * Math.PI / 180), best = null, bd = 1e9;
       M.places.forEach(function (p) { var d = Math.pow(p.la - la, 2) + Math.pow((p.lo - g.coords.longitude) * k, 2); if (d < bd) { bd = d; best = p.n; } });
-      localStorage.setItem('ag-loc', best); done(best);
-    }, function () { toast(L('Máy chưa cho dùng vị trí, bạn chọn trong danh sách nhé')); }, { timeout: 10000, maximumAge: 36e5 });
+      var h = { n: best, la: r2(la), lo: r2(g.coords.longitude), t: Date.now() };
+      localStorage.setItem('ag-loc', best); localStorage.setItem('cn-pos', JSON.stringify(h)); topAt = 0; done(best, h); loadTop();
+    }, no, { timeout: 10000, maximumAge: 36e5 });
+  }
+  function fresh(h) { return !!h && Date.now() - h.t < 36e5; }
+  /* Đã cho phép từ trước thì cập nhật chỗ đứng khi mở lại app, không hiện câu hỏi nào */
+  if (here() && !fresh(here()) && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(function (s) { if (s.state === 'granted') locate(function () {}, null, true); }).catch(function () {});
+  /* Ô "Ở đâu?" của form đăng: d.area, d.la, d.lo; d.noPos = người dùng đã bỏ vị trí. */
+  function posHtml(d, first) {
+    return '<label>' + L('Ở đâu?') + '<select name="area">' + placeOpts(d.area, first) + '</select></label><div class="cn-pos"></div><p class="mx-mut mx-small">' + L('🔒 Người xem chỉ thấy cách họ khoảng bao nhiêu km. App chỉ lưu vị trí ước chừng trong khoảng 1 km, không lưu số nhà.') + '</p>';
+  }
+  function hasPos(d) { return typeof d.la === 'number' || !!d.pos; }
+  function bindPos(f, d) {
+    var el = $('.cn-pos', f), h0 = here();
+    if (f.id === 'cnForm' ? d.isNew : !hasPos(d)) { d.isNew = false; if (!d.noPos && fresh(h0) && h0.n === d.area) { d.la = h0.la; d.lo = h0.lo; d.pos = true; } }
+    function draw() {
+      el.innerHTML = hasPos(d) ? '<span class="cn-ok">' + L('✅ Đã có vị trí') + '</span><button type="button" class="mx-lnk">' + L('Bỏ vị trí') + '</button>' : '<button type="button" class="mx-btn sm ghost">' + L('📍 Dùng vị trí hiện tại') + '</button>';
+      $('button', el).onclick = function () {
+        if (hasPos(d)) { drop(); d.noPos = true; return draw(); }
+        var b = this; b.disabled = true; b.textContent = L('Đang lấy vị trí…');
+        locate(function (n, h) { set(n, h); }, draw);
+      };
+    }
+    function drop() { delete d.la; delete d.lo; d.pos = false; }
+    function set(n, h) { d.area = n; d.la = h.la; d.lo = h.lo; d.pos = true; d.noPos = false; if (f.isConnected) { f.area.value = n; draw(); } }
+    f.area.addEventListener('change', function () { if (hasPos(d)) { drop(); draw(); } });
+    draw();
+    return {
+      /* Bấm Đăng mà chưa có vị trí: hỏi máy một lần, không được thì vẫn đăng theo tỉnh, thành */
+      ask: function () {
+        return new Promise(function (ok) {
+          if (hasPos(d) || d.noPos) return ok();
+          var a = d.area;
+          locate(function (n, h) { if (!a || a === n) set(n, h); else if (a) localStorage.setItem('ag-loc', a); ok(); }, function () { d.noPos = true; ok(); }, true);
+        });
+      },
+      /* Gửi lên máy chủ: có tọa độ mới thì gửi, đã bỏ thì gửi null, còn lại (sửa tin, giữ nguyên) thì không gửi */
+      body: function (o) { if (typeof d.la === 'number') { o.lat = d.la; o.lng = d.lo; } else if (!d.pos) o.lat = o.lng = null; return o; }
+    };
   }
 
   /* ------------------------------------------------------------ thẻ một tin */
-  function where(p) { return p.area || p.spot ? '📍 ' + esc([p.spot, p.area].filter(Boolean).join(', ')) : '🌐 ' + L('Qua mạng, ở đâu cũng được'); }
+  function away(p) { return typeof p.km !== 'number' ? '' : p.km < 2 ? L('Cách bạn dưới 2 km') : L('Cách bạn khoảng {n} km', { n: p.km < 100 ? p.km : Math.round(p.km / 10) * 10 }); }
+  function where(p) { var a = away(p); return spotOf(p) + (a ? ' · <span class="cn-km">' + a + '</span>' : ''); }
+  function spotOf(p) { return p.area || p.spot ? '📍 ' + esc([p.spot, p.area].filter(Boolean).join(', ')) : '🌐 ' + L('Qua mạng, ở đâu cũng được'); }
   function stat(p) { return p.homed ? '<em class="cn-st done">' + L('Đã có chủ mới') + '</em>' : p.status === 'done' ? '<em class="cn-st done">' + L('Đã xong') + '</em>' : p.status === 'held' ? '<em class="cn-st">' + L('Đang giữ cho một người') + '</em>' : ''; }
   function card(p) {
     var n = p.asks ? p.asks.filter(function (a) { return a.status !== 'no'; }).length : 0;
@@ -110,43 +161,54 @@
   function hero(a, b) { return '<div class="cn-hero"><b>' + L(a) + '</b><span>' + L(b) + '</span></div>'; }
 
   /* ------------------------------------------------------------ hai màn chính */
-  var F = { give: { kind: '' }, need: { kind: '', q: '' } }, seq = 0;
+  var F = { give: { kind: '', q: '', km: 0 }, need: { kind: '', q: '', km: 0 } }, seq = 0, KMS = [0, 5, 20, 50];
   /* side = nút người dùng bấm. "Tôi muốn cho" xem tin cần, "Tôi cần" xem tin cho. */
-  function openSide(side, keep) {
+  function openSide(side, keep, find) {
     var f = F[side], giving = side === 'give';
+    if (!here()) f.km = 0;
     var tiles = Object.keys(KIND).map(function (k) { return '<button class="cn-tile" data-cn-new="' + side + ':' + k + '"><i>' + KIND[k].ic + '</i><span><b>' + L(KIND[k].n) + '</b><small>' + L(KIND[k].s) + '</small></span></button>'; }).join('');
     var b = sheet((giving
       ? hero('Cho đi là còn mãi', 'Thứ bạn không dùng nữa, có người đang cần. Cho đi một món, bớt đi một túi rác.') + '<h4 class="mx-h4">' + L('Bạn cho được gì hôm nay?') + '</h4><div class="cn-tiles">' + tiles + '<button class="cn-tile cn-bulk" data-cn-bulk><i>🧹</i><span><b>' + L('Dọn nhà cuối năm') + '</b><small>' + L('Chọn nhiều ảnh, đăng cả loạt một lượt') + '</small></span></button></div>'
-      : hero('Cho đi là còn mãi', 'Cần gì cứ nói, có người đang muốn cho. Mọi thứ ở đây đều miễn phí.') + '<button class="mx-btn cn-wide" data-cn-pick>' + L('✍️ Đăng điều tôi cần') + '</button><p class="mx-mut mx-small">' + L('🔔 Đăng rồi thì khi có người ở gần cho món hợp, app báo bạn ngay.') + '</p><button class="mx-lnk" data-cn-rent>' + L('🧳 Chỉ cần dùng vài ngày? Thuê đồ') + '</button><br>') +
-      (A.token() ? '<button class="mx-lnk" data-cn-mine>' + L('📋 Tin của tôi') + '</button>' : '') +
+      : (find ? '' : hero('Cho đi là còn mãi', 'Cần gì cứ nói, có người đang muốn cho. Mọi thứ ở đây đều miễn phí.') + '<button class="mx-btn cn-wide" data-cn-pick>' + L('✍️ Đăng điều tôi cần') + '</button><p class="mx-mut mx-small">' + L('🔔 Đăng rồi thì khi có người ở gần cho món hợp, app báo bạn ngay.') + '</p><button class="mx-lnk" data-cn-rent>' + L('🧳 Chỉ cần dùng vài ngày? Thuê đồ') + '</button><br>')) +
+      (A.token() && !find ? '<button class="mx-lnk" data-cn-mine>' + L('📋 Tin của tôi') + '</button>' : '') +
       '<h4 class="mx-h4">' + L(giving ? '🙋 Có người đang cần' : '🎁 Đang có người cho') + '</h4>' +
+      '<input id="cnQ" class="cn-q" type="search" maxlength="60" placeholder="' + esc(L('Tìm món bạn cần…')) + '" value="' + esc(f.q) + '">' +
       '<div class="cn-loc"><select id="cnLoc" aria-label="' + esc(L('Ở đâu?')) + '">' + placeOpts(place(), 'Mọi nơi') + '</select><button class="mx-btn sm ghost" id="cnGeo">' + L('📍 Vị trí của tôi') + '</button></div>' +
-      (giving ? '' : '<input id="cnQ" class="cn-q" type="search" maxlength="60" placeholder="' + esc(L('Tìm món bạn cần…')) + '" value="' + esc(f.q) + '">') +
+      '<div class="mx-filt" id="cnKm">' + KMS.map(function (k) { return '<button data-km="' + k + '">' + (k ? L('Dưới {n} km', { n: k }) : L('Mọi khoảng cách')) + '</button>'; }).join('') + '</div>' +
       '<div class="mx-filt">' + [''].concat(Object.keys(KIND)).map(function (k) { return '<button data-cn-k="' + k + '" class="' + (f.kind === k ? 'on' : '') + '">' + (k ? KIND[k].ic + ' ' + L(KIND[k].n) : L('Tất cả')) + '</button>'; }).join('') + '</div>' +
-      '<div id="cnList"></div>', { title: L(giving ? 'Tôi muốn cho' : 'Tôi cần'), id: 'cn' + side, keep: keep });
-    function load() { loadList(b, side); }
-    $('#cnLoc', b).onchange = function () { if (this.value) localStorage.setItem('ag-loc', this.value); else localStorage.removeItem('ag-loc'); load(); };
-    $('#cnGeo', b).onclick = function () { locate(function (n) { if ($('#cnLoc', b)) { $('#cnLoc', b).value = n; load(); } }); };
+      '<div id="cnList"></div>', { title: L(find ? 'Tìm món đồ' : giving ? 'Tôi muốn cho' : 'Tôi cần'), id: find ? 'cnfind' : 'cn' + side, keep: keep });
+    function load() { b.querySelectorAll('[data-km]').forEach(function (y) { y.classList.toggle('on', +y.dataset.km === f.km); }); loadList(b, side, load); }
+    function geo(done) { locate(function (n) { if ($('#cnLoc', b)) { $('#cnLoc', b).value = n; if (done) done(); load(); } }); }
+    $('#cnLoc', b).onchange = function () { if (this.value) localStorage.setItem('ag-loc', this.value); else localStorage.removeItem('ag-loc'); if (!here()) f.km = 0; load(); };
+    $('#cnGeo', b).onclick = function () { geo(); };
+    b.querySelectorAll('[data-km]').forEach(function (x) { x.onclick = function () { var k = +x.dataset.km, go = function () { f.km = k; }; if (k && !here()) geo(go); else { go(); load(); } }; });
     b.querySelectorAll('[data-cn-k]').forEach(function (x) { x.onclick = function () { f.kind = x.dataset.cnK; b.querySelectorAll('[data-cn-k]').forEach(function (y) { y.classList.toggle('on', y === x); }); load(); }; });
     var q = $('#cnQ', b), qt = 0; if (q) q.oninput = function () { f.q = q.value.trim(); clearTimeout(qt); qt = setTimeout(load, 350); };
     var rt = $('[data-cn-rent]', b); if (rt) rt.onclick = function () { X.close(); Y.go('rent'); };
     var pk = $('[data-cn-pick]', b); if (pk) pk.onclick = function () { openPick(); };
     load();
   }
-  async function loadList(b, side) {
+  async function loadList(b, side, again) {
     var el = $('#cnList', b), f = F[side], my = ++seq;
     el.innerHTML = '<p class="mx-mut">' + L('Đang tải…') + '</p>';
     var slow = setTimeout(function () { if (my === seq && el.isConnected) el.innerHTML = '<p class="mx-mut">⏳ ' + L('Máy chủ đang thức dậy, chờ khoảng 1 phút nhé…') + '</p>'; }, 3500);
     try {
-      var r = await A.get('/give' + (A.token() ? '' : '/open') + '?side=' + (side === 'give' ? 'need' : 'give') + '&kind=' + f.kind + '&area=' + encodeURIComponent(place()) + '&q=' + encodeURIComponent(f.q || ''));
+      var r = await A.get('/give' + (A.token() ? '' : '/open') + '?side=' + (side === 'give' ? 'need' : 'give') + '&kind=' + f.kind + '&area=' + encodeURIComponent(place()) + '&q=' + encodeURIComponent(f.q || '') + at() + (f.km ? '&km=' + f.km : ''));
       var list = r.items.filter(function (p) { return !p.mine; });
       var ask = side === 'need' && f.q ? '<div class="mx-empty">' + (list.length ? '' : L('Chưa có “{x}”.', { x: esc(f.q) }) + '<br>') + '<button class="mx-btn sm" data-cn-want="' + esc(f.q) + '">' + L('🔔 Báo tôi khi có “{x}”', { x: esc(f.q) }) + '</button></div>' : '';
-      if (my === seq && el.isConnected) el.innerHTML = list.length || ask ? cards(list) + ask : '<div class="mx-empty">' + L(side === 'give' ? 'Chưa có ai cần gì ở mục này. Bạn cứ đăng món muốn cho, có người cần là app báo.' : 'Chưa có món nào ở mục này. Bạn đăng điều mình cần, có người cho là app báo.') + '</div>';
+      if (my !== seq || !el.isConnected) return clearTimeout(slow);
+      var tip = list.length > 1 && here() ? '<p class="mx-mut mx-small">' + L('Gần bạn nhất hiện trước.') + '</p>' : '';
+      if (f.km && !list.length) {
+        el.innerHTML = '<div class="mx-empty">' + L('Chưa có món nào trong {n} km quanh bạn.', { n: f.km }) + '<br><button class="mx-btn sm" data-far>' + L('Xem xa hơn') + '</button></div>' + ask;
+        $('[data-far]', el).onclick = function () { f.km = KMS[KMS.indexOf(f.km) + 1] || 0; again(); };
+      } else el.innerHTML = list.length || ask ? tip + cards(list) + ask : '<div class="mx-empty">' + L(side === 'give' ? 'Chưa có ai cần gì ở mục này. Bạn cứ đăng món muốn cho, có người cần là app báo.' : 'Chưa có món nào ở mục này. Bạn đăng điều mình cần, có người cho là app báo.') + '</div>';
     } catch (x) {
-      if (my === seq && el.isConnected) { el.innerHTML = '<div class="mx-empty">😕 ' + esc(x.message) + '<br><button class="mx-btn sm">' + L('Thử lại') + '</button></div>'; $('button', el).onclick = function () { loadList(b, side); }; }
+      if (my === seq && el.isConnected) { el.innerHTML = '<div class="mx-empty">😕 ' + esc(x.message) + '<br><button class="mx-btn sm">' + L('Thử lại') + '</button></div>'; $('button', el).onclick = again; }
     }
     clearTimeout(slow);
   }
+  /* Tìm món đang cho: chỉ ô tìm, khoảng cách và danh sách */
+  function openFind(keep) { openSide('need', keep, true); }
   function openPick() {
     sheet('<div class="cn-tiles">' + Object.keys(KIND).map(function (k) { return '<button class="cn-tile" data-cn-new="need:' + k + '"><i>' + KIND[k].ic + '</i><span><b>' + L(FORM.need[k][0]) + '</b><small>' + L(FORM.need[k][2]) + '</small></span></button>'; }).join('') + '</div>', { title: L('Đăng điều tôi cần'), id: 'cnpick', keep: X.sheetId() === 'cnpick' });
   }
@@ -171,14 +233,14 @@
     if (pass && !drafts[key]) { var ms = pass.my.stop || {}; drafts[key] = { title: pass.title, image: ms.image || pass.image, story: ms.story, named: ms.named, anon: false }; }
     var tells = side === 'give' && kind === 'item' && !(old && old.homes > 1);
     var d = old ? Object.assign({}, old) : drafts[key] = drafts[key] || { anon: side === 'need' }, T = FORM[side][kind], item = kind === 'item';
-    if (d.area === undefined) d.area = place();
+    if (d.area === undefined) { d.area = place(); d.isNew = item; }
     var b = sheet('<form class="mx-form" id="cnForm">' +
       (item || d.image || d.img ? '<div id="cnPic"></div><label class="mx-btn ghost mx-file"><span id="cnPicT"></span><input type="file" accept="image/*" id="cnFile" hidden></label>' + (side === 'give' ? '<p class="mx-mut mx-small">' + L('Có ảnh thì người ta dễ nhận hơn.') + '</p>' : '') : '') +
       '<label>' + L(T[1]) + '<input name="title" maxlength="120" placeholder="' + esc(L(T[2])) + '" value="' + esc(d.title || '') + '" autocomplete="off"></label>' +
       '<label>' + L('Kể thêm một chút') + '<textarea name="note" rows="3" maxlength="1000" placeholder="' + esc(L(T[3])) + '">' + esc(d.note || '') + '</textarea></label>' +
       (tells ? '<label>' + L('Một câu về món này') + '<textarea name="story" rows="2" maxlength="300" placeholder="' + esc(L('Ví dụ: Con tôi tập xe bằng chiếc này, nay bé lớn rồi, xin gửi bạn tiếp theo')) + '">' + esc(d.story || '') + '</textarea></label><p class="mx-mut mx-small">' + L(pass ? '🧭 Câu này là chặng của nhà bạn trong hành trình, ai xem cũng đọc được.' : '🧭 Câu này mở đầu hành trình của món đồ, ai xem cũng đọc được.') + '</p>' +
         '<label class="cn-chk"><input type="checkbox" name="named"' + (d.named ? ' checked' : '') + '><span>' + L('Hiện tên tôi trong hành trình') + '</span></label>' : '') +
-      '<label>' + L('Ở đâu?') + '<select name="area">' + placeOpts(d.area, item ? 'Chọn tỉnh, thành' : 'Qua mạng, ở đâu cũng được') + '</select></label><button type="button" class="mx-lnk" id="cnGeo2">' + L('📍 Vị trí của tôi') + '</button>' +
+      posHtml(d, item ? 'Chọn tỉnh, thành' : 'Qua mạng, ở đâu cũng được') +
       '<label>' + L('Phường, khu vực') + '<input name="spot" maxlength="80" placeholder="' + esc(L('Chỉ ghi phường hoặc khu, đừng ghi số nhà')) + '" value="' + esc(d.spot || '') + '"></label>' +
       '<label>' + L('Số điện thoại (không bắt buộc)') + '<input name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" value="' + esc(d.phone || '') + '"></label><p class="mx-mut mx-small">' + L('🔒 Không ai thấy số này cho tới khi bạn bấm "Cho xem số" với đúng người đó.') + '</p>' +
       '<label class="cn-chk"><input type="checkbox" name="anon"' + (d.anon ? ' checked' : '') + '><span>' + L('Ẩn tên tôi cho tới khi tôi trả lời') + '</span></label>' +
@@ -186,6 +248,7 @@
     var f = $('#cnForm', b);
     function grab() { ['title', 'note', 'area', 'spot', 'phone'].forEach(function (k) { d[k] = f[k].value.trim(); }); d.anon = f.anon.checked; if (tells) { d.story = f.story.value.trim(); d.named = f.named.checked; } }
     f.oninput = f.onchange = grab;
+    var ps = bindPos(f, d);
     function pic() {
       var el = $('#cnPic', b); if (!el) return;
       var u = d.img || (d.image && X.src(d.image));
@@ -195,13 +258,13 @@
     }
     pic();
     var fi = $('#cnFile', b); if (fi) fi.onchange = async function () { var file = this.files[0]; this.value = ''; if (!file) return; try { d.img = await A.shrink(file, 1280, 0.78); pic(); } catch (x) { err(x); } };
-    $('#cnGeo2', b).onclick = function () { locate(function (n) { if (f.isConnected) { f.area.value = n; grab(); } }); };
     f.onsubmit = async function (e) {
       e.preventDefault(); grab();
       if (d.title.length < 2) { f.title.focus(); return toast(L('Bạn ghi ngắn gọn đó là gì nhé')); }
-      if (item && !d.area) { f.area.focus(); return toast(L('Bạn chọn tỉnh, thành để người ở gần tìm thấy nhé')); }
       var bt = $('[type=submit]', f); X.busy(bt, true);
-      var body = { side: side, kind: kind, title: d.title, note: d.note, area: d.area, spot: d.spot, phone: d.phone, anon: d.anon, image: d.img || undefined, story: tells ? d.story || '' : undefined, named: tells ? !!d.named : undefined, from: pass ? pass.my.id : undefined };
+      if (item && !old) await ps.ask();
+      if (item && !d.area) { X.busy(bt, false); f.area.focus(); return toast(L('Bạn chọn tỉnh, thành để người ở gần tìm thấy nhé')); }
+      var body = ps.body({ side: side, kind: kind, title: d.title, note: d.note, area: d.area, spot: d.spot, phone: d.phone, anon: d.anon, image: d.img || undefined, story: tells ? d.story || '' : undefined, named: tells ? !!d.named : undefined, from: pass ? pass.my.id : undefined });
       try {
         if (old) { await A.patch('/give/' + old.id, body); toast(L('Đã lưu')); X.back(); return; }
         var r = await A.post('/give', body); delete drafts[key];
@@ -226,16 +289,18 @@
   }
 
   /* ------------------------------------------------------------ xem một tin */
+  var KM = {}; /* các lệnh sau (xin, chọn...) trả tin không kèm km, nên nhớ lại ở đây */
   async function openItem(id, keep) {
     var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Tin cho nhận'), id: 'cn1:' + id, keep: keep || X.sheetId() === 'cn1:' + id });
-    try { paint(b, await A.get(A.token() ? '/give/' + id : '/give/open/' + id)); } catch (x) { b.innerHTML = '<div class="mx-empty">' + esc(x.message) + '</div>'; }
+    try { var p = await A.get((A.token() ? '/give/' + id : '/give/open/' + id) + at().replace('&', '?')); KM[id] = p.km; paint(b, p); } catch (x) { b.innerHTML = '<div class="mx-empty">' + esc(x.message) + '</div>'; }
   }
   function paint(b, p) {
     if (X.sheetId() !== 'cn1:' + p.id) return;
+    if (typeof p.km !== 'number' && !p.mine) p.km = KM[p.id];
     var u = p.user, who = p.mine ? L('Bạn') : u ? esc(u.name) : L(A.token() ? 'Người đăng ẩn tên' : 'Đăng nhập để biết ai đăng');
     var h = (p.image ? '<img class="cn-big" src="' + esc(X.src(p.image)) + '" alt="' + esc(p.title) + '">' : '') +
       '<p class="cn-tag">' + (p.side === 'give' ? '🎁 ' : '🙋 ') + L(FORM[p.side][p.kind][0]).replace(/^Tôi (cho|cần) /, function (_, w) { return w === 'cho' ? 'Cho ' : 'Cần '; }) + ' ' + stat(p) + '</p><h2 class="cn-h">' + esc(p.title) + '</h2>' +
-      (p.note ? '<p class="mx-txt">' + esc(p.note) + '</p>' : '') + '<p>' + where(p) + '</p><p class="cn-who"' + (u && !p.mine ? ' data-mxu="' + u.id + '"' : '') + '>' + (u ? X.av(u, 34) : '<span class="cn-an">🙂</span>') + ' <b>' + who + '</b> <span class="mx-mut">· ' + X.ago(p.createdAt) + '</span></p>';
+      (p.note ? '<p class="mx-txt">' + esc(p.note) + '</p>' : '') + '<p>' + where(p) + (p.pos && !p.mine && !away(p) ? ' <button class="mx-lnk" data-cn-far="' + p.id + '">' + L('📍 Xem cách bạn bao xa') + '</button>' : '') + '</p><p class="cn-who"' + (u && !p.mine ? ' data-mxu="' + u.id + '"' : '') + '>' + (u ? X.av(u, 34) : '<span class="cn-an">🙂</span>') + ' <b>' + who + '</b> <span class="mx-mut">· ' + X.ago(p.createdAt) + '</span></p>';
     if (p.homes > 1) h += '<button class="cn-jrow" data-cn-jr="' + p.id + '"><i>🧭</i><span><b>' + L('Đã qua {n} nhà', { n: p.homes }) + '</b><small>' + L('Xem hành trình') + '</small></span><em>›</em></button>';
     else if (p.story) h += '<div class="cn-story">“' + esc(p.story) + '”</div>';
     b.innerHTML = h + (p.mine ? ownerHtml(p) : guestHtml(p)) + '<h4 class="mx-h4"></h4>' + shareBar(p) +
@@ -314,9 +379,9 @@
     if (login(function () { openBulk(); })) return;
     bulk = bulk || { list: [], area: place(), spot: '', phone: '', batch: '' };
     var b = sheet('<form class="mx-form" id="cnBulk"><p>' + L('Chụp mỗi món một tấm, chọn hết một lượt (tối đa {n} món).', { n: MAXB }) + '</p><div id="cnRows"></div><label class="mx-btn ghost mx-file"><span id="cnBt"></span><input type="file" accept="image/*" multiple id="cnFiles" hidden></label>' +
-      '<label>' + L('Ở đâu?') + '<select name="area">' + placeOpts(bulk.area, 'Chọn tỉnh, thành') + '</select></label><label>' + L('Phường, khu vực') + '<input name="spot" maxlength="80" placeholder="' + esc(L('Chỉ ghi phường hoặc khu, đừng ghi số nhà')) + '" value="' + esc(bulk.spot) + '"></label>' +
+      posHtml(bulk, 'Chọn tỉnh, thành') + '<label>' + L('Phường, khu vực') + '<input name="spot" maxlength="80" placeholder="' + esc(L('Chỉ ghi phường hoặc khu, đừng ghi số nhà')) + '" value="' + esc(bulk.spot) + '"></label>' +
       '<label>' + L('Số điện thoại (không bắt buộc)') + '<input name="phone" type="tel" maxlength="20" autocomplete="tel" value="' + esc(bulk.phone) + '"></label><p class="mx-mut mx-small">' + L('🔒 Không ai thấy số này cho tới khi bạn bấm "Cho xem số" với đúng người đó.') + '</p><button class="mx-btn" type="submit"></button></form>', { title: L('Dọn nhà cuối năm'), id: 'cnbulk', keep: keep || X.sheetId() === 'cnbulk' });
-    var f = $('#cnBulk', b), go = $('[type=submit]', f);
+    var f = $('#cnBulk', b), go = $('[type=submit]', f), ps = bindPos(f, bulk);
     f.oninput = f.onchange = function (e) { var i = e.target.dataset.i; if (i !== undefined) bulk.list[i].title = e.target.value; else if (/^(area|spot|phone)$/.test(e.target.name)) bulk[e.target.name] = e.target.value.trim(); };
     function rows() {
       $('#cnRows', b).innerHTML = bulk.list.map(function (x, i) { return '<div class="cn-br"><img src="' + x.img + '" alt=""><input data-i="' + i + '" maxlength="120" aria-label="' + esc(L('Món này là gì?')) + '" placeholder="' + esc(L('Món này là gì?')) + '" value="' + esc(x.title) + '"' + (x.id ? ' disabled' : '') + '>' + (x.id ? '<em>✅</em>' : '<button type="button" data-x="' + i + '" aria-label="' + esc(L('Bỏ món này')) + '">✕</button>') + '</div>'; }).join('');
@@ -334,12 +399,13 @@
       if (!L0.length) return toast(L('Bạn chọn ảnh trước nhé'));
       var bad = L0.findIndex(function (x) { return !x.id && x.title.trim().length < 2; });
       if (bad >= 0) { $('[data-i="' + bad + '"]', b).focus(); return toast(L('Bạn ghi tên cho món này nhé')); }
+      go.disabled = true; await ps.ask(); go.disabled = false;
       if (!bulk.area) { f.area.focus(); return toast(L('Bạn chọn tỉnh, thành để người ở gần tìm thấy nhé')); }
       if (!bulk.batch) bulk.batch = '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, function (c) { return (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16); });
       go.disabled = true; var fail = null;
       for (var i = 0; i < todo.length; i++) {
         go.textContent = L('Đang đăng {i}/{n}…', { i: i + 1, n: todo.length });
-        try { todo[i].id = (await A.post('/give', { side: 'give', kind: 'item', title: todo[i].title.trim(), area: bulk.area, spot: bulk.spot, phone: bulk.phone, image: todo[i].img, batch: bulk.batch })).item.id; } catch (x) { fail = fail || x; }
+        try { todo[i].id = (await A.post('/give', ps.body({ side: 'give', kind: 'item', title: todo[i].title.trim(), area: bulk.area, spot: bulk.spot, phone: bulk.phone, image: todo[i].img, batch: bulk.batch }))).item.id; } catch (x) { fail = fail || x; }
       }
       go.disabled = false; localStorage.setItem('ag-loc', bulk.area);
       if (fail) { if (f.isConnected) rows(); return toast(L('Còn {n} món chưa đăng được, bạn bấm lại nhé', { n: L0.filter(function (x) { return !x.id; }).length }) + ': ' + fail.message); }
@@ -349,7 +415,7 @@
   async function openBatch(id, keep, fresh) {
     var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Cho đi là còn mãi'), id: 'cnlo:' + id, keep: keep });
     try {
-      var r = await A.get('/give' + (A.token() ? '' : '/open') + '?side=give&batch=' + id), n = r.items.length; if (X.sheetId() !== 'cnlo:' + id) return;
+      var r = await A.get('/give' + (A.token() ? '' : '/open') + '?side=give&batch=' + id + at()), n = r.items.length; if (X.sheetId() !== 'cnlo:' + id) return;
       var sh = { id: id, k: 'b', title: '🧹 ' + L('Dọn nhà, cho {n} món', { n: n }) + '. ' + L('Cho đi là còn mãi') };
       b.innerHTML = n ? '<div class="cn-hero"><b>' + (fresh ? L('💚 Đã đăng {n} món!', { n: n }) : '🧹 ' + L('Dọn nhà, cho {n} món', { n: n })) + '</b><span>' + L(fresh ? 'Gửi một link là người ta thấy hết các món này.' : 'Bấm vào món bạn cần để xin nhận.') + '</span></div>' + shareBar(sh) + '<h4 class="mx-h4"></h4>' + cards(r.items)
         : '<div class="mx-empty">' + L('Các món này đã có chủ mới rồi.') + '<br><button class="mx-btn sm" data-cn="need">🙋 ' + L('Tôi cần') + '</button></div>';
@@ -412,7 +478,7 @@
   /* Người mới: chưa đăng nhập và chưa ghi gì trên máy. Trang chủ của họ chỉ nói về cho và nhận, không có bảng tin trống. */
   function isNew() { return !A.token() && !!Y.isNew && Y.isNew(); }
   function mini(p) {
-    return '<button class="cn-mini" data-cho="' + p.id + '">' + (p.image ? '<img src="' + esc(X.src(p.image)) + '" alt="" loading="lazy">' : '<span class="cn-ph">' + KIND[p.kind].ic + '</span>') + '<b>' + esc(p.title) + '</b><small>' + where(p) + '</small></button>';
+    return '<button class="cn-mini" data-cho="' + p.id + '">' + (p.image ? '<img src="' + esc(X.src(p.image)) + '" alt="" loading="lazy">' : '<span class="cn-ph">' + KIND[p.kind].ic + '</span>') + '<b>' + esc(p.title) + '</b><small>' + (away(p) ? '<span class="cn-km">' + away(p) + '</span>' : spotOf(p)) + '</small></button>';
   }
   function topItems() {
     var nw = Y.view === 'home' && isNew(), full = nw || Y.view === 'chonhan', head = '<div class="cn-th2"><b>' + L(nw ? '🎁 Đang chờ chủ mới' : '🎁 Đang có người cho') + '</b>', h = '';
@@ -439,7 +505,7 @@
     topBusy = true; if (!topL) topSt = 'load';
     var slow = setTimeout(function () { if (!topL) { topSt = 'slow'; paintTop(); } }, 3500);
     try {
-      var get = async function (side, area) { return (await A.get('/give' + (A.token() ? '' : '/open') + '?side=' + side + '&kind=&area=' + encodeURIComponent(area) + '&q=')).items.filter(function (p) { return !p.mine && p.status === 'open'; }).slice(0, 8); };
+      var get = async function (side, area) { return (await A.get('/give' + (A.token() ? '' : '/open') + '?side=' + side + '&kind=&area=' + encodeURIComponent(area) + '&q=' + at())).items.filter(function (p) { return !p.mine && p.status === 'open'; }).slice(0, 8); };
       var near = await get('give', place()); topL = near.length || !place() ? near : await get('give', '');
       try { needL = await get('need', place()); } catch (e) { needL = null; }
     } catch (e) { topSt = 'err'; }
@@ -481,6 +547,7 @@
   watchTop(); if (Y.view === 'home' || Y.view === 'chonhan') Y.render();
 
   X.backTo.cngive = function () { openSide('give', true); };
+  X.backTo.cnfind = function () { openFind(true); };
   X.backTo.cnneed = function () { openSide('need', true); };
   X.backTo.cnpick = openPick;
   X.backTo.cnform = function (x) { var k = x.split('-'); sheet('', { id: 'cnform:' + x, keep: true }); openForm(k[0], k[1]); };
@@ -491,10 +558,12 @@
   X.backTo.cnpass = function (id) { openItem(id, true); };
   X.backTo.cnmine = function () { openMine(true); };
   document.addEventListener('click', function (e) {
-    var x = e.target.closest('[data-cho],[data-cn],[data-cn-new],[data-cn-mine],[data-cn-chat],[data-cn-fb],[data-cn-sh],[data-cn-jr],[data-cn-bulk],[data-cn-want]'); if (!x) return;
+    var x = e.target.closest('[data-cho],[data-cn],[data-cn-new],[data-cn-mine],[data-cn-chat],[data-cn-fb],[data-cn-sh],[data-cn-jr],[data-cn-bulk],[data-cn-want],[data-cn-far],[data-cn-find]'); if (!x) return;
     var d = x.dataset;
     if (d.cho) return openItem(d.cho);
     if (d.cn) return openSide(d.cn);
+    if (d.cnFind !== undefined) return openFind();
+    if (d.cnFar) { x.disabled = true; return locate(function () { openItem(d.cnFar, true); }, function () { x.disabled = false; }); }
     if (d.cnJr) return openJourney(d.cnJr);
     if (d.cnBulk !== undefined) return openBulk();
     if (d.cnWant) { drafts['need:item'] = Object.assign({ anon: true }, drafts['need:item'], { title: d.cnWant }); return openForm('need', 'item'); }
@@ -505,7 +574,7 @@
     openMine();
   });
   function link(k, id) { return k === 'hanhtrinh' ? openJourney(id) : k === 'lo' ? openBatch(id) : openItem(id); }
-  window.CHONHAN = { link: link, L: L, open: openSide, item: openItem, mine: openMine };
+  window.CHONHAN = { where: where, away: away, at: at, here: here, locate: locate, find: openFind, link: link, L: L, open: openSide, item: openItem, mine: openMine };
 
   /* Link ?cho=, ?hanhtrinh=, ?lo= từ Facebook, Zalo: trang ngoài (index.html) đọc rồi gọi MXH.open(tên, id). Mở thẳng trang Ýkiến thì tự đọc. */
   if (window.top === window) {
