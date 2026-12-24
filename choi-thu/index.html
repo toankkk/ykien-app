@@ -11,6 +11,7 @@
 <meta property="og:image" content="https://toankkk.github.io/ykien-app/choi-thu/moi/ykien.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#140c40">
+<script src="nen.js"></script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -404,6 +405,8 @@ img{display:block}
 #yk-full .mxb .mxme img,#yk-full .mxb .mxme span{width:34px;height:34px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font:800 16px system-ui}
 #yk-full .ykbar button.mxlogin{width:auto;padding:0 12px;font-size:14px}
 #yk-full iframe{flex:1;width:100%;min-height:0;border:0;background:#fbf8f2}
+:root[data-theme=dark] :is(#yk-full .ykbox,#yk-full iframe,#r-yk,#r-yk iframe){background:#1c1a1f}
+@media (max-width:599px){#yk-full .mxb .nen{display:none}}
 @media (max-height:500px){#yk-full .ykbar{padding-top:4px;padding-bottom:4px}#yk-full .ykbar button{min-height:36px;font-size:14px}#yk-full .ykbar button.x{width:36px}}
 /* Logo Nhanh và Đúng đặt trên khu chế độ chơi (theo góp ý 17/12), các nút chế độ thu nhỏ 75% */
 #msg.long{font-size:26px;top:528px;line-height:1.25}
@@ -950,7 +953,7 @@ function endRoom(why){
  const ps=[...G.players].sort((a,b)=>G.mode==='VANG'?b.wallet-a.wallet:G.mode==='TEAM'?(teamGold(b.team)-teamGold(a.team))||(a.team-b.team)||(b.currentCorrect-a.currentCorrect):(b.currentCorrect-a.currentCorrect)||(a.totalTime-b.totalTime));
  const myRank=ps.indexOf(me)+1;
  $('r-ttl').textContent=why;
- $('r-sub').innerHTML=`Phòng ${esc(G.pack?G.packName:MODES[G.mode])} · Số người: <b>${G.players.length}</b>`;
+ $('r-sub').innerHTML=`${esc((x=>/^phòng/i.test(x)?x:'Phòng '+x)(G.pack?G.packName:MODES[G.mode]))} · Số người: <b>${G.players.length}</b>`;
  $('t1s').textContent=`Bạn đang xếp thứ: ${myRank}`;$('t2s').textContent=`Của bạn: ${me.oldStreak} câu`;
  if(G.mode==='TEAM')$('t1s').textContent=`Đội bạn: ${teamGold(0)} vàng`;
  $('t3s').textContent=G.mode==='VANG'?`Ví của bạn: ${me.wallet}`:`Bạn nhận: ${val(me)} vàng`+(G.winner===me?` + thưởng ${G.reward}`:'');
@@ -1567,21 +1570,21 @@ let fullEl=null;
 const YKWIDE=`.app>header{display:none!important}
 @media (orientation:landscape),(min-width:700px){
 .app{max-width:none!important;box-shadow:none!important;padding-bottom:0!important;padding-left:92px!important}
-nav{left:0!important;top:0!important;bottom:0!important;transform:none!important;width:88px!important;max-width:none!important;grid-template-columns:1fr!important;grid-auto-rows:minmax(0,1fr);border-top:0!important;border-right:1px solid var(--line);padding:4px 2px env(safe-area-inset-bottom) max(2px,env(safe-area-inset-left))!important;overflow-y:auto}
-nav button{min-height:0!important}nav button svg{width:24px!important;height:24px!important}
+nav{left:0!important;top:0!important;bottom:0!important;transform:none!important;width:88px!important;max-width:none!important;grid-template-columns:1fr!important;grid-auto-rows:minmax(0,76px);align-content:start;gap:4px;border-top:0!important;border-right:1px solid var(--line);padding:4px 2px env(safe-area-inset-bottom) max(2px,env(safe-area-inset-left))!important;overflow-y:auto}
+nav button{min-height:0!important}nav button svg{width:24px!important;height:24px!important}nav button.on svg{width:40px!important;height:28px!important;padding:2px 8px!important}
 nav button.on::before{top:20%!important;bottom:20%!important;left:-2px!important;right:auto!important;width:4px!important;height:auto!important;border-radius:0 4px 4px 0!important}
 #adbar{left:92px!important;right:0!important;width:auto!important;max-width:none!important;transform:none!important;bottom:0!important}
-main{max-width:1180px;margin:0 auto;padding:16px 28px!important}
+main{max-width:1180px;margin:0 auto;padding:16px 28px 96px!important}body.hasad main{padding-bottom:152px!important}
 .rband{width:auto!important;margin:-16px -28px 12px!important}
 .rgcards,.tgent{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.tgent>h2,.tgent>p{grid-column:1/-1}.tgcard{margin:0!important}
 .tgglobe{max-width:min(420px,70vh)!important}
 }
-@media (orientation:landscape) and (max-height:500px){nav button{font-size:10px!important}nav button svg{width:20px!important;height:20px!important}main{padding:10px 20px!important}}`;
+@media (orientation:landscape) and (max-height:500px){nav button{font-size:10px!important}nav button svg{width:20px!important;height:20px!important}main{padding:10px 20px 84px!important}body.hasad main{padding-bottom:140px!important}}`;
 /* App Android (APK): màn game khóa ngang; mở Ýkiến thì mở khóa để xoay theo máy (plugin ScreenOrientation) */
 function nativeOri(free){try{const C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.isPluginAvailable&&C.isPluginAvailable('ScreenOrientation')&&C.Plugins.ScreenOrientation;if(!P)return;free?P.unlock():P.lock({orientation:'landscape'})}catch(e){}}
 function full(nav){if(fullEl)return;nativeOri(true);const o=document.createElement('div');fullEl=o;o.id='yk-full';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Ýkiến');
- o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Vào game Nhanh và Đúng">🎮 Chơi game</button><b><span class="dot"></span><span class="nm"></span></b><span class="mxb"><button data-mxo="people" aria-label="Người thân">👥<i></i></button><button data-mxo="notifs" aria-label="Thông báo">🔔<i></i></button><button data-mxo="msgs" aria-label="Tin nhắn">💬<i></i></button><button data-mxo="me" class="mxme" aria-label="Tài khoản">🙂</button></span><button class="x" data-ykclose aria-label="Đóng">✕</button></div><iframe title="Ýkiến" allow="camera; microphone; autoplay; fullscreen" src="${YKSRC}"></iframe></div>`;
- document.body.appendChild(o);
+ o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Vào game Nhanh và Đúng">🎮 Chơi game</button><b><span class="dot"></span><span class="nm"></span></b><span class="mxb"><button data-mxo="people" aria-label="Người thân">👥<i></i></button><button data-mxo="notifs" aria-label="Thông báo">🔔<i></i></button><button data-mxo="msgs" aria-label="Tin nhắn">💬<i></i></button><button data-nendoi class="nen"></button><button data-mxo="me" class="mxme" aria-label="Tài khoản">🙂</button></span><button class="x" data-ykclose aria-label="Đóng">✕</button></div><iframe title="Ýkiến" allow="camera; microphone; autoplay; fullscreen" src="${YKSRC}"></iframe></div>`;
+ document.body.appendChild(o);NEN.put();
  /* Khung theo đúng phần màn hình đang thấy (điện thoại có thể đang thu nhỏ trang game): xoay máy thì khung xoay theo */
  /* Ýkiến theo chiều máy (đánh giá lần 6): cầm dọc là bố cục điện thoại như Zalo, cầm ngang là bố cục rộng. Game vẫn nằm ngang. */
  const fit=()=>{const v=window.visualViewport,vw=v?v.width:innerWidth,vh=v?v.height:innerHeight,ox=v?v.offsetLeft:0,oy=v?v.offsetTop:0;if(!o.isConnected)return;const rot=false;

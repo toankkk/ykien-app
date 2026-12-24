@@ -173,3 +173,14 @@
 @media (max-width:480px){#yk-full .ykbar{gap:6px}#yk-full .ykbar>button.x{display:none}#yk-full .ykbar>button{font-size:14px;padding:0 11px}#yk-full .mxb button{width:42px}#yk-full .ykbar button.mxlogin{font-size:13px;padding:0 9px}#yk-full .ykbar b{font-size:15px}}
 @media (max-width:480px){#yk-full .ykbar>b{display:none}#yk-full .ykbar{justify-content:space-between}#yk-full .ykbar .mxb{gap:4px}#yk-full .mxb button{width:38px;font-size:17px}#yk-full .ykbar>button:first-child{font-size:13px;padding:0 9px}#yk-full .ykbar button.mxlogin{font-size:12px;padding:0 7px}}
 @media (max-width:350px){#yk-full .mxb button{width:32px;font-size:15px}#yk-full .ykbar{padding-left:5px;padding-right:5px;gap:4px}}
+/* Sửa bố cục 24/12: chữ tên phòng bị cắt đầu, tên nút trợ giúp quá nhỏ, cúp rơi xuống hàng riêng khi cầm dọc, chữ chạm khung câu hỏi ở máy ngắn */
+#g-info{line-height:1.12;padding-top:8px}#g-info span{line-height:1.3;margin-bottom:-4px}
+.boost span{font-size:25px;line-height:1;bottom:-14px;left:-24px;right:-24px;text-shadow:0 2px 3px #000,0 0 5px #000}.boost em{font-size:26px}
+.boost img{width:62px;height:62px}
+.doc .boost span{bottom:-20px;font-size:23px}
+.doc #h-rankbar{order:4}
+.doc .seat .nb{padding:0 6px}
+.thap #qinfo{top:84px;left:60px;font-size:23px}.thap #msg,.thap #msg.long{bottom:92px}
+/* Khung câu hỏi kéo cao trên máy dài thì viền trên cũng dày theo: đặt chữ theo phần trăm để không nằm dưới viền */
+.doc #qinfo,.thap #qinfo{top:13%}.doc #pot,.thap #pot{top:12%}
+.doc #msg,.doc #msg.long,.thap #msg,.thap #msg.long{bottom:17.5%}
