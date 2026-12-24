@@ -21,6 +21,18 @@
 .tn-bh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px}.tn-bh h2{margin:0}.tn-bh .mx-lnk{min-height:44px;font-size:15.5px}
 .tn-b{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;min-height:60px}.tn-b .mx-btn{margin:0;flex:none;min-height:44px;width:auto}
 .tn-bn{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16.5px;text-align:left;padding:4px 0;min-height:48px;cursor:pointer;overflow-wrap:anywhere;line-height:1.35}.tn-bn b{margin-right:10px}.tn-bn span{font-variant-numeric:tabular-nums;white-space:nowrap}.tn-bn small{display:block}.tn-bn small{color:var(--mut);font-size:14px}.tn-b.late small{color:light-dark(#b3261e,#ffb4ab);font-weight:700}.tn-b.ok small{color:light-dark(#15803d,#5ee08f)}
+.tn-p strong{color:var(--ink)}.tn-dd{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mut)}.tn-f .tn-dd input{flex:0 1 auto;width:auto;min-height:44px;border-radius:12px;padding:0 10px;font-size:16px}
+/* Bảng chi cả năm của nhà */
+.tn-ya{margin:2px 0 8px;font-size:16px}.tn-ya b{font-variant-numeric:tabular-nums}
+.tn-ym{border-bottom:1px solid var(--line)}.tn-ym>button{display:grid;grid-template-columns:1fr auto 16px;align-items:center;gap:0 10px;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:17px;text-align:left;padding:10px 2px;min-height:60px;cursor:pointer}.tn-ym>button:hover{background:var(--bg2)}
+.tn-ym>button>span{font-weight:700}.tn-ym>button>span::first-letter{text-transform:uppercase}.tn-ym small{display:block;color:var(--mut);font-size:14px;font-weight:400}.tn-ym>button>b{font-variant-numeric:tabular-nums}.tn-ym em{font-style:normal;font-size:22px;color:var(--mut);text-align:center}.tn-ym.on em{transform:rotate(90deg)}
+.tn-ym .tn-bar{margin:6px 0 0}.tn-ym>button>.tn-bar{grid-column:1/-1;height:6px}.tn-md{padding:0 2px 14px}
+.tn-t{width:100%;border-collapse:collapse;font-size:15.5px;line-height:1.35}.tn-t th{text-align:left;font-size:14px;color:var(--mut);font-weight:700;padding:8px 8px 6px 0;border-bottom:1.5px solid var(--line);white-space:nowrap}
+.tn-t td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}.tn-t tr{position:relative}.tn-t tr:last-child td{border-bottom:0}.tn-t td:first-child{white-space:nowrap;color:var(--mut)}.tn-t td:nth-child(2){min-width:96px}
+.tn-t :is(th,td):last-child{text-align:right;padding-right:0;white-space:nowrap;font-variant-numeric:tabular-nums}.tn-t td:last-child{font-weight:700}
+.tn-t button{border:0;background:none;color:var(--ink);font:inherit;font-weight:700;text-align:left;padding:0;cursor:pointer}.tn-t button::after{content:"";position:absolute;inset:0}.tn-t tbody tr:hover{background:var(--bg2)}
+.tn-ym>button:not(:has(.tn-bar)){min-height:48px;padding:4px 2px}.tn-ym>button:not(:has(.tn-bar)) small{display:inline;margin-left:10px}
+@media (max-width:360px){.tn-t{font-size:14.5px}.tn-t th{white-space:normal}.tn-t :is(th,td){padding-right:6px}.tn-t td:nth-child(2){min-width:72px}}
 #tnBill{margin:0 0 24px}#tnFoot{margin:22px 0 0}
 .tn-cur{display:flex;align-items:center;gap:10px;font-weight:700}.tn-cur select{flex:0 1 auto;min-width:0;max-width:240px;min-height:44px;margin:0;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;padding:0 10px}
 .tn-in{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;padding:12px 14px;margin:12px 0;min-height:68px;cursor:pointer}.tn-in:hover{background:var(--bg2)}
