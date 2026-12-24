@@ -269,7 +269,7 @@
   function letter(c, fresh) {
     var t = TOP[c.topic] || TOP.other, ov = document.createElement('div');
     ov.className = 'ht-ov' + (fresh ? ' fresh' : ''); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-    ov.innerHTML = '<div class="ht-paper" style="background-image:' + wm() + '"><div class="ht-seal">' + t[0] + '</div>' +
+    ov.innerHTML = '<div class="ht-paper" style="background-image:' + wm() + '">' + Y.shTag('htopen') + '<div class="ht-seal">' + t[0] + '</div>' +
       '<h2>' + esc(c.title || L(t[1])) + '</h2><p class="ht-meta">' + esc(L('Từ {x}', { x: (c.from && c.from.name) || '' })) + ' · ' + esc(L('Viết ngày {d}', { d: dLocal(c.createdAt) })) + '</p>' +
       (c.text ? '<div class="ht-text">' + esc(c.text) + '</div>' : '') + (c.audio ? '<audio controls src="' + esc(c.audio) + '"></audio>' : '') +
       (c.thanks ? '<p class="ht-th">' + esc(L('Lời cảm ơn: "{x}"', { x: c.thanks })) + '</p>' : '') +

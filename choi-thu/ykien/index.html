@@ -935,11 +935,11 @@ rent:['MH-20','Thuê đồ · Khám phá','Rent · Browse'],ritem:['MH-21','Thu�
 const POP={'PU-01':['Cảm ơn sau khảo sát','Survey thank-you'],'PU-02':['Đang kiểm duyệt ảnh','Checking photos'],'PU-03':['Xác nhận đổi quà','Confirm redeem'],'PU-04':['Đổi quà thành công','Redeem done'],'PU-05':['Chia sẻ bình chọn trang phục','Share outfit poll'],
 'PU-06':['Chia sẻ bình chọn nhóm','Share group vote'],'PU-07':['Mời vào nhóm','Invite to group'],'PU-08':['Chọn kiểu Hỏi nhanh','Quick ask chooser'],'PU-09':['Chia sẻ Hỏi nhanh (thẻ ảnh)','Share quick ask (card)'],'PU-10':['Mời cài app (khách web)','Install prompt (guest)'],
 'PU-11':['Xác nhận xoá dữ liệu','Confirm reset'],'PU-12':['Thuê đồ · Xác nhận đặt thuê','Rent · Confirm booking'],'PU-13':['Thuê đồ · Đặt thành công','Rent · Booked'],'PU-14':['Thuê đồ · Chia sẻ tin cho thuê','Rent · Share listing'],'PU-15':['Thuê đồ · Đánh giá','Rent · Review'],'PU-17':['Bảng gửi cho bạn bè (kiểu iPhone)','Share sheet (iPhone style)']};
-const sidTag=(code,name)=>S.ids!==true?'':`<button class="sid" data-sid="${esc(code+' · '+name)}" title="${esc(t('sid_tip'))}">${esc(code)} · ${esc(name)}</button>`;
+const sidTag=(code,name)=>S.ids===false?'':`<button class="sid" data-sid="${esc(code+' · '+name)}" title="${esc(t('sid_tip'))}">${esc(code)} · ${esc(name)}</button>`;
 const scrTag=v=>SCR[v]?sidTag(SCR[v][0],SCR[v][S.lang==='vi'?1:2]):'';
 const popTag=c=>POP[c]?sidTag(c,POP[c][S.lang==='vi'?0:1]):'';
 const SCR_NOARG=['home','create','quick','qnew','qask','friends','picker','rewards','me','rent','rnew','rmine'];
-function sidList(){const vi=S.lang==='vi';return `<h2>🏷 ${t('sid_t')}</h2><p class="mut">${t('sid_s')}</p><label class="opt"><input type="checkbox" id="sidToggle" ${S.ids===true?'checked':''}>${t('sid_show')}</label>
+function sidList(){const vi=S.lang==='vi';return `<h2>🏷 ${t('sid_t')}</h2><p class="mut">${t('sid_s')}</p><label class="opt"><input type="checkbox" id="sidToggle" ${S.ids===false?'':'checked'}>${t('sid_show')}</label>
 <details class="box"><summary style="cursor:pointer;font-weight:700">${Object.keys(SCR).length} MH · ${Object.keys(POP).length} PU</summary>${Object.entries(SCR).map(([k,s])=>`<div class="hist"><span><b>${s[0]}</b> ${esc(s[vi?1:2])}</span>${SCR_NOARG.includes(k)?`<button class="lnk" data-go="${k}">↗</button>`:`<span class="mut" style="font-size:12px">${t('sid_need')}</span>`}</div>`).join('')}
 <p style="font-weight:700;margin-top:12px">${t('sid_pop')}</p>${Object.entries(POP).map(([c,n])=>`<div class="hist"><span><b>${c}</b> ${esc(n[vi?0:1])}</span></div>`).join('')}</details>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sid]');if(!b)return;e.stopPropagation();navigator.clipboard?.writeText(b.dataset.sid).then(()=>toast(t('sid_copied',{x:b.dataset.sid})),()=>toast(b.dataset.sid))},true);
@@ -3451,7 +3451,9 @@ const ADS={
  sideMinW:1100, // màn hình rộng hơn mức này (máy tính) mới hiện cột quảng cáo hai bên
  price:29000 // Gói không quảng cáo mỗi tháng (mô phỏng)
 };
-POP['PU-38']=['Quảng cáo · Vì sao thấy, ẩn quảng cáo','Ads · Why this ad, remove ads'];POP['PU-39']=['Quảng cáo · Video có thưởng','Ads · Rewarded video'];POP['PU-40']=['Quảng cáo · Video ngắn khi chuyển tiện ích','Ads · Short video between tools'];
+POP['PU-72']=['Quảng cáo · Vì sao thấy, ẩn quảng cáo','Ads · Why this ad, remove ads'];
+POP['PU-73']=['Quảng cáo · Video có thưởng','Ads · Rewarded video'];
+POP['PU-74']=['Quảng cáo · Video ngắn khi chuyển tiện ích','Ads · Short video between tools'];
 Object.assign(I18N.vi,{ad_tag:'Quảng cáo',ad_hide:'Ẩn',ad_mock:'Quảng cáo mẫu. Khi nối mạng quảng cáo thật, bấm vào sẽ mở trang của nhà quảng cáo.',
 ad_c_tet:'🧧 Giỏ quà Tết sang trọng',ad_c_tet_s:'Giao tận nhà bố mẹ, kèm thiệp viết tay',ad_c_gio:'🍊 Mâm ngũ quả, hoa tươi',ad_c_gio_s:'Đặt trước ngày giỗ, giao tận nơi',ad_c_care:'💊 Máy đo huyết áp cho bố mẹ',ad_c_care_s:'Chính hãng, bảo hành 5 năm',
 ad_c_food:'🍜 Giảm 30% món ngon gần bạn',ad_c_food_s:'Đặt ngay, giao trong 25 phút',ad_c_fash:'👗 Thời trang mùa mới',ad_c_fash_s:'Giảm đến 50% cuối tuần này',ad_c_trip:'✈️ Vé máy bay giá tốt',ad_c_trip_s:'Về quê, du lịch cùng hội bạn',ad_c_send:'💸 Chuyển tiền về Việt Nam',ad_c_send_s:'Phí thấp, nhận trong 10 phút',ad_cta:'Xem',
@@ -3509,7 +3511,7 @@ function adInter(){const a=AD(),g=adGroup(view),p=adPrev;adPrev=g;if(!p||p===g||
  a.inter++;a.lastInter=Date.now();save();
  if(adMob()&&ADS.app.interstitial){const P=window.Capacitor.Plugins.AdMob;P.prepareInterstitial({adId:ADS.app.interstitial}).then(()=>P.showInterstitial()).catch(()=>{});return}
  let o=$('#adin');if(!o){o=document.createElement('div');o.id='adin';document.body.appendChild(o)}let s=ADS.interSkipSec;const k=adPick(view);
- const draw=()=>{o.innerHTML=`<div class="in">${popTag('PU-40')}<div class="adtop"><span class="adtag"><span>${t('ad_in_t')} · ${t('ad_tag')}</span></span><button class="btn sm ${s>0?'sec':'ink'}" ${s>0?'disabled':'data-adinx'}>${s>0?t('ad_in_wait',{s}):t('ad_in_skip')}</button></div>
+ const draw=()=>{o.innerHTML=`<div class="in">${popTag('PU-74')}<div class="adtop"><span class="adtag"><span>${t('ad_in_t')} · ${t('ad_tag')}</span></span><button class="btn sm ${s>0?'sec':'ink'}" ${s>0?'disabled':'data-adinx'}>${s>0?t('ad_in_wait',{s}):t('ad_in_skip')}</button></div>
   <div class="advid"><div class="adbarp" style="width:${Math.round((1-Math.max(s,0)/ADS.interSkipSec)*100)}%"></div>${adCard(k,'tall')}</div><p class="mut" style="font-size:13px;margin:8px 0 0">${t('ad_in_s',{n:ADS.interPerDay})} <button class="lnk" data-adwhy>${t('ad_in_noads')}</button></p></div>`};
  draw();o.classList.add('on');clearInterval(adInter.h);adInter.h=setInterval(()=>{s--;if(s<0){clearInterval(adInter.h);return}draw()},1000)}
 function adsAfter(){try{adBar();adSide();adInter()}catch(e){console.warn('ads',e)}}
@@ -3523,11 +3525,11 @@ function adReward(kind){const a=AD();if(a.rw>=ADS.rewardPerDay){toast(t('ad_rw_n
  if(adMob()&&ADS.app.rewarded){const P=window.Capacitor.Plugins.AdMob;P.prepareRewardVideoAd({adId:ADS.app.rewarded}).then(()=>P.showRewardVideoAd()).then(r=>{if(r)adGive(kind)}).catch(()=>{});return}
  let s=ADS.rewardSec;const k=adPick(view);
  const draw=()=>{if(!$('#modal').classList.contains('on')&&s<ADS.rewardSec){clearInterval(adReward.h);return}
-  modal(`<!--PU-39--><div class="adtop"><span class="adtag"><span>${t('ad_tag')}</span></span><b style="font-size:14px">${s>0?t('ad_rw_left',{s}):'✓'}</b></div><p class="mut" style="font-size:13px;margin:4px 0 8px">${t('ad_rw_play')}</p>
+  modal(`<!--PU-73--><div class="adtop"><span class="adtag"><span>${t('ad_tag')}</span></span><b style="font-size:14px">${s>0?t('ad_rw_left',{s}):'✓'}</b></div><p class="mut" style="font-size:13px;margin:4px 0 8px">${t('ad_rw_play')}</p>
   <div class="advid"><div class="adbarp" style="width:${Math.round((1-Math.max(s,0)/ADS.rewardSec)*100)}%"></div>${adCard(k,'tall')}</div>
   ${s>0?`<button class="btn sec" style="margin-top:10px" data-adrwx>${t('ad_rw_close')}</button>`:`<button class="btn" style="margin-top:10px" data-adrwok="${kind}">${t('ad_rw_get')}</button>`}`)};
  draw();clearInterval(adReward.h);adReward.h=setInterval(()=>{s--;if(s<0){clearInterval(adReward.h);return}draw()},1000)}
-function adWhy(){const a=AD();modal(`<!--PU-38--><h2 style="margin-top:0">${t('ad_why_t')}</h2><p>${t('ad_why_1')}</p><p>${t('ad_why_2',{n:ADS.interPerDay,s:ADS.interSkipSec})}</p><p>${t('ad_why_3')}</p><p class="mut">${t('ad_why_4')}</p>
+function adWhy(){const a=AD();modal(`<!--PU-72--><h2 style="margin-top:0">${t('ad_why_t')}</h2><p>${t('ad_why_1')}</p><p>${t('ad_why_2',{n:ADS.interPerDay,s:ADS.interSkipSec})}</p><p>${t('ad_why_3')}</p><p class="mut">${t('ad_why_4')}</p>
  ${a.premium?`<p><b>${t('ad_plan_on')}</b></p><button class="btn sec" data-adplan="0">${t('ad_plan_off')}</button>`:`<button class="btn" data-adplan="1">${t('ad_plan',{x:money(ADS.price)})}</button><p class="mut" style="font-size:13px">${t('ad_plan_s')}</p>`}
  <button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-adclick],[data-adwhy],[data-adinx],[data-adrw],[data-adrwx],[data-adrwok],[data-adplan]');if(!el)return;e.preventDefault();e.stopPropagation();const d=el.dataset;
@@ -3930,7 +3932,7 @@ function bfAcc(list,amA){list.forEach(x=>{const id=x._id,other=amA?x.b:x.a,nm=St
  const was=f.mut;Object.assign(f,{mut:2,uid:other,acc:id,accA:amA,pf});if(amA&&was!==2)toast(t('bf_inv_done',{x:f.n}))});save();if(['bf','bfp'].includes(view))render()}
 function bfWatch(){if(!CLOUD.on)return;cWatch('bfa','bfacc',l=>bfAcc(l,true),{where:['a','==',CLOUD.uid]});cWatch('bfb','bfacc',l=>bfAcc(l,false),{where:['b','==',CLOUD.uid]})}
 let bfInv=null;
-function bfInvPop(){const p=bfInv;if(!p)return;modal(`<!--PU-45--><h2 style="margin-top:0">${t('bf_inv_t',{x:esc(p.n)})}</h2><p>${t('bf_inv_s')}</p>${pfFields(p.pf||{})}
+function bfInvPop(){const p=bfInv;if(!p)return;modal(`<!--PU-75--><h2 style="margin-top:0">${t('bf_inv_t',{x:esc(p.n)})}</h2><p>${t('bf_inv_s')}</p>${pfFields(p.pf||{})}
  <button class="btn" style="margin-top:12px;background:#e64980" data-bfyes>${t('bf_inv_yes')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('bf_inv_no')}</button>`)}
 async function bfYes(){const p=bfInv;if(!p)return;bfInv=null;const B=BF();let f=(p.u&&B.list.find(z=>z.uid===p.u))||B.list.find(z=>z.n===p.n&&!z.uid);
  if(!f){f={id:'f'+uid(),n:String(p.n||'?').slice(0,40),ring:2,grp:'',mem:[],last:Date.now()};B.list.push(f)}Object.assign(f,{mut:2,pf:p.pf||{},uid:p.u||''});
@@ -3954,7 +3956,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-bfhome],[
  if(d.bfdel){if(bfDelQ!==d.bfdel){bfDelQ=d.bfdel;render();return}bfDelQ=null;const f=bfF(d.bfdel);if(f&&f.acc&&CLOUD.on)CLOUD.be.del('bfacc/'+f.acc).catch(()=>{});B.list=B.list.filter(x=>x.id!==d.bfdel);save();go('bf');return}
  if('bfyes' in d){bfYes();return}
  if(d.bfcon){const o=pfReg['bf:'+d.bfcon];if(o){pfCur=o();pfAddPop()}return}
- if('bfwhy' in d){modal(`<h2 style="margin-top:0">${t('bf_why')}</h2><p>${t('bf_why_s')}</p><button class="btn sec" data-close>${t('close')}</button>`);return}});
+ if('bfwhy' in d){modal(`<!--PU-80--><h2 style="margin-top:0">${t('bf_why')}</h2><p>${t('bf_why_s')}</p><button class="btn sec" data-close>${t('close')}</button>`);return}});
 document.addEventListener('change',async e=>{if(e.target&&e.target.id==='bfmf'&&e.target.files[0]){const u=await alFileUrl(e.target.files[0]);try{bfImg=await alShrink(u,800,.7);const b=$('#bfmp');if(b)b.innerHTML=`<img src="${bfImg}" alt="" style="width:90px;border-radius:10px;margin-top:6px">`}catch(x){}URL.revokeObjectURL(u)}});
 {const _g=go;go=function(v,a){if(v!=='bfp')bfDelQ=null;if(v!=='bfp')bfImg=null;return _g(v,a)}}
 {const _b=cBoot;cBoot=function(ok){_b(ok);if(ok)bfWatch()}}
@@ -4132,7 +4134,7 @@ let coInv=null;
 {const _o=openHash;openHash=async function(){const h=decodeURIComponent(location.hash.slice(1)),m=/^([wb])-([^.]+)(?:\.(.+))?$/.exec(h);if(!m)return _o();let p={};try{p=m[3]?b64d(m[3]):{}}catch(e){}
  if(m[1]==='b'){if(CLOUD.cfg())await CLOUD.p;if(p.u&&CLOUD.on&&p.u===CLOUD.uid){go('bf');return}bfInv=p;go('bf');bfInvPop();return}
  const have=CO().teams.find(x=>x.id===m[2]);if(have){CO().cur=have.id;save();go('co');return}if(CLOUD.cfg())await CLOUD.p;coInv={...p,tid:m[2]};go('co');
- modal(`<!--PU-46--><h2 style="margin-top:0">${t('co_inv_t',{x:esc(p.n||'')})}</h2><p>${t('co_inv_s',{x:esc(p.o||'')})}</p><div class="fmf"><label>${t('co_me')}</label><input id="come" maxlength="40" value="${esc(pfName())}"></div>
+ modal(`<!--PU-76--><h2 style="margin-top:0">${t('co_inv_t',{x:esc(p.n||'')})}</h2><p>${t('co_inv_s',{x:esc(p.o||'')})}</p><div class="fmf"><label>${t('co_me')}</label><input id="come" maxlength="40" value="${esc(pfName())}"></div>
  <button class="btn" style="margin-top:12px" data-cojoin>${t('co_join')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-cojoin]');if(!el||!coInv)return;const me=($('#come')?.value||'').trim();if(!me){toast(t('co_need'));return}const p=coInv;coInv=null;
  const tm={id:p.tid,name:String(p.n||'?').slice(0,60),me:me.slice(0,40),items:[],mem:(p.m||[]).filter(n=>n&&n!==me).map(n=>({id:'m'+uid(),n:String(n).slice(0,40),pf:{}})),cl:CLOUD.on?2:0};
@@ -4617,14 +4619,14 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-sfck],[da
  if('sfstep' in x){const [k,v]=x.sfstep.split('|');if(k==='sl')d.sl=Math.max(0,Math.min(14,(d.sl==null?7:d.sl)+(+v)));else d.wk=Math.max(0,Math.min(300,d.wk+(+v)));save();render();return}
  if('sfmed' in x){d.med[x.sfmed]=d.med[x.sfmed]?0:Date.now();save();render();return}
  if('sfmedrm' in x){s.meds=s.meds.filter(m=>m.id!==x.sfmedrm);save();render();return}
- if('sfmedadd' in x){modal(`<h2 style="margin-top:0">💊 ${t('sf_meds')}</h2><div class="fmf"><label for="sfmn">${t('sf_med_n')}</label><input id="sfmn" maxlength="60" placeholder="${esc(t('sf_med_ph'))}"><label for="sfmt">${t('sf_med_t')}</label><input id="sfmt" type="time" value="08:00"></div>
+ if('sfmedadd' in x){modal(`<!--PU-81--><h2 style="margin-top:0">💊 ${t('sf_meds')}</h2><div class="fmf"><label for="sfmn">${t('sf_med_n')}</label><input id="sfmn" maxlength="60" placeholder="${esc(t('sf_med_ph'))}"><label for="sfmt">${t('sf_med_t')}</label><input id="sfmt" type="time" value="08:00"></div>
   <button class="btn" style="margin-top:12px" data-sfmedok>${t('sf_med_add').replace('+ ','')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`);return}
  if('sfmedok' in x){const n=($('#sfmn')?.value||'').trim(),tm=$('#sfmt')?.value||'08:00';if(!n)return;s.meds.push({id:'m'+uid(),n:n.slice(0,60),t:tm});save();closeModal();render();return}
  if('sfmood' in x){const i=+x.sfmood;d.mood=d.mood===i?null:i;save();render();return}
  if('sfgr' in x){d.gr=($('#sfgr')?.value||'').trim().slice(0,200);save();toast(t('sf_gr_ok'));return}
  if('sfkind' in x){const tx=x.sfkind?t('sf_k_'+x.sfkind):($('#sfkx')?.value||'').trim();if(!tx)return;s.deeds.unshift({id:'k'+uid(),x:tx.slice(0,140),d:fDay()});s.deeds=s.deeds.slice(0,400);save();render();toast('🌼');return}
  if('sfgadd' in x){const tx=($('#sfgx')?.value||'').trim();if(!tx)return;s.goals.push({id:'g'+uid(),x:tx.slice(0,100),wk:sfWeek(),ok:0});save();render();return}});
-document.addEventListener('change',e=>{const m=e.target.closest('[data-sfsm]');if(m){const d=sfD(),k=m.dataset.sfsm;d.sm=m.checked?k:null;save();render();if(d.sm)modal(`<div style="text-align:center"><div style="font-size:56px">${k==='hi'?'🎉':'😊'}</div><p style="font-size:19px;font-weight:700;line-height:1.45">${t('sf_sm_'+k+'_m')}</p><button class="btn" data-close>${t('close')}</button></div>`);return}
+document.addEventListener('change',e=>{const m=e.target.closest('[data-sfsm]');if(m){const d=sfD(),k=m.dataset.sfsm;d.sm=m.checked?k:null;save();render();if(d.sm)modal(`<!--PU-82--><div style="text-align:center"><div style="font-size:56px">${k==='hi'?'🎉':'😊'}</div><p style="font-size:19px;font-weight:700;line-height:1.45">${t('sf_sm_'+k+'_m')}</p><button class="btn" data-close>${t('close')}</button></div>`);return}
  const el=e.target.closest('[data-sfgoal]');if(!el)return;const g=SF().goals.find(z=>z.id===el.dataset.sfgoal);if(g){g.ok=el.checked?1:0;save();render()}});
 /* "Hôm nay" trên trang chủ: thêm nhắc của vòng Bản thân */
 {const _t=rgToday;rgToday=function(){const out=_t(),d=SF().days[fDay()]||{},now=fHM(),h=new Date().getHours();
@@ -5031,7 +5033,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!el.mat
 document.addEventListener('click',e=>{const el=e.target.closest('[data-hp],[data-hpsave],[data-hprm]');if(!el)return;const d=el.dataset;e.preventDefault();e.stopPropagation();
  if(d.hp){if(view==='tvtree'||view==='tvtet'){const c=CL(),p=clP(c,d.hp);if(p&&p.fimg){tvPhoto(p);return}}hpPop(d.hp);return}if('hpsave' in d){hpSave(false);return}if('hprm' in d)hpSave(true)},true);
 function tvPhoto(p){const c=CL(),nm=[p.n].concat(clSps(c,p).map(s=>s.n)).join(' – '),kids=clKids(c,p);
- modal(`<!--PU-51--><div style="text-align:center">${hpHtml(c,p,{big:true}).replace('<button','<span').replace(/<\/button>$/,'</span>')}<h2>${esc(nm)}</h2><p class="mut">${kids.length?esc(t('cn_kids',{n:kids.length})+': '+kids.map(k=>clShort(k.n)).join(', ')):''}</p><button class="btn" data-close>${t('close')}</button></div>`)}
+ modal(`<!--PU-77--><div style="text-align:center">${hpHtml(c,p,{big:true}).replace('<button','<span').replace(/<\/button>$/,'</span>')}<h2>${esc(nm)}</h2><p class="mut">${kids.length?esc(t('cn_kids',{n:kids.length})+': '+kids.map(k=>clShort(k.n)).join(', ')):''}</p><button class="btn" data-close>${t('close')}</button></div>`)}
 /* Ảnh minh họa cho sơ đồ mẫu: vẽ bóng người theo số người trong nhà (không phải ảnh thật) */
 function hpFake(n,seed){const cv=document.createElement('canvas');cv.width=480;cv.height=360;const x=cv.getContext('2d'),sky=[['#f7d9a8','#f2a970'],['#cfe6f2','#9cc6de'],['#f9e0c8','#e9a2a0'],['#dcefd5','#a9d39a']][seed%4];
  const g=x.createLinearGradient(0,0,0,360);g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);x.fillStyle=g;x.fillRect(0,0,480,360);
@@ -5478,7 +5480,7 @@ function gvWith(c,fn){if(!c||!(c.pend||[]).length){gvMark={};return fn()}const a
 function gvInvite(c,pid,br){const g=GV(c),p=clP(c,pid);if(!p)return;if(g.keep.filter(k=>k.st!=='tam').length>=GV_MAXK){toast(t('gv_max'));return}
  if(g.keep.some(k=>k.pid===pid&&k.st!=='tam'))return;g.keep.push({u:'',n:p.n,pid,br:br||'',st:'inv',how:'moi',since:Date.now(),by:gvMyName(c)});gvLog(c,'keep',t('gv_l_inv',{x:p.n,s:gvScope(c,br)}));gvSync(c);gvShareInv(c,p)}
 function gvShareInv(c,p){const long=clLink(c);shorten(long);gvShare={c:c.id,pid:p.id};
- modal(`<!--PU-55--><h2 style="margin-top:0">🛡️ ${esc(p.n)}</h2><p>${t('gv_sent_inv',{x:esc(gvNm(c,p.id,p.n))})}</p><button class="btn" style="background:#0068ff" data-gva="invgo">${t('cn_inv_btn')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
+ modal(`<!--PU-78--><h2 style="margin-top:0">🛡️ ${esc(p.n)}</h2><p>${t('gv_sent_inv',{x:esc(gvNm(c,p.id,p.n))})}</p><button class="btn" style="background:#0068ff" data-gva="invgo">${t('cn_inv_btn')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
 function gvAccept(c,yes){const g=GV(c),me=c.myPid;if(!me)return;const u=gvU(c),nm=gvMyName(c);
  const inv=g.keep.find(k=>k.st==='inv'&&k.pid===me);
  if(inv){if(yes){inv.st='ok';inv.u=u;inv.since=Date.now();inv.last=Date.now();g.keep=g.keep.filter(k=>k.st!=='tam');gvLog(c,'keep',t('gv_l_acc',{x:nm}))}
@@ -7178,7 +7180,7 @@ const tgCitySel=(id,cur)=>`<select id="${id}">${[...TG_C].sort((a,b)=>(a[7]==='v
 /* Ảnh: thu nhỏ còn cạnh dài 420px để không làm đầy bộ nhớ máy */
 function tgPhoto(file,cb){if(!file||!/^image\//.test(file.type))return;const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const sc=Math.min(1,420/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.72))};img.onerror=()=>URL.revokeObjectURL(u);img.src=u}
 /* Kiểm duyệt ảnh: bản thử giả lập 1,3 giây; khi có máy chủ sẽ lọc tự động trước, người duyệt xem lại ảnh bị báo cáo */
-function tgCheck(done){modal(`<!--PU-02--><div class="tgchk"><div class="tgspin">🔎</div><h2>${t('tg_chk')}</h2><p class="mut">${t('tg_chk_s')}</p></div>`);setTimeout(()=>{closeModal();done()},1300)}
+function tgCheck(done){modal(`<!--PU-79--><div class="tgchk"><div class="tgspin">🔎</div><h2>${t('tg_chk')}</h2><p class="mut">${t('tg_chk_s')}</p></div>`);setTimeout(()=>{closeModal();done()},1300)}
 let tgF={sm:{who:'me'},deed:{to:[]},mo:{}};
 function tgGrab(){const v=s=>$(s)?.value,c=s=>$(s)?.checked;
  if($('#tgcap')){tgF.sm.cap=v('#tgcap');tgF.sm.city=v('#tgcity');tgF.sm.ok=c('#tgok');tgF.sm.kid=c('#tgkid')}
@@ -7711,7 +7713,77 @@ window.YKC={...MLB,CLOUD,cBoot:ok=>cBoot(ok),FM:()=>FM(),JR:()=>JR(),fApply:o=>f
 /* Người mới: chưa ghi gì trên máy (sức khỏe, việc tốt, ước mơ, nhóm nhà, họ, bạn, đồng nghiệp). Bản mẫu xem thử không tính. */
 const ykNew=()=>{try{const s=S.self||{},F=S.fam||{},real=a=>(a||[]).some(x=>!x.demo);
  return !(Object.values(s.days||{}).some(d=>d.w||d.sl||d.wk||d.mood!=null||d.gr||d.ck||d.sm||Object.keys(d.med||{}).length)||[s.meds,s.deeds,s.goals,s.dreams].some(a=>a&&a.length)||F.fid&&!F.demo||real(CLS().list)||real(BF().list)||real(CO().teams))}catch(e){return false}};
-window.YK={isNew:ykNew,V,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),render:()=>render(),get view(){return view},get arg(){return arg}};
+POP['PU-75']=['Bạn thân thiết · Nhận lời mời bạn thân','Close friends · Close-friend invite'];
+POP['PU-76']=['Đồng nghiệp · Nhận lời mời vào nhóm','Colleagues · Team invitation'];
+POP['PU-77']=['Gia phả · Xem ảnh gia đình','Family tree · View family photo'];
+POP['PU-78']=['Họ hàng đoàn kết · Đã mời người giữ gia phả','United family · Keeper invited'];
+POP['PU-79']=['Thế giới · Đang kiểm duyệt bài','World · Checking a post'];
+POP['PU-80']=['Bạn thân thiết · Vì sao không công khai mức thân','Close friends · Why closeness is private'];
+POP['PU-81']=['Bản thân · Thêm thuốc','Myself · Add medicine'];
+POP['PU-82']=['Bản thân · Chúc mừng việc tốt cho sức khỏe','Myself · Health praise'];
+/* Bảng mở lên của mạng xã hội, cho nhận, thư, gia phả chung: mỗi bảng một số. Khóa là id của bảng (phần trước dấu ':', hoặc cả id nếu cần tách riêng).
+   Thêm bảng mới thì thêm một dòng ở CUỐI, không đổi số cũ. */
+const SHPU={'login':['PU-83','Tham gia Ýkiến, đăng nhập','Join or log in'],
+'recover':['PU-84','Lấy lại mật khẩu','Reset password'],
+'rcode':['PU-85','Mã khôi phục','Recovery code'],
+'join':['PU-86','Lời mời vào vòng','Circle invite'],
+'me':['PU-87','Hồ sơ của tôi','My profile'],
+'blocks':['PU-88','Người đã chặn','Blocked people'],
+'delacc':['PU-89','Xóa tài khoản','Delete account'],
+'people':['PU-90','Người thân của tôi','My people'],
+'prof':['PU-91','Hồ sơ một người','Someone’s profile'],
+'notifs':['PU-92','Thông báo','Notifications'],
+'compose':['PU-93','Chia sẻ điều tốt','New post'],
+'edit':['PU-94','Sửa bài','Edit post'],
+'menu':['PU-95','Tùy chọn một bài','Post options'],
+'report':['PU-96','Báo cáo bài','Report post'],
+'cm':['PU-97','Bình luận','Comments'],
+'msgs':['PU-98','Tin nhắn','Messages'],
+'th':['PU-99','Trò chuyện 2 người','One-to-one chat'],
+'gr':['PU-100','Nhóm chat','Group chat'],
+'newgroup':['PU-101','Tạo nhóm','New group'],
+'gadd':['PU-102','Thêm người vào nhóm','Add people to group'],
+'album':['PU-103','Album chung của nhóm','Group album'],
+'elder':['PU-104','Tài khoản cho bố mẹ, ông bà','Account for parents'],
+'eldclaim':['PU-105','Nhận tài khoản làm sẵn','Claim a prepared account'],
+'ht':['PU-106','Hộp thư thời gian','Time letters'],
+'htc':['PU-107','Viết thư','Write a letter'],
+'htl':['PU-108','Gắn tài khoản cho thư','Link a letter to an account'],
+'htopen':['PU-109','Mở đọc thư','Read a letter'],
+'cngive':['PU-110','Tôi muốn cho','I want to give'],
+'cnneed':['PU-111','Tôi cần','I need'],
+'cnfind':['PU-112','Tìm món đồ','Find an item'],
+'cnpick':['PU-113','Đăng điều tôi cần · Chọn loại','Post a need · Choose type'],
+'cnform:give-item':['PU-114','Tôi cho đồ dùng','Give an item'],
+'cnform:give-time':['PU-115','Tôi cho thời gian','Give time'],
+'cnform:give-exp':['PU-116','Tôi cho kinh nghiệm sống','Give life experience'],
+'cnform:need-item':['PU-117','Tôi cần đồ dùng','Need an item'],
+'cnform:need-time':['PU-118','Tôi cần người giúp','Need help'],
+'cnform:need-exp':['PU-119','Tôi cần lời khuyên','Need advice'],
+'cnedit':['PU-120','Sửa tin cho nhận','Edit a give or need post'],
+'cnpass':['PU-121','Trao tiếp món này','Pass this item on'],
+'cnok':['PU-122','Đã đăng tin cho nhận','Give or need post published'],
+'cn1':['PU-123','Chi tiết tin cho nhận','Give or need post'],
+'cnjr':['PU-124','Hành trình món đồ','Item journey'],
+'cnbulk':['PU-125','Dọn nhà cuối năm','Year-end clear-out'],
+'cnlo':['PU-126','Một lô đồ dọn nhà','A batch of items'],
+'cnmine':['PU-127','Tin của tôi','My posts'],
+'dt':['PU-128','Trò chuyện dưới món đồ','Talk under an item'],
+'shipfee':['PU-129','Phí ship ước chừng','Estimated shipping fee'],
+'ship':['PU-130','Nhờ ship','Delivery'],
+'snmap':['PU-131','Bản đồ suy nghĩ của tôi','My thinking map'],
+'snq':['PU-132','Trả lời câu hỏi suy nghĩ','Thinking questions'],
+'snpeople':['PU-133','Người cùng suy nghĩ','Like-minded people'],
+'gpinv':['PU-134','Gia phả · Mời vào','Family tree · Invite'],
+'gpjoin':['PU-135','Gia phả · Lời mời','Family tree · Invitation'],
+'gpmem':['PU-136','Gia phả · Người trong họ','Family tree · Members'],
+'gppriv':['PU-137','Gia phả · Thông tin của tôi','Family tree · My details'],
+'phongcach':['PU-138','Phong cách của tôi','My style'],
+'call':['PU-139','Gọi video trong tin nhắn','Video call from chat']};
+Object.values(SHPU).forEach(x=>{POP[x[0]]=[x[1],x[2]]});
+/* Chỉ in số, vì tên bảng đã nằm trên tiêu đề; bấm vào thì chép cả số và tên */
+function shTag(id){id=String(id||'');const x=SHPU[id]||SHPU[id.split(':')[0]];if(!x||S.ids===false)return '';const n=x[S.lang==='vi'?1:2];return `<button class="sid" data-sid="${esc(x[0]+' · '+n)}" title="${esc(t('sid_tip'))}">${x[0]}</button>`}
+window.YK={shTag,isNew:ykNew,V,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),render:()=>render(),get view(){return view},get arg(){return arg}};
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>

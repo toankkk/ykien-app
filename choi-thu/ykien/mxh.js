@@ -171,14 +171,14 @@
     var o = $('#mxSheet');
     if (!o) {
       o = document.createElement('div'); o.id = 'mxSheet'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
-      o.innerHTML = '<div class="mx-in"><div class="mx-sh"><button class="mx-x" data-mxback>‹</button><b class="mx-ttl"></b><button class="mx-x" data-mxclose>✕</button></div><div class="mx-body"></div></div>';
+      o.innerHTML = '<div class="mx-in"><div class="mx-sh"><button class="mx-x" data-mxback>‹</button><span class="mx-tt"><b class="mx-ttl"></b><span class="mx-so"></span></span><button class="mx-x" data-mxclose>✕</button></div><div class="mx-body"></div></div>';
       document.body.appendChild(o);
       o.addEventListener('click', function (e) { if (e.target === o) close(); });
     }
     $('[data-mxback]', o).setAttribute('aria-label', L('Quay lại'));
     $('[data-mxclose]', o).setAttribute('aria-label', L('Đóng'));
     if (opt.keep && stack.length) stack[stack.length - 1] = opt.id || ''; else stack.push(opt.id || '');
-    $('.mx-ttl', o).textContent = opt.title || '';
+    $('.mx-ttl', o).textContent = opt.title || ''; $('.mx-so', o).innerHTML = Y.shTag(opt.id);
     $('[data-mxback]', o).style.visibility = stack.length > 1 ? 'visible' : 'hidden';
     var b = $('.mx-body', o); b.innerHTML = html; o.classList.add('on'); o.dataset.id = opt.id || '';
     curChat = null;
@@ -1217,7 +1217,7 @@
     catch (e) { try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { return toast(L('Bạn cho phép dùng camera và micro nhé')); } }
     call = { room: room, peers: {}, local: stream, targets: targets || [] };
     var ov = document.createElement('div'); ov.className = 'mx-callov'; ov.id = 'mxCall';
-    ov.innerHTML = '<div class="mx-vgrid"><div class="mx-tile me"><video autoplay playsinline muted></video><span>' + esc((A.user() || {}).name || '') + '</span></div></div><p class="mx-cwait">' + L('Đang chờ mọi người vào…') + '</p>' +
+    ov.innerHTML = Y.shTag('call') + '<div class="mx-vgrid"><div class="mx-tile me"><video autoplay playsinline muted></video><span>' + esc((A.user() || {}).name || '') + '</span></div></div><p class="mx-cwait">' + L('Đang chờ mọi người vào…') + '</p>' +
       '<div class="mx-cbar"><button data-c="mic" aria-label="' + esc(L('Tắt mic')) + '">🎤</button><button data-c="cam" aria-label="' + esc(L('Tắt camera')) + '">📷</button><button data-c="end" class="end" aria-label="' + esc(L('Kết thúc')) + '">📞 ' + L('Kết thúc') + '</button></div>';
     document.body.appendChild(ov);
     var v = $('.me video', ov); v.srcObject = stream;
