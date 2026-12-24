@@ -1,0 +1,63 @@
+/* Giao diện dòng tin (người dùng chọn 24/12/2026): nền trắng hoặc đen, một màu tím làm điểm nhấn, đường kẻ mảnh, icon màu.
+   Nạp sau cùng nên ghi đè bảng màu trong index.html. Bốn vòng người thân vẫn giữ màu riêng. */
+html:root{--bg:light-dark(#fff,#08080c);--bg2:light-dark(#f2f3f7,#191a21);--ink:light-dark(#101418,#f1f2f5);--mut:light-dark(#55616d,#9aa3af);--line:light-dark(#e4e8ec,#25272e);--back:light-dark(#fff,#08080c);
+  --pri:light-dark(#5b3df5,#a797ff);--prit:light-dark(#fff,#160a4d);--nut:light-dark(#101418,#f1f2f5);--nutt:light-dark(#fff,#101418)}
+html:root:is([data-ring=h],[data-ring=cn],[data-ring=p],[data-ring=s],[data-ring=m],[data-ring=g]){--co:#5b3df5;--co2:light-dark(#eeebff,#1d1a38);--cot:light-dark(#5b3df5,#a797ff)}
+.yki{width:1.35em;height:1.35em;flex:none;display:inline-block;vertical-align:-.3em}
+.yk-lead>.yki:first-child{margin-right:.4em}
+/* thanh dưới, cột trái */
+nav button.on{color:var(--ink)!important}nav button.on::before{display:none!important}
+nav button .yki,nav button.on .yki{background:none!important;width:28px!important;height:28px!important;padding:0!important}
+nav button svg{height:28px!important}
+/* hai nút chính */
+.cn-two button.give,#mxFab button[data-cn=give]{background:var(--pri);color:var(--prit)}
+.cn-two button.need,#mxFab button[data-cn=need]{background:var(--nut);color:var(--nutt)}
+.cn-two button small{color:inherit}
+.cn-two button i{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center}.cn-two button i .yki{width:28px;height:28px}
+#mxFab button .yki{background:#fff;border-radius:50%;padding:3px;box-sizing:content-box;width:20px;height:20px;vertical-align:middle}
+.cn-top h2{color:var(--ink)}
+/* ô icon và màn Thêm: danh sách từng dòng */
+.motile .ic,.rgcard .ic{background:none!important}.motile .ic .yki,.rgcard .ic .yki{width:40px;height:40px}.cn-ph .yki{width:44px;height:44px}
+.cn-how li i .yki{width:36px;height:36px}.rsw button span .yki,.rgtools button span .yki{width:26px;height:26px}
+.motiles{grid-template-columns:1fr;gap:0;border-top:1px solid var(--line)}
+.motiles .motile,.motiles>.motile:last-child:nth-child(odd){display:grid;grid-template-columns:52px 1fr 20px;column-gap:12px;align-items:center;min-height:72px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 4px;grid-column:auto}
+.motiles .motile .ic{grid-row:1/3;margin:0}.motiles .motile b{align-self:end}.motiles .motile small{align-self:start;grid-column:2}
+.motiles .motile::after{content:"";grid-column:3;grid-row:1/3;width:9px;height:9px;border:solid var(--mut);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.motiles .motile:hover{background:var(--bg2)}
+@media (min-width:760px){.motiles{grid-template-columns:1fr 1fr;column-gap:28px}}
+/* dòng tin */
+.dt-top{margin:0 0 6px}.dt-top .cn-two button{min-height:64px;flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 12px;text-align:left;border-radius:16px}.dt-top .cn-two button i{flex:none}.dt-top .cn-two small{display:none}
+.dt-find{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin:10px 0 0;border:0;border-radius:99px;background:var(--bg2);color:var(--mut);padding:0 16px;font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.dt-tabs{display:flex;position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line);margin:4px 0 0}
+.dt-tabs button{flex:1 1 auto;border:0;background:none;color:var(--mut);font:inherit;font-size:15px;font-weight:700;min-height:50px;padding:0 6px;cursor:pointer;position:relative;white-space:nowrap}
+.dt-tabs button[aria-selected=true]{color:var(--ink)}.dt-tabs button[aria-selected=true]::after{content:"";position:absolute;left:50%;bottom:-1px;width:min(64px,70%);height:4px;border-radius:4px;transform:translateX(-50%);background:var(--pri)}
+.dt-r{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px;padding:14px 0 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.dt-an{width:44px;height:44px;border-radius:50%;background:var(--bg2);display:grid;place-items:center}.dt-an .yki{width:28px;height:28px}
+.dt-h{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline;line-height:1.35}.dt-h small{color:var(--mut);font-size:14px}
+.dt-r h3{margin:4px 0 2px;font-size:18px;line-height:1.35}.dt-r .mx-txt{margin:0 0 6px;font-size:16px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.dt-img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:16px;border:1px solid var(--line);margin:8px 0 4px;box-sizing:border-box}
+.dt-jr{border:0;background:none;color:var(--cot);font:inherit;font-size:15px;font-weight:700;padding:0;min-height:36px;cursor:pointer}
+.dt-by{margin:4px 0 0;color:var(--mut);font-size:14.5px}
+.dt-act{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin-left:-10px}
+.dt-act button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--mut);font:inherit;font-size:14.5px;font-weight:600;min-height:44px;min-width:44px;padding:0 10px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.dt-act button:hover{background:var(--bg2)}.dt-act button svg.l{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dt-act button.on{color:light-dark(#c2256f,#ff8fc0)}.dt-act button.on svg.l{fill:currentColor}
+.dt-act .go{background:var(--pri);color:var(--prit);font-weight:700;padding:0 16px;margin:4px 4px 4px 10px}.dt-act .go:hover{background:var(--pri);filter:brightness(1.08)}.dt-act .sh{margin-left:auto}
+.dt-pass{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--co2);border-radius:14px;padding:10px 12px;margin:8px 0 2px}.dt-pass span{flex:1 1 150px;font-size:15px;line-height:1.4}.dt-pass .mx-btn{margin:0}
+.dt-in{border:solid var(--line);border-width:1px 0;padding:4px 0 8px;margin:12px 0}
+.dt-cap{display:flex;gap:12px;align-items:center;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);width:100%;padding:0 0 12px;font:inherit;text-align:left;cursor:pointer}.dt-cap img{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none}.dt-cap small{display:block;color:var(--mut)}
+.dt-own{display:inline-block;border-radius:99px;background:var(--co2);color:var(--cot);font-size:12.5px;font-weight:700;padding:1px 8px}
+.dt-say{position:sticky;bottom:-18px;background:var(--bg);padding:8px 0 calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}.dt-say input{flex:1;min-width:0;margin:0!important}.dt-say .mx-btn{margin:0;flex:none}
+.dt-side{display:none}
+.dt-box{border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 14px}.dt-box h3{margin:0 0 4px;font-size:18px}.dt-box p{margin:0 0 6px;color:var(--mut);font-size:15px}.dt-box .mx-btn{width:100%}
+@media (min-width:1080px){html.ykwide .dt{display:grid;grid-template-columns:minmax(0,620px) 320px;gap:36px;justify-content:center;align-items:start}html.ykwide .dt-side{display:block;position:sticky;top:16px}html.ykwide .dt-mid>.dt-find{display:none}html.ykwide .dt-side .dt-find{margin:0 0 14px}}
+@media (min-width:600px){.dt-mid{max-width:620px;margin:0 auto;width:100%}}
+@media (max-width:389px){.dt-tabs button{font-size:13.5px;padding:0 3px}.dt-r{grid-template-columns:38px minmax(0,1fr);gap:0 10px}.dt-an{width:38px;height:38px}}
+html.tvm .dt-tabs{position:static}
+.dt-t{border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}.dt-t:hover{text-decoration:underline}
+.cn-an{display:inline-grid;place-items:center}.cn-an .yki{width:22px;height:22px}.rtstrip button span .yki{width:30px;height:30px}
+@media (max-width:480px){.dt-act button .tx{display:none}.dt-act button{padding:0 8px}.dt-act .go{padding:0 14px;margin-right:0}.dt-top .cn-two button i{width:38px;height:38px}.dt-top .cn-two button i .yki{width:24px;height:24px}.dt-top .cn-two b{font-size:16px;white-space:nowrap}.dt-top .cn-two button{padding:8px 10px;gap:8px}}
+.nenc button.on .yki{background:#fff;border-radius:50%}
+@media (max-width:359px){.dt-top .cn-two button{gap:6px;padding:8px}.dt-top .cn-two b{font-size:14px}.dt-top .cn-two button i{width:30px;height:30px}.dt-tabs{overflow-x:auto;scrollbar-width:none}.dt-tabs button{padding:0 8px;flex:none}.dt-act button{padding:0 6px}}
+/* đầu trang khi mở thẳng trang Ýkiến */
+.app>header{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}.app>header .mx-hb{background:none;color:var(--ink)}.app>header .chip{color:var(--ink);background:var(--bg2)}

@@ -241,6 +241,7 @@
     b.innerHTML = h + (p.mine ? ownerHtml(p) : guestHtml(p)) + '<h4 class="mx-h4"></h4>' + shareBar(p) +
       (p.mine ? '<div class="cn-own"><button class="mx-lnk" data-o="edit">' + L('Sửa') + '</button><button class="mx-lnk" data-o="' + (p.status === 'done' ? 'open' : 'done') + '"' + (p.homed ? ' hidden' : '') + '>' + L(p.status === 'done' ? 'Mở lại' : 'Khép tin lại') + '</button><button class="mx-lnk danger" data-o="del">' + L('Xóa tin') + '</button></div>'
         : A.token() ? '<button class="mx-lnk danger" data-o="report">' + L('🚩 Báo cáo') + '</button>' : '');
+    if (window.DONGTIN) window.DONGTIN.attach(b, p);
     b.querySelectorAll('[data-o]').forEach(function (x) { x.onclick = function () { own(b, p, x); }; });
     b.querySelectorAll('[data-ask]').forEach(function (x) { x.onclick = function () { act(b, p, x); }; });
     var g = $('#cnAsk', b);
@@ -451,7 +452,7 @@
   var _home = Y.V.home;
   Y.V.home = function () {
     var nw = isNew(); document.documentElement.classList.toggle('cn-new', nw);
-    setTimeout(loadTop, 0); return topHtml() + (nw ? newHtml() : _home());
+    setTimeout(function () { if ($('#cnTop')) loadTop(); }, 0); return topHtml() + (nw ? newHtml() : _home());
   };
   var _cn = Y.V.chonhan;
   if (_cn) Y.V.chonhan = function () { setTimeout(loadTop, 0); return topHtml() + _cn(); };
@@ -506,6 +507,8 @@
   });
   function link(k, id) { return k === 'hanhtrinh' ? openJourney(id) : k === 'lo' ? openBatch(id) : openItem(id); }
   window.CHONHAN = { link: link, L: L, open: openSide, item: openItem, mine: openMine };
+  /* cho dòng tin (dong-tin.js) */
+  window.CHONHAN.stat = stat; window.CHONHAN.share = shareAny; window.CHONHAN.pass = function (p) { openForm('give', 'item', null, p); };
 
   /* Link ?cho=, ?hanhtrinh=, ?lo= từ Facebook, Zalo: trang ngoài (index.html) đọc rồi gọi MXH.open(tên, id). Mở thẳng trang Ýkiến thì tự đọc. */
   if (window.top === window) {
