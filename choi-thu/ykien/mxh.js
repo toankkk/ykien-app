@@ -83,6 +83,8 @@
     'Không thấy ai. Bạn gửi link mời qua Zalo ở trên nhé.': 'Nobody found. Send an invite link above.',
     '🔔 Bật thông báo để biết ngay khi người thân cảm ơn, nhắn tin cho bạn.': '🔔 Turn on notifications to know right away when family thanks or messages you.', 'Bật thông báo': 'Turn on notifications',
     'Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.': 'On iPhone: add the app to your Home Screen (Safari > Share > Add to Home Screen) and open it from there to enable notifications.',
+    '🔔 Máy này đang bật thông báo.': '🔔 Notifications are on for this device.', 'Gửi thử': 'Send a test', 'Tắt': 'Turn off', 'Xem cách bật': 'See how', 'Nhà mình có hóa đơn sắp đến hạn': 'A family bill is due soon',
+    'Đã gửi. Thông báo sẽ hiện trong vài giây.': 'Sent. It should appear in a few seconds.', 'Chưa gửi được tới máy nào. Bạn bấm Tắt rồi bật lại nhé.': 'Could not reach any device. Turn it off, then on again.',
     'Chưa có thông báo nào.': 'No notifications yet.', 'Bạn chưa cho phép thông báo. Có thể bật lại trong Cài đặt của máy.': 'Notifications are not allowed. You can enable them in your device settings.', 'Đã bật thông báo': 'Notifications on',
     '{x} gửi cảm xúc cho bài của bạn': '{x} reacted to your post', '{x} bình luận bài của bạn': '{x} commented on your post', '{x} muốn kết nối với bạn': '{x} wants to connect with you',
     '{x} đã kết nối với bạn': '{x} is now connected with you', '{x} vừa gửi lời cảm ơn tới bạn': '{x} sent you a thank-you', '{x} thêm bạn vào một nhóm chat': '{x} added you to a group chat',
@@ -732,7 +734,7 @@
           if (a === 'rc') { busy(x, true); try { var rc = await A.post('/me/recovery'); showRecovery(rc.recoveryCode); } catch (y) { err(y); busy(x, false); } }
           if (a === 'bl') openBlocks();
           if (a === 'del') openDelete();
-          if (a === 'out') { if (!confirm(L('Đăng xuất khỏi Ýkiến trên máy này?'))) return; logoutLocal(); }
+          if (a === 'out') { if (!confirm(L('Đăng xuất khỏi Ýkiến trên máy này?'))) return; await Promise.race([disablePush().catch(function () { }), new Promise(function (ok) { setTimeout(ok, 3000); })]); logoutLocal(); }
         };
       });
     } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
@@ -804,8 +806,8 @@
   }
 
   /* ------------------------------------------------------------ thông báo */
-  var NIC = { reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧', capsule: '💌', peace: '☀️', give: '🎁', think: '💭' };
-  var NEN = { reaction: '{x} gửi cảm xúc cho bài của bạn', comment: '{x} bình luận bài của bạn', invite: '{x} muốn kết nối với bạn', accepted: '{x} đã kết nối với bạn', thanks: '{x} vừa gửi lời cảm ơn tới bạn', group: '{x} thêm bạn vào một nhóm chat' };
+  var NIC = { reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧', capsule: '💌', peace: '☀️', give: '🎁', think: '💭', bill: '🧾' };
+  var NEN = { reaction: '{x} gửi cảm xúc cho bài của bạn', comment: '{x} bình luận bài của bạn', invite: '{x} muốn kết nối với bạn', accepted: '{x} đã kết nối với bạn', thanks: '{x} vừa gửi lời cảm ơn tới bạn', group: '{x} thêm bạn vào một nhóm chat', bill: 'Nhà mình có hóa đơn sắp đến hạn' };
   function nText(n) {
     if (lang() === 'vi') return n.text;
     var x = (n.actor && n.actor.name) || '';
@@ -821,12 +823,19 @@
       var pushOk = webPushOk() || !!nativePush();
       var granted = pushIsOn();
       b.innerHTML = (pushOk && !granted ? '<div class="mx-note">' + L('🔔 Bật thông báo để biết ngay khi người thân cảm ơn, nhắn tin cho bạn.') + '<br><button class="mx-btn sm" id="mxPush">' + L('Bật thông báo') + '</button></div>'
-        : !pushOk ? '<p class="mx-mut mx-small">' + (isNative() ? L('Bản app Android này chưa bật thông báo. Bản cập nhật sau sẽ có.') : L('Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.')) + '</p>' : '') +
+        : pushOk ? '<p class="mx-mut mx-small">' + L('🔔 Máy này đang bật thông báo.') + ' <button class="mx-lnk" id="mxPushT">' + L('Gửi thử') + '</button> · <button class="mx-lnk" id="mxPushX">' + L('Tắt') + '</button></p>'
+        : '<p class="mx-mut mx-small">' + (isNative() ? L('Bản app Android này chưa bật thông báo. Bản cập nhật sau sẽ có.') : L('Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.')) + '</p>') +
         (list.length ? list.map(function (n) {
-          var go = n.type === 'think' ? 'data-sn="people"' : n.type === 'give' ? (n.postId ? 'data-cho="' + n.postId + '"' : '') : n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
+          var go = n.type === 'think' ? 'data-sn="people"' : n.type === 'give' ? (n.postId ? 'data-cho="' + n.postId + '"' : '') : n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'bill' ? 'data-go="tiennha"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
           return '<button class="mx-nt' + (n.read ? '' : ' new') + '" ' + go + '>' + (n.actor ? av(n.actor, 38) : '') + '<span><span class="mx-ni">' + (NIC[n.type] || '🔔') + '</span> ' + esc(nText(n)) + '<small>' + ago(n.createdAt) + '</small></span></button>';
         }).join('') : '<p class="mx-mut">' + L('Chưa có thông báo nào.') + '</p>');
       var pb = $('#mxPush', b); if (pb) pb.onclick = function () { enablePush(pb); };
+      var pt = $('#mxPushT', b); if (pt) pt.onclick = async function () {
+        busy(pt, true);
+        try { var r = await A.post('/push/test', { lang: lang() }); toast(L(r.sent ? 'Đã gửi. Thông báo sẽ hiện trong vài giây.' : 'Chưa gửi được tới máy nào. Bạn bấm Tắt rồi bật lại nhé.')); } catch (x) { err(x); }
+        busy(pt, false);
+      };
+      var px = $('#mxPushX', b); if (px) px.onclick = async function () { busy(px, true); try { await disablePush(); openNotifs(true); } catch (x) { err(x); busy(px, false); } };
       if (list.some(function (n) { return !n.read; })) { await A.post('/notifications/read'); counts.n = 0; paintBadges(); }
     } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
   }
@@ -849,15 +858,69 @@
     if (!npHooked) {
       npHooked = true;
       await np.addListener('registration', function (t) {
-        A.post('/push/fcm', { token: t.value }).then(function () { localStorage.setItem('mxh-push', '1'); if (!quiet) toast(L('Đã bật thông báo')); paintHC(); }).catch(err);
+        A.post('/push/fcm', { token: t.value }).then(function () { localStorage.setItem('mxh-push', '1'); localStorage.setItem('mxh-fcm', t.value); if (!quiet) toast(L('Đã bật thông báo')); paintHC(); }).catch(err);
       });
       await np.addListener('registrationError', function (e) { err(new Error(L('Máy chưa đăng ký được thông báo') + ' (' + ((e && e.error) || '') + ')')); });
       await np.addListener('pushNotificationActionPerformed', function (a) {
         var d = (a && a.notification && a.notification.data) || {};
-        try { if (d.groupId) openGroup(d.groupId); else if (/^msg-/.test(d.tag || '')) openMsgs(); else openNotifs(); } catch (e) { }
+        try { topWin().mxOpen('push', d.go || 'notifs'); } catch (e) { goPush(d.go); }
       });
+      /* Kênh 'ykien' (máy chủ gửi vào, xem fcm.ts): thông báo hiện nổi trên màn hình */
+      await np.createChannel({ id: 'ykien', name: 'Ýkiến', importance: 4, vibration: true }).catch(function () { });
     }
     await np.register();
+  }
+  async function webReg() {
+    var scope = new URL('../', location.href).href;
+    var reg = await navigator.serviceWorker.getRegistration(scope) || await navigator.serviceWorker.register('../sw.js', { scope: scope });
+    if (!reg.active) await navigator.serviceWorker.ready;
+    return reg;
+  }
+  async function webSubscribe() {
+    var reg = await webReg(), sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u((await A.get('/push/key')).publicKey) });
+    await A.post('/push/subscribe', sub.toJSON());
+    localStorage.setItem('mxh-push', '1'); localStorage.setItem('mxh-push-d', new Date().toDateString());
+  }
+  /* Tắt trên máy này. Đăng xuất cũng gọi, để người đăng nhập sau trên cùng máy không nhận thông báo của mình. */
+  async function disablePush() {
+    var ep = '';
+    if (nativePush()) { var t = localStorage.getItem('mxh-fcm'); ep = t ? 'fcm:' + t : ''; }
+    else if (webPushOk()) { var reg = await navigator.serviceWorker.getRegistration(new URL('../', location.href).href), sub = reg && await reg.pushManager.getSubscription(); if (sub) { ep = sub.endpoint; await sub.unsubscribe(); } }
+    localStorage.removeItem('mxh-push'); localStorage.removeItem('mxh-fcm');
+    if (ep) await A.post('/push/unsubscribe', { endpoint: ep });
+  }
+  /* Mỗi ngày một lần khi mở app: đăng ký lại cho chắc, vì trình duyệt có lúc tự đổi địa chỉ nhận thông báo */
+  function renewPush() {
+    if (!A.token() || !pushIsOn()) return;
+    if (nativePush()) enableNativePush(nativePush(), true).catch(function () { });
+    else if (localStorage.getItem('mxh-push-d') !== new Date().toDateString()) webSubscribe().catch(function () { });
+  }
+  /* Lời mời bật thông báo đặt đúng chỗ cần nó (hóa đơn, quỹ, tin cho). Đã bật hoặc máy không có thì trả về rỗng. */
+  function pushNote(why) {
+    if (!A.token() || pushIsOn() || localStorage.getItem('mxh-push-no')) return '';
+    var ios = /iPhone|iPad/.test(navigator.userAgent) && !webPushOk();
+    if (!webPushOk() && !nativePush() && !ios) return '';
+    return '<div class="mx-note mx-pn"><span>🔔 ' + esc(why) + '</span><span class="mx-row"><button class="mx-btn sm" ' + (ios ? 'data-mx="notifs">' + L('Xem cách bật') : 'data-pushon>' + L('Bật thông báo')) + '</button><button class="mx-lnk" data-pushno>' + L('Để sau') + '</button></span></div>';
+  }
+  function hideNotes() { document.querySelectorAll('.mx-pn').forEach(function (x) { x.remove(); }); }
+  document.addEventListener('click', async function (e) {
+    var t = e.target.closest && e.target.closest('[data-pushon],[data-pushno]'); if (!t) return;
+    if (t.hasAttribute('data-pushno')) { localStorage.setItem('mxh-push-no', '1'); return hideNotes(); }
+    await enablePush(t, true); if (pushIsOn()) hideNotes();
+  });
+  /* Bấm vào thông báo đẩy: 'tên' hoặc 'tên:<id>', máy chủ đặt ở goOf (social.service.ts) */
+  function goPush(go) {
+    var p = String(go || '').split(':'), id = /^[0-9a-f-]{36}$/i.test(p[1] || '') ? p[1] : '';
+    if (id && p[0] === 'cho') return open('cho', id);
+    if (id && p[0] === 'nhom') return openGroup(id);
+    if (id && p[0] === 'nguoi') return openThread(id);
+    if (id && p[0] === 'bai') return openComments(id);
+    if (id && p[0] === 'quy' && window.QUY) return window.QUY.open(id);
+    if (p[0] === 'hoadon') { close(); return Y.go('tiennha'); }
+    if (/^msgs?$/.test(p[0])) return openMsgs();
+    if (/^(people|capsule|suynghi)$/.test(p[0])) return open(p[0]);
+    return openNotifs();
   }
   async function enablePush(btn, quiet) {
     var np = nativePush();
@@ -871,13 +934,8 @@
     try {
       var perm = await Notification.requestPermission();
       if (perm !== 'granted') throw new Error(L('Bạn chưa cho phép thông báo. Có thể bật lại trong Cài đặt của máy.'));
-      var scope = new URL('../', location.href).href;
-      var reg = await navigator.serviceWorker.getRegistration(scope) || await navigator.serviceWorker.register('../sw.js', { scope: scope });
-      if (!reg.active) await navigator.serviceWorker.ready;
-      var k = await A.get('/push/key');
-      var sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k.publicKey) });
-      await A.post('/push/subscribe', sub.toJSON());
-      localStorage.setItem('mxh-push', '1'); toast(L('Đã bật thông báo')); if (!quiet) openNotifs(true);
+      await webSubscribe();
+      toast(L('Đã bật thông báo')); if (!quiet) openNotifs(true);
     } catch (x) { err(x); busy(btn, false); }
   }
 
@@ -1552,6 +1610,7 @@
   function open(k, arg) {
     if (k === 'compose') return openCompose(arg || {});
     if (k === 'people') return openPeople(sheetId() === 'people');
+    if (k === 'push') return goPush(arg);
     if (k === 'notifs') return openNotifs();
     if (k === 'msgs') return openMsgs();
     if (k === 'me') return A.token() ? openMe() : openLogin();
@@ -1563,7 +1622,7 @@
     if (k === 'capsule') return window.HT && window.HT.open();
     if (k === 'feed') { if (Y.view !== 'home') Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 60); }
   }
-  window.MXH = { backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, shortOf: shortOf, live: function () { return !!(sock && sock.connected); },
+  window.MXH = { pushNote: pushNote, backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, shortOf: shortOf, live: function () { return !!(sock && sock.connected); },
     addPeople: addPeople, accepted: accepted, ensureLinks: ensureLinks, memberChecks: memberChecks, publicUrl: publicUrl, topWin: topWin,
     reloadChat: function () { if (chat && sheetId() === chat.id) chat.reload(true); }, chatMsgs: function () { return chat ? Object.keys(chat.msgs).map(function (k) { return chat.msgs[k]; }) : []; }, refresh: function () { refreshMe(); rerenderFeed(true); } };
 
@@ -1573,7 +1632,7 @@
   /* ------------------------------------------------------------ khởi động */
   A.on(function () { refreshMe(); connectLive(); });
   paintBadges();
-  refreshMe().then(function () { if (A.token() && nativePush() && localStorage.getItem('mxh-push') === '1') enableNativePush(nativePush(), true).catch(function () { }); readInvite(); readElder(); var f = $('#mxPosts'); if (f) loadFeed(true); connectLive(); });
+  refreshMe().then(function () { renewPush(); readInvite(); readElder(); var f = $('#mxPosts'); if (f) loadFeed(true); connectLive(); });
   poll();
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && A.token()) { refreshMe(); if ($('#mxPosts')) loadFeed(false); } });
   Y.render();

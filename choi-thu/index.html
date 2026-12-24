@@ -1624,7 +1624,7 @@ function socialStart(){if(window.NHOM&&NHOM.active)return;
  /* ?suynghi=1: rủ bạn trả lời Bản đồ suy nghĩ */
  const sn=q.has('suynghi');q.delete('suynghi');
  if(q.has('choi')&&!cho&&!sn&&!q.has('moi')&&!q.has('mxh'))return;
- full('home');const m=q.get('mxh');if(m&&fullEl)fullEl.mxOpen=m==='msg'?'msgs':'notifs';if(cho&&fullEl)fullEl.mxOpen=[lk,cho];if(sn&&fullEl)fullEl.mxOpen=['suynghi','hoi'];
+ full('home');const m=q.get('mxh');if(m&&fullEl)fullEl.mxOpen=['push',m];if(cho&&fullEl)fullEl.mxOpen=[lk,cho];if(sn&&fullEl)fullEl.mxOpen=['suynghi','hoi'];
  if(m||cho||sn){try{q.delete('mxh');history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}}}
 /* Bảng kết quả: khoe kết quả lên bảng tin người thân (không ghi thứ hạng, chỉ số câu đúng và vàng) */
 function mxOpen(...a){if(fullEl){try{fullEl.querySelector('iframe').contentWindow.MXH.open(...a)}catch(e){}return}full('home');if(fullEl)fullEl.mxOpen=a}
@@ -1632,6 +1632,8 @@ function shareResult(){const ttl=($('r-ttl').textContent||'').trim(),m=$('r-me')
  const t1=ttl.toLowerCase().replace(/^bạn /,'mình ').replace(/^phòng kết thúc$/,'');closePops();
  mxOpen('compose',{kind:'game',circle:'family',text:`🎮 Mình vừa chơi Nhanh và Đúng${t1?': '+t1:''}${pt?', '+pt:''}, nhận ${sc} vàng. Cả nhà vào đố vui cùng mình nhé!`})}
 $('s3').textContent='📣 Khoe lên bảng tin';$('s3').onclick=shareResult;window.socialStart=socialStart;window.mxOpen=mxOpen;
+/* Bấm thông báo đẩy khi app đang mở (sw.js gửi sang) */
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.mxhGo)mxOpen('push',String(e.data.mxhGo))});
 addEventListener('popstate',()=>{if(fullEl)fullClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fullEl){e.stopImmediatePropagation();history.state&&history.state.ykfull?history.back():fullClose()}},true);
 /* Bấm nút vòng ở thanh dưới của khung nhỏ: mở to đúng nút đó thay vì chuyển trong khung nhỏ */
