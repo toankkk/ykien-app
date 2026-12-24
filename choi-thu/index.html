@@ -1608,7 +1608,7 @@ function fullClose(){const o=fullEl;if(!o)return;fullEl=null;nativeOri(false);co
  try{frame.contentWindow.eval('load();render()')}catch(e){}paint();ready&&ykNav(frame,cur.k)}
 /* Mạng xã hội: số thông báo, tin nhắn, lời mời hiện ngay trên thanh của khung Ýkiến */
 function mxBar(o,c){if(!o)return;c=c||{};const set=(k,n)=>{const i=o.querySelector(`[data-mxo="${k}"] i`);if(i)i.textContent=n?(n>9?'9+':n):''};set('people',c.i);set('notifs',c.n);set('msgs',c.m);
- const b=o.querySelector('.mxme');if(b){const u=c.user||(window.MXHAPI&&MXHAPI.user());b.classList.toggle('mxlogin',!u);b.innerHTML=u?(u.avatar?`<img src="${esc(u.avatar)}" alt="">`:`<span style="background:#ff7a59">${esc((u.name||'?').slice(0,1).toUpperCase())}</span>`):'Đăng nhập';b.setAttribute('aria-label',u?'Hồ sơ của tôi':'Đăng nhập')}}
+ const b=o.querySelector('.mxme');if(b){const u=c.user||(window.MXHAPI&&MXHAPI.user());b.classList.toggle('mxlogin',!u);b.innerHTML=u?(u.avatar?`<img src="${esc((/^\/v1\//.test(u.avatar)&&window.MXHAPI?MXHAPI.base:'')+u.avatar)}" alt="">`:`<span style="background:#ff7a59">${esc((u.name||'?').slice(0,1).toUpperCase())}</span>`):'Đăng nhập';b.setAttribute('aria-label',u?'Hồ sơ của tôi':'Đăng nhập')}}
 addEventListener('hashchange',()=>{if(YKHASH.test(location.hash))location.reload()});
 addEventListener('mxh-counts',e=>{window.MXHCOUNTS=e.detail;mxBar(fullEl,e.detail)});
 /* Mở app là vào Ýkiến (bảng tin người thân) trước; game là nút "Chơi game". Link có ?choi thì vào thẳng game. */
