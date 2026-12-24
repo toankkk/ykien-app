@@ -3441,7 +3441,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
    tiện ích giáo viên và trang học sinh làm bài. Người dùng Gói không quảng cáo không thấy gì cả.
    Chưa có tài khoản quảng cáo thật nên đang hiện "quảng cáo mẫu" (có nhãn rõ). Điền mã AdSense / AdMob vào ADS bên dưới là chạy thật (xem ADS.md). ===== */
 const ADS={
- mau:false, // true = hiện quảng cáo mẫu ở chỗ chưa có mã thật. Đang tắt: chỗ nào có mã thật bên dưới thì tự hiện
+ mau:true, // true = hiện quảng cáo mẫu ở chỗ chưa có mã thật. false = chỉ hiện chỗ đã có mã thật bên dưới
  web:{client:null,bottom:null,side:null}, // AdSense: client 'ca-pub-…', mã ô (data-ad-slot) cho thanh cuối và cột bên. null = quảng cáo mẫu
  app:{banner:null,interstitial:null,rewarded:null}, // AdMob (bản app đóng gói Capacitor): 'ca-app-pub-…/…'. null = quảng cáo mẫu
  free:['home','survey','res','create','quick','qnew','poll','qask','qa','picker','rent','ritem','rmine','friends','quiz','rewards','me','shop','shopres','guest','qguest','gguest'], // nơi có banner
@@ -7649,7 +7649,7 @@ html.ykwide body.hasad #mxFab{bottom:76px}@media (orientation:portrait){html.ykw
 .nenc>span{display:flex;gap:4px;background:var(--bg2);border-radius:99px;padding:4px}.nenc button{border:0;background:none;color:var(--ink);border-radius:99px;min-height:44px;padding:0 16px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}.nenc button.on{background:var(--co);color:#fff}
 /* Hai nút nổi: gọn trên điện thoại, tránh khi đang gõ chữ, và cuối trang luôn chừa chỗ để nội dung cuộn lên khỏi nút */
 body:has(#main :is(input:not([type=checkbox],[type=radio]),textarea,select):focus) #mxFab{display:none}
-@media (max-width:699px) and (orientation:portrait){html body #mxFab button{min-height:44px;font-size:14px;padding:0 14px}.app{padding-bottom:calc(144px + env(safe-area-inset-bottom))}body.hasad .app{padding-bottom:calc(208px + env(safe-area-inset-bottom))}}
+@media (max-width:699px) and (orientation:portrait){#adbar{bottom:calc(71px + env(safe-area-inset-bottom))}html body #mxFab button{min-height:44px;font-size:14px;padding:0 14px}.app{padding-bottom:calc(144px + env(safe-area-inset-bottom))}body.hasad .app{padding-bottom:calc(208px + env(safe-area-inset-bottom))}}
 @media (min-width:700px) and (orientation:portrait){html.ykwide body #mxFab{left:auto;right:24px;transform:none;bottom:24px}html.ykwide body.hasad #mxFab{bottom:76px}}
 @media (max-width:380px){nav button{font-size:11px;white-space:nowrap;letter-spacing:-.4px}}
 </style>`);
