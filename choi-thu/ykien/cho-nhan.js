@@ -27,7 +27,7 @@
     'Quần áo, sách vở, đồ em bé, xe đạp…': 'Clothes, books, baby gear, a bike…', 'Trò chuyện với người già, trông giúp một buổi…': 'Chat with an elderly person, help out for a morning…', 'Điều bạn từng trải qua, ai cần thì hỏi': 'What you have lived through, for anyone who asks',
     'Bạn cho được gì hôm nay?': 'What can you give today?', '🙋 Có người đang cần': '🙋 People who need something', '🎁 Đang có người cho': '🎁 Being given away', '✍️ Đăng điều tôi cần': '✍️ Post what I need', '📋 Tin của tôi': '📋 My posts',
     'Tìm món bạn cần…': 'Search…', 'Mọi nơi': 'Everywhere', '📍 Vị trí của tôi': '📍 Use my location', 'Gần': 'Near', 'Máy chưa cho dùng vị trí, bạn chọn trong danh sách nhé': 'Location is blocked, please pick from the list',
-    'Đang tải…': 'Loading…', 'Máy chủ đang thức dậy, chờ khoảng 30 giây nhé…': 'The server is waking up, about 30 seconds…', 'Thử lại': 'Retry',
+    'Đang tải…': 'Loading…', 'Máy chủ đang thức dậy, chờ khoảng 1 phút nhé…': 'The server is waking up, about 1 minute…', 'Thử lại': 'Retry',
     'Chưa có ai cần gì ở mục này. Bạn cứ đăng món muốn cho, có người cần là app báo.': 'Nobody needs anything here yet. Post what you can give and we will tell you when someone needs it.', 'Chưa có món nào ở mục này. Bạn đăng điều mình cần, có người cho là app báo.': 'Nothing here yet. Post what you need and we will tell you when someone gives it.',
     'Qua mạng, ở đâu cũng được': 'Online, anywhere', 'Đang giữ cho một người': 'Reserved', 'Đã xong': 'Done', 'Đang mở': 'Open', 'Người đăng ẩn tên': 'Name hidden', 'Đăng nhập để biết ai đăng': 'Log in to see who posted', 'Bạn': 'You',
     'Tôi cho đồ dùng': 'I give a thing', 'Tôi cho thời gian': 'I give my time', 'Tôi cho kinh nghiệm sống': 'I share life experience', 'Tôi cần đồ dùng': 'I need a thing', 'Tôi cần người giúp': 'I need a hand', 'Tôi cần lời khuyên': 'I need advice',
@@ -136,7 +136,7 @@
   async function loadList(b, side) {
     var el = $('#cnList', b), f = F[side], my = ++seq;
     el.innerHTML = '<p class="mx-mut">' + L('Đang tải…') + '</p>';
-    var slow = setTimeout(function () { if (my === seq && el.isConnected) el.innerHTML = '<p class="mx-mut">⏳ ' + L('Máy chủ đang thức dậy, chờ khoảng 30 giây nhé…') + '</p>'; }, 3500);
+    var slow = setTimeout(function () { if (my === seq && el.isConnected) el.innerHTML = '<p class="mx-mut">⏳ ' + L('Máy chủ đang thức dậy, chờ khoảng 1 phút nhé…') + '</p>'; }, 3500);
     try {
       var r = await A.get('/give' + (A.token() ? '' : '/open') + '?side=' + (side === 'give' ? 'need' : 'give') + '&kind=' + f.kind + '&area=' + encodeURIComponent(place()) + '&q=' + encodeURIComponent(f.q || ''));
       var list = r.items.filter(function (p) { return !p.mine; });
@@ -418,7 +418,7 @@
     var nw = Y.view === 'home' && isNew(), full = nw || Y.view === 'chonhan', head = '<div class="cn-th2"><b>' + L(nw ? '🎁 Đang chờ chủ mới' : '🎁 Đang có người cho') + '</b>', h = '';
     if (topL && topL.length) h = head + '<button class="mx-lnk" data-cn="need">' + L('Xem hết') + '</button></div><div class="cn-strip' + (nw ? ' cn-grid' : '') + '">' + topL.slice(0, nw ? 6 : 8).map(mini).join('') + '</div>';
     else if (full) h = head + '</div><div class="mx-empty">' + (topL ? L('Chưa có món nào đang chờ. Món đầu tiên có thể là của bạn.') + '<br><button class="mx-btn sm" data-cn-new="give:item">' + L('📷 Cho món đầu tiên') + '</button>'
-      : topSt === 'err' ? L('Chưa tải được các món đang cho.') + '<br><button class="mx-btn sm" data-cn-retop>' + L('Thử lại') + '</button>' : L(topSt === 'slow' ? 'Máy chủ đang thức dậy, chờ khoảng 30 giây nhé…' : 'Đang tải…')) + '</div>';
+      : topSt === 'err' ? L('Chưa tải được các món đang cho.') + '<br><button class="mx-btn sm" data-cn-retop>' + L('Thử lại') + '</button>' : L(topSt === 'slow' ? 'Máy chủ đang thức dậy, chờ khoảng 1 phút nhé…' : 'Đang tải…')) + '</div>';
     if (full && needL && needL.length) h += '<div class="cn-th2"><b>' + L('🙋 Có người đang cần') + '</b><button class="mx-lnk" data-cn="give">' + L('Xem hết') + '</button></div>' + cards(needL.slice(0, 3));
     return h;
   }

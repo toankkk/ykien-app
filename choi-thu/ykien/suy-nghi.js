@@ -1,10 +1,11 @@
 /* "Bản đồ suy nghĩ của tôi" và "Người cùng suy nghĩ" (đầu mục Bản thân).
    Máy chủ: /v1/social/think (think.service.ts), bộ câu ở think.data.ts. Trả lời khảo sát của Nhanh và Đúng cũng vào bản đồ này.
-   Chưa đăng nhập vẫn trả lời thử được (lưu ở máy, khóa sn-thu), đăng nhập xong thì chuyển vào tài khoản.
+   Không chờ máy chủ: câu hỏi có sẵn trong suy-nghi-cau.js, câu trả lời ghi ở máy trước rồi mới gửi, bản đồ tính ngay trên máy.
+   Chưa đăng nhập thì câu trả lời ở khóa sn-thu, đăng nhập xong chuyển vào tài khoản. Đã đăng nhập thì câu chưa gửi được nằm ở sn-cho.
    Gợi ý người chỉ có mã của cặp, không có tên hay id: tên chỉ hiện khi hai bên cùng đồng ý. */
 (function () {
   var A = window.MXHAPI, Y = window.YK, X = window.MXH;
-  if (!A || !Y || !X) return;
+  if (!A || !Y || !X || !window.SUYNGHI_CAU) return;
   var esc = Y.esc, toast = Y.toast, sheet = X.sheet, TK = 'sn-thu';
   var EN = {
     'Bản đồ suy nghĩ của tôi': 'My mind map', 'Người cùng suy nghĩ': 'People who think like me', 'Bình yên': 'Peace', 'Gắn bó': 'Closeness', 'Tự do': 'Freedom', 'Khám phá': 'Discovery', 'Bền bỉ': 'Grit', 'Tử tế': 'Kindness',
@@ -21,6 +22,8 @@
     'Câu trả lời của tôi ({n})': 'My answers ({n})', 'Bấm vào một câu để đổi ý.': 'Tap a question to change your mind.', 'Bạn đổi ý lúc nào cũng được.': 'You can change your mind any time.',
     '🔒 Câu trả lời lưu trong tài khoản của bạn. Bản đồ chỉ mình bạn xem.': '🔒 Answers are kept in your account. Only you can see the map.', 'Xóa hết câu trả lời': 'Delete all my answers', 'Xóa hết câu trả lời và bản đồ? Gợi ý người cùng suy nghĩ cũng tắt.': 'Delete all answers and the map? Suggestions are turned off too.', 'Đã xóa': 'Deleted',
     'Đăng nhập để lưu câu trả lời và xem bản đồ của bạn.': 'Log in to keep your answers and see your map.', 'Đăng nhập để lưu và xem bản đồ': 'Log in to save and see my map', 'Bạn đã trả lời thử {n} câu, đang lưu ở máy này.': 'You have tried {n} questions, kept on this device.',
+    '⏳ Máy chủ đang thức dậy, chờ khoảng 1 phút. Xong là danh sách tự hiện, bạn cứ để màn này mở.': '⏳ The server is waking up, about 1 minute. The list appears by itself, just keep this open.', 'Đang xem có bao nhiêu người nghĩ giống bạn…': 'Checking how many people think like you…', 'Đã lưu ở máy này. Khi máy chủ thức dậy, số người nghĩ giống bạn sẽ hiện ở đây.': 'Saved on this device. When the server wakes up, you will see here how many think like you.',
+    'Còn {n} câu nữa là tìm được người nghĩ giống bạn': '{n} more answers to find people who think like you', 'Xem người nghĩ giống bạn': 'See people who think like you',
     'Đang tải…': 'Loading…', 'Thử lại': 'Retry', 'Có lỗi, bạn thử lại nhé': 'Something went wrong, please try again',
     'Trả lời thêm {n} câu nữa để tìm được người nghĩ giống bạn.': 'Answer {n} more to find people who think like you.',
     'Gặp người có cách sống giống bạn, ở bất cứ đâu': 'Meet people who see life the way you do, anywhere', 'Bật lên thì bạn và người nghĩ giống bạn được giới thiệu cho nhau, chưa hiện tên.': 'Turn this on and you are introduced to each other, without names.',
@@ -48,29 +51,85 @@
   function err(e) { toast((e && e.message) || L('Có lỗi, bạn thử lại nhé')); }
   function tq(q) { return lang() === 'en' ? q.en[0] : q.q; }
   function to(q, i) { return (lang() === 'en' ? q.en[1] : q.opts)[i - 1]; }
-  function qOf(id) { return D && D.qs.filter(function (q) { return q.id === id; })[0]; }
+  function qOf(id) { return D.qs.filter(function (q) { return q.id === id; })[0]; }
 
   /* ------------------------------------------------------------ dữ liệu */
-  var D = null, at = 0, loading = null, guest = false;
-  function tries() { try { return JSON.parse(localStorage.getItem(TK) || '{}') || {}; } catch (e) { return {}; } }
-  function load(force) {
-    if (D && !force && guest === !A.token() && Date.now() - at < 60000) return Promise.resolve(D);
-    if (loading) return loading;
-    var tok = A.token();
-    loading = (async function () {
-      var t = tries(), ks = Object.keys(t), d;
-      if (!tok) {
-        d = await A.get('/think/open'); d.answered = 0;
-        d.qs.forEach(function (q) { if (t[q.id]) { q.pick = t[q.id]; q.counts[q.pick - 1]++; d.answered++; } });
-      } else if (ks.length) {
-        d = await A.post('/think/merge', { picks: ks.map(function (k) { return { id: k, pick: t[k] }; }) });
-        localStorage.removeItem(TK);
-      } else d = await A.get('/think');
-      D = d; at = Date.now(); guest = !tok; return d;
-    })().finally(function () { loading = null; });
-    return loading;
+  var QS = window.SUYNGHI_CAU, WK = 'sn-cho', CK = 'mxh-c:sn', NEED = 10; /* khóa mxh-c: tự xóa khi đăng xuất */
+  var D, at = 0, gen = 0, known = false, syncing = null, sending = null, retry = 0, retryT = 0, goal = false, view = null;
+  var recent = {}; /* câu trả lời trong lúc đang tải, để bản tải về (cũ hơn) không ghi đè */
+  function guest() { return !A.token(); }
+  function uid() { var u = A.user(); return A.token() && u ? u.id : ''; }
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  /* Câu chưa gửi được, chỉ của đúng tài khoản này */
+  function waits() { var w = read(WK); return w.u === uid() && w.p ? w.p : {}; }
+  function setWaits(p) { if (Object.keys(p).length) write(WK, { u: uid(), p: p }); else localStorage.removeItem(WK); }
+  function scores() {
+    var got = {}, could = {}, out = {};
+    D.qs.forEach(function (q) { if (!q.pick || !q.axis) return; ORDER.forEach(function (a) { if (q.axis.indexOf(a) >= 0) could[a] = (could[a] || 0) + 1; }); var a = q.axis[q.pick - 1]; got[a] = (got[a] || 0) + 1; });
+    ORDER.forEach(function (a) { out[a] = could[a] ? Math.round((got[a] || 0) / could[a] * 100) : 0; });
+    return out;
   }
-  A.on(function () { D = null; loading = null; paintCard(); });
+  function count() { D.answered = D.qs.filter(function (q) { return q.pick; }).length; D.axes = scores(); }
+  /* Ghép: bộ câu trong app, thêm dữ liệu máy chủ (hoặc bản lưu lần trước), thêm câu trả lời còn ở máy này */
+  function build(d) {
+    var by = {}; ((d && d.qs) || []).forEach(function (q) { by[q.id] = q; });
+    var ax = {}; QS.forEach(function (q) { ax[q.id] = q.axis; });
+    var src = d && d.qs && d.qs.length > QS.length ? d.qs : QS, t = read(TK), w = guest() ? {} : Object.assign({}, recent, waits()), was = {};
+    if (D) D.qs.forEach(function (q) { was[q.id] = q; });
+    D = { need: (d && d.need) || NEED, open: !!(d && d.open), banned: !!(d && d.banned), waiting: (d && d.waiting) || 0 };
+    D.qs = src.map(function (q) {
+      var o = by[q.id] || {}, pick = w[q.id] || o.pick || t[q.id] || 0;
+      return { id: q.id, q: q.q, opts: q.opts, en: q.en, axis: ax[q.id], pick: pick, counts: guest() || pick === o.pick ? o.counts : w[q.id] && was[q.id] && was[q.id].pick === pick ? was[q.id].counts : undefined };
+    });
+    count();
+  }
+  function fromCache() { var c = guest() ? {} : read(CK); known = !guest() && c.u === uid(); build(known ? c.d : null); at = 0; }
+  function keepCache() { if (known && !guest()) write(CK, { u: uid(), d: { need: D.need, open: D.open, banned: D.banned, waiting: D.waiting, qs: D.qs.map(function (q) { return { id: q.id, pick: q.pick, counts: q.counts }; }) } }); }
+  /* Số người chọn từng phương án, tính cả mình. Chưa hỏi được máy chủ thì chưa có */
+  function tally(q) { return q.counts && (guest() ? q.counts.map(function (c, i) { return c + (q.pick === i + 1 ? 1 : 0); }) : q.counts); }
+
+  /* Gửi lần lượt các câu còn ở máy. Bị từ chối hẳn thì bỏ câu đó, máy chủ chưa dậy thì để lần sau */
+  function send() {
+    if (sending) return sending;
+    var g = gen, p = sending = (async function () {
+      for (var id; g === gen && !guest() && (id = Object.keys(waits())[0]);) {
+        var pick = waits()[id], r = null;
+        try { r = await A.post('/think/answer', { id: id, pick: pick }); } catch (e) { if (!(e.status >= 400 && e.status < 500 && e.status !== 429)) throw e; }
+        if (g !== gen) return;
+        var w = waits(), q = qOf(id); if (w[id] === pick) { delete w[id]; setWaits(w); }
+        if (r && q && q.pick === pick) q.counts = r.counts;
+      }
+      keepCache();
+    })().finally(function () { if (sending === p) sending = null; });
+    return p;
+  }
+  function sync(force) {
+    if (!force && at && Date.now() - at < 60000 && (guest() || !Object.keys(waits()).length)) return Promise.resolve();
+    if (syncing) return syncing;
+    var g = gen, p = syncing = (async function () {
+      var d;
+      if (guest()) d = await A.get('/think/open');
+      else {
+        var t = read(TK), ks = Object.keys(t);
+        if (ks.length) { await A.post('/think/merge', { picks: ks.map(function (k) { return { id: k, pick: t[k] }; }) }); if (g !== gen) return; localStorage.removeItem(TK); }
+        await send(); if (g !== gen) return;
+        recent = {}; d = await A.get('/think');
+      }
+      if (g !== gen) return;
+      known = true; build(d); at = Date.now(); retry = 0; keepCache(); fresh();
+    })().finally(function () { if (syncing === p) syncing = null; });
+    return p;
+  }
+  /* Tải ngầm, máy chủ đang ngủ thì tự thử lại, thưa dần */
+  function quiet(force) {
+    sync(force).catch(function () { if (retry < 10) { clearTimeout(retryT); retryT = setTimeout(quiet, 4000 * ++retry); } });
+  }
+  addEventListener('online', function () { retry = 0; quiet(); });
+  /* Màn đang mở tự vẽ lại phần đổi khi có dữ liệu mới */
+  function fresh() { drawCard(); if (view && view.id === X.sheetId() && view.fresh) view.fresh(); }
+  function later(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  A.on(function () { gen++; syncing = sending = null; retry = 0; P = null; view = null; recent = {}; D = null; fromCache(); paintCard(); });
 
   /* ------------------------------------------------------------ hình bản đồ */
   function radar(ax, size) {
@@ -90,18 +149,14 @@
 
   /* ------------------------------------------------------------ thẻ ở đầu mục Bản thân */
   function cardHtml() {
-    var h = '<h2>🧭 ' + L('Bản đồ suy nghĩ của tôi') + '</h2>', n = D ? D.answered : 0;
-    if (D && !guest && n >= DRAW) h += radar(D.axes, 300) + '<p class="sn-c">' + ttl(D.axes) + '</p>';
+    var h = '<h2>🧭 ' + L('Bản đồ suy nghĩ của tôi') + '</h2>', n = D.answered;
+    if (!guest() && n >= DRAW) h += radar(D.axes, 300) + '<p class="sn-c">' + ttl(D.axes) + '</p>';
     else h += '<p class="mut" style="margin:0 0 10px">' + L(n ? 'Còn {n} câu nữa là có bản đồ' : 'Trả lời vài câu về cách sống để thấy mình đang nghiêng về đâu, và bao nhiêu người nghĩ giống bạn.', { n: Math.max(1, DRAW - n) }) + '</p>';
-    return h + '<div class="sn-two">' + (D && !guest && n >= DRAW ? '<button class="mx-btn" data-sn="map">' + L('Xem bản đồ') + '</button>' : '<button class="mx-btn" data-sn="q">' + L(n ? 'Trả lời tiếp' : 'Trả lời câu đầu tiên') + '</button>') +
-      '<button class="mx-btn ghost" data-sn="people">💭 ' + L('Người cùng suy nghĩ') + '</button></div>' + (D && D.waiting ? '<button class="mx-lnk" data-sn="people">👋 ' + L('{n} người muốn trò chuyện', { n: D.waiting }) + '</button>' : '');
+    return h + '<div class="sn-two">' + (!guest() && n >= DRAW ? '<button class="mx-btn" data-sn="map">' + L('Xem bản đồ') + '</button>' : '<button class="mx-btn" data-sn="q">' + L(n ? 'Trả lời tiếp' : 'Trả lời câu đầu tiên') + '</button>') +
+      '<button class="mx-btn ghost" data-sn="people">💭 ' + L('Người cùng suy nghĩ') + '</button></div>' + (D.waiting ? '<button class="mx-lnk" data-sn="people">👋 ' + L('{n} người muốn trò chuyện', { n: D.waiting }) + '</button>' : '');
   }
-  function paintCard() {
-    var el = $('#snCard'); if (!el) return;
-    el.innerHTML = cardHtml();
-    /* Tải lỗi thì giữ thẻ mời, bấm vào sẽ thử lại */
-    if (!D || guest !== !A.token() || Date.now() - at > 60000) load().then(function () { var e = $('#snCard'); if (e) e.innerHTML = cardHtml(); }, function () { });
-  }
+  function drawCard() { var el = $('#snCard'); if (el) el.innerHTML = cardHtml(); }
+  function paintCard() { if (!$('#snCard')) return; drawCard(); quiet(); }
   var _self = Y.V.self;
   Y.V.self = function () { setTimeout(paintCard, 0); return _self().replace(/(<p class="sfq">[\s\S]*?<\/p>)/, function (m) { return m + '<section class="sfbox sn-card" id="snCard"></section>'; }); };
   /* Khảo sát thật nằm ở trang ngoài (hoi-dap.js) */
@@ -110,63 +165,88 @@
   if (_hoi) Y.V.hoi = function () { return outer() ? _hoi().replace('<div class="motiles">', function (m) { return '<button class="rgcard wide sn-poll" data-sn="poll" style="--rc:#2f7a4a"><span class="ic">📊</span><span><b>' + L('Mọi người nghĩ gì?') + '</b><small>' + L('Câu hỏi thật, người thật trả lời. Xem bao nhiêu người nghĩ giống bạn') + '</small></span></button>' + m; }) : _hoi(); };
 
   /* ------------------------------------------------------------ màn bản đồ */
-  async function frame(id, title, keep, paint) {
-    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L(title), id: id, keep: keep || X.sheetId() === id });
-    try { await load(); if (X.sheetId() === id) await paint(b); }
-    catch (e) { if (X.sheetId() === id) { b.innerHTML = '<div class="mx-empty">' + esc(e.message) + '<br><button class="mx-btn sm" id="snRe">' + L('Thử lại') + '</button></div>'; $('#snRe', b).onclick = function () { frame(id, title, true, paint); }; } }
+  function screen(id, title, keep) { view = { id: id }; return sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L(title), id: id, keep: keep || X.sheetId() === id }); }
+  /* Chỉ chờ (tối đa hơn 1 giây) khi đăng nhập trên máy mới, chưa biết người này đã trả lời câu nào */
+  async function open(id, title, keep, force, paint) {
+    var b = screen(id, title, keep), v = view;
+    quiet(force);
+    if (!known && !guest()) await Promise.race([sync().catch(function () { }), later(1200)]);
+    if (view === v && X.sheetId() === id) paint(b, v);
   }
   function openMap(keep) {
-    return frame('snmap', 'Bản đồ suy nghĩ của tôi', keep, function (b) {
+    goal = false;
+    return open('snmap', 'Bản đồ suy nghĩ của tôi', keep, true, function paint(b, v) {
+      var old = b.querySelector('.sn-my'), was = old && old.open;
       var n = D.answered, t = D.qs.length, l = left().length, h = '';
-      if (guest) h = '<p>' + L('Bạn đã trả lời thử {n} câu, đang lưu ở máy này.', { n: n }) + '</p><button class="mx-btn sn-w" data-sn="login">' + L('Đăng nhập để lưu và xem bản đồ') + '</button>';
+      if (guest()) h = '<p>' + L('Bạn đã trả lời thử {n} câu, đang lưu ở máy này.', { n: n }) + '</p><button class="mx-btn sn-w" data-sn="login">' + L('Đăng nhập để lưu và xem bản đồ') + '</button>';
       else if (n >= DRAW) h = radar(D.axes, 420) + '<p class="sn-c sn-big">' + ttl(D.axes) + '</p>' + top2(D.axes).map(function (k) { return '<p class="sn-say"><b>' + L(AX[k][0]) + '.</b> ' + L(AX[k][1]) + '</p>'; }).join('') + '<p class="mx-mut mx-small">' + L('Vẽ từ {n}/{t} câu bạn đã trả lời. Góc nào xa tâm hơn là bạn chọn nhiều hơn.', { n: n, t: t }) + '</p>';
       else h = '<p>' + L(n ? 'Còn {n} câu nữa là có bản đồ' : 'Trả lời vài câu về cách sống để thấy mình đang nghiêng về đâu, và bao nhiêu người nghĩ giống bạn.', { n: DRAW - n }) + '</p>';
-      h += (l ? '<button class="mx-btn sn-w' + (guest ? ' ghost' : '') + '" data-sn="q">' + L(n ? 'Trả lời tiếp' : 'Trả lời câu đầu tiên') + '</button>' : '<p class="mx-mut">' + L('Bạn đã trả lời hết {t} câu', { t: t }) + '</p>') + (guest ? '' : '<button class="mx-btn ghost sn-w" data-sn="people">💭 ' + L('Người cùng suy nghĩ') + '</button>');
+      h += (l ? '<button class="mx-btn sn-w' + (guest() ? ' ghost' : '') + '" data-sn="q">' + L(n ? 'Trả lời tiếp' : 'Trả lời câu đầu tiên') + '</button>' : '<p class="mx-mut">' + L('Bạn đã trả lời hết {t} câu', { t: t }) + '</p>') + (guest() ? '' : '<button class="mx-btn ghost sn-w" data-sn="people">💭 ' + L('Người cùng suy nghĩ') + '</button>');
       if (n) h += '<details class="sn-my"><summary>' + L('Câu trả lời của tôi ({n})', { n: n }) + '</summary><p class="mx-mut mx-small">' + L('Bấm vào một câu để đổi ý.') + '</p>' + D.qs.filter(function (q) { return q.pick; }).map(function (q) { return '<button class="sn-row" data-sn-q="' + q.id + '"><small>' + esc(tq(q)) + '</small><b>' + esc(to(q, q.pick)) + '</b></button>'; }).join('') + '</details>';
-      b.innerHTML = h + (guest ? '' : '<p class="mx-mut mx-small">' + L('🔒 Câu trả lời lưu trong tài khoản của bạn. Bản đồ chỉ mình bạn xem.') + '</p>' + (n ? '<button class="mx-lnk danger" data-sn="reset">' + L('Xóa hết câu trả lời') + '</button>' : ''));
+      b.innerHTML = h + (guest() ? '' : '<p class="mx-mut mx-small">' + L('🔒 Câu trả lời lưu trong tài khoản của bạn. Bản đồ chỉ mình bạn xem.') + '</p>' + (n ? '<button class="mx-lnk danger" data-sn="reset">' + L('Xóa hết câu trả lời') + '</button>' : ''));
+      var my = $('.sn-my', b); if (my && was) my.open = true;
+      v.fresh = function () { paint(b, v); };
     });
   }
 
   /* ------------------------------------------------------------ trả lời một câu */
   var skipped = {};
   function openQ(id, keep) {
-    return frame('snq', 'Bản đồ suy nghĩ của tôi', keep, function (b) {
+    return open('snq', goal ? 'Người cùng suy nghĩ' : 'Bản đồ suy nghĩ của tôi', keep, false, function (b, v) {
       var l = left(), q = id ? qOf(id) : l.filter(function (x) { return !skipped[x.id]; })[0];
       if (!q && l.length) { skipped = {}; q = l[0]; }
       if (!q) return openMap(true);
-      ask(b, q);
+      ask(b, q, v);
     });
   }
-  function ask(b, q) {
-    var n = D.answered, was = q.pick;
-    b.innerHTML = '<div class="sn-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + D.qs.length + '" aria-valuenow="' + n + '"><i style="width:' + n / D.qs.length * 100 + '%"></i></div><h3 class="sn-q">' + esc(tq(q)) + '</h3><div class="sn-os">' + q.opts.map(function (_, i) { return '<button class="sn-o' + (was === i + 1 ? ' on' : '') + '" data-i="' + (i + 1) + '">' + esc(to(q, i + 1)) + '</button>'; }).join('') + '</div><div id="snR">' + (was ? '' : '<button class="mx-lnk" id="snSkip">' + L('Bỏ qua câu này') + '</button>') + '</div>';
+  function bar() { return '<div class="sn-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + D.qs.length + '" aria-valuenow="' + D.answered + '"><i style="width:' + D.answered / D.qs.length * 100 + '%"></i></div>'; }
+  function ask(b, q, v) {
+    var was = q.pick, need = D.need - D.answered;
+    b.innerHTML = bar() + (goal && need > 0 ? '<p class="mx-mut sn-goal">💭 ' + L('Trả lời thêm {n} câu nữa để tìm được người nghĩ giống bạn.', { n: need }) + '</p>' : '') + '<h3 class="sn-q">' + esc(tq(q)) + '</h3><div class="sn-os">' + q.opts.map(function (_, i) { return '<button class="sn-o' + (was === i + 1 ? ' on' : '') + '" data-i="' + (i + 1) + '">' + esc(to(q, i + 1)) + '</button>'; }).join('') + '</div><div id="snR">' + (was ? '' : '<button class="mx-lnk" id="snSkip">' + L('Bỏ qua câu này') + '</button>') + '</div><div id="snFr"></div>';
+    if (goal && !guest()) friendsBelow(v);
     var sk = $('#snSkip', b); if (sk) sk.onclick = function () { skipped[q.id] = 1; openQ('', true); };
     b.querySelectorAll('.sn-o').forEach(function (x) {
       x.onclick = async function () {
-        var i = +x.dataset.i, all = b.querySelectorAll('.sn-o'); all.forEach(function (y) { y.disabled = true; y.classList.toggle('on', y === x); });
-        try {
-          if (guest) {
-            var t = tries(); t[q.id] = i; localStorage.setItem(TK, JSON.stringify(t));
-            if (q.pick) q.counts[q.pick - 1]--; else D.answered++;
-            q.pick = i; q.counts[i - 1]++;
-          } else {
-            var r = await A.post('/think/answer', { id: q.id, pick: i });
-            q.pick = i; q.counts = r.counts; D.axes = r.axes; D.answered = r.answered;
-          }
-          if (b.contains(x)) result(b, q);
-        } catch (e) { err(e); all.forEach(function (y) { y.disabled = false; }); }
+        b.querySelectorAll('.sn-o').forEach(function (y) { y.disabled = true; y.classList.toggle('on', y === x); });
+        var id = q.id, i = +x.dataset.i, go = save(id, i);
+        /* Máy chủ đang thức thì trả lời trong nháy mắt, chờ chút để hiện luôn một lần */
+        if (go) await Promise.race([go, later(700)]);
+        if (view !== v || X.sheetId() !== 'snq') return;
+        result(b, id);
+        v.fresh = function () { counts(b, id); };
+        if (!tally(qOf(id))) setTimeout(function () { if (view === v) { v.slow = true; counts(b, id); } }, 3500);
       };
     });
   }
-  function result(b, q) {
-    var tot = q.counts.reduce(function (a, c) { return a + c; }, 0), me = q.counts[q.pick - 1], same = me - 1, more = left().length, n = D.answered;
-    var say = tot <= 1 ? L('Bạn là người đầu tiên trả lời câu này') : same ? L('{a} trong {n} người nghĩ giống bạn', { a: same, n: tot - 1 }) : L('Chưa có ai khác chọn giống bạn, trong {n} người trả lời', { n: tot - 1 });
-    $('.sn-bar i', b).style.width = n / D.qs.length * 100 + '%'; $('.sn-bar', b).setAttribute('aria-valuenow', n);
-    $('.sn-os', b).outerHTML = '<p class="sn-same" role="status">' + say + '</p><div class="sn-os">' + q.opts.map(function (_, i) { var p = Math.round(q.counts[i] / (tot || 1) * 100); return '<div class="sn-b' + (q.pick === i + 1 ? ' me' : '') + '"><i style="width:' + p + '%"></i><span>' + esc(to(q, i + 1)) + (q.pick === i + 1 ? ' <small>(' + L('bạn chọn') + ')</small>' : '') + '</span><b>' + p + '%</b></div>'; }).join('') + '</div>';
-    var ready = n >= DRAW;
-    $('#snR', b).innerHTML = (more ? '<button class="mx-btn sn-w" data-sn="q">' + L('Câu tiếp theo') + '</button>' : '') + (ready ? '<button class="mx-btn sn-w' + (more ? ' ghost' : '') + '" data-sn="map">🧭 ' + L('Xem bản đồ') + '</button>' : '<p class="mx-mut sn-c">' + L('Còn {n} câu nữa là có bản đồ', { n: DRAW - n }) + '</p>') + '<p class="mx-mut mx-small sn-c">' + L('Bạn đổi ý lúc nào cũng được.') + '</p>';
+  /* Ghi ở máy trước, gửi sau. Trả về lời hứa gửi xong (không báo lỗi), hoặc null nếu không phải gửi */
+  function save(id, i) {
+    var q = qOf(id);
+    if (guest()) { var t = read(TK); t[id] = i; write(TK, t); q.pick = i; count(); return null; }
+    var w = waits(); w[id] = recent[id] = i; setWaits(w);
+    q.pick = i; q.counts = undefined; count(); keepCache();
+    return send().then(fresh, function () { quiet(); });
+  }
+  function say(q) {
+    var c = tally(q); if (!c) return L(view && view.slow ? 'Đã lưu ở máy này. Khi máy chủ thức dậy, số người nghĩ giống bạn sẽ hiện ở đây.' : 'Đang xem có bao nhiêu người nghĩ giống bạn…');
+    var tot = c.reduce(function (a, n) { return a + n; }, 0), same = c[q.pick - 1] - 1;
+    return tot <= 1 ? L('Bạn là người đầu tiên trả lời câu này') : same ? L('{a} trong {n} người nghĩ giống bạn', { a: same, n: tot - 1 }) : L('Chưa có ai khác chọn giống bạn, trong {n} người trả lời', { n: tot - 1 });
+  }
+  /* Phần con số: vẽ lại riêng khi máy chủ trả lời, không động tới các nút bên dưới */
+  function counts(b, id) {
+    var q = qOf(id), c = q && tally(q), tot = c ? c.reduce(function (a, n) { return a + n; }, 0) : 0, el = $('.sn-same', b); if (!el || !q.pick) return;
+    el.textContent = say(q); el.classList.toggle('wait', !c);
+    $('.sn-os', b).innerHTML = q.opts.map(function (_, i) { var p = c ? Math.round(c[i] / (tot || 1) * 100) : 0; return '<div class="sn-b' + (q.pick === i + 1 ? ' me' : '') + '"><i style="width:' + p + '%"></i><span>' + esc(to(q, i + 1)) + (q.pick === i + 1 ? ' <small>(' + L('bạn chọn') + ')</small>' : '') + '</span>' + (c ? '<b>' + p + '%</b>' : '') + '</div>'; }).join('');
+  }
+  function result(b, id) {
+    var more = left().length, n = D.answered, ready = n >= DRAW, need = D.need - n, g = $('.sn-goal', b);
+    $('.sn-bar', b).outerHTML = bar(); if (g) g.remove();
+    $('.sn-os', b).insertAdjacentHTML('beforebegin', '<p class="sn-same" role="status"></p>');
+    counts(b, id);
+    var btn = function (k, t, main) { return '<button class="mx-btn sn-w' + (main ? '' : ' ghost') + '" data-sn="' + k + '">' + t + '</button>'; }, met = goal && need <= 0;
+    $('#snR', b).innerHTML = (met ? btn('people', '💭 ' + L('Xem người nghĩ giống bạn'), true) : '') + (more ? btn('q', L('Câu tiếp theo'), !met) : '') +
+      (goal && need > 0 ? '<p class="mx-mut sn-c">' + L('Còn {n} câu nữa là tìm được người nghĩ giống bạn', { n: need }) + '</p>' : ready ? btn('map', '🧭 ' + L('Xem bản đồ'), !more && !met) : '<p class="mx-mut sn-c">' + L('Còn {n} câu nữa là có bản đồ', { n: DRAW - n }) + '</p>') + '<p class="mx-mut mx-small sn-c">' + L('Bạn đổi ý lúc nào cũng được.') + '</p>';
     var f = $('#snR .mx-btn', b); if (f) f.focus({ preventScroll: true });
-    paintCard();
+    drawCard();
   }
 
   /* ------------------------------------------------------------ người cùng suy nghĩ */
@@ -180,14 +260,42 @@
   function introForm(set) {
     return '<label class="mx-lbl" for="snIntro">' + L('Một câu về bạn (không bắt buộc)') + '</label><input id="snIntro" class="sn-in" maxlength="140" autocomplete="off" placeholder="' + esc(L('Ví dụ: Thích đi bộ sáng sớm và nói chuyện chậm')) + '" value="' + esc(set.intro || '') + '">';
   }
-  function openPeople(keep) {
+  function friends() {
+    return P.friends.length ? '<h4 class="mx-h4">' + L('Đang trò chuyện') + '</h4>' + P.friends.map(function (f) { return '<div class="sn-f">' + X.av(f.user, 40) + '<b>' + esc(f.user.name) + '</b><button class="mx-btn sm" data-sn-chat="' + f.groupId + '">' + L('💬 Vào trò chuyện') + '</button><button class="mx-lnk" data-sn-act="' + f.id + ':report">' + L('Báo cáo') + '</button></div>'; }).join('') : '';
+  }
+  /* Người đã xóa câu trả lời vẫn thấy những ai đang trò chuyện ở dưới câu hỏi */
+  function friendsBelow(v) {
+    var put = function () { var e = $('#snFr'); if (view === v && e && P) e.innerHTML = friends(); };
+    if (P) return put();
+    A.get('/think/people').then(function (r) { P = r; put(); }, function () { });
+  }
+  /* Máy chủ đang ngủ thì hỏi lại tới khi nó dậy, miễn là màn này còn mở (tối đa 3 phút) */
+  async function loadPeople(v) {
+    for (var t0 = Date.now(); ;) {
+      try { await sync(); return await A.get('/think/people'); } catch (e) {
+        if (view !== v || X.sheetId() !== v.id) return null;
+        if (!(e.net || e.status >= 500) || Date.now() - t0 > 180000) throw e;
+        await later(3000);
+      }
+    }
+  }
+  async function openPeople(keep) {
+    /* Chưa đủ câu thì hỏi luôn, không bắt đăng nhập hay chờ máy chủ */
+    if (D.answered < D.need && !D.banned) {
+      if (!known && !guest()) { var b0 = screen('snq', 'Người cùng suy nghĩ', keep), v0 = view; await Promise.race([sync().catch(function () { }), later(1200)]); if (view !== v0 || X.sheetId() !== 'snq') return; keep = true; }
+      if (D.answered < D.need && !D.banned) { goal = true; return openQ('', keep); }
+    }
     if (login(function () { openPeople(); })) return;
-    return frame('snpeople', 'Người cùng suy nghĩ', keep, async function (b) {
-      var need = D.need - D.answered;
-      P = await A.get('/think/people'); if (X.sheetId() !== 'snpeople') return; D.open = P.open; D.waiting = P.asks.length; paintCard();
-      var fr = P.friends.length ? '<h4 class="mx-h4">' + L('Đang trò chuyện') + '</h4>' + P.friends.map(function (f) { return '<div class="sn-f">' + X.av(f.user, 40) + '<b>' + esc(f.user.name) + '</b><button class="mx-btn sm" data-sn-chat="' + f.groupId + '">' + L('💬 Vào trò chuyện') + '</button><button class="mx-lnk" data-sn-act="' + f.id + ':report">' + L('Báo cáo') + '</button></div>'; }).join('') : '';
+    var b = screen('snpeople', 'Người cùng suy nghĩ', keep), v = view, on = function () { return view === v && X.sheetId() === 'snpeople'; };
+    var slow = setTimeout(function () { if (on()) b.innerHTML = '<div class="mx-empty">' + L('⏳ Máy chủ đang thức dậy, chờ khoảng 1 phút. Xong là danh sách tự hiện, bạn cứ để màn này mở.') + (left().length ? '<br><button class="mx-btn sm" data-sn="q">' + L('Trả lời tiếp') + '</button>' : '') + '</div>'; }, 2500);
+    try { var r = await loadPeople(v); clearTimeout(slow); if (r) P = r; if (r && on()) people(b); }
+    catch (e) { clearTimeout(slow); if (on()) { b.innerHTML = '<div class="mx-empty">' + esc(e.message) + '<br><button class="mx-btn sm" id="snRe">' + L('Thử lại') + '</button></div>'; $('#snRe', b).onclick = function () { openPeople(true); }; } }
+  }
+  function people(b) {
+      D.open = P.open; D.waiting = P.asks.length; keepCache(); drawCard();
+      var fr = friends();
       if (D.banned) { b.innerHTML = '<div class="mx-empty">' + L('Mục này đang tạm khóa vì nhiều người đã báo cáo.') + '</div>' + fr; return; }
-      if (need > 0) { b.innerHTML = '<div class="mx-empty">' + L('Trả lời thêm {n} câu nữa để tìm được người nghĩ giống bạn.', { n: need }) + '<br><button class="mx-btn" data-sn="q">' + L('Trả lời tiếp') + '</button></div>' + fr; return; }
+      if (D.answered < D.need) return void openPeople(true);
       if (!P.open) {
         b.innerHTML = '<p class="sn-big">' + L('Gặp người có cách sống giống bạn, ở bất cứ đâu') + '</p><p>' + L('Bật lên thì bạn và người nghĩ giống bạn được giới thiệu cho nhau, chưa hiện tên.') + '</p><ul class="sn-ul"><li>' + L('Người được giới thiệu thấy: số câu giống nhau, vài câu trả lời của bạn (cả câu khảo sát của Nhanh và Đúng), và lời giới thiệu bạn viết.') + '</li><li>' + L('Họ không thấy tên, ảnh, số điện thoại của bạn.') + '</li><li>' + L('Hai bên cùng đồng ý thì mới hiện tên và mở trò chuyện.') + '</li><li>' + L('Tắt lúc nào cũng được.') + '</li></ul>' +
           introForm(P) + (P.adult ? '' : '<label class="mx-chk"><input type="checkbox" id="snAdult"> ' + L('Tôi từ 18 tuổi trở lên') + '</label>') + '<button class="mx-btn sn-w" id="snOn">' + L('Bật và tìm người') + '</button>' + fr;
@@ -205,7 +313,6 @@
         '<details class="sn-my"><summary>' + L('Lời giới thiệu và cài đặt') + '</summary>' + introForm(P) + '<button class="mx-btn sm" id="snSave">' + L('Lưu') + '</button><button class="mx-lnk danger" id="snOff">' + L('Tắt, đừng giới thiệu tôi nữa') + '</button></details>';
       $('#snSave', b).onclick = async function () { X.busy(this, true); try { await A.post('/think/open', { open: true, intro: $('#snIntro', b).value }); toast(L('Đã lưu')); } catch (e) { err(e); } X.busy(this, false); };
       $('#snOff', b).onclick = async function () { try { await A.post('/think/open', { open: false }); toast(L('Đã tắt. Không ai được giới thiệu với bạn nữa.')); openPeople(true); } catch (e) { err(e); } };
-    });
   }
   function person(p, k) {
     var bt = function (op, t, c) { return '<button class="' + (c || 'mx-btn sm ghost') + '" data-sn-act="' + p.id + ':' + op + '">' + L(t) + '</button>'; };
@@ -243,7 +350,7 @@
   }
   async function reset() {
     if (!confirm(L('Xóa hết câu trả lời và bản đồ? Gợi ý người cùng suy nghĩ cũng tắt.'))) return;
-    try { D = await A.post('/think/reset'); at = Date.now(); toast(L('Đã xóa')); openMap(true); paintCard(); } catch (e) { err(e); }
+    try { var d = await A.post('/think/reset'); gen++; syncing = sending = null; recent = {}; setWaits({}); localStorage.removeItem(TK); known = true; build(d); at = Date.now(); keepCache(); toast(L('Đã xóa')); openMap(true); drawCard(); } catch (e) { err(e); }
   }
 
   X.backTo.snmap = function () { openMap(true); };
@@ -252,20 +359,21 @@
   document.addEventListener('click', function (e) {
     var x = e.target.closest('[data-sn],[data-sn-q],[data-sn-act],[data-sn-hi],[data-sn-chat]'); if (!x) return;
     var d = x.dataset;
-    if (d.snQ) return void openQ(d.snQ);
+    if (d.snQ) { goal = false; return void openQ(d.snQ); }
     if (d.snHi) return hello(d.snHi);
     if (d.snChat) return void X.openGroup(d.snChat);
     if (d.snAct) return void act(x);
-    if (d.sn === 'map') openMap(); else if (d.sn === 'q') openQ(); else if (d.sn === 'people') openPeople(); else if (d.sn === 'login') login(function () { openMap(); }); else if (d.sn === 'reset') reset(); else if (d.sn === 'invite') invite(); else if (d.sn === 'poll' && outer()) outer().fromYk();
+    if (d.sn === 'map') openMap(); else if (d.sn === 'q') { if (X.sheetId() !== 'snq') goal = X.sheetId() === 'snpeople'; openQ(); } else if (d.sn === 'people') openPeople(); else if (d.sn === 'login') login(function () { openMap(); }); else if (d.sn === 'reset') reset(); else if (d.sn === 'invite') invite(); else if (d.sn === 'poll' && outer()) outer().fromYk();
   });
-  window.SUYNGHI = { open: openMap, ask: openQ, people: openPeople };
+  fromCache();
+  window.SUYNGHI = { open: function () { return openMap(); }, ask: function () { goal = false; return openQ(); }, people: function () { return openPeople(); } };
 
   document.head.insertAdjacentHTML('beforeend', '<style>:root{--sn:light-dark(#2f7a4a,#6fce93)}' +
     '.sn-card .mx-btn,.sn-w{width:100%}.sn-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sn-two .mx-btn{margin-top:4px;padding:6px 10px;line-height:1.25}@media (max-width:359px){.sn-two{grid-template-columns:1fr}}' +
     '.sn-map{display:block;width:100%;margin:0 auto}.sn-c{text-align:center;margin:4px 0 10px}.sn-big{font-size:19px;line-height:1.4}.sn-say{margin:6px 0;line-height:1.5}' +
     '.sn-bar{height:6px;border-radius:9px;background:var(--bg2);overflow:hidden}.sn-bar i{display:block;height:100%;background:var(--sn);border-radius:9px;transition:width .3s}' +
     '.sn-q{font-size:21px;line-height:1.35;margin:18px 0 14px}.sn-os{display:grid;gap:8px;margin-bottom:10px}.sn-o{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;min-height:54px;padding:10px 14px;font:inherit;font-size:16.5px;text-align:left;cursor:pointer}.sn-o.on{border-color:var(--sn);background:color-mix(in srgb,var(--sn) 12%,var(--bg))}' +
-    '.sn-same{font-size:18px;font-weight:800;margin:0 0 12px}.sn-b{position:relative;overflow:hidden;border-radius:14px;background:var(--bg2);min-height:50px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}.sn-b i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--mut) 22%,transparent)}.sn-b.me i{background:color-mix(in srgb,var(--sn) 38%,transparent)}.sn-b.me{outline:2px solid var(--sn);outline-offset:-2px}.sn-b span,.sn-b b{position:relative}' +
+    '.sn-goal{margin:12px 0 0}.sn-same{font-size:18px;font-weight:800;margin:0 0 12px}.sn-same.wait{font-size:15.5px;font-weight:600;color:var(--mut)}.sn-b{position:relative;overflow:hidden;border-radius:14px;background:var(--bg2);min-height:50px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}.sn-b i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--mut) 22%,transparent)}.sn-b.me i{background:color-mix(in srgb,var(--sn) 38%,transparent)}.sn-b.me{outline:2px solid var(--sn);outline-offset:-2px}.sn-b span,.sn-b b{position:relative}' +
     '.sn-my{margin:16px 0 6px;border:1px solid var(--line);border-radius:14px;padding:4px 14px}.sn-my summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}.sn-row{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit;padding:10px 0;cursor:pointer}.sn-row small,.sn-ul small{display:block;color:var(--mut);font-size:13.5px}' +
     '.sn-ul{padding-left:20px;margin:6px 0 10px;line-height:1.5}.sn-ul li{margin:5px 0}.sn-in{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:var(--bg2);color:var(--ink)}' +
     '.sn-p{border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}.sn-p header{position:static;background:none;color:var(--ink);padding:0;display:block}.sn-p header b{display:block;font-size:18px}.sn-p header small{color:var(--mut);font-size:14px}.sn-it{font-size:16.5px;margin:10px 0}.sn-lb{color:var(--mut);font-size:13.5px;font-weight:700;margin:10px 0 0}.sn-df{margin:4px 0}.sn-act{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:6px}.sn-act label,.sn-act textarea,.sn-act>small{flex:1 1 100%}' +

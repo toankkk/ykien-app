@@ -22,7 +22,7 @@
     setUser: function (u) { localStorage.setItem(UK, JSON.stringify(u)); },
     setAuth: function (r) { localStorage.setItem(TK, r.accessToken); A.setUser(r.user); A.emit(); },
     logout: function () { localStorage.removeItem(TK); localStorage.removeItem(UK); A.clearCache(); A.emit(); },
-    /* Máy chủ miễn phí ngủ sau 15 phút, lần mở đầu chờ 30-50 giây. Các màn chính hiện ngay dữ liệu lần trước
+    /* Máy chủ miễn phí ngủ sau 15 phút, lần mở đầu phải chờ nó dậy. Các màn chính hiện ngay dữ liệu lần trước
        (lưu trên máy), khi máy chủ trả lời thì tự cập nhật (sự kiện 'mxh-fresh'). */
     CACHE: /^\/(me|today|peace|links|groups|feed|events|notifications|messages|elder)(\b|\?|$)/,
     clearCache: function () { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('mxh-c:') === 0) localStorage.removeItem(k); }); } catch (e) {} },
@@ -53,12 +53,12 @@
       try {
         r = await fetch(SRV + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined });
       } catch (e) {
-        throw new Error('Chưa kết nối được máy chủ. Máy chủ miễn phí có thể đang khởi động, bạn thử lại sau khoảng 30 giây nhé.');
+        var net = new Error('Chưa kết nối được máy chủ. Máy chủ miễn phí có thể đang khởi động, bạn thử lại sau khoảng 1 phút nhé.'); net.net = true; throw net;
       }
       var d = null;
       try { d = await r.json(); } catch (e) {}
       if (r.status === 401 && t) { A.logout(); throw new Error('Phiên đăng nhập đã hết, bạn đăng nhập lại nhé.'); }
-      if (!r.ok) throw new Error((d && (Array.isArray(d.message) ? d.message[0] : d.message)) || ('Lỗi máy chủ ' + r.status));
+      if (!r.ok) { var bad = new Error((d && (Array.isArray(d.message) ? d.message[0] : d.message)) || ('Lỗi máy chủ ' + r.status)); bad.status = r.status; throw bad; }
       return d;
     },
     post: function (p, b) { return A.req('POST', p, b || {}); },
