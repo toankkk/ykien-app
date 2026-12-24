@@ -7,7 +7,7 @@
   if (!A || !Y || !X) return;
   var esc = Y.esc, toast = Y.toast, K = 'yk-style', D = document.documentElement;
   var EN = {
-    'Phong cách của tôi': 'My style', 'Trang trí': 'Decorate', 'Trang trí theo ý tôi': 'Decorate it my way', 'Khách': 'Guest', 'Đăng nhập': 'Log in', 'Xem trang của tôi': 'View my page', 'Tiện ích': 'Tools',
+    'Phong cách của tôi': 'My style', 'Trang trí': 'Decorate', 'Trang trí theo ý tôi': 'Decorate it my way', 'Khách': 'Guest', 'Đăng nhập': 'Log in', 'Xem trang của tôi': 'View my page', 'Tiện ích': 'Tools', 'Tài chính': 'Money',
     'Ảnh bìa': 'Cover', 'Màu chính': 'Main colour', 'Hình nền': 'Background', 'Khung ảnh đại diện': 'Avatar frame', 'Ảnh của tôi': 'My photo', 'Đổi ảnh đại diện': 'Change avatar', 'Về mặc định': 'Reset', 'Xong': 'Done', 'Không': 'None',
     'Chạm để thử, app đổi ngay. Ai ghé trang của bạn cũng thấy phong cách này.': 'Tap to try, the app changes at once. Anyone who visits your page sees this style.',
     'Đang lưu trên máy này. Đăng nhập để người ghé trang cũng thấy.': 'Saved on this device. Log in so visitors can see it too.',
@@ -122,7 +122,7 @@
   A.on(function () { if (my.uid && my.uid !== uid()) { my = { uid: uid(), s: {}, d: 0 }; try { localStorage.removeItem(K); } catch (e) {} } bio = uid() ? bio : ''; apply(); });
 
   /* ------------------------------------------------------------ cột trái trên web */
-  var TOOLS = [['data-fhome', 'family', 'Gia đình'], ['data-clhome', 'clan', 'Họ hàng'], ['data-cn-mine', 'mine', 'Tin của tôi'], ['data-sn="people"', 'mind', 'Người cùng suy nghĩ'], ['data-go="angi" data-arg="b"', 'food', 'Trưa nay ăn gì?'], ['data-ht="c:self"', 'letter', 'Gửi tương lai'], ['data-go="hoi"', 'ask', 'Hỏi ý kiến'], ['data-cn-bulk', 'bulk', 'Dọn nhà cuối năm']];
+  var TOOLS = [['data-fhome', 'family', 'Gia đình'], ['data-clhome', 'clan', 'Họ hàng'], ['data-go="tien"', 'money', 'Tài chính'], ['data-cn-mine', 'mine', 'Tin của tôi'], ['data-sn="people"', 'mind', 'Người cùng suy nghĩ'], ['data-go="angi" data-arg="b"', 'food', 'Trưa nay ăn gì?'], ['data-ht="c:self"', 'letter', 'Gửi tương lai'], ['data-go="hoi"', 'ask', 'Hỏi ý kiến'], ['data-cn-bulk', 'bulk', 'Dọn nhà cuối năm']];
   function face(n) { var u = user(); return u ? X.av(u, n) : '<span class="pc-kh" style="width:' + n + 'px;height:' + n + 'px">' + YKICON('me') + '</span>'; }
   function label() { var u = user(); return u ? u.name : L('Khách'); }
   function edit() { return '<button class="pc-edit" data-pc-open>' + YKICON('palette') + '<span>' + L('Trang trí') + '</span></button>'; }

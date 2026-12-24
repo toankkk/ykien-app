@@ -37,6 +37,7 @@
     moon: '<path d="M21 6A19 19 0 1 0 42 30 16 16 0 0 1 21 6z" fill="#7657F5"/><path d="M34 7l1.9 4.6 4.6 1.9-4.6 1.9L34 20l-1.9-4.6-4.6-1.9 4.6-1.9z" fill="#FFC02E"/>',
     food: '<path d="M30 20L38 5M35 21l8-13" fill="none" stroke="#E88A1A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 22c0-5 5-5 5-10M22 21c0-4 4-4 4-8" fill="none" stroke="#FFB79F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 22h38a2 2 0 0 1 2 2.2C44 34 36 40 34 41H14C12 40 4 34 3 24.2A2 2 0 0 1 5 22z" fill="#FF6A45"/><rect x="3" y="20.5" width="42" height="5" rx="2.5" fill="#FFC02E"/>',
     calendar: '<rect x="5" y="8" width="38" height="35" rx="7" fill="#A5CAFF"/><path d="M12 8h24a7 7 0 0 1 7 7v5H5v-5a7 7 0 0 1 7-7z" fill="#FF6A45"/><path d="M15 5v7M33 5v7" fill="none" stroke="#7657F5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="28" r="2.7" fill="#2C7BFF"/><circle cx="24" cy="28" r="2.7" fill="#2C7BFF"/><circle cx="33" cy="28" r="2.7" fill="#2C7BFF"/><circle cx="15" cy="36" r="2.7" fill="#2C7BFF"/><path transform="translate(24.5 36) scale(0.42)" d="M0 9C-7 4.5-10 1-10-3.2-10-6.5-7.6-9-4.7-9-2.7-9-1-8 0-6.2 1-8 2.7-9 4.7-9 7.6-9 10-6.5 10-3.2 10 1 7 4.5 0 9z" fill="#F2559B"/>',
+    money: '<path d="M10 9h24a5 5 0 0 1 5 5v4H10a4.5 4.5 0 0 1 0-9z" fill="#8BE3B7"/><path d="M5 13.5a4.5 4.5 0 0 0 4.5 4.5H37a6 6 0 0 1 6 6v13a6 6 0 0 1-6 6H11a6 6 0 0 1-6-6z" fill="#12A56A"/><path d="M31 25.5h13a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H31a5 5 0 0 1 0-10z" fill="#FFC02E"/><circle cx="32" cy="30.5" r="2.3" fill="#8A4B00"/>',
     pin: '<path d="M24 4a15.5 15.5 0 0 1 15.5 15.5C39.5 31 28 41 25.5 43.3a2.2 2.2 0 0 1-3 0C20 41 8.5 31 8.5 19.5A15.5 15.5 0 0 1 24 4z" fill="#FF6A45"/><circle cx="24" cy="19.5" r="6.5" fill="#FFFFFF"/>',
     mind: '<path d="M24 4a15 15 0 0 1 9 27c-1.5 1.2-2 2.2-2 4H17c0-1.8-.5-2.8-2-4A15 15 0 0 1 24 4z" fill="#FFC02E"/><path transform="translate(24 19) scale(0.68)" d="M0 9C-7 4.5-10 1-10-3.2-10-6.5-7.6-9-4.7-9-2.7-9-1-8 0-6.2 1-8 2.7-9 4.7-9 7.6-9 10-6.5 10-3.2 10 1 7 4.5 0 9z" fill="#FF6A45"/><rect x="17" y="36" width="14" height="3.6" rx="1.8" fill="#C9BCFF"/><rect x="19" y="40.5" width="10" height="3.6" rx="1.8" fill="#7657F5"/>'
   };
@@ -49,9 +50,9 @@
     '🏠': 'home', '🎁': 'gift', '🙋': 'need', '👥': 'people', '🌱': 'self', '🧰': 'more', '🔔': 'bell', '💬': 'chat', '🔎': 'search', '🔍': 'search', '🎮': 'game', '📺': 'tv',
     '❓': 'ask', '🎡': 'wheel', '🛍': 'shop', '🍎': 'teach', '🙂': 'me', '📋': 'mine', '🧹': 'bulk', '📦': 'bulk', '🌏': 'globe', '🌍': 'globe', '🎨': 'palette', '💌': 'letter', '📷': 'camera',
     '🏡': 'family', '🌳': 'clan', '💛': 'friends', '👔': 'work', '⚡': 'quick', '👗': 'outfit', '📝': 'survey', '➕': 'create', '☀': 'sun', '🌙': 'moon', '🍜': 'food', '🍚': 'food', '🍽': 'food',
-    '📅': 'calendar', '📍': 'pin', '💭': 'mind', '⏰': 'calendar', '🙏': 'heart', '💚': 'heart'
+    '📅': 'calendar', '📍': 'pin', '💭': 'mind', '⏰': 'calendar', '🙏': 'heart', '💚': 'heart', '💰': 'money'
   };
-  var BOX = '.motile .ic,.rgcard .ic,.rgt .ic,.cn-tile i,.cn-two i,.cn-how li i,.cn-ph,.cn-an,.rsw button span,.rgtools button span,.rtstrip button span,.mx-hb,.mx-comp i';
+  var BOX = '.motile .ic,.rgcard .ic,.rgt .ic,.cn-tile i,.cn-two i,.cn-how li i,.cn-ph,.cn-an,.rsw button span,.rgtools button span,.rtstrip button span,.mx-hb,.mx-comp i,.tn-in>i';
   var LEAD = 'h1,h2,h3,h4,.cn-th2 b,.mx-ttl,.mx-btn,.mx-lnk,.nenc button,#mxFab button,.cn-tag,.rband span';
   var RE = new RegExp('^\\s*(' + Object.keys(MAP).join('|') + ')\\uFE0F?\\s*', 'u');
   function swap(el) {
