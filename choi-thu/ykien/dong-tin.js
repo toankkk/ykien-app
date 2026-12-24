@@ -88,7 +88,7 @@
     var got = p.my && p.my.status === 'done' && p.my.stop && !p.my.next;
     return '<article class="dt-r" data-id="' + p.id + '"><div' + (u && !p.mine ? ' data-mxu="' + u.id + '"' : '') + '>' + (u ? X.av(u, 44) : '<span class="dt-an">' + YKICON(p.side === 'give' ? 'gift' : 'need') + '</span>') + '</div><div>' +
       '<div class="dt-h"><b' + (u && !p.mine ? ' data-mxu="' + u.id + '"' : '') + '>' + who + '</b><small>' + where(p) + ' · ' + X.ago(p.createdAt) + '</small>' + (C.stat ? C.stat(p) : '') + '</div>' +
-      '<h3><button class="dt-t" data-cho="' + p.id + '">' + esc(p.title) + '</button></h3>' + (p.note ? '<p class="mx-txt">' + esc(p.note) + '</p>' : '') +
+      '<h3><button class="dt-t" data-cho="' + p.id + '">' + esc(p.title) + '</button></h3>' + (p.note ? '<p class="mx-txt">' + esc(p.note) + '</p>' : '') + (C.gio ? C.gio(p) : '') +
       (p.image ? '<img class="dt-img" src="' + esc(X.src(p.image)) + '" alt="' + esc(p.title) + '" loading="lazy">' : '') +
       (p.homes > 1 ? '<button class="dt-jr" data-cn-jr="' + p.id + '">🧭 ' + L('Đã qua {n} nhà, xem hành trình', { n: p.homes }) + '</button>' : '') +
       (got ? '<div class="dt-pass"><span>' + L('Món này đang ở nhà bạn. Dùng xong thì cho người khác nhé.') + '</span><button class="mx-btn sm" data-dt-pass="' + p.id + '">' + L('Dùng xong, cho tiếp') + '</button></div>' : '') +
