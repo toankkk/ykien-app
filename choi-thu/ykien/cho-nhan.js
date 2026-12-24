@@ -107,12 +107,12 @@
       var la = g.coords.latitude, k = Math.cos(la * Math.PI / 180), best = null, bd = 1e9;
       M.places.forEach(function (p) { var d = Math.pow(p.la - la, 2) + Math.pow((p.lo - g.coords.longitude) * k, 2); if (d < bd) { bd = d; best = p.n; } });
       var h = { n: best, la: r2(la), lo: r2(g.coords.longitude), t: Date.now() };
-      localStorage.setItem('ag-loc', best); localStorage.setItem('cn-pos', JSON.stringify(h)); topAt = 0; done(best, h);
+      localStorage.setItem('ag-loc', best); localStorage.setItem('cn-pos', JSON.stringify(h)); topAt = 0; done(best, h); loadTop();
     }, no, { timeout: 10000, maximumAge: 36e5 });
   }
   function fresh(h) { return !!h && Date.now() - h.t < 36e5; }
   /* Đã cho phép từ trước thì cập nhật chỗ đứng khi mở lại app, không hiện câu hỏi nào */
-  if (here() && !fresh(here()) && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(function (s) { if (s.state === 'granted') locate(loadTop, null, true); }).catch(function () {});
+  if (here() && !fresh(here()) && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(function (s) { if (s.state === 'granted') locate(function () {}, null, true); }).catch(function () {});
   /* Ô "Ở đâu?" của form đăng: d.area, d.la, d.lo; d.noPos = người dùng đã bỏ vị trí. */
   function posHtml(d, first) {
     return '<label>' + L('Ở đâu?') + '<select name="area">' + placeOpts(d.area, first) + '</select></label><div class="cn-pos"></div><p class="mx-mut mx-small">' + L('🔒 Người xem chỉ thấy cách họ khoảng bao nhiêu km. App chỉ lưu vị trí ước chừng trong khoảng 1 km, không lưu số nhà.') + '</p>';
