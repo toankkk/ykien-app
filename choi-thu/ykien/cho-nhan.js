@@ -315,6 +315,7 @@
       var bt = $('button', g); X.busy(bt, true);
       try { var r = await A.post('/give/' + p.id + '/ask', { text: g.t.value }); toast(L('Đã gửi. Người đăng sẽ thấy ngay.')); if (r.my && r.my.groupId) { paint(b, r); X.openGroup(r.my.groupId); } else paint(b, r); } catch (x) { err(x); X.busy(bt, false); }
     };
+    if (window.SHIP) SHIP.attach(b, p);
     var sf = $('#cnStop', b); if (sf) bindStop(b, p, sf);
     var ps = $('[data-cn-pass]', b); if (ps) ps.onclick = function () { openForm('give', 'item', null, p); };
     var th = $('#cnThank', b);
