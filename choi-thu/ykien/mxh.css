@@ -160,7 +160,7 @@ html.mx-elder .rgtoday{display:none}
 .cn-tiles{display:flex;flex-direction:column;gap:8px}.cn-tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);padding:12px 14px;font:inherit;cursor:pointer;min-height:64px}
 .cn-tile i{font-style:normal;font-size:30px}.cn-tile b{display:block;font-size:17px}.cn-tile small{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}
 .cn-wide{width:100%}.cn-loc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cn-loc select{flex:1 1 150px;width:auto;margin:0}.cn-loc .mx-btn{margin:0;min-height:44px}
-.cn-pos{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cn-pos .mx-btn{margin:0;min-height:44px}.cn-ok{font-weight:700;color:#2f7a4a}.cn-km{display:inline-block;font-weight:700;color:#2f7a4a}
+.cn-pos{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cn-pos .mx-btn{margin:0;min-height:44px}.cn-ok{font-weight:700;color:var(--can,#2f7a4a)}.cn-km{display:inline-block;font-weight:700;color:var(--can,#2f7a4a)}
 .cn-gio{display:block;font-weight:600;font-size:14px;margin:2px 0 6px;overflow-wrap:anywhere}.cn-ct .cn-gio{font-size:13px;margin:0;color:var(--ink)}.cn-gios{flex-wrap:wrap;overflow:visible}.cn-lay{display:flex;gap:12px;align-items:center;border:1.5px solid #2f7a4a;border-radius:14px;padding:10px 14px;margin:12px 0}.cn-lay i{font-style:normal;font-size:24px}.cn-lay small{display:block;color:var(--mut)}.cn-lay b{font-size:17px;overflow-wrap:anywhere}
 /* Lời nhắc phải nằm trên khung đang mở (#mxSheet z 50, cuộc gọi, hộp thư), nếu không thì bấm Đăng thiếu ô nào người dùng không biết. */
 html #toast{z-index:100010}

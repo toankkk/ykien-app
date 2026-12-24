@@ -1,7 +1,7 @@
 /* Giao diện dòng tin (người dùng chọn 24/12/2026): nền trắng hoặc đen, một màu tím làm điểm nhấn, đường kẻ mảnh, icon màu.
    Nạp sau cùng nên ghi đè bảng màu trong index.html. Bốn vòng người thân vẫn giữ màu riêng. */
 html:root{--bg:light-dark(#fff,#08080c);--bg2:light-dark(#f2f3f7,#191a21);--ink:light-dark(#101418,#f1f2f5);--mut:light-dark(#55616d,#9aa3af);--line:light-dark(#e4e8ec,#25272e);--back:light-dark(#fff,#08080c);
-  --pri:light-dark(#5b3df5,#a797ff);--prit:light-dark(#fff,#160a4d);--nut:light-dark(#101418,#f1f2f5);--nutt:light-dark(#fff,#101418)}
+  --pri:light-dark(#5b3df5,#a797ff);--prit:light-dark(#fff,#160a4d);--can:light-dark(#15803d,#5ee08f);--cant:light-dark(#fff,#06301a)} /* --can: nút "Tôi cần", xanh lá hy vọng (người dùng chốt 24/12) */
 html:root:is([data-ring=h],[data-ring=cn],[data-ring=p],[data-ring=s],[data-ring=m],[data-ring=g]){--co:#5b3df5;--co2:light-dark(#eeebff,#1d1a38);--cot:light-dark(#5b3df5,#a797ff)}
 .yki{width:1.35em;height:1.35em;flex:none;display:inline-block;vertical-align:-.3em}
 .yk-lead>.yki:first-child{margin-right:.4em}
@@ -11,7 +11,7 @@ nav button .yki,nav button.on .yki{background:none!important;width:28px!importan
 nav button svg{height:28px!important}
 /* hai nút chính */
 .cn-two button.give,#mxFab button[data-cn=give]{background:var(--pri);color:var(--prit)}
-.cn-two button.need,#mxFab button[data-cn=need]{background:var(--nut);color:var(--nutt)}
+.cn-two button.need,#mxFab button[data-cn=need],.mx-btn[data-cn=need]{background:var(--can);color:var(--cant)}
 .cn-two button small{color:inherit}
 .cn-two button i{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center}.cn-two button i .yki{width:28px;height:28px}
 #mxFab button .yki{background:#fff;border-radius:50%;padding:3px;box-sizing:content-box;width:20px;height:20px;vertical-align:middle}
@@ -42,7 +42,7 @@ nav button svg{height:28px!important}
 .dt-act button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--mut);font:inherit;font-size:14.5px;font-weight:600;min-height:44px;min-width:44px;padding:0 10px;border-radius:99px;cursor:pointer;white-space:nowrap}
 .dt-act button:hover{background:var(--bg2)}.dt-act button svg.l{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .dt-act button.on{color:light-dark(#c2256f,#ff8fc0)}.dt-act button.on svg.l{fill:currentColor}
-.dt-act .go{background:var(--pri);color:var(--prit);font-weight:700;padding:0 16px;margin:4px 4px 4px 10px}.dt-act .go:hover{background:var(--pri);filter:brightness(1.08)}.dt-act .sh{margin-left:auto}
+.dt-act .go{background:var(--pri);color:var(--prit);font-weight:700;padding:0 16px;margin:4px 4px 4px 10px}.dt-act .go:hover{background:var(--pri);filter:brightness(1.08)}.dt-act .go.can,.dt-act .go.can:hover{background:var(--can);color:var(--cant)}.dt-act .sh{margin-left:auto}
 .dt-pass{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--co2);border-radius:14px;padding:10px 12px;margin:8px 0 2px}.dt-pass span{flex:1 1 150px;font-size:15px;line-height:1.4}.dt-pass .mx-btn{margin:0}
 .dt-in{border:solid var(--line);border-width:1px 0;padding:4px 0 8px;margin:12px 0}
 .dt-cap{display:flex;gap:12px;align-items:center;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);width:100%;padding:0 0 12px;font:inherit;text-align:left;cursor:pointer}.dt-cap img{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none}.dt-cap small{display:block;color:var(--mut)}
