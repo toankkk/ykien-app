@@ -7634,6 +7634,10 @@ Object.assign(I18N.en,{nv_h:'Home',nv_cn:'Give & get',nv_p:'My people',nv_p_s:'P
 ['vi','en'].forEach(k=>{I18N[k].qg_f=I18N[k].qg_f.filter((x,i)=>i!==2)});
 SCR.home=['MH-01','Trang chủ','Home'];SCR.nguoithan=['MH-95','Người thân · 4 vòng quan hệ','My people · 4 circles'];SCR.chonhan=['MH-96','Cho & nhận','Give & get'];SCR.hoi=['MH-97','Hỏi ý kiến','Ask for opinions'];SCR.sv=['MH-56','Khảo sát','Surveys'];SCR.me=['MH-19','Tài khoản','Account'];
 SCR_NOARG.push('nguoithan','chonhan','hoi');
+/* Tài chính (tien.js) */
+SCR.tien=['MH-99','Tài chính của bạn','Your money'];SCR.tiennha=['MH-100','Tài chính gia đình','Family money'];SCR_NOARG.push('tien','tiennha');Object.assign(RG_V,{tien:'s',tiennha:'f'});
+Object.assign(I18N.vi,{rt_tien:'Tài chính',rd_rt_tien:'Ghi nhanh thu chi, xem tháng này còn tiêu được bao nhiêu. Khoản riêng của bạn không tự hiện sang gia đình.',rt_tienf:'Tài chính',rd_rt_tienf:'Cả nhà ghi chung một sổ chi, cùng thấy hóa đơn nào đã trả, hóa đơn nào sắp đến hạn.'});Object.assign(I18N.en,{rt_tien:'Money',rd_rt_tien:'Track spending and see what is left this month. Your own entries never show up in the family book by themselves.',rt_tienf:'Money',rd_rt_tienf:'One shared book for the family, plus which bills are paid and which are due soon.'});
+RTF.s.splice(2,0,['data-go="tien"','💰','rt_tien','tien']);RTF.f.splice(2,0,['data-go="tiennha"','💰','rt_tienf','tiennha']);RT_CORE.s.splice(1,0,'rt_tien');RT_CORE.f.splice(1,0,'rt_tienf');
 document.head.insertAdjacentHTML('beforeend',`<style>
 nav{grid-template-columns:repeat(5,minmax(0,1fr))}nav button{font-size:12.5px;letter-spacing:0}
 :root[data-ring=cn]{--co:#2f7a4a;--co2:light-dark(#e6f3ea,#1d3125)}
@@ -7781,7 +7785,11 @@ const SHPU={'login':['PU-83','Tham gia Ýkiến, đăng nhập','Join or log in'
 'gppriv':['PU-137','Gia phả · Thông tin của tôi','Family tree · My details'],
 'phongcach':['PU-138','Phong cách của tôi','My style'],
 'call':['PU-139','Gọi video trong tin nhắn','Video call from chat'],
-'homnay':['PU-142','Hôm nay của bạn · Những ngày qua','Your day · Past days']};
+'homnay':['PU-142','Hôm nay của bạn · Những ngày qua','Your day · Past days'],
+'tiensua':['PU-143','Tài chính · Sửa một khoản','Money · Edit an entry'],
+'tienmuc':['PU-144','Tài chính · Mức chi mỗi tháng','Money · Monthly limit'],
+'tienhd':['PU-145','Tài chính gia đình · Hóa đơn','Family money · Bill'],
+'tientra':['PU-146','Tài chính gia đình · Ghi đã trả','Family money · Mark paid']};
 Object.values(SHPU).forEach(x=>{POP[x[0]]=[x[1],x[2]]});
 /* Chỉ in số, vì tên bảng đã nằm trên tiêu đề; bấm vào thì chép cả số và tên */
 function shTag(id){id=String(id||'');const x=SHPU[id]||SHPU[id.split(':')[0]];if(!x||S.ids===false)return '';const n=x[S.lang==='vi'?1:2];return `<button class="sid" data-sid="${esc(x[0]+' · '+n)}" title="${esc(t('sid_tip'))}">${x[0]}</button>`}
@@ -7792,7 +7800,7 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 <script src="../mxh-api.js"></script>
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
 <script src="mon-an.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
-<link rel="stylesheet" href="giao-dien.css"><script src="hom-nay.js"></script><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
+<link rel="stylesheet" href="giao-dien.css"><script src="hom-nay.js"></script><link rel="stylesheet" href="tien.css"><script src="tien.js"></script><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
 <script src="nut-trong.js"></script>
 </body>
 </html>
