@@ -29,7 +29,7 @@
     'Tìm món bạn cần…': 'Search…', 'Mọi nơi': 'Everywhere', '📍 Vị trí của tôi': '📍 Use my location', 'Gần': 'Near', 'Máy chưa cho dùng vị trí, bạn chọn trong danh sách nhé': 'Location is blocked, please pick from the list',
     'Đang tải…': 'Loading…', 'Máy chủ đang thức dậy, chờ khoảng 1 phút nhé…': 'The server is waking up, about 1 minute…', 'Thử lại': 'Retry',
     'Chưa có ai cần gì ở mục này. Bạn cứ đăng món muốn cho, có người cần là app báo.': 'Nobody needs anything here yet. Post what you can give and we will tell you when someone needs it.', 'Chưa có món nào ở mục này. Bạn đăng điều mình cần, có người cho là app báo.': 'Nothing here yet. Post what you need and we will tell you when someone gives it.',
-    'Qua mạng, ở đâu cũng được': 'Online, anywhere', 'Đang giữ cho một người': 'Reserved', 'Đã xong': 'Done', 'Đang mở': 'Open', 'Người đăng ẩn tên': 'Name hidden', 'Đăng nhập để biết ai đăng': 'Log in to see who posted', 'Bạn': 'You',
+    'Biết ngay khi có người nhắn về món của bạn.': 'Know right away when someone writes about your post.', 'Qua mạng, ở đâu cũng được': 'Online, anywhere', 'Đang giữ cho một người': 'Reserved', 'Đã xong': 'Done', 'Đang mở': 'Open', 'Người đăng ẩn tên': 'Name hidden', 'Đăng nhập để biết ai đăng': 'Log in to see who posted', 'Bạn': 'You',
     'Tôi cho đồ dùng': 'I give a thing', 'Tôi cho thời gian': 'I give my time', 'Tôi cho kinh nghiệm sống': 'I share life experience', 'Tôi cần đồ dùng': 'I need a thing', 'Tôi cần người giúp': 'I need a hand', 'Tôi cần lời khuyên': 'I need advice',
     'Bạn cho món gì?': 'What are you giving?', 'Bạn giúp được việc gì?': 'How can you help?', 'Bạn có kinh nghiệm về điều gì?': 'What do you have experience with?', 'Bạn cần món gì?': 'What do you need?', 'Bạn cần giúp việc gì?': 'What help do you need?', 'Bạn muốn hỏi về điều gì?': 'What would you like to ask about?',
     'Ví dụ: Xe đạp trẻ em 5 đến 8 tuổi': 'e.g. Kids bike, age 5 to 8', 'Ví dụ: Trò chuyện với người già chiều Chủ nhật': 'e.g. Chat with an elderly person on Sundays', 'Ví dụ: Từng thất nghiệp 1 năm rồi đứng dậy': 'e.g. Got back up after a year without work',
@@ -304,7 +304,7 @@
   }
   function openPosted(r) {
     var p = r.item;
-    sheet('<div class="mx-center"><h2>' + L('💚 Đã đăng rồi!') + '</h2><p>' + L(p.side === 'give' ? 'Cảm ơn bạn. Tin cứ nằm đó tới khi có người cần tìm tới. Chia sẻ thì họ thấy nhanh hơn.' : 'Giờ chia sẻ để người có thể giúp nhìn thấy nhé.') + '</p></div>' + card(p) + shareBar(p) + (p.side === 'need' && localStorage.getItem('mxh-push') !== '1' ? '<button class="mx-btn ghost cn-wide" data-mx="notifs">' + L('🔔 Bật thông báo để không lỡ') + '</button>' : '') +
+    sheet('<div class="mx-center"><h2>' + L('💚 Đã đăng rồi!') + '</h2><p>' + L(p.side === 'give' ? 'Cảm ơn bạn. Tin cứ nằm đó tới khi có người cần tìm tới. Chia sẻ thì họ thấy nhanh hơn.' : 'Giờ chia sẻ để người có thể giúp nhìn thấy nhé.') + '</p></div>' + card(p) + shareBar(p) + (localStorage.getItem('mxh-push') !== '1' ? '<button class="mx-btn ghost cn-wide" data-mx="notifs">' + L('🔔 Bật thông báo để không lỡ') + '</button>' : '') +
       (r.matches.length ? '<h4 class="mx-h4">' + L(p.side === 'give' ? 'Có người đang cần đúng thứ này' : 'Có người đang cho đúng thứ này') + '</h4>' + cards(r.matches) : ''), { title: L('Tin cho nhận'), id: 'cnok:' + p.id, keep: true });
   }
 
@@ -489,7 +489,7 @@
       var home = r.joined.filter(function (p) { return p.homed && p.my.status === 'done' && !p.my.next; });
       var sec = function (t, l) { return l.length ? '<h4 class="mx-h4">' + L(t) + '</h4>' + cards(l) : ''; };
       var live = function (s) { return r.posts.filter(function (p) { return p.side === s && gave.indexOf(p) < 0; }); };
-      b.innerHTML = (sec('Tôi đang cho', live('give')) + sec('Tôi đang cần', live('need')) + sec('🏡 Món đang ở nhà tôi', home) + sec('Tôi đã nhắn', r.joined.filter(function (p) { return gave.indexOf(p) < 0 && home.indexOf(p) < 0 && !(p.my && p.my.next); })) +
+      b.innerHTML = (r.posts.length ? X.pushNote(L('Biết ngay khi có người nhắn về món của bạn.')) : '') + (sec('Tôi đang cho', live('give')) + sec('Tôi đang cần', live('need')) + sec('🏡 Món đang ở nhà tôi', home) + sec('Tôi đã nhắn', r.joined.filter(function (p) { return gave.indexOf(p) < 0 && home.indexOf(p) < 0 && !(p.my && p.my.next); })) +
         (gave.length ? '<h4 class="mx-h4">' + L('💚 Những điều tôi đã cho') + '</h4>' + gave.map(function (p) {
           var th = (p.asks ? p.asks.map(function (a) { return a.thanks; }) : [p.my.thanks]).filter(Boolean);
           return card(p) + th.map(function (t) { return '<div class="cn-th">🙏 ' + esc(t) + '</div>'; }).join('');

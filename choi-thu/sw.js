@@ -1,7 +1,7 @@
 /* Service worker cho app Nhanh và Đúng (Nhanh và Đúng 2026).
    Trang (HTML, JS) và questions.json: lấy mạng trước, mất mạng thì dùng bản đã lưu, nên sửa game trên GitHub là app tự nhận bản mới.
    Ảnh, icon: lấy bản đã lưu trước cho nhanh. Đổi số phiên bản dưới đây khi đổi nhiều ảnh. */
-const CACHE = 'nvd-app-v28';
+const CACHE = 'nvd-app-v29';
 const CORE = [
   './', './index.html', './questions.json', './ykien/index.html', './manifest.webmanifest', './mxh-api.js', './ykien/mxh.js', './ykien/mxh.css', './ykien/gia-pha.js', './ykien/gia-dinh-chung.js', './ykien/hop-thu.js', './ykien/nut-trong.js', './socket.io.min.js', './nhom.js', './hoi-dap.js', './nhom.css', './man-hinh.css', './nen.js', './icon.js', './tien-ich.js', './ky-hieu.js',
   './app-icon/icon-192.png', './app-icon/icon-512.png', './app-icon/apple-touch-icon.png',
@@ -37,17 +37,20 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
-  const msg = String(d.tag || '').startsWith('msg');
   e.waitUntil(self.registration.showNotification(d.title || 'Ýkiến', {
-    body: d.body || '', tag: d.tag || 'ykien', icon: 'app-icon/icon-192.png', badge: 'app-icon/icon-192.png',
-    data: { url: './index.html?mxh=' + (msg ? 'msg' : 'notif') }
+    body: d.body || '', tag: d.tag || 'ykien', renotify: true, icon: 'app-icon/icon-192.png', badge: 'app-icon/icon-192.png',
+    data: { go: d.go || (String(d.tag || '').startsWith('msg') ? 'msgs' : 'notifs') } // go: mở chỗ nào, xem goPush trong ykien/mxh.js
   }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = new URL((e.notification.data && e.notification.data.url) || './index.html', self.registration.scope).href;
+  const go = (e.notification.data && e.notification.data.go) || 'notifs';
+  const url = new URL('./index.html?mxh=' + encodeURIComponent(go), self.registration.scope).href;
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    for (const c of cs) if (c.url.startsWith(self.registration.scope) && 'focus' in c) return c.navigate(url).then(w => (w || c).focus()).catch(() => c.focus());
-    return clients.openWindow(url);
+    // App đang mở: đưa lên trước và mở đúng chỗ, không tải lại trang (tải lại là mất ván game đang chơi)
+    const c = cs.find(x => x.frameType === 'top-level' && x.url.startsWith(self.registration.scope));
+    if (!c) return clients.openWindow(url);
+    c.postMessage({ mxhGo: go });
+    return c.focus().catch(() => {});
   }));
 });
