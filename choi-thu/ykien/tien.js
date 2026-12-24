@@ -494,7 +494,7 @@
   A.on(owner); window.addEventListener('online', sync); setTimeout(owner, 0);
 
   window.TIEN = {
-    parse: parse, fmt: fmt, sync: sync,
+    parse: parse, fmt: fmt, sync: sync, money: money, raw: raw, eg: eg, defCur: defCur, CUR: CUR,
     /* Xóa tài khoản: bỏ luôn bản trên máy */
     forget: function () { var u = me(); if (u) localStorage.removeItem(key(u)); }
   };
