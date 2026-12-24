@@ -1,6 +1,7 @@
 /* Quỹ nhóm bạn bè, ví dụ "Đồng niên 88" (người dùng yêu cầu 24/12/2026): mỗi nhóm có mục Chat và mục Quỹ.
    Chi khoản gì thì chụp bill, nói hoặc gõ nội dung; app ghi ngày chi, lý do, ai đi cùng và trừ vào số quỹ còn lại.
-   - Dữ liệu ở máy chủ (/v1/social/funds), gắn vào nhóm chat; mỗi lần ghi, sửa, xóa có một tin trong nhóm.
+   - Dữ liệu ở máy chủ (/v1/social/funds), gắn vào nhóm chat; mỗi lần ghi, sửa, xóa có một dòng ở Lịch sử.
+   - Ghi, xem tiền bạc chỉ ở mục Quỹ; trong Chat chỉ có một dòng báo mỗi khi có khoản mới (người dùng yêu cầu 24/12/2026). Có khoản mới thì mục Quỹ có chấm đỏ.
    - Số tiền trên bill đọc ngay trên máy bằng Tesseract (thư mục doc-bill), người dùng luôn xem lại trước khi lưu.
    - App chỉ ghi sổ, không giữ hay chuyển tiền. Người chưa dùng app vẫn ghi tên được ('n:<tên>').
    Thêm chữ mới: viết tiếng Việt và thêm dòng vào EN. */
@@ -23,7 +24,8 @@
     'Lý do chi': 'What for', 'Ngày chi': 'Date', 'Ai trả tiền?': 'Who paid?', 'Ai đi cùng?': 'Who came along?', 'Tên người khác': 'Another name', 'Thêm': 'Add', 'Lưu': 'Save', 'Sửa khoản chi': 'Edit expense', 'Sửa tiền góp': 'Edit money in',
     'Mỗi người góp': 'Each person puts in', 'Ngày góp': 'Date', 'Ai góp?': 'Who put in?', 'Không chọn ai thì ghi là quỹ có sẵn.': 'Leave everyone off to record an opening balance.', 'Ghi chú': 'Note', 'Ví dụ: Quỹ quý 1': 'For example: First quarter', 'Tổng cộng {x}': 'Total {x}',
     'Bạn ghi lý do chi nhé.': 'Please say what it was for.', 'Số tiền chưa đúng. Ví dụ: {x}.': 'That amount does not look right. For example: {x}.', 'Đã ghi. Quỹ còn {x}.': 'Saved. {x} left.', 'Đã xóa.': 'Deleted.',
-    'Khoản chi': 'Expense', 'Người trả': 'Paid by', 'Đi cùng': 'Who came', 'Người ghi': 'Recorded by', 'Sửa': 'Edit', 'Xóa': 'Delete', 'Xóa khoản này? Nhóm sẽ nhận được tin báo.': 'Delete this entry? The group will be told.', 'Xem ảnh bill cỡ lớn': 'Open the full bill photo',
+    'Khoản chi': 'Expense', 'Người trả': 'Paid by', 'Đi cùng': 'Who came', 'Người ghi': 'Recorded by', 'Sửa': 'Edit', 'Xóa': 'Delete', 'Xóa khoản này? Lịch sử vẫn ghi lại là bạn đã xóa, cả nhóm nhận được thông báo.': 'Delete this entry? The history will show you deleted it, and the group will be told.',
+    'Lịch sử': 'History', 'Có khoản mới': 'New entries', 'Ai ghi, sửa hay xóa khoản nào đều lưu lại ở đây, cả nhóm cùng xem.': 'Every entry added, edited or deleted is kept here for the whole group to see.', 'Trước khi sửa: {x}': 'Before: {x}', 'Chưa có gì. Khoản đầu tiên sẽ hiện ở đây.': 'Nothing yet. The first entry will show here.', 'Xem ảnh bill cỡ lớn': 'Open the full bill photo',
     'Thành viên': 'Members', 'Thêm, mời': 'Add, invite', 'Gửi link mời vào nhóm': 'Send group invite link', 'Ai mở link rồi đăng nhập là vào được nhóm, xem được chat và quỹ.': 'Anyone who opens the link and logs in joins the group and sees its chat and fund.', 'Đổi link mới': 'Make a new link', 'Link cũ sẽ hết dùng được. Đổi link mới?': 'The old link will stop working. Make a new one?', 'Đã đổi link mới.': 'New link made.',
     'Mời ra': 'Remove', 'Mời {x} ra khỏi nhóm? Link mời cũ cũng hết dùng được.': 'Remove {x} from the group? The old invite link will stop working too.', 'Người lập nhóm': 'Group creator', '{x} (bạn)': '{x} (you)', 'Bỏ tên': 'Remove', 'Thêm bạn đã kết nối': 'Add connected friends',
     'Biết ngay khi nhóm vừa chi hoặc có người góp quỹ.': 'Know right away when the group spends or someone chips in.',
@@ -51,7 +53,7 @@
 
   /* ------------------------------------------------------------ màn Nhóm bạn (MH-102) và thẻ ở vòng Bạn thân */
   var GL = null, glOf = '';
-  function row(g) { return '<button class="tn-in" data-qy="' + esc(g.id) + '"><i aria-hidden="true">👥</i><span><b>' + esc(g.name) + '</b><small>' + L('{n} người', { n: g.members }) + ' · ' + (g.cur ? L('Quỹ còn {x}', { x: '<strong>' + T.fmt(g.left, g.cur) + '</strong>' }) : L('Chưa ghi quỹ')) + '</small></span><em aria-hidden="true">›</em></button>'; }
+  function row(g) { return '<button class="tn-in" data-qy="' + esc(g.id) + '"><i aria-hidden="true">👥</i><span><b>' + esc(g.name) + (fresh(g.id, g.fundAt) ? dot() : '') + '</b><small>' + L('{n} người', { n: g.members }) + ' · ' + (g.cur ? L('Quỹ còn {x}', { x: '<strong>' + T.fmt(g.left, g.cur) + '</strong>' }) : L('Chưa ghi quỹ')) + '</small></span><em aria-hidden="true">›</em></button>'; }
   function listHtml() {
     if (!A.token()) return '<p>' + L('Đăng nhập để tạo nhóm và ghi quỹ cùng bạn bè.') + '</p><button class="mx-btn" data-qy-login>' + L('Đăng nhập') + '</button>';
     if (!GL || glOf !== myKey()) return '<p class="mx-mut">' + L('Đang tải…') + '</p>';
@@ -96,7 +98,10 @@
 
   /* ------------------------------------------------------------ mục Quỹ của một nhóm */
   var D = null, tab = 'out', loadN = 0; /* D: sổ quỹ đang mở */
-  function tabs(gid, on) { return '<div class="mx-tabs qy-tab"><button data-qy-chat="' + esc(gid) + '"' + (on === 'c' ? ' class="on" aria-current="page"' : '') + '>💬 ' + L('Chat') + '</button><button data-qy-fund="' + esc(gid) + '"' + (on === 'q' ? ' class="on" aria-current="page"' : '') + '>💰 ' + L('Quỹ nhóm') + '</button></div>'; }
+  function seenKey(gid) { return 'qy-seen:' + myKey() + ':' + gid; }
+  function fresh(gid, at) { return !!at && Date.parse(at) > Date.parse(localStorage.getItem(seenKey(gid)) || 0); }
+  function dot() { return ' <span class="qy-dot" role="img" aria-label="' + esc(L('Có khoản mới')) + '"></span>'; }
+  function tabs(gid, on, at) { return '<div class="mx-tabs qy-tab"><button data-qy-chat="' + esc(gid) + '"' + (on === 'c' ? ' class="on" aria-current="page"' : '') + '>💬 ' + L('Chat') + '</button><button data-qy-fund="' + esc(gid) + '"' + (on === 'q' ? ' class="on" aria-current="page"' : '') + '>💰 ' + L('Quỹ nhóm') + (on === 'c' && fresh(gid, at) ? dot() : '') + '</button></div>'; }
   function cur() { return D.cur || T.defCur(); }
   function everyone() { return D.members.map(function (u) { return { k: 'u:' + u.id, n: u.name }; }).concat(D.guests.map(function (n) { return { k: 'n:' + n, n: n }; })); }
   function names(ps) {
@@ -131,15 +136,25 @@
       '<div class="qy-act"><button class="mx-btn" data-qy-f="out">＋ ' + L('Ghi khoản chi') + '</button><button class="mx-btn ghost" data-qy-f="in">＋ ' + L('Ghi tiền góp') + '</button></div>' +
       '<button class="qy-mem" data-qy-mem><span>👥 ' + L('{n} người', { n: all.length }) + ' · ' + esc(all.map(function (x) { return x.n; }).join(', ')) + '</span><em>' + L('Thêm, mời') + '</em></button>' +
       (D.members.length < 2 && !D.guests.length ? '<p class="mx-note">' + L('Nhóm mới có mình bạn. Gửi link mời để mọi người cùng xem quỹ.') + '</p>' : X.pushNote(L('Biết ngay khi nhóm vừa chi hoặc có người góp quỹ.'))) +
-      '<div class="mx-tabs">' + [['out', 'Bảng chi'], ['in', 'Tiền góp']].map(function (z) { return '<button data-qy-tab="' + z[0] + '"' + (tab === z[0] ? ' class="on" aria-current="true"' : '') + '>' + L(z[1]) + '</button>'; }).join('') + '</div>' +
+      '<div class="mx-tabs">' + [['out', 'Bảng chi'], ['in', 'Tiền góp'], ['log', 'Lịch sử']].map(function (z) { return '<button data-qy-tab="' + z[0] + '"' + (tab === z[0] ? ' class="on" aria-current="true"' : '') + '>' + L(z[1]) + '</button>'; }).join('') + '</div>' +
       (Object.keys(by).length ? '<p class="qy-lb">' + L('Đã góp đến nay') + '</p><ul class="qy-pp">' + all.filter(function (p) { return by[p.k]; }).concat(Object.keys(by).filter(function (k) { return !all.some(function (p) { return p.k === k; }); }).map(function (k) { return { k: k, n: by[k].n }; })).map(function (p) { return '<li><span>' + esc(p.n) + '</span><b>' + T.fmt(by[p.k].a, c) + '</b></li>'; }).join('') + '</ul>' : '') +
-      (show.length ? '<table class="qy-t"><thead><tr><th scope="col">' + L('Ngày') + '</th><th scope="col">' + L(tab === 'out' ? 'Lý do, ai đi cùng' : 'Ai góp') + '</th><th scope="col">' + L('Số tiền') + '</th></tr></thead><tbody>' + show.map(function (x) {
+      (tab === 'log' ? logHtml(c) : show.length ? '<table class="qy-t"><thead><tr><th scope="col">' + L('Ngày') + '</th><th scope="col">' + L(tab === 'out' ? 'Lý do, ai đi cùng' : 'Ai góp') + '</th><th scope="col">' + L('Số tiền') + '</th></tr></thead><tbody>' + show.map(function (x) {
         var m = x.d.slice(0, 7), h = m === mo ? '' : '<tr class="mo"><td colspan="3">' + esc(moName(m)) + '</td></tr>', nm = names(x.ps); mo = m;
         var big = x.k === 'out' ? esc(x.n) : nm || L('Quỹ có sẵn'), sub = x.k === 'out' ? nm : esc(x.n);
         return h + '<tr' + (x.k === 'in' ? ' class="qy-in"' : '') + '><td>' + dShort(x.d) + '</td><td><button data-qy-i="' + esc(x.id) + '">' + big + (x.image ? ' <span role="img" aria-label="' + esc(L('Có ảnh bill')) + '">🧾</span>' : '') + '</button>' + (sub ? '<small>' + sub + '</small>' : '') + '</td><td><b>' + (x.k === 'in' ? '+' : '') + T.fmt(x.a, c) + '</b><small>' + L('còn {x}', { x: T.fmt(left[x.id], c) }) + '</small></td></tr>';
       }).join('') + '</tbody></table>' : '<p class="mx-mut">' + L(tab === 'out' ? 'Chưa có khoản chi nào. Khi chi, bạn chụp bill rồi nói hoặc gõ nội dung.' : 'Chưa ai góp quỹ. Ghi số tiền mỗi người góp để biết quỹ có bao nhiêu.') + '</p>') +
       (l.length ? '' : '<label class="tn-cur" style="margin-top:14px"><span>' + L('Loại tiền') + '</span>' + curSel(c, 'data-qy-cur') + '</label>') + '<p class="mx-mut mx-small">' + L('App chỉ ghi sổ. Tiền thật vẫn do người giữ quỹ của nhóm cầm.') + '</p>';
     b.scrollTop = y;
+    if (D.log && D.log[0] && fresh(D.group.id, D.log[0].at)) { localStorage.setItem(seenKey(D.group.id), D.log[0].at); paintList(); }
+  }
+  /* Lịch sử ghi sổ: ai ghi, sửa, xóa khoản nào, lúc nào, quỹ còn bao nhiêu; khoản đã xóa vẫn còn dấu ở đây */
+  function logHtml(c) {
+    var l = D.log || [];
+    return '<p class="mx-mut">' + L('Ai ghi, sửa hay xóa khoản nào đều lưu lại ở đây, cả nhóm cùng xem.') + '</p>' + (l.length ? '<ul class="qy-log">' + l.map(function (x) {
+      var w = x.was || {}, old = [w.a ? T.fmt(w.a, x.cur || c) : '', w.n ? esc(w.n) : '', w.d ? dShort(w.d) : ''].filter(Boolean).join(' · ');
+      return '<li' + (x.op === 'del' ? ' class="del"' : '') + '><b>' + word(x) + ' ' + T.fmt(x.a, x.cur || c) + '</b>' + (x.n ? '<span>' + esc(x.n) + '</span>' : '') + (old ? '<span>' + L('Trước khi sửa: {x}', { x: old }) + '</span>' : '') +
+        '<small>' + esc(x.by) + ' · ' + esc(new Date(x.at).toLocaleString(loc(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })) + ' · ' + L('Quỹ còn {x}', { x: T.fmt(x.left, x.cur || c) }) + '</small></li>';
+    }).join('') + '</ul>' : '<p class="mx-mut">' + L('Chưa có gì. Khoản đầu tiên sẽ hiện ở đây.') + '</p>');
   }
 
   /* ------------------------------------------------------------ xem một khoản */
@@ -153,7 +168,7 @@
     if (!x.can) return;
     $('[data-e]', b).onclick = function () { openForm(x.k, x); };
     $('[data-x]', b).onclick = async function () {
-      if (this.disabled || !confirm(L('Xóa khoản này? Nhóm sẽ nhận được tin báo.'))) return; X.busy(this, true);
+      if (this.disabled || !confirm(L('Xóa khoản này? Lịch sử vẫn ghi lại là bạn đã xóa, cả nhóm nhận được thông báo.'))) return; X.busy(this, true);
       try { got(await A.del('/funds/' + D.group.id + '/items/' + x.id)); X.back(); Y.toast(L('Đã xóa.')); } catch (e) { err(e); X.busy(this, false); }
     };
   }
@@ -383,6 +398,7 @@
   function word(f) { return L(f.op === 'add' ? f.k === 'in' ? 'Góp quỹ' : 'Chi' : (f.op === 'del' ? 'Xóa khoản ' : 'Sửa khoản ') + (f.k === 'in' ? 'góp' : 'chi')); }
   window.QUY = {
     tabs: tabs, open: openFund, understand: function (s, c, d) { D = d || D; return understand(s, c); }, amountsIn: amountsIn,
+    /* Dòng báo trong Chat mỗi khi quỹ có khoản mới (người dùng muốn giữ, 24/12/2026); bấm vào thì sang mục Quỹ */
     card: function (m) { var f = m.fund, gid = X.sheetId().slice(3); return '<button class="qy-card" data-qy="' + esc(gid) + '" data-t="' + (f.k === 'in' ? 'in' : 'out') + '"><b>💰 ' + word(f) + ' ' + T.fmt(f.a, f.cur) + '</b>' + (f.n ? '<span>' + esc(f.n) + '</span>' : '') + '<small>' + L('Quỹ còn {x}', { x: T.fmt(f.left, f.cur) }) + '</small></button>'; }
   };
   document.addEventListener('click', function (e) {
@@ -399,7 +415,7 @@
     else if (d.qyInv) invite(d.qyInv, b);
   });
   document.addEventListener('change', async function (e) { if (!e.target.matches || !e.target.matches('[data-qy-cur]')) return; try { got(await A.post('/funds/' + D.group.id, { cur: e.target.value })); } catch (x) { err(x); } paint(); });
-  window.addEventListener('mxlive', function (e) { var d = e.detail; if (d.type !== 'group') return; if (D && d.groupId === D.group.id && !d.quiet && /^quy/.test(X.sheetId())) load(D.group.id); if (d.kind === 'fund' && Y.view === 'nhomban') loadList(); });
+  window.addEventListener('mxlive', function (e) { var d = e.detail; if (d.type !== 'group') return; if (d.kind === 'fund' && X.sheetId() === 'gr:' + d.groupId) { var q = $('[data-qy-fund]'); if (q && !$('.qy-dot', q)) q.insertAdjacentHTML('beforeend', dot()); } if (D && d.groupId === D.group.id && !d.quiet && /^quy/.test(X.sheetId())) load(D.group.id); if (d.kind === 'fund' && Y.view === 'nhomban') loadList(); });
   A.on(function () { if (!A.token()) { D = null; GL = null; } paintList(); if (Y.view === 'nhomban') loadList(); waitJoin(); });
   readJoin();
   if (Y.view === 'nhomban') Y.render();
