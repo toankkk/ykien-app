@@ -81,7 +81,7 @@
     if (p.mine) { var n = (p.asks || []).filter(function (a) { return a.status !== 'no'; }).length; return n && p.status !== 'done' ? '<button class="go" data-cho="' + p.id + '">' + L('Xem người nhắn ({n})', { n: n }) + '</button>' : ''; }
     if (p.status === 'done' || p.homed) return '';
     if (p.my) return '<button data-cho="' + p.id + '">✓ ' + L('Đã nhắn') + '</button>';
-    return p.status === 'held' ? '' : '<button class="go" data-cho="' + p.id + '">' + L(p.side === 'give' ? 'Tôi cần' : 'Tôi giúp được') + '</button>';
+    return p.status === 'held' ? '' : '<button class="go' + (p.side === 'give' ? ' can' : '') + '" data-cho="' + p.id + '">' + L(p.side === 'give' ? 'Tôi cần' : 'Tôi giúp được') + '</button>';
   }
   function row(p) {
     var u = p.user, who = p.mine ? L('Bạn') : u ? esc(u.name) : L(A.token() ? 'Người đăng ẩn tên' : p.side === 'give' ? 'Một người cho' : 'Một người cần');
