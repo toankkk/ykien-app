@@ -3438,6 +3438,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
    tiện ích giáo viên và trang học sinh làm bài. Người dùng Gói không quảng cáo không thấy gì cả.
    Chưa có tài khoản quảng cáo thật nên đang hiện "quảng cáo mẫu" (có nhãn rõ). Điền mã AdSense / AdMob vào ADS bên dưới là chạy thật (xem ADS.md). ===== */
 const ADS={
+ mau:false, // true = hiện quảng cáo mẫu ở chỗ chưa có mã thật. Đang tắt: chỗ nào có mã thật bên dưới thì tự hiện
  web:{client:null,bottom:null,side:null}, // AdSense: client 'ca-pub-…', mã ô (data-ad-slot) cho thanh cuối và cột bên. null = quảng cáo mẫu
  app:{banner:null,interstitial:null,rewarded:null}, // AdMob (bản app đóng gói Capacitor): 'ca-app-pub-…/…'. null = quảng cáo mẫu
  free:['home','survey','res','create','quick','qnew','poll','qask','qa','picker','rent','ritem','rmine','friends','quiz','rewards','me','shop','shopres','guest','qguest','gguest'], // nơi có banner
@@ -3472,6 +3473,8 @@ const adMob=()=>adApp()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMo
 const adT0=Date.now();
 const adGroup=v=>({survey:'home',res:'home',create:'home',qnew:'quick',poll:'quick',qask:'quick',qa:'quick',shopres:'shop',ritem:'rent',rmine:'rent',group:'friends',quiz:'friends'})[v]||v;
 const adOn=v=>!AD().premium&&ADS.free.includes(v);
+/* Chỗ này có quảng cáo để hiện không: có mã thật (web / app), hoặc đang bật quảng cáo mẫu */
+const adHas=(web,app)=>ADS.mau||!!(adApp()?adMob()&&ADS.app[app]:web&&ADS.web.client&&ADS.web[web]);
 /* Chọn nội dung theo dịp: gần Tết, gần ngày giỗ trong lịch gia đình, có lịch chăm bố mẹ, ở nước ngoài; còn lại theo tiện ích đang dùng */
 function adPick(v){try{const td=fDay(),ly=lunarOf(td)[2],tet=[ly,ly+1].map(y=>LN.l2s(1,1,y)).filter(a=>a[0]).map(a=>dDiff(td,ymd(a))).find(n=>n>=0);
  if(tet!=null&&tet<=45)return 'tet';const F=S.fam;if(F&&F.fid){if(evSorted().some(x=>x.ev.ty==='gio'&&x.n<=10))return 'gio';if((F.care||[]).length&&Math.random()<.5)return 'care'}}catch(e){}
@@ -3484,7 +3487,7 @@ function adGs(){if(adGsLoaded||!ADS.web.client)return;adGsLoaded=true;const s=do
 const adIns=(slot,fmt)=>`<ins class="adsbygoogle" style="display:block;width:100%;height:100%" data-ad-client="${esc(ADS.web.client)}" data-ad-slot="${esc(slot)}" ${fmt?`data-ad-format="${fmt}"`:''}></ins>`;
 const adPush=el=>{try{el.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(()=>(window.adsbygoogle=window.adsbygoogle||[]).push({}))}catch(e){}};
 /* Dải banner nhỏ phía trên thanh điều hướng: giữ nguyên khi chuyển màn trong cùng tiện ích, đổi nội dung tối đa mỗi 60 giây */
-function adBar(){let b=$('#adbar');if(!b){b=document.createElement('div');b.id='adbar';document.body.appendChild(b)}const on=adOn(view);document.body.classList.toggle('hasad',on);
+function adBar(){let b=$('#adbar');if(!b){b=document.createElement('div');b.id='adbar';document.body.appendChild(b)}const on=adOn(view)&&adHas('bottom','banner');document.body.classList.toggle('hasad',on);
  if(adMob()&&ADS.app.banner){b.style.display='none';const P=window.Capacitor.Plugins.AdMob;if(on&&!adMobBanner){adMobBanner=true;P.showBanner({adId:ADS.app.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:64}).catch(()=>{})}else if(!on&&adMobBanner){adMobBanner=false;P.hideBanner().catch(()=>{})}return}
  b.style.display=on?'':'none';if(!on)return;
  if(ADS.web.client&&ADS.web.bottom&&!adApp()){if(adBarK!=='gs'){adBarK='gs';adGs();b.innerHTML=adTag()+`<div class="adgs">${adIns(ADS.web.bottom,'horizontal')}</div>`;adPush(b)}return}
@@ -3493,12 +3496,12 @@ function adBar(){let b=$('#adbar');if(!b){b=document.createElement('div');b.id='
 function adSide(){let L=$('#adsideL'),R=$('#adsideR');if(!L){L=document.createElement('aside');L.id='adsideL';L.className='adside';R=document.createElement('aside');R.id='adsideR';R.className='adside';document.body.append(L,R)}
  /* Chỉ hiện khi hai lề thật sự còn chỗ (180px + khoảng hở), không bao giờ đè lên nội dung */
  const r=$('#main').getBoundingClientRect(),nb=$('#nav').getBoundingClientRect(),x0=nb.height>innerHeight/2?nb.right:0,x1=document.documentElement.clientWidth;
- const on=adOn(view)&&!adApp()&&innerWidth>=ADS.sideMinW&&r.left-x0>=204&&x1-r.right>=204;L.style.display=R.style.display=on?'':'none';if(!on)return;
+ const on=adOn(view)&&!adApp()&&adHas('side')&&innerWidth>=ADS.sideMinW&&r.left-x0>=204&&x1-r.right>=204;L.style.display=R.style.display=on?'':'none';if(!on)return;
  L.style.left=r.left-192+'px';R.style.right='auto';R.style.left=r.right+12+'px';
  if(ADS.web.client&&ADS.web.side){if(adSideK!=='gs'){adSideK='gs';adGs();L.innerHTML=adTag()+adIns(ADS.web.side);R.innerHTML=adTag()+adIns(ADS.web.side);adPush(L);adPush(R)}return}
  const k=adPick(view);if(k!==adSideK){adSideK=k;const o=['food','fash','trip'].concat(S.lang!=='vi'?['send']:[]).filter(x=>x!==k);L.innerHTML=adTag()+adCard(k,'tall');R.innerHTML=adTag()+adCard(o[Math.floor(Date.now()/6e4)%o.length],'tall')}}
 /* Video ngắn khi chuyển từ tiện ích này sang tiện ích khác: tối đa 2 lần/ngày, bỏ qua sau 5 giây */
-function adInter(){const a=AD(),g=adGroup(view),p=adPrev;adPrev=g;if(!p||p===g||a.premium||!adOn(view)||ADS.noInter.includes(view)||!ADS.free.includes(p))return;
+function adInter(){const a=AD(),g=adGroup(view),p=adPrev;adPrev=g;if(!p||p===g||a.premium||!adOn(view)||!adHas(null,'interstitial')||ADS.noInter.includes(view)||!ADS.free.includes(p))return;
  if(a.inter>=ADS.interPerDay||Date.now()-a.lastInter<ADS.interGapMin*6e4||Date.now()-adT0<ADS.interFirstMin*6e4||$('#modal').classList.contains('on'))return;
  a.inter++;a.lastInter=Date.now();save();
  if(adMob()&&ADS.app.interstitial){const P=window.Capacitor.Plugins.AdMob;P.prepareInterstitial({adId:ADS.app.interstitial}).then(()=>P.showInterstitial()).catch(()=>{});return}
@@ -3509,7 +3512,7 @@ function adInter(){const a=AD(),g=adGroup(view),p=adPrev;adPrev=g;if(!p||p===g||
 function adsAfter(){try{adBar();adSide();adInter()}catch(e){console.warn('ads',e)}}
 addEventListener('resize',()=>{if(S)adSide()});
 /* Video có thưởng: người dùng tự bấm xem, đủ thời gian mới nhận quà */
-const adRwCard=()=>{const a=AD();if(a.premium)return '';const n=Math.max(0,ADS.rewardPerDay-a.rw);
+const adRwCard=()=>{const a=AD();if(a.premium||!adHas(null,'rewarded'))return '';const n=Math.max(0,ADS.rewardPerDay-a.rw);
  return `<div class="adrw"><b>${t('ad_rw_t')}</b><p class="mut" style="margin:2px 0 8px;font-size:14px">${n?t('ad_rw_s',{s:ADS.rewardSec,n}):t('ad_rw_none')}</p>
  ${n?`<div class="row" style="gap:8px"><button class="btn sm" data-adrw="pts">${t('ad_rw_pts',{n:ADS.rewardPts})}</button><button class="btn sm sec" data-adrw="ai">${t('ad_rw_ai')}</button></div>`:''}${a.aiFree?`<p class="mut" style="font-size:13px;margin:6px 0 0">${t('ad_ai_n',{n:a.aiFree})}</p>`:''}</div>`};
 function adGive(kind){const a=AD();a.rw++;if(kind==='ai'){a.aiFree++;toast(t('ad_rw_got_ai',{n:a.aiFree}))}else{addPts(ADS.rewardPts,{vi:I18N.vi.ad_h_rw,en:I18N.en.ad_h_rw});toast(t('ad_rw_got_pts',{n:ADS.rewardPts}))}save();render()}
