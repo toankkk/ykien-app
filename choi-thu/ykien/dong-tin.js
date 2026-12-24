@@ -7,7 +7,7 @@
   var esc = Y.esc, toast = Y.toast;
   var EN = {
     'Đang cho': 'Giving', 'Đang cần': 'Needed', 'Cùng suy nghĩ': 'Like minds', 'Người thân': 'My people', 'Cho đi là còn mãi': 'What you give lives on', 'Tôi muốn cho': 'I want to give', 'Tôi cần': 'I need',
-    'Thứ bạn không dùng nữa, có người đang cần.': 'What you no longer use, someone needs.', 'Tìm món, tìm món gần bạn': 'Search things near you',
+    'Thứ bạn không dùng nữa, có người đang cần.': 'What you no longer use, someone needs.', 'Tìm món gần bạn': 'Search things near you',
     'Đang tải…': 'Loading…', 'Máy chủ đang thức dậy, chờ khoảng 1 phút nhé…': 'The server is waking up, about 1 minute…', 'Chưa tải được dòng tin.': 'Could not load the feed.', 'Thử lại': 'Retry',
     'Chưa có món nào ở đây. Món đầu tiên có thể là của bạn.': 'Nothing here yet. The first one could be yours.', 'Cho món đầu tiên': 'Give the first thing', 'Chưa có ai đăng điều mình cần.': 'Nobody has posted a need yet.', 'Đăng điều tôi cần': 'Post what I need',
     'Bạn': 'You', 'Một người cho': 'Someone giving', 'Một người cần': 'Someone in need', 'Người đăng ẩn tên': 'Name hidden', 'Tôi giúp được': 'I can help', 'Xem người nhắn ({n})': 'See who wrote ({n})', 'Đã nhắn': 'You wrote',
@@ -109,7 +109,7 @@
   function paint() { var b = $('#dtBody'); if (b && onHome()) b.innerHTML = listHtml(); }
   function box(t, s, b) { return '<section class="dt-box"><h3>' + L(t) + '</h3><p>' + L(s) + '</p>' + b + '</section>'; }
   function mindBox() { return window.SUYNGHI ? box('Người cùng suy nghĩ', 'Trả lời vài câu, gặp người nghĩ giống bạn ở bất cứ đâu.', '<button class="mx-btn ghost" data-sn="people">' + L('Xem ai nghĩ giống tôi') + '</button>') : ''; }
-  function find() { return '<button class="dt-find" data-dt-find>' + LN.find.replace('class="l"', 'class="l" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"') + L('Tìm món, tìm món gần bạn') + '</button>'; }
+  function find() { var b = window.TINTUC ? TINTUC.btn() : ''; return (b ? '<div class="dt-fr">' : '') + '<button class="dt-find" data-dt-find>' + LN.find.replace('class="l"', 'class="l" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"') + '<span>' + L('Tìm món gần bạn') + '</span>' + '</button>' + (b ? b + '</div>' : ''); }
   function framed() { try { return window.parent !== window && !!window.parent.document.querySelector('#yk-full [data-ykclose]'); } catch (e) { return false; } }
   var _home = Y.V.home;
   Y.V.home = function () {

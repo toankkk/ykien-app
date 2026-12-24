@@ -17,7 +17,7 @@
     'Tím': 'Violet', 'Biển xanh': 'Ocean', 'Lá': 'Leaf', 'Hồng': 'Pink', 'Đỏ': 'Red', 'Cam đất': 'Terracotta', 'Ngọc': 'Jade', 'Than chì': 'Graphite',
     'Chấm bi': 'Dots', 'Lá cây': 'Leaves', 'Hoa': 'Flowers', 'Sóng': 'Waves', 'Sao': 'Stars', 'Trái tim': 'Hearts', 'Theo ảnh bìa': 'Cover photo',
     'Vòng màu': 'Colour ring', 'Vòng lá': 'Leaf wreath', 'Nắng': 'Sunshine', 'Trăng sao': 'Moon and stars',
-    'Tin của tôi': 'My posts', 'Gia đình': 'Family', 'Họ hàng': 'Relatives', 'Trưa nay ăn gì?': "What's for lunch?", 'Người cùng suy nghĩ': 'Like-minded people', 'Gửi tương lai': 'Letters to the future', 'Hỏi ý kiến': 'Ask for opinions', 'Dọn nhà cuối năm': 'Year-end clear-out'
+    'Tin của tôi': 'My posts', 'Gia đình': 'Family', 'Họ hàng': 'Relatives', 'Trưa nay ăn gì?': "What's for lunch?", 'Người cùng suy nghĩ': 'Like-minded people', 'Gửi tương lai': 'Letters to the future', 'Hỏi ý kiến': 'Ask for opinions', 'Dọn nhà cuối năm': 'Year-end clear-out', 'Tin tức': 'News'
   };
   function L(s, p) { var r = Y.S && Y.S.lang && Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
@@ -122,7 +122,7 @@
   A.on(function () { if (my.uid && my.uid !== uid()) { my = { uid: uid(), s: {}, d: 0 }; try { localStorage.removeItem(K); } catch (e) {} } bio = uid() ? bio : ''; apply(); });
 
   /* ------------------------------------------------------------ cột trái trên web */
-  var TOOLS = [['data-fhome', 'family', 'Gia đình'], ['data-clhome', 'clan', 'Họ hàng'], ['data-cn-mine', 'mine', 'Tin của tôi'], ['data-sn="people"', 'mind', 'Người cùng suy nghĩ'], ['data-go="angi" data-arg="b"', 'food', 'Trưa nay ăn gì?'], ['data-ht="c:self"', 'letter', 'Gửi tương lai'], ['data-go="hoi"', 'ask', 'Hỏi ý kiến'], ['data-cn-bulk', 'bulk', 'Dọn nhà cuối năm']];
+  var TOOLS = [['data-fhome', 'family', 'Gia đình'], ['data-clhome', 'clan', 'Họ hàng'], ['data-cn-mine', 'mine', 'Tin của tôi'], ['data-sn="people"', 'mind', 'Người cùng suy nghĩ'], ['data-go="angi" data-arg="b"', 'food', 'Trưa nay ăn gì?'], ['data-ht="c:self"', 'letter', 'Gửi tương lai'], ['data-go="hoi"', 'ask', 'Hỏi ý kiến'], ['data-cn-bulk', 'bulk', 'Dọn nhà cuối năm']].concat(window.TINTUC ? [['data-go="tintuc"', 'news', 'Tin tức']] : []);
   function face(n) { var u = user(); return u ? X.av(u, n) : '<span class="pc-kh" style="width:' + n + 'px;height:' + n + 'px">' + YKICON('me') + '</span>'; }
   function label() { var u = user(); return u ? u.name : L('Khách'); }
   function edit() { return '<button class="pc-edit" data-pc-open>' + YKICON('palette') + '<span>' + L('Trang trí') + '</span></button>'; }

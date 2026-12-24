@@ -7632,7 +7632,7 @@ Object.assign(I18N.en,{nv_h:'Home',nv_cn:'Give & get',nv_p:'My people',nv_p_s:'P
  mo_me_s:'Name, city, my posts, settings',mo_sv:'Surveys',sv_t:'Surveys',rt_sv:'Surveys',rd_rt_sv:'Answer surveys to help shops and brands.',rd_rt_me:'Name, city, my posts and account settings.',
  wd_shared:'🌏 Shared anonymously',wd_shared_n:'🌏 Shared with my name',wd_named_more:'Others chose to stay anonymous',tg_chain_inb:'Do a good deed, then pass it to 3 people',mo_fr_s:'Question of the day, group chats',tg_map_c:'Send a smile and it lights up on the globe',tg_city_s:'Smiles in {x}',tg_day_ws:'From sunrise to night, east to west.'});
 ['vi','en'].forEach(k=>{I18N[k].qg_f=I18N[k].qg_f.filter((x,i)=>i!==2)});
-SCR.home=['MH-01','Trang chủ','Home'];SCR.nguoithan=['MH-95','Người thân · 4 vòng quan hệ','My people · 4 circles'];SCR.chonhan=['MH-96','Cho & nhận','Give & get'];SCR.hoi=['MH-97','Hỏi ý kiến','Ask for opinions'];SCR.sv=['MH-56','Khảo sát','Surveys'];SCR.me=['MH-19','Tài khoản','Account'];
+SCR.home=['MH-01','Trang chủ','Home'];SCR.nguoithan=['MH-95','Người thân · 4 vòng quan hệ','My people · 4 circles'];SCR.chonhan=['MH-96','Cho & nhận','Give & get'];SCR.hoi=['MH-97','Hỏi ý kiến','Ask for opinions'];SCR.tintuc=['MH-98','Tin tức','News'];SCR.sv=['MH-56','Khảo sát','Surveys'];SCR.me=['MH-19','Tài khoản','Account'];
 SCR_NOARG.push('nguoithan','chonhan','hoi');
 document.head.insertAdjacentHTML('beforeend',`<style>
 nav{grid-template-columns:repeat(5,minmax(0,1fr))}nav button{font-size:12.5px;letter-spacing:0}
@@ -7790,7 +7790,7 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 <script src="../mxh-api.js"></script>
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
 <script src="mon-an.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
-<link rel="stylesheet" href="giao-dien.css"><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
+<link rel="stylesheet" href="giao-dien.css"><script src="tin-tuc.js"></script><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
 <script src="nut-trong.js"></script>
 </body>
 </html>
