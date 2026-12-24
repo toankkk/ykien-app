@@ -79,3 +79,4 @@ html.tvm .dt-tabs{position:static}
 .hn footer{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:4px}.hn-l{border:0;background:none;color:var(--cot);font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0;cursor:pointer}
 .hn-day{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.hn-day>div{flex:1;min-width:0}.hn-day b::first-letter{text-transform:uppercase}.hn-day small{color:var(--mut);font-size:14px;margin-left:8px}
 .hn-day p{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 0;font-size:16px;line-height:1.45}.hn-day p span{overflow-wrap:anywhere}
+.hn-g{margin:4px 0 0;padding-top:4px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}.hn-g .hn-l{font-size:14px;margin-left:4px}

@@ -753,7 +753,7 @@
     { title: L('Xóa tài khoản'), id: 'delacc', focus: 'input' });
     $('#mxDel', b).onsubmit = async function (e) {
       e.preventDefault(); var bt = $('button', this); busy(bt, true);
-      try { await A.post('/me/delete', { password: this.password.value }); localStorage.removeItem('mxh-had'); logoutLocal(); toast(L('Đã xóa tài khoản. Cảm ơn bạn đã dùng Ýkiến.')); }
+      try { await A.post('/me/delete', { password: this.password.value }); localStorage.removeItem('mxh-had'); if (window.HOMNAY) HOMNAY.forget(); logoutLocal(); toast(L('Đã xóa tài khoản. Cảm ơn bạn đã dùng Ýkiến.')); }
       catch (x) { err(x); busy(bt, false); }
     };
   }
