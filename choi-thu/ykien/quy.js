@@ -1,7 +1,7 @@
 /* Quỹ nhóm bạn bè, ví dụ "Đồng niên 88" (người dùng yêu cầu 24/12/2026): mỗi nhóm có mục Chat và mục Quỹ.
    Chi khoản gì thì chụp bill, nói hoặc gõ nội dung; app ghi ngày chi, lý do, ai đi cùng và trừ vào số quỹ còn lại.
    - Dữ liệu ở máy chủ (/v1/social/funds), gắn vào nhóm chat; mỗi lần ghi, sửa, xóa có một dòng ở Lịch sử.
-   - Tiền bạc chỉ nằm ở mục Quỹ, không hiện trong Chat (người dùng yêu cầu 24/12/2026). Có khoản mới thì mục Quỹ có chấm đỏ.
+   - Ghi, xem tiền bạc chỉ ở mục Quỹ; trong Chat chỉ có một dòng báo mỗi khi có khoản mới (người dùng yêu cầu 24/12/2026). Có khoản mới thì mục Quỹ có chấm đỏ.
    - Số tiền trên bill đọc ngay trên máy bằng Tesseract (thư mục doc-bill), người dùng luôn xem lại trước khi lưu.
    - App chỉ ghi sổ, không giữ hay chuyển tiền. Người chưa dùng app vẫn ghi tên được ('n:<tên>').
    Thêm chữ mới: viết tiếng Việt và thêm dòng vào EN. */
@@ -397,7 +397,9 @@
   /* ------------------------------------------------------------ nối vào khung chat và các nút */
   function word(f) { return L(f.op === 'add' ? f.k === 'in' ? 'Góp quỹ' : 'Chi' : (f.op === 'del' ? 'Xóa khoản ' : 'Sửa khoản ') + (f.k === 'in' ? 'góp' : 'chi')); }
   window.QUY = {
-    tabs: tabs, open: openFund, understand: function (s, c, d) { D = d || D; return understand(s, c); }, amountsIn: amountsIn
+    tabs: tabs, open: openFund, understand: function (s, c, d) { D = d || D; return understand(s, c); }, amountsIn: amountsIn,
+    /* Dòng báo trong Chat mỗi khi quỹ có khoản mới (người dùng muốn giữ, 24/12/2026); bấm vào thì sang mục Quỹ */
+    card: function (m) { var f = m.fund, gid = X.sheetId().slice(3); return '<button class="qy-card" data-qy="' + esc(gid) + '" data-t="' + (f.k === 'in' ? 'in' : 'out') + '"><b>💰 ' + word(f) + ' ' + T.fmt(f.a, f.cur) + '</b>' + (f.n ? '<span>' + esc(f.n) + '</span>' : '') + '<small>' + L('Quỹ còn {x}', { x: T.fmt(f.left, f.cur) }) + '</small></button>'; }
   };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-qy],[data-qy-login],[data-qy-new],[data-qy-chat],[data-qy-fund],[data-qy-f],[data-qy-mem],[data-qy-tab],[data-qy-i],[data-qy-inv]'); if (!b) return; var d = b.dataset;
