@@ -186,3 +186,5 @@
 .nd-modes img{height:200px;max-width:100%;object-fit:contain}
 .nd-modes small{font-size:23px;font-weight:600;color:#d8d4ff;line-height:1.15}
 @media (prefers-reduced-motion:reduce){#nh *{transition:none!important;animation:none!important}}
+/* Nút chữ dài xuống dòng thì chia đều hai dòng, không rơi một chữ xuống cuối */
+.nh-btn{text-wrap:balance}

@@ -366,7 +366,7 @@
     if (d.sn === 'map') openMap(); else if (d.sn === 'q') { if (X.sheetId() !== 'snq') goal = X.sheetId() === 'snpeople'; openQ(); } else if (d.sn === 'people') openPeople(); else if (d.sn === 'login') login(function () { openMap(); }); else if (d.sn === 'reset') reset(); else if (d.sn === 'invite') invite(); else if (d.sn === 'poll' && outer()) outer().fromYk();
   });
   fromCache();
-  window.SUYNGHI = { open: function () { return openMap(); }, ask: function () { goal = false; return openQ(); }, people: function () { return openPeople(); } };
+  window.SUYNGHI = { card: paintCard, open: function () { return openMap(); }, ask: function () { goal = false; return openQ(); }, people: function () { return openPeople(); } };
 
   document.head.insertAdjacentHTML('beforeend', '<style>:root{--sn:light-dark(#2f7a4a,#6fce93)}' +
     '.sn-card .mx-btn,.sn-w{width:100%}.sn-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sn-two .mx-btn{margin-top:4px;padding:6px 10px;line-height:1.25}@media (max-width:359px){.sn-two{grid-template-columns:1fr}}' +
