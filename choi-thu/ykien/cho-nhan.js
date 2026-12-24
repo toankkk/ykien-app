@@ -34,7 +34,7 @@
     'Bạn cho món gì?': 'What are you giving?', 'Bạn giúp được việc gì?': 'How can you help?', 'Bạn có kinh nghiệm về điều gì?': 'What do you have experience with?', 'Bạn cần món gì?': 'What do you need?', 'Bạn cần giúp việc gì?': 'What help do you need?', 'Bạn muốn hỏi về điều gì?': 'What would you like to ask about?',
     'Ví dụ: Xe đạp trẻ em 5 đến 8 tuổi': 'e.g. Kids bike, age 5 to 8', 'Ví dụ: Trò chuyện với người già chiều Chủ nhật': 'e.g. Chat with an elderly person on Sundays', 'Ví dụ: Từng thất nghiệp 1 năm rồi đứng dậy': 'e.g. Got back up after a year without work',
     'Ví dụ: Bàn học cho cháu lớp 1': 'e.g. A desk for a first grader', 'Ví dụ: Nhờ trông mẹ tôi một buổi sáng': 'e.g. Someone to sit with my mother one morning', 'Ví dụ: Làm sao nói chuyện với con tuổi dậy thì': 'e.g. How to talk with a teenager',
-    'Kể thêm một chút': 'Tell a little more', 'Còn tốt không, kích cỡ, khi nào qua lấy được…': 'Condition, size, when to pick up…', 'Khi nào rảnh, giúp được bao lâu…': 'When you are free, for how long…', 'Viết vài dòng để người cần biết có nên hỏi bạn không…': 'A few lines so people know whether to ask you…', 'Hoàn cảnh, khi nào cần…': 'Your situation, when you need it…',
+    'Kể thêm một chút': 'Tell a little more', 'Còn tốt không, kích cỡ, màu gì…': 'Condition, size, colour…', 'Khi nào rảnh, giúp được bao lâu…': 'When you are free, for how long…', 'Viết vài dòng để người cần biết có nên hỏi bạn không…': 'A few lines so people know whether to ask you…', 'Hoàn cảnh, khi nào cần…': 'Your situation, when you need it…',
     '📷 Chụp hoặc chọn ảnh': '📷 Take or choose a photo', 'Đổi ảnh': 'Change photo', 'Có ảnh thì người ta dễ nhận hơn.': 'A photo helps people decide.', 'Bỏ ảnh': 'Remove photo', 'Ở đâu?': 'Where?', 'Chọn tỉnh, thành': 'Choose a city or province',
     'Phường, khu vực': 'Area', 'Chỉ ghi phường hoặc khu, đừng ghi số nhà': 'Neighbourhood only, not your street number', 'Số điện thoại (không bắt buộc)': 'Phone (optional)', '🔒 Không ai thấy số này cho tới khi bạn bấm "Cho xem số" với đúng người đó.': '🔒 Nobody sees it until you tap "Share number" for that person.',
     'Ẩn tên tôi cho tới khi tôi trả lời': 'Hide my name until I reply', 'Đăng để cho': 'Post it', 'Đăng điều tôi cần': 'Post my need', 'Lưu': 'Save', 'Bạn ghi ngắn gọn đó là gì nhé': 'Say briefly what it is', 'Bạn chọn tỉnh, thành để người ở gần tìm thấy nhé': 'Choose a place so people nearby can find it',
@@ -56,6 +56,8 @@
     'Cách bạn dưới 2 km': 'Less than 2 km away', 'Cách bạn khoảng {n} km': 'About {n} km away', '📍 Xem cách bạn bao xa': '📍 See how far it is', 'Đang lấy vị trí…': 'Finding you…',
     '📍 Dùng vị trí hiện tại': '📍 Use my current location', '✅ Đã có vị trí': '✅ Location added', 'Bỏ vị trí': 'Remove location', '🔒 Người xem chỉ thấy cách họ khoảng bao nhiêu km. App chỉ lưu vị trí ước chừng trong khoảng 1 km, không lưu số nhà.': '🔒 People only see roughly how many km away you are. We keep an approximate spot, within about 1 km, never your address.',
     'Tìm món đồ': 'Find things', 'Mọi khoảng cách': 'Any distance', 'Dưới {n} km': 'Within {n} km', 'Gần bạn nhất hiện trước.': 'Nearest first.', 'Chưa có món nào trong {n} km quanh bạn.': 'Nothing within {n} km of you yet.', 'Xem xa hơn': 'Look further',
+    'Thời gian có thể lấy': 'When it can be collected', 'Ví dụ: Sau 18 giờ, cả ngày Chủ nhật': 'e.g. After 6 pm any day, or all day Sunday', 'Sau 18 giờ các ngày': 'After 6 pm any day', 'Cuối tuần': 'At the weekend', 'Trong giờ hành chính': 'In office hours', 'Lúc nào cũng được, nhắn trước': 'Any time, message first',
+    'Bạn ghi thời gian có thể lấy cho người cần nhìn rõ nhé. Chưa biết thì bấm Đăng lần nữa.': 'Please say when it can be collected. Not sure yet? Tap Post again.', 'Người cho chưa ghi, bạn hỏi khi nhắn nhé.': 'Not stated yet, ask when you write.',
     'Tin cho nhận': 'Giving', 'Sửa tin': 'Edit post', 'Đã lưu': 'Saved', '📋 Xem tin này': '📋 See the post'
   };
   function lang() { return Y.S && Y.S.lang && Y.S.lang !== 'vi' ? 'en' : 'vi'; }
@@ -70,7 +72,7 @@
   };
   var FORM = {
     give: {
-      item: ['Tôi cho đồ dùng', 'Bạn cho món gì?', 'Ví dụ: Xe đạp trẻ em 5 đến 8 tuổi', 'Còn tốt không, kích cỡ, khi nào qua lấy được…'],
+      item: ['Tôi cho đồ dùng', 'Bạn cho món gì?', 'Ví dụ: Xe đạp trẻ em 5 đến 8 tuổi', 'Còn tốt không, kích cỡ, màu gì…'],
       time: ['Tôi cho thời gian', 'Bạn giúp được việc gì?', 'Ví dụ: Trò chuyện với người già chiều Chủ nhật', 'Khi nào rảnh, giúp được bao lâu…'],
       exp: ['Tôi cho kinh nghiệm sống', 'Bạn có kinh nghiệm về điều gì?', 'Ví dụ: Từng thất nghiệp 1 năm rồi đứng dậy', 'Viết vài dòng để người cần biết có nên hỏi bạn không…']
     },
@@ -151,11 +153,27 @@
   function away(p) { return typeof p.km !== 'number' ? '' : p.km < 2 ? L('Cách bạn dưới 2 km') : L('Cách bạn khoảng {n} km', { n: p.km < 100 ? p.km : Math.round(p.km / 10) * 10 }); }
   function where(p) { var a = away(p); return spotOf(p) + (a ? ' · <span class="cn-km">' + a + '</span>' : ''); }
   function spotOf(p) { return p.area || p.spot ? '📍 ' + esc([p.spot, p.area].filter(Boolean).join(', ')) : '🌐 ' + L('Qua mạng, ở đâu cũng được'); }
+  /* Thời gian có thể lấy: chỉ tin cho đồ dùng. gio = một dòng trên thẻ, gioForm = ô trong form đăng (có nút bấm nhanh) */
+  var GIO = ['Sau 18 giờ các ngày', 'Cuối tuần', 'Trong giờ hành chính', 'Lúc nào cũng được, nhắn trước'];
+  function gio(p) { return p.pickup && !p.homed && p.status !== 'done' ? '<span class="cn-gio">🕒 ' + esc(p.pickup) + '</span>' : ''; }
+  function gioForm(v) {
+    return '<label>' + L('Thời gian có thể lấy') + '<input name="pickup" maxlength="120" autocomplete="off" placeholder="' + esc(L('Ví dụ: Sau 18 giờ, cả ngày Chủ nhật')) + '" value="' + esc(v || '') + '"></label><div class="mx-filt cn-gios">' +
+      GIO.map(function (g) { return '<button type="button" data-gio>' + L(g) + '</button>'; }).join('') + '</div>';
+  }
+  /* Trả về hàm: true = nên dừng để nhắc (chỉ nhắc một lần) */
+  function bindGio(f) {
+    var told = false;
+    f.querySelectorAll('[data-gio]').forEach(function (x) { x.onclick = function () { f.pickup.value = x.textContent; f.pickup.dispatchEvent(new Event('input', { bubbles: true })); }; });
+    return function () {
+      if (told || f.pickup.value.trim()) return false;
+      told = true; f.pickup.focus(); toast(L('Bạn ghi thời gian có thể lấy cho người cần nhìn rõ nhé. Chưa biết thì bấm Đăng lần nữa.')); return true;
+    };
+  }
   function stat(p) { return p.homed ? '<em class="cn-st done">' + L('Đã có chủ mới') + '</em>' : p.status === 'done' ? '<em class="cn-st done">' + L('Đã xong') + '</em>' : p.status === 'held' ? '<em class="cn-st">' + L('Đang giữ cho một người') + '</em>' : ''; }
   function card(p) {
     var n = p.asks ? p.asks.filter(function (a) { return a.status !== 'no'; }).length : 0;
     return '<button class="cn-card" data-cho="' + p.id + '">' + (p.image ? '<img src="' + esc(X.src(p.image)) + '" alt="" loading="lazy">' : '<span class="cn-ph">' + KIND[p.kind].ic + '</span>') +
-      '<span class="cn-ct"><b>' + esc(p.title) + '</b><small>' + where(p) + '</small><small>' + KIND[p.kind].ic + ' ' + L(KIND[p.kind].n) + ' · ' + X.ago(p.createdAt) + (n ? ' · <u>' + L('{n} người nhắn', { n: n }) + '</u>' : '') + '</small>' + (p.homes > 1 ? '<em class="cn-st jr">🧭 ' + L('Đã qua {n} nhà', { n: p.homes }) + '</em> ' : '') + stat(p) + '</span></button>';
+      '<span class="cn-ct"><b>' + esc(p.title) + '</b><small>' + where(p) + '</small>' + (gio(p) ? '<small>' + gio(p) + '</small>' : '') + '<small>' + KIND[p.kind].ic + ' ' + L(KIND[p.kind].n) + ' · ' + X.ago(p.createdAt) + (n ? ' · <u>' + L('{n} người nhắn', { n: n }) + '</u>' : '') + '</small>' + (p.homes > 1 ? '<em class="cn-st jr">🧭 ' + L('Đã qua {n} nhà', { n: p.homes }) + '</em> ' : '') + stat(p) + '</span></button>';
   }
   function cards(list) { return '<div class="cn-list">' + list.map(card).join('') + '</div>'; }
   function hero(a, b) { return '<div class="cn-hero"><b>' + L(a) + '</b><span>' + L(b) + '</span></div>'; }
@@ -232,7 +250,7 @@
     if (login(function () { openForm(side, kind, old, pass); })) return;
     if (pass && !drafts[key]) { var ms = pass.my.stop || {}; drafts[key] = { title: pass.title, image: ms.image || pass.image, story: ms.story, named: ms.named, anon: false }; }
     var tells = side === 'give' && kind === 'item' && !(old && old.homes > 1);
-    var d = old ? Object.assign({}, old) : drafts[key] = drafts[key] || { anon: side === 'need' }, T = FORM[side][kind], item = kind === 'item';
+    var d = old ? Object.assign({}, old) : drafts[key] = drafts[key] || { anon: side === 'need' }, T = FORM[side][kind], item = kind === 'item', lay = item && side === 'give';
     if (d.area === undefined) { d.area = place(); d.isNew = item; }
     var b = sheet('<form class="mx-form" id="cnForm">' +
       (item || d.image || d.img ? '<div id="cnPic"></div><label class="mx-btn ghost mx-file"><span id="cnPicT"></span><input type="file" accept="image/*" id="cnFile" hidden></label>' + (side === 'give' ? '<p class="mx-mut mx-small">' + L('Có ảnh thì người ta dễ nhận hơn.') + '</p>' : '') : '') +
@@ -242,13 +260,14 @@
         '<label class="cn-chk"><input type="checkbox" name="named"' + (d.named ? ' checked' : '') + '><span>' + L('Hiện tên tôi trong hành trình') + '</span></label>' : '') +
       posHtml(d, item ? 'Chọn tỉnh, thành' : 'Qua mạng, ở đâu cũng được') +
       '<label>' + L('Phường, khu vực') + '<input name="spot" maxlength="80" placeholder="' + esc(L('Chỉ ghi phường hoặc khu, đừng ghi số nhà')) + '" value="' + esc(d.spot || '') + '"></label>' +
+      (lay ? gioForm(d.pickup) : '') +
       '<label>' + L('Số điện thoại (không bắt buộc)') + '<input name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" value="' + esc(d.phone || '') + '"></label><p class="mx-mut mx-small">' + L('🔒 Không ai thấy số này cho tới khi bạn bấm "Cho xem số" với đúng người đó.') + '</p>' +
       '<label class="cn-chk"><input type="checkbox" name="anon"' + (d.anon ? ' checked' : '') + '><span>' + L('Ẩn tên tôi cho tới khi tôi trả lời') + '</span></label>' +
       '<button class="mx-btn" type="submit">' + L(old ? 'Lưu' : side === 'give' ? 'Đăng để cho' : 'Đăng điều tôi cần') + '</button></form>', { title: L(old ? 'Sửa tin' : pass ? 'Trao tiếp món này' : T[0]), id: old ? 'cnedit:' + old.id : pass ? 'cnpass:' + pass.id : 'cnform:' + side + '-' + kind, keep: /^cn(form|edit|pass)/.test(X.sheetId()) });
     var f = $('#cnForm', b);
-    function grab() { ['title', 'note', 'area', 'spot', 'phone'].forEach(function (k) { d[k] = f[k].value.trim(); }); d.anon = f.anon.checked; if (tells) { d.story = f.story.value.trim(); d.named = f.named.checked; } }
+    function grab() { ['title', 'note', 'area', 'spot', 'phone'].forEach(function (k) { d[k] = f[k].value.trim(); }); if (lay) d.pickup = f.pickup.value.trim(); d.anon = f.anon.checked; if (tells) { d.story = f.story.value.trim(); d.named = f.named.checked; } }
     f.oninput = f.onchange = grab;
-    var ps = bindPos(f, d);
+    var ps = bindPos(f, d), noGio = lay && bindGio(f);
     function pic() {
       var el = $('#cnPic', b); if (!el) return;
       var u = d.img || (d.image && X.src(d.image));
@@ -261,10 +280,11 @@
     f.onsubmit = async function (e) {
       e.preventDefault(); grab();
       if (d.title.length < 2) { f.title.focus(); return toast(L('Bạn ghi ngắn gọn đó là gì nhé')); }
+      if (lay && !old && noGio()) return;
       var bt = $('[type=submit]', f); X.busy(bt, true);
       if (item && !old) await ps.ask();
       if (item && !d.area) { X.busy(bt, false); f.area.focus(); return toast(L('Bạn chọn tỉnh, thành để người ở gần tìm thấy nhé')); }
-      var body = ps.body({ side: side, kind: kind, title: d.title, note: d.note, area: d.area, spot: d.spot, phone: d.phone, anon: d.anon, image: d.img || undefined, story: tells ? d.story || '' : undefined, named: tells ? !!d.named : undefined, from: pass ? pass.my.id : undefined });
+      var body = ps.body({ side: side, kind: kind, title: d.title, note: d.note, area: d.area, spot: d.spot, pickup: lay ? d.pickup || '' : undefined, phone: d.phone, anon: d.anon, image: d.img || undefined, story: tells ? d.story || '' : undefined, named: tells ? !!d.named : undefined, from: pass ? pass.my.id : undefined });
       try {
         if (old) { await A.patch('/give/' + old.id, body); toast(L('Đã lưu')); X.back(); return; }
         var r = await A.post('/give', body); delete drafts[key];
@@ -298,9 +318,10 @@
     if (X.sheetId() !== 'cn1:' + p.id) return;
     if (typeof p.km !== 'number' && !p.mine) p.km = KM[p.id];
     var u = p.user, who = p.mine ? L('Bạn') : u ? esc(u.name) : L(A.token() ? 'Người đăng ẩn tên' : 'Đăng nhập để biết ai đăng');
+    var lay = p.side === 'give' && p.kind === 'item' && !p.homed && p.status !== 'done' ? '<div class="cn-lay"><i>🕒</i><span><small>' + L('Thời gian có thể lấy') + '</small>' + (p.pickup ? '<b>' + esc(p.pickup) + '</b>' : '<span class="mx-mut">' + L('Người cho chưa ghi, bạn hỏi khi nhắn nhé.') + '</span>') + '</span></div>' : '';
     var h = (p.image ? '<img class="cn-big" src="' + esc(X.src(p.image)) + '" alt="' + esc(p.title) + '">' : '') +
       '<p class="cn-tag">' + (p.side === 'give' ? '🎁 ' : '🙋 ') + L(FORM[p.side][p.kind][0]).replace(/^Tôi (cho|cần) /, function (_, w) { return w === 'cho' ? 'Cho ' : 'Cần '; }) + ' ' + stat(p) + '</p><h2 class="cn-h">' + esc(p.title) + '</h2>' +
-      (p.note ? '<p class="mx-txt">' + esc(p.note) + '</p>' : '') + '<p>' + where(p) + (p.pos && !p.mine && !away(p) ? ' <button class="mx-lnk" data-cn-far="' + p.id + '">' + L('📍 Xem cách bạn bao xa') + '</button>' : '') + '</p><p class="cn-who"' + (u && !p.mine ? ' data-mxu="' + u.id + '"' : '') + '>' + (u ? X.av(u, 34) : '<span class="cn-an">🙂</span>') + ' <b>' + who + '</b> <span class="mx-mut">· ' + X.ago(p.createdAt) + '</span></p>';
+      (p.note ? '<p class="mx-txt">' + esc(p.note) + '</p>' : '') + lay + '<p>' + where(p) + (p.pos && !p.mine && !away(p) ? ' <button class="mx-lnk" data-cn-far="' + p.id + '">' + L('📍 Xem cách bạn bao xa') + '</button>' : '') + '</p><p class="cn-who"' + (u && !p.mine ? ' data-mxu="' + u.id + '"' : '') + '>' + (u ? X.av(u, 34) : '<span class="cn-an">🙂</span>') + ' <b>' + who + '</b> <span class="mx-mut">· ' + X.ago(p.createdAt) + '</span></p>';
     if (p.homes > 1) h += '<button class="cn-jrow" data-cn-jr="' + p.id + '"><i>🧭</i><span><b>' + L('Đã qua {n} nhà', { n: p.homes }) + '</b><small>' + L('Xem hành trình') + '</small></span><em>›</em></button>';
     else if (p.story) h += '<div class="cn-story">“' + esc(p.story) + '”</div>';
     b.innerHTML = h + (p.mine ? ownerHtml(p) : guestHtml(p)) + '<h4 class="mx-h4"></h4>' + shareBar(p) +
@@ -379,12 +400,12 @@
   var MAXB = 12, bulk = null;
   function openBulk(keep) {
     if (login(function () { openBulk(); })) return;
-    bulk = bulk || { list: [], area: place(), spot: '', phone: '', batch: '' };
+    bulk = bulk || { list: [], area: place(), spot: '', pickup: '', phone: '', batch: '' };
     var b = sheet('<form class="mx-form" id="cnBulk"><p>' + L('Chụp mỗi món một tấm, chọn hết một lượt (tối đa {n} món).', { n: MAXB }) + '</p><div id="cnRows"></div><label class="mx-btn ghost mx-file"><span id="cnBt"></span><input type="file" accept="image/*" multiple id="cnFiles" hidden></label>' +
       posHtml(bulk, 'Chọn tỉnh, thành') + '<label>' + L('Phường, khu vực') + '<input name="spot" maxlength="80" placeholder="' + esc(L('Chỉ ghi phường hoặc khu, đừng ghi số nhà')) + '" value="' + esc(bulk.spot) + '"></label>' +
-      '<label>' + L('Số điện thoại (không bắt buộc)') + '<input name="phone" type="tel" maxlength="20" autocomplete="tel" value="' + esc(bulk.phone) + '"></label><p class="mx-mut mx-small">' + L('🔒 Không ai thấy số này cho tới khi bạn bấm "Cho xem số" với đúng người đó.') + '</p><button class="mx-btn" type="submit"></button></form>', { title: L('Dọn nhà cuối năm'), id: 'cnbulk', keep: keep || X.sheetId() === 'cnbulk' });
-    var f = $('#cnBulk', b), go = $('[type=submit]', f), ps = bindPos(f, bulk);
-    f.oninput = f.onchange = function (e) { var i = e.target.dataset.i; if (i !== undefined) bulk.list[i].title = e.target.value; else if (/^(area|spot|phone)$/.test(e.target.name)) bulk[e.target.name] = e.target.value.trim(); };
+      gioForm(bulk.pickup) + '<label>' + L('Số điện thoại (không bắt buộc)') + '<input name="phone" type="tel" maxlength="20" autocomplete="tel" value="' + esc(bulk.phone) + '"></label><p class="mx-mut mx-small">' + L('🔒 Không ai thấy số này cho tới khi bạn bấm "Cho xem số" với đúng người đó.') + '</p><button class="mx-btn" type="submit"></button></form>', { title: L('Dọn nhà cuối năm'), id: 'cnbulk', keep: keep || X.sheetId() === 'cnbulk' });
+    var f = $('#cnBulk', b), go = $('[type=submit]', f), ps = bindPos(f, bulk), noGio = bindGio(f);
+    f.oninput = f.onchange = function (e) { var i = e.target.dataset.i; if (i !== undefined) bulk.list[i].title = e.target.value; else if (/^(area|spot|pickup|phone)$/.test(e.target.name)) bulk[e.target.name] = e.target.value.trim(); };
     function rows() {
       $('#cnRows', b).innerHTML = bulk.list.map(function (x, i) { return '<div class="cn-br"><img src="' + x.img + '" alt=""><input data-i="' + i + '" maxlength="120" aria-label="' + esc(L('Món này là gì?')) + '" placeholder="' + esc(L('Món này là gì?')) + '" value="' + esc(x.title) + '"' + (x.id ? ' disabled' : '') + '>' + (x.id ? '<em>✅</em>' : '<button type="button" data-x="' + i + '" aria-label="' + esc(L('Bỏ món này')) + '">✕</button>') + '</div>'; }).join('');
       $('#cnBt', b).textContent = L(bulk.list.length ? 'Thêm ảnh' : '📷 Chọn nhiều ảnh'); go.textContent = L('Đăng {n} món', { n: bulk.list.filter(function (x) { return !x.id; }).length });
@@ -401,13 +422,14 @@
       if (!L0.length) return toast(L('Bạn chọn ảnh trước nhé'));
       var bad = L0.findIndex(function (x) { return !x.id && x.title.trim().length < 2; });
       if (bad >= 0) { $('[data-i="' + bad + '"]', b).focus(); return toast(L('Bạn ghi tên cho món này nhé')); }
+      if (noGio()) return;
       go.disabled = true; await ps.ask(); go.disabled = false;
       if (!bulk.area) { f.area.focus(); return toast(L('Bạn chọn tỉnh, thành để người ở gần tìm thấy nhé')); }
       if (!bulk.batch) bulk.batch = '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, function (c) { return (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16); });
       go.disabled = true; var fail = null;
       for (var i = 0; i < todo.length; i++) {
         go.textContent = L('Đang đăng {i}/{n}…', { i: i + 1, n: todo.length });
-        try { todo[i].id = (await A.post('/give', ps.body({ side: 'give', kind: 'item', title: todo[i].title.trim(), area: bulk.area, spot: bulk.spot, phone: bulk.phone, image: todo[i].img, batch: bulk.batch }))).item.id; } catch (x) { fail = fail || x; }
+        try { todo[i].id = (await A.post('/give', ps.body({ side: 'give', kind: 'item', title: todo[i].title.trim(), area: bulk.area, spot: bulk.spot, pickup: bulk.pickup, phone: bulk.phone, image: todo[i].img, batch: bulk.batch }))).item.id; } catch (x) { fail = fail || x; }
       }
       go.disabled = false; localStorage.setItem('ag-loc', bulk.area);
       if (fail) { if (f.isConnected) rows(); return toast(L('Còn {n} món chưa đăng được, bạn bấm lại nhé', { n: L0.filter(function (x) { return !x.id; }).length }) + ': ' + fail.message); }
@@ -576,7 +598,7 @@
     openMine();
   });
   function link(k, id) { return k === 'hanhtrinh' ? openJourney(id) : k === 'lo' ? openBatch(id) : openItem(id); }
-  window.CHONHAN = { where: where, away: away, at: at, here: here, locate: locate, find: openFind, link: link, L: L, open: openSide, item: openItem, mine: openMine };
+  window.CHONHAN = { where: where, gio: gio, away: away, at: at, here: here, locate: locate, find: openFind, link: link, L: L, open: openSide, item: openItem, mine: openMine };
   /* cho dòng tin (dong-tin.js) */
   window.CHONHAN.stat = stat; window.CHONHAN.share = shareAny; window.CHONHAN.pass = function (p) { openForm('give', 'item', null, p); };
 
