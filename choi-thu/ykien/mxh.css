@@ -161,6 +161,9 @@ html.mx-elder .rgtoday{display:none}
 .cn-tile i{font-style:normal;font-size:30px}.cn-tile b{display:block;font-size:17px}.cn-tile small{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}
 .cn-wide{width:100%}.cn-loc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cn-loc select{flex:1 1 150px;width:auto;margin:0}.cn-loc .mx-btn{margin:0;min-height:44px}
 .cn-pos{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cn-pos .mx-btn{margin:0;min-height:44px}.cn-ok{font-weight:700;color:#2f7a4a}.cn-km{display:inline-block;font-weight:700;color:#2f7a4a}
+.cn-gio{display:block;font-weight:600;font-size:14px;margin:2px 0 6px;overflow-wrap:anywhere}.cn-ct .cn-gio{font-size:13px;margin:0;color:var(--ink)}.cn-gios{flex-wrap:wrap;overflow:visible}.cn-lay{display:flex;gap:12px;align-items:center;border:1.5px solid #2f7a4a;border-radius:14px;padding:10px 14px;margin:12px 0}.cn-lay i{font-style:normal;font-size:24px}.cn-lay small{display:block;color:var(--mut)}.cn-lay b{font-size:17px;overflow-wrap:anywhere}
+/* Lời nhắc phải nằm trên khung đang mở (#mxSheet z 50, cuộc gọi, hộp thư), nếu không thì bấm Đăng thiếu ô nào người dùng không biết. */
+html #toast{z-index:100010}
 .cn-q{display:block;width:100%;box-sizing:border-box;margin:8px 0;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:var(--bg2);color:var(--ink)}
 .mx-body .mx-filt{margin-top:8px}
 .cn-list{display:flex;flex-direction:column;gap:8px}.cn-card{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);padding:8px;font:inherit;cursor:pointer}
@@ -184,6 +187,3 @@ html.mx-elder .rgtoday{display:none}
 .cn-tl li>i{flex:none;width:36px;height:36px;border-radius:50%;background:#2f7a4a;color:#fff;font:800 16px/36px system-ui;text-align:center}.cn-tl li.next>i{background:#c2410c}.cn-tl li>div{flex:1;min-width:0;overflow-wrap:anywhere}.cn-tl small{display:block;color:var(--mut)}.cn-tl b{display:block;font-size:17px}.cn-tl img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin:8px 0 0}.cn-tl p{margin:6px 0 0;font-size:16.5px;line-height:1.5}
 .cn-stop{border:1.5px solid #2f7a4a;border-radius:16px;padding:10px 14px;margin:14px 0}.cn-stop summary{font-weight:800;cursor:pointer;min-height:32px}
 .cn-br{display:flex;align-items:center;gap:8px;margin:8px 0}.cn-br img{flex:none;width:64px;height:64px;border-radius:12px;object-fit:cover}.mx-form .cn-br input{margin:0;flex:1;min-width:0}.cn-br button{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:var(--bg2);color:var(--ink);font-size:16px;cursor:pointer}.cn-br em{font-style:normal}
-.cn-gio{display:block;font-weight:600;font-size:14px;margin:2px 0 6px;overflow-wrap:anywhere}.cn-ct .cn-gio{font-size:13px;margin:0;color:var(--ink)}.cn-gios{flex-wrap:wrap;overflow:visible}.cn-lay{display:flex;gap:12px;align-items:center;border:1.5px solid #2f7a4a;border-radius:14px;padding:10px 14px;margin:12px 0}.cn-lay i{font-style:normal;font-size:24px}.cn-lay small{display:block;color:var(--mut)}.cn-lay b{font-size:17px;overflow-wrap:anywhere}
-/* Lời nhắc phải nằm trên khung đang mở (#mxSheet z 50, cuộc gọi, hộp thư), nếu không thì bấm Đăng thiếu ô nào người dùng không biết. */
-html #toast{z-index:100010}
