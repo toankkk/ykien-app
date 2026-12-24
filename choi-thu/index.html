@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#140c40">
 <script src="nen.js"></script>
+<script src="icon.js"></script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -394,20 +395,21 @@ img{display:block}
 #yk-full.rot{animation:none}#yk-full.rot .ykbar{padding:4px 10px}
 @keyframes ykin{from{opacity:0;transform:scale(.97)}}
 @media (prefers-reduced-motion:reduce){#yk-full{animation:none}}
-#yk-full .ykbox{display:flex;flex-direction:column;width:100%;height:100%;background:#fbf8f2;box-shadow:0 0 40px #0008}
-#yk-full .ykbar{display:flex;align-items:center;gap:8px;padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));padding-top:max(6px,env(safe-area-inset-top));background:#2f2a86;color:#fff;flex:none}
+#yk-full{color-scheme:light}:root[data-theme=dark] #yk-full{color-scheme:dark}
+#yk-full .ykbox{display:flex;flex-direction:column;width:100%;height:100%;background:#fff;box-shadow:0 0 40px #0008}
+#yk-full .ykbar{display:flex;align-items:center;gap:8px;padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));padding-top:max(6px,env(safe-area-inset-top));background:light-dark(#fff,#08080c);color:light-dark(#101418,#f1f2f5);border-bottom:1px solid light-dark(#e4e8ec,#25272e);flex:none}
 #yk-full .ykbar b{flex:1;text-align:center;font:800 17px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#yk-full .ykbar .dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;margin-right:6px;vertical-align:-1px}
-#yk-full .ykbar button{min-height:44px;border-radius:22px;border:2px solid #fff;background:#5a2bd0;color:#fff;font:800 15px system-ui;cursor:pointer;padding:0 14px;white-space:nowrap}
-#yk-full .ykbar button.x{width:44px;padding:0;font-size:20px;background:#e8384f}
-#yk-full .mxb{display:flex;gap:6px}#yk-full .mxb button{position:relative;width:44px;padding:0;font-size:19px;background:#3d36a8}
+#yk-full .ykbar .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#yk-full .ykbar button{min-height:44px;border-radius:22px;border:0;background:light-dark(#f2f3f7,#191a21);color:inherit;font:700 15px system-ui;cursor:pointer;padding:0 14px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#yk-full .ykbar .yki{width:26px;height:26px;flex:none}
+#yk-full .mxb{display:flex;gap:6px}#yk-full .mxb button{position:relative;width:44px;padding:0;background:none}#yk-full .mxb button:hover{background:light-dark(#f2f3f7,#191a21)}
 #yk-full .mxb button i{position:absolute;top:-4px;right:-4px;background:#e8384f;color:#fff;border-radius:9px;font:800 11px/18px system-ui;min-width:18px;height:18px;padding:0 4px;font-style:normal}#yk-full .mxb button i:empty{display:none}
 #yk-full .mxb .mxme img,#yk-full .mxb .mxme span{width:34px;height:34px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font:800 16px system-ui}
-#yk-full .ykbar button.mxlogin{width:auto;padding:0 12px;font-size:14px}
+#yk-full .ykbar button.mxlogin{width:auto;padding:0 14px;font-size:14px;background:light-dark(#5b3df5,#a797ff);color:light-dark(#fff,#160a4d)}
 #yk-full iframe{flex:1;width:100%;min-height:0;border:0;background:#fbf8f2}
-:root[data-theme=dark] :is(#yk-full .ykbox,#yk-full iframe,#r-yk,#r-yk iframe){background:#1c1a1f}
+:root[data-theme=dark] :is(#yk-full .ykbox,#yk-full iframe,#r-yk,#r-yk iframe){background:#08080c}
 @media (max-width:599px){#yk-full .mxb .nen{display:none}}
-@media (max-height:500px){#yk-full .ykbar{padding-top:4px;padding-bottom:4px}#yk-full .ykbar button{min-height:36px;font-size:14px}#yk-full .ykbar button.x{width:36px}}
+@media (max-height:500px){#yk-full .ykbar{padding-top:4px;padding-bottom:4px}#yk-full .ykbar button{min-height:36px;font-size:14px}}
 /* Logo Nhanh và Đúng đặt trên khu chế độ chơi (theo góp ý 17/12), các nút chế độ thu nhỏ 75% */
 #msg.long{font-size:26px;top:528px;line-height:1.25}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -1583,7 +1585,7 @@ main{max-width:1180px;margin:0 auto;padding:16px 28px 96px!important}body.hasad 
 /* App Android (APK): màn game khóa ngang; mở Ýkiến thì mở khóa để xoay theo máy (plugin ScreenOrientation) */
 function nativeOri(free){try{const C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.isPluginAvailable&&C.isPluginAvailable('ScreenOrientation')&&C.Plugins.ScreenOrientation;if(!P)return;free?P.unlock():P.lock({orientation:'landscape'})}catch(e){}}
 function full(nav){if(fullEl)return;nativeOri(true);const o=document.createElement('div');fullEl=o;o.id='yk-full';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Ýkiến');
- o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Vào game Nhanh và Đúng">🎮 Chơi game</button><b><span class="dot"></span><span class="nm"></span></b><span class="mxb"><button data-mxo="people" aria-label="Người thân">👥<i></i></button><button data-mxo="notifs" aria-label="Thông báo">🔔<i></i></button><button data-mxo="msgs" aria-label="Tin nhắn">💬<i></i></button><button data-nendoi class="nen"></button><button data-mxo="me" class="mxme" aria-label="Tài khoản">🙂</button></span><button class="x" data-ykclose aria-label="Đóng">✕</button></div><iframe title="Ýkiến" allow="camera; microphone; autoplay; fullscreen" src="${YKSRC}"></iframe></div>`;
+ o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Chơi game Nhanh và Đúng">${YKICON('game')}<span>Chơi game</span></button><b><span class="dot"></span><span class="nm"></span></b><span class="mxb"><button data-mxo="people" aria-label="Người thân">${YKICON('people')}<i></i></button><button data-mxo="notifs" aria-label="Thông báo">${YKICON('bell')}<i></i></button><button data-mxo="msgs" aria-label="Tin nhắn">${YKICON('chat')}<i></i></button><button data-nendoi class="nen"></button><button data-mxo="me" class="mxme" aria-label="Tài khoản">🙂</button></span></div><iframe title="Ýkiến" allow="camera; microphone; autoplay; fullscreen" src="${YKSRC}"></iframe></div>`;
  document.body.appendChild(o);NEN.put();
  /* Khung theo đúng phần màn hình đang thấy (điện thoại có thể đang thu nhỏ trang game): xoay máy thì khung xoay theo */
  /* Ýkiến theo chiều máy (đánh giá lần 6): cầm dọc là bố cục điện thoại như Zalo, cầm ngang là bố cục rộng. Game vẫn nằm ngang. */
@@ -1599,7 +1601,7 @@ function full(nav){if(fullEl)return;nativeOri(true);const o=document.createEleme
   if(home){if(fullEl&&fullEl.mxOpen){const k2=[].concat(fullEl.mxOpen);fullEl.mxOpen=null;setTimeout(()=>{try{f.contentWindow.MXH.open(...k2)}catch(e){}},400)}return}
   if(nav!=null){try{const b=f.contentWindow.document.querySelectorAll('#nav button')[nav];if(b){b.click();return}}catch(e){}}ykNav(f,k)});
  o.addEventListener('click',e=>{if(e.target.closest('[data-ykclose]')||e.target===o)history.state&&history.state.ykfull?history.back():fullClose()});
- try{history.pushState({ykfull:1},'')}catch(e){}setTimeout(()=>o.querySelector('[data-ykclose]').focus(),50)}
+ try{history.pushState({ykfull:1},'')}catch(e){}o.tabIndex=-1;o.style.outline='none';setTimeout(()=>o.focus({preventScroll:true}),50)}
 function fullClose(){const o=fullEl;if(!o)return;fullEl=null;nativeOri(false);const f=o.querySelector('iframe');o.remove();
  try{frame.contentWindow.eval('load();render()')}catch(e){}paint();ready&&ykNav(frame,cur.k)}
 /* Mạng xã hội: số thông báo, tin nhắn, lời mời hiện ngay trên thanh của khung Ýkiến */

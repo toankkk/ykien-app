@@ -4538,7 +4538,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 V.more=()=>{const it=(go,ic,k,c)=>`<button class="motile" ${go}><span class="ic" style="background:${c}">${ic}</span><b>${t(k)}</b><small>${t(k+'_s')}</small></button>`;
  const tl=(go,ic,n,s,c)=>`<button class="motile" ${go}><span class="ic" style="background:${c}">${ic}</span><b>${n}</b><small>${s}</small></button>`;
  return `<h1>🧰 ${t('mo_t')}</h1><p class="mut">${t('mo_s')}</p>
- <h2>${t('mo_g1')}</h2><div class="motiles">${it('data-go="hoi"','🙋','ho_t','#fff2cc')}${tl('data-go="picker"','🎡',t('tool_picker'),t('tool_picker_s'),'#e6f1ee')}${it('data-go="friends"','💬','mo_fr','#e5edf7')}</div>
+ <h2>${t('mo_g1')}</h2><div class="motiles">${it('data-go="hoi"','❓','ho_t','#fff2cc')}${tl('data-go="picker"','🎡',t('tool_picker'),t('tool_picker_s'),'#e6f1ee')}${it('data-go="friends"','💬','mo_fr','#e5edf7')}</div>
  <h2>${t('mo_g3')}</h2><div class="motiles">${it('data-go="shop"','🛍️','mo_shop','#fbe4ea')}${tl('data-go="teach"','🍎',t('tc'),t('tc_hero_s'),'#e3f3ef')}</div>
  <h2>${t('mo_g4')}</h2><div class="motiles">${it('data-go="me"','🙂','mo_me','#f3ede4')}</div>`};
 /* Tiện ích chung mở ngay trong từng vòng (lối tắt, không trùng màn hình) */
@@ -7667,7 +7667,7 @@ wdPanel=()=>{const mine=[...new Set(wdMine().map(x=>x.wd))],row=k=>`<div class="
 /* Ba màn mới */
 V.nguoithan=()=>{const F=FM(),cl=CLS().list,cc=cl.find(x=>x.id===CLS().cur)||cl[0],B=BF().list,T=CO().teams;
  const sub={f:F.fid?(F.name||t('fm_home_def')):t('rg_f_s0'),c:cc?t('rg_c_s',{x:cc.name,n:cc.ps.length}):t('rg_c_s0'),b:B.length?t('rg_b_s',{n:B.length}):t('rg_b_s0'),w:T.length?t('rg_w_s',{n:T.length,x:T.map(x=>x.name).join(', ')}):t('rg_w_s0')};
- return `<h1>👥 ${t('nv_p')}</h1><p class="mut">${t('nv_p_s')}</p><div class="rgcards">${['f','c','b','w'].map(k=>`<button class="rgcard" ${rgGo[k]} style="--rc:${RG[k].c}"><span class="ic">${RG[k].ic}</span><b>${t('rg_'+k)}</b><small>${esc(sub[k])}</small></button>`).join('')}<button class="rgcard wide" data-mx="people" style="--rc:#4a3b32"><span class="ic">🤝</span><span><b>${t('nv_people')}</b><small>${t('nv_people_s')}</small></span></button></div>
+ return `<h1>👥 ${t('nv_p')}</h1><p class="mut">${t('nv_p_s')}</p><div class="rgcards">${['f','c','b','w'].map(k=>`<button class="rgcard" ${rgGo[k]} style="--rc:${RG[k].c}"><span class="ic">${RG[k].ic}</span><b>${t('rg_'+k)}</b><small>${esc(sub[k])}</small></button>`).join('')}<button class="rgcard wide" data-mx="people" style="--rc:#5b3df5"><span class="ic">👥</span><span><b>${t('nv_people')}</b><small>${t('nv_people_s')}</small></span></button></div>
  <h2>${t('rg_rings')}</h2><p class="mut" style="margin-top:-4px">${t('rg_rings_s')}</p>${rgSvg()}`};
 const gpTile=(go,ic,k,c,s)=>`<button class="motile" ${go}><span class="ic" style="background:${c}">${ic}</span><b>${t(k)}</b><small>${t(s||k+'_s')}</small></button>`;
 /* Khối hai nút to và dải món đang cho do cho-nhan.js thêm vào đầu màn này */
@@ -7677,12 +7677,13 @@ V.chonhan=()=>`<div class="motiles">${gpTile('data-cn-mine','📋','cn_mine','#e
 /* Nền sáng / nền tối (nen.js) */
 const nenBox=()=>{const g=NEN.get();return `<div class="nenc"><b>${t('nen_t')}</b><span role="group" aria-label="${t('nen_t')}">${[['sang','☀️'],['toi','🌙']].map(([k,i])=>`<button data-nen="${k}" class="${g===k?'on':''}" aria-pressed="${g===k}">${i} ${t('nen_'+k)}</button>`).join('')}</span></div>`};
 {const _m=V.more;V.more=()=>_m().replace(/(?=<h2>)/,nenBox)}{const _m=V.me;V.me=()=>_m().replace(/<\/h1>/,m=>m+nenBox())}
-V.hoi=()=>`<h1>🙋 ${t('ho_t')}</h1><div class="motiles">${gpTile('data-qkopen','⚡','qk','#fde8d7','ho_qk_s')}${gpTile('data-go="quick"','👗','ho_out','#fbe4ea')}${gpTile('data-go="sv"','📝','ho_sv','#fff2cc')}${gpTile('data-go="create"','➕','mo_create','#e6f1ee')}</div>`;
+V.hoi=()=>`<h1>❓ ${t('ho_t')}</h1><div class="motiles">${gpTile('data-qkopen','⚡','qk','#fde8d7','ho_qk_s')}${gpTile('data-go="quick"','👗','ho_out','#fbe4ea')}${gpTile('data-go="sv"','📝','ho_sv','#fff2cc')}${gpTile('data-go="create"','➕','mo_create','#e6f1ee')}</div>`;
 /* Thanh dưới */
 const NV={h:['data-go="home"','#4a3b32','nv_h','<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'],cn:['data-go="chonhan"','#2f7a4a','nv_cn','<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>'],p:['data-go="nguoithan"','#b23a2c','nv_p',RG_ICON.b],s:['data-go="self"',RG.s.c,'rg_s',RG_ICON.s],m:['data-go="more"',RG.m.c,'nav_more',RG_ICON.m]};
+const NVI={h:'home',cn:'gift',p:'people',s:'self',m:'more'}; /* mục đang mở dùng icon màu (icon.js) */
 const navOf=()=>{const r=ringOf();return view==='nguoithan'||['f','c','b','w'].includes(r)?'p':r==='g'||['chonhan','ctt','ctme','ctnew','rent','ritem','rnew','rmine'].includes(view)?'cn':r==='s'||r==='m'?r:'h'};
 {const _n=renderNav;renderNav=function(){_n();const on=navOf();if(view==='nguoithan')document.documentElement.dataset.ring='p';if(view==='chonhan')document.documentElement.dataset.ring='cn';
- $('#nav').innerHTML=Object.keys(NV).map(k=>`<button ${NV[k][0]} class="${k===on?'on':''}" style="--rc:${NV[k][1]}" ${k===on?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NV[k][3]}</svg>${t(NV[k][2])}</button>`).join('');
+ $('#nav').innerHTML=Object.keys(NV).map(k=>`<button ${NV[k][0]} class="${k===on?'on':''}" style="--rc:${NV[k][1]}" ${k===on?'aria-current="page"':''}>${k===on&&window.YKICON?YKICON(NVI[k],28):`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NV[k][3]}</svg>`}${t(NV[k][2])}</button>`).join('');
  document.querySelectorAll('#hdr .chip.y,#hdr>span>[data-go="home"],#hdr>span>[data-go="self"]').forEach(x=>x.remove())}}
 /* Đầu mỗi vòng: chuyển nhanh giữa 4 vòng; màn còn dữ liệu mẫu thì nói rõ */
 const SAMPLE=['sv','survey','res','quick','poll','qa','rent','ritem','tgmap','tgchain','tgday','wdh','ctt','friends','group'];
@@ -7710,6 +7711,7 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 <script src="../mxh-api.js"></script>
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
 <script src="mon-an.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
+<link rel="stylesheet" href="giao-dien.css"><script src="dong-tin.js"></script><script src="../icon.js"></script>
 <script src="nut-trong.js"></script>
 </body>
 </html>
