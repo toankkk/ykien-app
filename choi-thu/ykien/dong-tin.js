@@ -30,14 +30,16 @@
   };
 
   /* ------------------------------------------------------------ dữ liệu */
-  var tab = 'give', D = { give: null, need: null }, at = { give: 0, need: 0 }, st = { give: 'load', need: 'load' }, seq = { give: 0, need: 0 };
+  var tab = 'give', D = { give: null, need: null }, at = { give: 0, need: 0 }, st = { give: 'load', need: 'load' }, seq = { give: 0, need: 0 }, posOf = {};
   function onHome() { return !!$('#dtBody') && (tab === 'give' || tab === 'need'); }
   async function load(side, force) {
-    if (!force && Date.now() - at[side] < 60000) return;
+    var pos = C.at ? C.at() || '' : '';
+    if (!force && Date.now() - at[side] < 60000 && posOf[side] === pos) return;
+    posOf[side] = pos;
     var me = ++seq[side]; at[side] = Date.now(); if (!D[side]) st[side] = 'load';
     var slow = setTimeout(function () { if (me === seq[side] && !D[side]) { st[side] = 'slow'; paint(); } }, 3500);
     try {
-      var r = await A.get('/give' + (A.token() ? '' : '/open') + '?feed=1&side=' + side + '&kind=&area=&q=' + (C.at ? C.at() || '' : ''));
+      var r = await A.get('/give' + (A.token() ? '' : '/open') + '?feed=1&side=' + side + '&kind=&area=&q=' + pos);
       if (me === seq[side]) { D[side] = r.items; st[side] = 'ok'; }
     } catch (e) { if (me === seq[side]) { st[side] = 'err'; at[side] = 0; } }
     clearTimeout(slow); if (me === seq[side]) paint();
@@ -55,6 +57,7 @@
   A.on(function () { if (tk === A.token()) return; tk = A.token(); D.give = D.need = null; at.give = at.need = 0; seq.give++; seq.need++; st.give = st.need = 'load'; if (Y.view === 'home') Y.render(); });
   /* Một món vừa đổi (cảm ơn, nói thêm): cập nhật đúng dòng đó, không vẽ lại cả trang */
   function put(p) {
+    p = Object.assign({}, p); if (typeof p.km !== 'number') delete p.km; /* câu trả lời không kèm vị trí thì giữ khoảng cách cũ */
     ['give', 'need'].forEach(function (s) { if (D[s]) D[s] = D[s].map(function (x) { return x.id === p.id ? Object.assign({}, x, p) : x; }); });
     var el = $('.dt-r[data-id="' + p.id + '"]'), now = (D[tab] || []).filter(function (x) { return x.id === p.id; })[0];
     if (el && now) el.outerHTML = row(now);
@@ -133,7 +136,7 @@
     if (!A.token()) return void X.needLogin(L('Đăng nhập để đọc và trò chuyện. Chỉ mất một phút.'));
     var key = 'dt:' + id, b = X.sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Trò chuyện dưới món này'), id: key, keep: keep || X.sheetId() === key });
     try {
-      var r = await Promise.all([A.get('/give/' + id), A.get('/give/' + id + '/talk')]);
+      var r = await Promise.all([A.get('/give/' + id + (C.at && C.at() ? '?' + C.at().slice(1) : '')), A.get('/give/' + id + '/talk')]);
       if (X.sheetId() === key) talk(b, r[0], r[1].items);
     } catch (e) { if (X.sheetId() === key) b.innerHTML = '<div class="mx-empty">' + esc(e.message) + '</div>'; }
   }
