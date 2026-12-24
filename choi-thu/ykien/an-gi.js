@@ -21,7 +21,8 @@
     '⚠️ {w} kiêng {i}': '⚠️ {w} avoids {i}', '💬 Bàn nhau ở đây': '💬 Talk it over here', 'Nhắn cho cả nhóm…': 'Message the group…', 'Gửi': 'Send', 'Mở khung chat đầy đủ': 'Open full chat', 'Chưa có tin nào. Bạn mở lời trước nhé.': 'No messages yet. Say something first.',
     'Đăng nhập để cả nhà cùng chọn món và chat ở đây.': 'Log in so the family can vote and chat here.', 'Đăng nhập để cả nhóm cùng chọn món và chat ở đây.': 'Log in so the group can vote and chat here.', 'Tạo tài khoản / Đăng nhập': 'Sign up / Log in', 'Hỏi nhóm nào': 'Which group', '{n} người': '{n} people',
     'Chưa có ai để hỏi. Bạn mời người thân vào vòng này trước nhé.': 'Nobody to ask yet. Invite people to this circle first.', '🔗 Mời người thân': '🔗 Invite people', 'Đang tải…': 'Loading…', 'Có lỗi, bạn thử lại nhé': 'Something went wrong, please try again',
-    'Cả nhóm cùng chọn món, không cần hỏi từng người.': 'Decide together without asking everyone.', '🎡 Quay ngẫu nhiên': '🎡 Spin for it', '⚡ Hỏi nhanh bằng link': '⚡ Quick poll by link', 'Tin nhắn thoại': 'Voice message', 'Ảnh': 'Photo'
+    'Cả nhóm cùng chọn món, không cần hỏi từng người.': 'Decide together without asking everyone.', '🎡 Quay ngẫu nhiên': '🎡 Spin for it', '⚡ Hỏi nhanh bằng link': '⚡ Quick poll by link', 'Tin nhắn thoại': 'Voice message', 'Ảnh': 'Photo',
+    'Chọn quán': 'Pick a place', 'Rủ nhau đi ăn ở đâu?': 'Where shall we eat?', 'Đóng': 'Close', 'Tên quán hoặc món': 'Place or dish', 'Gợi ý món, bấm để thêm:': 'Ideas, tap to add:', 'Bỏ {x}': 'Remove {x}', 'Hỏi cả nhóm': 'Ask the group', 'Thêm vào bình chọn': 'Add to the vote', '＋ Thêm quán khác': '＋ Another place', 'Bạn thêm ít nhất một quán hoặc món nhé': 'Add at least one place or dish', 'Đã thêm vào bình chọn': 'Added to the vote'
   };
   function lang() { return Y.S && Y.S.lang === 'en' ? 'en' : 'vi'; }
   function L(s, p) { var r = lang() === 'en' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
@@ -33,7 +34,8 @@
   KINDS.slice().reverse().forEach(function (k) { M[k].forEach(function (d) { BYN[low(d.x)] = d; }); });
   function parts(x) { return String(x || '').split(/\s*[+,;]\s*/).filter(Boolean); }
   function ing(x) { var o = []; parts(x).forEach(function (p) { var d = BYN[low(p)]; if (d) d.i.forEach(function (i) { if (o.indexOf(i) < 0) o.push(i); }); }); return o; }
-  function name(x) { return lang() === 'en' ? parts(x).map(function (p) { var d = BYN[low(p)]; return d ? d.en : p; }).join(' + ') : x; }
+  /* Tên quán tự gõ ("Quán Lan, 12 Lê Lợi") thì giữ nguyên */
+  function name(x) { return lang() === 'en' && parts(x).some(function (p) { return BYN[low(p)]; }) ? parts(x).map(function (p) { var d = BYN[low(p)]; return d ? d.en : p; }).join(' + ') : x; }
   function bad(x) { try { return C.mealBad(x, ing(x)); } catch (e) { return []; } }
 
   /* số ngẫu nhiên có hạt giống: vẽ lại màn không làm đổi món đang xem */
@@ -141,7 +143,7 @@
   }
 
   /* ------------------------------------------------------------ vẽ */
-  function pollHtml(p, isHome) {
+  function pollHtml(p, isHome, more) {
     var m = p.meal, fam = m.circle === 'family', id = esc(p.id), tot = Math.max(1, m.o.reduce(function (s, o) { return s + o.who.length; }, 0));
     var h = '<div class="ag-poll" data-agp="' + id + '"><b class="ag-q">🍲 ' + L(m.m === 'tr' ? 'Trưa nay ăn gì?' : 'Tối nay ăn gì?') + '</b>';
     if (m.fin) {
@@ -160,6 +162,7 @@
         w.slice(0, 2).map(function (x) { return '<small class="ag-bad">' + esc(L('⚠️ {w} kiêng {i}', { w: x.w, i: x.i })) + '</small>'; }).join('') + '</span><em>' + (o.me ? L('✓ Đã chọn') : L('Chọn')) + '</em></button>' +
         '<button class="ag-f" data-ag="fin" data-i="' + i + '">' + L('Chốt') + '</button></div>';
     });
+    if (more) h += '<div class="ag-row"><button class="mx-btn sm ghost" data-agc="open" data-m="' + m.m + '">' + L('＋ Thêm quán khác') + '</button></div>';
     return h + '</div>';
   }
   function skyHtml(p, w) {
@@ -304,7 +307,54 @@
   document.addEventListener('visibilitychange', function () { if ($('#agBox') && document.visibilityState === 'visible') load(); });
   A.on(function () { st.c = null; var b = $('#agBox'); if (b) { b._ok = false; b.innerHTML = ''; mount(); } });
 
-  window.ANGI = { card: function (m) { return pollHtml(m, false); }, ing: ing, suggest: suggest };
+  /* ------------------------------------------------------------ chọn quán ngay trong khung chat nhóm bạn, nhóm đồng nghiệp (người dùng yêu cầu 24/12/2026):
+     bấm nút trên ô nhắn tin, gõ tên quán hoặc lấy món gợi ý, gửi; bình chọn, thêm quán, chốt đều ở trong tin đó */
+  function chat(bb, gid, circle) {
+    var w = $('.mx-sendw', bb); if (!w) return;
+    w.insertAdjacentHTML('afterbegin', '<div class="ag-pk" hidden></div><button type="button" class="ag-pb" data-agc="open">🍜 ' + L('Chọn quán') + '</button>');
+    var box = $('.ag-pk', w), btn = $('.ag-pb', w), m = 't', n = 0, sel = [];
+    function live() { return X.chatMsgs().filter(function (p) { return p.meal && !p.meal.fin && p.meal.circle === circle && p.meal.d === today() && p.meal.m === m; })[0]; }
+    function sug() {
+      var p = place(), s = p ? weather(m) : null, had = (live() ? live().meal.o.map(function (o) { return low(o.x); }) : []).concat(sel.map(low));
+      return suggest({ day: today(), m: m, reg: p ? p.r : '', mon: new Date().getMonth() + 1, w: s && s.w, rain: s && s.rain, n: n, home: false }).filter(function (x) { return had.indexOf(low(x)) < 0; }).slice(0, 4);
+    }
+    function draw() {
+      var v = $('input', box) ? $('input', box).value : '', s = sug();
+      box.innerHTML = '<div class="ag-ph"><b>' + L('Rủ nhau đi ăn ở đâu?') + '</b><button type="button" data-agc="shut" aria-label="' + L('Đóng') + '">✕</button></div>' +
+        '<div class="ag-tabs">' + ['tr', 't'].map(function (k) { return '<button type="button" data-agc="slot" data-m="' + k + '" aria-pressed="' + (m === k) + '"' + (m === k ? ' class="on"' : '') + '>' + (k === 'tr' ? '☀️ ' + L('Trưa nay') : '🌙 ' + L('Tối nay')) + '</button>'; }).join('') + '</div>' +
+        '<form class="ag-pf"><input maxlength="100" autocomplete="off" aria-label="' + L('Tên quán hoặc món') + '" placeholder="' + L('Tên quán hoặc món') + '"><button class="mx-btn sm ghost">' + L('Thêm') + '</button></form>' +
+        (sel.length ? '<div class="ag-pc">' + sel.map(function (x, i) { return '<button type="button" class="on" data-agc="del" data-i="' + i + '" aria-label="' + esc(L('Bỏ {x}', { x: name(x) })) + '">' + esc(name(x)) + ' ✕</button>'; }).join('') + '</div>' : '') +
+        '<p class="ag-tip">' + L('Gợi ý món, bấm để thêm:') + '</p><div class="ag-pc">' + s.map(function (x) { return '<button type="button" data-agc="add" data-x="' + esc(x) + '">＋ ' + esc(name(x)) + '</button>'; }).join('') + '<button type="button" data-agc="more">' + L('🔄 Món khác') + '</button></div>' +
+        '<button type="button" class="mx-btn" data-agc="ask">🗳️ ' + L(live() ? 'Thêm vào bình chọn' : 'Hỏi cả nhóm') + '</button>';
+      $('input', box).value = v;
+    }
+    function take(x) { x = String(x).replace(/\s+/g, ' ').trim(); if (x && !sel.some(function (y) { return low(y) === low(x); }) && sel.length < 12) sel.push(x); }
+    function typed() { var i = $('input', box); take(i.value); i.value = ''; }
+    function shut() { box.hidden = true; btn.hidden = false; sel = []; box.innerHTML = ''; }
+    box.addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); typed(); draw(); $('input', box).focus(); });
+    bb.addEventListener('click', async function (e) {
+      var el = e.target.closest('[data-agc]'); if (!el) return; var k = el.dataset.agc;
+      if (k === 'shut') return shut();
+      if (k === 'open') { m = el.dataset.m || (new Date().getHours() < 13 ? 'tr' : 't'); box.hidden = false; btn.hidden = true; return draw(); } /* không tự mở bàn phím, kẻo che mất gợi ý */
+      if (k === 'slot') m = el.dataset.m;
+      else if (k === 'more') n++;
+      else if (k === 'add') take(el.dataset.x);
+      else if (k === 'del') sel.splice(+el.dataset.i, 1);
+      else if (k === 'ask') {
+        typed(); if (!sel.length) { toast(L('Bạn thêm ít nhất một quán hoặc món nhé')); return $('input', box).focus(); }
+        var old = live(); X.busy(el, true);
+        try {
+          await A.post('/meals', { circle: circle, groupId: gid, d: today(), m: m, o: sel });
+          shut(); await X.reloadChat(); toast(L(old ? 'Đã thêm vào bình chọn' : 'Đã gửi, mọi người sẽ thấy ngay'));
+          var c = old && $('[data-agp="' + old.id + '"]', bb); if (c) c.scrollIntoView({ block: 'center' });
+        } catch (x) { toast(x.message); if (el.isConnected) { X.busy(el, false); draw(); } }
+        return;
+      }
+      draw();
+    });
+  }
+
+  window.ANGI = { card: function (m) { return pollHtml(m, false, m.meal.circle !== 'family' && m.meal.d === today()); }, chat: chat, ing: ing, suggest: suggest };
   document.head.insertAdjacentHTML('beforeend', '<style>' +
     '.ag-tabs{display:flex;gap:8px;margin-bottom:10px}.ag-tabs button{flex:1;min-height:48px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer}.ag-tabs .on{background:var(--co);border-color:var(--co);color:#fff}' +
     '.ag-ask{font-weight:700;margin:4px 0 6px}.ag-loc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ag-loc select,.ag-gl select{flex:1 1 170px;min-width:0;max-width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;padding:0 10px}' +
@@ -316,6 +366,6 @@
     '.ag-v>i{position:absolute;inset:0 auto 0 0;background:var(--co);opacity:.13}.ag-v>span{position:relative;flex:1;min-width:0}.ag-v b{display:block;font-size:16.5px;line-height:1.3}.ag-v small{display:block;font-size:13px;opacity:.75}.ag-v .ag-bad{color:#a3261a;opacity:1;font-weight:700}.ag-v em{position:relative;flex:none;font-style:normal;font-size:14px;font-weight:700;color:var(--cot)}.ag-o.on .ag-v{border-color:var(--co)}' +
     '.ag-f{flex:none;border:1.5px solid var(--line);border-radius:14px;background:var(--bg2);color:var(--ink);padding:0 12px;font-size:15px;font-weight:700;cursor:pointer}.ag-fin{background:#e6f3ea;color:#1f5a33;border-radius:14px;padding:10px 12px;font-size:17px;font-weight:700}.ag-fin small{display:block;font-weight:500;font-size:13px}.ag-need{margin:8px 0;line-height:1.45}' +
     '.ag-d summary{cursor:pointer;padding:10px 0;font-weight:700;color:var(--cot)}.ag-c{border-top:1px solid var(--line);margin-top:14px;padding-top:4px}.ag-c h3{margin:8px 0}.ag-th{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:6px}.ag-m{align-self:flex-start;max-width:85%;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:7px 11px;font-size:16px;overflow-wrap:anywhere}.ag-m b{display:block;font-size:12.5px;color:var(--mut)}.ag-m.me{align-self:flex-end;background:var(--co);border-color:var(--co);color:#fff}' +
-    '.ag-c[hidden],.ag-add[hidden]{display:none}.mx-bub.k-meal{max-width:96%;width:96%;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}.k-meal .ag-row .mx-btn{margin-top:0}body:has(#agBox) #mxFab{display:none}.k-meal .ag-v,.k-meal .ag-f{background:var(--bg);color:var(--ink)}</style>');
+    '.ag-c[hidden],.ag-add[hidden],.ag-pb[hidden],.ag-pk[hidden]{display:none}.ag-pb{align-self:flex-start;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:99px;min-height:44px;padding:0 16px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}.ag-pk{background:var(--bg2);border-radius:16px;padding:10px 12px 12px;max-height:56vh;overflow:auto}.ag-pk>.mx-btn{width:100%;margin:10px 0 0}.ag-ph{display:flex;align-items:center;justify-content:space-between;font-size:17px;margin-bottom:6px}.ag-ph button{border:0;background:none;color:var(--ink);width:44px;height:44px;margin:-6px -8px -6px 0;font-size:18px;cursor:pointer}.ag-pk .ag-tabs button{min-height:44px;font-size:16px}.ag-pf{display:flex;gap:8px}.ag-pf input{flex:1;min-width:0;background:var(--bg)}.ag-pc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.ag-pc button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;min-height:44px;padding:4px 14px;font:inherit;font-size:15px;text-align:left;cursor:pointer;max-width:100%;overflow-wrap:anywhere}.ag-pc .on{background:var(--pri);border-color:var(--pri);color:var(--prit)}.mx-bub.k-meal{max-width:96%;width:96%;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}.k-meal .ag-row .mx-btn{margin-top:0}body:has(#agBox) #mxFab{display:none}.k-meal .ag-v,.k-meal .ag-f{background:var(--bg);color:var(--ink)}</style>');
   mount();
 })();
