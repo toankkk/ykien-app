@@ -7710,9 +7710,10 @@ const MLB={mealBad:(x,ing)=>{const hay=mlLow([x,...(ing.length?ing:mlDishIng(x))
  mealAvoids:()=>mlAvoids().length,mealSet:(sl,x)=>mlSlot(sl,a=>a.some(y=>hhNorm(y)===hhNorm(x))?a:a.concat(x)),mealUnset:(sl,x)=>{const m=mlMenu();if(m&&m[sl])mlSlot(sl,a=>a.filter(y=>hhNorm(y)!==hhNorm(x)))},
  mealShop:(x,ing)=>{const F=HH(),have=F.shop.filter(s=>!s.done).map(s=>hhNorm(s.x));let n=0;ing.forEach(i=>{if(have.includes(hhNorm(i)))return;have.push(hhNorm(i));n++;hhPut('shop',{id:'sh'+uid(),x:i,for:x.slice(0,60),by:hhMe(),at:Date.now()+n})});return n}};
 window.YKC={...MLB,CLOUD,cBoot:ok=>cBoot(ok),FM:()=>FM(),JR:()=>JR(),fApply:o=>fApply(o),cP,save:()=>save(),fWatch:()=>fWatch(),render:()=>render(),pfName:()=>pfName(),fDay:()=>fDay(),cAdd:(p,d)=>cAdd(p,d),wrapFUp:f=>{const _u=fUp;fUp=f(_u)}};
-/* Người mới: chưa ghi gì trên máy (sức khỏe, việc tốt, ước mơ, nhóm nhà, họ, bạn, đồng nghiệp). Bản mẫu xem thử không tính. */
+/* Người mới: chưa ghi gì trên máy (sức khỏe, việc tốt, ước mơ, nhóm nhà, họ, bạn, đồng nghiệp). Bản mẫu xem thử không tính.
+ Thẻ "Hôm nay của bạn" ở trang chủ (cảm xúc, việc tốt có hn) cũng không tính, để người mới ghi xong vẫn còn phần hướng dẫn. */
 const ykNew=()=>{try{const s=S.self||{},F=S.fam||{},real=a=>(a||[]).some(x=>!x.demo);
- return !(Object.values(s.days||{}).some(d=>d.w||d.sl||d.wk||d.mood!=null||d.gr||d.ck||d.sm||Object.keys(d.med||{}).length)||[s.meds,s.deeds,s.goals,s.dreams].some(a=>a&&a.length)||F.fid&&!F.demo||real(CLS().list)||real(BF().list)||real(CO().teams))}catch(e){return false}};
+ return !(Object.values(s.days||{}).some(d=>d.w||d.sl||d.wk||d.gr||d.ck||d.sm||Object.keys(d.med||{}).length)||[s.meds,(s.deeds||[]).filter(x=>!x.hn),s.goals,s.dreams].some(a=>a&&a.length)||F.fid&&!F.demo||real(CLS().list)||real(BF().list)||real(CO().teams))}catch(e){return false}};
 POP['PU-75']=['Bạn thân thiết · Nhận lời mời bạn thân','Close friends · Close-friend invite'];
 POP['PU-76']=['Đồng nghiệp · Nhận lời mời vào nhóm','Colleagues · Team invitation'];
 POP['PU-77']=['Gia phả · Xem ảnh gia đình','Family tree · View family photo'];
@@ -7779,18 +7780,19 @@ const SHPU={'login':['PU-83','Tham gia Ýkiến, đăng nhập','Join or log in'
 'gpmem':['PU-136','Gia phả · Người trong họ','Family tree · Members'],
 'gppriv':['PU-137','Gia phả · Thông tin của tôi','Family tree · My details'],
 'phongcach':['PU-138','Phong cách của tôi','My style'],
-'call':['PU-139','Gọi video trong tin nhắn','Video call from chat']};
+'call':['PU-139','Gọi video trong tin nhắn','Video call from chat'],
+'homnay':['PU-142','Hôm nay của bạn · Những ngày qua','Your day · Past days']};
 Object.values(SHPU).forEach(x=>{POP[x[0]]=[x[1],x[2]]});
 /* Chỉ in số, vì tên bảng đã nằm trên tiêu đề; bấm vào thì chép cả số và tên */
 function shTag(id){id=String(id||'');const x=SHPU[id]||SHPU[id.split(':')[0]];if(!x||S.ids===false)return '';const n=x[S.lang==='vi'?1:2];return `<button class="sid" data-sid="${esc(x[0]+' · '+n)}" title="${esc(t('sid_tip'))}">${x[0]}</button>`}
-window.YK={shTag,isNew:ykNew,V,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),render:()=>render(),get view(){return view},get arg(){return arg}};
+window.YK={SF:()=>SF(),sfD:()=>sfD(),shTag,isNew:ykNew,V,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),render:()=>render(),get view(){return view},get arg(){return arg}};
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
 <script src="../mxh-api.js"></script>
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
 <script src="mon-an.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
-<link rel="stylesheet" href="giao-dien.css"><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
+<link rel="stylesheet" href="giao-dien.css"><script src="hom-nay.js"></script><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
 <script src="nut-trong.js"></script>
 </body>
 </html>
