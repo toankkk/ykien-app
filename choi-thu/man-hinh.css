@@ -184,3 +184,9 @@
 /* Khung câu hỏi kéo cao trên máy dài thì viền trên cũng dày theo: đặt chữ theo phần trăm để không nằm dưới viền */
 .doc #qinfo,.thap #qinfo{top:13%}.doc #pot,.thap #pot{top:12%}
 .doc #msg,.doc #msg.long,.thap #msg,.thap #msg.long{bottom:17.5%}
+/* Ký hiệu màn GM-xx (ky-hieu.js): chỉ là chữ in thêm ở chỗ trống, không nhận bấm */
+#h-rec::after{content:"  ·  " var(--gmb,"");font-size:29px}#loadtxt::after{content:"  " var(--gmb,"")}
+#g-info::after{content:var(--gmb,"");position:absolute;left:46px;top:100%;font-size:29px;font-weight:700;line-height:1;color:#b9c2ff}
+.pop .head::after{content:var(--gm,"");position:absolute;left:18px;top:50%;transform:translateY(-50%);font-size:30px;font-weight:700;letter-spacing:0;line-height:1;opacity:.85}
+#p-rank .sub::after,#p-board .sub::after{content:"  ·  " var(--gm,"");font-size:29px}
+.nh-bar::after{content:var(--gm,"");flex:none;font:700 11px/1 system-ui;color:#b9c2ff}

@@ -943,7 +943,7 @@ function sidList(){const vi=S.lang==='vi';return `<h2>🏷 ${t('sid_t')}</h2><p 
 <details class="box"><summary style="cursor:pointer;font-weight:700">${Object.keys(SCR).length} MH · ${Object.keys(POP).length} PU</summary>${Object.entries(SCR).map(([k,s])=>`<div class="hist"><span><b>${s[0]}</b> ${esc(s[vi?1:2])}</span>${SCR_NOARG.includes(k)?`<button class="lnk" data-go="${k}">↗</button>`:`<span class="mut" style="font-size:12px">${t('sid_need')}</span>`}</div>`).join('')}
 <p style="font-weight:700;margin-top:12px">${t('sid_pop')}</p>${Object.entries(POP).map(([c,n])=>`<div class="hist"><span><b>${c}</b> ${esc(n[vi?0:1])}</span></div>`).join('')}</details>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sid]');if(!b)return;e.stopPropagation();navigator.clipboard?.writeText(b.dataset.sid).then(()=>toast(t('sid_copied',{x:b.dataset.sid})),()=>toast(b.dataset.sid))},true);
-document.addEventListener('change',e=>{if(e.target.id==='sidToggle'){S.ids=e.target.checked;save();render()}});
+document.addEventListener('change',e=>{if(e.target.id==='sidToggle'){S.ids=e.target.checked;save();try{localStorage.setItem('yk-so',S.ids?'1':'0')}catch(x){}render()}});
 
 /* ===== Lan truyền & giữ chân ===== */
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
