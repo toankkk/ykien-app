@@ -70,7 +70,7 @@
     'Sinh nhật (người thân sẽ được nhắc)': 'Birthday (your family gets a reminder)', 'Ngày': 'Day', 'Tháng': 'Month',
     '👥 Người thân của tôi': '👥 My people', '🔔 Thông báo': '🔔 Notifications', 'Bài của tôi (gần nhất)': 'My recent posts', 'Bạn chưa đăng bài nào.': 'You have not posted yet.',
     'Tôi muốn cho': 'I want to give', 'Tôi cần': 'I need', '📋 Xem tin này': '📋 See the post',
-    'Tài khoản': 'Account', '🔑 Tạo mã khôi phục mới': '🔑 New recovery code', '🚫 Người đã chặn': '🚫 Blocked people', 'Đăng xuất': 'Log out', 'Xóa tài khoản': 'Delete account',
+    'Trang trí theo ý tôi': 'Decorate it my way', 'Tài khoản': 'Account', '🔑 Tạo mã khôi phục mới': '🔑 New recovery code', '🚫 Người đã chặn': '🚫 Blocked people', 'Đăng xuất': 'Log out', 'Xóa tài khoản': 'Delete account',
     'Đăng xuất khỏi Ýkiến trên máy này?': 'Log out of Ýkiến on this device?', 'Đã đổi ảnh đại diện': 'Profile photo updated',
     'Chưa chặn ai.': 'You have not blocked anyone.', 'Bỏ chặn': 'Unblock', 'Đã bỏ chặn': 'Unblocked',
     'Xóa vĩnh viễn tài khoản cùng mọi bài đăng, bình luận, tin nhắn, kết nối và ảnh của bạn. Không lấy lại được.': 'Permanently delete your account with all your posts, comments, messages, connections and photos. This cannot be undone.',
@@ -126,7 +126,12 @@
   function src(u) { return u && u.indexOf('/v1/') === 0 ? A.base + u : u; }
   var PAL = ['#ff7a59', '#2f7a4a', '#b23a2c', '#8a5a12', '#2563a6', '#7b4bd1', '#0f7b8a', '#c2410c'];
   function col(u) { var s = (u && u.id) || 'x', h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return PAL[Math.abs(h) % PAL.length]; }
+  /* Khung ảnh đại diện do từng người chọn (phong-cach.js) */
   function av(u, size) {
+    var f = u && u.frame && window.PHONGCACH && window.PHONGCACH.frame(u.frame);
+    return f ? '<span class="mx-fr">' + avIn(u, size) + '<i style="background-image:' + esc(f) + '"></i></span>' : avIn(u, size);
+  }
+  function avIn(u, size) {
     size = size || 40;
     var st = 'width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.42) + 'px';
     if (u && u.avatar) return '<img class="mx-av" src="' + esc(src(u.avatar)) + '" style="' + st + '" alt="">';
@@ -320,7 +325,7 @@
   async function refreshMe() {
     if (!A.token()) { document.documentElement.classList.remove('mx-elder'); me = null; todayD = null; counts = { n: 0, m: 0, i: 0 }; paintBadges(); paintToday(); return; }
     try {
-      var fam0 = famN(); me = await A.get('/me'); A.setUser(me.user); document.documentElement.classList.toggle('mx-elder', !!me.elder); if ((fam0 > 0) !== (famN() > 0) && Y.view === 'home') Y.render();
+      var fam0 = famN(); me = await A.get('/me'); A.setUser(me.user); window.MXH.me = me; if (window.PHONGCACH) window.PHONGCACH.fromServer(me); document.documentElement.classList.toggle('mx-elder', !!me.elder); if ((fam0 > 0) !== (famN() > 0) && Y.view === 'home') Y.render();
       counts = { n: me.unreadNotifs, m: me.unreadMessages + (me.unreadGroups || 0), i: me.pendingInvites };
       /* Lời chào ở trang chủ dùng tên thật thay cho tên mẫu */
       var su = Y.S && Y.S.user;
@@ -679,9 +684,11 @@
       } else {
         acts = '<p class="mx-lbl">' + L('Kết nối và xếp vào vòng') + '</p>' + circleChips('iv', 'family', { noSelf: true, noWorld: true }) + '<button class="mx-btn" data-mxinv>' + L('Gửi lời mời kết nối') + '</button>';
       }
-      b.innerHTML = '<div class="mx-center">' + av(r.user, 84) + '<h3>' + esc(r.user.name) + '</h3>' + (rel && rel.circle ? ctag(rel.circle) : '') + (r.bio ? '<p>' + esc(r.bio) + '</p>' : '') + '</div>' + acts +
+      var st = r.style || {}, PC = window.PHONGCACH;
+      b.innerHTML = '<div class="mx-center">' + (PC ? PC.band(r.user, st) : av(r.user, 84)) + '<h3>' + esc(r.user.name) + '</h3>' + (rel && rel.circle ? ctag(rel.circle) : '') + (r.bio ? '<p>' + esc(r.bio) + '</p>' : '') + '</div>' + acts +
         '<h4 class="mx-h4">' + L('Bài bạn được xem') + '</h4>' + (r.posts.length ? r.posts.map(postHtml).join('') : '<p class="mx-mut">' + L('Chưa có bài nào bạn được xem.') + '</p>') +
         '<button class="mx-lnk danger" data-mxblock>🚫 ' + L('Chặn người này') + '</button>';
+      if (PC) PC.dress(b, st);
       var q = function (s) { return $(s, b); };
       if (q('[data-mxmsg]')) q('[data-mxmsg]').onclick = function () { openThread(uid); };
       if (q('[data-mxchal]')) q('[data-mxchal]').onclick = function () { sendChallenge(uid, r.user.name, this); };
@@ -703,8 +710,8 @@
       var bd = (me.birthday || '').split('-'), bm = +bd[0] || 0, bdd = +bd[1] || 0, i, dOpt = '<option value="">' + L('Ngày') + '</option>', mOpt = '<option value="">' + L('Tháng') + '</option>';
       for (i = 1; i <= 31; i++) dOpt += '<option' + (i === bdd ? ' selected' : '') + '>' + i + '</option>';
       for (i = 1; i <= 12; i++) mOpt += '<option' + (i === bm ? ' selected' : '') + '>' + i + '</option>';
-      b.innerHTML = '<div class="mx-center"><label class="mx-avedit">' + av(me.user, 96) + '<span>📷 ' + L('Đổi ảnh') + '</span><input type="file" accept="image/*" id="mxAv" hidden></label>' +
-        '<p class="mx-mut mx-small">' + L('Tên đăng nhập: {x}', { x: esc(me.user.username || '') }) + '</p></div>' +
+      b.innerHTML = '<div class="mx-center"><label class="mx-avedit">' + av(window.PHONGCACH ? Object.assign({}, me.user, { frame: window.PHONGCACH.mine().frame }) : me.user, 96) + '<span>📷 ' + L('Đổi ảnh') + '</span><input type="file" accept="image/*" id="mxAv" hidden></label>' +
+        '<p class="mx-mut mx-small">' + L('Tên đăng nhập: {x}', { x: esc(me.user.username || '') }) + '</p>' + (window.PHONGCACH ? '<button class="mx-btn ghost sm" data-pc-open>🎨 ' + L('Trang trí theo ý tôi') + '</button>' : '') + '</div>' +
         '<form class="mx-form" id="mxMe"><label>' + L('Tên hiển thị') + '<input name="name" maxlength="40" value="' + esc(me.user.name) + '"></label>' +
         '<label>' + L('Đôi dòng về bạn') + '<textarea name="bio" maxlength="300" rows="2" placeholder="' + esc(L('Ví dụ: Thích nấu ăn, mê đố vui')) + '">' + esc(me.bio) + '</textarea></label>' +
         '<label>' + L('Sinh nhật (người thân sẽ được nhắc)') + '<span class="mx-bday"><select name="bd" aria-label="' + esc(L('Ngày')) + '">' + dOpt + '</select><select name="bm" aria-label="' + esc(L('Tháng')) + '">' + mOpt + '</select></span></label>' +
