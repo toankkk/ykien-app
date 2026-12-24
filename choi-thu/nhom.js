@@ -548,7 +548,7 @@
   }
   function mark(a, v) { el.querySelectorAll('[data-nh=' + a + ']').forEach(function (x) { x.classList.toggle('on', x.dataset.v === v); }); }
 
-  var N = window.NHOM = { active: false, open: intro, G: G, icon: icon,
+  var N = window.NHOM = { active: false, get game() { return st ? st.game : lastG; }, open: intro, G: G, icon: icon,
     /* Mở khung cho màn khác: x = {act(a, v, nút), back() trả true nếu đã tự xử lý, closed(), submit(form)} */
     screen: function (x) {
       if (el) close(); ext = x; N.active = true; frame();
