@@ -11,6 +11,7 @@
 <meta property="og:image" content="https://toankkk.github.io/ykien-app/choi-thu/moi/ykien.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#140c40">
+<script src="ngon-ngu.js" data-dom></script>
 <script src="nen.js"></script>
 <script src="icon.js"></script>
 <meta name="mobile-web-app-capable" content="yes">
@@ -658,7 +659,7 @@ return{op,sync,on,linked};
 window.nvdWallet=()=>WAL.sync();
 function myFace(){return W.photo?`<img src="${W.photo}" alt="">`:face(W.color||COLORS[0],false)}
 function renderMe(){const n=document.querySelector('#s-lobby .namepill');if(n)n.textContent=W.name;if(DB){$('h-av').innerHTML=myFace();$('g-av').innerHTML=myFace()}$('h-avring').src=`img/${AMBC[W.amb].img}.webp`;$('g-avring').src=`img/${AMBC[W.amb].img}.webp`;const b=$('shop-badge');if(b){const g=W.gift!==new Date().toLocaleDateString('sv');b.textContent=g?'1':'';b.style.display=g?'':'none'}}
-function renderW(){renderMe();NVDX.dot();$('wgold').textContent=W.gold.toLocaleString('vi-VN');$('wh50').textContent=W.h50;$('wsave').textContent=W.save;$('wbest').textContent=W.best;$('wgames').textContent=W.games}
+function renderW(){renderMe();NVDX.dot();$('wgold').textContent=W.gold.toLocaleString(NGU.loc);$('wh50').textContent=W.h50;$('wsave').textContent=W.save;$('wbest').textContent=W.best;$('wgames').textContent=W.games}
 function show(id){
  for(const s of document.querySelectorAll('.layer'))s.classList.toggle('on',s.id===id);
  document.body.classList.remove('home','game','load');document.body.classList.add(id==='s-game'?'game':id==='s-load'?'load':'home');
@@ -674,7 +675,8 @@ function face(color,isBot){
 async function boot(){
  loadW();renderW();WAL.sync();
  try{
-  const r=await fetch('questions.json');const len=+r.headers.get('content-length')||830000;
+  /* Bộ câu theo ngôn ngữ: tiếng Anh có bộ riêng (questions-en.json), không có mục Thời sự */
+  const r=await fetch(NGU.get()==='en'?'questions-en.json':'questions.json');const len=+r.headers.get('content-length')||830000;
   const rd=r.body.getReader();const parts=[];let got=0;
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
    const pc=Math.min(100,Math.round(got*100/len));$('pfill').style.clipPath=`inset(0 ${100-pc}% 0 0)`;$('loadtxt').textContent=`Đang tải bộ câu hỏi… ${pc}%`}
@@ -1236,7 +1238,7 @@ function local(){
  list.forEach((x,i)=>x.rank=i+1);
  return{list,me,total:list.length,real:false};
 }
-const row=(x,t)=>{const i=x.rank-1;return`<div class="er t${i<3?' top':''}"><span class="rk" style="background-image:url(img/${i<3?'r'+(i+1):'rn'}.webp)">${i<3?'':x.rank}</span><span class="av">${face(x.color,!!x.bot)}</span><span class="nm">${esc(x.name)}</span>${t===2?`<span class="hrt${x.mate?'':' off'}"><img src="img/heart.webp" alt=""></span><span class="pt mate">${x.mate?esc(x.mate):'…'}</span>`:''}<span class="sc">${x.score.toLocaleString('vi-VN')}</span><span class="tm"><img src="img/time.webp" alt="Tổng thời gian">${mmss(x.time)}</span></div>`};
+const row=(x,t)=>{const i=x.rank-1;return`<div class="er t${i<3?' top':''}"><span class="rk" style="background-image:url(img/${i<3?'r'+(i+1):'rn'}.webp)">${i<3?'':x.rank}</span><span class="av">${face(x.color,!!x.bot)}</span><span class="nm">${esc(x.name)}</span>${t===2?`<span class="hrt${x.mate?'':' off'}"><img src="img/heart.webp" alt=""></span><span class="pt mate">${x.mate?esc(x.mate):'…'}</span>`:''}<span class="sc">${x.score.toLocaleString(NGU.loc)}</span><span class="tm"><img src="img/time.webp" alt="Tổng thời gian">${mmss(x.time)}</span></div>`};
 async function open(t,p){
  if(t!=null)type=t;if(p!=null)per=p;
  const k=keys();$('bp2').textContent='Tuần '+k.wk;$('bp3').textContent='Tháng '+k.mo;
@@ -1306,7 +1308,7 @@ const ATTN=['Đồng ý','Màu xanh','Số 7','Không biết'];
 const CI=[10,15,20,25,30,40,50]; // thưởng điểm danh ngày 1..7 (ngày 7 kèm 1 Cứu mạng)
 const LV=[[90,'Kim cương',1.5],[80,'Vàng',1.25],[60,'Bạc',1.1],[40,'Mới',1],[0,'Bị hạn chế',.5]];
 const level=s=>LV.find(l=>s>=l[0]);
-const num=n=>n.toLocaleString('vi-VN');
+const num=n=>n.toLocaleString(NGU.loc);
 const gimg='<img src="img/gold.webp" alt="vàng">';
 let V,tab='sv',cur=null,mj=null,mjT=null,flash='';
 
@@ -1548,7 +1550,6 @@ const YKTEN={h:'Ýkiến · Trang chủ',cn:'Ýkiến · Cho & nhận',p:'Ýki�
 function ykNav(fr,k){try{const w=fr.contentWindow,d=w.document;if(!d||!d.body||typeof w.go!=='function')return false;
  const x=d.createElement('button');x.style.display='none';YKMAP[k].split(' ').forEach(t=>{const i=t.indexOf('=');i<0?x.setAttribute(t,''):x.setAttribute(t.slice(0,i),t.slice(i+2,-1))});
  d.body.appendChild(x);x.click();x.remove();return true}catch(e){return false}}
-function ykPrep(fr){try{if(localStorage.getItem('nvd-yklang'))return;const el=fr.contentWindow.document.getElementById('langSel');if(el&&el.value!=='vi'){el.value='vi';el.dispatchEvent(new Event('change',{bubbles:true}))}localStorage.setItem('nvd-yklang','1')}catch(e){}}
 function top(){const g=cur,p=g.play[0],n=qleft(g.k);return `<span class="rdot" style="background:${g.c}"></span><b class="t">${g.n}</b>
  <button class="rtb g" data-rplay="${p.id}" title="${esc(p.t+': '+p.s)}">▶ CHƠI ĐỐ</button>
  <button class="rtb y" data-rmore>🎁 Nhiệm vụ${n?` <i>${n}</i>`:''}</button><button class="rtb" data-rfull title="Mở Ýkiến toàn màn hình" aria-label="Mở to">⤢</button>`}
@@ -1564,7 +1565,7 @@ function info(){return ''}
 function open(){qbadge();const ri=$('r-info');
  if(!frame){ri.innerHTML=`<div id="r-top"></div><div id="r-yk"><iframe title="Ýkiến" allow="camera; microphone; autoplay; fullscreen" src="${YKSRC}"></iframe><div id="r-load" class="t">Đang mở Ýkiến…</div></div><div id="r-more" hidden></div>`;
   frame=ri.querySelector('iframe');setK();addEventListener('resize',()=>setTimeout(setK,50));
-  frame.addEventListener('load',()=>{ready=true;ykPrep(frame);try{const d=frame.contentWindow.document,st=d.createElement('style');st.textContent='#mxFab,.app>header,.rband{display:none!important}.app,nav,#adbar{max-width:none!important}.app{box-shadow:none!important}';d.head.appendChild(st)}catch(e){}ykNav(frame,cur.k);watch(frame);navGrab(frame);const l=$('r-load');if(l)l.remove()})}
+  frame.addEventListener('load',()=>{ready=true;try{const d=frame.contentWindow.document,st=d.createElement('style');st.textContent='#mxFab,.app>header,.rband{display:none!important}.app,nav,#adbar{max-width:none!important}.app{box-shadow:none!important}';d.head.appendChild(st)}catch(e){}ykNav(frame,cur.k);watch(frame);navGrab(frame);const l=$('r-load');if(l)l.remove()})}
  paint()}
 function pick(k){cur=RINGS.find(g=>g.k===k)||cur;paint();if(ready)ykNav(frame,k);full()}
 /* Mở to: nav = số thứ tự nút ở thanh dưới Ýkiến (để mở cả nút "Thêm"); không có thì mở đúng vòng đang chọn */
@@ -1599,7 +1600,7 @@ function full(nav){if(fullEl)return;nativeOri(true);const o=document.createEleme
  let ten=home?YKTEN.h:'';const nm=()=>{const g=cur;o.querySelector('.dot').style.display=atHome?'none':'';o.querySelector('.dot').style.background=g.c;o.querySelector('.nm').textContent=atHome?ten:g.n};nm();
  o.addEventListener('click',e=>{const b=e.target.closest('[data-mxo]');if(!b)return;e.stopPropagation();try{f.contentWindow.MXH.open(b.dataset.mxo)}catch(x){}});
  mxBar(o,window.MXHCOUNTS);
- f.addEventListener('load',()=>{ykPrep(f);try{const d=f.contentWindow.document,st=d.createElement('style');st.textContent=YKWIDE;d.head.appendChild(st);try{f.contentWindow.ykWide&&f.contentWindow.ykWide(true)}catch(e){}
+ f.addEventListener('load',()=>{try{const d=f.contentWindow.document,st=d.createElement('style');st.textContent=YKWIDE;d.head.appendChild(st);try{f.contentWindow.ykWide&&f.contentWindow.ykWide(true)}catch(e){}
   new MutationObserver(()=>{const r=d.documentElement.dataset.ring,rk=YKBACK[r];ten=YKTEN[r]||'';atHome=!!ten;if(rk&&rk!==cur.k)cur=RINGS.find(g=>g.k===rk)||cur;nm()}).observe(d.documentElement,{attributes:true,attributeFilter:['data-ring']})}catch(e){}
   if(home){if(fullEl&&fullEl.mxOpen){const k2=[].concat(fullEl.mxOpen);fullEl.mxOpen=null;setTimeout(()=>{try{f.contentWindow.MXH.open(...k2)}catch(e){}},400)}return}
   if(nav!=null){try{const b=f.contentWindow.document.querySelectorAll('#nav button')[nav];if(b){b.click();return}}catch(e){}}ykNav(f,k)});
@@ -1630,7 +1631,7 @@ function socialStart(){if(window.NHOM&&NHOM.active)return;
 function mxOpen(...a){if(fullEl){try{fullEl.querySelector('iframe').contentWindow.MXH.open(...a)}catch(e){}return}full('home');if(fullEl)fullEl.mxOpen=a}
 function shareResult(){const ttl=($('r-ttl').textContent||'').trim(),m=$('r-me'),pt=(m&&m.querySelector('.pt')||{}).textContent||'',sc=(m&&m.querySelector('.sc')||{}).textContent||'0';
  const t1=ttl.toLowerCase().replace(/^bạn /,'mình ').replace(/^phòng kết thúc$/,'');closePops();
- mxOpen('compose',{kind:'game',circle:'family',text:`🎮 Mình vừa chơi Nhanh và Đúng${t1?': '+t1:''}${pt?', '+pt:''}, nhận ${sc} vàng. Cả nhà vào đố vui cùng mình nhé!`})}
+ mxOpen('compose',{kind:'game',circle:'family',text:NGU.tr(`🎮 Mình vừa chơi Nhanh và Đúng${t1?': '+t1:''}${pt?', '+pt:''}, nhận ${sc} vàng. Cả nhà vào đố vui cùng mình nhé!`)})}
 $('s3').textContent='📣 Khoe lên bảng tin';$('s3').onclick=shareResult;window.socialStart=socialStart;window.mxOpen=mxOpen;
 addEventListener('popstate',()=>{if(fullEl)fullClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fullEl){e.stopImmediatePropagation();history.state&&history.state.ykfull?history.back():fullClose()}},true);
@@ -1661,7 +1662,7 @@ function chal(seed,from,name){let h=1779033703;for(const ch of String(seed))h=Ma
 /* Làm xong thử thách: gửi số câu đúng vào tin nhắn cho người thách (cần đăng nhập cùng tài khoản Ýkiến) */
 window.chalDone=async(c,ok,n)=>{const A=window.MXHAPI;if(!c.from||!A)return;
  if(!A.token()){toast('Đăng nhập Ýkiến để gửi kết quả cho '+c.name);return}
- try{await A.post('/messages/'+c.from,{text:`🎮 Mình làm xong thử thách 5 câu của ${c.name}: đúng ${ok}/${n} câu! Thách lại mình đi 😄`});toast('Đã gửi kết quả cho '+c.name)}catch(e){toast(e.message)}};
+ try{await A.post('/messages/'+c.from,{text:NGU.tr(`🎮 Mình làm xong thử thách 5 câu của ${c.name}: đúng ${ok}/${n} câu! Thách lại mình đi 😄`)});toast('Đã gửi kết quả cho '+c.name)}catch(e){toast(e.message)}};
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-ring],[data-rplay],[data-qopen],[data-qget],[data-rmore],[data-rfull],#b-ring');if(!b)return;
  if(b.dataset.rmore!=null){moreOn=!moreOn;const m=$('r-more');m.hidden=!moreOn;if(moreOn){m.innerHTML=more();m.scrollTop=0}return}
@@ -1690,7 +1691,7 @@ const AMBIMG=['av-normal','av-earth','av-sun','av-galaxy','av-universe'];
 const FEE=100,TOP=10,HR=36e5,MIN=6e4;
 const QN=['Minh Thư','Tuấn Kiệt','Bảo Ngọc','Hoàng Long','Thu Hà','Quốc Anh','Mai Chi','Đức Huy','Khánh Linh','Gia Bảo','Ngọc Ánh','Thanh Tùng','Phương Thảo','Hải Đăng','Lan Anh','Trung Kiên','Hồng Nhung','Văn Nam','Thùy Dung','Anh Khoa','Diệu Linh','Minh Quân','Yến Nhi','Công Vinh'];
 const THEMES=[['Đố vui Lịch sử Việt Nam','LICH_SU'],['Vòng quanh thế giới','DIA_LY, DU LICH'],['Âm nhạc và phim ảnh','AM_NHAC, PHIM'],['Khoa học quanh ta','KHOA_HOC TU NHIEN'],['Thể thao 24h','THE_THAO'],['Văn học Việt Nam','VAN_HOC, NGHE THUAT'],['English Quiz','TIENG_ANH'],['Toán vui mỗi ngày','TOAN_HOC'],['Văn hoá, phong tục','VAN_HOA, XA HOI']];
-const num=n=>n.toLocaleString('vi-VN');
+const num=n=>n.toLocaleString(NGU.loc);
 const gimg='<img src="img/gold.webp" alt="vàng">';
 const LT='ABCD';
 const THUMB=c=>`<svg viewBox="0 0 92 84" aria-hidden="true"><rect x="6" y="6" width="46" height="38" rx="10" fill="${c}"/><path d="M16 44l-4 12 14-12" fill="${c}"/><text x="29" y="36" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">Q</text><rect x="40" y="34" width="46" height="38" rx="10" fill="#ff5d6c"/><path d="M76 72l4 10-14-10" fill="#ff5d6c"/><text x="63" y="63" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">A</text></svg>`;
@@ -1710,7 +1711,7 @@ const secs=q=>q.qs.reduce((a,x)=>a+x.s*10,0);
 const mmss=ms=>{const s=Math.round(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function dur(ms){ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/HR),m=d||h?Math.floor(ms%HR/MIN):Math.ceil(ms%HR/MIN);
  return d?`${d} ngày ${h} giờ`:h?`${h} giờ ${m} phút`:`${Math.max(1,m)} phút`}
-const when=t=>{const d=new Date(t);return d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' '+d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})};
+const when=t=>{const d=new Date(t);return d.toLocaleTimeString(NGU.loc,{hour:'2-digit',minute:'2-digit'})+' '+d.toLocaleDateString(NGU.loc,{day:'2-digit',month:'2-digit'})};
 const fromDB=q=>({c:q[1].replace(/\s*;\s*/g,' ').trim(),a:[...q[2]],r:q[4],s:Math.max(1,Math.min(5,q[3]||1))});
 function mail(m){S.mail.unshift({t:now(),m,read:false});S.mail=S.mail.slice(0,30)}
 
@@ -1908,7 +1909,7 @@ const ITEMS=[['h1','Trợ giúp 50/50','Loại 2 đáp án sai trong 1 câu.',['
  ['c3','Combo tân thủ','3 lượt 50/50 và 3 lượt Cứu mạng.',['i5050','isave'],130,3,3]];
 const PACKS=[[10000,200],[20000,450],[50000,1200],[100000,2600],[200000,5500],[500000,15000]];
 const PAYS=['Ví MoMo','ZaloPay','VNPay (QR ngân hàng)','Thẻ ATM / Visa'];
-const num=n=>n.toLocaleString('vi-VN'),gimg='<img src="img/gold.webp" alt="vàng">';
+const num=n=>n.toLocaleString(NGU.loc),gimg='<img src="img/gold.webp" alt="vàng">';
 let tab='item',view=null,flash='';
 const today=()=>new Date().toLocaleDateString('sv');
 function open(t){if(t)tab=t;view=null;render();openPopEl('p-shop')}
@@ -1955,7 +1956,7 @@ return {open,render};
 
 /* ===== THÔNG TIN NGƯỜI CHƠI (ảnh thiết kế _demo/Profile_user.png; máy chủ cũ: userGameInfo: correctAnswer, errorAnswer, ambassadorLevel, avatar, đổi tên 6-20 ký tự) ===== */
 const PROF=(()=>{
-const num=n=>n.toLocaleString('vi-VN');
+const num=n=>n.toLocaleString(NGU.loc);
 let edit=false,flash='';
 function open(){edit=false;render();openPopEl('p-prof')}
 function render(){const a=AMBC[W.amb],n=W.amb<4?AMBC[W.amb+1]:null;
@@ -1974,7 +1975,7 @@ function render(){const a=AMBC[W.amb],n=W.amb<4?AMBC[W.amb+1]:null;
  <div class="vsec" style="margin-top:16px"><h4>Ảnh đại diện</h4><div class="hchips" style="align-items:center"><button class="hsm" data-pf="photo">📷 Chọn ảnh từ máy</button>${W.photo?'<button class="hsm r" data-pf="nophoto">Bỏ ảnh</button>':''}<span class="ptext" style="font-size:24px;color:#a9b4ff">hoặc chọn màu:</span>${COLORS.map(c=>`<button class="pfc${!W.photo&&W.color===c?' on':''}" data-pf="color" data-i="${c}" style="background:${c}" aria-label="Màu ${c}"></button>`).join('')}</div>
  <div class="ptext" style="font-size:23px;color:#a9b4ff;margin-top:8px">Ảnh, tên và số liệu chỉ lưu trên máy này (bản thử). Khi nối máy chủ, ảnh sẽ lưu vào tài khoản (uploadAvatar).</div></div>`;
  $('f-cnt').scrollTop=0}
-const short=n=>n>=1000?(n/1000).toLocaleString('vi-VN',{maximumFractionDigits:1})+'K':String(n);
+const short=n=>n>=1000?(n/1000).toLocaleString(NGU.loc,{maximumFractionDigits:1})+'K':String(n);
 const rows=l=>l.map(([k,v])=>`<div class="pfrow"><span>+ ${k}:</span><b>${v}</b></div>`).join('');
 function pickPhoto(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
  inp.onchange=()=>{const f=inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=200;const s=Math.min(img.width,img.height);
@@ -2003,7 +2004,7 @@ return {open,render};
 const SANG=(()=>{
 const NAMES=['Minh Thư','Tuấn Kiệt','Bảo Ngọc','Hoàng Long','Thu Hà','Quốc Anh','Mai Chi','Đức Huy','Khánh Linh','Gia Bảo','Ngọc Ánh','Thanh Tùng','Phương Thảo','Hải Đăng','Lan Anh','Trung Kiên'];
 const RN=['Cùng nhau sáng tạo','Đố vui cuối tuần','Ai hiểu biết nhất?','Góp câu đố hay','Phòng đố mẹo','Thử tài kiến thức','Hội mê câu đố','Câu hỏi của tụi mình'];
-const LT='ABCD',num=n=>n.toLocaleString('vi-VN'),gimg='<img src="img/gold.webp" alt="vàng">';
+const LT='ABCD',num=n=>n.toLocaleString(NGU.loc),gimg='<img src="img/gold.webp" alt="vàng">';
 const REWARDS=[0,50,100,200,500];
 let rooms=[],room=null,view=null,flash='',tmr=null,seq=rnd(8),cd=0;
 const today=()=>new Date().toLocaleDateString('sv');
@@ -2122,7 +2123,7 @@ const KEY='nvd-sukien',MIN=6e4,HR=36e5,FEE=2000,LIKE_STEP=10,LIKE_GOLD=20,AD_GOL
 const NAMES=['Minh Thư','Tuấn Kiệt','Bảo Ngọc','Hoàng Long','Thu Hà','Quốc Anh','Mai Chi','Đức Huy','Khánh Linh','Gia Bảo','Ngọc Ánh','Thanh Tùng','Phương Thảo','Hải Đăng','Lan Anh','Trung Kiên','Hồng Nhung','Văn Nam','Thùy Dung','Anh Khoa','Diệu Linh','Minh Quân','Yến Nhi','Công Vinh','Bích Ngọc','Quang Huy','Thảo Vy','Đăng Khoa'];
 const IDEAS=['Khai trương cửa hàng','Mừng sinh nhật','Kỷ niệm ngày cưới','Chào năm mới','Mừng tân gia','Tri ân khách hàng'];
 const WORDS=['QUÊ HƯƠNG','ĐOÀN KẾT','SINH NHẬT','KHAI TRƯƠNG','HẠNH PHÚC','BÌNH MINH','GIA ĐÌNH','TRUNG THU'];
-const LT='ABCD',num=n=>n.toLocaleString('vi-VN'),gimg='<img src="img/gold.webp" alt="vàng">';
+const LT='ABCD',num=n=>n.toLocaleString(NGU.loc),gimg='<img src="img/gold.webp" alt="vàng">';
 const TYPES=[['text','Chữ'],['vtv','Vua tiếng Việt'],['img','Ảnh tự vẽ']];
 let S,tab='all',view=null,flash='',tmr=null,q='';
 const now=()=>Date.now()+S.off;
@@ -2133,8 +2134,8 @@ const byId=id=>S.evs.find(e=>e.id===id);
 const ok=e=>e.mine?now()>=e.approveAt:true;
 const st=e=>!ok(e)?'wait':now()<e.start?'soon':now()>=e.end?'end':'live';
 const dayEnd=t=>{const d=new Date(t);d.setHours(23,59,0,0);return d.getTime()};
-const hm=t=>new Date(t).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
-const when=t=>hm(t)+' '+new Date(t).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'});
+const hm=t=>new Date(t).toLocaleTimeString(NGU.loc,{hour:'2-digit',minute:'2-digit'});
+const when=t=>hm(t)+' '+new Date(t).toLocaleDateString(NGU.loc,{day:'2-digit',month:'2-digit'});
 function dur(ms){ms=Math.max(0,ms);const h=Math.floor(ms/HR),m=Math.ceil(ms%HR/MIN);return h?`${h} giờ ${m} phút`:`${Math.max(1,m)} phút`}
 function mail(m){S.mail.unshift({t:now(),m,read:false});S.mail=S.mail.slice(0,40)}
 function shuffleWord(w){const a=[...w.replace(/\s+/g,'')];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a.join(' ')}
@@ -2285,7 +2286,7 @@ function joinedView(){const es=S.evs.filter(e=>e.me&&!e.me.hidden).sort((a,b)=>b
  return (es.length?es.map(row).join(''):'<div class="ptext t">Bạn chưa tham gia sự kiện nào.</div>')+
  (ml?`<div class="vsec" style="margin-top:16px"><h4>Thông báo</h4>${ml}</div>`:'')+
  `<div class="vsec"><h4>Kho câu hỏi đã lưu (${S.saved.length})</h4>${S.saved.length?S.saved.map(x=>`<div class="hmail t"><span>${esc(x.ev)}</span>${esc(x.c)}${x.mix?' · '+esc(x.mix):''}</div>`).join(''):'<div class="ptext" style="font-size:26px">Bấm “Lưu vào kho câu hỏi” sau khi trả lời để giữ lại câu hay.</div>'}</div>`+clock}
-function shareTxt(e){return `Mời bạn tham gia sự kiện “${e.name}” trên Nhanh và Đúng 2026, thưởng ${num(e.reward)} vàng cho ${e.win} người nhanh nhất, lúc ${when(e.start)}.`}
+function shareTxt(e){return NGU.tr(`Mời bạn tham gia sự kiện “${e.name}” trên Nhanh và Đúng 2026, thưởng ${num(e.reward)} vàng cho ${e.win} người nhanh nhất, lúc ${when(e.start)}.`)}
 function doShare(e,where){const url='https://toankkk.github.io/ykien-app/choi-thu/moi/nhanh-va-dung.html',txt=shareTxt(e);
  if(where==='fb'){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)+'&quote='+encodeURIComponent(txt),'_blank','noopener');return}
  if(navigator.share){navigator.share({title:e.name,text:txt,url}).catch(()=>{});return}

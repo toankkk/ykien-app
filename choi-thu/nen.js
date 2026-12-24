@@ -7,7 +7,7 @@
   function put() {
     var d = document.documentElement; d.dataset.theme = cur === 'toi' ? 'dark' : 'light';
     document.querySelectorAll('[data-nen]').forEach(function (b) { var on = b.dataset.nen === cur; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-    document.querySelectorAll('[data-nendoi]').forEach(function (b) { if (window.YKICON) b.innerHTML = window.YKICON(cur === 'toi' ? 'sun' : 'moon'); else b.textContent = cur === 'toi' ? '☀️' : '🌙'; var s = cur === 'toi' ? 'Đổi sang nền sáng' : 'Đổi sang nền tối'; b.title = s; b.setAttribute('aria-label', s); });
+    document.querySelectorAll('[data-nendoi]').forEach(function (b) { if (window.YKICON) b.innerHTML = window.YKICON(cur === 'toi' ? 'sun' : 'moon'); else b.textContent = cur === 'toi' ? '☀️' : '🌙'; var s = cur === 'toi' ? 'Đổi sang nền sáng' : 'Đổi sang nền tối'; if (window.NGU) s = NGU.tr(s); b.title = s; b.setAttribute('aria-label', s); });
   }
   function apply(v) { cur = v === 'toi' ? 'toi' : 'sang'; put(); }
   function set(v) {

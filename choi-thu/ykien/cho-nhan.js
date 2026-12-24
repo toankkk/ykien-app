@@ -90,10 +90,7 @@
   var SAFE = '🛡️ Hẹn ở nơi đông người, lần đầu nên có người nhà đi cùng. Không chuyển tiền, không đặt cọc cho ai.';
 
   /* ------------------------------------------------------------ nơi ở (dùng chung với "Ăn gì hôm nay") */
-  function place() { var n = localStorage.getItem('ag-loc'); return M.places.some(function (p) { return p.n === n; }) ? n : ''; }
-  function placeOpts(sel, first) {
-    return '<option value="">' + esc(L(first)) + '</option>' + M.places.map(function (p) { return '<option' + (p.n === sel ? ' selected' : '') + '>' + esc(p.n) + '</option>'; }).join('');
-  }
+  function place() { var n = localStorage.getItem('ag-loc'); return NOIO.has(n) ? n : ''; }
   /* Vị trí ước chừng: làm tròn 2 số lẻ (khoảng 1 km) ngay trên máy, vị trí chính xác không rời khỏi điện thoại.
      Lưu kèm tên tỉnh, thành; người dùng chọn tỉnh, thành khác trong danh sách thì vị trí này thôi dùng. */
   function here() {
@@ -106,8 +103,7 @@
     function no() { if (!quiet) toast(L('Máy chưa cho dùng vị trí, bạn chọn trong danh sách nhé')); if (fail) fail(); }
     if (!navigator.geolocation) return no();
     navigator.geolocation.getCurrentPosition(function (g) {
-      var la = g.coords.latitude, k = Math.cos(la * Math.PI / 180), best = null, bd = 1e9;
-      M.places.forEach(function (p) { var d = Math.pow(p.la - la, 2) + Math.pow((p.lo - g.coords.longitude) * k, 2); if (d < bd) { bd = d; best = p.n; } });
+      var la = g.coords.latitude, best = NOIO.near(la, g.coords.longitude);
       var h = { n: best, la: r2(la), lo: r2(g.coords.longitude), t: Date.now() };
       localStorage.setItem('ag-loc', best); localStorage.setItem('cn-pos', JSON.stringify(h)); topAt = 0; done(best, h); loadTop();
     }, no, { timeout: 10000, maximumAge: 36e5 });
@@ -117,7 +113,7 @@
   if (here() && !fresh(here()) && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(function (s) { if (s.state === 'granted') locate(function () {}, null, true); }).catch(function () {});
   /* Ô "Ở đâu?" của form đăng: d.area, d.la, d.lo; d.noPos = người dùng đã bỏ vị trí. */
   function posHtml(d, first) {
-    return '<label>' + L('Ở đâu?') + '<select name="area">' + placeOpts(d.area, first) + '</select></label><div class="cn-pos"></div><p class="mx-mut mx-small">' + L('🔒 Người xem chỉ thấy cách họ khoảng bao nhiêu km. App chỉ lưu vị trí ước chừng trong khoảng 1 km, không lưu số nhà.') + '</p>';
+    return '<label>' + L('Ở đâu?') + NOIO.field('name="area"', d.area, L(first)) + '</label><div class="cn-pos"></div><p class="mx-mut mx-small">' + L('🔒 Người xem chỉ thấy cách họ khoảng bao nhiêu km. App chỉ lưu vị trí ước chừng trong khoảng 1 km, không lưu số nhà.') + '</p>';
   }
   function hasPos(d) { return typeof d.la === 'number' || !!d.pos; }
   function bindPos(f, d) {
@@ -132,7 +128,7 @@
       };
     }
     function drop() { delete d.la; delete d.lo; d.pos = false; }
-    function set(n, h) { d.area = n; d.la = h.la; d.lo = h.lo; d.pos = true; d.noPos = false; if (f.isConnected) { f.area.value = n; draw(); } }
+    function set(n, h) { d.area = n; d.la = h.la; d.lo = h.lo; d.pos = true; d.noPos = false; if (f.isConnected) { NOIO.put(f.area, n); draw(); } }
     f.area.addEventListener('change', function () { if (hasPos(d)) { drop(); draw(); } });
     draw();
     return {
@@ -191,12 +187,12 @@
       (A.token() && !find ? '<button class="mx-lnk" data-cn-mine>' + L('📋 Tin của tôi') + '</button>' : '') +
       '<h4 class="mx-h4">' + L(giving ? '🙋 Có người đang cần' : '🎁 Đang có người cho') + '</h4>' +
       '<input id="cnQ" class="cn-q" type="search" maxlength="60" placeholder="' + esc(L('Tìm món bạn cần…')) + '" value="' + esc(f.q) + '">' +
-      '<div class="cn-loc"><select id="cnLoc" aria-label="' + esc(L('Ở đâu?')) + '">' + placeOpts(place(), 'Mọi nơi') + '</select><button class="mx-btn sm ghost" id="cnGeo">' + L('📍 Vị trí của tôi') + '</button></div>' +
+      '<div class="cn-loc">' + NOIO.field('id="cnLoc" aria-label="' + esc(L('Ở đâu?')) + '"', place(), L('Mọi nơi')) + '<button class="mx-btn sm ghost" id="cnGeo">' + L('📍 Vị trí của tôi') + '</button></div>' +
       '<div class="mx-filt" id="cnKm">' + KMS.map(function (k) { return '<button data-km="' + k + '">' + (k ? L('Dưới {n} km', { n: k }) : L('Mọi khoảng cách')) + '</button>'; }).join('') + '</div>' +
       '<div class="mx-filt">' + [''].concat(Object.keys(KIND)).map(function (k) { return '<button data-cn-k="' + k + '" class="' + (f.kind === k ? 'on' : '') + '">' + (k ? KIND[k].ic + ' ' + L(KIND[k].n) : L('Tất cả')) + '</button>'; }).join('') + '</div>' +
       '<div id="cnList"></div>', { title: L(find ? 'Tìm món đồ' : giving ? 'Tôi muốn cho' : 'Tôi cần'), id: find ? 'cnfind' : 'cn' + side, keep: keep });
     function load() { b.querySelectorAll('[data-km]').forEach(function (y) { y.classList.toggle('on', +y.dataset.km === f.km); }); loadList(b, side, load); }
-    function geo(done) { locate(function (n) { if ($('#cnLoc', b)) { $('#cnLoc', b).value = n; if (done) done(); load(); } }); }
+    function geo(done) { locate(function (n) { if ($('#cnLoc', b)) { NOIO.put($('#cnLoc', b), n); if (done) done(); load(); } }); }
     $('#cnLoc', b).onchange = function () { if (this.value) localStorage.setItem('ag-loc', this.value); else localStorage.removeItem('ag-loc'); if (!here()) f.km = 0; load(); };
     $('#cnGeo', b).onclick = function () { geo(); };
     b.querySelectorAll('[data-km]').forEach(function (x) { x.onclick = function () { var k = +x.dataset.km, go = function () { f.km = k; }; if (k && !here()) geo(go); else { go(); load(); } }; });
@@ -366,7 +362,7 @@
     var s = m.stop, has = s.story || s.image;
     return '<details class="cn-stop"' + (has ? '' : ' open') + '><summary>🧭 ' + L(has ? 'Sửa chặng của tôi' : 'Viết tiếp hành trình') + '</summary><form class="mx-form" id="cnStop"><p class="mx-mut">' + L('Món đồ giờ ở nhà bạn. Để lại một câu và một tấm ảnh, người cho trước và người nhận sau đều đọc được.') + '</p>' +
       '<textarea name="t" rows="2" maxlength="300" placeholder="' + esc(L('Ví dụ: Bé nhà mình mê chiếc xe này, chiều nào cũng đòi đi')) + '">' + esc(s.story) + '</textarea><div class="cn-sp">' + (s.image ? '<div class="mx-prev"><img src="' + esc(X.src(s.image)) + '" alt=""></div>' : '') + '</div>' +
-      '<label class="mx-btn ghost mx-file"><span>' + L(s.image ? 'Đổi ảnh' : '📷 Chụp hoặc chọn ảnh') + '</span><input type="file" accept="image/*" hidden></label><label>' + L('Ở đâu?') + '<select name="area">' + placeOpts(s.area || place(), 'Chọn tỉnh, thành') + '</select></label>' +
+      '<label class="mx-btn ghost mx-file"><span>' + L(s.image ? 'Đổi ảnh' : '📷 Chụp hoặc chọn ảnh') + '</span><input type="file" accept="image/*" hidden></label><label>' + L('Ở đâu?') + NOIO.field('name="area"', s.area || place(), L('Chọn tỉnh, thành')) + '</label>' +
       '<label class="cn-chk"><input type="checkbox" name="named"' + (s.named ? ' checked' : '') + '><span>' + L('Hiện tên tôi trong hành trình') + '</span></label><p class="mx-mut mx-small">' + L('Ai có link cũng đọc được phần này. Đừng để lộ số nhà hoặc mặt trẻ nhỏ.') + '</p><button class="mx-btn">' + L('Lưu vào hành trình') + '</button></form></details>';
   }
   function bindStop(b, p, f) {
@@ -514,7 +510,7 @@
   }
   function paintTop() { var el = $('#cnTop'); if (el) el.innerHTML = topItems(); }
   function topHtml() {
-    return '<section class="cn-top" aria-label="' + esc(L('Cho đi là còn mãi')) + '"><h2>' + L('Cho đi là còn mãi') + '</h2>' + (Y.view === 'home' && isNew() ? '<p class="cn-lead">' + L('Thứ bạn không dùng nữa, có người đang cần.').split(', ').map(function (x) { return '<span>' + x + '</span>'; }).join(', ') + '</p>' : '') + '<div class="cn-two">' +
+    return '<section class="cn-top" aria-label="' + esc(L('Cho đi là còn mãi')) + '"><h2>' + L('Cho đi là còn mãi') + '</h2>' + (Y.view === 'home' && isNew() ? '<p class="cn-lead">' + L('Thứ bạn không dùng nữa, có người đang cần.').split(', ').map(function (x) { return '<span>' + x + '</span>'; }).join(', ') + '</p>' + langLink() : '') + '<div class="cn-two">' +
       '<button class="give" data-cn="give"><i>🎁</i><b>' + L('Tôi muốn cho') + '</b><small>' + L('Đồ dùng, thời gian, kinh nghiệm sống') + '</small></button>' +
       '<button class="need" data-cn="need"><i>🙋</i><b>' + L('Tôi cần') + '</b><small>' + L('Tìm thứ có người đang cho, miễn phí') + '</small></button></div><div id="cnTop">' + topItems() + '</div></section>';
   }
@@ -598,7 +594,9 @@
     openMine();
   });
   function link(k, id) { return k === 'hanhtrinh' ? openJourney(id) : k === 'lo' ? openBatch(id) : openItem(id); }
-  window.CHONHAN = { where: where, gio: gio, away: away, at: at, here: here, locate: locate, find: openFind, link: link, L: L, open: openSide, item: openItem, mine: openMine };
+  /* Người mới thấy ngay chỗ đổi ngôn ngữ, viết bằng chính thứ tiếng kia */
+  function langLink() { return '<p class="cn-lg" style="justify-content:center">🌐 <button class="mx-lnk" data-lang="' + (lang() === 'en' ? 'vi' : 'en') + '">' + (lang() === 'en' ? 'Tiếng Việt' : 'English') + '</button></p>'; }
+  window.CHONHAN = { langLink: langLink, where: where, gio: gio, away: away, at: at, here: here, locate: locate, find: openFind, link: link, L: L, open: openSide, item: openItem, mine: openMine };
   /* cho dòng tin (dong-tin.js) */
   window.CHONHAN.stat = stat; window.CHONHAN.share = shareAny; window.CHONHAN.pass = function (p) { openForm('give', 'item', null, p); };
 
