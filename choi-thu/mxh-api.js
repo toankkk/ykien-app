@@ -2,6 +2,7 @@
    Tài khoản lưu ở localStorage cùng tên miền, nên đăng nhập một lần là game và Ýkiến cùng biết bạn là ai. */
 (function () {
   if (window.MXHAPI) return;
+  function T(s) { return window.NGU ? NGU.tr(s) : s; } /* câu máy chủ trả về bằng tiếng Việt, dịch khi app đang dùng tiếng Anh */
   var BASE = (window.NVD_SERVER || localStorage.getItem('mxh-srv') || 'https://nhanh-va-dung-may-chu.onrender.com').replace(/\/$/, '');
   var SRV = BASE + '/v1/social';
   var TK = 'mxh-token', UK = 'mxh-user';
@@ -53,12 +54,12 @@
       try {
         r = await fetch(SRV + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined });
       } catch (e) {
-        var net = new Error('Chưa kết nối được máy chủ. Máy chủ miễn phí có thể đang khởi động, bạn thử lại sau khoảng 1 phút nhé.'); net.net = true; throw net;
+        var net = new Error(T('Chưa kết nối được máy chủ. Máy chủ miễn phí có thể đang khởi động, bạn thử lại sau khoảng 1 phút nhé.')); net.net = true; throw net;
       }
       var d = null;
       try { d = await r.json(); } catch (e) {}
-      if (r.status === 401 && t) { A.logout(); throw new Error('Phiên đăng nhập đã hết, bạn đăng nhập lại nhé.'); }
-      if (!r.ok) { var bad = new Error((d && (Array.isArray(d.message) ? d.message[0] : d.message)) || ('Lỗi máy chủ ' + r.status)); bad.status = r.status; throw bad; }
+      if (r.status === 401 && t) { A.logout(); throw new Error(T('Phiên đăng nhập đã hết, bạn đăng nhập lại nhé.')); }
+      if (!r.ok) { var bad = new Error(T((d && (Array.isArray(d.message) ? d.message[0] : d.message)) || ('Lỗi máy chủ ' + r.status))); bad.status = r.status; throw bad; }
       return d;
     },
     post: function (p, b) { return A.req('POST', p, b || {}); },
@@ -76,7 +77,7 @@
           c.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
           ok(c.toDataURL('image/jpeg', q || 0.78));
         };
-        img.onerror = function () { URL.revokeObjectURL(url); no(new Error('Không đọc được ảnh này')); };
+        img.onerror = function () { URL.revokeObjectURL(url); no(new Error(T('Không đọc được ảnh này'))); };
         img.src = url;
       });
     }

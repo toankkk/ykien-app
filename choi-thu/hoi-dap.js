@@ -10,7 +10,7 @@
     hoi: ['Có nên cho con dùng điện thoại trước 10 tuổi?', 'Tết nên về quê hay đi du lịch?', 'Đi làm xa hay ở gần bố mẹ?']
   };
   var u = null, kind = 'do', view = '', tab = 'new', lv = 0, page = 0, items = [], more = false, cur = null, opened = null, tm = null, form = null, sel = 0, gen = 0, after = null, up = false;
-  var esc = function (s) { return u.esc(s); }, num = function (n) { return Number(n || 0).toLocaleString('vi-VN'); };
+  var esc = function (s) { return u.esc(s); }, own = function (s) { return '<bdi translate="no">' + u.esc(s) + '</bdi>'; }, num = function (n) { return Number(n || 0).toLocaleString(NGU.loc); };
   function api(m, p, b) {
     /* A.req gắn sẵn /v1/social ở đầu, đường này nằm ngoài nên lùi một cấp */
     return A.req(m, '/../ask' + p, b);
@@ -83,7 +83,7 @@
   function level(it) { return '<span class="hd-lv l' + it.level + '">' + LV[it.level] + '</span>'; }
   function card(it) {
     var d = it.kind === 'do', m = it.me, s = it.hide ? 'Bị ẩn' : !it.open ? 'Đã kết thúc' : m && m.pick ? (d ? (m.ok ? '✓ Đúng' + (m.gold ? ' · +' + m.gold : '') : '✗ Chưa đúng') : 'Đã trả lời') : it.own ? left(it.endAt) : d ? (it.left ? '+' + it.pay + ' vàng' : 'Hết quỹ thưởng') : 'Trả lời';
-    return '<button class="hd-card" data-nh="item" data-v="' + it.id + '"><span class="q">' + esc(it.q) + '</span><span class="m">' + (d ? level(it) : '') + '<span>' + esc(it.by) + '</span><span>' + (it.tries ? num(it.tries) + ' người trả lời' : 'Chưa ai trả lời') + '</span>' + (d && it.left && it.open && !(m && m.pick) ? '<span>còn ' + it.left + '/' + it.slots + ' suất</span>' : '') + (it.likes ? '<span>👍 ' + it.likes + '</span>' : '') + '</span><b class="s' + (d && it.left && it.open && !(m && m.pick) && !it.own ? ' y' : '') + '">' + s + '</b></button>';
+    return '<button class="hd-card" data-nh="item" data-v="' + it.id + '"><span class="q">' + own(it.q) + '</span><span class="m">' + (d ? level(it) : '') + '<span>' + own(it.by) + '</span><span>' + (it.tries ? num(it.tries) + ' người trả lời' : 'Chưa ai trả lời') + '</span>' + (d && it.left && it.open && !(m && m.pick) ? '<span>còn ' + it.left + '/' + it.slots + ' suất</span>' : '') + (it.likes ? '<span>👍 ' + it.likes + '</span>' : '') + '</span><b class="s' + (d && it.left && it.open && !(m && m.pick) && !it.own ? ' y' : '') + '">' + s + '</b></button>';
   }
 
   // ---------------------------------------------------------------- một câu
@@ -95,19 +95,19 @@
       show();
     } catch (e) { if (my === gen && u) { if (!A.token()) { after = id; peek(id); } else oops(e); } }
   }
-  function head(it) { return '<div class="nh-row hd-by">' + (it.kind === 'do' ? level(it) : '') + '<span>' + esc(it.by) + '</span><span class="nh-mut">' + (it.open ? left(it.endAt) : 'Đã kết thúc') + '</span></div><h2 class="hd-q">' + esc(it.q) + '</h2>'; }
+  function head(it) { return '<div class="nh-row hd-by">' + (it.kind === 'do' ? level(it) : '') + '<span>' + own(it.by) + '</span><span class="nh-mut">' + (it.open ? left(it.endAt) : 'Đã kết thúc') + '</span></div><h2 class="hd-q">' + own(it.q) + '</h2>'; }
   function show() {
     var it = cur, d = it.kind === 'do', m = it.me;
     if (it.counts) return result();
     if (d) screen('item', '<div class="nh-card">' + head(it) + '<p class="hd-pay">' + (it.left ? 'Đúng nhận <b>' + it.pay + ' vàng</b>, còn ' + it.left + '/' + it.slots + ' suất' : 'Quỹ thưởng đã trao hết, bạn vẫn chơi thử được') + '</p><p class="nh-mut">Có ' + it.n + ' phương án. Từ lúc bấm bắt đầu, bạn có ' + it.secs + ' giây và chỉ trả lời một lần.</p><div class="nh-row" style="margin-top:14px"><button class="nh-btn g big" data-nh="go">Bắt đầu</button><button class="nh-btn" data-nh="share">Rủ người khác cùng chơi</button></div></div>');
-    else screen('item', '<div class="nh-card">' + head(it) + '<div class="hd-opts">' + it.opts.map(function (o, i) { return '<button class="hd-o" data-nh="sel" data-v="' + (i + 1) + '" aria-pressed="false">' + esc(o) + '</button>'; }).join('') + '</div><form data-f="hoi" style="margin-top:12px"><label class="hd-l" for="hd-why">Vì sao bạn chọn vậy? (không bắt buộc, không hiện tên bạn)</label><input id="hd-why" maxlength="140" autocomplete="off" placeholder="Một câu ngắn thôi cũng được"><div class="nh-row" style="margin-top:12px"><button class="nh-btn g big" id="hd-send" disabled>Gửi và xem kết quả</button></div></form></div>');
+    else screen('item', '<div class="nh-card">' + head(it) + '<div class="hd-opts">' + it.opts.map(function (o, i) { return '<button class="hd-o" data-nh="sel" data-v="' + (i + 1) + '" aria-pressed="false">' + own(o) + '</button>'; }).join('') + '</div><form data-f="hoi" style="margin-top:12px"><label class="hd-l" for="hd-why">Vì sao bạn chọn vậy? (không bắt buộc, không hiện tên bạn)</label><input id="hd-why" maxlength="140" autocomplete="off" placeholder="Một câu ngắn thôi cũng được"><div class="nh-row" style="margin-top:12px"><button class="nh-btn g big" id="hd-send" disabled>Gửi và xem kết quả</button></div></form></div>');
   }
   async function go() {
     var my = gen;
     try { var r = await api('POST', '/' + cur.id + '/open'); } catch (e) { if (u) u.toast(e.message); return; }
     if (my !== gen || !u) return;
     var end = Date.now() + r.left; opened = r;
-    screen('item', '<div class="nh-card">' + head(cur) + '<div class="hd-bar" role="timer"><i></i><b></b></div><div class="hd-opts">' + r.opts.map(function (o, i) { return '<button class="hd-o" data-nh="ans" data-v="' + (i + 1) + '"><b>' + AB[i] + '</b>' + esc(o) + '</button>'; }).join('') + '</div></div>', 'Đang tính giờ');
+    screen('item', '<div class="nh-card">' + head(cur) + '<div class="hd-bar" role="timer"><i></i><b></b></div><div class="hd-opts">' + r.opts.map(function (o, i) { return '<button class="hd-o" data-nh="ans" data-v="' + (i + 1) + '"><b>' + AB[i] + '</b>' + own(o) + '</button>'; }).join('') + '</div></div>', 'Đang tính giờ');
     var t = function () { var l = Math.max(0, end - Date.now()), b = u && u.$('.hd-bar'); if (!b) return stop(); b.lastChild.textContent = Math.ceil(l / 1000); b.firstChild.style.width = l / (SECS[cur.level] * 10) + '%'; b.classList.toggle('low', l < 10000); if (!l) { stop(); answer(-1); } };
     tm = setInterval(t, 200); t();
   }
@@ -121,21 +121,21 @@
     if (m && d) h = '<div class="hd-res ' + (m.ok ? 'ok' : 'no') + '"><b>' + (m.ok ? 'Đúng rồi!' : m.pick < 0 ? 'Hết giờ' : 'Chưa đúng') + '</b>' + (m.gold ? '<span>+' + m.gold + ' vàng</span>' : m.ok ? '<span>Quỹ thưởng của câu này đã trao hết</span>' : '') + '</div>';
     else if (m) h = '<div class="hd-res ok"><b>' + (tot < 2 ? 'Bạn là người trả lời đầu tiên' : it.counts[m.pick - 1] > 1 ? num(it.counts[m.pick - 1] - 1) + ' trong ' + num(tot - 1) + ' người nghĩ giống bạn' : 'Chưa có ai khác chọn giống bạn') + '</b>' + (m.gold ? '<span>+' + m.gold + ' vàng</span>' : fresh ? '<span>Hôm nay bạn đã nhận đủ vàng khảo sát</span>' : '') + '</div>';
     var w = it.whys || [], mine = m && m.pick; w = w.slice().sort(function (a, b) { return (b.pick === mine) - (a.pick === mine); });
-    screen('item', '<div class="nh-card">' + head(it) + h + '<div class="hd-bars">' + it.opts.map(function (o, i) { return '<div class="hd-b' + (d && it.right === i + 1 ? ' right' : '') + (m && m.pick === i + 1 ? ' me' : '') + '"><i style="width:' + pc(it.counts[i]) + '%"></i><span>' + (d && it.right === i + 1 ? '✓ ' : '') + esc(o) + (m && m.pick === i + 1 ? ' (bạn chọn)' : '') + '</span><b>' + pc(it.counts[i]) + '%</b></div>'; }).join('') + '</div>' +
+    screen('item', '<div class="nh-card">' + head(it) + h + '<div class="hd-bars">' + it.opts.map(function (o, i) { return '<div class="hd-b' + (d && it.right === i + 1 ? ' right' : '') + (m && m.pick === i + 1 ? ' me' : '') + '"><i style="width:' + pc(it.counts[i]) + '%"></i><span>' + (d && it.right === i + 1 ? '✓ ' : '') + own(o) + (m && m.pick === i + 1 ? ' (bạn chọn)' : '') + '</span><b>' + pc(it.counts[i]) + '%</b></div>'; }).join('') + '</div>' +
       (it.think && m ? '<p class="hd-note">Câu này đã vào Bản đồ suy nghĩ của bạn.</p>' : '') +
-      (it.note ? '<p class="hd-note">' + esc(it.note) + '</p>' : '') +
+      (it.note ? '<p class="hd-note">' + own(it.note) + '</p>' : '') +
       '<p class="nh-mut">' + num(it.tries) + ' người trả lời' + (d && it.tries ? ' · ' + it.rate + '% đúng' + (it.real && it.real !== it.level ? ' · thực tế là câu ' + LV[it.real].toLowerCase() : '') : '') + (d && it.slots ? ' · đã trao ' + (it.slots - it.left) + '/' + it.slots + ' suất ' + it.pay + ' vàng' : '') + (it.hide ? ' · câu này bị ẩn vì nhiều người báo chưa đúng' : '') + '</p>' +
       '<div class="nh-row" style="margin-top:12px">' + (it.own ? '' : '<button class="nh-btn g" data-nh="next">Câu tiếp theo</button>') + (it.think && m ? '<button class="nh-btn" data-nh="map">🧭 Bản đồ suy nghĩ của tôi</button>' : '') + (it.open ? '<button class="nh-btn" data-nh="share">Gửi link</button>' : '') + (m && !it.own ? '<button class="nh-btn" data-nh="like"' + (m.liked ? ' disabled' : '') + '>👍 ' + (m.liked ? 'Đã thích' : 'Câu hay') + '</button><button class="nh-btn" data-nh="report"' + (m.reported ? ' disabled' : '') + '>' + (m.reported ? 'Đã báo' : d ? 'Báo câu sai' : 'Báo không phù hợp') + '</button>' : '') + (it.own && it.open ? '<button class="nh-btn r" data-nh="close">Kết thúc sớm</button>' : '') + '</div>' +
       (it.open && it.own ? '<h3 style="margin-top:16px!important">Gửi thẳng vào nhóm chat Ýkiến</h3><div class="nh-row">' + A.CIRCLES.filter(function (c) { return c.k !== 'self' && c.k !== 'world'; }).map(function (c) { return chip('ring', c.k, c.ic + ' ' + c.n, 0); }).join('') + '</div>' : '') + '</div>' +
-      (!d ? '<div class="nh-card"><h3>Vì sao mọi người chọn vậy</h3>' + (w.length ? w.map(function (x) { return '<div class="hd-w' + (x.pick === mine ? ' me' : '') + '"><small>' + esc(it.opts[x.pick - 1]) + (x.me ? ' · bạn' : x.pick === mine ? ' · nghĩ giống bạn' : '') + '</small>' + esc(x.t) + '</div>'; }).join('') : '<p class="nh-mut">Chưa có ai viết lý do.</p>') + '</div>' : ''));
+      (!d ? '<div class="nh-card"><h3>Vì sao mọi người chọn vậy</h3>' + (w.length ? w.map(function (x) { return '<div class="hd-w' + (x.pick === mine ? ' me' : '') + '"><small>' + own(it.opts[x.pick - 1]) + (x.me ? ' · bạn' : x.pick === mine ? ' · nghĩ giống bạn' : '') + '</small>' + own(x.t) + '</div>'; }).join('') : '<p class="nh-mut">Chưa có ai viết lý do.</p>') + '</div>' : ''));
   }
   async function next() {
     var id = cur && cur.id, my = ++gen; busy();
     try { var r = await api('GET', '?kind=' + kind + '&tab=new&level=' + (kind === 'do' ? lv : 0)); if (my !== gen || !u) return; var n = r.items.find(function (x) { return x.id !== id; }); if (n) item(n.id); else { tab = 'new'; list(); } } catch (e) { if (my === gen && u) oops(e); }
   }
   async function share() {
-    var d = cur.kind === 'do', x = linkOut(cur.id), t = d ? 'Đố bạn: ' + cur.q + (cur.left ? ' Trả lời đúng nhận ' + cur.pay + ' vàng.' : '') : 'Bạn nghĩ sao: ' + cur.q;
-    if (navigator.share) { try { await navigator.share({ title: NAME[cur.kind], text: t, url: x }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    var d = cur.kind === 'do', x = linkOut(cur.id), t = d ? NGU.tr('Đố bạn:') + ' ' + cur.q + (cur.left ? ' ' + NGU.tr('Trả lời đúng nhận ' + cur.pay + ' vàng.') : '') : NGU.tr('Bạn nghĩ sao:') + ' ' + cur.q;
+    if (navigator.share) { try { await navigator.share({ title: NGU.tr(NAME[cur.kind]), text: t, url: x }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(t + ' ' + x); u.toast('Đã chép link. Dán vào Zalo hay Messenger để gửi nhé.'); } catch (e) { u.ask(x, 'Đóng', function () {}); }
   }
   async function ring(b) {
@@ -186,7 +186,7 @@
   var peeked = '';
   async function peek(id) {
     var my = ++gen; after = id; busy();
-    try { var p = await api('GET', '/peek/' + id); if (my !== gen || !u) return; kind = p.kind; peeked = '<div class="nh-card"><div class="nh-row hd-by">' + (p.kind === 'do' ? level(p) : '') + '<span>' + esc(p.by) + (p.kind === 'do' ? ' đố bạn' : ' hỏi bạn') + '</span></div><h2 class="hd-q">' + esc(p.q) + '</h2><p class="hd-pay">' + (!p.open ? 'Câu này đã kết thúc' : p.pay && p.left ? 'Đúng nhận <b>' + p.pay + ' vàng</b>, còn ' + p.left + ' suất' : num(p.tries) + ' người đã trả lời') + '</p></div>'; login(peeked); }
+    try { var p = await api('GET', '/peek/' + id); if (my !== gen || !u) return; kind = p.kind; peeked = '<div class="nh-card"><div class="nh-row hd-by">' + (p.kind === 'do' ? level(p) : '') + '<span>' + own(p.by) + (p.kind === 'do' ? ' đố bạn' : ' hỏi bạn') + '</span></div><h2 class="hd-q">' + own(p.q) + '</h2><p class="hd-pay">' + (!p.open ? 'Câu này đã kết thúc' : p.pay && p.left ? 'Đúng nhận <b>' + p.pay + ' vàng</b>, còn ' + p.left + ' suất' : num(p.tries) + ' người đã trả lời') + '</p></div>'; login(peeked); }
     catch (e) { if (my === gen && u) { after = null; peeked = ''; login('<div class="nh-card"><p>' + esc(e.message) + '</p></div>'); } }
   }
   async function auth() {

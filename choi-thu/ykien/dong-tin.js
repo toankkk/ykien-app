@@ -118,7 +118,7 @@
     if (nw && tab === 'nha') tab = 'give';
     var T = [['give', 'Đang cho'], ['need', 'Đang cần'], ['nghi', 'Cùng suy nghĩ']].concat(nw ? [] : [['nha', 'Người thân']]);
     setTimeout(function () { if (tab === 'give' || tab === 'need') load(tab); else if (tab === 'nghi' && window.SUYNGHI && SUYNGHI.card) SUYNGHI.card(); }, 0);
-    return '<div class="dt"><div class="dt-mid"><section class="cn-top dt-top" aria-label="' + esc(L('Cho đi là còn mãi')) + '"><h2>' + L('Cho đi là còn mãi') + '</h2>' + (nw ? '<p class="cn-lead">' + L('Thứ bạn không dùng nữa, có người đang cần.') + '</p>' : '') +
+    return '<div class="dt"><div class="dt-mid"><section class="cn-top dt-top" aria-label="' + esc(L('Cho đi là còn mãi')) + '"><h2>' + L('Cho đi là còn mãi') + '</h2>' + (nw ? '<p class="cn-lead">' + L('Thứ bạn không dùng nữa, có người đang cần.') + '</p>' + CHONHAN.langLink() : '') +
       '<div class="cn-two"><button class="give" data-cn="give"><i>🎁</i><b>' + L('Tôi muốn cho') + '</b></button><button class="need" data-cn="need"><i>🙋</i><b>' + L('Tôi cần') + '</b></button></div></section>' + find() +
       '<div class="dt-tabs" role="tablist">' + T.map(function (t) { return '<button role="tab" data-dt-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + L(t[1]) + '</button>'; }).join('') + '</div>' +
       '<div id="dtBody">' + (tab === 'nha' ? rest : tab === 'nghi' ? '<section class="sfbox sn-card" id="snCard" style="margin-top:14px"></section>' + box('Hỏi ý kiến mọi người', 'Đang phân vân chuyện gì, hỏi thử xem người khác nghĩ sao.', '<button class="mx-btn ghost" data-go="hoi">' + L('Đặt câu hỏi') + '</button>') : listHtml()) + '</div>' + (nw && tab !== 'nghi' ? rest : '') +

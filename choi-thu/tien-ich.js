@@ -47,6 +47,7 @@
       (canVib ? sw('rung', 'Rung khi đúng, sai') : '') +
       (g && g.online ? '' : '<div class="cdr"><b>Độ giỏi của bot<small>' + (g ? 'Áp dụng từ phòng sau.' : 'Bot đúng khoảng ' + CD.bot * 10 + '% số câu.') + '</small></b><div class="hchips">' + bots.map(function (b) { return '<button class="chip t' + (CD.bot === b[0] ? ' on' : '') + '" data-cd="bot" data-v="' + b[0] + '">' + b[1] + '</button>'; }).join('') + '</div></div>') +
       (document.fullscreenEnabled ? line('Toàn màn hình', '', 'full', document.fullscreenElement ? 'Thu nhỏ' : 'Phóng to') : '') +
+      '<div class="cdr"><b>Ngôn ngữ · Language</b><div class="hchips" translate="no">' + [['vi', 'Tiếng Việt'], ['en', 'English']].map(function (l) { return '<button class="chip t' + (NGU.get() === l[0] ? ' on' : '') + '" data-lang="' + l[0] + '" lang="' + l[0] + '">' + l[1] + '</button>'; }).join('') + '</div></div>' +
       line('Cách chơi', 'Luật của từng kiểu phòng, 50/50, Cứu mạng.', 'luat', 'Xem') +
       (g ? '' : line('Tên và ảnh của bạn', esc(X.W().name), 'hoso', 'Đổi') +
         line('Tài khoản Ýkiến', u ? 'Đang dùng: ' + esc(u.name || u.username) : 'Đăng nhập để giữ vàng khi đổi máy và chơi cùng người thân.', 'tk', u ? 'Mở' : 'Đăng nhập')) +
@@ -80,7 +81,7 @@
   function mail() {
     var r = read('nvd-thu', []), l = letters();
     X.small('HỘP THƯ', '<div class="cd">' + l.map(function (m) {
-      return '<div class="cdr' + (r.indexOf(m.id) < 0 ? ' new' : '') + '"><b>' + esc(m.t) + '<small>' + esc(m.s) + (m.at ? ' · ' + new Date(m.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '') + '</small></b>' + (m.b ? '<button class="chip on t" data-cd="' + m.b[0] + '">' + m.b[1] + '</button>' : '') + '</div>';
+      return '<div class="cdr' + (r.indexOf(m.id) < 0 ? ' new' : '') + '"><b>' + esc(m.t) + '<small>' + esc(m.s) + (m.at ? ' · ' + new Date(m.at).toLocaleString(NGU.loc, { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '') + '</small></b>' + (m.b ? '<button class="chip on t" data-cd="' + m.b[0] + '">' + m.b[1] + '</button>' : '') + '</div>';
     }).join('') + '</div>', [['close', 'y', 'ĐÓNG']]);
     write('nvd-thu', l.map(function (m) { return m.id; })); dot();
   }

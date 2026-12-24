@@ -173,7 +173,7 @@
   function placeHtml(p) {
     var by = {}; M.places.forEach(function (x) { (by[x.r] = by[x.r] || []).push(x); });
     return (p ? '' : '<p class="ag-ask">📍 ' + L('Chọn nơi đang ở để gợi ý đúng món, đúng thời tiết') + '</p>') + '<div class="ag-loc"><select id="agLoc" aria-label="' + L('Nơi đang ở') + '">' + (p ? '' : '<option value="">' + L('Nơi đang ở') + '</option>') +
-      Object.keys(REG).map(function (r) { return '<optgroup label="' + L(REG[r]) + '">' + by[r].map(function (x) { return '<option' + (p === x ? ' selected' : '') + '>' + esc(x.n) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select>' +
+      Object.keys(REG).filter(function (r) { return r !== 'x'; }).map(function (r) { return '<optgroup label="' + L(REG[r]) + '">' + by[r].map(function (x) { return '<option' + (p === x ? ' selected' : '') + '>' + esc(x.n) + '</option>'; }).join('') + '</optgroup>'; }).join('') + NOIO.groups(p ? p.n : '') + '</select>' +
       (p || !navigator.geolocation ? '' : '<button class="mx-btn sm ghost" data-ag="geo">' + L('📍 Dùng vị trí') + '</button>') + '</div>' + (p ? '' : '<p class="mut ag-tip">' + L('Vị trí chỉ dùng trên máy này để tìm nơi gần nhất, không gửi đi.') + '</p>');
   }
   function sugs() {

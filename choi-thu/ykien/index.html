@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ýkiến – Khảo sát</title>
+<script src="../ngon-ngu.js"></script>
 <script src="../nen.js"></script>
 <meta name="claude:search" content="A mobile survey app prototype in Vietnamese and English. People answer targeted consumer surveys to earn points and redeem gift cards, creators pay per response and target by city, gender and age, and an urgent outfit-photo poll gives instant AI feedback then live votes from real people. Also includes a random picker spinning wheel party game and a nearby rental marketplace (dresses, suits, cameras, travel gear) with date booking, deposits and sharing listings to Facebook and Zalo. A shop-a-look stylist builds outfits in eight styles from luxury to newborn within a budget, links to real shop sites and previews them on your photo. Every screen shows a code label for reference.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -556,10 +557,10 @@ function predFromAgg(s){return s.agg.map((a,i)=>s.qs[i].type==='text'?null:norm(
 function predictDraft(d){return d.qs.map(q=>{if(q.type==='text')return null;if(q.type==='rating')return norm([.05,.1,.25,.35,.25].map(x=>Math.max(.01,x+(Math.random()-.5)*.1)));
  const n=q.opts.split(',').map(x=>x.trim()).filter(Boolean).length;if(n<2)return null;return norm(Array.from({length:n},(_,j)=>Math.random()+(j===0?.5:0)+.2))})}
 const accuracy=s=>{const v=s.qs.map((q,i)=>s.pred&&s.pred[i]&&q.type!=='text'?1-norm(s.agg[i]).reduce((a,x,j)=>a+Math.abs(x-s.pred[i][j]),0)/2:null).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*100):null};
-function seed(){const now=Date.now();return {v:1,lang:(navigator.language||'vi').toLowerCase().startsWith('vi')?'vi':'en',
+function seed(){const now=Date.now();return {v:1,lang:NGU.get(),
 user:{name:'',city:'bn',gender:'f',age:27,points:1250,wallet:500000,trust:newTrust()},surveys:seedSurveys(),polls:seedPolls(),done:{},voted:{},
 social:seedSocial(),hist:[{t:now,p:1250,w:1,x:{vi:'Quà chào mừng',en:'Welcome bonus'}}],redeems:[],cat:'all',wait:false,rent:seedRent()};}
-function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||S.v!==1)S=seed();
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||S.v!==1)S=seed();S.lang=NGU.get();
  /* Bỏ tên mẫu 'Alex' (đánh giá lần 6): người mới không thấy tên giả, tên lấy từ tài khoản khi đăng nhập */
  if(S.user&&S.user.name==='Alex')S.user.name='';
  if(!S.user.trust)S.user.trust=newTrust();if(!S.social)S.social=seedSocial();if(!S.social.friends)S.social.friends=[...new Set(S.social.groups.flatMap(g=>g.members.map(m=>typeof m==='object'?m.vi:m)))];
@@ -1344,7 +1345,7 @@ document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
 document.addEventListener('change',e=>{const el=e.target;
  if(el.id==='pfile'&&el.files[0]){addPhoto(el.files[0]);return}
  if(el.id==='citySel'){S.user.city=el.value;save();render();return}
- if(el.id==='langSel'){S.lang=el.value;save();render();return}
+ if(el.id==='langSel'){NGU.set(el.value);return}
  if(el.id==='pkt'){pk.theme=el.value;if(el.value!=='custom')pk.items=pkSuggest().slice();pk.res='';render();return}
  if(el.id==='pkp'){pk.players=Math.min(12,Math.max(2,+el.value||2));pk.names=null;if(pk.theme==='who')pk.items=pkSuggest().slice();render();return}
 });
@@ -7684,7 +7685,9 @@ V.chonhan=()=>`<div class="motiles">${gpTile('data-cn-mine','📋','cn_mine','#e
  ${tgEntry().replace(/<h2>[\s\S]*?<\/p>/,()=>`<h2>✨ ${t('cn_world')}</h2><p class="mut" style="margin-top:0">${t('cn_world_s')}</p>`)}
  <div class="motiles">${gpTile('data-go="dream" data-arg="g"','🌏','cn_dream','#e5edf7')}${gpTile('data-go="ctt" data-arg="explore"','🎨','cn_ctt','#fbe4ea')}${gpTile('data-ht="c:world"','💌','cn_fut','#fde8d7')}</div>`;
 /* Nền sáng / nền tối (nen.js) */
-const nenBox=()=>{const g=NEN.get();return `<div class="nenc"><b>${t('nen_t')}</b><span role="group" aria-label="${t('nen_t')}">${[['sang','☀️'],['toi','🌙']].map(([k,i])=>`<button data-nen="${k}" class="${g===k?'on':''}" aria-pressed="${g===k}">${i} ${t('nen_'+k)}</button>`).join('')}</span></div>`};
+const nenBox=()=>{const g=NEN.get();return `<div class="nenc"><b>${t('nen_t')}</b><span role="group" aria-label="${t('nen_t')}">${[['sang','☀️'],['toi','🌙']].map(([k,i])=>`<button data-nen="${k}" class="${g===k?'on':''}" aria-pressed="${g===k}">${i} ${t('nen_'+k)}</button>`).join('')}</span></div>${lgBox()}`};
+/* Ngôn ngữ (ngon-ngu.js): bấm là đổi cả app */
+const lgBox=()=>`<div class="nenc"><b>🌐 ${S.lang==='vi'?'Ngôn ngữ · Language':'Language · Ngôn ngữ'}</b><span role="group" aria-label="Language">${Object.keys(LOCALE).map(k=>`<button data-lang="${k}" lang="${k}" class="${k===S.lang?'on':''}" aria-pressed="${k===S.lang}">${LOCALE[k].name}</button>`).join('')}</span></div>`;
 {const _m=V.more;V.more=()=>_m().replace(/(?=<h2>)/,nenBox)}{const _m=V.me;V.me=()=>_m().replace(/<\/h1>/,m=>m+nenBox())}
 V.hoi=()=>`<h1>❓ ${t('ho_t')}</h1><div class="motiles">${gpTile('data-qkopen','⚡','qk','#fde8d7','ho_qk_s')}${gpTile('data-go="quick"','👗','ho_out','#fbe4ea')}${gpTile('data-go="sv"','📝','ho_sv','#fff2cc')}${gpTile('data-go="create"','➕','mo_create','#e6f1ee')}</div>`;
 /* Thanh dưới */
@@ -7789,7 +7792,7 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 </script>
 <script src="../mxh-api.js"></script>
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
-<script src="mon-an.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
+<script src="mon-an.js"></script><script src="noi-o.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
 <link rel="stylesheet" href="giao-dien.css"><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
 <script src="nut-trong.js"></script>
 </body>

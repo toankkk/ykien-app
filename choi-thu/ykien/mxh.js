@@ -810,7 +810,7 @@
     if (lang() === 'vi') return n.text;
     var x = (n.actor && n.actor.name) || '';
     if (n.type === 'reset') { var m = /(\d{6})/.exec(n.text || ''); return L('{x} đang lấy lại mật khẩu. Mã: {c}. Chỉ đọc mã khi chính {x} gọi nhờ bạn.', { x: x, c: m ? m[1] : '' }); }
-    return NEN[n.type] ? L(NEN[n.type], { x: x }) : n.text;
+    return NEN[n.type] ? L(NEN[n.type], { x: x }) : NGU.tr(n.text);
   }
   async function openNotifs(keep) {
     if (needLogin()) return;
