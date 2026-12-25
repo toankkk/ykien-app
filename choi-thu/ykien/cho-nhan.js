@@ -299,7 +299,7 @@
   var SHARE = {}, wrote = {};
   async function shareAny(p) {
     var url = shareUrl(p), text = (p.k ? '' : p.side === 'give' ? '🎁 ' : '🙋 ') + p.title;
-    if (navigator.share) { try { await navigator.share({ title: 'Ýkiến', text: text, url: url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    if (navigator.share) { try { await navigator.share({ title: 'Zoyume', text: text, url: url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(text + ' ' + url); toast(L('Đã chép link, bạn dán vào Zalo nhé')); } catch (e) { prompt(L('Chép link này'), url); }
   }
   function openPosted(r) {
@@ -602,7 +602,7 @@
   /* cho dòng tin (dong-tin.js) */
   window.CHONHAN.stat = stat; window.CHONHAN.share = shareAny; window.CHONHAN.pass = function (p) { openForm('give', 'item', null, p); };
 
-  /* Link ?cho=, ?hanhtrinh=, ?lo= từ Facebook, Zalo: trang ngoài (index.html) đọc rồi gọi MXH.open(tên, id). Mở thẳng trang Ýkiến thì tự đọc. */
+  /* Link ?cho=, ?hanhtrinh=, ?lo= từ Facebook, Zalo: trang ngoài (index.html) đọc rồi gọi MXH.open(tên, id). Mở thẳng trang Zoyume thì tự đọc. */
   if (window.top === window) {
     ['cho', 'hanhtrinh', 'lo'].forEach(function (k) {
       var id = new URLSearchParams(location.search).get(k);

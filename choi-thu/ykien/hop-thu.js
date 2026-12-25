@@ -23,7 +23,7 @@
     'Lời cảm ơn của bạn…': 'Your thank-you…', 'Gửi': 'Send', 'Đã gửi lời cảm ơn': 'Thank-you sent', 'Ẩn lá thư này khỏi hộp thư của bạn?': 'Hide this letter from your inbox?',
     'Lời cảm ơn: "{x}"': 'Thank-you: "{x}"', 'Thư riêng · {x} đang đọc': 'Private letter · {x} reading',
     'Chọn người đã kết nối để gắn thư': 'Choose a connected person for this letter', 'Chưa có ai kết nối với bạn.': 'Nobody is connected with you yet.',
-    'Hôm nay mình mở lá thư {x} viết cho mình từ {t} trước 💌 Bạn cũng có thể viết thư gửi tương lai cho người thân trên Ýkiến: ': 'Today I opened a letter {x} wrote me {t} ago 💌 You can write letters to the future for your family on Ýkiến: ',
+    'Hôm nay mình mở lá thư {x} viết cho mình từ {t} trước 💌 Bạn cũng có thể viết thư gửi tương lai cho người thân trên Zoyume: ': 'Today I opened a letter {x} wrote me {t} ago 💌 You can write letters to the future for your family on Zoyume: ',
     'Đã chép, bạn dán vào Zalo/Facebook nhé': 'Copied, paste it into Zalo/Facebook',
     'Máy chưa cho ghi âm. Bạn cho phép micro nhé.': 'Microphone is blocked. Please allow it.',
     'Tuổi 18': 'Age 18', 'Tuổi 30': 'Age 30', 'Ngày cưới': 'Wedding day', 'Khi vợ chồng cãi nhau': 'After a quarrel', 'Bảo vệ người mình thương': 'Protecting loved ones', 'Kinh nghiệm sống': 'Life lessons', 'Sinh nhật': 'Birthday', 'Chủ đề khác': 'Other',
@@ -289,7 +289,7 @@
       }
       if (k === 'share') {
         var url; try { var u = new URL(window.top.location.href); u.search = ''; u.hash = ''; url = u.href; } catch (x) { url = location.href; }
-        var text = L('Hôm nay mình mở lá thư {x} viết cho mình từ {t} trước 💌 Bạn cũng có thể viết thư gửi tương lai cho người thân trên Ýkiến: ', { x: (c.from && c.from.name) || '', t: ago(c.createdAt) });
+        var text = L('Hôm nay mình mở lá thư {x} viết cho mình từ {t} trước 💌 Bạn cũng có thể viết thư gửi tương lai cho người thân trên Zoyume: ', { x: (c.from && c.from.name) || '', t: ago(c.createdAt) });
         if (navigator.share) { try { await navigator.share({ text: text, url: url }); return; } catch (x) { if (x && x.name === 'AbortError') return; } }
         try { await navigator.clipboard.writeText(text + url); toast(L('Đã chép, bạn dán vào Zalo/Facebook nhé')); } catch (x) { prompt('', text + url); }
       }

@@ -19,7 +19,7 @@
     '👥 Người trong họ': '👥 Members', '🔒 Thông tin của tôi': '🔒 My privacy', 'Đã đưa gia phả lên. Giờ bạn mời cả họ nhé.': 'Tree uploaded. Now invite your clan.',
     'Mời vào gia phả {x}': 'Invite to the {x} tree', 'Gia phả riêng tư: chỉ người nhận link và đăng nhập mới vào được. Link hết hạn sau {d} ngày, không chứa dữ liệu gia phả.': 'Private tree: only people who get the link and log in can join. The link expires in {d} days and contains no tree data.',
     'Gửi link qua Zalo': 'Send link', 'Chép link': 'Copy link', 'Đã chép link mời. Bạn dán vào nhóm Zalo của họ nhé.': 'Invite link copied. Paste it into your family chat.',
-    'Mời bạn vào gia phả {x} trên Ýkiến (riêng tư, chỉ người trong họ xem): ': 'Join the {x} family tree on Ýkiến (private, clan only): ',
+    'Mời bạn vào gia phả {x} trên Zoyume (riêng tư, chỉ người trong họ xem): ': 'Join the {x} family tree on Zoyume (private, clan only): ',
     'Lời mời vào gia phả': 'Family tree invitation', '{x} mời bạn vào gia phả': '{x} invites you to the family tree', '{n} người đã có trong gia phả.': '{n} people are already in the tree.',
     'Gia phả riêng tư: chỉ người trong họ xem. Không chia sẻ hay chụp ra ngoài.': 'Private tree: clan members only. Please don\'t share or screenshot it.',
     'Vào gia phả': 'Join the tree', 'Để sau': 'Later', 'Đăng nhập để vào gia phả họ (riêng tư).': 'Log in to join the clan tree (private).', 'Đã vào gia phả {x}': 'Joined the {x} tree',
@@ -139,7 +139,7 @@
       var r = await A.get('/trees/' + c.srv + '/invite'), w = topWin(), u;
       try { u = new URL(w.location.href); } catch (e) { u = new URL(location.href); }
       u.search = ''; u.hash = ''; u.searchParams.set('giapha', r.code);
-      var url = u.href, text = L('Mời bạn vào gia phả {x} trên Ýkiến (riêng tư, chỉ người trong họ xem): ', { x: c.name });
+      var url = u.href, text = L('Mời bạn vào gia phả {x} trên Zoyume (riêng tư, chỉ người trong họ xem): ', { x: c.name });
       b.innerHTML = '<p>🔒 ' + L('Gia phả riêng tư: chỉ người nhận link và đăng nhập mới vào được. Link hết hạn sau {d} ngày, không chứa dữ liệu gia phả.', { d: r.days }) + '</p>' +
         '<div class="mx-row"><button class="mx-btn" id="gpShare" style="background:#0068ff">' + L('Gửi link qua Zalo') + '</button><button class="mx-btn ghost" id="gpCopy">' + L('Chép link') + '</button></div>';
       var copy = async function () { try { await navigator.clipboard.writeText(text + url); toast(L('Đã chép link mời. Bạn dán vào nhóm Zalo của họ nhé.')); } catch (e) { prompt(L('Chép link'), url); } };

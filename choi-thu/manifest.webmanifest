@@ -1,7 +1,7 @@
 {
-  "name": "Nhanh và Đúng 2026",
-  "short_name": "NvĐ 2026",
-  "description": "Đố vui Nhanh và Đúng, chơi với người thân cùng app Ýkiến.",
+  "name": "Zoyume",
+  "short_name": "Zoyume",
+  "description": "Cho món đồ bạn không dùng, nhận thứ bạn đang cần, chơi Nhanh và Đúng cùng người thân.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
