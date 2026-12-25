@@ -1,4 +1,4 @@
-/* Mạng xã hội trong Ýkiến (đề xuất 20/12/2026, lần 2):
+/* Mạng xã hội trong Zoyume (đề xuất 20/12/2026, lần 2):
    tài khoản (quên mật khẩu, mã khôi phục, xóa tài khoản), đăng bài theo vòng, bảng tin có giới hạn,
    cảm xúc tích cực + bình luận, sửa/báo cáo bài, chặn người, hồ sơ + kết nối người thân,
    "Hôm nay" từ người thân thật (sinh nhật, lâu chưa hỏi thăm), người thân thật trong từng vòng,
@@ -19,19 +19,19 @@
   var EN = {
     'Chỉ mình tôi': 'Only me', 'Gia đình': 'Family', 'Họ hàng': 'Relatives', 'Bạn thân': 'Close friends', 'Đồng nghiệp': 'Colleagues', 'Thế giới': 'World',
     'Nhật ký riêng, không ai thấy': 'Private diary, nobody else sees it', 'Người trong nhà': 'People at home', 'Cả họ, gia đình cũng thấy': 'Whole clan, family sees it too',
-    'Những người bạn thân': 'Your close friends', 'Người cùng chỗ làm': 'People at work', 'Ai dùng Ýkiến cũng thấy': 'Everyone on Ýkiến sees it',
+    'Những người bạn thân': 'Your close friends', 'Người cùng chỗ làm': 'People at work', 'Ai dùng Zoyume cũng thấy': 'Everyone on Zoyume sees it',
     'Cảm ơn': 'Thanks', 'Thương': 'Love', 'Vỗ tay': 'Applause',
     'Khoảnh khắc đẹp': 'Nice moment', 'Hôm nay có điều gì làm bạn vui?': 'What made you happy today?', 'Lời cảm ơn': 'Thank-you', 'Bạn muốn cảm ơn ai, vì điều gì?': 'Who do you want to thank, and for what?',
     'Ảnh': 'Photo', 'Viết vài dòng cho bức ảnh…': 'Write a few words about the photo…', 'Kết quả game': 'Game result',
     'vừa xong': 'just now', '{x} phút trước': '{x} min ago', '{x} giờ trước': '{x} h ago', 'hôm qua': 'yesterday',
     'Có lỗi, bạn thử lại nhé': 'Something went wrong, please try again', 'Quay lại': 'Back', 'Đóng': 'Close', 'Đang tải…': 'Loading…',
-    '💌 <b>{x}</b> mời bạn vào vòng {c} trên Ýkiến. Đăng nhập hoặc tạo tài khoản để nhận lời mời.': '💌 <b>{x}</b> invites you to their {c} circle on Ýkiến. Log in or sign up to accept.',
-    'Một tài khoản dùng cho cả game Nhanh và Đúng lẫn Ýkiến. Người thân thấy bài của bạn, bạn thấy bài của người thân.': 'One account for both the Nhanh và Đúng game and Ýkiến. Your family sees your posts, you see theirs.',
+    '💌 <b>{x}</b> mời bạn vào vòng {c} trên Zoyume. Đăng nhập hoặc tạo tài khoản để nhận lời mời.': '💌 <b>{x}</b> invites you to their {c} circle on Zoyume. Log in or sign up to accept.',
+    'Một tài khoản dùng cho cả game Nhanh và Đúng lẫn Zoyume. Người thân thấy bài của bạn, bạn thấy bài của người thân.': 'One account for both the Nhanh và Đúng game and Zoyume. Your family sees your posts, you see theirs.',
     'Tạo tài khoản': 'Sign up', 'Đăng nhập': 'Log in', 'Tên hiển thị': 'Display name', 'Ví dụ: Mẹ Lan, Toàn': 'e.g. Mom, Alex',
     'Số điện thoại hoặc tên đăng nhập': 'Phone number or username', 'Mật khẩu': 'Password', 'Ít nhất 6 ký tự': 'At least 6 characters',
-    'Số điện thoại chỉ dùng làm tên đăng nhập để người thân tìm thấy bạn. Ýkiến không gửi tin nhắn quảng cáo.': 'Your phone number is only a username so family can find you. Ýkiến never sends ads.',
-    'Tham gia Ýkiến': 'Join Ýkiến', 'Chào mừng {x} tới Ýkiến!': 'Welcome to Ýkiến, {x}!', 'Chào {x}!': 'Hi {x}!', 'Quên mật khẩu?': 'Forgot password?',
-    'Lấy lại mật khẩu': 'Reset password', 'Cách 1: nhờ người thân. Ýkiến gửi mã 6 số tới người trong vòng Gia đình, Họ hàng của bạn. Bạn gọi điện hỏi mã.': 'Option 1: ask family. Ýkiến sends a 6-digit code to people in your Family and Relatives circles. Call them for the code.',
+    'Số điện thoại chỉ dùng làm tên đăng nhập để người thân tìm thấy bạn. Zoyume không gửi tin nhắn quảng cáo.': 'Your phone number is only a username so family can find you. Zoyume never sends ads.',
+    'Tham gia Zoyume': 'Join Zoyume', 'Chào mừng {x} tới Zoyume!': 'Welcome to Zoyume, {x}!', 'Chào {x}!': 'Hi {x}!', 'Quên mật khẩu?': 'Forgot password?',
+    'Lấy lại mật khẩu': 'Reset password', 'Cách 1: nhờ người thân. Zoyume gửi mã 6 số tới người trong vòng Gia đình, Họ hàng của bạn. Bạn gọi điện hỏi mã.': 'Option 1: ask family. Zoyume sends a 6-digit code to people in your Family and Relatives circles. Call them for the code.',
     'Gửi mã cho người thân': 'Send code to family', 'Cách 2: nhập mã khôi phục 12 ký tự bạn đã lưu khi tạo tài khoản.': 'Option 2: enter the 12-character recovery code you saved when signing up.',
     'Mã 6 số hoặc mã khôi phục': '6-digit code or recovery code', 'Mật khẩu mới': 'New password', 'Đặt mật khẩu mới': 'Set new password',
     'Bạn nhập tên đăng nhập trước nhé': 'Enter your username first', 'Đã đặt mật khẩu mới': 'New password set',
@@ -39,8 +39,8 @@
     'Chép mã': 'Copy code', 'Tôi đã lưu mã': 'I saved it', 'Đã chép': 'Copied',
     '{x} mời bạn vào vòng {c} của họ.': '{x} invites you to their {c} circle.', 'Bạn xếp {x} vào vòng nào của mình?': 'Which of your circles should {x} be in?',
     'Đồng ý kết nối': 'Connect', 'Để sau': 'Later', 'Lời mời': 'Invitation', 'Đã kết nối với {x}': 'Connected with {x}',
-    '{x} mời bạn vào vòng {c} trên Ýkiến, nơi cả nhà chia sẻ điều tốt và chơi đố vui cùng nhau: ': '{x} invites you to their {c} circle on Ýkiến, where families share good things and play quizzes together: ',
-    'Lời mời Ýkiến': 'Ýkiến invitation', 'Đã chép link mời. Bạn dán vào Zalo gửi người thân nhé.': 'Invite link copied. Paste it in a chat to your family.', 'Chép link này gửi qua Zalo:': 'Copy this link and send it:',
+    '{x} mời bạn vào vòng {c} trên Zoyume, nơi cả nhà chia sẻ điều tốt và chơi đố vui cùng nhau: ': '{x} invites you to their {c} circle on Zoyume, where families share good things and play quizzes together: ',
+    'Lời mời Zoyume': 'Zoyume invitation', 'Đã chép link mời. Bạn dán vào Zalo gửi người thân nhé.': 'Invite link copied. Paste it in a chat to your family.', 'Chép link này gửi qua Zalo:': 'Copy this link and send it:',
     'Người thân': 'Family & friends', 'Thông báo': 'Notifications', 'Tin nhắn': 'Messages', 'Hồ sơ của tôi': 'My profile', 'Đăng bài': 'Post', 'Đăng': 'Post',
     '📰 Bảng tin người thân': '📰 Family feed', '👥 Người thân': '👥 People', 'Chia sẻ một điều tốt hôm nay…': 'Share something good today…', '✨ Tất cả': '✨ All', 'Của tôi': 'Mine',
     'Đang tải bảng tin…': 'Loading feed…', 'Thử lại': 'Retry', '⏳ Máy chủ đang thức dậy (bản miễn phí), chờ khoảng 1 phút nhé…': '⏳ The free server is waking up, give it about 1 minute…',
@@ -54,7 +54,7 @@
     'Cảm ơn Mai đã chở mình đi khám hôm qua. Có bạn thân thật tốt 💛': 'Thanks Mai for driving me to the doctor yesterday. So lucky to have you 💛',
     'Đăng nhập để chia sẻ điều tốt với người thân.': 'Log in to share good things with your family.', 'Gửi lời cảm ơn tới': 'Say thanks to', '(Không chọn ai cụ thể)': '(Nobody in particular)',
     'Đổi ảnh': 'Change photo', 'Thêm ảnh': 'Add photo', 'Bỏ ảnh': 'Remove photo', 'Ai được xem?': 'Who can see it?',
-    'Ở Ýkiến không ai đếm lượt thích công khai. Người thân chỉ gửi lời cảm ơn, thương, vỗ tay.': 'Ýkiến shows no public like counts. Family can only send thanks, love or applause.',
+    'Ở Zoyume không ai đếm lượt thích công khai. Người thân chỉ gửi lời cảm ơn, thương, vỗ tay.': 'Zoyume shows no public like counts. Family can only send thanks, love or applause.',
     'Bạn viết vài dòng hoặc thêm ảnh nhé': 'Write something or add a photo', 'Đã đăng cho vòng {x}': 'Posted to {x}',
     'Sửa bài': 'Edit post', 'Lưu': 'Save', 'Đã lưu': 'Saved', 'Xóa bài': 'Delete post', 'Báo cáo bài': 'Report post', 'Chặn người này': 'Block this person',
     'Xóa bài này? Bình luận và cảm xúc của bài cũng mất.': 'Delete this post? Its comments and reactions will be gone too.', 'Đã xóa bài': 'Post deleted',
@@ -71,10 +71,10 @@
     '👥 Người thân của tôi': '👥 My people', '🔔 Thông báo': '🔔 Notifications', 'Bài của tôi (gần nhất)': 'My recent posts', 'Bạn chưa đăng bài nào.': 'You have not posted yet.',
     'Tôi muốn cho': 'I want to give', 'Tôi cần': 'I need', '📋 Xem tin này': '📋 See the post',
     'Trang trí theo ý tôi': 'Decorate it my way', 'Tài khoản': 'Account', '🔑 Tạo mã khôi phục mới': '🔑 New recovery code', '🚫 Người đã chặn': '🚫 Blocked people', 'Đăng xuất': 'Log out', 'Xóa tài khoản': 'Delete account',
-    'Đăng xuất khỏi Ýkiến trên máy này?': 'Log out of Ýkiến on this device?', 'Đã đổi ảnh đại diện': 'Profile photo updated',
+    'Đăng xuất khỏi Zoyume trên máy này?': 'Log out of Zoyume on this device?', 'Đã đổi ảnh đại diện': 'Profile photo updated',
     'Chưa chặn ai.': 'You have not blocked anyone.', 'Bỏ chặn': 'Unblock', 'Đã bỏ chặn': 'Unblocked',
     'Xóa vĩnh viễn tài khoản cùng mọi bài đăng, bình luận, tin nhắn, kết nối và ảnh của bạn. Không lấy lại được.': 'Permanently delete your account with all your posts, comments, messages, connections and photos. This cannot be undone.',
-    'Nhập mật khẩu để xác nhận': 'Enter your password to confirm', 'Xóa vĩnh viễn': 'Delete forever', 'Đã xóa tài khoản. Cảm ơn bạn đã dùng Ýkiến.': 'Account deleted. Thank you for using Ýkiến.',
+    'Nhập mật khẩu để xác nhận': 'Enter your password to confirm', 'Xóa vĩnh viễn': 'Delete forever', 'Đã xóa tài khoản. Cảm ơn bạn đã dùng Zoyume.': 'Account deleted. Thank you for using Zoyume.',
     'Đăng nhập để kết nối với người thân.': 'Log in to connect with your family.', 'Người thân của tôi': 'My people', '💌 Lời mời kết nối': '💌 Connection requests',
     'muốn kết nối · {x}': 'wants to connect · {x}', 'Xếp vào vòng': 'Put in circle', 'Đã kết nối': 'Connected', '🔗 Mời qua Zalo': '🔗 Invite by link',
     'Gửi link cho người thân. Họ mở link, tạo tài khoản là hai người nối với nhau luôn.': 'Send a link to family. When they open it and sign up, you are connected right away.', 'Mời vào {x}': 'Invite to {x}',
@@ -208,8 +208,8 @@
     tab = tab || (localStorage.getItem('mxh-had') ? 'in' : 'up');
     var inv = pendingInvite;
     var b = sheet(
-      (inv ? '<div class="mx-note">' + L('💌 <b>{x}</b> mời bạn vào vòng {c} trên Ýkiến. Đăng nhập hoặc tạo tài khoản để nhận lời mời.', { x: esc(inv.user.name), c: ctag(inv.circle) }) + '</div>' : '') +
-      '<p class="mx-mut">' + esc(why || L('Một tài khoản dùng cho cả game Nhanh và Đúng lẫn Ýkiến. Người thân thấy bài của bạn, bạn thấy bài của người thân.')) + '</p>' +
+      (inv ? '<div class="mx-note">' + L('💌 <b>{x}</b> mời bạn vào vòng {c} trên Zoyume. Đăng nhập hoặc tạo tài khoản để nhận lời mời.', { x: esc(inv.user.name), c: ctag(inv.circle) }) + '</div>' : '') +
+      '<p class="mx-mut">' + esc(why || L('Một tài khoản dùng cho cả game Nhanh và Đúng lẫn Zoyume. Người thân thấy bài của bạn, bạn thấy bài của người thân.')) + '</p>' +
       '<div class="mx-tabs"><button data-mxtab="up" class="' + (tab === 'up' ? 'on' : '') + '">' + L('Tạo tài khoản') + '</button><button data-mxtab="in" class="' + (tab === 'in' ? 'on' : '') + '">' + L('Đăng nhập') + '</button></div>' +
       '<form class="mx-form" id="mxLogin">' +
       (tab === 'up' ? '<label>' + L('Tên hiển thị') + '<input name="name" maxlength="40" autocomplete="name" placeholder="' + esc(L('Ví dụ: Mẹ Lan, Toàn')) + '" required></label>' : '') +
@@ -217,8 +217,8 @@
       '<label>' + L('Mật khẩu') + '<input name="password" type="password" minlength="6" autocomplete="' + (tab === 'up' ? 'new-password' : 'current-password') + '" placeholder="' + esc(L('Ít nhất 6 ký tự')) + '" required></label>' +
       '<button class="mx-btn" type="submit">' + L(tab === 'up' ? 'Tạo tài khoản' : 'Đăng nhập') + '</button></form>' +
       (tab === 'in' ? '<button class="mx-lnk" id="mxForgot" style="display:block;margin:6px auto 0">' + L('Quên mật khẩu?') + '</button>' : '') +
-      '<p class="mx-mut mx-small">' + L('Số điện thoại chỉ dùng làm tên đăng nhập để người thân tìm thấy bạn. Ýkiến không gửi tin nhắn quảng cáo.') + '</p>',
-      { title: L(tab === 'up' ? 'Tham gia Ýkiến' : 'Đăng nhập'), id: 'login', keep: sheetId() === 'login', focus: 'input' });
+      '<p class="mx-mut mx-small">' + L('Số điện thoại chỉ dùng làm tên đăng nhập để người thân tìm thấy bạn. Zoyume không gửi tin nhắn quảng cáo.') + '</p>',
+      { title: L(tab === 'up' ? 'Tham gia Zoyume' : 'Đăng nhập'), id: 'login', keep: sheetId() === 'login', focus: 'input' });
     $('#mxLogin', b).onsubmit = async function (e) {
       e.preventDefault();
       var f = e.target, bt = $('button', f); busy(bt, true);
@@ -227,7 +227,7 @@
         if (tab === 'up') body.name = f.name.value.trim();
         var r = await A.post(tab === 'up' ? '/register' : '/login', body);
         A.setAuth(r); localStorage.setItem('mxh-had', '1');
-        toast(tab === 'up' ? L('Chào mừng {x} tới Ýkiến!', { x: r.user.name }) : L('Chào {x}!', { x: r.user.name }));
+        toast(tab === 'up' ? L('Chào mừng {x} tới Zoyume!', { x: r.user.name }) : L('Chào {x}!', { x: r.user.name }));
         close(); await afterLogin();
         if (r.recoveryCode) showRecovery(r.recoveryCode);
       } catch (x) { err(x); busy(bt, false); }
@@ -239,7 +239,7 @@
     backTo.login = function () { openLogin(null, 'in'); };
     var b = sheet(
       '<form class="mx-form" id="mxRec"><label>' + L('Số điện thoại hoặc tên đăng nhập') + '<input name="username" maxlength="30" autocomplete="username" value="' + esc(user || '') + '" required></label>' +
-      '<p class="mx-mut mx-small">' + L('Cách 1: nhờ người thân. Ýkiến gửi mã 6 số tới người trong vòng Gia đình, Họ hàng của bạn. Bạn gọi điện hỏi mã.') + '</p>' +
+      '<p class="mx-mut mx-small">' + L('Cách 1: nhờ người thân. Zoyume gửi mã 6 số tới người trong vòng Gia đình, Họ hàng của bạn. Bạn gọi điện hỏi mã.') + '</p>' +
       '<button class="mx-btn ghost" type="button" id="mxAsk">' + L('Gửi mã cho người thân') + '</button>' +
       '<p class="mx-mut mx-small">' + L('Cách 2: nhập mã khôi phục 12 ký tự bạn đã lưu khi tạo tài khoản.') + '</p>' +
       '<label>' + L('Mã 6 số hoặc mã khôi phục') + '<input name="code" maxlength="20" autocomplete="one-time-code" required></label>' +
@@ -315,8 +315,8 @@
     busy(btn, true);
     try {
       var r = await A.get('/links/code?circle=' + circle), url = inviteUrl(r.code);
-      var text = L('{x} mời bạn vào vòng {c} trên Ýkiến, nơi cả nhà chia sẻ điều tốt và chơi đố vui cùng nhau: ', { x: r.user.name, c: cn(circle) });
-      if (navigator.share) { try { await navigator.share({ title: L('Lời mời Ýkiến'), text: text, url: url }); busy(btn, false); return; } catch (e) { if (e && e.name === 'AbortError') { busy(btn, false); return; } } }
+      var text = L('{x} mời bạn vào vòng {c} trên Zoyume, nơi cả nhà chia sẻ điều tốt và chơi đố vui cùng nhau: ', { x: r.user.name, c: cn(circle) });
+      if (navigator.share) { try { await navigator.share({ title: L('Lời mời Zoyume'), text: text, url: url }); busy(btn, false); return; } catch (e) { if (e && e.name === 'AbortError') { busy(btn, false); return; } } }
       try { await navigator.clipboard.writeText(text + url); toast(L('Đã chép link mời. Bạn dán vào Zalo gửi người thân nhé.')); }
       catch (e) { prompt(L('Chép link này gửi qua Zalo:'), url); }
     } catch (x) { err(x); }
@@ -537,7 +537,7 @@
       '<label class="mx-btn ghost mx-file">📷 ' + L(draft.img ? 'Đổi ảnh' : 'Thêm ảnh') + '<input type="file" accept="image/*" id="mxFile" hidden></label>' +
       '<p class="mx-lbl">' + L('Ai được xem?') + '</p>' + circleChips('pc', circle, { sub: true }) +
       '<button class="mx-btn" id="mxPost">' + L('Đăng') + '</button>' +
-      '<p class="mx-mut mx-small">' + L('Ở Ýkiến không ai đếm lượt thích công khai. Người thân chỉ gửi lời cảm ơn, thương, vỗ tay.') + '</p>',
+      '<p class="mx-mut mx-small">' + L('Ở Zoyume không ai đếm lượt thích công khai. Người thân chỉ gửi lời cảm ơn, thương, vỗ tay.') + '</p>',
       { title: L('Chia sẻ điều tốt'), id: 'compose', focus: '#mxText', keep: sheetId() === 'compose' });
     $('#mxText', b).oninput = function () { draft.text = this.value; };
     b.querySelectorAll('[data-mxk]').forEach(function (x) { x.onclick = function () { draft.kind = x.dataset.mxk; openCompose({ circle: picked(b, 'pc') }); }; });
@@ -734,7 +734,7 @@
           if (a === 'rc') { busy(x, true); try { var rc = await A.post('/me/recovery'); showRecovery(rc.recoveryCode); } catch (y) { err(y); busy(x, false); } }
           if (a === 'bl') openBlocks();
           if (a === 'del') openDelete();
-          if (a === 'out') { if (!confirm(L('Đăng xuất khỏi Ýkiến trên máy này?'))) return; await Promise.race([disablePush().catch(function () { }), new Promise(function (ok) { setTimeout(ok, 3000); })]); logoutLocal(); }
+          if (a === 'out') { if (!confirm(L('Đăng xuất khỏi Zoyume trên máy này?'))) return; await Promise.race([disablePush().catch(function () { }), new Promise(function (ok) { setTimeout(ok, 3000); })]); logoutLocal(); }
         };
       });
     } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
@@ -755,7 +755,7 @@
     { title: L('Xóa tài khoản'), id: 'delacc', focus: 'input' });
     $('#mxDel', b).onsubmit = async function (e) {
       e.preventDefault(); var bt = $('button', this); busy(bt, true);
-      try { await A.post('/me/delete', { password: this.password.value }); localStorage.removeItem('mxh-had'); if (window.HOMNAY) HOMNAY.forget(); if (window.TIEN) TIEN.forget(); logoutLocal(); toast(L('Đã xóa tài khoản. Cảm ơn bạn đã dùng Ýkiến.')); }
+      try { await A.post('/me/delete', { password: this.password.value }); localStorage.removeItem('mxh-had'); if (window.HOMNAY) HOMNAY.forget(); if (window.TIEN) TIEN.forget(); logoutLocal(); toast(L('Đã xóa tài khoản. Cảm ơn bạn đã dùng Zoyume.')); }
       catch (x) { err(x); busy(bt, false); }
     };
   }
@@ -866,7 +866,7 @@
         try { topWin().mxOpen('push', d.go || 'notifs'); } catch (e) { goPush(d.go); }
       });
       /* Kênh 'ykien' (máy chủ gửi vào, xem fcm.ts): thông báo hiện nổi trên màn hình */
-      await np.createChannel({ id: 'ykien', name: 'Ýkiến', importance: 4, vibration: true }).catch(function () { });
+      await np.createChannel({ id: 'ykien', name: 'Zoyume', importance: 4, vibration: true }).catch(function () { });
     }
     await np.register();
   }
@@ -1371,7 +1371,7 @@
      mở đầu "Mời 3 người thân", Bố mẹ bình an 1 chạm, Đố vui 8 giờ tối của cả nhà,
      màn mẫu nối dữ liệu thật (Phòng gọi, Lịch giỗ, Album), ẩn Quỹ chung + Lịch chăm bố mẹ mẫu. */
   Object.assign(EN, {
-    '🏡 Nhà mình trên Ýkiến: {n}/3 người': '🏡 Your family on Ýkiến: {n}/3 people', 'Mời người thân vào vòng Gia đình': 'Invite family members to your Family circle',
+    '🏡 Nhà mình trên Zoyume: {n}/3 người': '🏡 Your family on Zoyume: {n}/3 people', 'Mời người thân vào vòng Gia đình': 'Invite family members to your Family circle',
     '🔗 Mời qua Zalo': '🔗 Invite via Zalo', 'Thêm ngày sinh để cả nhà nhớ chúc': 'Add your birthday so family remembers', 'Thêm': 'Add',
     'Bật thông báo khi người thân nhắn': 'Turn on notifications for family messages', 'Bật': 'Turn on', 'Để sau': 'Later',
     'Khi có người thân, bạn có nhóm chat cả nhà, đố vui 8 giờ tối và nút Bình an.': 'With family here you get a family chat, an 8 PM quiz and the Safe & sound button.',
@@ -1406,7 +1406,7 @@
         [!!localStorage.getItem('mx-eld-made'), L('Bố mẹ, ông bà không rành điện thoại? Tạo sẵn tài khoản, gửi 1 link là vào'), '<button class="mx-btn sm" data-elder>' + L('👵 Mời bố mẹ') + '</button>'],
         [!!me.birthday, L('Thêm ngày sinh để cả nhà nhớ chúc'), '<button class="mx-btn sm ghost" data-mx="me">' + L('Thêm') + '</button>']];
       if (webPushOk() || nativePush()) st.push([pushOn, L('Bật thông báo khi người thân nhắn'), '<button class="mx-btn sm ghost" data-obpush>' + L('Bật') + '</button>']);
-      h += '<div class="mx-ob"><b>' + L('🏡 Nhà mình trên Ýkiến: {n}/3 người', { n: n }) + '</b><div class="mx-obbar"><i style="width:' + Math.round(Math.min(n, 3) / 3 * 100) + '%"></i></div>' +
+      h += '<div class="mx-ob"><b>' + L('🏡 Nhà mình trên Zoyume: {n}/3 người', { n: n }) + '</b><div class="mx-obbar"><i style="width:' + Math.round(Math.min(n, 3) / 3 * 100) + '%"></i></div>' +
         '<ol>' + st.map(function (s, i) { return '<li class="' + (s[0] ? 'done' : '') + '"><span>' + (s[0] ? '✅ ' : '') + esc(s[1]) + '</span>' + (s[0] && i ? '' : s[2]) + '</li>'; }).join('') + '</ol>' +
         '<p class="mx-mut mx-small">' + L('Khi có người thân, bạn có nhóm chat cả nhà, đố vui 8 giờ tối và nút Bình an.') + '</p><button class="mx-lnk" data-obhide>' + L('Để sau') + '</button></div>';
     }

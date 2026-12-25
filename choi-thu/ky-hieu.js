@@ -1,4 +1,4 @@
-/* Ký hiệu các màn trong game (GM-xx) để người dùng nhắn đúng số màn cần sửa. Màn Ýkiến dùng MH-xx, PU-xx (ykien/index.html).
+/* Ký hiệu các màn trong game (GM-xx) để người dùng nhắn đúng số màn cần sửa. Màn Zoyume dùng MH-xx, PU-xx (ykien/index.html).
    Số chỉ in vào chỗ trống trên thanh tiêu đề, dòng thành tích ở sảnh hoặc dưới bảng tên trong phòng, bằng CSS (biến --gmb, --gm) nên không chặn bấm.
    Tắt / bật cùng ô "Hiện tên màn hình" ở Tài khoản (localStorage yk-so). Thêm màn mới thì thêm số ở cuối, không đổi số cũ. */
 (function () {

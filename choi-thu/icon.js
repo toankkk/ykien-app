@@ -1,5 +1,5 @@
-/* Bộ icon màu của Ýkiến (vẽ riêng cho app, khung 48x48). YKICON('gift', 28) trả về chuỗi <svg>.
-   Trong trang Ýkiến, tệp này còn tự thay emoji bằng icon ở các ô icon, tiêu đề và nút (danh sách BOX, LEAD bên dưới); chữ người dùng viết và bảng chọn emoji giữ nguyên. */
+/* Bộ icon màu của Zoyume (vẽ riêng cho app, khung 48x48). YKICON('gift', 28) trả về chuỗi <svg>.
+   Trong trang Zoyume, tệp này còn tự thay emoji bằng icon ở các ô icon, tiêu đề và nút (danh sách BOX, LEAD bên dưới); chữ người dùng viết và bảng chọn emoji giữ nguyên. */
 (function () {
   var I = {
     home: '<path d="M10 22h28v15a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FFC02E"/><path d="M21.2 7.2a4.4 4.4 0 0 1 5.6 0l15.4 12.9c2 1.7.8 4.9-1.8 4.9H7.6c-2.6 0-3.8-3.2-1.8-4.9z" fill="#FF6A45"/><path d="M20 41v-8a4 4 0 0 1 8 0v8z" fill="#FFFFFF"/>',

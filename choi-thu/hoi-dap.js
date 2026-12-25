@@ -17,7 +17,7 @@
   }
   function native() { var C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform(); }
   function link(id) { return (native() ? SITE : location.origin + location.pathname.replace(/index\.html$/, '')) + '?choi=1&cau=' + id; }
-  /* Link gửi ra ngoài: trang của máy chủ có ảnh vẽ sẵn câu hỏi để Zalo, Facebook hiện, bấm vào thì về link(id). Trong nhóm chat Ýkiến vẫn dùng link(id). */
+  /* Link gửi ra ngoài: trang của máy chủ có ảnh vẽ sẵn câu hỏi để Zalo, Facebook hiện, bấm vào thì về link(id). Trong nhóm chat Zoyume vẫn dùng link(id). */
   function linkOut(id) { return A.srv.replace(/social$/, 'ask/share/') + id; }
   function stop() { clearInterval(tm); tm = null; }
 
@@ -41,7 +41,7 @@
     u.el.setAttribute('aria-label', 'Sáng tạo và Khảo sát');
   }
   var leaving = false, ret = false;
-  /* Mở từ mục Hỏi ý kiến trong Ýkiến: khép khung Ýkiến, xem xong thì trở lại đó */
+  /* Mở từ mục Hỏi ý kiến trong Zoyume: khép khung Zoyume, xem xong thì trở lại đó */
   function fromYk() { var x = document.querySelector('#yk-full [data-ykclose]'); if (x) x.click(); setTimeout(function () { open('hoi'); ret = !!x; }, 350); }
   function screen(v, html, sub) { stop(); view = v; u.title(NAME[kind], sub); u.body.dataset.k = ''; u.mount('hd-' + v, '<div class="nh-scroll"><div class="nh-wrap hd">' + html + '</div></div>'); }
   function busy(t) { screen('wait', '<p class="hd-mid">' + (t || 'Đang tải…') + '</p>'); }
@@ -126,7 +126,7 @@
       (it.note ? '<p class="hd-note">' + esc(it.note) + '</p>' : '') +
       '<p class="nh-mut">' + num(it.tries) + ' người trả lời' + (d && it.tries ? ' · ' + it.rate + '% đúng' + (it.real && it.real !== it.level ? ' · thực tế là câu ' + LV[it.real].toLowerCase() : '') : '') + (d && it.slots ? ' · đã trao ' + (it.slots - it.left) + '/' + it.slots + ' suất ' + it.pay + ' vàng' : '') + (it.hide ? ' · câu này bị ẩn vì nhiều người báo chưa đúng' : '') + '</p>' +
       '<div class="nh-row" style="margin-top:12px">' + (it.own ? '' : '<button class="nh-btn g" data-nh="next">Câu tiếp theo</button>') + (it.think && m ? '<button class="nh-btn" data-nh="map">🧭 Bản đồ suy nghĩ của tôi</button>' : '') + (it.open ? '<button class="nh-btn" data-nh="share">Gửi link</button>' : '') + (m && !it.own ? '<button class="nh-btn" data-nh="like"' + (m.liked ? ' disabled' : '') + '>👍 ' + (m.liked ? 'Đã thích' : 'Câu hay') + '</button><button class="nh-btn" data-nh="report"' + (m.reported ? ' disabled' : '') + '>' + (m.reported ? 'Đã báo' : d ? 'Báo câu sai' : 'Báo không phù hợp') + '</button>' : '') + (it.own && it.open ? '<button class="nh-btn r" data-nh="close">Kết thúc sớm</button>' : '') + '</div>' +
-      (it.open && it.own ? '<h3 style="margin-top:16px!important">Gửi thẳng vào nhóm chat Ýkiến</h3><div class="nh-row">' + A.CIRCLES.filter(function (c) { return c.k !== 'self' && c.k !== 'world'; }).map(function (c) { return chip('ring', c.k, c.ic + ' ' + c.n, 0); }).join('') + '</div>' : '') + '</div>' +
+      (it.open && it.own ? '<h3 style="margin-top:16px!important">Gửi thẳng vào nhóm chat Zoyume</h3><div class="nh-row">' + A.CIRCLES.filter(function (c) { return c.k !== 'self' && c.k !== 'world'; }).map(function (c) { return chip('ring', c.k, c.ic + ' ' + c.n, 0); }).join('') + '</div>' : '') + '</div>' +
       (!d ? '<div class="nh-card"><h3>Vì sao mọi người chọn vậy</h3>' + (w.length ? w.map(function (x) { return '<div class="hd-w' + (x.pick === mine ? ' me' : '') + '"><small>' + esc(it.opts[x.pick - 1]) + (x.me ? ' · bạn' : x.pick === mine ? ' · nghĩ giống bạn' : '') + '</small>' + esc(x.t) + '</div>'; }).join('') : '<p class="nh-mut">Chưa có ai viết lý do.</p>') + '</div>' : ''));
   }
   async function next() {
@@ -180,7 +180,7 @@
   // ---------------------------------------------------------------- đăng nhập
   function login(extra) {
     stop(); view = 'login';
-    screen('login', (extra || '') + '<div class="nh-card"><h3>' + (up ? 'Tạo tài khoản Ýkiến' : 'Đăng nhập Ýkiến') + '</h3><p class="nh-mut">Cần tài khoản để mỗi người trả lời một lần và vàng thưởng đến đúng bạn.</p><form data-f="login">' +
+    screen('login', (extra || '') + '<div class="nh-card"><h3>' + (up ? 'Tạo tài khoản Zoyume' : 'Đăng nhập Zoyume') + '</h3><p class="nh-mut">Cần tài khoản để mỗi người trả lời một lần và vàng thưởng đến đúng bạn.</p><form data-f="login">' +
       (up ? '<label class="hd-l" for="hd-n">Tên của bạn</label><input id="hd-n" maxlength="40" autocomplete="name" required>' : '') + '<label class="hd-l" for="hd-u">Số điện thoại hoặc tên đăng nhập</label><input id="hd-u" maxlength="30" autocomplete="username" autocapitalize="none" required><label class="hd-l" for="hd-p">Mật khẩu</label><input id="hd-p" type="password" minlength="6" autocomplete="' + (up ? 'new' : 'current') + '-password" required><div class="nh-row" style="margin-top:14px"><button class="nh-btn g big" id="hd-in">' + (up ? 'Tạo tài khoản' : 'Đăng nhập') + '</button><button type="button" class="nh-btn" data-nh="swap">' + (up ? 'Tôi đã có tài khoản' : 'Tôi chưa có tài khoản') + '</button></div></form></div>');
   }
   var peeked = '';

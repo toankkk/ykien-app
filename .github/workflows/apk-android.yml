@@ -36,7 +36,7 @@ jobs:
           mkdir www
           cp -r ../choi-thu/. www/
           rm -rf www/sw.js www/app-icon/android
-          npx cap init "Nhanh và Đúng 2026" vn.ykien.nhanhvadung --web-dir www
+          npx cap init "Zoyume" vn.ykien.nhanhvadung --web-dir www
           npx cap add android
 
       # Thông báo cho app Android: WebView không có Web Push, nên dùng Firebase Cloud Messaging.
@@ -142,5 +142,5 @@ jobs:
         run: |
           gh release delete app-android-moi-nhat --yes --cleanup-tag || true
           gh release create app-android-moi-nhat nhanh-va-dung-2026.apk \
-            --title "App Android Nhanh và Đúng 2026 (bản mới nhất)" \
+            --title "App Android Zoyume (bản mới nhất)" \
             --notes "Tải file nhanh-va-dung-2026.apk về điện thoại Android rồi mở để cài. Bản build từ commit ${GITHUB_SHA::7}."

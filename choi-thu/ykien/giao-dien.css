@@ -16,6 +16,7 @@ nav button svg{height:28px!important}
 .cn-two button i{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center}.cn-two button i .yki{width:28px;height:28px}
 #mxFab button .yki{background:#fff;border-radius:50%;padding:3px;box-sizing:content-box;width:20px;height:20px;vertical-align:middle}
 .cn-top h2{color:var(--ink)}
+.dt-ten{display:none;align-items:center;justify-content:center;gap:8px;margin:0 0 10px;font-size:20px;font-weight:800;color:var(--ink)}.dt-ten img{width:30px;height:30px;border-radius:8px}@media (max-width:480px){.dt-ten{display:flex}}
 /* ô icon và màn Thêm: danh sách từng dòng */
 .motile .ic,.rgcard .ic{background:none!important}.motile .ic .yki,.rgcard .ic .yki{width:40px;height:40px}.cn-ph .yki{width:44px;height:44px}
 .cn-how li i .yki{width:36px;height:36px}.rsw button span .yki,.rgtools button span .yki{width:26px;height:26px}
@@ -59,7 +60,7 @@ html.tvm .dt-tabs{position:static}
 @media (max-width:480px){.dt-act button .tx{display:none}.dt-act button{padding:0 8px}.dt-act .go{padding:0 14px;margin-right:0}.dt-top .cn-two button i{width:38px;height:38px}.dt-top .cn-two button i .yki{width:24px;height:24px}.dt-top .cn-two b{font-size:16px;white-space:nowrap}.dt-top .cn-two button{padding:8px 10px;gap:8px}}
 .nenc button.on .yki{background:#fff;border-radius:50%}
 @media (max-width:359px){.dt-top .cn-two button{gap:6px;padding:8px}.dt-top .cn-two b{font-size:14px}.dt-top .cn-two button i{width:30px;height:30px}.dt-tabs{overflow-x:auto;scrollbar-width:none}.dt-tabs button{padding:0 8px;flex:none}.dt-act button{padding:0 6px}}
-/* đầu trang khi mở thẳng trang Ýkiến */
+/* đầu trang khi mở thẳng trang Zoyume */
 .app>header{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}.app>header .mx-hb{background:none;color:var(--ink)}.app>header .chip{color:var(--ink);background:var(--bg2)}
 /* Hôm nay của bạn (hom-nay.js) */
 .hn{border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:12px 0 4px;background:var(--bg)}
