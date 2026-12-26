@@ -308,8 +308,10 @@
     var w = topWin(), u;
     try { u = new URL(w.location.href); } catch (e) { u = new URL(location.href); }
     if (isNative() || /^(localhost|127\.)/.test(u.hostname) && !localStorage.getItem('mxh-srv')) u = new URL(PUBLIC_URL);
-    u.search = ''; u.hash = ''; return u;
+    u.search = ''; u.hash = ''; return outUrl(u);
   }
+  /* App đang dùng tiếng Anh: link đi qua moi/en/zoyume.html để Facebook, Zalo hiện ảnh và chữ tiếng Anh, rồi chuyển vào app */
+  function outUrl(u) { if (lang() === 'en') u.pathname = u.pathname.replace(/[^/]*$/, 'moi/en/zoyume.html'); return u; }
   function inviteUrl(code) { var u = publicUrl(); u.searchParams.set('moi', code); return u.href; }
   async function shareInvite(circle, btn) {
     busy(btn, true);
@@ -812,7 +814,7 @@
     if (lang() === 'vi') return n.text;
     var x = (n.actor && n.actor.name) || '';
     if (n.type === 'reset') { var m = /(\d{6})/.exec(n.text || ''); return L('{x} đang lấy lại mật khẩu. Mã: {c}. Chỉ đọc mã khi chính {x} gọi nhờ bạn.', { x: x, c: m ? m[1] : '' }); }
-    return NEN[n.type] ? L(NEN[n.type], { x: x }) : n.text;
+    return NEN[n.type] ? L(NEN[n.type], { x: x }) : NGU.tr(n.text);
   }
   async function openNotifs(keep) {
     if (needLogin()) return;
@@ -1185,7 +1187,7 @@
             if (rb) {
               var x = (st.info.reminders || [])[+rb.dataset.rem]; if (!x) return;
               localStorage.setItem(remKey(x), '1');
-              var body = x.k === 'bday' ? { sticker: 'sinhnhat' } : x.k === 'gio' ? { text: L('Nhắc: ') + x.text.replace(/^\S+\s/, '') } : { sticker: /Tết/i.test(x.text) ? 'tet' : 'chuc' };
+              var body = x.k === 'bday' ? { sticker: 'sinhnhat' } : x.k === 'gio' ? { text: L('Nhắc: ') + x.text.replace(/^\S+\s/, '') } : { sticker: /Tết|New Year/i.test(x.text) ? 'tet' : 'chuc' };
               sendBody(body).catch(err);
             }
           });
@@ -1624,7 +1626,7 @@
     if (k === 'feed') { if (Y.view !== 'home') Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 60); }
   }
   window.MXH = { pushNote: pushNote, backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, shortOf: shortOf, live: function () { return !!(sock && sock.connected); },
-    addPeople: addPeople, accepted: accepted, ensureLinks: ensureLinks, memberChecks: memberChecks, publicUrl: publicUrl, topWin: topWin,
+    addPeople: addPeople, accepted: accepted, ensureLinks: ensureLinks, memberChecks: memberChecks, publicUrl: publicUrl, outUrl: outUrl, topWin: topWin,
     reloadChat: function () { return chat && sheetId() === chat.id ? chat.reload(true) : null; }, chatMsgs: function () { return chat ? Object.keys(chat.msgs).map(function (k) { return chat.msgs[k]; }) : []; }, refresh: function () { refreshMe(); rerenderFeed(true); } };
 
   /* ------------------------------------------------------------ CSS (file riêng mxh.css) */

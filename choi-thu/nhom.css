@@ -207,7 +207,7 @@
 #gz .g-ve,#gz .g-tamsao,#gz .g-matma,#gz .g-giamao{grid-column:span 2}#gz .g-ve svg,#gz .g-tamsao svg,#gz .g-matma svg,#gz .g-giamao svg{height:70px;width:70px}#gz .g-ve b,#gz .g-tamsao b,#gz .g-matma b,#gz .g-giamao b{font-size:28px;line-height:1}
 #gz .g-ve{background:linear-gradient(#ee7a2c,#c93f24)}#gz .g-tamsao{background:linear-gradient(#1f9f80,#0b6b5a)}#gz .g-matma{background:linear-gradient(#3a7be6,#1f46a8)}#gz .g-giamao{background:linear-gradient(#9a55dd,#5d2aa8)}
 #gz .g-caro{background:linear-gradient(#c7457e,#8a2456)}#gz .g-tuong{background:linear-gradient(#a3582a,#6d3312)}#gz .g-vua{background:linear-gradient(#5b6bb5,#333f80)}
-.nd-modes{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.nd-modes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:20px}
 .nd-modes button{position:relative;height:330px;display:grid;justify-items:center;align-content:center;gap:10px;border-radius:24px;background:#2f2a86;border:4px solid #4c6fe0;font-size:34px;font-weight:800;line-height:1.05;padding:10px}
 .nd-modes button:hover{filter:brightness(1.12)}
 .nd-modes img{height:200px;max-width:100%;object-fit:contain}
