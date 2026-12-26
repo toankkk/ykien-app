@@ -138,7 +138,7 @@
     try {
       var r = await A.get('/trees/' + c.srv + '/invite'), w = topWin(), u;
       try { u = new URL(w.location.href); } catch (e) { u = new URL(location.href); }
-      u.search = ''; u.hash = ''; u.searchParams.set('giapha', r.code);
+      u.search = ''; u.hash = ''; u.searchParams.set('giapha', r.code); u = M.outUrl(u);
       var url = u.href, text = L('Mời bạn vào gia phả {x} trên Zoyume (riêng tư, chỉ người trong họ xem): ', { x: c.name });
       b.innerHTML = '<p>🔒 ' + L('Gia phả riêng tư: chỉ người nhận link và đăng nhập mới vào được. Link hết hạn sau {d} ngày, không chứa dữ liệu gia phả.', { d: r.days }) + '</p>' +
         '<div class="mx-row"><button class="mx-btn" id="gpShare" style="background:#0068ff">' + L('Gửi link qua Zalo') + '</button><button class="mx-btn ghost" id="gpCopy">' + L('Chép link') + '</button></div>';
