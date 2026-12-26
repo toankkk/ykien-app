@@ -9,6 +9,8 @@ const SITE = 'https://toankkk.github.io/ykien-app/choi-thu/', APP = path.join(__
 const esc = s => s.replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 const src = fs.readFileSync(path.join(APP, 'nhom.js'), 'utf8');
 const G = new Function(src.slice(src.indexOf('  var G = {'), src.indexOf('  function icon(k)')) + ';return G')();
+/* Game mới có câu hỏi tiếng Việt (vi: 1) thì chưa làm trang tiếng Anh */
+const keys = lang => Object.keys(G).filter(k => lang === 'vi' || !G[k].vi);
 const uri = (f, t) => `data:${t};base64,` + fs.readFileSync(f).toString('base64');
 const img = n => uri(path.join(APP, 'img', n), 'image/webp');
 
@@ -33,8 +35,8 @@ const EN = {
 const VN = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i;
 
 /* Câu mời riêng từng game */
-const CALL = { ve: 'Mình vẽ, bạn đoán nhé?', tamsao: 'Câu này qua tay bạn sẽ thành gì?', matma: 'Vào đội mình, giải mật mã nhé?', giamao: 'Bạn tìm ra kẻ giả mạo không?', caro: 'Làm một ván caro với mình nhé?', tuong: 'Làm một ván cờ tướng với mình nhé?', vua: 'Làm một ván cờ vua với mình nhé?' };
-const BG = { ve: '#1f7ae0,#0b2f7a', tamsao: '#0fa588,#07483f', matma: '#3558c9,#12215c', giamao: '#8a3fd1,#35105f', caro: '#e0663a,#7a1f2b', tuong: '#b5452c,#54160f', vua: '#3c7d5a,#133425' };
+const CALL = { nha: 'Nhà bạn có dám đấu với nhà mình không?', ve: 'Mình vẽ, bạn đoán nhé?', tamsao: 'Câu này qua tay bạn sẽ thành gì?', matma: 'Vào đội mình, giải mật mã nhé?', giamao: 'Bạn tìm ra kẻ giả mạo không?', caro: 'Làm một ván caro với mình nhé?', tuong: 'Làm một ván cờ tướng với mình nhé?', vua: 'Làm một ván cờ vua với mình nhé?' };
+const BG = { nha: '#e0483e,#7a1a3a', ve: '#1f7ae0,#0b2f7a', tamsao: '#0fa588,#07483f', matma: '#3558c9,#12215c', giamao: '#8a3fd1,#35105f', caro: '#e0663a,#7a1f2b', tuong: '#b5452c,#54160f', vua: '#3c7d5a,#133425' };
 
 const icon = k => `<svg viewBox="0 0 100 100">${G[k].i}</svg>`;
 const card = (bg, tag, h, p, btn, art, cls = '') => `<div class="c ${cls}" style="background:linear-gradient(135deg,${bg})"><div class="l"><span class="tag">${tag}</span><h1>${h}</h1><p>${p}</p><span class="btn">${btn}</span></div><div class="r">${art}</div><b class="yk">Zoyume</b></div>`;
@@ -45,7 +47,7 @@ const makeCards = (lang, t) => {
   'cau-do': card('#2b1a86,#140c40', t('CÂU ĐỐ'), t('Bạn trả lời được câu này không?'), t('Trả lời đúng có thưởng vàng.'), t('Trả lời ngay'), '<b class="q">?</b>'),
   'khao-sat': card('#ff7a59,#d6336c', t('KHẢO SÁT'), t('Còn bạn, bạn nghĩ sao?'), t('Chọn ý của bạn rồi xem mọi người nghĩ gì.'), t('Nói ý của bạn'), '<b class="q">?</b>', 'w'),
 };
-  for (const k in G) cards[k] = card(BG[k] || '#2b1a86,#140c40', G[k].co ? t('CỜ HAI NGƯỜI') : t('GAME NHÓM'), t(G[k].n), t(CALL[k] || G[k].d), t('Vào phòng chơi'), icon(k));
+  for (const k of keys(lang)) cards[k] = card(BG[k] || '#2b1a86,#140c40', G[k].co ? t('CỜ HAI NGƯỜI') : t('GAME NHÓM'), t(G[k].n), t(CALL[k] || G[k].d), t('Vào phòng chơi'), icon(k));
   return cards;
 };
 const CSS = `@font-face{font-family:V;font-weight:700;src:url(${uri(path.join(FONT, 'BeVietnamPro-Bold.ttf'), 'font/ttf')})}@font-face{font-family:V;font-weight:800;src:url(${uri(path.join(FONT, 'BeVietnamPro-ExtraBold.ttf'), 'font/ttf')})}
@@ -78,7 +80,7 @@ location.replace(to);</script>
     const t = tr(lang), u = up(lang), OUT = path.join(APP, 'moi', lang === 'en' ? 'en' : ''), cards = makeCards(lang, t);
     fs.mkdirSync(OUT, { recursive: true });
     fs.writeFileSync(path.join(OUT, 'nhanh-va-dung.html'), page(lang, 'nhanh-va-dung', '🎮 ' + t('Nhanh và Đúng: bạn trả lời đúng được mấy câu?'), t('Đố vui kiến thức, chơi ngay trên điện thoại, không cần cài đặt.'), `'${u}?choi=1'`));
-    for (const k in G) fs.writeFileSync(path.join(OUT, k + '.html'), page(lang, k, `🎮 ${t(G[k].n)}: ${t(CALL[k] || 'vào chơi cùng mình nhé!')}`, `${t(G[k].d)} ${t('Bấm vào là vào phòng, không cần đăng nhập.')}`, `q.get('nhom') ? '${u}?choi=1&nhom=' + encodeURIComponent(q.get('nhom')) + '&tro=${k}' : '${u}?choi=1'`));
+    for (const k of keys(lang)) fs.writeFileSync(path.join(OUT, k + '.html'), page(lang, k, `🎮 ${t(G[k].n)}: ${t(CALL[k] || 'vào chơi cùng mình nhé!')}`, `${t(G[k].d)} ${t('Bấm vào là vào phòng, không cần đăng nhập.')}`, `${k === 'nha' ? `q.get('dau') ? '${u}?choi=1&tro=nha&dau=' + encodeURIComponent(q.get('dau')) + '&ten=' + encodeURIComponent(q.get('ten') || '') : ` : ''}q.get('nhom') ? '${u}?choi=1&nhom=' + encodeURIComponent(q.get('nhom')) + '&tro=${k}' : '${u}?choi=1'`));
     /* Link lời mời vào app: bản tiếng Việt là thẻ og trong choi-thu/index.html, bản tiếng Anh đi qua trang này */
     if (lang === 'en') fs.writeFileSync(path.join(OUT, 'zoyume.html'), page(lang, 'ykien', t('Zoyume: Cho đi là còn mãi'), t('Cho món đồ bạn không dùng, nhận thứ bạn đang cần, vui chơi cùng người thân.'), `'${u}' + location.search + location.hash`).replace(t('Vào chơi') + '</a>', t('Vào xem') + '</a>'));
     for (const k in cards) {

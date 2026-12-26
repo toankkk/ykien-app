@@ -8,7 +8,7 @@
   var SMALL = [['NHANH VÀ ĐÚNG', 11], ['CHỌN LĨNH VỰC', 12], ['TẠO PHÒNG RIÊNG', 13], ['CÀI ĐẶT', 22], ['CÁCH CHƠI', 23], ['HỘP THƯ', 24], ['TRÒ CHUYỆN', 25], ['ẢNH VỪA CHỤP', 26],
     ['THÔNG BÁO', 27], ['TÊN CỦA BẠN', 28], ['KHÁC MÁY CHỦ', 29], ['Ý KIẾN NHANH', 30], ['SÁNG TẠO', 31]];
   /* Game nhóm và cờ: chục là game, đơn vị là màn. 1 giới thiệu, 2 đang ghép người, 3 phòng chờ, 4 đang chơi, 5 kết quả, 6 xem lại */
-  var GAME = { ve: 40, tamsao: 50, matma: 60, giamao: 70, caro: 80, tuong: 90, vua: 100 }, STEP = { intro: 1, find: 2, lobby: 3, het: 5, al: 6 };
+  var GAME = { ve: 40, tamsao: 50, matma: 60, giamao: 70, caro: 80, tuong: 90, vua: 100, nha: 140 }, STEP = { intro: 1, find: 2, lobby: 3, het: 5, al: 6 };
   /* Sáng tạo 11x, Khảo sát 12x */
   var ASK = { list: 1, item: 2, 'new': 3, login: 4, code: 5 };
   var $ = function (id) { return document.getElementById(id); }, txt = function (id) { return (($(id) || {}).textContent || '').trim(); };
