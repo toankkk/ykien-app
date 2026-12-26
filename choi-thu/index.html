@@ -1040,7 +1040,7 @@ async function start(){
  seats();
  try{
   await token();await connect();
-  const r=await api('POST','rooms/quick-play',{});room=r.id||r.room?.id;
+  const r=await api('POST','rooms/quick-play',{lang:NGU.get()});room=r.id||r.room?.id;
   const res=await new Promise(ok=>{sock.once('join-room-success',()=>ok('join'));sock.once('join-room-false',()=>ok('no'));emit('join-room',room)});
   if(res==='no')emit('create-room',{roomId:room,maxPlayer:6,nameRoom:'Chơi nhanh'});
   $('qtext').textContent='Phòng Liên tiếp với người thật. Sai một câu là bị loại, đúng nhanh hơn được nhiều vàng hơn.';
