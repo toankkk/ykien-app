@@ -61,7 +61,7 @@
   function site() { var native = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform(); return native ? SITE : location.origin + location.pathname.replace(/index\.html$/, ''); }
   function link(c) { return site() + '?choi=1&nhom=' + c + '&tro=' + st.game; }
   /* Link gửi ra ngoài: trang moi/<game>.html có ảnh xem trước cho Zalo, Facebook, rồi chuyển về link(c). Thêm game mới thì chạy lại cong-cu/tao-trang-moi.js */
-  function linkOut(c) { return site() + 'moi/' + st.game + '.html?nhom=' + c; }
+  function linkOut(c) { return site() + 'moi/' + (NGU.get() === 'en' ? 'en/' : '') + st.game + '.html?nhom=' + c; }
 
   // ------------------------------------------------------------------ khung
   var ext = null; /* màn khác mượn khung này (hoi-dap.js) */

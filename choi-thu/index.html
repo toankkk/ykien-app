@@ -423,7 +423,7 @@ img{display:block}
 <div id="khung">
 <div id="stage">
 <section class="layer on" id="s-load">
-  <img class="ab logo" src="img/logo.webp" alt="Nhanh và Đúng – Đấu trí, So tài">
+  <img class="ab logo" src="img/logo.webp" data-en="img/logo-en.webp" alt="Nhanh và Đúng – Đấu trí, So tài">
   <div class="ab pbar"><i id="pfill"></i></div>
   <div class="ab t" id="loadtxt">Đang tải bộ câu hỏi…</div>
 </section>
@@ -455,7 +455,7 @@ img{display:block}
   <div class="ab vbadge" id="ring-badge" style="left:1555px;top:180px"></div>
   <div class="ab t" id="h-rec">Chuỗi đúng dài nhất: <span id="wbest">0</span> · Số trận: <span id="wgames">0</span></div>
 
-  <div class="ab t" id="gz"><button class="nd" data-nd aria-label="Nhanh và Đúng, đấu trí so tài: bấm để chọn kiểu chơi"><img src="img/logo-text.webp" alt=""><span>CHƠI NGAY</span></button><h2>GAME NHÓM · RỦ CẢ NHÀ CÙNG CHƠI</h2></div>
+  <div class="ab t" id="gz"><button class="nd" data-nd aria-label="Nhanh và Đúng, đấu trí so tài: bấm để chọn kiểu chơi"><img src="img/logo-text.webp" data-en="img/logo-text-en.webp" alt=""><span>CHƠI NGAY</span></button><h2>GAME NHÓM · RỦ CẢ NHÀ CÙNG CHƠI</h2></div>
 </section>
 
 <section class="layer" id="s-game">
@@ -1450,7 +1450,17 @@ const INAPP=/\/game\/?/.test(location.pathname);const YKURL=INAPP?'../':'https:/
 const R=(()=>{
 // câu hỏi: [cat, nội dung, [A,B,C,D], sao (x10 giây), đáp án 1-4, giải thích]
 const P=-1;
-const KIN=[ // Gọi sao cho đúng (MH-45), theo miền Bắc trừ khi ghi rõ
+const KIN=NGU.get()==='en'?[ // Tiếng Anh không có chú, bác, cô, dì: hỏi quan hệ họ hàng nói chung
+[P,"Your father's brother is your…",['Cousin','Uncle','Nephew','Grandfather'],2,2,"A parent's brother is your uncle."],
+[P,"Your aunt's daughter is your…",['Niece','Sister','Cousin','Aunt'],2,3,"Children of your aunts and uncles are your cousins."],
+[P,"Your sister's son is your…",['Nephew','Cousin','Uncle','Grandson'],2,1,"A brother's or sister's son is your nephew."],
+[P,"Your mother's mother's mother is your…",['Grandmother','Great-aunt','Godmother','Great-grandmother'],2,4,'Each step up after grandmother adds one “great”.'],
+[P,"Your husband's or wife's mother is your…",['Stepmother','Mother-in-law','Godmother','Aunt'],2,2,'Family you gain by marriage is “in-law”.'],
+[P,"Your brother's daughter is your…",['Niece','Cousin','Granddaughter','Aunt'],2,1,"A brother's or sister's daughter is your niece."],
+[P,"Your grandfather's brother is your…",['Uncle','Great-grandfather','Great-uncle','Cousin'],2,3,"A grandparent's brother is your great-uncle."],
+[P,"Your cousin's child is your…",['Second cousin','Nephew','Great-cousin','First cousin once removed'],3,4,'“Once removed” means one generation apart.'],
+[P,"You and your cousin's child: what are your own child and that child to each other?",['Second cousins','First cousins','Step-cousins','Nephews'],3,1,'Children of first cousins are second cousins.'],
+[P,"Your sister's husband is your…",['Stepbrother','Uncle','Brother-in-law','Cousin'],2,3,"A sister's husband is your brother-in-law."]]:[ // Gọi sao cho đúng (MH-45), theo miền Bắc trừ khi ghi rõ
 [P,'Anh trai của bố, bạn gọi là gì?',['Bác','Chú','Cậu','Dượng'],2,1,'Anh hay chị của bố mẹ đều gọi là bác (miền Bắc).'],
 [P,'Em trai của bố, bạn gọi là gì?',['Cậu','Chú','Bác','Dượng'],2,2,'Em trai bố là chú, vợ của chú là thím.'],
 [P,'Em gái của bố, bạn gọi là gì?',['Dì','Mợ','Cô','Bác'],2,3,'Em gái bố là cô.'],
@@ -2290,7 +2300,7 @@ function joinedView(){const es=S.evs.filter(e=>e.me&&!e.me.hidden).sort((a,b)=>b
  (ml?`<div class="vsec" style="margin-top:16px"><h4>Thông báo</h4>${ml}</div>`:'')+
  `<div class="vsec"><h4>Kho câu hỏi đã lưu (${S.saved.length})</h4>${S.saved.length?S.saved.map(x=>`<div class="hmail t"><span>${esc(x.ev)}</span>${esc(x.c)}${x.mix?' · '+esc(x.mix):''}</div>`).join(''):'<div class="ptext" style="font-size:26px">Bấm “Lưu vào kho câu hỏi” sau khi trả lời để giữ lại câu hay.</div>'}</div>`+clock}
 function shareTxt(e){return NGU.tr(`Mời bạn tham gia sự kiện “${e.name}” trên Nhanh và Đúng 2026, thưởng ${num(e.reward)} vàng cho ${e.win} người nhanh nhất, lúc ${when(e.start)}.`)}
-function doShare(e,where){const url='https://toankkk.github.io/ykien-app/choi-thu/moi/nhanh-va-dung.html',txt=shareTxt(e);
+function doShare(e,where){const url='https://toankkk.github.io/ykien-app/choi-thu/moi/'+(NGU.get()==='en'?'en/':'')+'nhanh-va-dung.html',txt=shareTxt(e);
  if(where==='fb'){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)+'&quote='+encodeURIComponent(txt),'_blank','noopener');return}
  if(navigator.share){navigator.share({title:e.name,text:txt,url}).catch(()=>{});return}
  navigator.clipboard?.writeText(txt+' '+url).then(()=>{flash='Đã chép lời mời, dán vào Zalo để gửi bạn bè.';render()},()=>{flash='Hãy chép link trang này để gửi qua Zalo.';render()})}

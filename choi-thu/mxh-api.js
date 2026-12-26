@@ -82,6 +82,13 @@
       });
     }
   };
+  /* Báo máy chủ ngôn ngữ đang dùng, để thông báo và câu đố hằng ngày cùng thứ tiếng. Mỗi tài khoản chỉ gửi khi đổi. */
+  function sayLang() {
+    var u = A.user(); if (!window.NGU || !A.token() || !u) return;
+    var v = u.id + ':' + NGU.get(); if (localStorage.getItem('mxh-lang') === v) return;
+    A.post('/me/lang', { lang: NGU.get() }).then(function () { localStorage.setItem('mxh-lang', v); }, function () {});
+  }
+  A.on(sayLang); setTimeout(sayLang, 1500);
   addEventListener('storage', function (e) { if (e.key === TK) A.emit(); });
   window.MXHAPI = A;
 })();

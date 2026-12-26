@@ -290,7 +290,7 @@
     };
   }
   /* ------------------------------------------------------------ chia sẻ */
-  function shareUrl(p) { return A.srv + '/give/share/' + p.id + (p.k ? '?k=' + p.k : ''); }
+  function shareUrl(p) { return A.srv + '/give/share/' + p.id + (p.k ? '?k=' + p.k : '') + (lang() === 'en' ? (p.k ? '&' : '?') + 'l=en' : ''); }
   function shareBar(p) { SHARE[p.id] = p; return '<div class="mx-row"><button class="mx-btn cn-fb" data-cn-fb="' + p.id + '">' + L('Chia sẻ Facebook') + '</button><button class="mx-btn ghost" data-cn-sh="' + p.id + '">' + L('Gửi Zalo, tin nhắn') + '</button></div>'; }
   var SHARE = {}, wrote = {};
   async function shareAny(p) {

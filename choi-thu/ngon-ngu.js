@@ -65,6 +65,7 @@
   function walk(n) {
     if (n.nodeType === 3) return text(n);
     if (n.nodeType !== 1 || SKIP[n.tagName] && n.tagName !== 'TEXTAREA' || n.getAttribute('translate') === 'no') return;
+    if (n.dataset && n.dataset.en) n.src = n.dataset.en; /* hình có chữ: bản tiếng Anh ghi ở data-en */
     for (var i = 0; i < AT.length; i++) if (n.hasAttribute(AT[i])) attr(n, AT[i]);
     if (n.tagName !== 'TEXTAREA') for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
   }
