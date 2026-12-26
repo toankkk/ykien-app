@@ -7802,8 +7802,7 @@ const SHPU={'login':['PU-83','Tham gia Zoyume, đăng nhập','Join or log in'],
 'quyct':['PU-153','Quỹ nhóm · Xem một khoản','Group fund · Entry'],
 'quymem':['PU-154','Quỹ nhóm · Thành viên, link mời','Group fund · Members'],
 'quynhom':['PU-155','Tạo nhóm bạn','New friend group'],
-'quyvao':['PU-156','Lời mời vào nhóm bạn','Group invite'],
-'sodo':['PU-157','Số đo hằng tuần','Weekly numbers']};
+'quyvao':['PU-156','Lời mời vào nhóm bạn','Group invite']};
 Object.values(SHPU).forEach(x=>{POP[x[0]]=[x[1],x[2]]});
 /* Chỉ in số, vì tên bảng đã nằm trên tiêu đề; bấm vào thì chép cả số và tên */
 function shTag(id){id=String(id||'');const x=SHPU[id]||SHPU[id.split(':')[0]];if(!x||S.ids===false)return '';const n=x[S.lang==='vi'?1:2];return `<button class="sid" data-sid="${esc(x[0]+' · '+n)}" title="${esc(t('sid_tip'))}">${x[0]}</button>`}
@@ -7815,6 +7814,6 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
 <script src="mon-an.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
 <link rel="stylesheet" href="giao-dien.css"><script src="hom-nay.js"></script><link rel="stylesheet" href="tien.css"><script src="tien.js"></script><link rel="stylesheet" href="quy.css"><script src="quy.js"></script><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
-<script src="so-do.js"></script><script src="nut-trong.js"></script>
+<script src="nut-trong.js"></script>
 </body>
 </html>

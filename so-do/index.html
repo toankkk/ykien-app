@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
+<title>Số đo hằng tuần</title>
+<!-- Trang riêng của chủ app, không có lối vào nào từ app Zoyume. Trang này không chứa số liệu:
+     số lấy từ /v1/social/metrics, máy chủ chỉ trả cho tài khoản ghi ở biến OWNER_LOGIN. Đăng nhập riêng, không dùng chung với app. -->
+<style>
+:root{--bg:light-dark(#fff,#08080c);--bg2:light-dark(#f2f3f7,#191a21);--ink:light-dark(#101418,#f1f2f5);--mut:light-dark(#55616d,#9aa3af);--line:light-dark(#dfe3e8,#25272e);--pri:light-dark(#5b3df5,#a797ff);--prit:light-dark(#fff,#160a4d)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:920px;margin:0 auto;padding:20px 16px 48px}header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
+h1{font-size:26px;line-height:1.25;margin:0}h2{font-size:19px;margin:28px 0 8px}.mut{color:var(--mut);margin:6px 0 16px}
+button{font:inherit;font-weight:700;border:0;border-radius:99px;min-height:46px;padding:0 20px;background:var(--pri);color:var(--prit);cursor:pointer}button.q{background:var(--bg2);color:var(--ink)}button:disabled{opacity:.6;cursor:wait}
+:is(button,input,.t):focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+form{max-width:360px}label{display:block;font-weight:700;margin:0 0 14px}input{display:block;width:100%;min-height:50px;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink);font:inherit}
+.er{color:light-dark(#b3261e,#ffb4ab)}.er:empty{display:none}
+.g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}.c{border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column}.c h2{margin:0;font-size:17px}.c p{margin:0 0 auto;color:var(--mut)}.c p b{font-size:40px;line-height:1.2;color:var(--ink);margin-right:6px}
+.b{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:10px}.b span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:110px}.b em{font-style:normal;font-size:14px}.b i{width:min(24px,70%);background:color-mix(in srgb,var(--pri) 45%,var(--bg));border-radius:4px 4px 0 0}.b .on i{background:var(--pri)}.b .on em{font-weight:700}
+.b small{align-self:stretch;text-align:center;border-top:1px solid var(--line);padding-top:4px;font-size:12.5px;color:var(--mut);white-space:nowrap}
+.t{overflow-x:auto}table{border-collapse:collapse;font-size:15px;width:100%}.t :is(th,td){padding:10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}thead th{color:var(--mut);font-size:14px}.t :is(th,td):first-child{position:sticky;left:0;background:var(--bg);text-align:left;white-space:normal;min-width:124px;padding-left:0;font-weight:400}
+ul{margin:0;padding-left:20px;color:var(--mut);font-size:15px}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+(function () {
+  var SRV = (localStorage.getItem('mxh-srv') || 'https://nhanh-va-dung-may-chu.onrender.com') + '/v1/social', TK = 'sodo-token', m = document.getElementById('m');
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function dm(d) { return +d.slice(8) + '/' + +d.slice(5, 7); }
+  function num(v) { return v == null ? '–' : v; }
+  async function call(method, path, body, token) {
+    var r;
+    try { r = await fetch(SRV + path, { method: method, headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: body && JSON.stringify(body) }); }
+    catch (e) { throw new Error('Chưa kết nối được máy chủ. Máy chủ có thể đang thức dậy, bạn thử lại sau khoảng 1 phút nhé.'); }
+    var d = await r.json().catch(function () { return null; });
+    if (!r.ok) { var x = new Error((d && (Array.isArray(d.message) ? d.message[0] : d.message)) || 'Lỗi máy chủ ' + r.status); x.status = r.status; throw x; }
+    return d;
+  }
+  function login(msg) {
+    m.innerHTML = '<h1>Số đo hằng tuần</h1><p class="mut">Trang riêng của chủ app. Đăng nhập bằng tài khoản Zoyume của bạn.</p><form><label>Tên đăng nhập<input name="u" autocomplete="username" autocapitalize="none" required></label><label>Mật khẩu<input name="p" type="password" autocomplete="current-password" required></label><p class="er" role="alert">' + esc(msg || '') + '</p><button>Xem số đo</button></form>';
+    m.querySelector('form').onsubmit = async function (e) {
+      e.preventDefault(); var f = e.target, b = f.querySelector('button'), er = f.querySelector('.er'); b.disabled = true; er.textContent = ''; b.textContent = 'Đang mở…';
+      try { var r = await call('POST', '/login', { username: f.u.value.trim(), password: f.p.value }); localStorage.setItem(TK, r.accessToken); await load(); }
+      catch (x) { er.textContent = x.message; b.disabled = false; b.textContent = 'Xem số đo'; }
+    };
+  }
+  async function load() {
+    var t = localStorage.getItem(TK); if (!t) return login();
+    if (!m.querySelector('form')) m.innerHTML = '<h1>Số đo hằng tuần</h1><p class="mut" role="status">Đang lấy số liệu…</p>';
+    try { show(await call('GET', '/metrics', null, t)); }
+    catch (x) {
+      if (x.status === 401 || x.status === 403) { localStorage.removeItem(TK); return login(x.status === 403 ? 'Tài khoản này không xem được bảng số đo. Nếu đây là tài khoản của chủ app, bạn kiểm tra lại biến OWNER_LOGIN trên Render nhé.' : 'Phiên đăng nhập đã hết, bạn đăng nhập lại nhé.'); }
+      m.innerHTML = '<h1>Số đo hằng tuần</h1><p class="er" role="alert">' + esc(x.message) + '</p><button>Thử lại</button>'; m.querySelector('button').onclick = load;
+    }
+  }
+  /* Cột từng tuần, cũ bên trái, tuần này đậm; số ghi trên đầu cột nên không cần trục */
+  function bars(ws, k) {
+    var l = ws.slice().reverse(), max = Math.max.apply(null, l.map(function (w) { return w[k] || 0; })) || 1;
+    return '<div class="b" aria-hidden="true">' + l.map(function (w, i) { return '<span title="' + dm(w.from) + ' - ' + dm(w.to) + ': ' + num(w[k]) + '"' + (i === l.length - 1 ? ' class="on"' : '') + '><em>' + num(w[k]) + '</em><i style="height:' + Math.round((w[k] || 0) / max * 64) + 'px"></i><small>' + dm(w.from) + '</small></span>'; }).join('') + '</div>';
+  }
+  function show(d) {
+    var ws = d.weeks, w = ws[0], first = ws.filter(function (x) { return x.active != null; }).pop(),
+      start = first && new Date(Date.parse(first.from) + 7 * 864e5).toISOString().slice(0, 10),
+      rows = [['Món được nhận', 'received'], ['Người quay lại', 'back'], ['Món mới đăng cho', 'gives'], ['Lượt xin nhận', 'asked'], ['Món mới cần', 'needs'], ['Người dùng app', 'active'], ['Dùng từ 2 ngày trở lên', 'often'], ['Người mới đăng ký', 'joined']];
+    m.innerHTML = '<header><h1>Số đo hằng tuần</h1><button class="q">Đăng xuất</button></header><p class="mut">Tuần này từ ' + dm(w.from) + ' đến ' + dm(w.to) + ', còn đang tính tiếp.</p><div class="g">' +
+      '<section class="c"><h2>Món được nhận</h2><p><b>' + w.received + '</b> Tuần trước: ' + ws[1].received + '</p>' + bars(ws, 'received') + '</section>' +
+      '<section class="c"><h2>Người quay lại</h2><p><b>' + num(w.back) + '</b> ' + (w.back != null ? 'trong ' + w.backOf + ' người dùng app tuần trước' : 'Cần đủ hai tuần mới so được.' + (start ? ' Có số từ tuần ' + dm(start) + '.' : '')) + '</p>' + (w.back != null ? bars(ws, 'back') : '') + '</section></div>' +
+      '<h2>Từng tuần</h2><div class="t" tabindex="0" role="region" aria-label="Từng tuần"><table><thead><tr><th scope="col">Tuần từ</th>' + ws.map(function (x, i) { return '<th scope="col">' + (i ? dm(x.from) : 'Tuần này') + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th>' + ws.map(function (x) { return '<td>' + (r[1] === 'back' && x.back != null ? x.back + ' trong ' + x.backOf : num(x[r[1]])) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' +
+      '<h2>Cách đếm</h2><ul><li>Tuần bắt đầu từ thứ Hai, theo giờ Việt Nam.</li><li>Món được nhận: người đăng tin đã bấm "Đã trao xong" hoặc "Đã nhận xong". Chưa bấm thì chưa được tính.</li><li>Người quay lại: có mở app cả tuần trước lẫn tuần đó.</li><li>Chỉ đếm người đã đăng nhập, không tính bạn.</li>' +
+      (d.since ? '<li>Số người dùng app được đếm từ ngày ' + dm(d.since) + '. Dấu – là tuần chưa đếm.</li>' : '') + '</ul>';
+    m.querySelector('header button').onclick = function () { localStorage.removeItem(TK); login(); };
+  }
+  load();
+})();
+</script>
+</body>
+</html>
