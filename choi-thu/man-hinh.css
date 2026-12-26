@@ -95,7 +95,7 @@
 .doc #gz .nd{height:220px}.doc #gz .nd span{font-size:46px;width:200px}
 .doc #gz h2{font-size:32px;margin:12px 0 0}
 .doc #gz .gn{height:190px}.doc #gz .gn svg{height:96px;width:96px}.doc #gz .gn b{font-size:36px}.doc #gz .gn i{font-size:26px}.doc #gz .gn.co b{font-size:33px}
-.doc #gz .g-ve svg,.doc #gz .g-tamsao svg,.doc #gz .g-matma svg,.doc #gz .g-giamao svg{height:78px;width:78px}.doc #gz .g-ve b,.doc #gz .g-tamsao b,.doc #gz .g-matma b,.doc #gz .g-giamao b{font-size:30px}.doc #gz .g-ve i,.doc #gz .g-tamsao i,.doc #gz .g-matma i,.doc #gz .g-giamao i{font-size:23px}
+.doc #gz:has(.g-nha) .g-ve svg,.doc #gz:has(.g-nha) .g-tamsao svg,.doc #gz:has(.g-nha) .g-matma svg,.doc #gz:has(.g-nha) .g-giamao svg{height:78px;width:78px}.doc #gz:has(.g-nha) .g-ve b,.doc #gz:has(.g-nha) .g-tamsao b,.doc #gz:has(.g-nha) .g-matma b,.doc #gz:has(.g-nha) .g-giamao b{font-size:30px}.doc #gz:has(.g-nha) .g-ve i,.doc #gz:has(.g-nha) .g-tamsao i,.doc #gz:has(.g-nha) .g-matma i,.doc #gz:has(.g-nha) .g-giamao i{font-size:23px}
 .doc #gz .g-nha svg{height:136px;width:136px}.doc #gz .g-nha b{font-size:46px}
 .doc #h-rankbar2{display:none}
 .doc #h-cup{position:relative;left:0;top:0;order:3;width:120px;justify-self:center}
