@@ -50,7 +50,7 @@
       '<div class="cdr"><b>Ngôn ngữ · Language</b><div class="hchips" translate="no">' + [['vi', 'Tiếng Việt'], ['en', 'English']].map(function (l) { return '<button class="chip t' + (NGU.get() === l[0] ? ' on' : '') + '" data-lang="' + l[0] + '" lang="' + l[0] + '">' + l[1] + '</button>'; }).join('') + '</div></div>' +
       line('Cách chơi', 'Luật của từng kiểu phòng, 50/50, Cứu mạng.', 'luat', 'Xem') +
       (g ? '' : line('Tên và ảnh của bạn', esc(X.W().name), 'hoso', 'Đổi') +
-        line('Tài khoản Ýkiến', u ? 'Đang dùng: ' + esc(u.name || u.username) : 'Đăng nhập để giữ vàng khi đổi máy và chơi cùng người thân.', 'tk', u ? 'Mở' : 'Đăng nhập')) +
+        line('Tài khoản Zoyume', u ? 'Đang dùng: ' + esc(u.name || u.username) : 'Đăng nhập để giữ vàng khi đổi máy và chơi cùng người thân.', 'tk', u ? 'Mở' : 'Đăng nhập')) +
       '</div>';
     X.small('CÀI ĐẶT', h, g ? [['leave', 'g', 'RỜI PHÒNG'], ['close', 'y', 'CHƠI TIẾP']] : [['close', 'y', 'ĐÓNG']]);
     if (keep) $('ps-body').scrollTop = old;
@@ -69,7 +69,7 @@
   function letters() {
     var W = X.W(), out = [], today = new Date().toLocaleDateString('sv');
     var c = window.MXHCOUNTS || {}, n = (c.n || 0) + (c.m || 0) + (c.i || 0);
-    if (n) out.push({ id: 'yk' + today + n, t: 'Ýkiến có ' + n + ' tin mới', s: 'Thông báo, tin nhắn hoặc lời mời từ người thân.', b: ['mx', 'Xem'] });
+    if (n) out.push({ id: 'yk' + today + n, t: 'Zoyume có ' + n + ' tin mới', s: 'Thông báo, tin nhắn hoặc lời mời từ người thân.', b: ['mx', 'Xem'] });
     if (W.gift !== today) out.push({ id: 'gift' + today, t: 'Quà hôm nay: 1 lượt 50/50', s: 'Nhận miễn phí mỗi ngày trong Cửa hàng.', b: ['qua', 'Nhận'] });
     [['nvd-holaquiz', 'HolaQuiz'], ['nvd-sukien', 'Sự kiện Sáng tạo']].forEach(function (k) {
       ((read(k[0], {}).mail) || []).slice(0, 20).forEach(function (m) { out.push({ id: k[0] + m.t + m.m, t: k[1], s: m.m, at: m.t }); });

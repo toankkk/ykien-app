@@ -1,4 +1,4 @@
-/* Mạng xã hội trong Ýkiến (đề xuất 20/12/2026, lần 2):
+/* Mạng xã hội trong Zoyume (đề xuất 20/12/2026, lần 2):
    tài khoản (quên mật khẩu, mã khôi phục, xóa tài khoản), đăng bài theo vòng, bảng tin có giới hạn,
    cảm xúc tích cực + bình luận, sửa/báo cáo bài, chặn người, hồ sơ + kết nối người thân,
    "Hôm nay" từ người thân thật (sinh nhật, lâu chưa hỏi thăm), người thân thật trong từng vòng,
@@ -19,19 +19,19 @@
   var EN = {
     'Chỉ mình tôi': 'Only me', 'Gia đình': 'Family', 'Họ hàng': 'Relatives', 'Bạn thân': 'Close friends', 'Đồng nghiệp': 'Colleagues', 'Thế giới': 'World',
     'Nhật ký riêng, không ai thấy': 'Private diary, nobody else sees it', 'Người trong nhà': 'People at home', 'Cả họ, gia đình cũng thấy': 'Whole clan, family sees it too',
-    'Những người bạn thân': 'Your close friends', 'Người cùng chỗ làm': 'People at work', 'Ai dùng Ýkiến cũng thấy': 'Everyone on Ýkiến sees it',
+    'Những người bạn thân': 'Your close friends', 'Người cùng chỗ làm': 'People at work', 'Ai dùng Zoyume cũng thấy': 'Everyone on Zoyume sees it',
     'Cảm ơn': 'Thanks', 'Thương': 'Love', 'Vỗ tay': 'Applause',
     'Khoảnh khắc đẹp': 'Nice moment', 'Hôm nay có điều gì làm bạn vui?': 'What made you happy today?', 'Lời cảm ơn': 'Thank-you', 'Bạn muốn cảm ơn ai, vì điều gì?': 'Who do you want to thank, and for what?',
     'Ảnh': 'Photo', 'Viết vài dòng cho bức ảnh…': 'Write a few words about the photo…', 'Kết quả game': 'Game result',
     'vừa xong': 'just now', '{x} phút trước': '{x} min ago', '{x} giờ trước': '{x} h ago', 'hôm qua': 'yesterday',
     'Có lỗi, bạn thử lại nhé': 'Something went wrong, please try again', 'Quay lại': 'Back', 'Đóng': 'Close', 'Đang tải…': 'Loading…',
-    '💌 <b>{x}</b> mời bạn vào vòng {c} trên Ýkiến. Đăng nhập hoặc tạo tài khoản để nhận lời mời.': '💌 <b>{x}</b> invites you to their {c} circle on Ýkiến. Log in or sign up to accept.',
-    'Một tài khoản dùng cho cả game Nhanh và Đúng lẫn Ýkiến. Người thân thấy bài của bạn, bạn thấy bài của người thân.': 'One account for both the Nhanh và Đúng game and Ýkiến. Your family sees your posts, you see theirs.',
+    '💌 <b>{x}</b> mời bạn vào vòng {c} trên Zoyume. Đăng nhập hoặc tạo tài khoản để nhận lời mời.': '💌 <b>{x}</b> invites you to their {c} circle on Zoyume. Log in or sign up to accept.',
+    'Một tài khoản dùng cho cả game Nhanh và Đúng lẫn Zoyume. Người thân thấy bài của bạn, bạn thấy bài của người thân.': 'One account for both the Nhanh và Đúng game and Zoyume. Your family sees your posts, you see theirs.',
     'Tạo tài khoản': 'Sign up', 'Đăng nhập': 'Log in', 'Tên hiển thị': 'Display name', 'Ví dụ: Mẹ Lan, Toàn': 'e.g. Mom, Alex',
     'Số điện thoại hoặc tên đăng nhập': 'Phone number or username', 'Mật khẩu': 'Password', 'Ít nhất 6 ký tự': 'At least 6 characters',
-    'Số điện thoại chỉ dùng làm tên đăng nhập để người thân tìm thấy bạn. Ýkiến không gửi tin nhắn quảng cáo.': 'Your phone number is only a username so family can find you. Ýkiến never sends ads.',
-    'Tham gia Ýkiến': 'Join Ýkiến', 'Chào mừng {x} tới Ýkiến!': 'Welcome to Ýkiến, {x}!', 'Chào {x}!': 'Hi {x}!', 'Quên mật khẩu?': 'Forgot password?',
-    'Lấy lại mật khẩu': 'Reset password', 'Cách 1: nhờ người thân. Ýkiến gửi mã 6 số tới người trong vòng Gia đình, Họ hàng của bạn. Bạn gọi điện hỏi mã.': 'Option 1: ask family. Ýkiến sends a 6-digit code to people in your Family and Relatives circles. Call them for the code.',
+    'Số điện thoại chỉ dùng làm tên đăng nhập để người thân tìm thấy bạn. Zoyume không gửi tin nhắn quảng cáo.': 'Your phone number is only a username so family can find you. Zoyume never sends ads.',
+    'Tham gia Zoyume': 'Join Zoyume', 'Chào mừng {x} tới Zoyume!': 'Welcome to Zoyume, {x}!', 'Chào {x}!': 'Hi {x}!', 'Quên mật khẩu?': 'Forgot password?',
+    'Lấy lại mật khẩu': 'Reset password', 'Cách 1: nhờ người thân. Zoyume gửi mã 6 số tới người trong vòng Gia đình, Họ hàng của bạn. Bạn gọi điện hỏi mã.': 'Option 1: ask family. Zoyume sends a 6-digit code to people in your Family and Relatives circles. Call them for the code.',
     'Gửi mã cho người thân': 'Send code to family', 'Cách 2: nhập mã khôi phục 12 ký tự bạn đã lưu khi tạo tài khoản.': 'Option 2: enter the 12-character recovery code you saved when signing up.',
     'Mã 6 số hoặc mã khôi phục': '6-digit code or recovery code', 'Mật khẩu mới': 'New password', 'Đặt mật khẩu mới': 'Set new password',
     'Bạn nhập tên đăng nhập trước nhé': 'Enter your username first', 'Đã đặt mật khẩu mới': 'New password set',
@@ -39,8 +39,8 @@
     'Chép mã': 'Copy code', 'Tôi đã lưu mã': 'I saved it', 'Đã chép': 'Copied',
     '{x} mời bạn vào vòng {c} của họ.': '{x} invites you to their {c} circle.', 'Bạn xếp {x} vào vòng nào của mình?': 'Which of your circles should {x} be in?',
     'Đồng ý kết nối': 'Connect', 'Để sau': 'Later', 'Lời mời': 'Invitation', 'Đã kết nối với {x}': 'Connected with {x}',
-    '{x} mời bạn vào vòng {c} trên Ýkiến, nơi cả nhà chia sẻ điều tốt và chơi đố vui cùng nhau: ': '{x} invites you to their {c} circle on Ýkiến, where families share good things and play quizzes together: ',
-    'Lời mời Ýkiến': 'Ýkiến invitation', 'Đã chép link mời. Bạn dán vào Zalo gửi người thân nhé.': 'Invite link copied. Paste it in a chat to your family.', 'Chép link này gửi qua Zalo:': 'Copy this link and send it:',
+    '{x} mời bạn vào vòng {c} trên Zoyume, nơi cả nhà chia sẻ điều tốt và chơi đố vui cùng nhau: ': '{x} invites you to their {c} circle on Zoyume, where families share good things and play quizzes together: ',
+    'Lời mời Zoyume': 'Zoyume invitation', 'Đã chép link mời. Bạn dán vào Zalo gửi người thân nhé.': 'Invite link copied. Paste it in a chat to your family.', 'Chép link này gửi qua Zalo:': 'Copy this link and send it:',
     'Người thân': 'Family & friends', 'Thông báo': 'Notifications', 'Tin nhắn': 'Messages', 'Hồ sơ của tôi': 'My profile', 'Đăng bài': 'Post', 'Đăng': 'Post',
     '📰 Bảng tin người thân': '📰 Family feed', '👥 Người thân': '👥 People', 'Chia sẻ một điều tốt hôm nay…': 'Share something good today…', '✨ Tất cả': '✨ All', 'Của tôi': 'Mine',
     'Đang tải bảng tin…': 'Loading feed…', 'Thử lại': 'Retry', '⏳ Máy chủ đang thức dậy (bản miễn phí), chờ khoảng 1 phút nhé…': '⏳ The free server is waking up, give it about 1 minute…',
@@ -54,7 +54,7 @@
     'Cảm ơn Mai đã chở mình đi khám hôm qua. Có bạn thân thật tốt 💛': 'Thanks Mai for driving me to the doctor yesterday. So lucky to have you 💛',
     'Đăng nhập để chia sẻ điều tốt với người thân.': 'Log in to share good things with your family.', 'Gửi lời cảm ơn tới': 'Say thanks to', '(Không chọn ai cụ thể)': '(Nobody in particular)',
     'Đổi ảnh': 'Change photo', 'Thêm ảnh': 'Add photo', 'Bỏ ảnh': 'Remove photo', 'Ai được xem?': 'Who can see it?',
-    'Ở Ýkiến không ai đếm lượt thích công khai. Người thân chỉ gửi lời cảm ơn, thương, vỗ tay.': 'Ýkiến shows no public like counts. Family can only send thanks, love or applause.',
+    'Ở Zoyume không ai đếm lượt thích công khai. Người thân chỉ gửi lời cảm ơn, thương, vỗ tay.': 'Zoyume shows no public like counts. Family can only send thanks, love or applause.',
     'Bạn viết vài dòng hoặc thêm ảnh nhé': 'Write something or add a photo', 'Đã đăng cho vòng {x}': 'Posted to {x}',
     'Sửa bài': 'Edit post', 'Lưu': 'Save', 'Đã lưu': 'Saved', 'Xóa bài': 'Delete post', 'Báo cáo bài': 'Report post', 'Chặn người này': 'Block this person',
     'Xóa bài này? Bình luận và cảm xúc của bài cũng mất.': 'Delete this post? Its comments and reactions will be gone too.', 'Đã xóa bài': 'Post deleted',
@@ -71,10 +71,10 @@
     '👥 Người thân của tôi': '👥 My people', '🔔 Thông báo': '🔔 Notifications', 'Bài của tôi (gần nhất)': 'My recent posts', 'Bạn chưa đăng bài nào.': 'You have not posted yet.',
     'Tôi muốn cho': 'I want to give', 'Tôi cần': 'I need', '📋 Xem tin này': '📋 See the post',
     'Trang trí theo ý tôi': 'Decorate it my way', 'Tài khoản': 'Account', '🔑 Tạo mã khôi phục mới': '🔑 New recovery code', '🚫 Người đã chặn': '🚫 Blocked people', 'Đăng xuất': 'Log out', 'Xóa tài khoản': 'Delete account',
-    'Đăng xuất khỏi Ýkiến trên máy này?': 'Log out of Ýkiến on this device?', 'Đã đổi ảnh đại diện': 'Profile photo updated',
+    'Đăng xuất khỏi Zoyume trên máy này?': 'Log out of Zoyume on this device?', 'Đã đổi ảnh đại diện': 'Profile photo updated',
     'Chưa chặn ai.': 'You have not blocked anyone.', 'Bỏ chặn': 'Unblock', 'Đã bỏ chặn': 'Unblocked',
     'Xóa vĩnh viễn tài khoản cùng mọi bài đăng, bình luận, tin nhắn, kết nối và ảnh của bạn. Không lấy lại được.': 'Permanently delete your account with all your posts, comments, messages, connections and photos. This cannot be undone.',
-    'Nhập mật khẩu để xác nhận': 'Enter your password to confirm', 'Xóa vĩnh viễn': 'Delete forever', 'Đã xóa tài khoản. Cảm ơn bạn đã dùng Ýkiến.': 'Account deleted. Thank you for using Ýkiến.',
+    'Nhập mật khẩu để xác nhận': 'Enter your password to confirm', 'Xóa vĩnh viễn': 'Delete forever', 'Đã xóa tài khoản. Cảm ơn bạn đã dùng Zoyume.': 'Account deleted. Thank you for using Zoyume.',
     'Đăng nhập để kết nối với người thân.': 'Log in to connect with your family.', 'Người thân của tôi': 'My people', '💌 Lời mời kết nối': '💌 Connection requests',
     'muốn kết nối · {x}': 'wants to connect · {x}', 'Xếp vào vòng': 'Put in circle', 'Đã kết nối': 'Connected', '🔗 Mời qua Zalo': '🔗 Invite by link',
     'Gửi link cho người thân. Họ mở link, tạo tài khoản là hai người nối với nhau luôn.': 'Send a link to family. When they open it and sign up, you are connected right away.', 'Mời vào {x}': 'Invite to {x}',
@@ -83,6 +83,8 @@
     'Không thấy ai. Bạn gửi link mời qua Zalo ở trên nhé.': 'Nobody found. Send an invite link above.',
     '🔔 Bật thông báo để biết ngay khi người thân cảm ơn, nhắn tin cho bạn.': '🔔 Turn on notifications to know right away when family thanks or messages you.', 'Bật thông báo': 'Turn on notifications',
     'Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.': 'On iPhone: add the app to your Home Screen (Safari > Share > Add to Home Screen) and open it from there to enable notifications.',
+    '🔔 Máy này đang bật thông báo.': '🔔 Notifications are on for this device.', 'Gửi thử': 'Send a test', 'Tắt': 'Turn off', 'Xem cách bật': 'See how', 'Nhà mình có hóa đơn sắp đến hạn': 'A family bill is due soon',
+    'Đã gửi. Thông báo sẽ hiện trong vài giây.': 'Sent. It should appear in a few seconds.', 'Chưa gửi được tới máy nào. Bạn bấm Tắt rồi bật lại nhé.': 'Could not reach any device. Turn it off, then on again.',
     'Chưa có thông báo nào.': 'No notifications yet.', 'Bạn chưa cho phép thông báo. Có thể bật lại trong Cài đặt của máy.': 'Notifications are not allowed. You can enable them in your device settings.', 'Đã bật thông báo': 'Notifications on',
     '{x} gửi cảm xúc cho bài của bạn': '{x} reacted to your post', '{x} bình luận bài của bạn': '{x} commented on your post', '{x} muốn kết nối với bạn': '{x} wants to connect with you',
     '{x} đã kết nối với bạn': '{x} is now connected with you', '{x} vừa gửi lời cảm ơn tới bạn': '{x} sent you a thank-you', '{x} thêm bạn vào một nhóm chat': '{x} added you to a group chat',
@@ -90,7 +92,7 @@
     'Nhắn cho': 'Message', 'Chọn người thân…': 'Choose someone…', 'Kết nối với người thân trước, rồi hai người nhắn tin cho nhau ở đây.': 'Connect with family first, then you can message each other here.',
     'Chưa có cuộc trò chuyện nào.': 'No conversations yet.', '＋ Tạo nhóm cả nhà': '＋ New family group', 'Nhóm chat': 'Group chats', 'Trò chuyện riêng': 'Direct messages', '{x} người': '{x} people',
     'Tên nhóm': 'Group name', 'Cả nhà': 'Whole family', 'Chọn người vào nhóm': 'Choose members', 'Tạo nhóm': 'Create group', 'Bạn chọn ít nhất 1 người nhé': 'Choose at least one person',
-    'Gửi lời hỏi thăm đầu tiên nhé 👋': 'Send the first hello 👋', 'Nhắn tin…': 'Message…', 'Gửi ảnh': 'Send photo', '＋ Thêm người': '＋ Add people', 'Rời nhóm': 'Leave group',
+    'Gửi lời hỏi thăm đầu tiên nhé 👋': 'Send the first hello 👋', 'Nhắn tin…': 'Message…', 'Gửi ảnh': 'Send photo', '＋ Thêm người': '＋ Add people', '🔗 Gửi link mời vào nhóm': '🔗 Send group invite link', 'Rời nhóm': 'Leave group',
     'Rời nhóm này?': 'Leave this group?', 'Thêm vào nhóm': 'Add to group', 'Mọi người thân đã ở trong nhóm.': 'Everyone is already in the group.',
     '🎮 Chơi thử thách': '🎮 Play the challenge', '🎮 Vào phòng chơi': '🎮 Join the game room', '💬 Mở câu này để trả lời': '💬 Open this question to answer', 'Mình thách {x} làm 5 câu đố vui Nhanh và Đúng! Bấm để chơi:': 'I challenge you, {x}, to 5 Nhanh và Đúng quiz questions! Tap to play:', 'Đã gửi thử thách cho {x}': 'Challenge sent to {x}',
     'Hôm nay': 'Today', 'Sinh nhật {x} hôm nay 🎂': '{x}\'s birthday is today 🎂', 'Sinh nhật {x} ngày mai': '{x}\'s birthday is tomorrow', 'Sinh nhật {x} còn {d} ngày': '{x}\'s birthday in {d} days',
@@ -206,8 +208,8 @@
     tab = tab || (localStorage.getItem('mxh-had') ? 'in' : 'up');
     var inv = pendingInvite;
     var b = sheet(
-      (inv ? '<div class="mx-note">' + L('💌 <b>{x}</b> mời bạn vào vòng {c} trên Ýkiến. Đăng nhập hoặc tạo tài khoản để nhận lời mời.', { x: esc(inv.user.name), c: ctag(inv.circle) }) + '</div>' : '') +
-      '<p class="mx-mut">' + esc(why || L('Một tài khoản dùng cho cả game Nhanh và Đúng lẫn Ýkiến. Người thân thấy bài của bạn, bạn thấy bài của người thân.')) + '</p>' +
+      (inv ? '<div class="mx-note">' + L('💌 <b>{x}</b> mời bạn vào vòng {c} trên Zoyume. Đăng nhập hoặc tạo tài khoản để nhận lời mời.', { x: esc(inv.user.name), c: ctag(inv.circle) }) + '</div>' : '') +
+      '<p class="mx-mut">' + esc(why || L('Một tài khoản dùng cho cả game Nhanh và Đúng lẫn Zoyume. Người thân thấy bài của bạn, bạn thấy bài của người thân.')) + '</p>' +
       '<div class="mx-tabs"><button data-mxtab="up" class="' + (tab === 'up' ? 'on' : '') + '">' + L('Tạo tài khoản') + '</button><button data-mxtab="in" class="' + (tab === 'in' ? 'on' : '') + '">' + L('Đăng nhập') + '</button></div>' +
       '<form class="mx-form" id="mxLogin">' +
       (tab === 'up' ? '<label>' + L('Tên hiển thị') + '<input name="name" maxlength="40" autocomplete="name" placeholder="' + esc(L('Ví dụ: Mẹ Lan, Toàn')) + '" required></label>' : '') +
@@ -215,8 +217,8 @@
       '<label>' + L('Mật khẩu') + '<input name="password" type="password" minlength="6" autocomplete="' + (tab === 'up' ? 'new-password' : 'current-password') + '" placeholder="' + esc(L('Ít nhất 6 ký tự')) + '" required></label>' +
       '<button class="mx-btn" type="submit">' + L(tab === 'up' ? 'Tạo tài khoản' : 'Đăng nhập') + '</button></form>' +
       (tab === 'in' ? '<button class="mx-lnk" id="mxForgot" style="display:block;margin:6px auto 0">' + L('Quên mật khẩu?') + '</button>' : '') +
-      '<p class="mx-mut mx-small">' + L('Số điện thoại chỉ dùng làm tên đăng nhập để người thân tìm thấy bạn. Ýkiến không gửi tin nhắn quảng cáo.') + '</p>',
-      { title: L(tab === 'up' ? 'Tham gia Ýkiến' : 'Đăng nhập'), id: 'login', keep: sheetId() === 'login', focus: 'input' });
+      '<p class="mx-mut mx-small">' + L('Số điện thoại chỉ dùng làm tên đăng nhập để người thân tìm thấy bạn. Zoyume không gửi tin nhắn quảng cáo.') + '</p>',
+      { title: L(tab === 'up' ? 'Tham gia Zoyume' : 'Đăng nhập'), id: 'login', keep: sheetId() === 'login', focus: 'input' });
     $('#mxLogin', b).onsubmit = async function (e) {
       e.preventDefault();
       var f = e.target, bt = $('button', f); busy(bt, true);
@@ -225,7 +227,7 @@
         if (tab === 'up') body.name = f.name.value.trim();
         var r = await A.post(tab === 'up' ? '/register' : '/login', body);
         A.setAuth(r); localStorage.setItem('mxh-had', '1');
-        toast(tab === 'up' ? L('Chào mừng {x} tới Ýkiến!', { x: r.user.name }) : L('Chào {x}!', { x: r.user.name }));
+        toast(tab === 'up' ? L('Chào mừng {x} tới Zoyume!', { x: r.user.name }) : L('Chào {x}!', { x: r.user.name }));
         close(); await afterLogin();
         if (r.recoveryCode) showRecovery(r.recoveryCode);
       } catch (x) { err(x); busy(bt, false); }
@@ -237,7 +239,7 @@
     backTo.login = function () { openLogin(null, 'in'); };
     var b = sheet(
       '<form class="mx-form" id="mxRec"><label>' + L('Số điện thoại hoặc tên đăng nhập') + '<input name="username" maxlength="30" autocomplete="username" value="' + esc(user || '') + '" required></label>' +
-      '<p class="mx-mut mx-small">' + L('Cách 1: nhờ người thân. Ýkiến gửi mã 6 số tới người trong vòng Gia đình, Họ hàng của bạn. Bạn gọi điện hỏi mã.') + '</p>' +
+      '<p class="mx-mut mx-small">' + L('Cách 1: nhờ người thân. Zoyume gửi mã 6 số tới người trong vòng Gia đình, Họ hàng của bạn. Bạn gọi điện hỏi mã.') + '</p>' +
       '<button class="mx-btn ghost" type="button" id="mxAsk">' + L('Gửi mã cho người thân') + '</button>' +
       '<p class="mx-mut mx-small">' + L('Cách 2: nhập mã khôi phục 12 ký tự bạn đã lưu khi tạo tài khoản.') + '</p>' +
       '<label>' + L('Mã 6 số hoặc mã khôi phục') + '<input name="code" maxlength="20" autocomplete="one-time-code" required></label>' +
@@ -313,8 +315,8 @@
     busy(btn, true);
     try {
       var r = await A.get('/links/code?circle=' + circle), url = inviteUrl(r.code);
-      var text = L('{x} mời bạn vào vòng {c} trên Ýkiến, nơi cả nhà chia sẻ điều tốt và chơi đố vui cùng nhau: ', { x: r.user.name, c: cn(circle) });
-      if (navigator.share) { try { await navigator.share({ title: L('Lời mời Ýkiến'), text: text, url: url }); busy(btn, false); return; } catch (e) { if (e && e.name === 'AbortError') { busy(btn, false); return; } } }
+      var text = L('{x} mời bạn vào vòng {c} trên Zoyume, nơi cả nhà chia sẻ điều tốt và chơi đố vui cùng nhau: ', { x: r.user.name, c: cn(circle) });
+      if (navigator.share) { try { await navigator.share({ title: L('Lời mời Zoyume'), text: text, url: url }); busy(btn, false); return; } catch (e) { if (e && e.name === 'AbortError') { busy(btn, false); return; } } }
       try { await navigator.clipboard.writeText(text + url); toast(L('Đã chép link mời. Bạn dán vào Zalo gửi người thân nhé.')); }
       catch (e) { prompt(L('Chép link này gửi qua Zalo:'), url); }
     } catch (x) { err(x); }
@@ -535,7 +537,7 @@
       '<label class="mx-btn ghost mx-file">📷 ' + L(draft.img ? 'Đổi ảnh' : 'Thêm ảnh') + '<input type="file" accept="image/*" id="mxFile" hidden></label>' +
       '<p class="mx-lbl">' + L('Ai được xem?') + '</p>' + circleChips('pc', circle, { sub: true }) +
       '<button class="mx-btn" id="mxPost">' + L('Đăng') + '</button>' +
-      '<p class="mx-mut mx-small">' + L('Ở Ýkiến không ai đếm lượt thích công khai. Người thân chỉ gửi lời cảm ơn, thương, vỗ tay.') + '</p>',
+      '<p class="mx-mut mx-small">' + L('Ở Zoyume không ai đếm lượt thích công khai. Người thân chỉ gửi lời cảm ơn, thương, vỗ tay.') + '</p>',
       { title: L('Chia sẻ điều tốt'), id: 'compose', focus: '#mxText', keep: sheetId() === 'compose' });
     $('#mxText', b).oninput = function () { draft.text = this.value; };
     b.querySelectorAll('[data-mxk]').forEach(function (x) { x.onclick = function () { draft.kind = x.dataset.mxk; openCompose({ circle: picked(b, 'pc') }); }; });
@@ -732,7 +734,7 @@
           if (a === 'rc') { busy(x, true); try { var rc = await A.post('/me/recovery'); showRecovery(rc.recoveryCode); } catch (y) { err(y); busy(x, false); } }
           if (a === 'bl') openBlocks();
           if (a === 'del') openDelete();
-          if (a === 'out') { if (!confirm(L('Đăng xuất khỏi Ýkiến trên máy này?'))) return; logoutLocal(); }
+          if (a === 'out') { if (!confirm(L('Đăng xuất khỏi Zoyume trên máy này?'))) return; await Promise.race([disablePush().catch(function () { }), new Promise(function (ok) { setTimeout(ok, 3000); })]); logoutLocal(); }
         };
       });
     } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
@@ -753,7 +755,7 @@
     { title: L('Xóa tài khoản'), id: 'delacc', focus: 'input' });
     $('#mxDel', b).onsubmit = async function (e) {
       e.preventDefault(); var bt = $('button', this); busy(bt, true);
-      try { await A.post('/me/delete', { password: this.password.value }); localStorage.removeItem('mxh-had'); logoutLocal(); toast(L('Đã xóa tài khoản. Cảm ơn bạn đã dùng Ýkiến.')); }
+      try { await A.post('/me/delete', { password: this.password.value }); localStorage.removeItem('mxh-had'); if (window.HOMNAY) HOMNAY.forget(); if (window.TIEN) TIEN.forget(); logoutLocal(); toast(L('Đã xóa tài khoản. Cảm ơn bạn đã dùng Zoyume.')); }
       catch (x) { err(x); busy(bt, false); }
     };
   }
@@ -804,8 +806,8 @@
   }
 
   /* ------------------------------------------------------------ thông báo */
-  var NIC = { reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧', capsule: '💌', peace: '☀️', give: '🎁', think: '💭' };
-  var NEN = { reaction: '{x} gửi cảm xúc cho bài của bạn', comment: '{x} bình luận bài của bạn', invite: '{x} muốn kết nối với bạn', accepted: '{x} đã kết nối với bạn', thanks: '{x} vừa gửi lời cảm ơn tới bạn', group: '{x} thêm bạn vào một nhóm chat' };
+  var NIC = { reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧', capsule: '💌', peace: '☀️', give: '🎁', think: '💭', bill: '🧾' };
+  var NEN = { reaction: '{x} gửi cảm xúc cho bài của bạn', comment: '{x} bình luận bài của bạn', invite: '{x} muốn kết nối với bạn', accepted: '{x} đã kết nối với bạn', thanks: '{x} vừa gửi lời cảm ơn tới bạn', group: '{x} thêm bạn vào một nhóm chat', bill: 'Nhà mình có hóa đơn sắp đến hạn' };
   function nText(n) {
     if (lang() === 'vi') return n.text;
     var x = (n.actor && n.actor.name) || '';
@@ -821,12 +823,19 @@
       var pushOk = webPushOk() || !!nativePush();
       var granted = pushIsOn();
       b.innerHTML = (pushOk && !granted ? '<div class="mx-note">' + L('🔔 Bật thông báo để biết ngay khi người thân cảm ơn, nhắn tin cho bạn.') + '<br><button class="mx-btn sm" id="mxPush">' + L('Bật thông báo') + '</button></div>'
-        : !pushOk ? '<p class="mx-mut mx-small">' + (isNative() ? L('Bản app Android này chưa bật thông báo. Bản cập nhật sau sẽ có.') : L('Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.')) + '</p>' : '') +
+        : pushOk ? '<p class="mx-mut mx-small">' + L('🔔 Máy này đang bật thông báo.') + ' <button class="mx-lnk" id="mxPushT">' + L('Gửi thử') + '</button> · <button class="mx-lnk" id="mxPushX">' + L('Tắt') + '</button></p>'
+        : '<p class="mx-mut mx-small">' + (isNative() ? L('Bản app Android này chưa bật thông báo. Bản cập nhật sau sẽ có.') : L('Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.')) + '</p>') +
         (list.length ? list.map(function (n) {
-          var go = n.type === 'think' ? 'data-sn="people"' : n.type === 'give' ? (n.postId ? 'data-cho="' + n.postId + '"' : '') : n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
+          var go = n.type === 'think' ? 'data-sn="people"' : n.type === 'give' ? (n.postId ? 'data-cho="' + n.postId + '"' : '') : n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'bill' ? 'data-go="tiennha"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
           return '<button class="mx-nt' + (n.read ? '' : ' new') + '" ' + go + '>' + (n.actor ? av(n.actor, 38) : '') + '<span><span class="mx-ni">' + (NIC[n.type] || '🔔') + '</span> ' + esc(nText(n)) + '<small>' + ago(n.createdAt) + '</small></span></button>';
         }).join('') : '<p class="mx-mut">' + L('Chưa có thông báo nào.') + '</p>');
       var pb = $('#mxPush', b); if (pb) pb.onclick = function () { enablePush(pb); };
+      var pt = $('#mxPushT', b); if (pt) pt.onclick = async function () {
+        busy(pt, true);
+        try { var r = await A.post('/push/test', { lang: lang() }); toast(L(r.sent ? 'Đã gửi. Thông báo sẽ hiện trong vài giây.' : 'Chưa gửi được tới máy nào. Bạn bấm Tắt rồi bật lại nhé.')); } catch (x) { err(x); }
+        busy(pt, false);
+      };
+      var px = $('#mxPushX', b); if (px) px.onclick = async function () { busy(px, true); try { await disablePush(); openNotifs(true); } catch (x) { err(x); busy(px, false); } };
       if (list.some(function (n) { return !n.read; })) { await A.post('/notifications/read'); counts.n = 0; paintBadges(); }
     } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
   }
@@ -849,15 +858,69 @@
     if (!npHooked) {
       npHooked = true;
       await np.addListener('registration', function (t) {
-        A.post('/push/fcm', { token: t.value }).then(function () { localStorage.setItem('mxh-push', '1'); if (!quiet) toast(L('Đã bật thông báo')); paintHC(); }).catch(err);
+        A.post('/push/fcm', { token: t.value }).then(function () { localStorage.setItem('mxh-push', '1'); localStorage.setItem('mxh-fcm', t.value); if (!quiet) toast(L('Đã bật thông báo')); paintHC(); }).catch(err);
       });
       await np.addListener('registrationError', function (e) { err(new Error(L('Máy chưa đăng ký được thông báo') + ' (' + ((e && e.error) || '') + ')')); });
       await np.addListener('pushNotificationActionPerformed', function (a) {
         var d = (a && a.notification && a.notification.data) || {};
-        try { if (d.groupId) openGroup(d.groupId); else if (/^msg-/.test(d.tag || '')) openMsgs(); else openNotifs(); } catch (e) { }
+        try { topWin().mxOpen('push', d.go || 'notifs'); } catch (e) { goPush(d.go); }
       });
+      /* Kênh 'ykien' (máy chủ gửi vào, xem fcm.ts): thông báo hiện nổi trên màn hình */
+      await np.createChannel({ id: 'ykien', name: 'Zoyume', importance: 4, vibration: true }).catch(function () { });
     }
     await np.register();
+  }
+  async function webReg() {
+    var scope = new URL('../', location.href).href;
+    var reg = await navigator.serviceWorker.getRegistration(scope) || await navigator.serviceWorker.register('../sw.js', { scope: scope });
+    if (!reg.active) await navigator.serviceWorker.ready;
+    return reg;
+  }
+  async function webSubscribe() {
+    var reg = await webReg(), sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u((await A.get('/push/key')).publicKey) });
+    await A.post('/push/subscribe', sub.toJSON());
+    localStorage.setItem('mxh-push', '1'); localStorage.setItem('mxh-push-d', new Date().toDateString());
+  }
+  /* Tắt trên máy này. Đăng xuất cũng gọi, để người đăng nhập sau trên cùng máy không nhận thông báo của mình. */
+  async function disablePush() {
+    var ep = '';
+    if (nativePush()) { var t = localStorage.getItem('mxh-fcm'); ep = t ? 'fcm:' + t : ''; }
+    else if (webPushOk()) { var reg = await navigator.serviceWorker.getRegistration(new URL('../', location.href).href), sub = reg && await reg.pushManager.getSubscription(); if (sub) { ep = sub.endpoint; await sub.unsubscribe(); } }
+    localStorage.removeItem('mxh-push'); localStorage.removeItem('mxh-fcm');
+    if (ep) await A.post('/push/unsubscribe', { endpoint: ep });
+  }
+  /* Mỗi ngày một lần khi mở app: đăng ký lại cho chắc, vì trình duyệt có lúc tự đổi địa chỉ nhận thông báo */
+  function renewPush() {
+    if (!A.token() || !pushIsOn()) return;
+    if (nativePush()) enableNativePush(nativePush(), true).catch(function () { });
+    else if (localStorage.getItem('mxh-push-d') !== new Date().toDateString()) webSubscribe().catch(function () { });
+  }
+  /* Lời mời bật thông báo đặt đúng chỗ cần nó (hóa đơn, quỹ, tin cho). Đã bật hoặc máy không có thì trả về rỗng. */
+  function pushNote(why) {
+    if (!A.token() || pushIsOn() || localStorage.getItem('mxh-push-no')) return '';
+    var ios = /iPhone|iPad/.test(navigator.userAgent) && !webPushOk();
+    if (!webPushOk() && !nativePush() && !ios) return '';
+    return '<div class="mx-note mx-pn"><span>🔔 ' + esc(why) + '</span><span class="mx-row"><button class="mx-btn sm" ' + (ios ? 'data-mx="notifs">' + L('Xem cách bật') : 'data-pushon>' + L('Bật thông báo')) + '</button><button class="mx-lnk" data-pushno>' + L('Để sau') + '</button></span></div>';
+  }
+  function hideNotes() { document.querySelectorAll('.mx-pn').forEach(function (x) { x.remove(); }); }
+  document.addEventListener('click', async function (e) {
+    var t = e.target.closest && e.target.closest('[data-pushon],[data-pushno]'); if (!t) return;
+    if (t.hasAttribute('data-pushno')) { localStorage.setItem('mxh-push-no', '1'); return hideNotes(); }
+    await enablePush(t, true); if (pushIsOn()) hideNotes();
+  });
+  /* Bấm vào thông báo đẩy: 'tên' hoặc 'tên:<id>', máy chủ đặt ở goOf (social.service.ts) */
+  function goPush(go) {
+    var p = String(go || '').split(':'), id = /^[0-9a-f-]{36}$/i.test(p[1] || '') ? p[1] : '';
+    if (id && p[0] === 'cho') return open('cho', id);
+    if (id && p[0] === 'nhom') return openGroup(id);
+    if (id && p[0] === 'nguoi') return openThread(id);
+    if (id && p[0] === 'bai') return openComments(id);
+    if (id && p[0] === 'quy' && window.QUY) return window.QUY.open(id);
+    if (p[0] === 'hoadon') { close(); return Y.go('tiennha'); }
+    if (/^msgs?$/.test(p[0])) return openMsgs();
+    if (/^(people|capsule|suynghi)$/.test(p[0])) return open(p[0]);
+    return openNotifs();
   }
   async function enablePush(btn, quiet) {
     var np = nativePush();
@@ -871,13 +934,8 @@
     try {
       var perm = await Notification.requestPermission();
       if (perm !== 'granted') throw new Error(L('Bạn chưa cho phép thông báo. Có thể bật lại trong Cài đặt của máy.'));
-      var scope = new URL('../', location.href).href;
-      var reg = await navigator.serviceWorker.getRegistration(scope) || await navigator.serviceWorker.register('../sw.js', { scope: scope });
-      if (!reg.active) await navigator.serviceWorker.ready;
-      var k = await A.get('/push/key');
-      var sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k.publicKey) });
-      await A.post('/push/subscribe', sub.toJSON());
-      localStorage.setItem('mxh-push', '1'); toast(L('Đã bật thông báo')); if (!quiet) openNotifs(true);
+      await webSubscribe();
+      toast(L('Đã bật thông báo')); if (!quiet) openNotifs(true);
     } catch (x) { err(x); busy(btn, false); }
   }
 
@@ -957,6 +1015,7 @@
       if (k === 'sticker') body += stkHtml(m.text);
       else if (k === 'quiz') body += quizHtml(m);
       else if (k === 'meal' && m.meal && window.ANGI) body += window.ANGI.card(m);
+      else if (k === 'fund' && m.fund && window.QUY) body += window.QUY.card(m);
       else if (k === 'call') body += '<div class="mx-call">📹 <b>' + L('Cuộc gọi video') + '</b>' + (m.call && m.call.live ? '<button class="mx-btn sm" data-mxjoin="' + esc(m.call.room) + '">' + L('Tham gia') + '</button>' : '<small>' + L('Đã kết thúc') + '</small>') + '</div>';
       else {
         if (m.image) body += '<a href="' + esc(src(m.image)) + '" target="_blank" rel="noopener"><img src="' + esc(src(m.image)) + '" alt="" loading="lazy"></a>';
@@ -1074,7 +1133,7 @@
   async function chatView(id, title, loader, sender, opt) {
     opt = opt || {};
     clearInterval(threadT); closeMenu(); stopRec(false);
-    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: title, id: id, keep: sheetId() === id });
+    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: title, id: id, keep: opt.keep || sheetId() === id });
     var last = '', lastN = 0, st = chat = { id: id, gid: opt.gid, uid: opt.uid, sender: sender, reply: null, pins: [], msgs: {} };
     async function load(force) {
       if (chat !== st) return;
@@ -1167,7 +1226,18 @@
       { uid: uid, prefill: prefill, bar: bar, targets: function () { return [uid]; },
         bind: function (b) { $('[data-ga=call]', b).onclick = function () { startCallFrom(function (body) { return A.post('/messages/' + uid, body); }, [uid]); }; } });
   }
-  async function openGroup(gid) {
+  /* Thêm người đã kết nối vào nhóm; have: những người đang ở trong nhóm; done: chạy sau khi thêm xong */
+  function addPeople(gid, have, done, invite) {
+    var rest = accepted().filter(function (m) { return have.indexOf(m.user.id) < 0; });
+    var s = sheet((invite ? '<button class="mx-btn ghost" data-qy-inv="' + esc(gid) + '" style="width:100%">' + L('🔗 Gửi link mời vào nhóm') + '</button>' : '') + (rest.length ? memberChecks(rest, function () { return false; }) + '<button class="mx-btn" id="mxGAok" style="width:100%">' + L('Thêm vào nhóm') + '</button>' : '<p class="mx-mut">' + L('Mọi người thân đã ở trong nhóm.') + '</p>'), { title: L('＋ Thêm người').replace('＋ ', ''), id: 'gadd:' + gid });
+    var ok = $('#mxGAok', s); if (ok) ok.onclick = async function () {
+      var ids = Array.prototype.map.call(s.querySelectorAll('.mx-chk input:checked'), function (x) { return x.value; });
+      if (!ids.length) return toast(L('Bạn chọn ít nhất 1 người nhé'));
+      busy(this, true);
+      try { await A.post('/groups/' + gid + '/members', { memberIds: ids }); done(); } catch (x) { err(x); busy(this, false); }
+    };
+  }
+  async function openGroup(gid, keep) {
     if (needLogin()) return;
     backTo.gr = function (x) { openGroup(x); };
     var info = null, send = function (body) { return A.post('/groups/' + gid + '/messages', body); };
@@ -1178,21 +1248,15 @@
       var r = await A.get('/groups/' + gid); info = r; r.title = r.group.name; r.groupInfo = r.group; r.group = true;
       var mm = $('.mx-gmem'); if (mm) mm.textContent = (r.members || []).map(function (u) { return u.name; }).join(', ');
       return r;
-    }, send, { gid: gid, bar: bar, targets: targets, bind: function (bb) {
+    }, send, { gid: gid, keep: keep, bar: bar, targets: targets, bind: function (bb) {
+      if (info.groupInfo.fund && window.QUY) $('.mx-gbar', bb).insertAdjacentHTML('beforebegin', window.QUY.tabs(gid, 'c', info.groupInfo.fundAt));
+      if (info.groupInfo.fund && window.ANGI) window.ANGI.chat(bb, gid, info.groupInfo.circle);
       if (info.groupInfo.give) $('.mx-gbar', bb).classList.add('give');
       $('[data-ga=call]', bb).onclick = function () { startCallFrom(send, targets()); };
       $('[data-ga=quiz]', bb).onclick = function () { quizMenu(this); };
       $('[data-ga=album]', bb).onclick = function () { openAlbum(gid, info && info.groupInfo ? info.groupInfo.name : ''); };
       $('[data-ga=add]', bb).onclick = function () {
-        var have = ((info && info.members) || []).map(function (u) { return u.id; });
-        var rest = accepted().filter(function (m) { return have.indexOf(m.user.id) < 0; });
-        var s = sheet(rest.length ? memberChecks(rest, function () { return false; }) + '<button class="mx-btn" id="mxGAok" style="width:100%">' + L('Thêm vào nhóm') + '</button>' : '<p class="mx-mut">' + L('Mọi người thân đã ở trong nhóm.') + '</p>', { title: L('＋ Thêm người').replace('＋ ', ''), id: 'gadd:' + gid });
-        var ok = $('#mxGAok', s); if (ok) ok.onclick = async function () {
-          var ids = Array.prototype.map.call(s.querySelectorAll('.mx-chk input:checked'), function (x) { return x.value; });
-          if (!ids.length) return toast(L('Bạn chọn ít nhất 1 người nhé'));
-          busy(this, true);
-          try { await A.post('/groups/' + gid + '/members', { memberIds: ids }); stack.pop(); openGroup(gid); } catch (x) { err(x); busy(this, false); }
-        };
+        addPeople(gid, ((info && info.members) || []).map(function (u) { return u.id; }), function () { stack.pop(); openGroup(gid); }, info && info.groupInfo.own && info.groupInfo.fund);
       };
       $('[data-ga=leave]', bb).onclick = async function () {
         if (!confirm(L('Rời nhóm này?'))) return;
@@ -1307,7 +1371,7 @@
      mở đầu "Mời 3 người thân", Bố mẹ bình an 1 chạm, Đố vui 8 giờ tối của cả nhà,
      màn mẫu nối dữ liệu thật (Phòng gọi, Lịch giỗ, Album), ẩn Quỹ chung + Lịch chăm bố mẹ mẫu. */
   Object.assign(EN, {
-    '🏡 Nhà mình trên Ýkiến: {n}/3 người': '🏡 Your family on Ýkiến: {n}/3 people', 'Mời người thân vào vòng Gia đình': 'Invite family members to your Family circle',
+    '🏡 Nhà mình trên Zoyume: {n}/3 người': '🏡 Your family on Zoyume: {n}/3 people', 'Mời người thân vào vòng Gia đình': 'Invite family members to your Family circle',
     '🔗 Mời qua Zalo': '🔗 Invite via Zalo', 'Thêm ngày sinh để cả nhà nhớ chúc': 'Add your birthday so family remembers', 'Thêm': 'Add',
     'Bật thông báo khi người thân nhắn': 'Turn on notifications for family messages', 'Bật': 'Turn on', 'Để sau': 'Later',
     'Khi có người thân, bạn có nhóm chat cả nhà, đố vui 8 giờ tối và nút Bình an.': 'With family here you get a family chat, an 8 PM quiz and the Safe & sound button.',
@@ -1342,7 +1406,7 @@
         [!!localStorage.getItem('mx-eld-made'), L('Bố mẹ, ông bà không rành điện thoại? Tạo sẵn tài khoản, gửi 1 link là vào'), '<button class="mx-btn sm" data-elder>' + L('👵 Mời bố mẹ') + '</button>'],
         [!!me.birthday, L('Thêm ngày sinh để cả nhà nhớ chúc'), '<button class="mx-btn sm ghost" data-mx="me">' + L('Thêm') + '</button>']];
       if (webPushOk() || nativePush()) st.push([pushOn, L('Bật thông báo khi người thân nhắn'), '<button class="mx-btn sm ghost" data-obpush>' + L('Bật') + '</button>']);
-      h += '<div class="mx-ob"><b>' + L('🏡 Nhà mình trên Ýkiến: {n}/3 người', { n: n }) + '</b><div class="mx-obbar"><i style="width:' + Math.round(Math.min(n, 3) / 3 * 100) + '%"></i></div>' +
+      h += '<div class="mx-ob"><b>' + L('🏡 Nhà mình trên Zoyume: {n}/3 người', { n: n }) + '</b><div class="mx-obbar"><i style="width:' + Math.round(Math.min(n, 3) / 3 * 100) + '%"></i></div>' +
         '<ol>' + st.map(function (s, i) { return '<li class="' + (s[0] ? 'done' : '') + '"><span>' + (s[0] ? '✅ ' : '') + esc(s[1]) + '</span>' + (s[0] && i ? '' : s[2]) + '</li>'; }).join('') + '</ol>' +
         '<p class="mx-mut mx-small">' + L('Khi có người thân, bạn có nhóm chat cả nhà, đố vui 8 giờ tối và nút Bình an.') + '</p><button class="mx-lnk" data-obhide>' + L('Để sau') + '</button></div>';
     }
@@ -1547,6 +1611,7 @@
   function open(k, arg) {
     if (k === 'compose') return openCompose(arg || {});
     if (k === 'people') return openPeople(sheetId() === 'people');
+    if (k === 'push') return goPush(arg);
     if (k === 'notifs') return openNotifs();
     if (k === 'msgs') return openMsgs();
     if (k === 'me') return A.token() ? openMe() : openLogin();
@@ -1558,8 +1623,9 @@
     if (k === 'capsule') return window.HT && window.HT.open();
     if (k === 'feed') { if (Y.view !== 'home') Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 60); }
   }
-  window.MXH = { backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, shortOf: shortOf, live: function () { return !!(sock && sock.connected); },
-    reloadChat: function () { if (chat && sheetId() === chat.id) chat.reload(true); }, chatMsgs: function () { return chat ? Object.keys(chat.msgs).map(function (k) { return chat.msgs[k]; }) : []; }, refresh: function () { refreshMe(); rerenderFeed(true); } };
+  window.MXH = { pushNote: pushNote, backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, shortOf: shortOf, live: function () { return !!(sock && sock.connected); },
+    addPeople: addPeople, accepted: accepted, ensureLinks: ensureLinks, memberChecks: memberChecks, publicUrl: publicUrl, topWin: topWin,
+    reloadChat: function () { return chat && sheetId() === chat.id ? chat.reload(true) : null; }, chatMsgs: function () { return chat ? Object.keys(chat.msgs).map(function (k) { return chat.msgs[k]; }) : []; }, refresh: function () { refreshMe(); rerenderFeed(true); } };
 
   /* ------------------------------------------------------------ CSS (file riêng mxh.css) */
   var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = new URL('mxh.css', HERE).href; document.head.appendChild(lk);
@@ -1567,7 +1633,7 @@
   /* ------------------------------------------------------------ khởi động */
   A.on(function () { refreshMe(); connectLive(); });
   paintBadges();
-  refreshMe().then(function () { if (A.token() && nativePush() && localStorage.getItem('mxh-push') === '1') enableNativePush(nativePush(), true).catch(function () { }); readInvite(); readElder(); var f = $('#mxPosts'); if (f) loadFeed(true); connectLive(); });
+  refreshMe().then(function () { renewPush(); readInvite(); readElder(); var f = $('#mxPosts'); if (f) loadFeed(true); connectLive(); });
   poll();
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && A.token()) { refreshMe(); if ($('#mxPosts')) loadFeed(false); } });
   Y.render();

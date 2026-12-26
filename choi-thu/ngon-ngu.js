@@ -1,4 +1,4 @@
-/* Ngôn ngữ của app: 'vi' hoặc 'en', dùng chung cho trang game (khung ngoài) và Ýkiến (khung trong).
+/* Ngôn ngữ của app: 'vi' hoặc 'en', dùng chung cho trang game (khung ngoài) và Zoyume (khung trong).
    Thứ tự chọn: ?lang= trên link > người dùng đã chọn (localStorage yk-lang) > người dùng cũ giữ ngôn ngữ đang dùng > ngôn ngữ của máy.
    Máy có tiếng Việt trong danh sách ngôn ngữ thì ra tiếng Việt, còn lại ra tiếng Anh.
    NGU.tr(chữ): dịch một câu tiếng Việt theo ngon-ngu-en.js (câu của game và câu máy chủ trả về). Không có trong từ điển thì giữ nguyên.

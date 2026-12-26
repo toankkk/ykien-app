@@ -1,5 +1,5 @@
-/* Màu nền Ýkiến: 'sang' (mặc định) hoặc 'toi', lưu trên máy (localStorage yk-nen). Không theo chế độ tối của máy.
-   Nạp ở đầu cả trang game (khung ngoài) và trang Ýkiến (khung trong); đổi ở một khung thì khung kia đổi theo. */
+/* Màu nền Zoyume: 'sang' (mặc định) hoặc 'toi', lưu trên máy (localStorage yk-nen). Không theo chế độ tối của máy.
+   Nạp ở đầu cả trang game (khung ngoài) và trang Zoyume (khung trong); đổi ở một khung thì khung kia đổi theo. */
 (function () {
   var K = 'yk-nen';
   function get() { try { return localStorage.getItem(K) === 'toi' ? 'toi' : 'sang'; } catch (e) { return cur; } }

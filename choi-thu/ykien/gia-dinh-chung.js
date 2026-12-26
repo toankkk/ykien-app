@@ -1,6 +1,6 @@
 /* Dữ liệu chung của nhóm gia đình, lưu trên máy chủ Nhanh và Đúng (/v1/social/fam).
-   App Ýkiến có sẵn lớp CLOUD với 7 hàm kiểu Firestore (init, get, set, add, del, watchDoc, watch).
-   File này là "máy chủ riêng" thay cho Firebase: khi đã đăng nhập tài khoản Ýkiến, mọi đường dẫn families/...
+   App Zoyume có sẵn lớp CLOUD với 7 hàm kiểu Firestore (init, get, set, add, del, watchDoc, watch).
+   File này là "máy chủ riêng" thay cho Firebase: khi đã đăng nhập tài khoản Zoyume, mọi đường dẫn families/...
    (Lịch gia đình, Quy tắc nhà mình, Cùng chăm con, Bữa ăn nhà mình, Nhật ký yêu thương, nhóm Bố mẹ - con…)
    đi lên máy chủ để cả nhà cùng xem, cùng ghi. Đường dẫn khác (asks, clans, teams…) vẫn lưu trên máy như cũ.
    Thay đổi đến nhanh nhờ sự kiện 'mxh' {type:'fam'} qua Socket.IO; không có thì tự hỏi lại 20 giây/lần. */

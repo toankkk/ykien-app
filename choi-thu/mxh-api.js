@@ -1,5 +1,5 @@
-/* Mạng xã hội Ýkiến: kết nối máy chủ (dùng chung cho game và app Ýkiến).
-   Tài khoản lưu ở localStorage cùng tên miền, nên đăng nhập một lần là game và Ýkiến cùng biết bạn là ai. */
+/* Mạng xã hội Zoyume: kết nối máy chủ (dùng chung cho game và app Zoyume).
+   Tài khoản lưu ở localStorage cùng tên miền, nên đăng nhập một lần là game và Zoyume cùng biết bạn là ai. */
 (function () {
   if (window.MXHAPI) return;
   function T(s) { return window.NGU ? NGU.tr(s) : s; } /* câu máy chủ trả về bằng tiếng Việt, dịch khi app đang dùng tiếng Anh */
@@ -16,7 +16,7 @@
       { k: 'clan', n: 'Họ hàng', s: 'Cả họ, gia đình cũng thấy', ic: '🌳', c: '#8a5a12' },
       { k: 'friends', n: 'Bạn thân', s: 'Những người bạn thân', ic: '💛', c: '#b0500a' },
       { k: 'colleagues', n: 'Đồng nghiệp', s: 'Người cùng chỗ làm', ic: '👔', c: '#2563a6' },
-      { k: 'world', n: 'Thế giới', s: 'Ai dùng Ýkiến cũng thấy', ic: '🌏', c: '#0f7b8a' }
+      { k: 'world', n: 'Thế giới', s: 'Ai dùng Zoyume cũng thấy', ic: '🌏', c: '#0f7b8a' }
     ],
     token: function () { return localStorage.getItem(TK); },
     user: function () { try { return JSON.parse(localStorage.getItem(UK) || 'null'); } catch (e) { return null; } },
@@ -25,7 +25,7 @@
     logout: function () { localStorage.removeItem(TK); localStorage.removeItem(UK); A.clearCache(); A.emit(); },
     /* Máy chủ miễn phí ngủ sau 15 phút, lần mở đầu phải chờ nó dậy. Các màn chính hiện ngay dữ liệu lần trước
        (lưu trên máy), khi máy chủ trả lời thì tự cập nhật (sự kiện 'mxh-fresh'). */
-    CACHE: /^\/(me|today|peace|links|groups|feed|events|notifications|messages|elder)(\b|\?|$)/,
+    CACHE: /^\/(me|today|peace|links|groups|feed|events|notifications|messages|elder|funds)(\b|\?|$)/,
     clearCache: function () { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('mxh-c:') === 0) localStorage.removeItem(k); }); } catch (e) {} },
     get: function (p) {
       if (!A.token() || !A.CACHE.test(p)) return A.req('GET', p);

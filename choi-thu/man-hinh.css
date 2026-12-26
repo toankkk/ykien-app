@@ -168,7 +168,7 @@
 .thap #a1{bottom:328px}.thap #a2{bottom:224px}.thap #a3{bottom:120px}.thap #a4{bottom:16px}
 .thap #chat{bottom:438px}.thap #cap-th{bottom:456px}
 .thap #qtext{top:88px;bottom:104px;font-size:38px}.thap #qtext.long{font-size:30px}.thap #msg,.thap #msg.long{bottom:76px;font-size:24px}
-/* thanh trên của khung Ýkiến ở màn hẹp: nút không bị bóp, bỏ ✕ vì "Chơi game" làm cùng việc */
+/* thanh trên của khung Zoyume ở màn hẹp: nút không bị bóp, bỏ ✕ vì "Chơi game" làm cùng việc */
 #yk-full .ykbar button{flex:none}
 @media (max-width:480px){#yk-full .ykbar{gap:6px}#yk-full .ykbar>button.x{display:none}#yk-full .ykbar>button{font-size:14px;padding:0 11px}#yk-full .mxb button{width:42px}#yk-full .ykbar button.mxlogin{font-size:13px;padding:0 9px}#yk-full .ykbar b{font-size:15px}}
 @media (max-width:480px){#yk-full .ykbar>b{display:none}#yk-full .ykbar{justify-content:space-between}#yk-full .ykbar .mxb{gap:4px}#yk-full .mxb button{width:38px;font-size:17px}#yk-full .ykbar>button:first-child{font-size:13px;padding:0 9px}#yk-full .ykbar button.mxlogin{font-size:12px;padding:0 7px}}

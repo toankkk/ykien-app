@@ -16,17 +16,17 @@ const CALL = { ve: 'Mình vẽ, bạn đoán nhé?', tamsao: 'Câu này qua tay 
 const BG = { ve: '#1f7ae0,#0b2f7a', tamsao: '#0fa588,#07483f', matma: '#3558c9,#12215c', giamao: '#8a3fd1,#35105f', caro: '#e0663a,#7a1f2b', tuong: '#b5452c,#54160f', vua: '#3c7d5a,#133425' };
 
 const icon = k => `<svg viewBox="0 0 100 100">${G[k].i}</svg>`;
-const card = (bg, tag, h, p, btn, art, cls = '') => `<div class="c ${cls}" style="background:linear-gradient(135deg,${bg})"><div class="l"><span class="tag">${tag}</span><h1>${h}</h1><p>${p}</p><span class="btn">${btn}</span></div><div class="r">${art}</div><b class="yk">Ýkiến</b></div>`;
+const card = (bg, tag, h, p, btn, art, cls = '') => `<div class="c ${cls}" style="background:linear-gradient(135deg,${bg})"><div class="l"><span class="tag">${tag}</span><h1>${h}</h1><p>${p}</p><span class="btn">${btn}</span></div><div class="r">${art}</div><b class="yk">Zoyume</b></div>`;
 const cards = {
   'nhanh-va-dung': `<div class="c game" style="background:#140c40 url(${img('bg-home.webp')}) center/cover"><img class="logo" src="${img('logo.webp')}"><h2>Bạn trả lời đúng được mấy câu?</h2><span class="btn">Chơi ngay, miễn phí</span></div>`,
-  ykien: card('#2f8f5b,#12452c', 'Ý K I Ế N'.replace(/ /g, ''), 'Cho đi là còn&nbsp;mãi', 'Cho món đồ bạn không dùng, nhận thứ bạn đang cần, vui chơi cùng người thân.', 'Vào xem', '<svg viewBox="0 0 100 100"><path d="M14 44h72v42a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#fff"/><rect x="8" y="30" width="84" height="18" rx="5" fill="#ffd23f"/><path d="M43 30h14v62H43z" fill="#ff7a59"/><path d="M50 30C38 30 24 24 28 13s20-4 22 17c2-21 18-28 22-17s-10 17-22 17z" fill="none" stroke="#ff7a59" stroke-width="7" stroke-linejoin="round"/></svg>', 'no'),
+  ykien: card('#2f8f5b,#12452c', `<img src="${uri(path.join(APP, 'app-icon/logo.svg'), 'image/svg+xml')}">Zoyume`, 'Cho đi là còn&nbsp;mãi', 'Cho món đồ bạn không dùng, nhận thứ bạn đang cần, vui chơi cùng người thân.', 'Vào xem', '<svg viewBox="0 0 100 100"><path d="M14 44h72v42a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#fff"/><rect x="8" y="30" width="84" height="18" rx="5" fill="#ffd23f"/><path d="M43 30h14v62H43z" fill="#ff7a59"/><path d="M50 30C38 30 24 24 28 13s20-4 22 17c2-21 18-28 22-17s-10 17-22 17z" fill="none" stroke="#ff7a59" stroke-width="7" stroke-linejoin="round"/></svg>', 'no'),
   'cau-do': card('#2b1a86,#140c40', 'CÂU ĐỐ', 'Bạn trả lời được câu này không?', 'Trả lời đúng có thưởng vàng.', 'Trả lời ngay', '<b class="q">?</b>'),
   'khao-sat': card('#ff7a59,#d6336c', 'KHẢO SÁT', 'Còn bạn, bạn nghĩ sao?', 'Chọn ý của bạn rồi xem mọi người nghĩ gì.', 'Nói ý của bạn', '<b class="q">?</b>', 'w'),
 };
 for (const k in G) cards[k] = card(BG[k] || '#2b1a86,#140c40', G[k].co ? 'CỜ HAI NGƯỜI' : 'GAME NHÓM', G[k].n, CALL[k] || G[k].d, 'Vào phòng chơi', icon(k));
 const CSS = `@font-face{font-family:V;font-weight:700;src:url(${uri(path.join(FONT, 'BeVietnamPro-Bold.ttf'), 'font/ttf')})}@font-face{font-family:V;font-weight:800;src:url(${uri(path.join(FONT, 'BeVietnamPro-ExtraBold.ttf'), 'font/ttf')})}
 *{box-sizing:border-box;margin:0}.c{width:1200px;height:630px;position:relative;overflow:hidden;display:flex;align-items:center;gap:50px;padding:60px 80px;color:#fff;font:700 38px/1.35 V}
-.l{flex:1}.r{width:380px;filter:drop-shadow(0 16px 24px rgba(0,0,0,.35))}.r svg{width:380px;height:380px;display:block}p{text-wrap:balance}h1{font:800 86px/1.12 V;margin:26px 0 18px;text-wrap:balance}.tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:40px;padding:8px 26px;font:800 28px/1.4 V}
+.l{flex:1}.r{width:380px;filter:drop-shadow(0 16px 24px rgba(0,0,0,.35))}.r svg{width:380px;height:380px;display:block}p{text-wrap:balance}h1{font:800 86px/1.12 V;margin:26px 0 18px;text-wrap:balance}.tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:40px;padding:8px 26px;font:800 28px/1.4 V}.tag img{height:44px;border-radius:10px;vertical-align:-12px;margin:0 12px 0 -10px}
 .btn{display:inline-block;margin-top:34px;background:#ffd23f;color:#3a2500;border-radius:50px;padding:16px 40px;font:800 36px/1.3 V}.w .btn{background:#fff;color:#b3264f}.yk{position:absolute;right:80px;top:40px;font:800 36px V}.no .yk{display:none}.q{display:block;font:800 420px/1 V;text-align:center;opacity:.9}
 .game{flex-direction:column;gap:0;justify-content:center;padding:20px}.logo{height:400px;margin:-10px 0}.game h2{font:800 56px/1.2 V;text-shadow:0 4px 14px #000}.game .btn{margin-top:22px}`;
 
@@ -34,7 +34,7 @@ const page = (k, title, desc, to) => `<!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}"><meta name="robots" content="noindex">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Ýkiến"><meta property="og:locale" content="vi_VN">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Zoyume"><meta property="og:locale" content="vi_VN">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${SITE}moi/${k}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
