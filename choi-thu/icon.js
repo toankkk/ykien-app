@@ -50,7 +50,7 @@
     '🏠': 'home', '🎁': 'gift', '🙋': 'need', '👥': 'people', '🌱': 'self', '🧰': 'more', '🔔': 'bell', '💬': 'chat', '🔎': 'search', '🔍': 'search', '🎮': 'game', '📺': 'tv',
     '❓': 'ask', '🎡': 'wheel', '🛍': 'shop', '🍎': 'teach', '🙂': 'me', '📋': 'mine', '🧹': 'bulk', '📦': 'bulk', '🌏': 'globe', '🌍': 'globe', '🎨': 'palette', '💌': 'letter', '📷': 'camera',
     '🏡': 'family', '🌳': 'clan', '💛': 'friends', '👔': 'work', '⚡': 'quick', '👗': 'outfit', '📝': 'survey', '➕': 'create', '☀': 'sun', '🌙': 'moon', '🍜': 'food', '🍚': 'food', '🍽': 'food',
-    '📅': 'calendar', '📍': 'pin', '💭': 'mind', '⏰': 'calendar', '🙏': 'heart', '💚': 'heart', '💰': 'money'
+    '📅': 'calendar', '📍': 'pin', '💭': 'mind', '⏰': 'calendar', '🙏': 'heart', '💚': 'heart', '💰': 'money', '📊': 'survey'
   };
   var BOX = '.motile .ic,.rgcard .ic,.rgt .ic,.cn-tile i,.cn-two i,.cn-how li i,.cn-ph,.cn-an,.rsw button span,.rgtools button span,.rtstrip button span,.mx-hb,.mx-comp i,.tn-in>i';
   var LEAD = 'h1,h2,h3,h4,.cn-th2 b,.mx-ttl,.mx-btn,.mx-lnk,.nenc button,#mxFab button,.cn-tag,.rband span';
