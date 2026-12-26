@@ -14,7 +14,7 @@ h1{font-size:26px;line-height:1.25;margin:0}h2{font-size:19px;margin:28px 0 8px}
 button{font:inherit;font-weight:700;border:0;border-radius:99px;min-height:46px;padding:0 20px;background:var(--pri);color:var(--prit);cursor:pointer}button.q{background:var(--bg2);color:var(--ink)}button:disabled{opacity:.6;cursor:wait}
 :is(button,input,.t):focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 form{max-width:360px}label{display:block;font-weight:700;margin:0 0 14px}input{display:block;width:100%;min-height:50px;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink);font:inherit}
-.er{color:light-dark(#b3261e,#ffb4ab)}.er:empty{display:none}
+.mut a{color:var(--pri)}.er{color:light-dark(#b3261e,#ffb4ab)}.er:empty{display:none}
 .g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}.c{border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column}.c h2{margin:0;font-size:17px}.c p{margin:0 0 auto;color:var(--mut)}.c p b{font-size:40px;line-height:1.2;color:var(--ink);margin-right:6px}
 .b{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:10px}.b span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:110px}.b em{font-style:normal;font-size:14px}.b i{width:min(24px,70%);background:color-mix(in srgb,var(--pri) 45%,var(--bg));border-radius:4px 4px 0 0}.b .on i{background:var(--pri)}.b .on em{font-weight:700}
 .b small{align-self:stretch;text-align:center;border-top:1px solid var(--line);padding-top:4px;font-size:12.5px;color:var(--mut);white-space:nowrap}
@@ -70,7 +70,7 @@ ul{margin:0;padding-left:20px;color:var(--mut);font-size:15px}
       '<h2>Từng tuần</h2><div class="t" tabindex="0" role="region" aria-label="Từng tuần"><table><thead><tr><th scope="col">Tuần từ</th>' + ws.map(function (x, i) { return '<th scope="col">' + (i ? dm(x.from) : 'Tuần này') + '</th>'; }).join('') + '</tr></thead><tbody>' +
       rows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th>' + ws.map(function (x) { return '<td>' + (r[1] === 'back' && x.back != null ? x.back + ' trong ' + x.backOf : num(x[r[1]])) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' +
       '<h2>Cách đếm</h2><ul><li>Tuần bắt đầu từ thứ Hai, theo giờ Việt Nam.</li><li>Món được nhận: người đăng tin đã bấm "Đã trao xong" hoặc "Đã nhận xong". Chưa bấm thì chưa được tính.</li><li>Người quay lại: có mở app cả tuần trước lẫn tuần đó.</li><li>Chỉ đếm người đã đăng nhập, không tính bạn.</li>' +
-      (d.since ? '<li>Số người dùng app được đếm từ ngày ' + dm(d.since) + '. Dấu – là tuần chưa đếm.</li>' : '') + '</ul>';
+      (d.since ? '<li>Số người dùng app được đếm từ ngày ' + dm(d.since) + '. Dấu – là tuần chưa đếm.</li>' : '') + '</ul><p class="mut"><a href="../duyet-bai/">Sang trang duyệt bài</a></p>';
     m.querySelector('header button').onclick = function () { localStorage.removeItem(TK); login(); };
   }
   load();
