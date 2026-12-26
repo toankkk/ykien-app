@@ -90,5 +90,13 @@
   }
   A.on(sayLang); setTimeout(sayLang, 1500);
   addEventListener('storage', function (e) { if (e.key === TK) A.emit(); });
+  /* Báo "hôm nay có mở app" một lần mỗi ngày (giờ VN) khi màn hình đang hiện, để chủ app biết mỗi tuần bao nhiêu người quay lại */
+  function visit() {
+    var u = A.user(); if (!A.token() || !u || document.visibilityState !== 'visible') return;
+    var v = u.id + ':' + new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+    if (localStorage.getItem('mxh-visit') === v) return;
+    A.post('/visit').then(function () { localStorage.setItem('mxh-visit', v); }, function () { /* máy chủ ngủ, mất mạng: lần sau gửi lại */ });
+  }
+  A.on(visit); document.addEventListener('visibilitychange', visit); setInterval(visit, 3e5); setTimeout(visit, 3000);
   window.MXHAPI = A;
 })();
