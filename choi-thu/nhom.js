@@ -1,4 +1,4 @@
-/* Góc game: Nhà đấu nhà, Vẽ và đoán, Tam sao thất bản, Mật mã đồng đội, Ai là kẻ giả mạo, cờ caro, cờ tướng, cờ vua.
+/* Góc game: Game gia đình đấu nhau (mã nha, tên cũ Nhà đấu nhà), Vẽ và đoán, Tam sao thất bản, Mật mã đồng đội, Ai là kẻ giả mạo, cờ caro, cờ tướng, cờ vua.
    Luật và nhịp ván chạy trên máy chủ (src/modules/party, socket /nhom); file này chỉ vẽ màn hình và gửi thao tác.
    Không cần đăng nhập: bấm link ?nhom=<mã> là vào phòng. */
 (function () {
@@ -7,7 +7,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var COL = ['#ffcf4a', '#43e6ff', '#6be585', '#ff9f43', '#c9a0ff', '#ff8fbf', '#9ad0ff', '#f7f3a1', '#ff8a8a', '#b8f5e0', '#e0c3a5', '#d5d9e8'];
   var G = {
-    nha: { n: 'Nhà đấu nhà', s: '2 người chung một máy', duo: 1, vi: 1, /* câu hỏi mới có tiếng Việt: bản tiếng Anh chưa bày ra sảnh */ d: 'Hai câu hỏi cùng lúc: người lớn một câu, con một câu. Cả nhà đấu với tối đa 5 nhà khác.',
+    nha: { n: 'Game gia đình đấu nhau', s: '2 người chung một máy', duo: 1, vi: 1, /* câu hỏi mới có tiếng Việt: bản tiếng Anh chưa bày ra sảnh */ d: 'Siêu vui, gắn kết các gia đình! Hai câu hỏi cùng lúc: người lớn một câu, con một câu. Cả nhà đấu với tối đa 5 nhà khác.',
       r: ['Hai người ngồi chung một điện thoại, mỗi người lo một nửa màn hình.', 'Mỗi lượt hiện hai câu cùng lúc, chung một đồng hồ. Câu của con vừa với tuổi của con. Cứ đọc to và giúp nhau.', 'Một trận có 2 đến 6 nhà. Ai đúng nhanh nhất được 4 điểm, rồi 3, 2, những người đúng còn lại 1 điểm. Sai không bị trừ. Sau 8 lượt, nhà nhiều điểm nhất thắng.'],
       i: '<path d="M4 48L26 26l22 22v36H4z" fill="#ffd23f"/><path d="M0 50L26 23l26 27" fill="none" stroke="#e8384f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="60" width="14" height="24" rx="2" fill="#8a4b1c"/><path d="M52 48l22-22 22 22v36H52z" fill="#fff"/><path d="M48 50l26-27 26 27" fill="none" stroke="#2b7de9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="67" y="60" width="14" height="24" rx="2" fill="#12306f"/><path d="M54 4L42 22h8l-4 14 14-19h-8z" fill="#fff" stroke="#5a2d00" stroke-width="2.500" stroke-linejoin="round"/>' },
     ve: { n: 'Vẽ và đoán', s: '2 đến 10 người', d: 'Một người vẽ, cả nhóm thi nhau đoán.',
@@ -295,11 +295,11 @@
     put('#nh-gn', 'Cách chơi ' + g.n); put('#nh-rl', g.r.map(function (x) { return '<li>' + x + '</li>'; }).join(''));
   }
   async function share() {
-    var u = linkOut(st.code), t = (st.game === 'nha' ? (houseName() || 'Nhà mình') + ' thách nhà bạn một trận Nhà đấu nhà!' : 'Vào chơi ' + G[st.game].n + ' cùng mình nhé!') + ' Mã phòng ' + st.code; t = NGU.tr(t);
+    var u = linkOut(st.code), t = (st.game === 'nha' ? (houseName() || 'Nhà mình') + ' thách nhà bạn chơi Game gia đình đấu nhau!' : 'Vào chơi ' + G[st.game].n + ' cùng mình nhé!') + ' Mã phòng ' + st.code; t = NGU.tr(t);
     send1(t, u);
   }
   /* Thách bằng lượt chơi vừa ghi: nhà nhận link chơi lúc nào cũng được */
-  function dare() { send1((houseName() || 'Nhà mình') + ' được ' + meP().s + ' điểm trong trận Nhà đấu nhà. Nhà bạn vượt được không?', site() + 'moi/nha.html?dau=' + st.nha.rid + (houseName() ? '&ten=' + encodeURIComponent(houseName()) : '')); }
+  function dare() { send1((houseName() || 'Nhà mình') + ' được ' + meP().s + ' điểm trong Game gia đình đấu nhau. Nhà bạn vượt được không?', site() + 'moi/nha.html?dau=' + st.nha.rid + (houseName() ? '&ten=' + encodeURIComponent(houseName()) : '')); }
   async function send1(t, u) {
     if (navigator.share) { try { await navigator.share({ title: NGU.tr(G[st.game].n), text: t, url: u }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(t + ' ' + u); toast('Đã chép link. Dán vào Zalo hay Messenger để mời nhé.'); } catch (e) { ask(u, 'Đóng', function () {}); }
