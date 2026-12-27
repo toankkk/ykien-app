@@ -519,7 +519,7 @@
       b.disabled = true; try { await remove(d.tn); X.close(); paint(); Y.toast(L('Đã xóa.')); } catch (x) { b.disabled = false; Y.toast(why(x)); }
     }
   });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - syncAt > 30000) sync(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - syncAt > 300000) sync(); });
   A.on(owner); window.addEventListener('online', sync); setTimeout(owner, 0);
 
   window.TIEN = {

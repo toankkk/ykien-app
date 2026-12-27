@@ -28,12 +28,13 @@
     CACHE: /^\/(me|today|peace|links|groups|feed|events|notifications|messages|elder|funds)(\b|\?|$)/,
     clearCache: function () { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('mxh-c:') === 0) localStorage.removeItem(k); }); } catch (e) {} },
     get: function (p) {
-      if (!A.token() || !A.CACHE.test(p)) return A.req('GET', p);
+      if (!A.token() || !A.CACHE.test(p)) return pull(p);
       var key = 'mxh-c:' + p, old = null;
       try { old = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
-      var live = A.req('GET', p).then(function (d) {
+      var live = pull(p).then(function (d) {
         try { localStorage.setItem(key, JSON.stringify(d)); } catch (e) {}
-        if (live.stale) dispatchEvent(new CustomEvent('mxh-fresh', { detail: p }));
+        /* Màn sẽ vẽ lại ngay sau sự kiện này: đưa luôn dữ liệu vừa nhận, khỏi hỏi máy chủ lần nữa */
+        if (live.stale) { ready[p] = { at: Date.now(), r: Promise.resolve(d) }; dispatchEvent(new CustomEvent('mxh-fresh', { detail: p })); }
         return d;
       });
       if (!old) return live;
@@ -47,8 +48,23 @@
         });
       });
     },
-    req: async function (method, path, body) {
-      var h = { 'Content-Type': 'application/json' }, t = A.token();
+    /* Hỏi trước những thứ sắp cần, để đi chung một lượt gọi với lượt đang gửi. Lần A.get kế tiếp dùng luôn kết quả này. */
+    ahead: function (ps) {
+      if (A.token()) ps.forEach(function (p) { var r = A.req('GET', p); r.catch(function () {}); ready[p] = { at: Date.now(), r: r }; });
+    },
+    req: function (method, path, body) {
+      var key = method + ' ' + path.split('?')[0], quiet = method === 'GET' || BATCH[key];
+      if (!quiet) ready = {};
+      var r = BATCH[key] && A.token() && !noBatch && JSON.stringify(body || 0).length < 2e5 ? new Promise(function (ok, no) {
+        line.push({ p: path, b: body, m: method, t: A.token(), ok: ok, no: no });
+        if (!lineT) lineT = setTimeout(sendLine, 30);
+      }) : A.send(method, path, body);
+      /* Vừa ghi gì đó lên máy chủ: màn nào giữ dữ liệu cũ thì biết để tải lại */
+      return quiet ? r : r.then(function (d) { ready = {}; dispatchEvent(new CustomEvent('mxh-wrote', { detail: path })); return d; });
+    },
+    send: async function (method, path, body) {
+      var h = {}, t = A.token();
+      if (body) h['Content-Type'] = 'application/json'; /* không gửi kèm khi chỉ đọc: khách xem khỏi bị trình duyệt hỏi máy chủ thêm một lượt */
       if (t) h.Authorization = 'Bearer ' + t;
       var r;
       try {
@@ -82,6 +98,31 @@
       });
     }
   };
+  /* Gom các lượt gọi phát ra gần như cùng lúc (mở app, chuyển màn) thành một lượt /batch.
+     Danh sách này phải khớp với batch.controller.ts của máy chủ. Máy chủ bản cũ chưa có /batch thì gọi từng cái như trước. */
+  var BATCH = {}, line = [], lineT = 0, noBatch = false, ready = {};
+  ['/me', '/today', '/peace', '/links', '/feed', '/events', '/notifications', '/messages', '/groups', '/give', '/trees', '/fam/mine', '/funds', '/think'].forEach(function (p) { BATCH['GET ' + p] = 1; });
+  ['/diary/sync', '/money/sync'].forEach(function (p) { BATCH['POST ' + p] = 1; });
+  function pull(p) {
+    var x = ready[p]; delete ready[p];
+    return x && Date.now() - x.at < 15000 ? x.r : A.req('GET', p);
+  }
+  function each(xs) { xs.forEach(function (x) { A.send(x.m, x.p, x.b).then(x.ok, x.no); }); }
+  async function sendLine() {
+    var xs = line.splice(0, 20); lineT = line.length ? setTimeout(sendLine, 0) : 0;
+    if (xs.length < 2 || xs.some(function (x) { return x.t !== A.token(); })) return each(xs);
+    try {
+      var rs = await A.send('POST', '/batch', { calls: xs.map(function (x) { return x.b ? { p: x.p, b: x.b } : { p: x.p }; }) });
+      xs.forEach(function (x, i) {
+        var r = rs[i] || { s: 500 };
+        if (r.s === 200) return x.ok(r.d);
+        var bad = new Error(T(r.m || 'Lỗi máy chủ ' + r.s)); bad.status = r.s; x.no(bad);
+      });
+    } catch (e) {
+      if (e.status === 404) { noBatch = true; return each(xs); }
+      xs.forEach(function (x) { x.no(e); });
+    }
+  }
   /* Báo máy chủ ngôn ngữ đang dùng, để thông báo và câu đố hằng ngày cùng thứ tiếng. Mỗi tài khoản chỉ gửi khi đổi. */
   function sayLang() {
     var u = A.user(); if (!window.NGU || !A.token() || !u) return;

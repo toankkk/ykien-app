@@ -329,7 +329,7 @@
   async function refreshMe() {
     if (!A.token()) { document.documentElement.classList.remove('mx-elder'); me = null; todayD = null; counts = { n: 0, m: 0, i: 0 }; paintBadges(); paintToday(); return; }
     try {
-      var fam0 = famN(); me = await A.get('/me'); A.setUser(me.user); window.MXH.me = me; if (window.PHONGCACH) window.PHONGCACH.fromServer(me); document.documentElement.classList.toggle('mx-elder', !!me.elder); if ((fam0 > 0) !== (famN() > 0) && Y.view === 'home') Y.render();
+      var fam0 = famN(); me = await A.get('/me'); meAt = Date.now(); A.setUser(me.user); window.MXH.me = me; if (window.PHONGCACH) window.PHONGCACH.fromServer(me); document.documentElement.classList.toggle('mx-elder', !!me.elder); if ((fam0 > 0) !== (famN() > 0) && Y.view === 'home') Y.render();
       counts = { n: me.unreadNotifs, m: me.unreadMessages + (me.unreadGroups || 0), i: me.pendingInvites };
       /* Lời chào ở trang chủ dùng tên thật thay cho tên mẫu */
       var su = Y.S && Y.S.user;
@@ -338,9 +338,13 @@
     } catch (e) { /* mất mạng: giữ nguyên */ }
     paintBadges(); paintToday(); paintHC(); loadPeace();
   }
+  /* Quay lại app: đang nối trực tiếp thì mọi thay đổi đã tự tới, khỏi hỏi lại trong vòng 1 phút */
+  var meAt = 0, dropped = false;
+  function softMe() { if (Date.now() - meAt > (liveOn() ? 60000 : 5000)) refreshMe(); }
+  function liveOn() { return !!(sock && sock.connected); }
   function poll() {
     clearTimeout(pollT);
-    pollT = setTimeout(async function () { if (document.visibilityState === 'visible' && A.token()) await refreshMe(); poll(); }, sock && sock.connected ? 120000 : 45000);
+    pollT = setTimeout(async function () { if (document.visibilityState === 'visible' && A.token()) await refreshMe(); poll(); }, liveOn() ? 300000 : 45000);
   }
 
   /* ------------------------------------------------------------ cập nhật tức thì (Socket.IO) */
@@ -358,16 +362,28 @@
     sock = window.io(A.base, { transports: ['websocket'], query: { token: A.token(), mxh: '1' }, reconnectionDelayMax: 30000 });
     sock.on('mxh', onLive);
     sock.on('mxh-rtc', onRtc);
-    sock.on('connect', function () { poll(); });
+    sock.on('disconnect', function () { dropped = true; });
+    /* Nối lại sau khi rớt mạng: hỏi một lượt những gì có thể đã lỡ */
+    sock.on('connect', function () { poll(); if (!dropped) return; dropped = false; cacheAt = {}; refreshMe(); if (curChat) curChat.load(); window.dispatchEvent(new CustomEvent('mxh-online')); });
+  }
+  /* Nhiều tin tới dồn dập thì tải gộp, mỗi giây nhiều nhất một lần */
+  var chatT = 0, chatAt = 0;
+  function loadChatSoon() {
+    if (chatT) return;
+    chatT = setTimeout(function () { chatT = 0; chatAt = Date.now(); if (curChat) curChat.load(); }, Math.max(0, chatAt + 1000 - Date.now()));
   }
   function onLive(d) {
     d = d || {};
     if (d.type === 'fam') { window.dispatchEvent(new CustomEvent('ykfam', { detail: d })); return; }
     window.dispatchEvent(new CustomEvent('mxlive', { detail: d }));
-    clearTimeout(liveT); liveT = setTimeout(refreshMe, 300);
+    var here = curChat && ((d.type === 'message' && curChat.id === 'th:' + d.from) || (d.type === 'group' && curChat.id === 'gr:' + d.groupId));
+    /* Tin nhắn, thông báo mới: tự cộng số trên chuông, không hỏi lại máy chủ mỗi lần */
+    if (d.type === 'message' || d.type === 'group') { if (!here && !d.quiet) { counts.m++; paintBadges(); } }
+    else if (d.type === 'notif' && d.kind !== 'accepted' && d.kind !== 'invite') { counts.n++; paintBadges(); }
+    else if (d.type !== 'peace') { clearTimeout(liveT); liveT = setTimeout(refreshMe, 300); }
     if (d.kind === 'call' && d.room) showRing(d);
     if (d.type === 'peace') loadPeace(true);
-    if (curChat && ((d.type === 'message' && curChat.id === 'th:' + d.from) || (d.type === 'group' && curChat.id === 'gr:' + d.groupId))) curChat.load();
+    if (here) loadChatSoon();
     var sid = sheetId();
     if (d.type === 'notif') {
       cacheAt = {};
@@ -474,7 +490,7 @@
     var f = feedF, el = $('#mxPosts');
     if (!el) return;
     if (!A.token()) { cache[f] = demoFeed(); el.innerHTML = cache[f]; return; }
-    if (!force && cacheAt[f] && Date.now() - cacheAt[f] < 3000) { if (el.innerHTML !== cache[f]) el.innerHTML = cache[f]; return; }
+    if (!force && cacheAt[f] && Date.now() - cacheAt[f] < 60000) { if (el.innerHTML !== cache[f]) el.innerHTML = cache[f]; return; }
     if (loadingF[f]) return; loadingF[f] = 1;
     var slow = setTimeout(function () { var e = $('#mxPosts'); if (e && loadingF[f] && !cache[f]) e.innerHTML = '<p class="mx-mut">' + L('⏳ Máy chủ đang thức dậy (bản miễn phí), chờ khoảng 1 phút nhé…') + '</p>'; }, 3500);
     try {
@@ -1137,6 +1153,7 @@
     clearInterval(threadT); closeMenu(); stopRec(false);
     var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: title, id: id, keep: opt.keep || sheetId() === id });
     var last = '', lastN = 0, st = chat = { id: id, gid: opt.gid, uid: opt.uid, sender: sender, reply: null, pins: [], msgs: {} };
+    var seen = false;
     async function load(force) {
       if (chat !== st) return;
       try {
@@ -1197,7 +1214,7 @@
         $('#mxTop', b).innerHTML = topHtml(r);
         if (near) b.scrollTop = b.scrollHeight;
         lastN = r.messages.length;
-        clearTimeout(liveT); liveT = setTimeout(refreshMe, 300);
+        if (!seen && counts.m) { clearTimeout(liveT); liveT = setTimeout(refreshMe, 300); } seen = true; /* vừa đọc xong: hỏi lại số tin chưa đọc một lần */
       } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; clearInterval(threadT); }
     }
     st.reload = load;
@@ -1430,7 +1447,7 @@
   function paintHC() { var el = $('#mxHC'); if (el) { var h = hcHtml(); if (el.innerHTML !== h) el.innerHTML = h; } }
   async function loadPeace(force) {
     if (!A.token() || !me || (!famN() && !me.peace)) return;
-    if (!force && Date.now() - peaceAt < 60000) return;
+    if (!force && Date.now() - peaceAt < (liveOn() ? 300000 : 60000)) return;
     peaceAt = Date.now();
     try { peaceD = await A.get('/peace'); } catch (e) { }
     paintHC();
@@ -1625,7 +1642,7 @@
     if (k === 'capsule') return window.HT && window.HT.open();
     if (k === 'feed') { if (Y.view !== 'home') Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 60); }
   }
-  window.MXH = { pushNote: pushNote, backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, shortOf: shortOf, live: function () { return !!(sock && sock.connected); },
+  window.MXH = { pushNote: pushNote, backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, shortOf: shortOf, live: liveOn,
     addPeople: addPeople, accepted: accepted, ensureLinks: ensureLinks, memberChecks: memberChecks, publicUrl: publicUrl, outUrl: outUrl, topWin: topWin,
     reloadChat: function () { return chat && sheetId() === chat.id ? chat.reload(true) : null; }, chatMsgs: function () { return chat ? Object.keys(chat.msgs).map(function (k) { return chat.msgs[k]; }) : []; }, refresh: function () { refreshMe(); rerenderFeed(true); } };
 
@@ -1635,8 +1652,13 @@
   /* ------------------------------------------------------------ khởi động */
   A.on(function () { refreshMe(); connectLive(); });
   paintBadges();
-  refreshMe().then(function () { renewPush(); readInvite(); readElder(); var f = $('#mxPosts'); if (f) loadFeed(true); connectLive(); });
+  addEventListener('mxh-wrote', function (e) { if (/^\/(posts|comments|links|block|unblock)/.test(e.detail)) cacheAt = {}; });
+  (function () {
+    var old = null; try { old = JSON.parse(localStorage.getItem('mxh-c:/me') || 'null'); } catch (e) { }
+    A.ahead(['/today', '/links'].concat(old && (old.familyLinked || old.peace) ? ['/peace'] : []));
+  })();
+  refreshMe().then(function () { renewPush(); readInvite(); readElder(); var f = $('#mxPosts'); if (f) loadFeed(false); connectLive(); });
   poll();
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && A.token()) { refreshMe(); if ($('#mxPosts')) loadFeed(false); } });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && A.token()) { softMe(); if ($('#mxPosts')) loadFeed(false); } });
   Y.render();
 })();

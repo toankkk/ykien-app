@@ -108,7 +108,7 @@
     else if (d.hn === 'msg') { if (window.MXHAPI && MXHAPI.token()) X.open('msgs'); else Y.go('nguoithan'); }
     else if (d.hn === 'tell') X.open('compose', { kind: 'moment', text: deeds(K.fDay()).map(function (x) { return x.x; }).reverse().join('\n') });
   });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (day !== K.fDay()) paint(); if (Date.now() - syncAt > 30000) sync(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (day !== K.fDay()) paint(); if (Date.now() - syncAt > (waiting() ? 30000 : 300000)) sync(); });
 
   /* ------------------------------------------------------------ lưu trong tài khoản
      Mỗi tài khoản có một bản gương trên máy: khóa 'yk-hn:<id>' = { since, days: { ngày: { m: [cảm xúc, giờ], g: [biết ơn, giờ], d: { id: [việc | null, giờ] } } }, cho: { ngày: 1 } }.
