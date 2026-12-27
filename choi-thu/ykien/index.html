@@ -7722,6 +7722,10 @@ const MLB={mealBad:(x,ing)=>{const hay=mlLow([x,...(ing.length?ing:mlDishIng(x))
   mlAvoids().forEach(a=>mlTerms(a.x).forEach(tm=>{const lt=mlLow(tm);if((ML_SYN[lt]||[]).concat([lt]).some(k=>mlHas(hay,k))&&!out.some(o=>o.w===a.w&&o.i===tm))out.push({w:a.w,i:tm})}));return out},
  mealAvoids:()=>mlAvoids().length,mealSet:(sl,x)=>mlSlot(sl,a=>a.some(y=>hhNorm(y)===hhNorm(x))?a:a.concat(x)),mealUnset:(sl,x)=>{const m=mlMenu();if(m&&m[sl])mlSlot(sl,a=>a.filter(y=>hhNorm(y)!==hhNorm(x)))},
  mealShop:(x,ing)=>{const F=HH(),have=F.shop.filter(s=>!s.done).map(s=>hhNorm(s.x));let n=0;ing.forEach(i=>{if(have.includes(hhNorm(i)))return;have.push(hhNorm(i));n++;hhPut('shop',{id:'sh'+uid(),x:i,for:x.slice(0,60),by:hhMe(),at:Date.now()+n})});return n}};
+/* Trang game có hai khung Zoyume: khung nhỏ ở sảnh và khung to #yk-full. Khung to đang mở thì khung nhỏ (dữ liệu cũ, vẫn chạy hẹn giờ) không được ghi,
+   nếu không nó đè mất thứ vừa lưu, ví dụ nhóm Gia đình vừa lập. Khung to đóng thì fullClose() bảo khung nhỏ đọc lại. */
+const ykHidden=()=>{try{const f=window.frameElement;return !!f&&!f.closest('#yk-full')&&!!f.ownerDocument.getElementById('yk-full')}catch(e){return false}};
+{const _s=save;save=function(){if(!ykHidden())_s()}}
 window.YKC={...MLB,CLOUD,cBoot:ok=>cBoot(ok),FM:()=>FM(),JR:()=>JR(),fApply:o=>fApply(o),cP,save:()=>save(),fWatch:()=>fWatch(),render:()=>render(),pfName:()=>pfName(),fDay:()=>fDay(),cAdd:(p,d)=>cAdd(p,d),wrapFUp:f=>{const _u=fUp;fUp=f(_u)}};
 /* Người mới: chưa ghi gì trên máy (sức khỏe, việc tốt, ước mơ, nhóm nhà, họ, bạn, đồng nghiệp). Bản mẫu xem thử không tính.
  Thẻ "Hôm nay của bạn" ở trang chủ (cảm xúc, việc tốt có hn) cũng không tính, để người mới ghi xong vẫn còn phần hướng dẫn. */
@@ -7817,6 +7821,6 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
 <script src="mon-an.js"></script><script src="noi-o.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
 <link rel="stylesheet" href="giao-dien.css"><script src="hom-nay.js"></script><link rel="stylesheet" href="tien.css"><script src="tien.js"></script><link rel="stylesheet" href="quy.css"><script src="quy.js"></script><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
-<script src="nut-trong.js"></script>
+<link rel="stylesheet" href="nha-dau-nha.css"><script src="nha-dau-nha.js"></script><script src="nut-trong.js"></script>
 </body>
 </html>
