@@ -226,7 +226,10 @@
 
   // ------------------------------------------------------------------ vẽ màn hình theo trạng thái
   function P(id) { return (st.players.find(function (p) { return p.id === id; })) || { n: '?', c: 11 }; }
-  function av(p) { return '<span class="nh-av" style="background:' + COL[p.c % COL.length] + '">' + (p.bot ? '🤖' : esc(p.n.slice(0, 1).toUpperCase())) + '</span>'; }
+  /* Nhà đấu nhà: mỗi nhà một màu mái và màu tường, máy thì màu xám */
+  var ROOF = [['#ff6b5e', '#a5342c'], ['#4fa8ff', '#1f5fae'], ['#4fd08a', '#17704a'], ['#c08bff', '#6a3fb5'], ['#ff9f45', '#9c5312'], ['#ff86bd', '#a53468']];
+  function hue(p) { var c = p.bot && !p.rec ? ['#a9b0cc', '#4c5377'] : ROOF[Math.max(0, st.players.indexOf(p)) % ROOF.length]; return '--r:' + c[0] + ';--w:' + c[1]; }
+  function av(p) { return st && st.game === 'nha' ? '<svg class="nh-avh" viewBox="0 0 40 40" aria-hidden="true" style="' + hue(p) + '"><path d="M28 6h5v9h-5z" fill="var(--w)"/><path d="M6 17h28v19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" fill="var(--w)"/><path d="M20 3 38 19H2z" fill="var(--r)"/><path d="M16 38V27a4 4 0 0 1 8 0v11z" fill="#ffd84a"/></svg>' : '<span class="nh-av" style="background:' + COL[p.c % COL.length] + '">' + (p.bot ? '🤖' : esc(p.n.slice(0, 1).toUpperCase())) + '</span>'; }
   function meP() { return P(st.me); }
   function isHost() { return st.host === st.me; }
   function paint() {
@@ -251,7 +254,7 @@
     title(g.n, 'Chơi ngay');
     mount('find:' + st.code, '<div class="nh-scroll"><div class="nh-wrap nh-find"><div class="nh-card">' + icon(st.game) + '<h2 id="nh-fh"></h2><p>Bắt đầu sau <b class="nh-big" id="nh-auto"></b> giây</p><div class="nh-ps" id="nh-ps"></div><div class="nh-row" id="nh-go"></div></div><div class="nh-card"><h3>Cách chơi ' + g.n + '</h3><ol class="nh-steps">' + g.r.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div></div></div>');
     put('#nh-fh', g.duo ? (st.solo ? 'Hai người ngồi vào chỗ nhé!' : ps.length > 1 ? 'Đã có ' + ps.length + ' nhà!' : 'Đang tìm nhà khác…') : ps.length > 1 ? 'Đã có ' + ps.length + ' người!' : 'Đang tìm người chơi…');
-    put('#nh-ps', ps.map(function (p) { return '<div class="nh-p' + (p.id === st.me ? ' me' : '') + '">' + av(p) + '<span class="nm">' + rawT(p.n) + '<small>' + (p.id === st.me ? 'Bạn' : 'Đã vào') + '</small></span></div>'; }).join(''));
+    put('#nh-ps', ps.map(function (p) { return '<div class="nh-p' + (g.duo ? ' nh-roof' : '') + (p.id === st.me ? ' me' : '') + '"' + (g.duo ? ' style="' + hue(p) + '"' : '') + '>' + (g.duo ? '' : av(p)) + '<span class="nm">' + rawT(p.n) + '<small>' + (p.id === st.me ? (g.duo ? 'Nhà mình' : 'Bạn') : 'Đã vào') + '</small></span></div>'; }).join(''));
     put('#nh-go', (isHost() ? '<button class="nh-btn g big" data-nh="start">' + (ps.length > 1 || st.solo ? 'Bắt đầu luôn' : g.duo ? 'Chơi luôn, không chờ' : 'Chơi luôn với máy') + '</button>' : '') + (st.solo ? '' : '<button class="nh-btn" data-nh="share">Gửi link mời</button>'));
     tick();
   }
@@ -539,14 +542,14 @@
   function tag(p) { return p.out ? 'Đã rời' : p.bot ? (p.rec ? 'Bản ghi ' + new Date(p.rec).getDate() + '/' + (new Date(p.rec).getMonth() + 1) : 'Máy') : p.on ? '' : 'Mất mạng'; }
   function nhaSide(id, i, gain) {
     var p = P(id), d = st.nha.done[i] || [];
-    return '<div class="nh-ho' + (id === st.me ? ' me' : '') + (p.out ? ' out' : '') + '"><span class="nm">' + rawT(brief(p.n)) + '<small>' + (tag(p) || (id === st.me ? 'Nhà mình' : 'Trực tiếp')) + '</small></span><span class="pt">' + (p.out ? '' : st.phase === 'hoi' ? '<span class="dt" role="img" aria-label="Đã trả lời ' + d.filter(Boolean).length + ' trên 2 câu"><i class="' + (d[0] ? 'on' : '') + '"></i><i class="' + (d[1] ? 'on' : '') + '"></i></span>' : gain ? '<em>+' + gain + '</em>' : '') + '<b>' + p.s + '</b></span></div>';
+    return '<div class="nh-ho nh-roof' + (id === st.me ? ' me' : '') + (p.out ? ' out' : '') + '" style="' + hue(p) + '"><span class="nm">' + rawT(brief(p.n)) + '</span><span class="pt">' + (p.out ? '' : st.phase === 'hoi' ? '<span class="dt" role="img" aria-label="Đã trả lời ' + d.filter(Boolean).length + ' trên 2 câu"><i class="' + (d[0] ? 'on' : '') + '"></i><i class="' + (d[1] ? 'on' : '') + '"></i></span>' : gain ? '<em>+' + gain + '</em>' : '') + '<b>' + p.s + '</b></span>' + (tag(p) ? '<small>' + tag(p).split(' ').slice(0, 2).join(' ') + '</small>' : '') + '</div>';
   }
   /* Màn thấp (cầm ngang, Safari còn thanh địa chỉ): thu nhỏ chữ cho tới khi cả câu và cả đáp án lọt khung */
   function fit() {
     if (!el) return;
-    document.querySelectorAll('#nh .nh-nha .q,#nh .nh-nha .op button').forEach(function (x) {
-      x.style.fontSize = ''; var n = parseFloat(getComputedStyle(x).fontSize), min = x.tagName === 'P' ? 12 : 11;
-      while (n > min && (x.scrollHeight > x.clientHeight + 1 || x.scrollWidth > x.clientWidth + 1)) { n -= 1; x.style.fontSize = n + 'px'; }
+    document.querySelectorAll('#nh .nh-nha .q,#nh .nh-nha .op button,#nh .nh-nha .nh-ho bdi').forEach(function (x) {
+      x.style.fontSize = ''; var n = parseFloat(getComputedStyle(x).fontSize), min = x.tagName === 'P' ? 12 : x.tagName === 'BDI' ? 9 : 11;
+      while (n > min && ((x.tagName !== 'BDI' && x.scrollHeight > x.clientHeight + 1) || x.scrollWidth > x.clientWidth + 1)) { n -= 1; x.style.fontSize = n + 'px'; }
     });
   }
   addEventListener('resize', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
@@ -558,7 +561,7 @@
       mount('nhasan:' + st.match, '<div class="nh-scroll nh-san"><div class="nh-card"><h2 id="nh-vs"></h2><p id="nh-vt"></p>' + (play ? '<div class="nh-sit"><div><b>' + esc(who(0)) + '</b><span>ô xanh dương · ' + LV[H.lv[0]] + '</span></div><div><b>' + esc(who(1)) + '</b><span>ô xanh lá · ' + LV[H.lv[1]] + '</span></div></div><p>Hai câu sẽ hiện cùng lúc. Đọc to cho nhau nghe nhé!</p>' : '<p>Trận đang chơi, nhà bạn xem trước. Ván sau vào đấu nhé.</p>') + '</div></div>');
       if (many) {
         put('#nh-vs', 'Trận ' + z.seats.length + ' nhà');
-        put('#nh-vt', '<span class="nh-vsl">' + ot.map(function (i) { var p = P(z.seats[i]); return '<span>' + rawT(brief(p.n)) + '<small>' + (tag(p) || 'Trực tiếp') + '</small></span>'; }).join('') + '</span>' + (ot.some(function (i) { return P(z.seats[i]).rec; }) ? '<span class="nh-mut">Bản ghi là lượt chơi hôm trước của một nhà thật, câu của họ có thể khác câu của bạn.</span>' : ''));
+        put('#nh-vt', '<span class="nh-vsl">' + ot.map(function (i) { var p = P(z.seats[i]); return '<span class="nh-roof" style="' + hue(p) + '">' + rawT(brief(p.n)) + '<small>' + (tag(p) || 'Trực tiếp') + '</small></span>'; }).join('') + '</span>' + (ot.some(function (i) { return P(z.seats[i]).rec; }) ? '<span class="nh-mut">Bản ghi là lượt chơi hôm trước của một nhà thật, câu của họ có thể khác câu của bạn.</span>' : ''));
         return;
       }
       put('#nh-vs', 'Đấu với ' + rawT(f.n)); put('#nh-vt', f.bot ? (f.rec ? 'Đây là lượt chơi đã ghi của một nhà thật, họ không có mặt lúc này.' : 'Chưa có nhà nào đang chờ nên bạn đấu với máy.') : 'Hai nhà đấu trực tiếp.');
@@ -567,7 +570,7 @@
     var k = st.match + z.r, sum = function (i) { var x = z.pts[i]; return end && x ? x[0] + x[1] : 0; };
     if (pk.k !== k) pk = { k: k, p: [-1, -1] };
     mount('nha:' + st.match, '<div class="nh-nha' + (many ? ' many' : '') + '"><div class="sc" id="nh-sc"></div><section class="hf" id="nh-h0"></section><div class="ck" id="nh-ck"></div><section class="hf b" id="nh-h1"></section></div>');
-    var row = [m].concat(ot).map(function (i, n) { return [n, nhaSide(z.seats[i], i, sum(i))]; }), side = function (k) { return '<div class="sd">' + row.filter(function (x) { return x[0] % 2 === k; }).map(function (x) { return x[1].replace('<div ', '<div style="order:' + x[0] + '" '); }).join('') + '</div>'; };
+    var row = [m].concat(ot).map(function (i, n) { return [n, nhaSide(z.seats[i], i, sum(i))]; }), side = function (k) { return '<div class="sd">' + row.filter(function (x) { return x[0] % 2 === k; }).map(function (x) { return x[1].replace('style="', 'style="order:' + x[0] + ';'); }).join('') + '</div>'; };
     put('#nh-sc', side(0) + side(1));
     if (!end) put('#nh-ck', '<i data-r="' + k + '" style="animation-duration:' + st.dur + 'ms;animation-delay:-' + Math.max(0, st.dur - st.left) + 'ms"></i><b id="nh-ns"></b>');
     else put('#nh-ck', '<b>' + (z.r < z.n ? 'Sang lượt ' + (z.r + 1) : 'Xem kết quả') + ' sau <span id="nh-ns"></span> giây</b>');
