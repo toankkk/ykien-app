@@ -18,7 +18,7 @@
   function native() { var C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform(); }
   function link(id) { return (native() ? SITE : location.origin + location.pathname.replace(/index\.html$/, '')) + '?choi=1&cau=' + id; }
   /* Link gửi ra ngoài: trang của máy chủ có ảnh vẽ sẵn câu hỏi để Zalo, Facebook hiện, bấm vào thì về link(id). Trong nhóm chat Zoyume vẫn dùng link(id). */
-  function linkOut(id) { return A.srv.replace(/social$/, 'ask/share/') + id + (NGU.get() === 'en' ? '?l=en' : ''); }
+  function linkOut(id) { return A.gt(A.srv.replace(/social$/, 'ask/share/') + id + (NGU.get() === 'en' ? '?l=en' : ''), 'cau'); }
   function stop() { clearInterval(tm); tm = null; }
 
   // ---------------------------------------------------------------- khung

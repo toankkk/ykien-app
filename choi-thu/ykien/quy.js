@@ -371,7 +371,7 @@
     X.busy(bt, true);
     try {
       var r = await A.post('/funds/' + gid + '/invite'), u = X.publicUrl(), t = L('Mời bạn vào nhóm {x}', { x: r.name }), s = L('{x}: nhóm có chat và sổ quỹ chung. Bấm vào để tham gia: ', { x: r.name });
-      u.searchParams.set('nhomban', r.code); X.busy(bt, false);
+      u.searchParams.set('nhomban', r.code); u = new URL(A.gt(u.href, 'nhom')); X.busy(bt, false);
       if (navigator.share) { try { return await navigator.share({ title: t, text: s, url: u.href }); } catch (e) { if (e && e.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(s + u.href); Y.toast(L('Đã chép link mời. Bạn dán vào Zalo gửi cả nhóm nhé.')); } catch (e) { prompt(L('Chép link này:'), u.href); }
     } catch (e) { err(e); X.busy(bt, false); }

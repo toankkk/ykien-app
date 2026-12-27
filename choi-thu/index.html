@@ -1567,7 +1567,8 @@ const qrew=q=>[q[3]?`+${q[3]} Hạt`:'',q[4]?`+${q[4]} lượt 50/50`:'',q[5]?`+
 function questHtml(k){const qs=(QUEST[k]||[]).concat(k==='nha'?QDAY:[]);if(!qs.length)return '';
  return `<h4 class="t" style="font-size:34px;color:var(--hi);margin:22px 0 10px">Nhiệm vụ trong Zoyume</h4>`+qs.map(q=>{const st=QS[qid(q)]||{};return `<div class="rplay" style="grid-template-columns:minmax(0,1fr) auto auto"><div><b class="t" style="font-size:30px">${esc(q[2])}</b><span><span class="vpill" style="height:42px;font-size:24px;display:inline-flex">${qrew(q)}</span> <span style="display:inline;font-size:22px;color:#a9b4ff">· ${q[1]}</span></span></div>
  ${st.got?`<span class="vpill g">✓ Đã nhận</span>`:`<button class="ibtn y" style="width:210px;height:92px;font-size:30px" data-qopen="${q[0]}"><span>LÀM NGAY</span></button><button class="ibtn g" style="width:190px;height:92px;font-size:30px" data-qget="${q[0]}"><span>NHẬN</span></button>`}</div>`}).join('')+
- `<p class="rnote">Bấm Làm ngay: Zoyume mở đúng vòng này. Làm xong quay lại bấm Nhận, game kiểm tra bạn đã làm thật rồi mới trao thưởng.${k==='nha'?' Nhiệm vụ mỗi ngày làm lại được mỗi ngày, bỏ một ngày không mất gì.':''}</p>`}
+ `<p class="rnote">Bấm Làm ngay: Zoyume mở đúng vòng này. Làm xong quay lại bấm Nhận, game kiểm tra bạn đã làm thật rồi mới trao thưởng.${k==='nha'?' Nhiệm vụ mỗi ngày làm lại được mỗi ngày, bỏ một ngày không mất gì.':''}</p>`+
+ `<div class="rplay" style="grid-template-columns:minmax(0,1fr) auto"><div><b class="t" style="font-size:30px">Mời bạn mới vào Zoyume</b><span style="font-size:24px">Bạn mới tạo tài khoản là bạn được cộng Hạt</span></div><button class="ibtn y" style="width:210px;height:92px;font-size:30px" data-rmoi><span>MỜI BẠN</span></button></div>`}
 let cur=RINGS[0],last=null;
 function svg(){return `<svg viewBox="-260 -260 520 520" aria-label="Các vòng quan hệ">${[...RINGS].reverse().map(g=>`<g class="ring${g===cur?' on':''}" data-ring="${g.k}" role="button" aria-label="${g.n}"><circle r="${g.r}" fill="${g.c}" stroke="#140c40" stroke-width="4" opacity="${g.k==='tg'?.55:1}"/></g>`).join('')}
 ${RINGS.map(g=>`<text x="0" y="${g.k==='ban'?10:-g.r+30}" text-anchor="middle" font-size="${g.k==='ban'?22:24}" font-weight="800" fill="#fff" style="pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:4px">${g.n}</text>`).join('')}</svg>`}
@@ -1695,9 +1696,10 @@ window.chalDone=async(c,ok,n)=>{const A=window.MXHAPI;if(!c.from||!A)return;
  if(!A.token()){toast('Đăng nhập Zoyume để gửi kết quả cho '+c.name);return}
  try{await A.post('/messages/'+c.from,{text:NGU.tr(`🎮 Mình làm xong thử thách 5 câu của ${c.name}: đúng ${ok}/${n} câu! Thách lại mình đi 😄`)});toast('Đã gửi kết quả cho '+c.name)}catch(e){toast(e.message)}};
 document.addEventListener('click',e=>{
- const b=e.target.closest('[data-ring],[data-rplay],[data-qopen],[data-qget],[data-rmore],[data-rfull],#b-ring');if(!b)return;
+ const b=e.target.closest('[data-ring],[data-rplay],[data-qopen],[data-qget],[data-rmore],[data-rfull],[data-rmoi],#b-ring');if(!b)return;
  if(b.dataset.rmore!=null){moreOn=!moreOn;const m=$('r-more');m.hidden=!moreOn;if(moreOn){m.innerHTML=more();m.scrollTop=0}return}
  if(b.dataset.rfull!=null)return full();
+ if(b.dataset.rmoi!=null)return mxOpen('refer');
  if(b.dataset.qopen){const qq=qAll().find(x=>x[0]===b.dataset.qopen);if(qq&&!QS[qid(qq)])QS[qid(qq)]={open:1};qsave();moreOn=false;$('r-more').hidden=true;paint();if(ready)ykNav(frame,cur.k);return}
  if(b.dataset.qget){const q=qAll().find(x=>x[0]===b.dataset.qget),id=q&&qid(q);if(!q||QS[id]?.got||b.disabled)return;b.disabled=true;
   qCheck(q).then(msg=>{b.disabled=false;if(msg){toast('Chưa xong: '+msg);return}if(q[3]>WAL.room('quest')){toast(`Hôm nay bạn đã gần đủ ${WAL.FREE} Hạt miễn phí. Mai bấm nhận phần này để không bị mất nhé.`);return}QS[id]={...(QS[id]||{}),got:1};WAL.op('quest',[q[3],q[4],q[5]],{n:q[3],ref:id,h:q[4],s:q[5]});qsave();toast(`Nhận ${qrew(q)}`);const m=$('r-more'),y=m.scrollTop;paint();m.scrollTop=y});return}

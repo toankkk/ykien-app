@@ -572,6 +572,7 @@ NGU.add({
   'Bạn chưa trả lời câu đố 8 giờ tối nay trong nhóm Gia đình.': 'You haven\'t answered tonight\'s 8 pm quiz in the Family group.',
   'Hôm nay bạn chưa nhắn tin cho người thân.': 'You haven\'t messaged a loved one today.',
   'Nhiệm vụ trong Zoyume': 'Quests in Zoyume',
+  'Mời bạn mới vào Zoyume': 'Invite new friends to Zoyume', 'Bạn mới tạo tài khoản là bạn được cộng Hạt': 'You get Seeds when a new friend signs up', 'MỜI BẠN': 'INVITE',
   '✓ Đã nhận': '✓ Claimed',
   'LÀM NGAY': 'DO IT NOW',
   'NHẬN': 'CLAIM',
