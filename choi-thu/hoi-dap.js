@@ -180,7 +180,7 @@
   // ---------------------------------------------------------------- đăng nhập
   function login(extra) {
     stop(); view = 'login';
-    screen('login', (extra || '') + '<div class="nh-card"><h3>' + (up ? 'Tạo tài khoản Zoyume' : 'Đăng nhập Zoyume') + '</h3><p class="nh-mut">Cần tài khoản để mỗi người trả lời một lần và Hạt thưởng đến đúng bạn.</p><form data-f="login">' +
+    screen('login', (extra || '') + '<div class="nh-card"><h3>' + (up ? 'Tạo tài khoản Zoyume' : 'Đăng nhập Zoyume') + '</h3><p class="nh-mut">Cần tài khoản để mỗi người trả lời một lần và Hạt thưởng đến đúng bạn.</p>' + A.oauthBtns(A.oauthList(), 'in', after ? '?cau=' + after : '') + '<form data-f="login">' +
       (up ? '<label class="hd-l" for="hd-n">Tên của bạn</label><input id="hd-n" maxlength="40" autocomplete="name" required>' : '') + '<label class="hd-l" for="hd-u">Số điện thoại hoặc tên đăng nhập</label><input id="hd-u" maxlength="30" autocomplete="username" autocapitalize="none" required><label class="hd-l" for="hd-p">Mật khẩu</label><input id="hd-p" type="password" minlength="6" autocomplete="' + (up ? 'new' : 'current') + '-password" required><div class="nh-row" style="margin-top:14px"><button class="nh-btn g big" id="hd-in">' + (up ? 'Tạo tài khoản' : 'Đăng nhập') + '</button><button type="button" class="nh-btn" data-nh="swap">' + (up ? 'Tôi đã có tài khoản' : 'Tôi chưa có tài khoản') + '</button></div></form></div>');
   }
   var peeked = '';
