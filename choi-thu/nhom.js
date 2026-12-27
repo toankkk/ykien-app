@@ -7,8 +7,8 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var COL = ['#ffcf4a', '#43e6ff', '#6be585', '#ff9f43', '#c9a0ff', '#ff8fbf', '#9ad0ff', '#f7f3a1', '#ff8a8a', '#b8f5e0', '#e0c3a5', '#d5d9e8'];
   var G = {
-    nha: { n: 'Nhà đấu nhà', s: '2 người chung một máy', duo: 1, vi: 1, /* câu hỏi mới có tiếng Việt: bản tiếng Anh chưa bày ra sảnh */ d: 'Hai câu hỏi cùng lúc: người lớn một câu, con một câu. Cả nhà đấu với nhà khác.',
-      r: ['Hai người ngồi chung một điện thoại, mỗi người lo một nửa màn hình.', 'Mỗi lượt hiện hai câu cùng lúc, chung một đồng hồ. Câu của con vừa với tuổi của con. Cứ đọc to và giúp nhau.', 'Trong 4 người của hai nhà, ai đúng nhanh nhất được 4 điểm, rồi 3, 2, 1. Sai không bị trừ. Sau 8 lượt, nhà nhiều điểm hơn thắng.'],
+    nha: { n: 'Nhà đấu nhà', s: '2 người chung một máy', duo: 1, vi: 1, /* câu hỏi mới có tiếng Việt: bản tiếng Anh chưa bày ra sảnh */ d: 'Hai câu hỏi cùng lúc: người lớn một câu, con một câu. Cả nhà đấu với tối đa 5 nhà khác.',
+      r: ['Hai người ngồi chung một điện thoại, mỗi người lo một nửa màn hình.', 'Mỗi lượt hiện hai câu cùng lúc, chung một đồng hồ. Câu của con vừa với tuổi của con. Cứ đọc to và giúp nhau.', 'Một trận có 2 đến 6 nhà. Ai đúng nhanh nhất được 4 điểm, rồi 3, 2, những người đúng còn lại 1 điểm. Sai không bị trừ. Sau 8 lượt, nhà nhiều điểm nhất thắng.'],
       i: '<path d="M4 48L26 26l22 22v36H4z" fill="#ffd23f"/><path d="M0 50L26 23l26 27" fill="none" stroke="#e8384f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="60" width="14" height="24" rx="2" fill="#8a4b1c"/><path d="M52 48l22-22 22 22v36H52z" fill="#fff"/><path d="M48 50l26-27 26 27" fill="none" stroke="#2b7de9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="67" y="60" width="14" height="24" rx="2" fill="#12306f"/><path d="M54 4L42 22h8l-4 14 14-19h-8z" fill="#fff" stroke="#5a2d00" stroke-width="2.500" stroke-linejoin="round"/>' },
     ve: { n: 'Vẽ và đoán', s: '2 đến 10 người', d: 'Một người vẽ, cả nhóm thi nhau đoán.',
       r: ['Đến lượt bạn: chọn 1 trong 3 từ rồi vẽ, không viết chữ.', 'Người khác gõ đáp án, không dấu cũng được. Đoán càng nhanh càng nhiều điểm.', 'Có người đoán đúng thì người vẽ cũng được điểm.'],
@@ -111,7 +111,7 @@
     o.addEventListener('click', function (e) { var b = e.target.closest('button'); e.stopPropagation(); if (!b && e.target !== o) return; o.remove(); if (b && b.classList.contains('r')) fn(); });
     el.appendChild(o); $('button', o).focus();
   }
-  function back() { if ($('.nh-ask2')) return; if (ext && ext.back()) return; if (code && st && st.phase !== 'cho' && st.phase !== 'het') ask(st.nha ? (st.nha.seats.indexOf(st.me) < 0 ? 'Nhà bạn thôi xem trận này?' : 'Rời trận là nhà kia thắng. Nhà bạn vẫn muốn rời?') : !st.bd ? 'Bạn muốn rời ván đang chơi? Máy sẽ chơi thay bạn.' : st.bd.seats.indexOf(st.me) < 0 ? 'Bạn thôi xem ván này?' : 'Rời ván cờ đang đánh là thua. Bạn vẫn muốn rời?', 'Rời phòng', close); else close(); }
+  function back() { if ($('.nh-ask2')) return; if (ext && ext.back()) return; if (code && st && st.phase !== 'cho' && st.phase !== 'het') ask(st.nha ? (st.nha.seats.indexOf(st.me) < 0 ? 'Nhà bạn thôi xem trận này?' : (st.nha.seats.length > 2 ? 'Rời trận là nhà bạn bỏ cuộc, các nhà khác chơi tiếp. Nhà bạn vẫn muốn rời?' : 'Rời trận là nhà kia thắng. Nhà bạn vẫn muốn rời?')) : !st.bd ? 'Bạn muốn rời ván đang chơi? Máy sẽ chơi thay bạn.' : st.bd.seats.indexOf(st.me) < 0 ? 'Bạn thôi xem ván này?' : 'Rời ván cờ đang đánh là thua. Bạn vẫn muốn rời?', 'Rời phòng', close); else close(); }
   addEventListener('popstate', function () { if (!el) return; if (ext) { if ($('.nh-ask2')) $('.nh-ask2').remove(); else if (!ext.back()) { close(); return; } try { history.pushState({ nh: 1 }, ''); } catch (e) {} return; } if (code && st && st.phase !== 'cho' && st.phase !== 'het') { try { history.pushState({ nh: 1 }, ''); } catch (e) {} } back(); });
   document.addEventListener('keydown', function (e) { if (el && e.key === 'Escape') { e.stopImmediatePropagation(); back(); } }, true);
   /* Dựng lại màn hình chỉ khi sang màn khác, để không mất chữ đang gõ và nét đang vẽ */
@@ -208,7 +208,7 @@
       '<div class="nh-two"><form class="nh-card" data-f="in" style="display:grid;gap:12px;align-content:start">' + (vs ? '<p class="nh-vs"><b>' + esc(vs.n || 'Một nhà') + '</b> thách nhà bạn!<br>Nhà bạn sẽ đấu với lượt chơi đã ghi của họ.</p>' : '') + (k === 'nha' ? '<div id="nh-hn">' + nameHtml() + '</div><div id="nh-hs" style="display:grid;gap:12px">' + houseHtml() + '</div>' : '<label><h3>Tên của bạn</h3><input id="nh-name" maxlength="16" autocomplete="nickname" placeholder="Ví dụ: Bố, Mẹ, Tí…" value="' + esc(myName()) + '"></label>') +
       (c ? '<p>Bạn được mời vào phòng <b style="color:var(--hi)">' + esc(c) + '</b></p><button class="nh-btn g big" data-nh="join" data-v="' + esc(c) + '">Vào phòng ' + esc(c) + '</button>'
         : vs ? '<button class="nh-btn g big nh-play" data-nh="dau" data-v="' + esc(vs.id) + '">▶ Nhận lời thách</button>'
-        : '<button class="nh-btn g big nh-play" data-nh="quick" data-v="' + k + '">▶ Chơi ngay</button><p class="nh-mut" style="text-align:center">' + (g.duo ? 'Gặp nhà đang chờ có con gần tuổi. Chưa có nhà nào thì đấu với lượt chơi đã ghi của nhà khác, hoặc với máy.' : 'Chơi online với người đang chờ. Chưa có ai thì máy vào chơi cùng sau vài giây.') + '</p><button class="nh-btn" data-nh="make" data-v="' + k + '">' + (g.duo ? 'Mời nhà ông bà, cô chú vào đấu' : 'Tạo phòng riêng, mời người thân') + '</button><div class="nh-row" style="flex-wrap:nowrap"><input id="nh-code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Hoặc nhập mã 4 chữ" aria-label="Mã phòng" style="text-transform:uppercase"><button class="nh-btn" data-nh="joinc" style="white-space:nowrap">Vào phòng</button></div>') +
+        : '<button class="nh-btn g big nh-play" data-nh="quick" data-v="' + k + '">▶ Chơi ngay</button><p class="nh-mut" style="text-align:center">' + (g.duo ? 'Trận 6 nhà, gặp các nhà đang chờ có con gần tuổi. Ghế trống thì có lượt chơi đã ghi của nhà khác, hoặc máy.' : 'Chơi online với người đang chờ. Chưa có ai thì máy vào chơi cùng sau vài giây.') + '</p><button class="nh-btn" data-nh="make" data-v="' + k + '">' + (g.duo ? 'Mời nhà ông bà, cô chú vào đấu' : 'Tạo phòng riêng, mời người thân') + '</button><div class="nh-row" style="flex-wrap:nowrap"><input id="nh-code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Hoặc nhập mã 4 chữ" aria-label="Mã phòng" style="text-transform:uppercase"><button class="nh-btn" data-nh="joinc" style="white-space:nowrap">Vào phòng</button></div>') +
       '</form><div class="nh-card"><h3>Cách chơi</h3><ol class="nh-steps">' + g.r.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div></div>' + (c || vs || g.duo ? '' : '<div class="nh-card" id="nh-bx"></div>') + '</div></div>');
     if (k === 'nha') loadHomes(1); else if (!c && !vs) rank(k, 'mine');
   }
@@ -250,7 +250,7 @@
     var g = G[st.game], ps = st.players.filter(function (p) { return p.on; });
     title(g.n, 'Chơi ngay');
     mount('find:' + st.code, '<div class="nh-scroll"><div class="nh-wrap nh-find"><div class="nh-card">' + icon(st.game) + '<h2 id="nh-fh"></h2><p>Bắt đầu sau <b class="nh-big" id="nh-auto"></b> giây</p><div class="nh-ps" id="nh-ps"></div><div class="nh-row" id="nh-go"></div></div><div class="nh-card"><h3>Cách chơi ' + g.n + '</h3><ol class="nh-steps">' + g.r.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div></div></div>');
-    put('#nh-fh', g.duo ? (st.solo ? 'Hai người ngồi vào chỗ nhé!' : ps.length > 1 ? 'Đã có nhà vào đấu!' : 'Đang tìm nhà khác…') : ps.length > 1 ? 'Đã có ' + ps.length + ' người!' : 'Đang tìm người chơi…');
+    put('#nh-fh', g.duo ? (st.solo ? 'Hai người ngồi vào chỗ nhé!' : ps.length > 1 ? 'Đã có ' + ps.length + ' nhà!' : 'Đang tìm nhà khác…') : ps.length > 1 ? 'Đã có ' + ps.length + ' người!' : 'Đang tìm người chơi…');
     put('#nh-ps', ps.map(function (p) { return '<div class="nh-p' + (p.id === st.me ? ' me' : '') + '">' + av(p) + '<span class="nm">' + rawT(p.n) + '<small>' + (p.id === st.me ? 'Bạn' : 'Đã vào') + '</small></span></div>'; }).join(''));
     put('#nh-go', (isHost() ? '<button class="nh-btn g big" data-nh="start">' + (ps.length > 1 || st.solo ? 'Bắt đầu luôn' : g.duo ? 'Chơi luôn, không chờ' : 'Chơi luôn với máy') + '</button>' : '') + (st.solo ? '' : '<button class="nh-btn" data-nh="share">Gửi link mời</button>'));
     tick();
@@ -271,7 +271,7 @@
       (st.game === 've' || st.game === 'giamao' ? '<h3 style="margin-top:12px!important">Số vòng</h3><div class="nh-row">' + [1, 2, 3, 5].map(function (n) { return chip('rounds', n, n, st.opts.rounds === n); }).join('') + '</div>' : '') +
       (g.co ? '<h3 style="margin-top:12px!important">Thời gian mỗi nước</h3><div class="nh-row">' + [[30, '30 giây'], [60, '1 phút'], [180, '3 phút']].map(function (n) { return chip('move', n[0], n[1], st.opts.move === n[0]); }).join('') + '</div><h3 style="margin-top:12px!important">Sức của máy</h3><div class="nh-row">' + ['Dễ', 'Vừa', 'Khó'].map(function (n, i) { return chip('lv', i + 1, n, st.opts.lv === i + 1); }).join('') + '</div>' : '') +
       (st.game === 've' || st.game === 'tamsao' ? '<h3 style="margin-top:12px!important">Thời gian vẽ</h3><div class="nh-row">' + [60, 80, 120].map(function (n) { return chip('time', n, n + ' giây', st.opts.time === n); }).join('') + '</div>' : ''));
-    put('#nh-cnt', g.duo ? 'Các nhà trong phòng (' + on + ')' : 'Người chơi (' + on + '/10)');
+    put('#nh-cnt', g.duo ? 'Các nhà trong phòng (' + on + '), tối đa 6 nhà cùng đấu' : 'Người chơi (' + on + '/10)');
     put('#nh-ps', st.players.map(function (p) {
       return '<div class="nh-p' + (p.on ? '' : ' off') + (p.id === st.me ? ' me' : '') + (st.game === 'matma' ? ' t' + p.team : '') + '">' + av(p) + '<span class="nm">' + rawT(p.n) + '<small>' + (p.on ? (p.id === st.host ? 'Chủ phòng' : p.id === st.me ? 'Bạn' : p.bot ? 'Máy' : 'Đã vào') : 'Đang rời màn hình') + (st.game === 'matma' ? ' · ' + (p.team ? 'Đội Xanh' : 'Đội Đỏ') : g.co || g.duo ? (p.sit ? ' · Đấu' : ' · Xem') : '') + '</small></span>' +
         ((g.co || g.duo) && (h || p.id === st.me) ? '<button class="nh-kick" data-nh="sit" data-v="' + p.id + '" aria-label="' + (p.sit ? 'Cho xem' : 'Cho đấu') + ': ' + esc(p.n) + '">' + (p.sit ? '👁' : '♟') + '</button>' : '') +
@@ -536,32 +536,48 @@
   var pk = { k: '', p: [-1, -1] };
   /* Thanh điểm hẹp: “Gia đình nhà Tôm” viết gọn thành “Nhà Tôm” để hai nhà không bị cắt chữ giống nhau */
   function brief(n) { return n.replace(/^gia đình (nhà )?(?=\S)/i, 'Nhà '); }
-  function tag(p) { return p.bot ? (p.rec ? 'Bản ghi ' + new Date(p.rec).getDate() + '/' + (new Date(p.rec).getMonth() + 1) : 'Máy') : p.on ? '' : 'Mất mạng'; }
+  function tag(p) { return p.out ? 'Đã rời' : p.bot ? (p.rec ? 'Bản ghi ' + new Date(p.rec).getDate() + '/' + (new Date(p.rec).getMonth() + 1) : 'Máy') : p.on ? '' : 'Mất mạng'; }
   function nhaSide(id, i, gain) {
     var p = P(id), d = st.nha.done[i] || [];
-    return '<div class="nh-ho' + (id === st.me ? ' me' : '') + '"><span class="nm">' + rawT(brief(p.n)) + '<small>' + (tag(p) || (id === st.me ? 'Nhà mình' : 'Đang đấu trực tiếp')) + '</small></span>' + (st.phase === 'hoi' ? '<span class="dt" aria-label="Đã trả lời ' + d.filter(Boolean).length + ' trên 2 câu"><i class="' + (d[0] ? 'on' : '') + '"></i><i class="' + (d[1] ? 'on' : '') + '"></i></span>' : gain ? '<em>+' + gain + '</em>' : '') + '<b>' + p.s + '</b></div>';
+    return '<div class="nh-ho' + (id === st.me ? ' me' : '') + (p.out ? ' out' : '') + '"><span class="nm">' + rawT(brief(p.n)) + '<small>' + (tag(p) || (id === st.me ? 'Nhà mình' : 'Trực tiếp')) + '</small></span><span class="pt">' + (p.out ? '' : st.phase === 'hoi' ? '<span class="dt" role="img" aria-label="Đã trả lời ' + d.filter(Boolean).length + ' trên 2 câu"><i class="' + (d[0] ? 'on' : '') + '"></i><i class="' + (d[1] ? 'on' : '') + '"></i></span>' : gain ? '<em>+' + gain + '</em>' : '') + '<b>' + p.s + '</b></span></div>';
   }
+  /* Màn thấp (cầm ngang, Safari còn thanh địa chỉ): thu nhỏ chữ cho tới khi cả câu và cả đáp án lọt khung */
+  function fit() {
+    if (!el) return;
+    document.querySelectorAll('#nh .nh-nha .q,#nh .nh-nha .op button').forEach(function (x) {
+      x.style.fontSize = ''; var n = parseFloat(getComputedStyle(x).fontSize), min = x.tagName === 'P' ? 12 : 11;
+      while (n > min && (x.scrollHeight > x.clientHeight + 1 || x.scrollWidth > x.clientWidth + 1)) { n -= 1; x.style.fontSize = n + 'px'; }
+    });
+  }
+  addEventListener('resize', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   function nha() {
-    var z = st.nha, m = Math.max(0, z.seats.indexOf(st.me)), o = 1 - m, play = z.seats.indexOf(st.me) >= 0, end = st.phase === 'dap', f = P(z.seats[o]);
+    var z = st.nha, m = Math.max(0, z.seats.indexOf(st.me)), ot = z.seats.map(function (x, i) { return i; }).filter(function (i) { return i !== m; }), many = ot.length > 1, play = z.seats.indexOf(st.me) >= 0, end = st.phase === 'dap', f = P(z.seats[ot[0]]);
     title(G.nha.n, z.r ? 'Lượt ' + z.r + '/' + z.n : 'Chuẩn bị'); $('#nh-time').hidden = st.phase !== 'san';
     if (st.phase === 'san') {
-      mount('nhasan:' + st.match, '<div class="nh-scroll nh-san"><div class="nh-card"><h2 id="nh-vs"></h2><p id="nh-vt"></p>' + (play ? '<div class="nh-sit"><div><b>' + esc(who(0)) + '</b><span>nửa trên · ' + LV[H.lv[0]] + '</span></div><div><b>' + esc(who(1)) + '</b><span>nửa dưới · ' + LV[H.lv[1]] + '</span></div></div><p>Hai câu sẽ hiện cùng lúc. Đọc to cho nhau nghe nhé!</p>' : '<p>Trận đang chơi, nhà bạn xem trước. Ván sau vào đấu nhé.</p>') + '</div></div>');
+      mount('nhasan:' + st.match, '<div class="nh-scroll nh-san"><div class="nh-card"><h2 id="nh-vs"></h2><p id="nh-vt"></p>' + (play ? '<div class="nh-sit"><div><b>' + esc(who(0)) + '</b><span>ô xanh dương · ' + LV[H.lv[0]] + '</span></div><div><b>' + esc(who(1)) + '</b><span>ô xanh lá · ' + LV[H.lv[1]] + '</span></div></div><p>Hai câu sẽ hiện cùng lúc. Đọc to cho nhau nghe nhé!</p>' : '<p>Trận đang chơi, nhà bạn xem trước. Ván sau vào đấu nhé.</p>') + '</div></div>');
+      if (many) {
+        put('#nh-vs', 'Trận ' + z.seats.length + ' nhà');
+        put('#nh-vt', '<span class="nh-vsl">' + ot.map(function (i) { var p = P(z.seats[i]); return '<span>' + rawT(brief(p.n)) + '<small>' + (tag(p) || 'Trực tiếp') + '</small></span>'; }).join('') + '</span>' + (ot.some(function (i) { return P(z.seats[i]).rec; }) ? '<span class="nh-mut">Bản ghi là lượt chơi hôm trước của một nhà thật, câu của họ có thể khác câu của bạn.</span>' : ''));
+        return;
+      }
       put('#nh-vs', 'Đấu với ' + rawT(f.n)); put('#nh-vt', f.bot ? (f.rec ? 'Đây là lượt chơi đã ghi của một nhà thật, họ không có mặt lúc này.' : 'Chưa có nhà nào đang chờ nên bạn đấu với máy.') : 'Hai nhà đấu trực tiếp.');
       return;
     }
     var k = st.match + z.r, sum = function (i) { var x = z.pts[i]; return end && x ? x[0] + x[1] : 0; };
     if (pk.k !== k) pk = { k: k, p: [-1, -1] };
-    mount('nha:' + st.match, '<div class="nh-nha"><div class="sc" id="nh-sc"></div><section class="hf" id="nh-h0"></section><div class="ck" id="nh-ck"></div><section class="hf b" id="nh-h1"></section></div>');
-    put('#nh-sc', nhaSide(z.seats[m], m, sum(m)) + nhaSide(z.seats[o], o, sum(o)));
+    mount('nha:' + st.match, '<div class="nh-nha' + (many ? ' many' : '') + '"><div class="sc" id="nh-sc"></div><section class="hf" id="nh-h0"></section><div class="ck" id="nh-ck"></div><section class="hf b" id="nh-h1"></section></div>');
+    var row = [m].concat(ot).map(function (i, n) { return [n, nhaSide(z.seats[i], i, sum(i))]; }), side = function (k) { return '<div class="sd">' + row.filter(function (x) { return x[0] % 2 === k; }).map(function (x) { return x[1].replace('<div ', '<div style="order:' + x[0] + '" '); }).join('') + '</div>'; };
+    put('#nh-sc', side(0) + side(1));
     if (!end) put('#nh-ck', '<i data-r="' + k + '" style="animation-duration:' + st.dur + 'ms;animation-delay:-' + Math.max(0, st.dur - st.left) + 'ms"></i><b id="nh-ns"></b>');
     else put('#nh-ck', '<b>' + (z.r < z.n ? 'Sang lượt ' + (z.r + 1) : 'Xem kết quả') + ' sau <span id="nh-ns"></span> giây</b>');
     [0, 1].forEach(function (h) {
       var q = z.q[h], mine = z.pick[h] >= 0 ? z.pick[h] : pk.p[h], p = z.pts[m] ? z.pts[m][h] : 0;
-      var note = end ? (p ? '<em class="ok">Đúng rồi! +' + p + '</em>' : '<em class="no">' + (mine < 0 ? 'Hết giờ' : 'Chưa đúng') + '</em>') : mine >= 0 ? '<em>Đã chốt, giúp người kia nào!</em>' : '';
+      var note = end ? (p ? '<em class="ok">Đúng rồi! +' + p + '</em>' : '<em class="no">' + (mine < 0 ? 'Hết giờ' : mine === q.a ? 'Đúng rồi!' : 'Chưa đúng') + '</em>') : mine >= 0 ? '<em>Đã chốt, giúp người kia nào!</em>' : '';
       put('#nh-h' + h, '<div class="hd"><b>' + esc(play ? who(h) : 'Câu ' + (h + 1)) + '</b>' + note + '</div><p class="q' + (q.q.length > 60 ? ' l' : '') + '">' + esc(q.q) + '</p><div class="op">' + q.o.map(function (x, i) {
         return '<button data-nh="tl" data-v="' + h + ':' + i + '" class="' + (end && i === q.a ? 'right' : end && i === mine ? 'wrong' : i === mine ? 'on' : '') + (x.length > 16 ? ' l' : '') + '"' + (end || !play || mine >= 0 ? ' disabled' : '') + '>' + esc(x) + '</button>'; }).join('') + '</div>');
     });
-    tick();
+    fit(); tick();
   }
   function tl(v) {
     var x = v.split(':'), h = +x[0]; if (!st || st.phase !== 'hoi' || pk.p[h] >= 0 || st.nha.pick[h] >= 0) return;
@@ -581,12 +597,12 @@
   }
   var WHY = { bi: 'Chiếu hết.', het: 'Đối phương hết nước đi.', gio: 'Hết giờ một nước đi.', roi: 'Đối phương đã rời phòng.', thua: 'Đối phương chịu thua.', chieu: 'Chiếu lặp lại mãi là thua.', 5: 'Nối đủ 5 quân.', pat: 'Hết nước đi nhưng không bị chiếu.', lap: 'Thế cờ lặp lại 3 lần.', lau: 'Quá lâu không ăn quân.', thieu: 'Không đủ quân để chiếu hết.', xin: 'Hai bên đồng ý hòa.', day: 'Bàn cờ đã đầy.' };
   function over() {
-    var g = G[st.game], ps = st.players.filter(function (p) { return !p.spec; }).sort(function (a, b) { return b.s - a.s; }), top = ps[0], h = isHost(), me = meP();
+    var g = G[st.game], ps = st.players.filter(function (p) { return !p.spec; }).sort(function (a, b) { return (a.out ? 1 : 0) - (b.out ? 1 : 0) || b.s - a.s; }), top = ps[0], h = isHost(), me = meP();
     title(g.n, 'Hết ván'); reward();
-    var b = st.bd, z = st.nha, zi = z ? z.seats.indexOf(st.me) : -1, hd = z ? (z.win < 0 ? 'Hai nhà hòa nhau!' : z.win === zi ? 'Nhà mình thắng!' : P(z.seats[z.win]).n + ' thắng!') : b ? (b.win < 0 ? 'Hòa cờ!' : b.seats[b.win] === st.me ? 'Bạn thắng!' : b.names[b.win] + ' thắng!') : st.game === 'matma' ? TEAM[st.win] + ' thắng!' : st.game === 'tamsao' ? (top && top.s ? 'Vui nhất: ' + top.n : 'Hết chuyện rồi!') : (top.id === st.me ? 'Bạn đứng đầu!' : top.n + ' đứng đầu!');
+    var b = st.bd, z = st.nha, zi = z ? z.seats.indexOf(st.me) : -1, hd = z ? (z.win < 0 ? (z.seats.length > 2 ? 'Có ' + ps.filter(function (p) { return !p.out && p.s === top.s; }).length + ' nhà đồng hạng nhất!' : 'Hai nhà hòa nhau!') : z.win === zi ? 'Nhà mình thắng!' : P(z.seats[z.win]).n + ' thắng!') : b ? (b.win < 0 ? 'Hòa cờ!' : b.seats[b.win] === st.me ? 'Bạn thắng!' : b.names[b.win] + ' thắng!') : st.game === 'matma' ? TEAM[st.win] + ' thắng!' : st.game === 'tamsao' ? (top && top.s ? 'Vui nhất: ' + top.n : 'Hết chuyện rồi!') : (top.id === st.me ? 'Bạn đứng đầu!' : top.n + ' đứng đầu!');
     mount('het:' + st.match, '<div class="nh-scroll"><div class="nh-wrap"><div class="nh-hero">' + icon(st.game) + '<div><h2>' + esc(hd) + '</h2><p id="nh-why"></p></div></div><div class="nh-row" id="nh-go"></div><div class="nh-two"><div class="nh-card"><h3>' + (st.game === 'tamsao' ? 'Được cười nhiều nhất' : 'Kết quả') + '</h3><div class="nh-rank" id="nh-rk"></div></div><div class="nh-card" id="nh-ex"></div></div></div></div>');
     if (b) sel = null;
-    put('#nh-why', (z && z.why ? 'Nhà kia đã rời trận. ' : '') + (b ? (b.win >= 0 && b.seats[1 - b.win] === st.me ? { thua: 'Bạn đã chịu thua.', gio: 'Bạn hết giờ.', het: 'Bạn hết nước đi.' }[b.why] || WHY[b.why] : WHY[b.why]) + ' ' : '') + (st.why === 'bom' ? 'Đội kia lật trúng bom. ' : st.why === 'het' ? 'Đã tìm hết từ của đội mình. ' : '') + (st.gold && window.nvdGold ? 'Bạn nhận <b style="color:var(--hi)">+' + st.gold + ' vàng</b>.' : ''));
+    put('#nh-why', (z && z.why ? (z.seats.length > 2 ? 'Các nhà khác đã rời trận. ' : 'Nhà kia đã rời trận. ') : '') + (b ? (b.win >= 0 && b.seats[1 - b.win] === st.me ? { thua: 'Bạn đã chịu thua.', gio: 'Bạn hết giờ.', het: 'Bạn hết nước đi.' }[b.why] || WHY[b.why] : WHY[b.why]) + ' ' : '') + (st.why === 'bom' ? 'Đội kia lật trúng bom. ' : st.why === 'het' ? 'Đã tìm hết từ của đội mình. ' : '') + (st.gold && window.nvdGold ? 'Bạn nhận <b style="color:var(--hi)">+' + st.gold + ' vàng</b>.' : ''));
     put('#nh-go', (z && z.rid ? '<button class="nh-btn y big" data-nh="dare">Thách nhà khác bộ câu này</button>' : '') + (h ? '<button class="nh-btn g big" data-nh="start">Chơi ván nữa</button><button class="nh-btn" data-nh="lobby">Đổi game, mời thêm người</button>' : '<p>Đang chờ <b style="color:var(--hi)">' + esc(P(st.host).n) + '</b> mở ván mới…</p>') + (st.quick ? '<button class="nh-btn" data-nh="quick" data-v="' + st.game + '">' + (z ? 'Tìm nhà khác' : 'Tìm người chơi khác') + '</button>' : ''));
     put('#nh-rk', ps.map(function (p, i) { return '<div class="' + (p.id === st.me ? 'me' : '') + '"><span style="width:26px;text-align:center">' + (st.game === 'matma' ? (p.team === st.win ? '🏆' : '') : ['🥇', '🥈', '🥉'][i] || i + 1) + '</span>' + av(p) + '<span>' + rawT(p.n) + (z && tag(p) ? '<small class="nh-mut" style="display:block">' + tag(p) + '</small>' : '') + '</span><b>' + p.s + '</b></div>'; }).join(''));
     if (z && z.recap) put('#nh-ex', recap(z.recap));
