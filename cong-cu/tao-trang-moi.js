@@ -47,12 +47,12 @@ const makeCards = (lang, t) => {
   'cau-do': card('#2b1a86,#140c40', t('CÂU ĐỐ'), t('Bạn trả lời được câu này không?'), t('Trả lời đúng có thưởng vàng.'), t('Trả lời ngay'), '<b class="q">?</b>'),
   'khao-sat': card('#ff7a59,#d6336c', t('KHẢO SÁT'), t('Còn bạn, bạn nghĩ sao?'), t('Chọn ý của bạn rồi xem mọi người nghĩ gì.'), t('Nói ý của bạn'), '<b class="q">?</b>', 'w'),
 };
-  for (const k of keys(lang)) cards[k] = card(BG[k] || '#2b1a86,#140c40', G[k].co ? t('CỜ HAI NGƯỜI') : t('GAME NHÓM'), t(G[k].n), t(CALL[k] || G[k].d), t('Vào phòng chơi'), icon(k));
+  for (const k of keys(lang)) cards[k] = card(BG[k] || '#2b1a86,#140c40', G[k].co ? t('CỜ HAI NGƯỜI') : t('GAME NHÓM'), t(G[k].n).replace('gia đình', 'gia&nbsp;đình'), t(CALL[k] || G[k].d), t('Vào phòng chơi'), icon(k), G[k].n.length > 20 ? 'dai' : '');
   return cards;
 };
 const CSS = `@font-face{font-family:V;font-weight:700;src:url(${uri(path.join(FONT, 'BeVietnamPro-Bold.ttf'), 'font/ttf')})}@font-face{font-family:V;font-weight:800;src:url(${uri(path.join(FONT, 'BeVietnamPro-ExtraBold.ttf'), 'font/ttf')})}
 *{box-sizing:border-box;margin:0}.c{width:1200px;height:630px;position:relative;overflow:hidden;display:flex;align-items:center;gap:50px;padding:60px 80px;color:#fff;font:700 38px/1.35 V}
-.l{flex:1}.r{width:380px;filter:drop-shadow(0 16px 24px rgba(0,0,0,.35))}.r svg{width:380px;height:380px;display:block}p{text-wrap:balance}h1{font:800 86px/1.12 V;margin:26px 0 18px;text-wrap:balance}.tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:40px;padding:8px 26px;font:800 28px/1.4 V}.tag img{height:44px;border-radius:10px;vertical-align:-12px;margin:0 12px 0 -10px}
+.l{flex:1}.r{width:380px;filter:drop-shadow(0 16px 24px rgba(0,0,0,.35))}.r svg{width:380px;height:380px;display:block}p{text-wrap:balance}h1{font:800 86px/1.12 V;margin:26px 0 18px;text-wrap:balance}.dai h1{font-size:74px}.tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:40px;padding:8px 26px;font:800 28px/1.4 V}.tag img{height:44px;border-radius:10px;vertical-align:-12px;margin:0 12px 0 -10px}
 .btn{display:inline-block;margin-top:34px;background:#ffd23f;color:#3a2500;border-radius:50px;padding:16px 40px;font:800 36px/1.3 V}.w .btn{background:#fff;color:#b3264f}.yk{position:absolute;right:80px;top:40px;font:800 36px V}.no .yk{display:none}.q{display:block;font:800 420px/1 V;text-align:center;opacity:.9}
 .game{flex-direction:column;gap:0;justify-content:center;padding:20px}.logo{height:400px;margin:-10px 0}.game h2{font:800 56px/1.2 V;text-shadow:0 4px 14px #000}.game .btn{margin-top:22px}`;
 

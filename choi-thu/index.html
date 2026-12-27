@@ -733,8 +733,8 @@ function roomPop(){
 }
 /* Sảnh: Nhanh và Đúng thu gọn thành một logo, bấm vào mới chọn kiểu chơi; bên dưới là các game nhóm (nhom.js) */
 $('gz').insertAdjacentHTML('beforeend',NHOM.shown().map(k=>[k,NHOM.G[k]]).map(([k,g])=>`${k==='caro'?'<h2>CỜ · ĐẤU 2 NGƯỜI</h2>':''}<button class="gn g-${k}${g.co?' co':''}" data-nhom="${k}">${NHOM.icon(k)}<b>${g.n}</b><i>${g.s}</i></button>`).join(''));
-document.querySelector('[data-nd]').onclick=()=>{smallKind='';small('NHANH VÀ ĐÚNG',`<div class="nd-modes t">${[['LIENTIEP','btn-lientiep','Liên tiếp','Đua chuỗi câu đúng'],['CHUYENSAU','btn-advanced','Nâng cao','Chọn 1 đến 3 lĩnh vực'],['TEAM','btn-team','Đấu đội','3 đội, mỗi đội 2 người'],['VANG','btn-gold','Thách vàng','Góp vàng, thắng lấy hết']].map(([k,im,n,d])=>`<button data-open="${k}"><img src="img/${im}.webp" alt="">${n}<small>${d}</small></button>`).join('')}${NHOM.shown().includes('nha')?`<button class="nd-nha" data-nhom="nha">${NHOM.icon('nha')}Nhà đấu nhà<small>Hai người một máy, đấu nhà khác</small></button>`:''}</div>`,[['close','y','ĐÓNG']])};
-/* Góc game mở mục Gia đình của Zoyume (Nhà đấu nhà lấy tên nhà ở đó) */
+document.querySelector('[data-nd]').onclick=()=>{smallKind='';small('NHANH VÀ ĐÚNG',`<div class="nd-modes t">${[['LIENTIEP','btn-lientiep','Liên tiếp','Đua chuỗi câu đúng'],['CHUYENSAU','btn-advanced','Nâng cao','Chọn 1 đến 3 lĩnh vực'],['TEAM','btn-team','Đấu đội','3 đội, mỗi đội 2 người'],['VANG','btn-gold','Thách vàng','Góp vàng, thắng lấy hết']].map(([k,im,n,d])=>`<button data-open="${k}"><img src="img/${im}.webp" alt="">${n}<small>${d}</small></button>`).join('')}${NHOM.shown().includes('nha')?`<button class="nd-nha" data-nhom="nha">${NHOM.icon('nha')}${NHOM.G.nha.n}<small>Hai người một máy, đấu nhà khác</small></button>`:''}</div>`,[['close','y','ĐÓNG']])};
+/* Góc game mở mục Gia đình của Zoyume (Game gia đình đấu nhau lấy tên nhà ở đó) */
 window.nvdNha=()=>R.pick('nha');
 window.nvdPurse=()=>{if(!W)loadW();return W.gold};
 window.nvdGold=n=>{if(!W)loadW();W.gold+=n;W.earned+=n;saveW()};

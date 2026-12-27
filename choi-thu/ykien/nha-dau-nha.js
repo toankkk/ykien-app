@@ -1,4 +1,4 @@
-/* Thẻ mời chơi "Nhà đấu nhà" ở đầu mục Gia đình (người dùng muốn 27/12/2026: vào Gia đình là thấy game, bấm là cả nhà chơi).
+/* Thẻ mời chơi "Game gia đình đấu nhau" (tên cũ: Nhà đấu nhà) ở đầu mục Gia đình (người dùng muốn 27/12/2026: vào Gia đình là thấy game, bấm là cả nhà chơi).
    Game chạy ở trang ngoài (../nhom.js, NHOM.fromYk): bấm thẻ thì khung Zoyume khép lại, chơi xong trở về đúng mục Gia đình.
    Game chỉ có tiếng Việt nên máy dùng tiếng khác không thấy thẻ. Mở app Zoyume riêng (không có trang ngoài) cũng không thấy. */
 (function () {
@@ -12,7 +12,7 @@
   function html() {
     var F = fam(), h = F && stat && stat.fid === F.fid ? stat : null;
     return '<span class="ndn-h" aria-hidden="true"><b translate="no">' + esc(brief(h ? h.name : F && F.name)) + '</b><i></i><i></i></span>' +
-      '<span class="ndn-t"><b>Nhà đấu nhà</b><small>' + (h && h.plays ? 'Cả nhà đã chơi ' + h.plays + ' trận, thắng ' + h.wins + '. Chơi thêm trận nữa nhé!' : 'Bố một câu, con một câu, cùng đấu với 5 nhà khác. Một trận khoảng 4 phút.') + '</small></span>' +
+      '<span class="ndn-t"><b>Game gia&nbsp;đình đấu&nbsp;nhau</b><em>Siêu vui, gắn&nbsp;kết các gia&nbsp;đình!</em><small>' + (h && h.plays ? 'Cả nhà đã chơi ' + h.plays + ' trận, thắng ' + h.wins + '. Chơi thêm trận nữa nhé!' : 'Bố một câu, con một câu, đấu với 5 nhà khác.') + '</small></span>' +
       '<span class="ndn-b">Chơi ngay</span>';
   }
   /* Số trận của nhà: hỏi máy chủ một lần cho mỗi nhóm mỗi lần mở app */
