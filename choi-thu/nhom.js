@@ -100,6 +100,7 @@
     var g = document.getElementById('stage'), r = document.getElementById('rot'); if (g) g.style.display = ''; if (r) r.style.display = '';
     ori(false); dispatchEvent(new Event('resize'));
     N.active = false;
+    if (ret) { ret = false; setTimeout(function () { if (!el && window.nvdNha) window.nvdNha(); }, 60); }
   }
   function setUrl(c) {
     try { var q = new URLSearchParams(location.search); ['nhom', 'tro', 'dau', 'ten'].forEach(function (k) { q.delete(k); }); if (c) { q.set('nhom', c); q.set('choi', '1'); if (st) q.set('tro', st.game); } history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '')); } catch (e) {}
@@ -200,6 +201,15 @@
     var i = $('#nh-name'); if (i && document.activeElement === i) H.n = i.value.trim();
     if (!i || home() || document.activeElement !== i) put('#nh-hn', nameHtml()); put('#nh-hs', houseHtml()); if (code && st && st.game === 'nha') send('nha', houseSend());
   }
+
+  /* Mở từ thẻ trong mục Gia đình của Zoyume (ykien/nha-dau-nha.js): khép khung Zoyume, chơi với nhà đang xem, đóng game thì trở lại mục Gia đình */
+  var ret = false;
+  function fromYk(k, fid, name) {
+    var x = document.querySelector('#yk-full [data-ykclose]'); if (x) x.click();
+    if (fid) H.fid = fid; if (name && !H.n) H.n = name.slice(0, 28); saveH();
+    setTimeout(function () { intro(k); ret = !!x; }, 350);
+  }
+  async function house(fid) { await loadHomes(1); return (homes || []).find(function (x) { return x.fid === fid; }) || null; }
 
   function intro(k, c, vs) {
     N.active = true; frame(); title('Góc game'); $('#nh-time').hidden = true; body.dataset.k = '';
@@ -639,7 +649,7 @@
     else if (a === 'hlv') { var hl = v.split(':'); H.lv[+hl[0]] = +hl[1]; houseSet(); }
     else if (a === 'hkid') { var hk = v.split(':'), kd = home().kids[+hk[1]]; H.nm[+hk[0]] = kd.n; if (kd.lv !== null) H.lv[+hk[0]] = kd.lv; houseSet(); }
     else if (a === 'hfid') { H.fid = v; seatsFrom(); houseSet(); }
-    else if (a === 'gohome') { close(); if (window.nvdNha) window.nvdNha(); }
+    else if (a === 'gohome') { ret = false; close(); if (window.nvdNha) window.nvdNha(); }
     else if (a === 'hrec') { H.rec = !H.rec; houseSet(); }
     else if (a === 'make') go({ game: v });
     else if (a === 'join') go({ code: v });
@@ -682,10 +692,10 @@
   }
   function mark(a, v) { el.querySelectorAll('[data-nh=' + a + ']').forEach(function (x) { x.classList.toggle('on', x.dataset.v === v); }); }
 
-  var N = window.NHOM = { active: false, get game() { return st ? st.game : lastG; }, open: intro, G: G, shown: shown, icon: icon,
+  var N = window.NHOM = { active: false, get game() { return st ? st.game : lastG; }, open: intro, fromYk: fromYk, house: house, G: G, shown: shown, icon: icon,
     /* Mở khung cho màn khác: x = {act(a, v, nút), back() trả true nếu đã tự xử lý, closed(), submit(form)} */
     screen: function (x) {
-      if (el) close(); ext = x; N.active = true; frame();
+      ret = false; if (el) close(); ext = x; N.active = true; frame();
       return { el: el, body: body, $: $, mount: mount, put: put, title: title, toast: toast, ask: ask, esc: esc, close: close };
     } };
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-nhom]'); if (b) intro(b.dataset.nhom); });
