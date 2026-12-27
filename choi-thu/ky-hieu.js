@@ -2,7 +2,7 @@
    Số chỉ in vào chỗ trống trên thanh tiêu đề, dòng thành tích ở sảnh hoặc dưới bảng tên trong phòng, bằng CSS (biến --gmb, --gm) nên không chặn bấm.
    Tắt / bật cùng ô "Hiện tên màn hình" ở Tài khoản (localStorage yk-so). Thêm màn mới thì thêm số ở cuối, không đổi số cũ. */
 (function () {
-  var MODE = { 'Liên tiếp': 3, 'Nâng cao': 4, 'Thách vàng': 5, 'Đấu đội': 6, 'Phòng riêng': 7, 'Chơi với người thân': 8 };
+  var MODE = { 'Liên tiếp': 3, 'Nâng cao': 4, 'Thách Hạt': 5, 'Đấu đội': 6, 'Phòng riêng': 7, 'Chơi với người thân': 8 };
   var POP = { 'p-room': 10, 'p-rank': 14, 'p-board': 15, 'p-shop': 16, 'p-prof': 17, 'p-quiz': 18, 'p-vote': 19, 'p-event': 20, 'p-ev': 21 };
   /* Cửa sổ nhỏ dùng chung: nhận theo tiêu đề; tiêu đề lạ là GM-32 */
   var SMALL = [['NHANH VÀ ĐÚNG', 11], ['CHỌN LĨNH VỰC', 12], ['TẠO PHÒNG RIÊNG', 13], ['CÀI ĐẶT', 22], ['CÁCH CHƠI', 23], ['HỘP THƯ', 24], ['TRÒ CHUYỆN', 25], ['ẢNH VỪA CHỤP', 26],
