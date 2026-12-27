@@ -280,6 +280,7 @@ img{display:block}
 .shg .ibtn,.shit .ibtn{width:300px;height:112px;font-size:40px}
 .shgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .shit{background:#2f2a86;border:3px solid #4c6fe0;border-radius:20px;padding:18px 14px 16px;display:grid;justify-items:center;gap:6px;text-align:center}
+.shgi svg{width:92px;height:92px}
 .shit .ic{display:flex;gap:4px;height:100px;align-items:center}.shit .ic img{width:92px;height:92px;object-fit:contain}
 .shit h3{margin:0;font-size:34px;color:var(--hi)}.shit .d{font-size:24px;font-weight:600;color:#bfe9ff;min-height:58px}
 .shit .ibtn span{display:inline-flex;align-items:center;gap:8px}.shit .ibtn .gi{width:46px}
@@ -417,6 +418,7 @@ img{display:block}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="nhom.css">
+<link rel="stylesheet" href="cua-hang-game.css">
 <link rel="stylesheet" href="man-hinh.css">
 </head>
 <body class="load">
@@ -584,6 +586,7 @@ img{display:block}
 
 <script src="mxh-api.js"></script>
 <script src="socket.io.min.js"></script>
+<script src="cua-hang-game.js"></script>
 <script src="nhom.js"></script>
 <script src="hoi-dap.js"></script>
 <script src="tien-ich.js"></script>
@@ -752,6 +755,8 @@ document.querySelector('[data-nd]').onclick=()=>{smallKind='';small('NHANH VÀ �
 window.nvdNha=()=>R.pick('nha');
 window.nvdPurse=()=>{if(!W)loadW();return W.gold};
 window.nvdOwn=()=>{if(!W)loadW();return WAL.own()};window.nvdCap=n=>{if(!W)loadW();return WAL.cap('party',n)};
+/* Khách chưa đăng nhập mua trợ giúp ở Góc game: trừ ví trên máy (n âm là trả lại). Có tài khoản thì máy chủ tự trừ. */
+window.nvdPay=n=>{if(!W)loadW();if(!WAL.on())WAL.op(n>0?'help':'helpback',[-n],{})};
 window.nvdGold=n=>{if(!W)loadW();W.earned+=n;WAL.op('party',[n],{})};
 function openMode(m){ST.mode=m;ST.cats=[];makeRooms();if(m==='CHUYENSAU')catsPop();else roomPop()}
 
@@ -1947,15 +1952,17 @@ function open(t){if(t)tab=t;view=null;render();openPopEl('p-shop')}
 function head(){return `<div class="vhd"><span class="vpill">${gimg}${num(W.gold)}</span><span class="vpill"><img src="img/i5050.webp" alt="">50/50: ${W.h50}</span><span class="vpill"><img src="img/isave.webp" alt="">Cứu mạng: ${W.save}</span><span class="vpill c"><img src="img/${AMBC[W.amb].img}.webp" alt="">${AMBC[W.amb].n}</span></div>`}
 function render(){
  const gift=W.gift!==today();
- $('s-tabs').innerHTML=[['item','VẬT PHẨM',gift?1:0],['gold','NẠP HẠT',0],['vip','SỨ GIẢ',W.amb<4&&W.gold>=AMBC[W.amb+1].value?1:0]].map(([k,l,n])=>`<button class="vtab t${tab===k?' on':''}" data-sh="tab" data-i="${k}">${l}${n?`<em>${n}</em>`:''}</button>`).join('');
+ $('s-tabs').innerHTML=[['item','VẬT PHẨM',gift?1:0],['game','TRONG GAME',0],['gold','NẠP HẠT',0],['vip','SỨ GIẢ',W.amb<4&&W.gold>=AMBC[W.amb+1].value?1:0]].map(([k,l,n])=>`<button class="vtab t${tab===k?' on':''}" data-sh="tab" data-i="${k}">${l}${n?`<em>${n}</em>`:''}</button>`).join('');
  const fl=flash?`<div class="vsec" style="text-align:center;border-color:#45e06a"><div class="vwin t" style="font-size:36px">${esc(flash)}</div></div>`:'';flash='';
- $('s-cnt').innerHTML=fl+head()+(view?.k==='pay'?payView():tab==='gold'?goldView():tab==='vip'?vipView():itemView());$('s-cnt').scrollTop=0;
+ $('s-cnt').innerHTML=fl+head()+(view?.k==='pay'?payView():tab==='gold'?goldView():tab==='game'?gameView():tab==='vip'?vipView():itemView());$('s-cnt').scrollTop=0;
  const b=$('shop-badge');if(b){b.textContent=gift?'1':'';b.style.display=gift?'':'none'}
 }
 function itemView(){const gift=W.gift!==today();
  return `<div class="vsec shg"><span class="vthumb" style="background:#2a1f6d"><img src="img/i5050.webp" alt="" style="width:88px"></span><span><h4 style="margin:0">Quà mỗi ngày</h4><span class="ptext" style="font-size:26px">Mỗi ngày nhận miễn phí 1 lượt 50/50.</span></span><button class="ibtn g" data-sh="gift"${gift?'':' disabled'}><span>${gift?'NHẬN':'ĐÃ NHẬN'}</span></button></div>
  <div class="shgrid">${ITEMS.map(([id,n,d,ic,p])=>`<div class="shit"><div class="ic">${ic.map(i=>`<img src="img/${i}.webp" alt="">`).join('')}</div><h3 class="t">${n}</h3><div class="d">${d}</div><button class="ibtn ${W.gold>=p?'g':'y'}" data-sh="buy" data-i="${id}"${W.gold>=p?'':' disabled'}><span>${gimg.replace('alt','class="gi" alt')}${p}</span></button></div>`).join('')}</div>
  <div class="ptext" style="font-size:24px;color:#a9b4ff;margin-top:10px">Mỗi phòng chỉ dùng được số lượt trợ giúp theo cấp Sứ giả (Học Việc 1 lượt, mỗi cấp thêm 1). Thiếu Hạt? Sang mục Nạp Hạt.</div><div class="ptext" style="font-size:24px;color:#a9b4ff">Hôm nay bạn đã nhận ${Math.min(WAL.got(),WAL.FREE)}/${WAL.FREE} Hạt miễn phí.</div>`}
+/* Đồ và trợ giúp của từng game ở Góc game: mở thẳng cửa hàng của game đó (cua-hang-game.js) */
+function gameView(){return `<div class="shgrid">${NHOM.shown().map(k=>`<button class="shit" data-sh="game" data-i="${k}"><div class="ic shgi">${NHOM.icon(k)}</div><h3 class="t">${NHOM.G[k].n}</h3><div class="d">${k==='nha'?'Trang trí ngôi nhà, trợ giúp':NHOM.G[k].co?'Bàn cờ, gợi ý khi đánh với máy':k==='ve'||k==='tamsao'?'Bút vẽ, trợ giúp':'Trợ giúp trong ván'}</div></button>`).join('')}</div>`}
 function goldView(){return `<div class="shgrid">${PACKS.map(([v,g],i)=>`<div class="shit"><div class="ic"><img src="img/gold.webp" alt="" style="width:${80+i*8}px;height:${80+i*8}px"></div><h3 class="t">${num(g)} Hạt</h3><div class="d">${i>1?`Thêm ${Math.round((g/v*50-1)*100)}% so với gói nhỏ nhất`:'&nbsp;'}</div><button class="ibtn g" data-sh="pack" data-i="${i}"><span>${num(v)}đ</span></button></div>`).join('')}</div>
  <div class="vsec" style="margin-top:16px"><h4>Hạt mua dùng làm gì?</h4><div class="ptext" style="font-size:26px">Hạt mua dùng để mua đồ, lên cấp Sứ giả và trả phí tạo. Đặt trong phòng Thách Hạt và làm quỹ thưởng thì chỉ dùng Hạt thưởng, là Hạt bạn kiếm được khi chơi. Hạt không hết hạn, không đổi ra tiền và không chuyển cho người khác.</div><h4 style="margin-top:16px">Vì sao nạp trên web?</h4><div class="ptext" style="font-size:26px">Theo kịch bản: người chơi bấm giỏ hàng trong app sẽ được đưa sang web để đăng nhập và mua, đỡ mất phí 15 đến 30% của App Store, Google Play. Bản thử chỉ giả lập thanh toán, không trừ tiền thật.</div></div>`}
 function payView(){const [v,g]=PACKS[view.i];
@@ -1972,6 +1979,7 @@ function vipView(){const n=W.amb<4?AMBC[W.amb+1]:null;
 function perks(a){return [`50/50 mỗi phòng: ${a.help}`,`Cứu mạng mỗi phòng: ${a.save}`,`Tạo phòng Sáng tạo/ngày: ${a.event}`,`Tạo HolaQuiz miễn phí/ngày: ${a.quiz}`]}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;const a=b.dataset.sh,i=b.dataset.i;
  if(a==='open')open(i);
+ else if(a==='game'){closePops();NHOM.shop(i)}
  else if(a==='tab'){tab=i;view=null;render()}
  else if(a==='gift'){if(W.gift!==today()){W.gift=today();WAL.op('gift',[0,1],{});flash='Đã nhận quà hôm nay: +1 lượt 50/50.'}render()}
  else if(a==='buy'){const it=ITEMS.find(x=>x[0]===i);if(it&&W.gold>=it[4]){WAL.op('buy',[-it[4],it[5],it[6]],{ref:it[0]});flash=`Đã mua ${it[1]}, trừ ${it[4]} Hạt.`}render()}
