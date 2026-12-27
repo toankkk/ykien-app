@@ -152,7 +152,7 @@
 @media (orientation:portrait){.nh-gm{grid-template:"k" auto "l" minmax(0,1.6fr) "a" auto "t" minmax(110px,1fr)/minmax(0,1fr)}}
 #nh.kb .nh-gm .k{display:none}
 /* nhà đấu nhà */
-.cg-u{font-size:11px;letter-spacing:-3px;padding-right:3px}
+.cg-u{white-space:nowrap;font-size:11px;letter-spacing:0;padding-right:4px}
 #nh .cg-go{margin-left:auto}@media (max-width:640px){.nh-hero{flex-wrap:wrap}.nh-hero>div{flex:1}#nh .cg-go{margin:0;width:100%}}
 .nh-hs{display:grid;gap:8px;background:#1b1458;border-radius:14px;padding:10px 12px}.nh-hs label{display:flex;align-items:center;gap:10px}.nh-hs label b{flex:none;width:80px;color:var(--hi)}
 .nh-hs .nh-row{gap:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.nh-hs .nh-chip{min-height:44px;padding:0 4px!important;font-size:14px!important;line-height:1.1!important}
@@ -245,3 +245,10 @@
 @media (prefers-reduced-motion:reduce){#nh *:not(.ck>i){transition:none!important;animation:none!important}}
 /* Nút chữ dài xuống dòng thì chia đều hai dòng, không rơi một chữ xuống cuối */
 .nh-btn{text-wrap:balance}
+/* Game gia đình đấu nhau: lá cờ và câu hỏi hai thứ tiếng */
+.nh-fl{margin-right:4px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}.nh-ho .nh-fl{font-size:14px;line-height:1;margin-right:2px}
+.nh-cc{display:flex;align-items:center;justify-content:space-between;gap:12px}.nh-cc span{font-weight:700}#nh .nh-cc select{min-height:44px;max-width:60%;border-radius:12px;border:2px solid #5f74e6;background:#120b40;color:#fff;font:inherit;padding:4px 10px}
+.nh-nha .q small{display:block;font-size:.78em;font-weight:600;color:#ffffffd9;line-height:1.15;margin-top:2px}
+.nh-nha .op.two button small{display:block;font-size:.76em;font-weight:600;line-height:1.05;opacity:.85}
+/* Màn rất thấp: mỗi thứ tiếng một dòng; đáp án dài thì chỉ hiện tiếng của mình, câu hỏi vẫn đủ hai thứ tiếng */
+@media (orientation:landscape) and (max-height:305px){#nh .nh-nha .op.two button{font-size:14px;padding:0 3px;min-width:0}#nh .nh-nha .op.two button.l{font-size:14px}.nh-nha .op.two button small{font-size:12px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nh-nha .op.two button.l small{display:none}}
