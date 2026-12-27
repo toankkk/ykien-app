@@ -598,7 +598,11 @@
   }
 
   // ---------- kết thúc ván
+  /* Hạt miễn phí có trần mỗi ngày: chốt số thật sự nhận một lần cho mỗi ván, vì sau khi cộng thì phần còn lại đã đổi */
+  var paidM = '', paidN = 0;
+  function paid(s) { if (paidM !== s.match) { paidM = s.match; paidN = window.nvdCap ? window.nvdCap(s.gold || 0) : s.gold; } return paidN; }
   function reward() {
+    paid(st);
     if (st.acc) { if (rwd !== st.match) { rwd = st.match; if (window.nvdWallet) setTimeout(window.nvdWallet, 1200); } return; } /* có tài khoản: máy chủ đã cộng vào ví */
     if (!st.gold || !window.nvdGold || (A && A.token())) return; var l = []; try { l = JSON.parse(ls('nh-paid') || '[]'); } catch (e) {}
     if (l.indexOf(st.match) >= 0) return; l.push(st.match); ls('nh-paid', JSON.stringify(l.slice(-30))); window.nvdGold(st.gold);
@@ -615,7 +619,7 @@
     var b = st.bd, z = st.nha, zi = z ? z.seats.indexOf(st.me) : -1, hd = z ? (z.win < 0 ? (z.seats.length > 2 ? 'Có ' + ps.filter(function (p) { return !p.out && p.s === top.s; }).length + ' nhà đồng hạng nhất!' : 'Hai nhà hòa nhau!') : z.win === zi ? 'Nhà mình thắng!' : P(z.seats[z.win]).n + ' thắng!') : b ? (b.win < 0 ? 'Hòa cờ!' : b.seats[b.win] === st.me ? 'Bạn thắng!' : b.names[b.win] + ' thắng!') : st.game === 'matma' ? TEAM[st.win] + ' thắng!' : st.game === 'tamsao' ? (top && top.s ? 'Vui nhất: ' + top.n : 'Hết chuyện rồi!') : (top.id === st.me ? 'Bạn đứng đầu!' : top.n + ' đứng đầu!');
     mount('het:' + st.match, '<div class="nh-scroll"><div class="nh-wrap"><div class="nh-hero">' + icon(st.game) + '<div><h2>' + esc(hd) + '</h2><p id="nh-why"></p></div></div><div class="nh-row" id="nh-go"></div><div class="nh-two"><div class="nh-card"><h3>' + (st.game === 'tamsao' ? 'Được cười nhiều nhất' : 'Kết quả') + '</h3><div class="nh-rank" id="nh-rk"></div></div><div class="nh-card" id="nh-ex"></div></div></div></div>');
     if (b) sel = null;
-    put('#nh-why', (z && z.why ? (z.seats.length > 2 ? 'Các nhà khác đã rời trận. ' : 'Nhà kia đã rời trận. ') : '') + (b ? (b.win >= 0 && b.seats[1 - b.win] === st.me ? { thua: 'Bạn đã chịu thua.', gio: 'Bạn hết giờ.', het: 'Bạn hết nước đi.' }[b.why] || WHY[b.why] : WHY[b.why]) + ' ' : '') + (st.why === 'bom' ? 'Đội kia lật trúng bom. ' : st.why === 'het' ? 'Đã tìm hết từ của đội mình. ' : '') + (st.gold && window.nvdGold ? 'Bạn nhận <b style="color:var(--hi)">+' + st.gold + ' vàng</b>.' : ''));
+    put('#nh-why', (z && z.why ? (z.seats.length > 2 ? 'Các nhà khác đã rời trận. ' : 'Nhà kia đã rời trận. ') : '') + (b ? (b.win >= 0 && b.seats[1 - b.win] === st.me ? { thua: 'Bạn đã chịu thua.', gio: 'Bạn hết giờ.', het: 'Bạn hết nước đi.' }[b.why] || WHY[b.why] : WHY[b.why]) + ' ' : '') + (st.why === 'bom' ? 'Đội kia lật trúng bom. ' : st.why === 'het' ? 'Đã tìm hết từ của đội mình. ' : '') + (st.gold && window.nvdGold ? 'Bạn nhận <b style="color:var(--hi)">+' + paid(st) + ' Hạt</b>.' : ''));
     put('#nh-go', (z && z.rid ? '<button class="nh-btn y big" data-nh="dare">Thách nhà khác bộ câu này</button>' : '') + (h ? '<button class="nh-btn g big" data-nh="start">Chơi ván nữa</button><button class="nh-btn" data-nh="lobby">Đổi game, mời thêm người</button>' : '<p>Đang chờ <b style="color:var(--hi)">' + esc(P(st.host).n) + '</b> mở ván mới…</p>') + (st.quick ? '<button class="nh-btn" data-nh="quick" data-v="' + st.game + '">' + (z ? 'Tìm nhà khác' : 'Tìm người chơi khác') + '</button>' : ''));
     put('#nh-rk', ps.map(function (p, i) { return '<div class="' + (p.id === st.me ? 'me' : '') + '"><span style="width:26px;text-align:center">' + (st.game === 'matma' ? (p.team === st.win ? '🏆' : '') : ['🥇', '🥈', '🥉'][i] || i + 1) + '</span>' + av(p) + '<span>' + rawT(p.n) + (z && tag(p) ? '<small class="nh-mut" style="display:block">' + tag(p) + '</small>' : '') + '</span><b>' + p.s + '</b></div>'; }).join(''));
     if (z && z.recap) put('#nh-ex', recap(z.recap));
