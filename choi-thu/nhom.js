@@ -7,7 +7,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var COL = ['#ffcf4a', '#43e6ff', '#6be585', '#ff9f43', '#c9a0ff', '#ff8fbf', '#9ad0ff', '#f7f3a1', '#ff8a8a', '#b8f5e0', '#e0c3a5', '#d5d9e8'];
   var G = {
-    nha: { n: 'Game gia đình đấu nhau', s: '2 người chung một máy', duo: 1, vi: 1, /* câu hỏi mới có tiếng Việt: bản tiếng Anh chưa bày ra sảnh */ d: 'Siêu vui, gắn kết các gia đình! Hai câu hỏi cùng lúc: người lớn một câu, con một câu. Cả nhà đấu với tối đa 5 nhà khác.',
+    nha: { n: 'Game gia đình đấu nhau', s: '2 người chung một máy', duo: 1, d: 'Siêu vui, gắn kết các gia đình! Hai câu hỏi cùng lúc: người lớn một câu, con một câu. Cả nhà đấu với tối đa 5 nhà khác.',
       r: ['Hai người ngồi chung một điện thoại, mỗi người lo một nửa màn hình.', 'Mỗi lượt hiện hai câu cùng lúc, chung một đồng hồ. Câu của con vừa với tuổi của con. Cứ đọc to và giúp nhau.', 'Một trận có 2 đến 6 nhà. Ai đúng nhanh nhất được 4 điểm, rồi 3, 2, những người đúng còn lại 1 điểm. Sai không bị trừ. Sau 8 lượt, nhà nhiều điểm nhất thắng.'],
       i: '<path d="M4 48L26 26l22 22v36H4z" fill="#ffd23f"/><path d="M0 50L26 23l26 27" fill="none" stroke="#e8384f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="60" width="14" height="24" rx="2" fill="#8a4b1c"/><path d="M52 48l22-22 22 22v36H52z" fill="#fff"/><path d="M48 50l26-27 26 27" fill="none" stroke="#2b7de9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="67" y="60" width="14" height="24" rx="2" fill="#12306f"/><path d="M54 4L42 22h8l-4 14 14-19h-8z" fill="#fff" stroke="#5a2d00" stroke-width="2.500" stroke-linejoin="round"/>' },
     ve: { n: 'Vẽ và đoán', s: '2 đến 10 người', d: 'Một người vẽ, cả nhóm thi nhau đoán.',
@@ -78,6 +78,7 @@
     ori(true); fit();
     el.addEventListener('pointerdown', function (e) { var b = e.target.closest('[data-nh=tl]'); if (b && !b.disabled && !ext) act(b); });
     el.addEventListener('input', function (e) { if (!ext && e.target.dataset.h !== undefined) { H.nm[+e.target.dataset.h] = e.target.value.trim(); saveH(); } });
+    el.addEventListener('change', function (e) { if (!ext && e.target.dataset.cc !== undefined) { H.cc = e.target.value; houseSet(); } });
     el.addEventListener('click', onClick); el.addEventListener('submit', onSubmit);
     try { history.pushState({ nh: 1 }, ''); } catch (e) {}
   }
@@ -157,14 +158,32 @@
 
   // ------------------------------------------------------------------ giới thiệu, tạo phòng, nhập mã
   // ---------- Nhà đấu nhà: tên nhà, ai ngồi nửa nào, nhóm tuổi (nhớ trên máy này; tên người trong nhà không gửi đi đâu)
-  var LV = ['6-7 tuổi', '8-10 tuổi', '11-14 tuổi', 'Người lớn'], H = { n: '', nm: ['Bố', 'Con'], lv: [3, 1], rec: true, fid: '' }, homes = null;
+  var LV = ['6-7 tuổi', '8-10 tuổi', '11-14 tuổi', 'Người lớn'], H = { n: '', nm: NGU.get() === 'en' ? ['Dad', 'Kid'] : ['Bố', 'Con'], lv: [3, 1], rec: true, fid: '' }, homes = null;
   try { var h0 = JSON.parse(ls('nh-nha') || 'null'); if (h0 && h0.nm && h0.lv && h0.lv.length === 2) H = h0; } catch (e) {}
   /* Chưa đăng nhập nhưng đã lập nhóm Gia đình trên máy này: gợi ý sẵn tên nhóm */
   if (!H.n) try { H.n = ((JSON.parse(ls('ykien-v1') || '{}').fam || {}).name || '').slice(0, 28); } catch (e) {}
   function saveH() { ls('nh-nha', JSON.stringify(H)); }
   function home() { return A && A.token() && (homes || []).find(function (x) { return x.fid === H.fid; }); }
   function houseName() { var h = home(); return h ? h.name : H.n; }
-  function houseSend() { return { lv: H.lv, rec: H.rec, fid: A && A.token() ? H.fid : '', n: H.n }; }
+  /* Lá cờ cạnh tên nhà: lấy theo ngôn ngữ của máy, người chơi đổi được; '-' là không hiện cờ */
+  var CC = 'AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PR PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS YE ZA ZM ZW'.split(' ');
+  function myCc() {
+    if (H.cc) return H.cc === '-' ? '' : H.cc;
+    var l = NGU.get(), a = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''], m;
+    for (var i = 0; i < a.length; i++) if (a[i].slice(0, 2) === l && (m = /-([A-Z]{2})$/i.exec(a[i]))) return m[1].toUpperCase();
+    return l === 'vi' ? 'VN' : '';
+  }
+  function ccName(c) { try { return new Intl.DisplayNames([NGU.get()], { type: 'region' }).of(c); } catch (e) { return c; } }
+  function flag(c) { return /^[A-Z]{2}$/.test(c || '') ? '<span class="nh-fl" translate="no" role="img" aria-label="' + esc(ccName(c)) + '">' + c.replace(/./g, function (x) { return String.fromCodePoint(127397 + x.charCodeAt(0)); }) + '</span>' : ''; }
+  var ccO = '';
+  function ccHtml() {
+    if (!ccO) ccO = CC.map(function (c) { return [c, ccName(c)]; }).sort(function (a, b) { return a[1].localeCompare(b[1], NGU.get()); });
+    var me = myCc();
+    return '<label class="nh-cc"><span>Lá cờ của nhà mình</span><select data-cc translate="no"><option value="-">' + (NGU.get() === 'en' ? 'No flag' : 'Không hiện cờ') + '</option>' + ccO.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === me ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></label>';
+  }
+  function houseSend() { return { lv: H.lv, rec: H.rec, fid: A && A.token() ? H.fid : '', n: H.n, lang: NGU.get(), two: !!H.two, cc: myCc() }; }
+  /* Tên nhà do người chơi đặt thì không dịch; máy thì dịch */
+  function nhaName(p, short, bare) { var n = p.bot && !p.rec ? NGU.tr(p.n) : p.n; return (bare ? '' : flag(p.cc)) + rawT(short ? brief(n) : n); }
   /* Nhà lấy từ mục Gia đình trên máy chủ: máy bố, máy mẹ đăng nhập tài khoản riêng vẫn ra cùng một nhà, cùng chỗ ngồi, cùng thành tích */
   async function loadHomes(again) {
     if (!A || !A.token()) { homes = null; H.fid = ''; return; }
@@ -194,7 +213,8 @@
     var hm = home();
     return ['Nửa trên', 'Nửa dưới'].map(function (t, h) {
       return '<div class="nh-hs"><label><b>' + t + '</b><input data-h="' + h + '" maxlength="12" autocomplete="off" placeholder="Ai ngồi đây?" value="' + esc(H.nm[h]) + '"></label><div class="nh-row" role="group" aria-label="Tuổi của người ngồi ' + t.toLowerCase() + '">' + LV.map(function (l, i) { return '<button type="button" class="nh-chip' + (H.lv[h] === i ? ' on' : '') + '" aria-pressed="' + (H.lv[h] === i) + '" data-nh="hlv" data-v="' + h + ':' + i + '">' + l + '</button>'; }).join('') + '</div>' + (hm && hm.kids.length ? '<div class="nh-kids">' + hm.kids.map(function (k, i) { return '<button type="button" class="nh-chip" data-nh="hkid" data-v="' + h + ':' + i + '">🧒 ' + esc(k.n) + '</button>'; }).join('') + '</div>' : '') + '</div>';
-    }).join('') + '<button type="button" class="nh-rec" role="checkbox" aria-checked="' + H.rec + '" data-nh="hrec"><i>' + (H.rec ? '✓' : '') + '</i><span>Ghi lại lượt chơi để thách nhà khác. Nhà khác chỉ thấy tên nhà, nhóm tuổi và kết quả.</span></button>';
+    }).join('') + ccHtml() + '<button type="button" class="nh-rec" role="checkbox" aria-checked="' + !!H.two + '" data-nh="htwo"><i>' + (H.two ? '✓' : '') + '</i><span>Hiện câu hỏi bằng cả tiếng Việt và tiếng Anh, vừa chơi vừa học.</span></button>' +
+      '<button type="button" class="nh-rec" role="checkbox" aria-checked="' + H.rec + '" data-nh="hrec"><i>' + (H.rec ? '✓' : '') + '</i><span>Ghi lại lượt chơi để thách nhà khác. Nhà khác chỉ thấy tên nhà, lá cờ, nhóm tuổi và kết quả.</span></button>';
   }
   function houseSet(quiet) {
     saveH(); if (!quiet) keepSeats(); if (!el) return;
@@ -227,7 +247,7 @@
     var n = ($('#nh-name') ? $('#nh-name').value : myName()).replace(/\s+/g, ' ').trim().slice(0, 28);
     if ((w.game || lastG) === 'nha') {
       n = $('#nh-name') ? n : H.n; H.n = n; saveH(); keepSeats(); w.house = houseSend();
-      n = houseName() || 'Nhà số ' + (10 + Math.floor(Math.random() * 90));
+      n = houseName() || NGU.tr('Nhà số') + ' ' + (10 + Math.floor(Math.random() * 90));
     } else if ((n = n.slice(0, 16))) ls('nh-name', n); else n = NGU.tr('Khách') + ' ' + (10 + Math.floor(Math.random() * 90)); /* chưa nhập tên vẫn chơi được ngay */
     w.name = n; want = w; code = ''; st = null; chat = []; album = {}; early = [];
     wait(w.quick ? (w.game === 'nha' ? 'Đang tìm nhà khác…' : 'Đang tìm người chơi…') : 'Đang vào phòng…'); connect(); clearTimeout(slow);
@@ -264,7 +284,7 @@
     title(g.n, 'Chơi ngay');
     mount('find:' + st.code, '<div class="nh-scroll"><div class="nh-wrap nh-find"><div class="nh-card">' + icon(st.game) + '<h2 id="nh-fh"></h2><p>Bắt đầu sau <b class="nh-big" id="nh-auto"></b> giây</p><div class="nh-ps" id="nh-ps"></div><div class="nh-row" id="nh-go"></div></div><div class="nh-card"><h3>Cách chơi ' + g.n + '</h3><ol class="nh-steps">' + g.r.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div></div></div>');
     put('#nh-fh', g.duo ? (st.solo ? 'Hai người ngồi vào chỗ nhé!' : ps.length > 1 ? 'Đã có ' + ps.length + ' nhà!' : 'Đang tìm nhà khác…') : ps.length > 1 ? 'Đã có ' + ps.length + ' người!' : 'Đang tìm người chơi…');
-    put('#nh-ps', ps.map(function (p) { return '<div class="nh-p' + (g.duo ? ' nh-roof' : '') + (p.id === st.me ? ' me' : '') + '"' + (g.duo ? ' style="' + hue(p) + '"' : '') + '>' + (g.duo ? '' : av(p)) + '<span class="nm">' + rawT(p.n) + '<small>' + (p.id === st.me ? (g.duo ? 'Nhà mình' : 'Bạn') : 'Đã vào') + '</small></span></div>'; }).join(''));
+    put('#nh-ps', ps.map(function (p) { return '<div class="nh-p' + (g.duo ? ' nh-roof' : '') + (p.id === st.me ? ' me' : '') + '"' + (g.duo ? ' style="' + hue(p) + '"' : '') + '>' + (g.duo ? '' : av(p)) + '<span class="nm">' + (g.duo ? nhaName(p) : rawT(p.n)) + '<small>' + (p.id === st.me ? (g.duo ? 'Nhà mình' : 'Bạn') : 'Đã vào') + '</small></span></div>'; }).join(''));
     put('#nh-go', (isHost() ? '<button class="nh-btn g big" data-nh="start">' + (ps.length > 1 || st.solo ? 'Bắt đầu luôn' : g.duo ? 'Chơi luôn, không chờ' : 'Chơi luôn với máy') + '</button>' : '') + (st.solo ? '' : '<button class="nh-btn" data-nh="share">Gửi link mời</button>'));
     tick();
   }
@@ -286,7 +306,7 @@
       (st.game === 've' || st.game === 'tamsao' ? '<h3 style="margin-top:12px!important">Thời gian vẽ</h3><div class="nh-row">' + [60, 80, 120].map(function (n) { return chip('time', n, n + ' giây', st.opts.time === n); }).join('') + '</div>' : ''));
     put('#nh-cnt', g.duo ? 'Các nhà trong phòng (' + on + '), tối đa 6 nhà cùng đấu' : 'Người chơi (' + on + '/10)');
     put('#nh-ps', st.players.map(function (p) {
-      return '<div class="nh-p' + (p.on ? '' : ' off') + (p.id === st.me ? ' me' : '') + (st.game === 'matma' ? ' t' + p.team : '') + '">' + av(p) + '<span class="nm">' + rawT(p.n) + '<small>' + (p.on ? (p.id === st.host ? 'Chủ phòng' : p.id === st.me ? 'Bạn' : p.bot ? 'Máy' : 'Đã vào') : 'Đang rời màn hình') + (st.game === 'matma' ? ' · ' + (p.team ? 'Đội Xanh' : 'Đội Đỏ') : g.co || g.duo ? (p.sit ? ' · Đấu' : ' · Xem') : '') + '</small></span>' +
+      return '<div class="nh-p' + (p.on ? '' : ' off') + (p.id === st.me ? ' me' : '') + (st.game === 'matma' ? ' t' + p.team : '') + '">' + av(p) + '<span class="nm">' + (g.duo ? nhaName(p) : rawT(p.n)) + '<small>' + (p.on ? (p.id === st.host ? 'Chủ phòng' : p.id === st.me ? 'Bạn' : p.bot ? 'Máy' : 'Đã vào') : 'Đang rời màn hình') + (st.game === 'matma' ? ' · ' + (p.team ? 'Đội Xanh' : 'Đội Đỏ') : g.co || g.duo ? (p.sit ? ' · Đấu' : ' · Xem') : '') + '</small></span>' +
         ((g.co || g.duo) && (h || p.id === st.me) ? '<button class="nh-kick" data-nh="sit" data-v="' + p.id + '" aria-label="' + (p.sit ? 'Cho xem' : 'Cho đấu') + ': ' + esc(p.n) + '">' + (p.sit ? '👁' : '♟') + '</button>' : '') +
         (st.game === 'matma' && (h || p.id === st.me) ? '<button class="nh-kick" data-nh="team" data-v="' + p.id + '" aria-label="Đổi đội cho ' + esc(p.n) + '">⇄</button>' : '') + (h && p.id !== st.me ? '<button class="nh-kick" data-nh="kick" data-v="' + p.id + '" aria-label="Mời ' + esc(p.n) + ' ra">✕</button>' : '') + '</div>';
     }).join(''));
@@ -295,11 +315,11 @@
     put('#nh-gn', 'Cách chơi ' + g.n); put('#nh-rl', g.r.map(function (x) { return '<li>' + x + '</li>'; }).join(''));
   }
   async function share() {
-    var u = linkOut(st.code), t = (st.game === 'nha' ? (houseName() || 'Nhà mình') + ' thách nhà bạn chơi Game gia đình đấu nhau!' : 'Vào chơi ' + G[st.game].n + ' cùng mình nhé!') + ' Mã phòng ' + st.code; t = NGU.tr(t);
+    var u = linkOut(st.code), t = (st.game === 'nha' ? (houseName() || NGU.tr('Nhà mình')) + ' thách nhà bạn chơi Game gia đình đấu nhau!' : 'Vào chơi ' + G[st.game].n + ' cùng mình nhé!') + ' Mã phòng ' + st.code; t = NGU.tr(t);
     send1(t, u);
   }
   /* Thách bằng lượt chơi vừa ghi: nhà nhận link chơi lúc nào cũng được */
-  function dare() { send1((houseName() || 'Nhà mình') + ' được ' + meP().s + ' điểm trong Game gia đình đấu nhau. Nhà bạn vượt được không?', site() + 'moi/nha.html?dau=' + st.nha.rid + (houseName() ? '&ten=' + encodeURIComponent(houseName()) : '')); }
+  function dare() { send1(NGU.tr((houseName() || NGU.tr('Nhà mình')) + ' được ' + meP().s + ' điểm trong Game gia đình đấu nhau. Nhà bạn vượt được không?'), site() + 'moi/' + (NGU.get() === 'en' ? 'en/' : '') + 'nha.html?dau=' + st.nha.rid + (houseName() ? '&ten=' + encodeURIComponent(houseName()) : '')); }
   async function send1(t, u) {
     if (navigator.share) { try { await navigator.share({ title: NGU.tr(G[st.game].n), text: t, url: u }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(t + ' ' + u); toast('Đã chép link. Dán vào Zalo hay Messenger để mời nhé.'); } catch (e) { ask(u, 'Đóng', function () {}); }
@@ -548,11 +568,11 @@
   // ---------- nhà đấu nhà: hai câu cùng lúc, mỗi người một nửa màn hình
   var pk = { k: '', p: [-1, -1] };
   /* Thanh điểm hẹp: “Gia đình nhà Tôm” viết gọn thành “Nhà Tôm” để hai nhà không bị cắt chữ giống nhau */
-  function brief(n) { return n.replace(/^gia đình (nhà )?(?=\S)/i, 'Nhà '); }
+  function brief(n) { return n.replace(/^gia đình (nhà )?(?=\S)/i, 'Nhà ').replace(/^the (?=\S.* family$)/i, '').replace(/(\S) family$/i, '$1'); }
   function tag(p) { return p.out ? 'Đã rời' : p.bot ? (p.rec ? 'Bản ghi ' + new Date(p.rec).getDate() + '/' + (new Date(p.rec).getMonth() + 1) : 'Máy') : p.on ? '' : 'Mất mạng'; }
   function nhaSide(id, i, gain) {
     var p = P(id), d = st.nha.done[i] || [];
-    return '<div class="nh-ho nh-roof' + (id === st.me ? ' me' : '') + (p.out ? ' out' : '') + '" style="' + hue(p) + '"><span class="nm">' + rawT(brief(p.n)) + '</span><span class="pt">' + (p.out ? '' : st.phase === 'hoi' ? '<span class="dt" role="img" aria-label="Đã trả lời ' + d.filter(Boolean).length + ' trên 2 câu"><i class="' + (d[0] ? 'on' : '') + '"></i><i class="' + (d[1] ? 'on' : '') + '"></i></span>' : gain ? '<em>+' + gain + '</em>' : '') + '<b>' + p.s + '</b></span>' + (tag(p) ? '<small>' + tag(p).split(' ').slice(0, 2).join(' ') + '</small>' : '') + '</div>';
+    return '<div class="nh-ho nh-roof' + (id === st.me ? ' me' : '') + (p.out ? ' out' : '') + '" style="' + hue(p) + '"><span class="nm">' + nhaName(p, 1, 1) + '</span><span class="pt">' + flag(p.cc) + (p.out ? '' : st.phase === 'hoi' ? '<span class="dt" role="img" aria-label="Đã trả lời ' + d.filter(Boolean).length + ' trên 2 câu"><i class="' + (d[0] ? 'on' : '') + '"></i><i class="' + (d[1] ? 'on' : '') + '"></i></span>' : gain ? '<em>+' + gain + '</em>' : '') + '<b>' + p.s + '</b></span>' + (tag(p) ? '<small>' + tag(p).split(' ').slice(0, 2).join(' ') + '</small>' : '') + '</div>';
   }
   /* Màn thấp (cầm ngang, Safari còn thanh địa chỉ): thu nhỏ chữ cho tới khi cả câu và cả đáp án lọt khung */
   function fit() {
@@ -571,10 +591,10 @@
       mount('nhasan:' + st.match, '<div class="nh-scroll nh-san"><div class="nh-card"><h2 id="nh-vs"></h2><p id="nh-vt"></p>' + (play ? '<div class="nh-sit"><div><b>' + esc(who(0)) + '</b><span>ô xanh dương · ' + LV[H.lv[0]] + '</span></div><div><b>' + esc(who(1)) + '</b><span>ô xanh lá · ' + LV[H.lv[1]] + '</span></div></div><p>Hai câu sẽ hiện cùng lúc. Đọc to cho nhau nghe nhé!</p>' : '<p>Trận đang chơi, nhà bạn xem trước. Ván sau vào đấu nhé.</p>') + '</div></div>');
       if (many) {
         put('#nh-vs', 'Trận ' + z.seats.length + ' nhà');
-        put('#nh-vt', '<span class="nh-vsl">' + ot.map(function (i) { var p = P(z.seats[i]); return '<span class="nh-roof" style="' + hue(p) + '">' + rawT(brief(p.n)) + '<small>' + (tag(p) || 'Trực tiếp') + '</small></span>'; }).join('') + '</span>' + (ot.some(function (i) { return P(z.seats[i]).rec; }) ? '<span class="nh-mut">Bản ghi là lượt chơi hôm trước của một nhà thật, câu của họ có thể khác câu của bạn.</span>' : ''));
+        put('#nh-vt', '<span class="nh-vsl">' + ot.map(function (i) { var p = P(z.seats[i]); return '<span class="nh-roof" style="' + hue(p) + '">' + nhaName(p, 1) + '<small>' + (tag(p) || 'Trực tiếp') + '</small></span>'; }).join('') + '</span>' + (ot.some(function (i) { return P(z.seats[i]).rec; }) ? '<span class="nh-mut">Bản ghi là lượt chơi hôm trước của một nhà thật, câu của họ có thể khác câu của bạn.</span>' : ''));
         return;
       }
-      put('#nh-vs', 'Đấu với ' + rawT(f.n)); put('#nh-vt', f.bot ? (f.rec ? 'Đây là lượt chơi đã ghi của một nhà thật, họ không có mặt lúc này.' : 'Chưa có nhà nào đang chờ nên bạn đấu với máy.') : 'Hai nhà đấu trực tiếp.');
+      put('#nh-vs', 'Đấu với ' + nhaName(f)); put('#nh-vt', f.bot ? (f.rec ? 'Đây là lượt chơi đã ghi của một nhà thật, họ không có mặt lúc này.' : 'Chưa có nhà nào đang chờ nên bạn đấu với máy.') : 'Hai nhà đấu trực tiếp.');
       return;
     }
     var k = st.match + z.r, sum = function (i) { var x = z.pts[i]; return end && x ? x[0] + x[1] : 0; };
@@ -585,10 +605,10 @@
     if (!end) put('#nh-ck', '<i data-r="' + k + '" style="animation-duration:' + st.dur + 'ms;animation-delay:-' + Math.max(0, st.dur - st.left) + 'ms"></i><b id="nh-ns"></b>');
     else put('#nh-ck', '<b>' + (z.r < z.n ? 'Sang lượt ' + (z.r + 1) : 'Xem kết quả') + ' sau <span id="nh-ns"></span> giây</b>');
     [0, 1].forEach(function (h) {
-      var q = z.q[h], mine = z.pick[h] >= 0 ? z.pick[h] : pk.p[h], p = z.pts[m] ? z.pts[m][h] : 0;
+      var q = z.q[h], two = H.two && q.q2, mine = z.pick[h] >= 0 ? z.pick[h] : pk.p[h], p = z.pts[m] ? z.pts[m][h] : 0;
       var note = end ? (p ? '<em class="ok">Đúng rồi! +' + p + '</em>' : '<em class="no">' + (mine < 0 ? 'Hết giờ' : mine === q.a ? 'Đúng rồi!' : 'Chưa đúng') + '</em>') : mine >= 0 ? '<em>Đã chốt, giúp người kia nào!</em>' : '';
-      put('#nh-h' + h, '<div class="hd"><b>' + esc(play ? who(h) : 'Câu ' + (h + 1)) + '</b>' + note + '</div><p class="q' + (q.q.length > 60 ? ' l' : '') + '">' + esc(q.q) + '</p><div class="op">' + q.o.map(function (x, i) {
-        return '<button data-nh="tl" data-v="' + h + ':' + i + '" class="' + (end && i === q.a ? 'right' : end && i === mine ? 'wrong' : i === mine ? 'on' : '') + (x.length > 16 ? ' l' : '') + '"' + (end || !play || mine >= 0 ? ' disabled' : '') + '>' + esc(x) + '</button>'; }).join('') + '</div>');
+      put('#nh-h' + h, '<div class="hd"><b>' + esc(play ? who(h) : 'Câu ' + (h + 1)) + '</b>' + note + '</div><p class="q' + (q.q.length > 60 || two ? ' l' : '') + '" translate="no"><span>' + esc(q.q) + (two && q.q2 !== q.q ? '<small>' + esc(q.q2) + '</small>' : '') + '</span></p><div class="op' + (two ? ' two' : '') + '" translate="no">' + q.o.map(function (x, i) {
+        return '<button data-nh="tl" data-v="' + h + ':' + i + '" class="' + (end && i === q.a ? 'right' : end && i === mine ? 'wrong' : i === mine ? 'on' : '') + (x.length > 16 ? ' l' : '') + '"' + (end || !play || mine >= 0 ? ' disabled' : '') + '>' + esc(x) + (two && q.o2[i] !== x ? '<small>' + esc(q.o2[i]) + '</small>' : '') + '</button>'; }).join('') + '</div>');
     });
     fit(); tick();
   }
@@ -610,7 +630,7 @@
   function recap(l) {
     var bad = []; l.forEach(function (r) { r.forEach(function (x) { if (!x.ok) bad.push(x); }); });
     var n = [0, 1].map(function (h) { return l.filter(function (r) { return r[h].ok; }).length; });
-    return '<h3>Cả nhà mình</h3><p>' + esc(who(0)) + ' đúng ' + n[0] + '/' + l.length + ' câu, ' + esc(who(1)) + ' đúng ' + n[1] + '/' + l.length + ' câu.</p>' + (bad.length ? '<h3 style="margin-top:12px!important">Câu cả nhà cùng nhớ nhé</h3>' + bad.map(function (x) { return '<div class="hd-w">' + esc(x.q) + '<small>Đáp án: <b>' + esc(x.a) + '</b></small></div>'; }).join('') : '');
+    return '<h3>Cả nhà mình</h3><p>' + esc(who(0)) + ' đúng ' + n[0] + '/' + l.length + ' câu, ' + esc(who(1)) + ' đúng ' + n[1] + '/' + l.length + ' câu.</p>' + (bad.length ? '<h3 style="margin-top:12px!important">Câu cả nhà cùng nhớ nhé</h3>' + bad.map(function (x) { var t = H.two && x.q2; return '<div class="hd-w"><span translate="no">' + esc(x.q) + '</span><small>Đáp án: <b translate="no">' + esc(x.a) + '</b></small>' + (t && x.q2 !== x.q ? '<small translate="no">' + esc(x.q2) + ' <b>' + esc(x.a2) + '</b></small>' : '') + '</div>'; }).join('') : '');
   }
   var WHY = { bi: 'Chiếu hết.', het: 'Đối phương hết nước đi.', gio: 'Hết giờ một nước đi.', roi: 'Đối phương đã rời phòng.', thua: 'Đối phương chịu thua.', chieu: 'Chiếu lặp lại mãi là thua.', 5: 'Nối đủ 5 quân.', pat: 'Hết nước đi nhưng không bị chiếu.', lap: 'Thế cờ lặp lại 3 lần.', lau: 'Quá lâu không ăn quân.', thieu: 'Không đủ quân để chiếu hết.', xin: 'Hai bên đồng ý hòa.', day: 'Bàn cờ đã đầy.' };
   function over() {
@@ -621,7 +641,7 @@
     if (b) sel = null;
     put('#nh-why', (z && z.why ? (z.seats.length > 2 ? 'Các nhà khác đã rời trận. ' : 'Nhà kia đã rời trận. ') : '') + (b ? (b.win >= 0 && b.seats[1 - b.win] === st.me ? { thua: 'Bạn đã chịu thua.', gio: 'Bạn hết giờ.', het: 'Bạn hết nước đi.' }[b.why] || WHY[b.why] : WHY[b.why]) + ' ' : '') + (st.why === 'bom' ? 'Đội kia lật trúng bom. ' : st.why === 'het' ? 'Đã tìm hết từ của đội mình. ' : '') + (st.gold && window.nvdGold ? 'Bạn nhận <b style="color:var(--hi)">+' + paid(st) + ' Hạt</b>.' : ''));
     put('#nh-go', (z && z.rid ? '<button class="nh-btn y big" data-nh="dare">Thách nhà khác bộ câu này</button>' : '') + (h ? '<button class="nh-btn g big" data-nh="start">Chơi ván nữa</button><button class="nh-btn" data-nh="lobby">Đổi game, mời thêm người</button>' : '<p>Đang chờ <b style="color:var(--hi)">' + esc(P(st.host).n) + '</b> mở ván mới…</p>') + (st.quick ? '<button class="nh-btn" data-nh="quick" data-v="' + st.game + '">' + (z ? 'Tìm nhà khác' : 'Tìm người chơi khác') + '</button>' : ''));
-    put('#nh-rk', ps.map(function (p, i) { return '<div class="' + (p.id === st.me ? 'me' : '') + '"><span style="width:26px;text-align:center">' + (st.game === 'matma' ? (p.team === st.win ? '🏆' : '') : ['🥇', '🥈', '🥉'][i] || i + 1) + '</span>' + av(p) + '<span>' + rawT(p.n) + (z && tag(p) ? '<small class="nh-mut" style="display:block">' + tag(p) + '</small>' : '') + '</span><b>' + p.s + '</b></div>'; }).join(''));
+    put('#nh-rk', ps.map(function (p, i) { return '<div class="' + (p.id === st.me ? 'me' : '') + '"><span style="width:26px;text-align:center">' + (st.game === 'matma' ? (p.team === st.win ? '🏆' : '') : ['🥇', '🥈', '🥉'][i] || i + 1) + '</span>' + av(p) + '<span>' + (z ? nhaName(p) : rawT(p.n)) + (z && tag(p) ? '<small class="nh-mut" style="display:block">' + tag(p) + '</small>' : '') + '</span><b>' + p.s + '</b></div>'; }).join(''));
     if (z && z.recap) put('#nh-ex', recap(z.recap));
     else if (st.game === 'tamsao') put('#nh-ex', '<h3>Xem lại các chuyện</h3>' + Object.keys(album).map(function (c) { return '<details><summary style="cursor:pointer;padding:8px 0;font-size:17px">' + rawT(album[c][0].v) + '</summary><div class="nh-al">' + album[c].map(function (x, i) { return itemHtml(x, c, i); }).join('') + '</div></details>'; }).join(''));
     else if (b) put('#nh-ex', '<h3>Thế cờ cuối</h3><div class="nh-board" style="--r:' + b.W / b.H + ';width:min(100%,420px);margin:0 auto">' + boardSvg() + '</div>');
@@ -654,6 +674,7 @@
     else if (a === 'hkid') { var hk = v.split(':'), kd = home().kids[+hk[1]]; H.nm[+hk[0]] = kd.n; if (kd.lv !== null) H.lv[+hk[0]] = kd.lv; houseSet(); }
     else if (a === 'hfid') { H.fid = v; seatsFrom(); houseSet(); }
     else if (a === 'gohome') { ret = false; close(); if (window.nvdNha) window.nvdNha(); }
+    else if (a === 'htwo') { H.two = !H.two; houseSet(); }
     else if (a === 'hrec') { H.rec = !H.rec; houseSet(); }
     else if (a === 'make') go({ game: v });
     else if (a === 'join') go({ code: v });
