@@ -162,13 +162,23 @@
 .nh-sit{display:grid;gap:8px}.nh-sit div{border-radius:14px;padding:10px;background:#1d4b9e;display:grid}.nh-sit div+div{background:#0f6b57}.nh-sit b{font-size:24px;line-height:1.15}.nh-sit span{font-size:15px}
 .nh-nha{height:100%;display:grid;gap:8px;padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));grid-template:auto minmax(0,1fr) auto minmax(0,1fr)/minmax(0,1fr);max-width:760px;margin:0 auto;user-select:none;-webkit-user-select:none}
 .nh-nha .sc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nh-nha .sd{display:contents}.nh-nha.many .sc{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.nh-ho{display:flex;align-items:center;gap:8px;background:#2a2178;border:2px solid transparent;border-radius:14px;padding:4px 10px}.nh-ho.me{border-color:var(--hi)}
-.nh-ho .nm{flex:1;line-height:1.1;font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nh-ho small{display:block;font-size:12px;font-weight:600;color:#c3c9ff;overflow:hidden;text-overflow:ellipsis}
-.nh-ho .pt b{font-size:28px;line-height:1.1;color:var(--hi);font-variant-numeric:tabular-nums}.nh-ho em{font-style:normal;font-weight:800;color:#7dff9a}
-.nh-ho .pt{display:flex;align-items:center;gap:8px}.nh-ho.out{opacity:.5}
-.nh-nha.many .nh-ho{padding:3px 8px;gap:4px;border-radius:12px}.nh-nha.many .nh-ho .nm{font-size:13px}.nh-nha.many .nh-ho small{font-size:11px}.nh-nha.many .nh-ho .pt{gap:4px}.nh-nha.many .nh-ho .pt b{font-size:20px}.nh-nha.many .nh-ho em{font-size:13px}.nh-nha.many .nh-ho .dt i{width:9px;height:9px}
-.nh-vsl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-bottom:8px}.nh-vsl>span{background:#1b1458;border-radius:12px;padding:6px 8px;font-weight:800;line-height:1.15}.nh-vsl small{display:block;font-size:13px;font-weight:600;color:#c3c9ff}
-.nh-ho .dt{display:grid;gap:4px}.nh-ho .dt i{width:11px;height:11px;border-radius:50%;border:2px solid #8fa2ff}.nh-ho .dt i.on{background:#45e06a;border-color:#45e06a}
+.nh-ho{display:flex;flex-direction:column;justify-content:center;gap:1px;border:2px solid transparent;padding:3px 9px;min-width:0}
+.nh-ho .nm{line-height:1.25;font-size:17px;font-weight:800;text-align:center}.nh-ho small{position:absolute;left:0;right:0;bottom:100%;text-align:center;font-size:10px;line-height:1.05;font-weight:800;white-space:nowrap}
+.nh-ho .pt b{margin-left:auto;font-size:28px;line-height:1.1;color:var(--hi);font-variant-numeric:tabular-nums}.nh-ho em{font-style:normal;font-weight:800;color:#7dff9a}
+.nh-ho .pt{display:flex;align-items:center;gap:5px;min-height:24px}.nh-ho.out{opacity:.5}
+.nh-nha.many .nh-ho{padding:2px 8px;--h:14px!important}.nh-nha.many .sc{column-gap:12px;padding:0 5px}.nh-nha.many .nh-ho .nm{font-size:15px}.nh-nha.many .nh-ho .pt{min-height:20px}.nh-nha.many .nh-ho .pt b{font-size:20px;line-height:1}.nh-nha.many .nh-ho em{font-size:13px}.nh-nha.many .nh-ho .dt i{width:10px;height:10px}
+.nh-vsl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-bottom:8px}.nh-vsl{column-gap:16px!important;padding:0 6px}.nh-vsl>span{padding:4px 8px 6px;font-weight:800;line-height:1.15}.nh-vsl small{display:block;font-size:13px;font-weight:600;color:#c3c9ff}
+.nh-ho .dt{display:flex;gap:4px}/* Hai ô cửa sổ là hai người trong nhà: ai chốt xong thì cửa sổ người đó sáng đèn */
+.nh-ho .dt i{width:12px;height:12px;border-radius:3px;border:2px solid #ffffffb0;background:#0005}.nh-ho .dt i.on{background:var(--hi);border-color:#fff;box-shadow:0 0 8px var(--hi)}
+/* Biển trên mái ghi Máy, Bản ghi, Mất mạng, Đã rời */
+/* Ngôi nhà: mái và ống khói vẽ phía trên ô, tên ghi trong tường. Nhà mình mái vàng, viền vàng */
+#nh .nh-roof{--h:18px;position:relative;margin-top:var(--h);background:var(--w);border-radius:3px 3px 10px 10px;overflow:visible}
+.nh-roof::before{content:"";position:absolute;left:-5px;right:-5px;bottom:calc(100% - 1px);height:var(--h);background:var(--r);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.nh-roof::after{content:"";position:absolute;z-index:-1;right:17%;bottom:100%;width:9px;height:calc(var(--h) - 2px);background:var(--w);border-radius:2px 2px 0 0}
+#nh .nh-roof.me{border:2px solid var(--hi)}.nh-roof.me::before{background:var(--hi);left:-7px;right:-7px;bottom:100%}
+.nh-ho small{color:#1b1458}.nh-find .nh-roof small,.nh-vsl small{color:#ffffffd9!important}.nh-ho em{color:#fff!important}.nh-ho bdi{display:block;margin:0 -4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nh-avh{width:36px;height:36px;flex:none}.nh-find .nh-roof{--h:24px!important;text-align:center;padding:6px 12px}
+.nh-nha,.nh-vsl,.nh-find .nh-ps{isolation:isolate}
 .nh-nha .hf{border-radius:18px;padding:8px 12px 12px;background:#1d4b9e;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}.nh-nha .hf.b{background:#0f6b57}
 .nh-nha .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px;line-height:1.1}.nh-nha .hd b{font-size:17px;color:var(--hi)}.nh-nha .hd em{font-style:normal;font-size:15px;font-weight:800}
 .nh-nha .hd em.ok,.nh-nha .hd em.no{border-radius:12px;padding:3px 12px;background:#fff;color:#14663a}.nh-nha .hd em.no{color:#b3213a}
@@ -183,14 +193,14 @@
 #nh:has(.nh-nha) .nh-bar{padding-top:max(3px,env(safe-area-inset-top));padding-bottom:3px}#nh:has(.nh-nha) .nh-bar>b{font-size:16px}#nh:has(.nh-nha) .nh-bar small{display:inline;margin-left:10px}#nh:has(.nh-nha) .nh-back{width:32px;height:32px;position:relative}#nh:has(.nh-nha) .nh-back::after{content:"";position:absolute;inset:-6px -10px}
 .nh-nha{max-width:none;gap:6px;padding-top:6px;grid-template:"l a b r" minmax(0,1fr) "l c c r" auto/clamp(84px,12vw,124px) minmax(0,1fr) minmax(0,1fr) clamp(84px,12vw,124px)}
 .nh-nha .sc{display:contents}.nh-nha .sd{grid-area:l;display:flex;flex-direction:column;gap:6px;min-height:0}.nh-nha .sd+.sd{grid-area:r}
-.nh-nha .nh-ho,.nh-nha.many .nh-ho{flex:0 1 96px;min-height:0;flex-direction:column;align-items:stretch;justify-content:center;gap:3px;padding:4px 8px;overflow:hidden}
-.nh-nha .nh-ho .nm,.nh-nha.many .nh-ho .nm{flex:none;font-size:13px}.nh-nha .nh-ho bdi{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.nh-nha .nh-ho small{font-size:11px}.nh-nha .nh-ho .pt,.nh-nha.many .nh-ho .pt{justify-content:space-between;min-height:24px}.nh-nha .nh-ho .pt b,.nh-nha.many .nh-ho .pt b{margin-left:auto;font-size:22px;line-height:1}.nh-nha .nh-ho .dt{grid-auto-flow:column}
+.nh-nha .nh-ho,.nh-nha.many .nh-ho{flex:0 1 80px;min-height:0;padding:2px 7px;margin-inline:5px;--h:clamp(14px,6.4vh,26px)!important}
+.nh-nha .nh-ho .nm,.nh-nha.many .nh-ho .nm{font-size:15px}.nh-nha .nh-ho .pt b,.nh-nha.many .nh-ho .pt b{font-size:22px;line-height:1}
 .nh-nha #nh-h0{grid-area:a}.nh-nha #nh-h1{grid-area:b}.nh-nha .ck{grid-area:c;height:20px}.nh-nha .ck>b{font-size:14px;line-height:1}
 .nh-nha .hf{padding:5px 10px 8px;gap:4px;border-radius:14px}.nh-nha .hd{min-height:20px}.nh-nha .hd b{font-size:15px}.nh-nha .hd em{font-size:13px}.nh-nha .hd em.ok,.nh-nha .hd em.no{padding:1px 10px}
 .nh-nha .q{font-size:18px}.nh-nha .q.l{font-size:17px}.nh-nha .op{gap:6px;grid-auto-rows:clamp(36px,12.5vh,60px)}#nh .nh-nha .op button{font-size:17px;padding:1px 6px;line-height:1.05}#nh .nh-nha .op button.l{font-size:15px}
 .nh-san{padding-top:8px}.nh-san .nh-card{max-width:640px;gap:8px;font-size:15px}.nh-san h2{font-size:22px}.nh-san .nh-sit{grid-template-columns:1fr 1fr}.nh-san .nh-sit div{padding:6px}.nh-san .nh-sit b{font-size:19px}.nh-vsl{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));margin-bottom:0}
 }
-@media (orientation:landscape) and (max-height:305px){.nh-nha .nh-ho bdi{-webkit-line-clamp:1}.nh-nha .nh-ho .nm,.nh-nha.many .nh-ho .nm{font-size:12px}}
+@media (orientation:landscape) and (max-height:305px){.nh-nha .nh-ho .nm,.nh-nha.many .nh-ho .nm{font-size:13px}.nh-nha.many .nh-ho .pt b{font-size:18px}}
 /* Màn dọc thấp (điện thoại nhỏ, còn thanh địa chỉ) */
 @media (orientation:portrait) and (max-height:640px){.nh-nha{gap:5px}.nh-nha .ck{height:20px}.nh-nha .ck>b{font-size:14px;line-height:1}.nh-nha .hf{padding:4px 10px 8px;gap:3px}.nh-nha .hd{min-height:20px}.nh-nha .hd b{font-size:15px}.nh-nha .op{gap:6px;grid-auto-rows:clamp(36px,6.6vh,44px)}#nh .nh-nha .op button{font-size:17px;padding:1px 6px}}
 /* thông báo, hộp hỏi */
