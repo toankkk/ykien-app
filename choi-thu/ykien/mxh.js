@@ -906,7 +906,7 @@
   }
 
   /* ------------------------------------------------------------ thông báo */
-  var NIC = { refer: '🌱', hat: '🌱', reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧', capsule: '💌', peace: '☀️', give: '🎁', think: '💭', bill: '🧾', jr: '💌', wm: '✨' };
+  var NIC = { refer: '🌱', hat: '🌱', reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧', capsule: '💌', peace: '☀️', give: '🎁', think: '💭', bill: '🧾', jr: '💌', wm: '✨', fask: '🏡', fin: '🏡' };
   var NEN = { reaction: '{x} gửi cảm xúc cho bài của bạn', comment: '{x} bình luận bài của bạn', invite: '{x} muốn kết nối với bạn', accepted: '{x} đã kết nối với bạn', thanks: '{x} vừa gửi lời cảm ơn tới bạn', group: '{x} thêm bạn vào một nhóm chat', bill: 'Nhà mình có hóa đơn sắp đến hạn' };
   function nText(n) {
     if (lang() === 'vi') return n.text;
@@ -926,7 +926,7 @@
         : pushOk ? '<p class="mx-mut mx-small">' + L('🔔 Máy này đang bật thông báo.') + ' <button class="mx-lnk" id="mxPushT">' + L('Gửi thử') + '</button> · <button class="mx-lnk" id="mxPushX">' + L('Tắt') + '</button></p>'
         : '<p class="mx-mut mx-small">' + (isNative() ? L('Bản app Android này chưa bật thông báo. Bản cập nhật sau sẽ có.') : L('Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.')) + '</p>') +
         (list.length ? list.map(function (n) {
-          var go = n.type === 'think' ? 'data-sn="people"' : n.type === 'give' || n.type === 'hat' ? (n.postId ? 'data-cho="' + n.postId + '"' : '') : n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'jr' ? 'data-jrgo="f"' : n.type === 'wm' ? 'data-go="uocmo" data-arg="' + esc(A.user().id) + '"' : n.type === 'bill' ? 'data-go="tiennha"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
+          var go = n.type === 'think' ? 'data-sn="people"' : n.type === 'give' || n.type === 'hat' ? (n.postId ? 'data-cho="' + n.postId + '"' : '') : n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'jr' ? 'data-jrgo="f"' : n.type === 'wm' ? 'data-go="uocmo" data-arg="' + esc(A.user().id) + '"' : n.type === 'fask' ? 'data-go="uocmo"' : n.type === 'fin' ? 'data-umin' : n.type === 'bill' ? 'data-go="tiennha"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
           return '<button class="mx-nt' + (n.read ? '' : ' new') + '" ' + go + '>' + (n.actor ? av(n.actor, 38) : '') + '<span><span class="mx-ni">' + (NIC[n.type] || '🔔') + '</span> ' + esc(nText(n)) + '<small>' + ago(n.createdAt) + '</small></span></button>';
         }).join('') : '<p class="mx-mut">' + L('Chưa có thông báo nào.') + '</p>');
       var pb = $('#mxPush', b); if (pb) pb.onclick = function () { enablePush(pb); };
@@ -1048,6 +1048,7 @@
     if (id && p[0] === 'quy' && window.QUY) return window.QUY.open(id);
     if (p[0] === 'nhatky') { close(); return Y.go('jr', 'f'); }
     if (p[0] === 'uocmo') { close(); return Y.go('uocmo', A.user() ? A.user().id : null); }
+    if (p[0] === 'vaonha') return window.UOCMO && window.UOCMO.joined();
     if (p[0] === 'hoadon') { close(); return Y.go('tiennha'); }
     if (/^msgs?$/.test(p[0])) return openMsgs();
     if (/^(people|capsule|suynghi)$/.test(p[0])) return open(p[0]);
@@ -1752,6 +1753,7 @@
     if (/^(cho|hanhtrinh|lo)$/.test(k) && window.CHONHAN && /^[0-9a-f-]{36}$/i.test(arg)) return window.CHONHAN.link(k, arg);
     if ((k === 'give' || k === 'need') && window.CHONHAN) return window.CHONHAN.open(k);
     if (k === 'suynghi') return window.SUYNGHI && (arg === 'hoi' ? window.SUYNGHI.ask() : window.SUYNGHI.open());
+    if (k === 'uocmo') return window.UOCMO && window.UOCMO.link(arg);
     if (k === 'hoi') return Y.go('hoi');
     if (k === 'capsule') return window.HT && window.HT.open();
     if (k === 'feed') { if (Y.view !== 'home') Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 60); }
