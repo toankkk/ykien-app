@@ -32,9 +32,9 @@
     'Sổ chung nằm trong nhóm Gia đình. Tạo nhóm, mời người nhà vào, rồi cả nhà cùng ghi.': 'The family book lives in your Family group. Create the group, invite your family, then record together.', 'Tạo nhóm Gia đình': 'Create a Family group', 'Đang nối với máy chủ…': 'Connecting to the server…', 'Chưa tải được sổ của nhà. App sẽ tự thử lại.': 'Could not load the family book yet. The app will retry by itself.', 'Mời người nhà': 'Invite family',
     'Chưa lưu được vào sổ của nhà. Bạn thử lại nhé.': 'Could not save to the family book. Please try again.', 'Đã ghi.': 'Saved.', 'Đã xóa.': 'Deleted.', 'Ghi thu chi, xem tháng này còn tiêu được bao nhiêu': 'Track spending and see what is left this month', 'Sổ chung của nhà, hóa đơn chung': 'Family book and shared bills', 'Mở': 'Open'
   };
-  function L(s, p) { var r = Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
-  function loc() { return Y.S.lang === 'vi' ? 'vi-VN' : navigator.language && navigator.language.slice(0, 2) === Y.S.lang ? navigator.language : Y.S.lang || 'en'; }
+  function loc() { return Y.S.lang === 'vi' ? 'vi-VN' : NGU.l(/^en/.test(navigator.language) ? navigator.language : 'en'); }
 
   /* ------------------------------------------------------------ nhóm chi, nhóm thu; từ khóa để tự xếp nhóm */
   var OUT = [

@@ -10,7 +10,7 @@
     'Nhà mình': 'Our house', 'Game gia&nbsp;đình đấu&nbsp;nhau': 'Family vs Family', 'Siêu vui, gắn&nbsp;kết các gia&nbsp;đình!': 'Super fun, brings families together!',
     'Đúng 5 câu, cây thêm đom&nbsp;đóm': '5 right answers bring a firefly to your tree', 'Đã chơi {x} trận, thắng {y}': 'Played {x}, won {y}', 'Đấu với 5 nhà khác': 'Against 5 other families', 'Chơi ngay': 'Play now'
   };
-  function L(s, p) { var r = Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function outer() { try { var N = window.parent !== window && window.parent.NHOM; return N && N.fromYk ? N : null; } catch (e) { return null; } }
   function fam() { var F = K.FM(); return F && F.fid ? F : null; }
   /* Tên ghi trong ngôi nhà: bỏ chữ "Gia đình" cho vừa, "Gia đình nhà Tôm" thành "Nhà Tôm" */

@@ -21,8 +21,8 @@
     'Vùng này có {n} cây.': '{n} trees around here.', 'Vùng này có 1 cây.': '1 tree around here.', '{n} cây đang tỏa sáng.': '{n} of them are shining.', 'Cây đang tỏa sáng.': 'It is shining.', '{a}, {b}.': '{a}, {b}.',
     'Cây trên trái đất': 'Your tree on the Earth', 'Chọn một vùng đất, cây của bạn sẽ mọc lên ở đó cho cả thế giới thấy.': 'Pick a piece of land and your tree will grow there for the world to see.', 'Cây của bạn đang mọc trên trái đất.': 'Your tree is growing on the Earth.', 'Chọn vùng đất': 'Pick a place', 'Xem trên trái đất': 'See it on the Earth'
   };
-  function L(s, p) { var r = Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
-  function num(n) { return Number(n).toLocaleString(Y.S.lang === 'vi' ? 'vi-VN' : 'en'); }
+  function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function num(n) { return Number(n).toLocaleString(Y.S.lang === 'vi' ? 'vi-VN' : NGU.l('en')); }
 
   /* ------------------------------------------------------------ dữ liệu */
   var D = null, at = 0, err = false, none = false, busy = false, own = null, plot = null, asked = false, tree = { k: 0, s: 0 };

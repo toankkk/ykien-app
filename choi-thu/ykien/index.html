@@ -353,8 +353,8 @@ const KEY='ykien-v1';
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const uid=()=>Math.random().toString(36).slice(2,9);
 
-/* ===== Ngôn ngữ: thêm ngôn ngữ mới = thêm một khối vào I18N + LOCALE ===== */
-const LOCALE={vi:{name:'Tiếng Việt',loc:'vi-VN',cur:'VND',rate:1},en:{name:'English',loc:'en-US',cur:'USD',rate:1/25000}};
+/* ===== Ngôn ngữ: ở đây chỉ viết tiếng Việt và tiếng Anh; các thứ tiếng khác dịch từ câu tiếng Anh, xem ngon-ngu.js ===== */
+const LOCALE={vi:{name:'Tiếng Việt',loc:'vi-VN',cur:'VND',rate:1},en:{name:'English',loc:NGU.l('en-US'),cur:'USD',rate:1/25000}};
 const I18N={
 vi:{nav_home:'Khảo sát',nav_quick:'Hỏi gấp',nav_create:'Tạo',nav_rewards:'Đổi quà',nav_me:'Tôi',pts:'điểm',
 hero_t:'Trả lời khảo sát, tích điểm đổi quà',hero_s:'Mỗi câu trả lời thật giúp một thương hiệu, một tiệm nhỏ hay một người bạn quyết định đúng hơn.',
@@ -485,8 +485,8 @@ welcome:'Welcome bonus',h_survey:'Answered: {x}',h_vote:'Quick-ask vote',h_redee
 };
 
 let S,view='home',arg=null;
-const t=(k,v={})=>{let s=(I18N[S.lang]||I18N.vi)[k]??I18N.vi[k]??k;if(typeof s!=='string')return s;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
-const L=x=>x&&typeof x==='object'&&!Array.isArray(x)?(x[S.lang]??x.vi??x.en):x;
+const t=(k,v={})=>{let s=(I18N[S.lang]||I18N.vi)[k]??I18N.vi[k]??k;if(typeof s!=='string')return S.lang==='en'&&Array.isArray(s)?s.map(NGU.x):s;if(S.lang==='en')s=NGU.x(s);for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const L=x=>x&&typeof x==='object'&&!Array.isArray(x)?(S.lang==='en'&&x.en!==x.vi?NGU.x(x.en??x.vi):x[S.lang]??x.vi??x.en):x;
 const money=v=>{const c=LOCALE[S.lang]||LOCALE.vi;return new Intl.NumberFormat(c.loc,{style:'currency',currency:c.cur,maximumFractionDigits:c.cur==='VND'?0:2}).format(v*c.rate)};
 const num=v=>new Intl.NumberFormat((LOCALE[S.lang]||LOCALE.vi).loc).format(v);
 
@@ -964,7 +964,7 @@ const weekPts=()=>S.hist.filter(h=>h.p>0&&!h.w&&L(h.x)!==t('welcome')&&Date.now(
 const allFriends=()=>[...new Set(S.social.groups.flatMap(g=>g.members.map(L)))];
 function groupProgress(n){S.social.groups.forEach(g=>{if(g.ch.ok)return;g.ch.done=Math.min(g.ch.goal,g.ch.done+n);if(g.ch.done>=g.ch.goal){g.ch.ok=1;addPts(200,{vi:I18N.vi.h_ch,en:I18N.en.h_ch});toast(t('gr_ch_ok')+' +200')}})}
 const shareUrl=id=>liveLink('p',id);
-function shareSheet(id){const p=S.polls.find(x=>x.id===id);const u=shareUrl(id);const txt=(S.lang==='vi'?'Giúp mình chọn đồ với! ':'Help me pick an outfit! ')+u;shTxt=txt;
+function shareSheet(id){const p=S.polls.find(x=>x.id===id);const u=shareUrl(id);const txt=(S.lang==='vi'?'Giúp mình chọn đồ với! ':NGU.x('Help me pick an outfit! '))+u;shTxt=txt;
  modal(`<!--PU-05--><h2 style="margin-top:0">${t('sh_t')}</h2><p class="mut">${t('sh_s')}</p><div class="code" style="font-size:15px" id="code">${esc(u)}</div>
  <div class="row" style="grid-template-columns:repeat(3,minmax(0,1fr))"><a class="btn" style="background:#25d366;text-align:center;text-decoration:none;display:grid;place-items:center" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn" style="background:#0068ff" data-appsh="zalo">Zalo</button><button class="btn" style="background:#a033ff" data-appsh="messenger">Messenger</button></div>
  <button class="btn sec" style="margin-top:8px" data-copy>${t('sh_copy')}</button><button class="btn ink" style="margin-top:8px" data-guest="${id}">${t('sh_preview')}</button><p class="note">${t('sh_note')}</p><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
@@ -978,7 +978,7 @@ V.friends=()=>{const so=S.social,done=so.last===today(),dq=dqToday(),myDq=so.dq[
  <div class="qb"><input type="text" id="grname" placeholder="${esc(t('gr_name_ph'))}" maxlength="40"><p class="mut" style="margin:8px 0 4px">${t('gr_pick')}</p><div style="display:flex;flex-wrap:wrap;gap:6px">${so.friends.map(n=>`<label class="cat" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-gm value="${esc(n)}" style="accent-color:var(--co)">${esc(n)}</label>`).join('')}</div><button class="btn sm" style="margin-top:10px" data-grnew>${t('gr_new')}</button></div>
  <h2>${t('fs_t')}</h2><input type="text" id="fsearch" placeholder="${esc(t('fs_ph'))}" value="${esc(fq)}" autocomplete="off"><div id="fres">${fresHtml()}</div>
  <h2>${t('qz_t')}</h2><div class="box"><p class="mut" style="margin-top:0">${t('qz_s')}</p><div class="cats" style="flex-wrap:wrap">${allFriends().map(n=>`<button class="cat" data-qzf="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>
- <h2>${t('ref_t')}</h2><button class="btn" data-mx="refer">🌱 ${S.lang==='vi'?'Mời bạn mới, nhận Hạt':'Invite new friends, get Seeds'}</button>
+ <h2>${t('ref_t')}</h2><button class="btn" data-mx="refer">🌱 ${S.lang==='vi'?'Mời bạn mới, nhận Hạt':NGU.x('Invite new friends, get Seeds')}</button>
  <h2>${t('lb_t')} · ${esc(city.n)}</h2>${lb(cityRows)}`};
 const fmtDate=()=>new Date().toLocaleDateString((LOCALE[S.lang]||LOCALE.vi).loc,{day:'2-digit',month:'2-digit',year:'numeric'});
 const SEASON=()=>{const m=new Date().getMonth();return m===11||m<2?'winter':m<5?'spring':m<8?'summer':'autumn'};
@@ -1126,7 +1126,7 @@ V.qask=()=>{if(!qk)qk=newQk('public');const d=qk,so=S.social;const sg=suggest(TP
  ${sg.items.length?`<label class="l">${esc(t(TPL[d.tpl].k==='drink'?'ask_drinks':'ask_season',{x:L(SEA_N[SEASON()])}))}</label><div>${sg.items.map(chip).join('')}</div><label class="l">${esc(t('ask_near',{x:cityOf(S.user.city).n}))}</label><div>${sg.places.map(chip).join('')}</div>`:''}
  <label class="l" for="qkadd">${t('ask_add')}</label><div style="display:flex;gap:8px"><input type="text" id="qkadd" maxlength="60" style="flex:1"><button class="btn sec sm" data-qkadd style="flex:none;width:auto">+</button><button class="btn sec sm" data-qkyn style="flex:none;width:auto;white-space:nowrap;padding:8px 10px">${t('qk_yn')}</button></div>
  <div class="box"><b>${t('ask_opts')} (${d.opts.length})</b>${d.opts.map((o,i)=>`<div class="hist" style="align-items:center"><span>${esc(o)}</span><button class="btn sec sm" data-qkrm="${i}" aria-label="${t('remove')}">×</button></div>`).join('')||`<p class="mut">${t('ask_pick')}</p>`}</div>
- ${d.mode==='public'?`<label class="l">${t('qk_dur')}</label><div class="cats">${[[15,'15 '+(S.lang==='vi'?'phút':'min')],[60,'1 '+(S.lang==='vi'?'giờ':'h')],[1440,'24 '+(S.lang==='vi'?'giờ':'h')]].map(([v,l])=>`<button class="cat ${d.dur===v?'on':''}" data-qkdur="${v}">${l}</button>`).join('')}</div>
+ ${d.mode==='public'?`<label class="l">${t('qk_dur')}</label><div class="cats">${[[15,'15 '+(S.lang==='vi'?'phút':NGU.x('min'))],[60,'1 '+(S.lang==='vi'?'giờ':NGU.x('h'))],[1440,'24 '+(S.lang==='vi'?'giờ':NGU.x('h'))]].map(([v,l])=>`<button class="cat ${d.dur===v?'on':''}" data-qkdur="${v}">${l}</button>`).join('')}</div>
   <label class="opt" style="margin-top:12px"><input type="checkbox" id="qkanon" ${d.anon?'checked':''}>${t('qk_anon')}</label><p class="note">${t('qk_pub_note')}</p>`
  :`${so.groups.length?`<label class="l">${t('qk_groups')}</label><div style="display:flex;flex-wrap:wrap;gap:6px">${so.groups.map(g=>`<label class="cat" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" class="qkg" value="${g.id}" ${d.groups.includes(g.id)?'checked':''} style="accent-color:var(--co)">${esc(L(g.name))}</label>`).join('')}</div>`:''}
   ${so.friends.length?`<label class="l">${t('qk_friends')}</label><div style="display:flex;flex-wrap:wrap;gap:6px">${so.friends.map(n=>`<label class="cat" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" class="qkf" value="${esc(n)}" ${d.friends.includes(n)?'checked':''} style="accent-color:var(--co)">${esc(n)}</label>`).join('')}</div>`:''}
@@ -1519,7 +1519,7 @@ function spPaint(cv,o){const x=cv.getContext('2d'),W=cv.width,H=cv.height,f=sp.f
  const hat=has('hat');if(hat){x.globalAlpha=a;x.fillStyle=hat.hex;x.beginPath();x.ellipse(X(.5),Y(.085),W*.085*sc,H*.045*sc,0,Math.PI,0);x.fill();x.fillRect(X(.4),Y(.08),W*.2*sc,H*.012*sc)}
  const bag=has('bag');if(bag){x.globalAlpha=a;x.strokeStyle=bag.hex;x.lineWidth=3;x.beginPath();x.moveTo(X(.42),Y(.19));x.lineTo(X(.74),Y(.47));x.stroke();x.fillStyle=bag.hex;x.beginPath();x.roundRect?x.roundRect(X(.7),Y(.45),W*.13*sc,H*.09*sc,8):x.rect(X(.7),Y(.45),W*.13*sc,H*.09*sc);x.fill()}
  const acc=has('acc');if(acc){x.globalAlpha=a;x.fillStyle=acc.hex;[.46,.54].forEach(px=>{x.beginPath();x.ellipse(X(px),Y(.11),W*.03*sc,H*.012*sc,0,0,7);x.fill()});x.fillRect(X(.47),Y(.108),W*.06*sc,2)}
- x.globalAlpha=1;x.font='600 12px "Be Vietnam Pro",sans-serif';x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,H-22,W,22);x.fillStyle='#fff';x.fillText((S.lang==='vi'?'Mô phỏng · ':'Preview · ')+'Zoyume',8,H-7)}
+ x.globalAlpha=1;x.font='600 12px "Be Vietnam Pro",sans-serif';x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,H-22,W,22);x.fillStyle='#fff';x.fillText((S.lang==='vi'?'Mô phỏng · ':NGU.x('Preview · '))+'Zoyume',8,H-7)}
 function spDraw(){const cv=$('#spcv');if(cv&&sp&&sp.res)spPaint(cv,sp.res[sp.pick])}
 function spPhoto(file){const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const sc=Math.min(1,720/img.height);const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
  sp.photo=c.toDataURL('image/jpeg',.85);spImg=new Image();spImg.onload=()=>spDraw();spImg.src=sp.photo;sp.ai=null;render()};img.src=u}
@@ -1833,7 +1833,7 @@ V.tres=()=>{const it=TS().items.find(x=>x.id===arg);if(!it)return V.teach();cons
  <p class="note">${t('tc_how')}</p>`};
 
 function tcCsv(id){const it=TS().items.find(x=>x.id===id);if(!it)return;const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const head=['#',S.lang==='vi'?'Họ tên':'Name',t('tc_cls'),S.lang==='vi'?'Điểm':'Score',S.lang==='vi'?'Số câu đúng':'Correct',S.lang==='vi'?'Thời gian nộp':'Submitted',...it.qs.map((_,i)=>t('tc_q',{n:i+1})),S.lang==='vi'?'Lời nhắn':'Note'];
+ const head=['#',S.lang==='vi'?'Họ tên':NGU.x('Name'),t('tc_cls'),S.lang==='vi'?'Điểm':NGU.x('Score'),S.lang==='vi'?'Số câu đúng':NGU.x('Correct'),S.lang==='vi'?'Thời gian nộp':NGU.x('Submitted'),...it.qs.map((_,i)=>t('tc_q',{n:i+1})),S.lang==='vi'?'Lời nhắn':NGU.x('Note')];
  const lines=[head.map(q).join(',')].concat(it.subs.map((s,k)=>{const r=tcScore(it,s.ans);return [k+1,s.n,s.c||it.cls,r.sc??'',r.g?r.ok+'/'+r.g:'',tcDate(s.t),...it.qs.map((x,i)=>x.k==='text'?s.ans[i]||'':x.o[s.ans[i]]??''),s.cmt||''].map(q).join(',')}));
  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});const name=('bang-diem-'+(it.cls||'lop')+'-'+it.ti).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^\w-]+/g,'-').slice(0,60)+'.csv';
  (async()=>{try{const dl=dlP?await Promise.race([dlP,new Promise(r=>setTimeout(()=>r(null),1500))]):null;if(dl){await dl.save({filename:name,data:new File([blob],name,{type:'text/csv'})});toast(t('tc_csv_ok'));return}}catch(e){}
@@ -1966,7 +1966,7 @@ function tcRentSeed(){const R=S.rent;if(R.items.some(x=>x.id==='rs1'))return;con
  it('rs4','Trang phục dân tộc biểu diễn','Traditional ethnic stage costume','Cô Hạnh',60000,200000,2.6,'#9c6ade','7-12','Váy, khăn, vòng cổ. Hợp tiết mục văn nghệ, hội diễn.','Skirt, scarf, necklace. Great for school performances.'),
  it('rs5','Vest học sinh, nơ cổ (lễ tốt nghiệp)','Kids suit and bow tie (graduation)','Bố bé Kem',50000,200000,3.1,'#264653','10-14','Dùng cho lễ ra trường, chụp kỷ yếu.','For graduation and yearbook photos.'));save()}
 function pqSeed(){S.qa=S.qa||[];if(S.qa.some(x=>x.pq))return;const now=Date.now(),m=60e3,P=t('pq_tpl');
- [['Mẹ bé Na',0,[9,14,3]],['Bố bé Bin',1,[6,11,4,5]],['Mẹ bé Sóc',4,[12,3,2]]].forEach(([w,i,c],k)=>S.qa.push({id:'pq'+k+uid(),pq:1,owner:w,mode:'friends',q:P[i][0],opts:P[i][1].slice(),c,my:null,cm:k===0?[{n:'Mẹ bé Cốm',x:S.lang==='vi'?'Cô chủ nhiệm có gửi danh sách rồi đó ạ':'The teacher already shared a list'}]:[],created:now-(k+1)*40*m,end:now+(24-k)*3600e3,link:0}));save()}
+ [['Mẹ bé Na',0,[9,14,3]],['Bố bé Bin',1,[6,11,4,5]],['Mẹ bé Sóc',4,[12,3,2]]].forEach(([w,i,c],k)=>S.qa.push({id:'pq'+k+uid(),pq:1,owner:w,mode:'friends',q:P[i][0],opts:P[i][1].slice(),c,my:null,cm:k===0?[{n:'Mẹ bé Cốm',x:S.lang==='vi'?'Cô chủ nhiệm có gửi danh sách rồi đó ạ':NGU.x('The teacher already shared a list')}]:[],created:now-(k+1)*40*m,end:now+(24-k)*3600e3,link:0}));save()}
 V.tpar=()=>{pqSeed();tcRentSeed();const qs=S.qa.filter(x=>x.pq||x.pqMine);
  return `<h1>👪 ${t('pq')}</h1><p class="mut">${t('pq_s')}</p><button class="qkhero" data-tcpq=""><span class="z">⚡</span><span><b>${t('pq_ask')}</b><small>${t('qk_fr_s')}</small></span></button>
  <h2>${t('pq_sug')}</h2><div class="cats" style="flex-wrap:wrap;gap:6px">${t('pq_tpl').map((x,i)=>`<button class="cat" data-tcpq="${i}">${esc(x[0])}</button>`).join('')}</div>
@@ -3075,7 +3075,7 @@ function clRT(tm,B,reg){if(!tm)return '';reg=reg||clReg();const c=CL();let pre='
 const clTerm=(k,reg)=>{if(!k)return '';const v=clRT(k.t,k.B,reg);return S.lang==='vi'?v:v+' ('+clEn(k.t.replace('*',''))+')'};
 const clRegBar=()=>`<div class="clsx" style="margin:8px 0">${['bac','trung','nam'].map(r=>`<button class="${clReg()===r?'on m':''}" data-clreg="${r}">${t('cn_reg_'+r)}</button>`).join('')}</div>`;
 function clKin(c,A,B){const r=clKin0(c,A,B);if(r){r.A=A;r.B=B}return r}
-function clKin0(c,A,B){if(!A||!B)return null;if(A.id===B.id)return {t:S.lang==='vi'?'chính mình':'self'};
+function clKin0(c,A,B){if(!A||!B)return null;if(A.id===B.id)return {t:S.lang==='vi'?'chính mình':NGU.x('self')};
  const a=clAnchor(c,A),b=clAnchor(c,B),Bsp=B!==b,fB=B.g==='f';
  if(a===b){if(B===b)return {t:fB?'vợ':'chồng',same:1};if(A===a)return {t:fB?'vợ':'chồng',same:1};return {t:(B.wo||1)<(A.wo||1)?'chị':'em',same:1}}
  const ca=clAnc(c,a),cb=clAnc(c,b);let i=-1,j=-1;for(let x=0;x<ca.length;x++){const y=cb.indexOf(ca[x]);if(y>=0){i=x;j=y;break}}
@@ -3095,7 +3095,7 @@ function clKin0(c,A,B){if(!A||!B)return null;if(A.id===B.id)return {t:S.lang==='
 /* Đường nối giữa 2 người (qua tổ tiên chung), và nhãn thông gia: bố chồng, mẹ vợ… */
 function clPath(c,k){if(!k||!k.lca||!k.A||!k.B)return '';const a=clAnchor(c,k.A),b=clAnchor(c,k.B),ca=clAnc(c,a).slice(0,(k.i||0)+1),cb=clAnc(c,b).slice(0,(k.j||0)).reverse();
  const nm=p=>esc(clShort(p.n));return (k.A!==a?nm(k.A)+' ⚭ ':'')+ca.concat(cb).map(nm).join(' → ')+(k.B!==b?' ⚭ '+nm(k.B):'')}
-function clInlaw(c,k){if(!k||!k.A||!k.B||k.same)return '';const a=clAnchor(c,k.A);if(k.A===a||k.j!==0||k.i!==1)return '';return t('cn_inlaw',{x:clRT(k.t,k.B)+' '+(k.A.g==='f'?(S.lang==='vi'?'chồng':'(husband’s side)'):(S.lang==='vi'?'vợ':'(wife’s side)'))})}
+function clInlaw(c,k){if(!k||!k.A||!k.B||k.same)return '';const a=clAnchor(c,k.A);if(k.A===a||k.j!==0||k.i!==1)return '';return t('cn_inlaw',{x:clRT(k.t,k.B)+' '+(k.A.g==='f'?(S.lang==='vi'?'chồng':NGU.x('(husband’s side)')):(S.lang==='vi'?'vợ':NGU.x('(wife’s side)')))})}
 /* Chi / cành: con của gốc (chi), cháu của gốc (cành) */
 function clChi(c,p){const ch=clAnc(c,clAnchor(c,p)).reverse();return {chi:ch[1]||null,canh:ch[2]||null}}
 /* ---- Lưu & đồng bộ ---- */
@@ -3415,7 +3415,7 @@ function clArPop(aid,bid,now){const c=CL(),A=clP(c,aid),B=clP(c,bid);if(!c||!A||
 function clEdge(r,tx,ty){const cx=r.x+r.w/2,cy=r.y+r.h/2,dx=tx-cx,dy=ty-cy;if(!dx&&!dy)return [cx,cy];const s=Math.min(Math.abs((r.w/2+6)/(dx||1e-9)),Math.abs((r.h/2+6)/(dy||1e-9)));return [cx+dx*s,cy+dy*s]}
 function clCurve(x1,y1,x2,y2){const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,o=Math.min(60,L*.18);return {d:`M${x1},${y1} Q${mx-dy/L*o},${my+dx/L*o} ${x2},${y2}`,lx:mx-dy/L*o/2,ly:my+dx/L*o/2}}
 const clArSvgD=(d,w,h)=>`<svg class="clarp" width="${w}" height="${h}"><defs><marker id="clah2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="#e0a100"/></marker></defs><path d="${d}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".8"/><path d="${d}" fill="none" stroke="#e0a100" stroke-width="6" stroke-linecap="round" stroke-dasharray="14 9" marker-end="url(#clah2)"/></svg>`;
-function clArLab(c,A,B){const k=clKin(c,A,B),k2=clKin(c,B,A);return k&&k.t?`${esc(clRT(k.t,B))}${k2&&k2.t?`<small>${S.lang==='vi'?'xưng':'self:'} ${esc(clRT(k2.t,A))}</small>`:''}`:'?'}
+function clArLab(c,A,B){const k=clKin(c,A,B),k2=clKin(c,B,A);return k&&k.t?`${esc(clRT(k.t,B))}${k2&&k2.t?`<small>${S.lang==='vi'?'xưng':NGU.x('self:')} ${esc(clRT(k2.t,A))}</small>`:''}`:'?'}
 function clArDraw(){const w=$('#clwrap');if(!w)return;w.querySelectorAll('.clarp,.cllab').forEach(x=>x.remove());w.querySelectorAll('.arA,.arB').forEach(x=>x.classList.remove('arA','arB'));
  if(clArPick){const p=w.querySelector(`.clb[data-pid="${clArPick}"]`);if(p)p.classList.add('arA')}
  const c=CL();if(!c||!clArLast)return;const [a,b]=clArLast,ea=w.querySelector(`.clb[data-pid="${a}"]`),eb=w.querySelector(`.clb[data-pid="${b}"]`),A=clP(c,a),B=clP(c,b);if(!ea||!eb||!A||!B)return;
@@ -3725,7 +3725,7 @@ V.pf=()=>{if(!CLOUD.on)pfSeedCons();const p=PF(),cons=(p.cons||[]).slice().sort(
  <h2>${t('pf_cons')}</h2><p class="mut" style="margin-top:-6px">${t('pf_cons_s')}</p>
  ${cons.length?cons.map(c=>`<div class="pfc">${t('pf_'+c.k+'_i')} <b>${t('pf_'+c.k)}:</b> ${esc(c.x)}<br><small>${t('pf_c_from',{x:esc(c.n)})} · ${c.ok===1?t('pf_shown'):c.ok===-1?t('pf_hid'):t('pf_wait')}</small>
   <div class="row"><button class="btn sm ${c.ok===1?'':'sec'}" data-pfcok="${c.id}|1">${t('pf_ok')}</button><button class="btn sm sec" data-pfcok="${c.id}|-1">${t('pf_no')}</button></div></div>`).join(''):`<p class="mut">${t('pf_cons_none')}</p>`}
- <button class="btn sec" style="margin-top:14px" data-pfme>👀 ${S.lang==='vi'?'Xem hồ sơ như người thân thấy':'Preview as family sees it'}</button>`};
+ <button class="btn sec" style="margin-top:14px" data-pfme>👀 ${S.lang==='vi'?'Xem hồ sơ như người thân thấy':NGU.x('Preview as family sees it')}</button>`};
 function pfSaveForm(){const p=PF();PFK.forEach(k=>{const el=$('#pf_'+k);if(el)p[k]=el.value.trim().slice(0,160)})}
 /* Lời góp của bạn bè gửi cho tôi (máy chủ) */
 function pfWatchCons(){if(!CLOUD.on||CLOUD.w.pfc)return;CLOUD.w.pfc=CLOUD.be.watch('pfc',list=>{const p=PF();list.forEach(x=>{if(!x.k||!x.x)return;const id='c_'+x._id,o=p.cons.find(c=>c.id===id);
@@ -3991,7 +3991,7 @@ V.bf=()=>{const B=BF(),L_=B.list,c=[1,2,3].map(r=>L_.filter(f=>f.ring===r).lengt
   const d=bfDays(f);if(f.ring<3&&(d===null||d>30))care.push({o:100+(d||999),h:`<span>${d===null?t('bf_never',{x:`<b>${esc(f.n)}</b>`}):t('bf_long',{x:`<b>${esc(f.n)}</b>`,n:d})}</span><button class="btn sm sec" style="width:auto" data-bfhi="${f.id}">${t('bf_hi')}</button>`})});
  care.sort((a,b)=>a.o-b.o);const grps=[...new Set(L_.map(f=>f.grp).filter(Boolean))];
  return `<h1>💛 ${t('bf')}</h1><p class="mut" style="margin:0">${t('bf_cnt',{a:c[0],b:c[1],c:c[2],m})}</p>
- ${L_.length?bfMap():`<p class="mut">${t('bf_none')}</p>`}${grps.length?`<div class="bfleg">${grps.map(g=>`<span><i style="background:${bfCol(g)}"></i>${esc(g)}</span>`).join('')}<span>⏳ &gt; 30 ${S.lang==='vi'?'ngày':'days'}</span><span>💛 ${S.lang==='vi'?'hai chiều':'mutual'}</span></div>`:''}
+ ${L_.length?bfMap():`<p class="mut">${t('bf_none')}</p>`}${grps.length?`<div class="bfleg">${grps.map(g=>`<span><i style="background:${bfCol(g)}"></i>${esc(g)}</span>`).join('')}<span>⏳ &gt; 30 ${S.lang==='vi'?'ngày':NGU.x('days')}</span><span>💛 ${S.lang==='vi'?'hai chiều':NGU.x('mutual')}</span></div>`:''}
  <p class="note" style="font-size:13px">${t('bf_priv')} <button class="lnk" style="font-size:13px" data-bfwhy>${t('bf_why')}</button></p>
  <div class="row"><button class="btn" data-bfadd>${t('bf_add')}</button><button class="btn sec" data-bfinv="">${t('bf_inv')}</button></div>
  <h2>💗 ${t('bf_care')}</h2>${care.length?care.slice(0,8).map(x=>`<div class="bfcare">${x.h}</div>`).join(''):`<p class="mut">${t('bf_care_none')}</p>`}`};
@@ -4009,7 +4009,7 @@ V.bfp=()=>{const f=bfF(arg);if(!f)return V.bf();const d=bfDays(f),pf={...(f.pf||
  <div class="bfcare" style="margin-top:12px"><span>${f.last?t('bf_last',{x:d?t('bf_days',{n:d}):t('bf_today')}):t('bf_last_never')}</span><button class="btn sm" style="width:auto" data-bfhi="${f.id}">${t('bf_hi')}</button></div>
  ${tel?`<div class="row"><a class="btn sec" style="text-decoration:none;display:grid;place-items:center" href="tel:${esc(tel)}">${t('cn_callb')}</a><a class="btn sec" style="text-decoration:none;display:grid;place-items:center" href="https://zalo.me/${esc(tel.replace(/^\+84/,'0'))}" target="_blank" rel="noopener">${t('cn_zalo')}</a></div>`:''}
  <h3>📸 ${t('bf_mem')}</h3><div class="fmf"><textarea id="bfmx" rows="2" maxlength="500" placeholder="${esc(t('bf_mem_ph'))}"></textarea>
- <div class="row" style="margin-top:6px"><label class="btn sec" style="display:grid;place-items:center;margin:0">📷 ${S.lang==='vi'?'Ảnh':'Photo'}<input type="file" id="bfmf" accept="image/*" style="display:none"></label><button class="btn" data-bfmem="${f.id}">${t('bf_mem_add')}</button></div><div id="bfmp"></div></div>
+ <div class="row" style="margin-top:6px"><label class="btn sec" style="display:grid;place-items:center;margin:0">📷 ${S.lang==='vi'?'Ảnh':NGU.x('Photo')}<input type="file" id="bfmf" accept="image/*" style="display:none"></label><button class="btn" data-bfmem="${f.id}">${t('bf_mem_add')}</button></div><div id="bfmp"></div></div>
  ${(f.mem||[]).length?f.mem.slice().sort((a,b)=>b.at-a.at).map(m=>`<div class="bfmem"><p>${esc(m.x)}</p>${m.img?`<img src="${m.img}" alt="">`:''}<small>${new Date(m.at).toLocaleDateString(LOCALE[S.lang].loc)} · <button class="lnk" style="font-size:12px" data-bfmrm="${f.id}|${m.id}">${t('cn_ev_rm')}</button></small></div>`).join(''):`<p class="mut">${t('bf_mem_none')}</p>`}
  <div class="row" style="margin-top:14px"><button class="btn sec" data-bfedit="${f.id}">${t('bf_edit')}</button><button class="btn sec" style="color:var(--ret)" data-bfdel="${f.id}">${bfDelQ===f.id?t('bf_del_q'):t('bf_del')}</button></div>`};
 let bfDelQ=null,bfImg=null;
@@ -4380,7 +4380,7 @@ window.addEventListener('pagehide',()=>{if(VCA.on&&!VCA.mock&&CLOUD.on)CLOUD.be.
 /* --- Phòng mô phỏng (chưa có máy chủ): người thân giả lập là hình vẽ chuyển động, để xem thử cách dùng --- */
 const VC_FTZ=['Asia/Tokyo','Europe/Berlin','Asia/Ho_Chi_Minh','America/Los_Angeles'];
 function vcMockStart(x){let ppl=[];
- if(x.k==='f'){const F=FM(),par=fParN();if(x.role!=='parent')ppl.push({n:par,role:'parent',tz:fTZ()});fKids().filter(n=>n!==x.me).slice(0,2).forEach((n,i)=>ppl.push({n,tz:VC_FTZ[i]}));if(!ppl.length||ppl.length<2&&x.role==='parent')ppl.push({n:S.lang==='vi'?'Anh Hai':'Big brother',tz:VC_FTZ[0]})}
+ if(x.k==='f'){const F=FM(),par=fParN();if(x.role!=='parent')ppl.push({n:par,role:'parent',tz:fTZ()});fKids().filter(n=>n!==x.me).slice(0,2).forEach((n,i)=>ppl.push({n,tz:VC_FTZ[i]}));if(!ppl.length||ppl.length<2&&x.role==='parent')ppl.push({n:S.lang==='vi'?'Anh Hai':NGU.x('Big brother'),tz:VC_FTZ[0]})}
  else{const c=CL(),me=clP(c,c.myPid);ppl=c.ps.filter(p=>!p.dead&&p!==me&&p.n).map(p=>({p,k:me?clKin(c,me,p):null})).sort((a,b)=>((a.k&&a.k.t)?0:1)-((b.k&&b.k.t)?0:1)).slice(0,3).map((o,i)=>({n:o.p.n,pid:o.p.id,tz:VC_FTZ[i]}))}
  VCA.fake=ppl.slice(0,3).map((p,i)=>{const cv=document.createElement('canvas');cv.width=320;cv.height=240;const col=['#3b5bdb','#c2255c','#2b8a3e','#e8590c'][i%4];
   const f={id:'mock'+i,...p,cam:true,mic:true,cv,ph:Math.random()*6};const draw=()=>{const g=cv.getContext('2d'),tm=Date.now()/1000+f.ph,talk=VCA.talk[f.id];g.fillStyle=col;g.fillRect(0,0,320,240);
@@ -4518,7 +4518,7 @@ function vcBox(k){const x=vcCtx(k);if(!x)return '';const live=vcLive(x),so=vcSoo
 /* --- Bấm nút --- */
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-vcjoin],[data-vcring],[data-vcringp],[data-vcmic],[data-vccam],[data-vcflip],[data-vcsave],[data-vcshow],[data-vcshowk],[data-vcshowp],[data-vcpic],[data-vcq],[data-vcunshow],[data-vcsnap],[data-vcsnapsave],[data-vcrec],[data-vcleave],[data-vcbell],[data-vcpty],[data-vcpq],[data-vcpadd],[data-vcprm]');if(!el)return;const d=el.dataset;
  if(d.vcjoin){closeModal();vcJoin(d.vcjoin);return}
- if(d.vcring){const k=d.vcring;vcJoin('f',{to:k,lab:k==='p'?fParN():(S.lang==='vi'?'các con':'the kids')});return}
+ if(d.vcring){const k=d.vcring;vcJoin('f',{to:k,lab:k==='p'?fParN():(S.lang==='vi'?'các con':NGU.x('the kids'))});return}
  if(d.vcringp){const c=CL(),p=clP(c,d.vcringp);if(!p)return;if(c.cl===2&&!(c.mem||[]).some(m=>m.pid===p.id)){toast(t('vc_not_mem',{x:p.n}));return}vcJoin('c',{to:p.id,lab:p.n});return}
  if(!VCA.on&&!d.vcpty&&!d.vcpq&&!('vcpadd' in d)&&d.vcprm==null)return;
  if('vcmic' in d){VCA.mic=!VCA.mic;vcTracks();return}
@@ -4896,7 +4896,7 @@ const WD=[['family_trip','✈️','Cả nhà đi du lịch nước ngoài','A fa
  ['fin_free','💰','Tự do tài chính','Financial freedom',/tiết kiệm|để dành|tài chính|tiền|saving|money|financ/i],['health_run','🏃','Khỏe mạnh, chạy được marathon','Fit enough to run a marathon',/chạy|marathon|tập|gym|thể dục|run|fit/i],
  ['clan_hall','🏮','Xây lại nhà thờ họ, giữ gia phả','Rebuild the ancestral hall, keep the family record',/nhà thờ họ|gia phả|dòng họ|ancestral|clan/i],['happy_family','👪','Một gia đình yêu thương, hòa thuận','A loving, peaceful family',/gia đình|yêu thương|hòa thuận|hạnh phúc|family|loving/i],
  ['homeland','🌾','Góp sức xây dựng quê hương','Help build up my hometown',/quê|làng|xã|hometown|village/i],['peace','🕊️','Thế giới hòa bình, bớt khổ đau','A peaceful world with less suffering',/hòa bình|nhân ái|khổ|peace|kind/i],['other','✨','Ước mơ khác','Another dream',/$^/]];
-const wdN=k=>{const w=WD.find(x=>x[0]===k)||WD[WD.length-1];return w[1]+' '+(S.lang==='vi'?w[2]:w[3])};
+const wdN=k=>{const w=WD.find(x=>x[0]===k)||WD[WD.length-1];return w[1]+' '+(S.lang==='vi'?w[2]:NGU.x(w[3]))};
 const wdGuess=tx=>(WD.find(w=>w[4].test(tx||''))||WD[WD.length-1])[0];
 const wdH=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const wdMine=()=>DRA().filter(x=>x.wd);
@@ -5522,7 +5522,7 @@ const gvOn=c=>!gvBy&&gvAct(c).length>0;
 const gvCan=(c,br)=>gvMine(c).some(k=>!k.br||k.br===br);
 const gvMain=c=>gvMine(c).some(k=>!k.br);
 function gvBr(c,p){const r=p&&(clP(c,p.id)||(p.pa&&clP(c,p.pa))||(p.sp&&clP(c,p.sp)));if(!r)return '';const ch=clChi(c,r);return ch.chi?ch.chi.id:''}
-function gvNm(c,pid,n){const p=clP(c,pid),me=clP(c,c.myPid);if(p&&me&&me!==p){const k=clKin(c,me,p);if(k&&k.t&&!k.same)return clRT(k.t,p)+' '+clShort(p.n)}if(p&&me===p)return S.lang==='vi'?'bạn':'you';return n||(p&&p.n)||'?'}
+function gvNm(c,pid,n){const p=clP(c,pid),me=clP(c,c.myPid);if(p&&me&&me!==p){const k=clKin(c,me,p);if(k&&k.t&&!k.same)return clRT(k.t,p)+' '+clShort(p.n)}if(p&&me===p)return S.lang==='vi'?'bạn':NGU.x('you');return n||(p&&p.n)||'?'}
 const gvScope=(c,br)=>{const p=br&&clP(c,br);return p?t('gv_chi',{x:clShort(p.n)}):t('gv_all')};
 function gvMyName(c){const p=clP(c,c.myPid);return (p&&p.n)||c.me||S.user.name||'?'}
 function gvAgo(ms){const d=Math.floor((Date.now()-ms)/GV_D);return d<1?t('gv_ago0'):d<60?t('gv_agod',{n:d}):d<730?t('gv_agom',{n:Math.floor(d/30)}):t('gv_agoy',{n:Math.floor(d/365)})}
@@ -5773,12 +5773,12 @@ function gvDemoGov(c){const by=n=>c.ps.find(p=>p.n===n);const an=by('Nguyễn V�
  c.log=[L(0.04,khoa.n,'ask',t('gv_d_edit',{x:hang.n,f:t('gv_f_by')})),L(0.2,ha.n,'ask',t('gv_d_edit',{x:cuc.n,f:t('gv_f_addr')})),L(1,nam.n,'ask',t('gv_d_edit',{x:lan.n,f:t('gv_f_addr')+', '+t('gv_f_ph')})),L(2,ngoc.n,'ask',t('gv_d_add',{x:'Lê Bảo Châu',r:t('gv_rel_ch',{x:ngoc.n})})),
   L(9,an.n,'ok',t('gv_l_ok',{x:'Nguyễn Đức Huy',d:t('gv_d_add',{x:'Nguyễn Gia Bảo',r:t('gv_rel_ch',{x:'Nguyễn Đức Huy'})})})),L(30,an.n,'keep',t('gv_l_succ_ok',{x:minh.n})),L(120,an.n,'vf',t('gv_l_vf')),L(1300,quang.n,'keep',t('gv_l_acc',{x:quang.n})),L(2100,an.n,'el',t('gv_l_el_win',{x:an.n,k:18,n:23}))]}
 function gvDemoMore(c){const s=CLS(),by=n=>c.ps.find(p=>p.n===n),quang=by('Nguyễn Đức Quang'),ha=by('Mai Thị Hà'),khoa=by('Nguyễn Đức Khoa'),dp=by('Nguyễn Ngọc Diệp'),ce=by('Nguyễn Văn Chế'),mo=by('Trần Thị Mơ'),bao=by('Nguyễn Văn Bảo'),cuc=by('Phạm Thị Cúc');if(!quang||!ha)return;
- const m=clNew({name:S.lang==='vi'?'Họ Mai (bên ngoại)':'Mai family (mother’s side)',side:'ngoai',me:S.user.name,demo:1});const P=(n,g,o)=>{const p={id:uid(),n,g,...o};m.ps.push(p);return p};
+ const m=clNew({name:S.lang==='vi'?'Họ Mai (bên ngoại)':NGU.x('Mai family (mother’s side)'),side:'ngoai',me:S.user.name,demo:1});const P=(n,g,o)=>{const p={id:uid(),n,g,...o};m.ps.push(p);return p};
  const loc=P('Mai Văn Lộc','m',{by:1948,addr:'Gia Lâm, Hà Nội'});P('Lý Thị Sen','f',{sp:loc.id,wo:1,by:1950});const duc=P('Mai Văn Đức','m',{pa:loc.id,o:1,by:1972,addr:'Gia Lâm, Hà Nội'});P('Trần Thị Yến','f',{sp:duc.id,wo:1,by:1975});
  const ha2=P('Mai Thị Hà','f',{pa:loc.id,o:2,by:1977,addr:'Hà Nội'});P('Nguyễn Đức Quang','m',{sp:ha2.id,wo:1,by:1975});const hong=P('Mai Thị Hồng','f',{pa:loc.id,o:3,by:1980,addr:'Bắc Ninh'});
  const k2=P('Nguyễn Đức Khoa','m',{pa:ha2.id,o:1,by:2000});P('Nguyễn Ngọc Diệp','f',{pa:ha2.id,o:2,by:2004});P('Mai Tuấn Kiệt','m',{pa:duc.id,o:1,by:2001});P('Phan Thu Hương','f',{pa:hong.id,o:1,by:2006});
  m.myPid=k2.id;m.gov={keep:[{u:'d-duc',n:duc.n,pid:duc.id,br:'',st:'ok',how:'moi',since:Date.now()-400*GV_D,last:Date.now()-3*GV_D}],succ:null,idle:6,hist:[],vf:{at:Date.now()-60*GV_D,n:duc.n},rep:[],el:null,ho:null};m.gvR=[{u:'d-me',pid:k2.id,l:t('cn_you')+' · '+k2.n}];m.log=[];
- const d=clNew({name:S.lang==='vi'?'Họ Nguyễn Đức (bản của chú Quang)':'Nguyen Duc family (Quang’s copy)',side:'noi',me:S.user.name,demo:1});const Q=(p,o)=>{const q={id:uid(),n:p.n,g:p.g,by:p.by,...o};if(p.dead){q.dead=1;q.dy=p.dy;q.gd=p.gd;q.gm=p.gm}d.ps.push(q);return q};
+ const d=clNew({name:S.lang==='vi'?'Họ Nguyễn Đức (bản của chú Quang)':NGU.x('Nguyen Duc family (Quang’s copy)'),side:'noi',me:S.user.name,demo:1});const Q=(p,o)=>{const q={id:uid(),n:p.n,g:p.g,by:p.by,...o};if(p.dead){q.dead=1;q.dy=p.dy;q.gd=p.gd;q.gm=p.gm}d.ps.push(q);return q};
  const ce2=Q(ce,{});Q(mo,{sp:ce2.id,wo:1});const bao2=Q(bao,{});bao2.pa=ce2.id;bao2.o=2;Q(cuc,{sp:bao2.id,wo:1});const q2=Q(quang,{pa:bao2.id,o:1});Q(ha,{sp:q2.id,wo:1});const k3=Q(khoa,{pa:q2.id,o:1});Q(dp,{pa:q2.id,o:2});Q({n:'Nguyễn Đức Phúc',g:'m',by:2010},{pa:q2.id,o:3});
  d.myPid=k3.id;d.gov={keep:[{u:'d-quang',n:quang.n,pid:q2.id,br:'',st:'ok',how:'lap',since:Date.now()-200*GV_D,last:Date.now()-GV_D}],succ:null,idle:6,hist:[],vf:null,rep:[],el:null,ho:null};d.gvR=[{u:'d-me',pid:k3.id},{u:'d-quang',pid:q2.id}];d.log=[];
  s.links=(s.links||[]).concat([{a:[c.id,ha.id],b:[m.id,ha2.id]},{a:[c.id,khoa.id],b:[m.id,k2.id]}]);s.cur=c.id}
@@ -6406,7 +6406,7 @@ const mvFirst=m=>mvMoments(m)[0];
 const mvLast=m=>{const a=mvMoments(m);return a[a.length-1]};
 const mvPast=m=>{const l=mvLast(m);return !l||l.ms+6*36e5<Date.now()};
 const mvDays=m=>{const f=mvFirst(m);return f?dDiff(fDay(),f.d):999};
-function mvWhen(m,br){return (m.days||[]).filter(d=>d.d).map(d=>{const ml=MVM.filter(([k])=>(d.ml||{})[k]).map(([k])=>t('mv_ml_'+k)+' '+d.ml[k]).join(', ');let lu='';try{const l=lunarOf(d.d);lu=` (${l[0]}/${l[1]} ${S.lang==='vi'?'âm':'lunar'})`}catch(e){}
+function mvWhen(m,br){return (m.days||[]).filter(d=>d.d).map(d=>{const ml=MVM.filter(([k])=>(d.ml||{})[k]).map(([k])=>t('mv_ml_'+k)+' '+d.ml[k]).join(', ');let lu='';try{const l=lunarOf(d.d);lu=` (${l[0]}/${l[1]} ${S.lang==='vi'?'âm':NGU.x('lunar')})`}catch(e){}
  return `📅 ${dLabel(d.d)}${br?'<small>'+esc(lu)+'</small>':lu}${d.lb?' · '+(br?esc(d.lb):d.lb):''}${br?'<br>':'\n'}🍚 ${br?esc(ml):ml}`}).join(br?'<br>':'\n')}
 function mvRems(m){const f=mvFirst(m);if(!f)return [];const r=m.rem||{},out=[];if(r.w)out.push({k:'w',ms:f.ms-7*864e5,f});if(r.d)out.push({k:'d',ms:f.ms-864e5,f});
  if(r.h)(m.days||[]).forEach((d,i)=>{const fm=mvMoments(m).find(x=>x.i===i);if(fm)out.push({k:'h'+i,ms:fm.ms-5*36e5,f:fm})});return out}
@@ -6416,16 +6416,16 @@ function mvHC(c,m){const o={yes:0,no:0,maybe:0,none:0,ppl:0,rows:[]};(m.inv||[])
 /* Ví dụ trong gia phả mẫu: một lời mời gửi đến mình, một lời mời mình tạo */
 function mvSeed(c){if(!c||!c.demo||c.mvSeed)return;c.mvSeed=1;const F=n=>c.ps.find(p=>p.n===n),me=clP(c,c.myPid),minh=F('Nguyễn Đức Minh'),fd=fDay();if(!me||!minh)return;
  const id=(n)=>n&&n.id,P=(...ns)=>ns.map(F).filter(Boolean);
- const m1={id:'mv'+uid(),ty:'cuoi',who:S.lang==='vi'?'con gái Nguyễn Mai Anh':'of our daughter Mai Anh',host:minh.id,hostN:minh.n,place:S.lang==='vi'?'Nhà văn hóa thôn Đông, Quế Võ, Bắc Ninh':'Village hall, Quế Võ, Bắc Ninh',
-  days:[{d:dAdd(fd,12),lb:S.lang==='vi'?'Tối trước ngày cưới':'Evening before',ml:{t:'18:00'}},{d:dAdd(fd,13),lb:S.lang==='vi'?'Ngày cưới':'Wedding day',ml:{tr:'11:00'}}],rem:{d:1,h:1},
+ const m1={id:'mv'+uid(),ty:'cuoi',who:S.lang==='vi'?'con gái Nguyễn Mai Anh':NGU.x('of our daughter Mai Anh'),host:minh.id,hostN:minh.n,place:S.lang==='vi'?'Nhà văn hóa thôn Đông, Quế Võ, Bắc Ninh':NGU.x('Village hall, Quế Võ, Bắc Ninh'),
+  days:[{d:dAdd(fd,12),lb:S.lang==='vi'?'Tối trước ngày cưới':NGU.x('Evening before'),ml:{t:'18:00'}},{d:dAdd(fd,13),lb:S.lang==='vi'?'Ngày cưới':NGU.x('Wedding day'),ml:{tr:'11:00'}}],rem:{d:1,h:1},
   inv:[{pid:id(F('Nguyễn Đức Quang')),m:'h'},{pid:id(F('Nguyễn Thị Hoa')),m:'h'},{pid:id(F('Nguyễn Thị Lan')),m:'h'},{pid:id(F('Nguyễn Thị Hằng')),m:'p'},{pid:id(F('Lê Thị Bình')),m:'h'}].filter(x=>x.pid),
-  note:S.lang==='vi'?'Rất mong cả nhà về chung vui cùng gia đình.':'We would love the whole family to come.',at:Date.now()-2*864e5,demo:1};
- const huy=F('Nguyễn Đức Huy'),m2={id:'mv'+uid(),ty:'xe',who:'',host:me.id,hostN:me.n,place:S.lang==='vi'?'Nhà mình, ngõ 12 Láng Hạ, Hà Nội':'Our place, 12 Láng Hạ lane, Hà Nội',
+  note:S.lang==='vi'?'Rất mong cả nhà về chung vui cùng gia đình.':NGU.x('We would love the whole family to come.'),at:Date.now()-2*864e5,demo:1};
+ const huy=F('Nguyễn Đức Huy'),m2={id:'mv'+uid(),ty:'xe',who:'',host:me.id,hostN:me.n,place:S.lang==='vi'?'Nhà mình, ngõ 12 Láng Hạ, Hà Nội':NGU.x('Our place, 12 Láng Hạ lane, Hà Nội'),
   days:[{d:dAdd(fd,5),lb:'',ml:{t:'18:30'}}],rem:{d:1,h:1},inv:[{pid:id(minh),m:'h'},{pid:id(huy),m:'h'},{pid:id(F('Nguyễn Mai Anh')),m:'p'},{pid:id(F('Nguyễn Ngọc Diệp')),m:'p'},{pid:id(F('Vũ Văn Nam')),m:'p'},{pid:id(F('Nguyễn Thị Hằng')),m:'p'}].filter(x=>x.pid),
   note:'',at:Date.now()-864e5,mine:1,demo:1};
  mvL(c).push(m1,m2);const R=(k,s,n,nm,msg)=>mvRL(c).push({id:m2.id+'_'+k,v:m2.id,k,s,n,nm,msg,at:Date.now()-36e5*(2+n),demo:1});
- if(huy)R(huy.id,'yes',4,huy.n,S.lang==='vi'?'Chúc mừng em, đi xe cẩn thận nhé!':'Congrats, drive safely!');const ma=F('Nguyễn Mai Anh');if(ma)R(ma.id,'yes',1,ma.n,'');const dp=F('Nguyễn Ngọc Diệp');if(dp)R(dp.id,'yes',1,dp.n,S.lang==='vi'?'Anh trai giỏi quá 🎉':'So proud 🎉');
- const nam=F('Vũ Văn Nam');if(nam)R(nam.id,'no',0,nam.n,S.lang==='vi'?'Anh ở Sài Gòn không ra được, chúc em đi xe an toàn!':'I’m in Saigon, can’t make it. Safe driving!');R(minh.id,'maybe',0,minh.n,'');
+ if(huy)R(huy.id,'yes',4,huy.n,S.lang==='vi'?'Chúc mừng em, đi xe cẩn thận nhé!':NGU.x('Congrats, drive safely!'));const ma=F('Nguyễn Mai Anh');if(ma)R(ma.id,'yes',1,ma.n,'');const dp=F('Nguyễn Ngọc Diệp');if(dp)R(dp.id,'yes',1,dp.n,S.lang==='vi'?'Anh trai giỏi quá 🎉':NGU.x('So proud 🎉'));
+ const nam=F('Vũ Văn Nam');if(nam)R(nam.id,'no',0,nam.n,S.lang==='vi'?'Anh ở Sài Gòn không ra được, chúc em đi xe an toàn!':NGU.x('I’m in Saigon, can’t make it. Safe driving!'));R(minh.id,'maybe',0,minh.n,'');
  const fr=S.mvFired||(S.mvFired={});[m1,m2].forEach(m=>{fr[m.id+'n']=1;mvRems(m).forEach(r=>fr[m.id+r.k]=1)});save()}
 /* Thông báo + nhắc: khi đang mở app (đóng app cần thông báo đẩy từ máy chủ) */
 function mvTick(){try{const fr=S.mvFired||(S.mvFired={}),now=Date.now();let ch=0;
@@ -6489,7 +6489,7 @@ function mvCardHtml(c,m,x){const me=clP(c,c.myPid),hp=mvHostP(c,m),host=m.mine||
  return `<div class="mvcard"><div class="ic">${MVTI[m.ty]||'🎉'}</div><div class="hl">${host?t('mv_host_me'):esc(hp?t('mv_host_line',{x:mvNm(c,me,hp)}):t('mv_host_line',{x:m.hostN||''}))}</div>${to}
  <h2>${esc(mvTitle(m))}</h2><div class="tm">${mvWhen(m,true)}</div>${m.place?`<div class="pl">${esc(t('mv_place',{x:m.place}))}</div>`:''}${m.note?`<div class="nt">“${esc(m.note)}”</div>`:''}
  ${mvFirst(m)?`<span class="pill">${n<0?t('mv_done'):n?t('mv_cd',{n}):t('mv_today')}</span>`:''}</div>`}
-function mvShareTxt(c,m,x){const hp=mvHostP(c,m),p=x?clP(c,x.pid):null,to=x?mvTo(c,hp,x):(S.lang==='vi'?'cả nhà':'everyone');
+function mvShareTxt(c,m,x){const hp=mvHostP(c,m),p=x?clP(c,x.pid):null,to=x?mvTo(c,hp,x):(S.lang==='vi'?'cả nhà':NGU.x('everyone'));
  return t('mv_sh',{k:x?mvKinh(c,hp,x.m==='h'&&p?clAnchor(c,p):p):t('mv_kinh'),to,h:hp?t('mv_fam_of',{x:clShort(hp.n)}):m.hostN||'',x:mvTitle(m),w:mvWhen(m,false),p:m.place||'',to2:to})+(m.note?'\n“'+m.note+'”':'')}
 
 /* ---------- MH-79 Một lời mời ---------- */
@@ -6545,7 +6545,7 @@ function lgItems(d){const out=[],F=HH(),dw=fDow(d);
    mvMoments(m).filter(z=>z.d===d).forEach(z=>out.push({t:z.t,ic:MVTI[m.ty]||'🎉',x:mvTitle(m),sub:(m.place?'📍 '+m.place:'')+(host?' · '+t('mv_host_short'):''),src:t('lg_src_clan'),go:`data-go="clanvcv" data-arg="${esc(m.id)}" data-mvc="${esc(c.id)}"`,big:1}))})}catch(e){}});
  return out.sort((a,b)=>(lgMin(a.t)??-1)-(lgMin(b.t)??-1))}
 const lgFor=(it,w)=>!w||(it.who&&String(it.who).split(/,\s*/).includes(w));
-function lgItHtml(it){const tm=it.dl?`${esc(it.dl)}`:it.t?`${esc(it.t)}${it.t2?`<small>→ ${esc(it.t2)}</small>`:''}`:`<small>${S.lang==='vi'?'Cả ngày':'All day'}</small>`;const clk=it.go?`${it.go}`:it.id&&!it.out?`data-lgedit="${esc(it.id)}"`:'';
+function lgItHtml(it){const tm=it.dl?`${esc(it.dl)}`:it.t?`${esc(it.t)}${it.t2?`<small>→ ${esc(it.t2)}</small>`:''}`:`<small>${S.lang==='vi'?'Cả ngày':NGU.x('All day')}</small>`;const clk=it.go?`${it.go}`:it.id&&!it.out?`data-lgedit="${esc(it.id)}"`:'';
  return `<div class="lgit ${clk?'clk':''}" ${clk}><div class="tm">${tm}</div><div class="x">${it.ic} ${it.who?`<b>${esc(it.who)}</b>: `:''}${esc(it.x)}${it.src?`<span class="src">${esc(it.src)}</span>`:''}${it.sub?`<small>${esc(it.sub)}</small>`:''}</div></div>`}
 function lgOutHtml(o,me){const late=lgLate(o),mine=o.w===me,canAp=!mine&&o.st!=='home'&&((o.ap||[]).includes(me)||!(o.ap||[]).length||!lgPeople().some(p=>(o.ap||[]).includes(p)));
  return `<div class="lgout ${o.st==='wait'?'wait':o.st==='home'?'home':''}"><div class="h">${lgOutIc(o)} ${esc(t('lg_ask_x',{w:o.w,x:o.x}))}</div>
@@ -6559,7 +6559,7 @@ const lgOutNow=()=>LGC().filter(o=>o.ty==='out'&&o.st==='ok'&&o.d===hhToday()&&(
 const lgWaitMe=me=>LGC().filter(o=>o.ty==='out'&&o.st==='wait'&&o.w!==me&&o.d>=hhToday()&&((o.ap||[]).includes(me)||!lgPeople().some(p=>(o.ap||[]).includes(p))));
 V.flich=()=>{const F=HH(),me=hhMe(),td=hhToday();if(!lgDay||lgDay<td)lgDay=td;const ppl=lgPeople(),wait=lgWaitMe(me),out=lgOutNow(),myW=LGC().filter(o=>o.ty==='out'&&o.w===me&&o.d>=td&&o.st!=='home'&&!out.includes(o));
  const days=[];for(let i=0;i<14;i++)days.push(dAdd(td,i));const dw=lgDw();
- const strip=`<div class="lgwk">${days.map(d=>{const n=lgItems(d).filter(it=>lgFor(it,lgWho)).length,x=pYmd(d);return `<button class="${d===lgDay?'on':''} ${d===td?'td':''}" data-lgday="${d}"><small>${d===td?(S.lang==='vi'?'Nay':'Today'):dw[fDow(d)]}</small><b>${x[2]}</b><i>${'•'.repeat(Math.min(n,4))}</i></button>`}).join('')}</div>`;
+ const strip=`<div class="lgwk">${days.map(d=>{const n=lgItems(d).filter(it=>lgFor(it,lgWho)).length,x=pYmd(d);return `<button class="${d===lgDay?'on':''} ${d===td?'td':''}" data-lgday="${d}"><small>${d===td?(S.lang==='vi'?'Nay':NGU.x('Today')):dw[fDow(d)]}</small><b>${x[2]}</b><i>${'•'.repeat(Math.min(n,4))}</i></button>`}).join('')}</div>`;
  const its=lgItems(lgDay).filter(it=>lgFor(it,lgWho));
  const soon=[];for(let i=1;i<=30;i++){const d=dAdd(lgDay,i);lgItems(d).filter(it=>it.big&&lgFor(it,lgWho)).forEach(it=>soon.push({d,it}))}
  const empty=!LGC().length;
@@ -6747,8 +6747,8 @@ const CT=[['explore','🌏','Khám phá thế giới','Explore the world','#2f6f
  ['elders','🧓','Chăm bố mẹ','Caring for parents','#8a5a12',[['health','Sức khỏe','Health'],['meal','Ăn uống','Meals'],['talk','Trò chuyện','Talking together'],['doctor','Đi khám','Doctor visits']]],
  ['green','🌱','Sống xanh','Green living','#2f7a4a',[['plant','Trồng cây','Growing plants'],['waste','Giảm rác','Less waste'],['save','Tiết kiệm điện nước','Saving power & water']]],
  ['craft','🎨','Sáng tạo','Creating','#7a3fa0',[['draw','Vẽ','Drawing'],['hand','Đồ handmade','Handmade'],['photo','Chụp ảnh','Photography'],['music','Âm nhạc','Music']]]];
-const ctT=k=>CT.find(c=>c[0]===k);const ctN=k=>{const c=ctT(k);return c?(S.lang==='vi'?c[2]:c[3]):''};
-const ctSubN=(k,s)=>{const c=ctT(k),x=c&&c[5].find(z=>z[0]===s);return x?(S.lang==='vi'?x[1]:x[2]):''};
+const ctT=k=>CT.find(c=>c[0]===k);const ctN=k=>{const c=ctT(k);return c?(S.lang==='vi'?c[2]:NGU.x(c[3])):''};
+const ctSubN=(k,s)=>{const c=ctT(k),x=c&&c[5].find(z=>z[0]===s);return x?(S.lang==='vi'?x[1]:NGU.x(x[2])):''};
 const CT_AUD=['f','c','b','w','g'];
 /* Bài mẫu: [chủ đề, mục nhỏ, tên (rỗng = ẩn danh), giờ trước, ảnh minh họa (biểu tượng), tiêu đề vi, nội dung vi, tiêu đề en, nội dung en] */
 const CT_SEED=[
@@ -6816,7 +6816,7 @@ Object.assign(I18N.en,{ct_t:'Explore by topic',ct_s:'No endless feed here. Pick 
  ct_demo:'Sample posts for preview. With a server these will be real posts from everyone.',rg_g_s:'Big dreams & creative topics'});
 const ctAudL=a=>{const L_=(a||['g']);return L_.includes('g')?t('ct_aud_g'):t('ct_only',{x:L_.map(x=>t('ct_aud_'+x).replace(/^\S+\s/,'')).join(', ')})};
 function ctTile(c,pinned){const k=c[0],n=ctNew(k),tot=ctCount(k),seen=CTS().seen[k]===fDay();
- return `<button class="cttile${pinned?' pin':''}" style="--tc:${c[4]}" data-go="ctt" data-arg="${k}"><span class="ctic">${c[1]}</span><b>${esc(S.lang==='vi'?c[2]:c[3])}</b>
+ return `<button class="cttile${pinned?' pin':''}" style="--tc:${c[4]}" data-go="ctt" data-arg="${k}"><span class="ctic">${c[1]}</span><b>${esc(S.lang==='vi'?c[2]:NGU.x(c[3]))}</b>
  <small>${seen?t('ct_done_today'):tot?(n?t('ct_new_n',{n}):t('ct_new0')):t('ct_soon')}</small>${pinned?'<i class="ctpin">📌</i>':''}</button>`}
 function ctPanel(){const C=CTS(),pins=C.pin.map(ctT).filter(Boolean),rest=CT.filter(c=>!C.pin.includes(c[0]));
  return `<section class="sfbox ctbox" id="ctbox"><h2>🧭 ${t('ct_t')}</h2><p class="mut">${t('ct_s',{n:CT_MAX})}</p>
@@ -6833,7 +6833,7 @@ function ctPost(p,o={}){const C=CTS(),c=ctT(p.k),mine=!!p.mine;
 V.ctt=()=>{const [k,s0]=String(arg||'').split('|'),c=ctT(k);if(!c)return V.dream();const C=CTS(),sub=s0&&c[5].some(z=>z[0]===s0)?s0:'',pin=C.pin.includes(k);
  const L_=ctAll().filter(p=>p.k===k&&(!sub||p.sub===sub)).sort((a,b)=>b.at-a.at),show=L_.slice(0,CT_MAX);C.seen[k]=fDay();
  return `<h1>${c[1]} ${esc(ctN(k))}</h1><p class="mut" style="margin:0 0 8px">${t('ct_order')}</p>
- <div class="clchips ctc ctsubs" style="--tc:${c[4]}"><button class="${sub?'':'on'}" data-go="ctt" data-arg="${k}">${t('ct_all_sub')}</button>${c[5].map(z=>`<button class="${sub===z[0]?'on':''}" data-go="ctt" data-arg="${k}|${z[0]}">${esc(S.lang==='vi'?z[1]:z[2])}</button>`).join('')}</div>
+ <div class="clchips ctc ctsubs" style="--tc:${c[4]}"><button class="${sub?'':'on'}" data-go="ctt" data-arg="${k}">${t('ct_all_sub')}</button>${c[5].map(z=>`<button class="${sub===z[0]?'on':''}" data-go="ctt" data-arg="${k}|${z[0]}">${esc(S.lang==='vi'?z[1]:NGU.x(z[2]))}</button>`).join('')}</div>
  <div class="ctbar"><button class="btn sm" data-go="ctnew" data-arg="${k}${sub?'|'+sub:''}">${t('ct_post_here')}</button><button class="btn sm sec" data-ctpin1="${k}">${t(pin?'ct_unpin1':'ct_pin1')}</button></div>
  ${show.length?show.map(p=>ctPost(p)).join(''):`<p class="mut">${t('ct_empty')}</p>`}
  <section class="ctend"><div class="ctleaf">🌿</div><h2>${t('ct_end_t')}</h2><p>${t('ct_end_s')}</p>${show.length?`<small class="mut">${t('ct_end_cap',{n:show.length,m:CT_MAX})}</small>`:''}
@@ -6843,8 +6843,8 @@ V.ctt=()=>{const [k,s0]=String(arg||'').split('|'),c=ctT(k);if(!c)return V.dream
 let ctD=null;const ctDraft=()=>ctD||(ctD={k:'',sub:'',ti:'',x:'',imgs:[],aud:['g'],anon:0,own:false});
 V.ctnew=()=>{const D=ctDraft(),[ak,as]=String(arg||'').split('|');if(ak&&ctT(ak)&&!D.k&&!D.ti&&!D.x){D.k=ak;D.sub=as||''}const me=pfName()||S.user.name||'';if(!me)D.anon=1;const c=ctT(D.k);
  return `<h1>✍️ ${t('ct_nw_t')}</h1><p class="note" style="margin-top:0">${t('ct_nw_rule')}</p>
- <h3 class="sfh3">${t('ct_nw_k')}</h3><div class="ctpick">${CT.map(z=>`<button class="${D.k===z[0]?'on':''}" style="--tc:${z[4]}" data-ctk="${z[0]}">${z[1]} ${esc(S.lang==='vi'?z[2]:z[3])}</button>`).join('')}</div>
- ${c?`<label class="sfh3" style="display:block;margin-top:10px">${t('ct_nw_sub')}</label><div class="clchips ctc wrap" style="--tc:${c[4]}">${c[5].map(z=>`<button class="${D.sub===z[0]?'on':''}" data-ctsub="${z[0]}">${esc(S.lang==='vi'?z[1]:z[2])}</button>`).join('')}</div>`:''}
+ <h3 class="sfh3">${t('ct_nw_k')}</h3><div class="ctpick">${CT.map(z=>`<button class="${D.k===z[0]?'on':''}" style="--tc:${z[4]}" data-ctk="${z[0]}">${z[1]} ${esc(S.lang==='vi'?z[2]:NGU.x(z[3]))}</button>`).join('')}</div>
+ ${c?`<label class="sfh3" style="display:block;margin-top:10px">${t('ct_nw_sub')}</label><div class="clchips ctc wrap" style="--tc:${c[4]}">${c[5].map(z=>`<button class="${D.sub===z[0]?'on':''}" data-ctsub="${z[0]}">${esc(S.lang==='vi'?z[1]:NGU.x(z[2]))}</button>`).join('')}</div>`:''}
  <h3 class="sfh3">${t('ct_nw_ti')}</h3><div class="whform"><input id="ctti" maxlength="100" value="${esc(D.ti)}" placeholder="${esc(t('ct_nw_ti_ph'))}" class="ctin">
  <label class="mut" for="ctx">${t('ct_nw_x')}</label><textarea id="ctx" rows="6" maxlength="2000" placeholder="${esc(t('ct_nw_x_ph'))}">${esc(D.x)}</textarea></div>
  <div class="ctimgs edit">${D.imgs.map((u,i)=>`<span><img src="${u}" alt=""><button data-ctimgdel="${i}" aria-label="${esc(t('ct_del'))}">✕</button></span>`).join('')}</div>
@@ -6859,7 +6859,7 @@ document.addEventListener('change',e=>{if(view!=='ctnew')return;if(e.target.id==
  if(e.target.id==='ctimg'){const f=e.target.files&&e.target.files[0];if(!f)return;ctSync();const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const sc=Math.min(1,900/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);const D=ctDraft();if(D.imgs.length<3)D.imgs.push(cv.toDataURL('image/jpeg',.72));render()};img.src=u}});
 function ctPinPop(){const C=CTS();ctPinSel=[...C.pin];ctPinDraw()}
 let ctPinSel=[];
-function ctPinDraw(){modal(`<!--PU-63--><h2 style="margin-top:0">📌 ${t('ct_pin_t')}</h2><p class="mut">${t('ct_pin_s')}</p><div class="ctpick">${CT.map(c=>`<button class="${ctPinSel.includes(c[0])?'on':''}" style="--tc:${c[4]}" data-ctpk="${c[0]}">${c[1]} ${esc(S.lang==='vi'?c[2]:c[3])}${ctPinSel.includes(c[0])?' ✓':''}</button>`).join('')}</div>
+function ctPinDraw(){modal(`<!--PU-63--><h2 style="margin-top:0">📌 ${t('ct_pin_t')}</h2><p class="mut">${t('ct_pin_s')}</p><div class="ctpick">${CT.map(c=>`<button class="${ctPinSel.includes(c[0])?'on':''}" style="--tc:${c[4]}" data-ctpk="${c[0]}">${c[1]} ${esc(S.lang==='vi'?c[2]:NGU.x(c[3]))}${ctPinSel.includes(c[0])?' ✓':''}</button>`).join('')}</div>
  <p class="mut" style="font-size:14px">${ctPinSel.length}/5</p><div class="row"><button class="btn" data-ctpinsave>${t('ct_save')}</button><button class="btn sec" data-close>${t('close')}</button></div>`)}
 function ctRepPop(id){modal(`<!--PU-64--><h2 style="margin-top:0">🚩 ${t('ct_rp_t')}</h2><p class="mut">${t('ct_rp_s')}</p><div class="ctrp">${['scam','ad','fake','rude','copy','other'].map((r,i)=>`<label><input type="radio" name="ctrp" value="${r}" ${i?'':'checked'}> ${t('ct_rp_'+r)}</label>`).join('')}</div>
  <div class="row" style="margin-top:10px"><button class="btn" data-ctrepgo="${id}">${t('ct_rp_go')}</button><button class="btn sec" data-close>${t('close')}</button></div>`)}
@@ -7372,7 +7372,7 @@ function tgChainView(id){const T=TG(),ch=T.ch.find(c=>c.id===id);if(!ch)return `
  const gens=[];for(let g=1;g<=mg;g++){const L=N.filter(x=>x.g===g);gens.push(`<h3>${t('tg_gen',{n:g})} · ${t('tg_ppl',{n:num(L.length)})}</h3><div class="sfchips">${L.slice(0,14).map(x=>`<span>${esc(x.n)} · ${esc(tgCN(x.c))}</span>`).join('')}${L.length>14?`<span>+${num(L.length-14)}</span>`:''}</div>`)}
  const nx=TG_GEN.find((ms,g)=>g>mg&&ms>0),left=nx?nx-(Date.now()-ch.ts+(T.ff?7*864e5:0)):0;
  return `<h1>🤝 ${t('tg_chain')}</h1>${ch.img?`<img src="${ch.img}" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:16px">`:''}
- <h2 style="margin:10px 0 2px">${esc(ch.x)}</h2><p class="mut" style="margin:0">${t('tg_dk_'+(ch.cat||'other'))} · ${new Date(ch.ts).toLocaleDateString(S.lang==='vi'?'vi-VN':'en-GB')}</p>
+ <h2 style="margin:10px 0 2px">${esc(ch.x)}</h2><p class="mut" style="margin:0">${t('tg_dk_'+(ch.cat||'other'))} · ${new Date(ch.ts).toLocaleDateString(S.lang==='vi'?'vi-VN':NGU.l('en-GB'))}</p>
  <div class="tgstat"><div><b>${num(st.p)}</b><small>${t('tg_st_p')}</small></div><div><b>${num(st.c)}</b><small>${t('tg_st_c')}</small></div></div>
  <canvas class="tgflat" data-tgflat="${ch.id}" width="720" height="380" role="img" aria-label="${esc(t('tg_map_ch'))}"></canvas>
  <p class="mut" style="font-size:13px;margin-top:0">${t('tg_map_leg')}${left>0?' · '+t('tg_next',{x:left<36e5?t('tg_min',{n:Math.max(1,Math.ceil(left/6e4))}):left<864e5?t('tg_hr',{n:Math.ceil(left/36e5)}):t('tg_day_n',{n:Math.ceil(left/864e5)})}):''}</p>
@@ -7396,7 +7396,7 @@ V.tgchain=()=>{if(arg)return tgChainView(arg);const T=TG(),F=tgF.deed,d=fDay(),i
   <button class="btn" data-tgsend="deed" ${F.to.length?'':'disabled'}>${t('tg_pass_btn',{n:F.to.length})}</button>
   <button class="btn sec" style="margin-top:8px" data-tgdeed="0">${t('cancel')}</button></section>`
   :`<button class="btn" style="margin:8px 0" data-tgdeed="1">🤝 ${t('tg_deed_t')}</button>`;
- const my=T.ch.map(ch=>{const N=tgTree(ch),st=tgStat(ch,N);return `<button class="tgchc" data-go="tgchain" data-arg="${ch.id}"><b>${esc(ch.x)}</b><small>${t('tg_ch_sum',{p:num(st.p),c:num(st.c)})} · ${new Date(ch.ts).toLocaleDateString(S.lang==='vi'?'vi-VN':'en-GB')}</small></button>`}).join('');
+ const my=T.ch.map(ch=>{const N=tgTree(ch),st=tgStat(ch,N);return `<button class="tgchc" data-go="tgchain" data-arg="${ch.id}"><b>${esc(ch.x)}</b><small>${t('tg_ch_sum',{p:num(st.p),c:num(st.c)})} · ${new Date(ch.ts).toLocaleDateString(S.lang==='vi'?'vi-VN':NGU.l('en-GB'))}</small></button>`}).join('');
  return `<h1>🤝 ${t('tg_chain')}</h1><p class="mut">${t('tg_chain_d')}</p>${ib}${form}
  <section class="sfbox"><h2>🌱 ${t('tg_my')}</h2>${my||`<p class="mut">${t('tg_my0')}</p>`}</section><p class="note">${t('tg_ch_note')}</p>`};
 
@@ -7771,7 +7771,7 @@ html.ykwide body.hasad #mxFab{bottom:76px}@media (orientation:portrait){html.ykw
 @media (min-width:760px){.motiles{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.motiles>.motile:last-child:nth-child(odd){grid-column:auto;min-height:118px}}
 /* Chọn màu nền */
 .av[style*="#ffc93c"],.thumb[style*="#ffc93c"]{color:#1d1a2b!important}
-.nenc{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:12px 0}.nenc>b{flex:1 1 90px}
+.nenc{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:12px 0}.nenc>b{flex:1 1 90px}.ngu-pick{min-height:44px;max-width:100%;border:1px solid var(--line);border-radius:99px;padding:0 14px;background:var(--bg2);color:var(--ink);font:inherit;font-weight:700;font-size:16px}
 .nenc>span{display:flex;gap:4px;background:var(--bg2);border-radius:99px;padding:4px}.nenc button{border:0;background:none;color:var(--ink);border-radius:99px;min-height:44px;padding:0 16px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}.nenc button.on{background:var(--co);color:#fff}
 /* Hai nút nổi: gọn trên điện thoại, tránh khi đang gõ chữ, và cuối trang luôn chừa chỗ để nội dung cuộn lên khỏi nút */
 body:has(#main :is(input:not([type=checkbox],[type=radio]),textarea,select):focus) #mxFab{display:none}
@@ -7826,8 +7826,8 @@ V.chonhan=()=>`<div class="motiles">${gpTile('data-cn-mine','📋','cn_mine','#e
 V.thegioi=()=>`<h1>🌏 ${t('rg_g')}</h1>${worldPart()}`;
 /* Nền sáng / nền tối (nen.js) */
 const nenBox=()=>{const g=NEN.get();return `<div class="nenc"><b>${t('nen_t')}</b><span role="group" aria-label="${t('nen_t')}">${[['sang','☀️'],['toi','🌙']].map(([k,i])=>`<button data-nen="${k}" class="${g===k?'on':''}" aria-pressed="${g===k}">${i} ${t('nen_'+k)}</button>`).join('')}</span></div>${lgBox()}`};
-/* Ngôn ngữ (ngon-ngu.js): bấm là đổi cả app */
-const lgBox=()=>`<div class="nenc"><b>🌐 ${S.lang==='vi'?'Ngôn ngữ · Language':'Language · Ngôn ngữ'}</b><span role="group" aria-label="Language">${Object.keys(LOCALE).map(k=>`<button data-lang="${k}" lang="${k}" class="${k===S.lang?'on':''}" aria-pressed="${k===S.lang}">${LOCALE[k].name}</button>`).join('')}</span></div>`;
+/* Ngôn ngữ (ngon-ngu.js): chọn là đổi cả app */
+const lgBox=()=>`<div class="nenc"><b>🌐 ${S.lang==='vi'?'Ngôn ngữ':NGU.x('Language')}</b>${NGU.pick()}</div>`;
 {const _m=V.more;V.more=()=>_m().replace(/(?=<h2>)/,nenBox)}{const _m=V.me;V.me=()=>_m().replace(/<\/h1>/,m=>m+nenBox())}
 V.hoi=()=>`<h1>❓ ${t('ho_t')}</h1><div class="motiles">${gpTile('data-qkopen','⚡','qk','#fde8d7','ho_qk_s')}${gpTile('data-go="quick"','👗','ho_out','#fbe4ea')}${gpTile('data-go="sv"','📝','ho_sv','#fff2cc')}${gpTile('data-go="create"','➕','mo_create','#e6f1ee')}</div>`;
 /* Thanh dưới */

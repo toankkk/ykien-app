@@ -25,7 +25,7 @@
     'Chọn quán': 'Pick a place', 'Rủ nhau đi ăn ở đâu?': 'Where shall we eat?', 'Đóng': 'Close', 'Tên quán hoặc món': 'Place or dish', 'Gợi ý món, bấm để thêm:': 'Ideas, tap to add:', 'Bỏ {x}': 'Remove {x}', 'Hỏi cả nhóm': 'Ask the group', 'Thêm vào bình chọn': 'Add to the vote', '＋ Thêm quán khác': '＋ Another place', 'Bạn thêm ít nhất một quán hoặc món nhé': 'Add at least one place or dish', 'Đã thêm vào bình chọn': 'Added to the vote'
   };
   function lang() { return Y.S && Y.S.lang === 'en' ? 'en' : 'vi'; }
-  function L(s, p) { var r = lang() === 'en' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = lang() === 'en' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
   function low(s) { return String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim(); }
 
@@ -35,7 +35,7 @@
   function parts(x) { return String(x || '').split(/\s*[+,;]\s*/).filter(Boolean); }
   function ing(x) { var o = []; parts(x).forEach(function (p) { var d = BYN[low(p)]; if (d) d.i.forEach(function (i) { if (o.indexOf(i) < 0) o.push(i); }); }); return o; }
   /* Tên quán tự gõ ("Quán Lan, 12 Lê Lợi") thì giữ nguyên */
-  function name(x) { return lang() === 'en' && parts(x).some(function (p) { return BYN[low(p)]; }) ? parts(x).map(function (p) { var d = BYN[low(p)]; return d ? d.en : p; }).join(' + ') : x; }
+  function name(x) { return lang() === 'en' && parts(x).some(function (p) { return BYN[low(p)]; }) ? parts(x).map(function (p) { var d = BYN[low(p)]; return d ? NGU.x(d.en) : p; }).join(' + ') : x; }
   function bad(x) { try { return C.mealBad(x, ing(x)); } catch (e) { return []; } }
 
   /* số ngẫu nhiên có hạt giống: vẽ lại màn không làm đổi món đang xem */

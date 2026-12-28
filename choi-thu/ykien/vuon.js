@@ -35,9 +35,9 @@
     /* câu báo của máy chủ */
     'Bạn đã có món này rồi': 'You already have this', 'Bạn chưa đủ Hạt': 'Not enough Seeds', 'Không có món này': 'This item does not exist', 'Bạn chưa có món này': 'You do not have this yet', 'Vườn chưa có ao, bạn đào ao trước nhé': 'Dig a pond first', 'Bác thợ đang đào, chờ xong rồi đổ nước nhé': 'Still digging. Add water when it is done', 'Bác thợ đang đào, chờ xong rồi đào thêm nhé': 'Still digging. Wait until it is done', 'Ao đã đầy nước rồi': 'The pond is already full', 'Kho thức ăn đã đầy': 'Food storage is full', 'Món này chỉ bán theo mùa, mùa sau quay lại nhé': 'This is seasonal. Please come back next season', 'Cây lớn thêm chút nữa mới đặt được món này': 'Your tree needs to grow a bit more for this', 'Ao của bạn đã rộng từng này rồi': 'Your pond is already this big', 'Bạn dựng chuồng gà trước nhé': 'Build the hen house first', 'Bạn làm bãi cỏ trước nhé': 'Make the pasture first', 'Đã đủ số con cho chỗ này': 'There is no more room here', 'Ao chưa có nước, chưa thả được': 'The pond has no water yet', 'Ao còn nhỏ, bạn đào rộng thêm rồi thả nhé': 'The pond is too small. Widen it first', 'Ao đã đông rồi, bạn đào rộng thêm nhé': 'The pond is full. Widen it first', 'Cả nhà đang góp cho món này, bạn góp thêm nhé': 'The family is already chipping in for this. Please add to it', 'Cả nhà đang góp cho món khác, góp xong món đó đã nhé': 'The family is chipping in for something else. Finish that first', 'Món này vừa đủ Hạt rồi': 'This is already fully paid', 'Vườn vừa thay đổi, bạn xem lại rồi mua nhé': 'The garden just changed. Please check and buy again', 'Vườn vừa thay đổi, bạn xem lại rồi góp nhé': 'The garden just changed. Please check and try again', 'Món này đã quá thời gian trả lại': 'It is too late to return this', 'Trong này đang có con vật, chưa trả lại được': 'There are animals inside, so it cannot be returned', 'Quanh cây đã đủ 8 món, bạn cất bớt một món nhé': 'There are already 8 items on show. Put one away first', 'Hôm nay cả vườn đã no rồi': 'Everyone is already full today', 'Vườn chưa có con vật nào': 'No animals yet', 'Hết thức ăn rồi, bạn mua thêm nhé': 'Out of food. Please buy more', 'Chưa có thức ăn. Làm một việc tốt là có phần miễn phí, hoặc bạn mua thêm': 'No food. A good deed gives you a free portion, or you can buy some', 'Chưa có quả trứng nào': 'No eggs yet', 'Lông cừu chưa đủ dày': 'The wool is not thick enough yet', 'Chưa có len để đan': 'No wool to knit yet'
   };
-  function L(s, p) { var r = Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
-  function nm(k) { return NAME[k] ? NAME[k][Y.S.lang !== 'vi' ? 1 : 0] : k; }
-  function num(n) { return Number(n).toLocaleString(Y.S.lang === 'vi' ? 'vi-VN' : 'en-US'); }
+  function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function nm(k) { return NAME[k] ? Y.S.lang !== 'vi' ? NGU.x(NAME[k][1]) : NAME[k][0] : k; }
+  function num(n) { return Number(n).toLocaleString(Y.S.lang === 'vi' ? 'vi-VN' : NGU.l('en-US')); }
   function hat(n) { return L('{n} Hạt', { n: num(n) }); }
   function $(s) { return document.querySelector(s); }
 
@@ -118,7 +118,7 @@
   }
   function potSum(d) { var s = 0; if (d && d.pot) for (var k in d.pot.got) s += d.pot.got[k]; return s; }
   function inSea(m) { if (!m) return true; var x = rule.seasons[m], d = today().slice(5); return x[0] <= x[1] ? d >= x[0] && d <= x[1] : d >= x[0] || d <= x[1]; }
-  function dm(s) { var a = s.split('-'); return Y.S.lang === 'vi' ? +a[1] + '/' + +a[0] : new Date(2024, a[0] - 1, a[1]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+  function dm(s) { var a = s.split('-'); return Y.S.lang === 'vi' ? +a[1] + '/' + +a[0] : new Date(2024, a[0] - 1, a[1]).toLocaleDateString(NGU.l('en-GB'), { day: 'numeric', month: 'short' }); }
   function swim(d) { return d.an.filter(function (a) { return rule.kinds[a.k].m; }); }
   function space(d) { return swim(d).reduce(function (n, a) { return n + rule.kinds[a.k].m; }, 0); }
   function count(d, k) { return d ? d.an.filter(function (a) { return a.k === k; }).length : 0; }

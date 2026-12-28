@@ -19,7 +19,7 @@
     'Vòng màu': 'Colour ring', 'Vòng lá': 'Leaf wreath', 'Nắng': 'Sunshine', 'Trăng sao': 'Moon and stars',
     'Tin của tôi': 'My posts', 'Gia đình': 'Family', 'Họ hàng': 'Relatives', 'Trưa nay ăn gì?': "What's for lunch?", 'Người cùng suy nghĩ': 'Like-minded people', 'Gửi tương lai': 'Letters to the future', 'Hỏi ý kiến': 'Ask for opinions', 'Dọn nhà cuối năm': 'Year-end clear-out'
   };
-  function L(s, p) { var r = Y.S && Y.S.lang && Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = Y.S && Y.S.lang && Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
   function uri(svg) { return 'url("data:image/svg+xml,' + encodeURIComponent(svg).replace(/'/g, '%27') + '")'; }
 

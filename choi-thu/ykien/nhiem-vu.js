@@ -12,7 +12,7 @@
     'Việc của bạn đã được ghi. Máy chủ trả lời hơi chậm, cây sẽ nhận giọt nước sau ít phút.': 'What you did is saved. The server is a little slow, so the tree will get its water in a few minutes.',
     'Báo người thân: tôi bình an': 'Tell your people you are well', 'Bấm một cái là người nhà biết hôm nay bạn vẫn khỏe, khỏi phải gọi hỏi.': 'One tap and your family knows you are fine today.', 'Tôi bình an': 'I am well'
   };
-  function L(s, p) { var r = Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   var cur = null, turn = 0, late = 0, shown = null;
   function modal() { return document.getElementById('modal'); }
   function open() { return X.sheetId() !== '' || modal().classList.contains('on'); }

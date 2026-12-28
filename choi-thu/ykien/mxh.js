@@ -117,7 +117,7 @@
   };
   function lang() { return (Y.S && Y.S.lang) || 'vi'; }
   function L(s, p) {
-    var r = lang() === 'vi' ? s : (EN[s] || s);
+    var r = lang() === 'vi' ? s : NGU.x(EN[s] || s);
     if (p) for (var k in p) r = r.split('{' + k + '}').join(p[k]);
     return r;
   }
@@ -1567,7 +1567,7 @@
       var d = peaceD, today = d ? d.me.today : me.peaceToday;
       h += '<div class="mx-peace"><button class="mx-pbtn' + (today ? ' ok' : '') + '" data-peace' + (today ? ' disabled' : '') + '>' + (today ? L('💚 Hôm nay đã báo bình an') : L('☀️ Báo bình an')) + '</button>' +
         (d && d.family.length ? '<div class="mx-pfam"><small>' + L('Bình an hôm nay') + ':</small> ' + d.family.map(function (r) {
-          return '<span class="' + (r.today ? 'ok' : '') + '">' + (r.today ? '💚 ' : '⏳ ') + esc(r.user.name) + ' ' + (r.today ? new Date(r.at).toLocaleTimeString(lang() === 'vi' ? 'vi-VN' : 'en-US', { hour: '2-digit', minute: '2-digit' }) : L('chưa báo')) + '</span>';
+          return '<span class="' + (r.today ? 'ok' : '') + '">' + (r.today ? '💚 ' : '⏳ ') + esc(r.user.name) + ' ' + (r.today ? new Date(r.at).toLocaleTimeString(lang() === 'vi' ? 'vi-VN' : NGU.l('en-US'), { hour: '2-digit', minute: '2-digit' }) : L('chưa báo')) + '</span>';
         }).join('') + '</div>' : '') +
         (me.elder ? '' : '<button class="mx-lnk mx-small" data-elder>' + L('👵 Tài khoản cho bố mẹ, ông bà (vào bằng link, chữ to)') + '</button> ') +
         '<label class="mx-small mx-pon"><input type="checkbox" data-peaceon' + (me.peace ? ' checked' : '') + '> ' + L('Nhắc người thân gọi hỏi thăm nếu tôi quên báo (cho ông bà, bố mẹ)') + '</label></div>';

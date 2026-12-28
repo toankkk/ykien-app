@@ -33,7 +33,7 @@
     '{x} xin vào nhóm gia đình': '{x} asks to join your family group', 'Tài khoản: {x}': 'Account: {x}', 'Nhận vào nhóm': 'Let in', 'Không phải người nhà': 'Not family', 'Chỉ nhận người bạn biết: vào nhóm rồi sẽ đọc được mọi ước mơ, nhật ký và sổ chi tiêu chung.': 'Only let in people you know: they will see all dreams, the journal and the shared spending book.',
     '💌 Thư hẹn ngày mở (riêng tư)': '💌 Letters that open on a set day (private)', '✨ Ước mơ chung ghi trước đây trên máy này': '✨ Shared dreams saved earlier on this device'
   };
-  function L(s, p) { var r = Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function meId() { return K.CLOUD.uid; }
   function ready() { var F = K.FM(); return K.CLOUD.on && F.fid && F.cl === 2; }
   function watch(fid) {
@@ -67,7 +67,7 @@
   function label(p) { return p.me ? L('Bản thân') : p.n; }
   function toOf(d) { return d.to && d.to === d.by ? L('Bản thân') : nameOf(d.to, d.toN); }
   function nameOf(id, n) { if (id === 'all') return L('Cả nhà'); var m = K.FM().members.filter(function (x) { return x.id === id; })[0]; return m ? m.n : n || '?'; }
-  function day(ms) { return new Date(ms).toLocaleDateString(Y.S.lang === 'vi' ? 'vi-VN' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
+  function day(ms) { return new Date(ms).toLocaleDateString(Y.S.lang === 'vi' ? 'vi-VN' : NGU.l('en-GB'), { day: '2-digit', month: '2-digit', year: 'numeric' }); }
   /* Tới ngày mở mà máy chủ chưa kịp báo thì tự hỏi lại nội dung */
   function fresh(d) {
     if (!d.lock) return d; if (opened[d._id]) return opened[d._id];

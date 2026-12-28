@@ -83,7 +83,7 @@
 
   };
   function lang() { return (Y.S && Y.S.lang) || 'vi'; }
-  function L(s, p) { var r = lang() === 'vi' ? s : (EN[s] || s); if (p) for (var k in p) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = lang() === 'vi' ? s : NGU.x(EN[s] || s); if (p) for (var k in p) r = r.split('{' + k + '}').join(p[k]); return r; }
   var FAM = {
     '18': ['🎂', 'Tuổi 18', 'Gửi con tuổi 18', 'Khi con đọc thư này, con đã 18 tuổi. Bố/mẹ muốn con biết rằng…', 'date', ''],
     '30': ['🧭', 'Tuổi 30', 'Gửi con tuổi 30', 'Tuổi 30 là lúc…', 'date', ''],

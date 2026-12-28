@@ -63,7 +63,7 @@
     'Tin cho nhận': 'Giving', 'Sửa tin': 'Edit post', 'Đã lưu': 'Saved', '📋 Xem tin này': '📋 See the post'
   };
   function lang() { return Y.S && Y.S.lang && Y.S.lang !== 'vi' ? 'en' : 'vi'; }
-  function L(s, p) { var r = lang() === 'en' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = lang() === 'en' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
   function err(e) { toast((e && e.message) || L('Có lỗi, bạn thử lại nhé')); }
 
@@ -609,7 +609,7 @@
   });
   function link(k, id) { return k === 'hanhtrinh' ? openJourney(id) : k === 'lo' ? openBatch(id) : openItem(id); }
   /* Người mới thấy ngay chỗ đổi ngôn ngữ, viết bằng chính thứ tiếng kia */
-  function langLink() { return '<p class="cn-lg" style="justify-content:center">🌐 <button class="mx-lnk" data-lang="' + (lang() === 'en' ? 'vi' : 'en') + '">' + (lang() === 'en' ? 'Tiếng Việt' : 'English') + '</button></p>'; }
+  function langLink() { return '<p class="cn-lg" style="justify-content:center">🌐 ' + NGU.pick() + '</p>'; }
   window.CHONHAN = { langLink: langLink, where: where, gio: gio, away: away, at: at, here: here, locate: locate, find: openFind, link: link, L: L, open: openSide, item: openItem, mine: openMine, form: openForm, help: function () { openSide('give', false, true); } };
   /* cho dòng tin (dong-tin.js) */
   window.CHONHAN.stat = stat; window.CHONHAN.share = shareAny; window.CHONHAN.pass = function (p) { openForm('give', 'item', null, p); };

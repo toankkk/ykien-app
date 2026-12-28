@@ -27,7 +27,7 @@
     'Ảnh chỉ có tên nhà, số ngày và số bông hoa. Không ai đọc được ước mơ hay nhật ký của nhà bạn.': 'The picture only shows your family name, days and flowers. Nobody can read your dreams or journal.', 'Hiện tên nhà trên ảnh': 'Show our family name', 'Gửi ảnh: Zalo, Facebook, X…': 'Share the picture…', 'Lưu ảnh về máy': 'Save the picture', 'Đang vẽ ảnh…': 'Drawing…', 'Đã lưu ảnh. Bạn mở Facebook, Zalo hay X rồi chọn ảnh này để đăng nhé.': 'Picture saved. Open any app and choose it to post.', 'Chưa vẽ được ảnh trên máy này. Bạn chụp màn hình giúp nhé.': 'This device could not draw the picture. Please take a screenshot.',
     'Cây n{x}': '{x} tree', 'Cây của {x}': 'The {x} tree', 'Cây nhà mình': 'Our tree', '{a} ngày, {b} bông hoa': '{a} days, {b} flowers', 'Cả nhà cùng trồng một cái cây': 'A family growing a tree together', 'Nhà mình đang cùng trồng một cái cây trên Zoyume 🌳': 'Our family is growing a tree together on Zoyume 🌳'
   };
-  function L(s, p) { var r = Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
 
   /* ------------------------------------------------------------ dữ liệu */
   var T = null, W = [], fidT = null, known = false, busy = false, spots = [], at = 0;
@@ -247,7 +247,7 @@
   }
 
   /* ------------------------------------------------------------ bấm vào bông hoa */
-  function day(ms) { return new Date(ms).toLocaleDateString(Y.S.lang === 'vi' ? 'vi-VN' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
+  function day(ms) { return new Date(ms).toLocaleDateString(Y.S.lang === 'vi' ? 'vi-VN' : NGU.l('en-GB'), { day: '2-digit', month: '2-digit', year: 'numeric' }); }
   function read(i, keep) {
     var n = W.length, d = W[at = (i + n) % n]; if (!d) return;
     var from = who(d.by) || d.n || '?', to = d.to === 'all' ? L('cả nhà') : d.to && d.to === d.by ? L('bản thân') : who(d.to) || d.toN || '?';
