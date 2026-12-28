@@ -7735,6 +7735,10 @@ Object.assign(I18N.vi,{rt_uoc:'Những ước mơ của gia đình',rd_rt_uoc:'G
 SCR.cay=['MH-104','Cây Gia Đình','Our Family Garden'];SCR_NOARG.push('cay');Object.assign(RG_V,{cay:'f'});
 /* Cây của tôi (cay-toi.js), mở từ trang chủ */
 SCR.caytoi=['MH-105','Cây của tôi','My tree'];SCR_NOARG.push('caytoi');Object.assign(RG_V,{caytoi:''});
+/* Trái đất 3D (trai-dat.js), ở vòng Thế giới */
+SCR.traidat=['MH-106','Trái đất của chúng ta','Our living Earth'];SCR_NOARG.push('traidat');Object.assign(RG_V,{traidat:'g'});
+Object.assign(I18N.vi,{rt_td:'Trái đất',rd_rt_td:'Quả địa cầu với cây của mọi người khắp nơi. Chọn một vùng đất để cây của bạn mọc lên ở đó.'});Object.assign(I18N.en,{rt_td:'Earth',rd_rt_td:'A globe with everyone’s trees. Pick a piece of land and your tree will grow there.'});
+RTF.g.splice(1,0,['data-go="traidat"','🌍','rt_td','traidat']);RT_CORE.g.splice(1,0,'rt_td');
 /* Tài chính (tien.js) */
 SCR.tien=['MH-99','Tài chính của bạn','Your money'];SCR.tiennha=['MH-100','Chi tiêu gia đình','Family spending'];SCR_NOARG.push('tien','tiennha');Object.assign(RG_V,{tien:'s',tiennha:'f'});
 Object.assign(I18N.vi,{rt_tien:'Tài chính',rd_rt_tien:'Ghi nhanh thu chi, xem tháng này còn tiêu được bao nhiêu. Khoản riêng của bạn không tự hiện sang gia đình.',rt_tienf:'Chi tiêu gia đình',rd_rt_tienf:'Cả nhà ghi chung một sổ chi, cùng thấy hóa đơn nào đã trả, hóa đơn nào sắp đến hạn.'});Object.assign(I18N.en,{rt_tien:'Money',rd_rt_tien:'Track spending and see what is left this month. Your own entries never show up in the family book by themselves.',rt_tienf:'Family spending',rd_rt_tienf:'One shared book for the family, plus which bills are paid and which are due soon.'});
@@ -7919,6 +7923,6 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
 <script src="mon-an.js"></script><script src="noi-o.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
 <link rel="stylesheet" href="giao-dien.css"><script src="hom-nay.js"></script><link rel="stylesheet" href="tien.css"><script src="tien.js"></script><link rel="stylesheet" href="quy.css"><script src="quy.js"></script><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
-<link rel="stylesheet" href="nha-dau-nha.css"><script src="cay-ve.js"></script><script src="nha-dau-nha.js"></script><script src="uoc-mo.js"></script><script src="cay.js"></script><script src="cay-toi-ve.js"></script><script src="cay-toi.js"></script><script src="nut-trong.js"></script>
+<link rel="stylesheet" href="nha-dau-nha.css"><script src="cay-ve.js"></script><script src="nha-dau-nha.js"></script><script src="uoc-mo.js"></script><script src="cay.js"></script><script src="cay-toi-ve.js"></script><script src="cay-toi.js"></script><script src="trai-dat.js"></script><script src="nut-trong.js"></script>
 </body>
 </html>
