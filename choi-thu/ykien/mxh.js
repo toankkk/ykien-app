@@ -53,6 +53,7 @@
     'Đồng ý kết nối': 'Connect', 'Để sau': 'Later', 'Lời mời': 'Invitation', 'Đã kết nối với {x}': 'Connected with {x}',
     '{x} mời bạn vào vòng {c} trên Zoyume, nơi cả nhà chia sẻ điều tốt và chơi đố vui cùng nhau: ': '{x} invites you to their {c} circle on Zoyume, where families share good things and play quizzes together: ',
     'Lời mời Zoyume': 'Zoyume invitation', 'Đã chép link mời. Bạn dán vào Zalo gửi người thân nhé.': 'Invite link copied. Paste it in a chat to your family.', 'Chép link này gửi qua Zalo:': 'Copy this link and send it:',
+    'Đăng nhập để thấy bạn bè, đồng nghiệp của bạn ở đây.': 'Log in to see your friends and co-workers here.', 'Chưa có ai ở đây. Mời một người để bắt đầu nhé.': 'Nobody here yet. Invite someone to get started.', 'Mời bạn bè': 'Invite friends', 'Mời đồng nghiệp': 'Invite co-workers',
     'Người thân': 'Family & friends', 'Thông báo': 'Notifications', 'Tin nhắn': 'Messages', 'Hồ sơ của tôi': 'My profile', 'Đăng bài': 'Post', 'Đăng': 'Post',
     '📰 Bảng tin người thân': '📰 Family feed', '👥 Người thân': '👥 People', 'Chia sẻ một điều tốt hôm nay…': 'Share something good today…', '✨ Tất cả': '✨ All', 'Của tôi': 'Mine',
     'Đang tải bảng tin…': 'Loading feed…', '↑ Có bài mới': '↑ New posts', 'Thử lại': 'Retry', '⏳ Máy chủ đang thức dậy (bản miễn phí), chờ khoảng 1 phút nhé…': '⏳ The free server is waking up, give it about 1 minute…',
@@ -508,7 +509,7 @@
   }
 
   /* ------------------------------------------------------------ người thân thật trong từng vòng */
-  var RINGV = { famstart: 'family', famp: 'family', famc: 'family', clanstart: 'clan', clan: 'clan', bf: 'friends', co: 'colleagues' };
+  var RINGV = { famstart: 'family', famp: 'family', famc: 'family', clanstart: 'clan', clan: 'clan', bf: 'friends', co: 'colleagues', banbe: 'both' };
   var ringBusy = false;
   function ringPanel() {
     var c = RINGV[Y.view], m = $('#main');
@@ -517,10 +518,20 @@
     var band = $('.rband', m); band ? band.after(d) : m.prepend(d);
     fillRing(d, c);
   }
+  /* Màn chung Bạn bè & Đồng nghiệp: mặt mọi người ở cả hai vòng; mời thì vẫn chọn vòng, vì ai xem được bài và hồ sơ theo từng vòng */
+  async function fillBoth(d) {
+    var mut = function (x) { return '<p class="mx-mut mx-small">' + x + '</p>'; };
+    if (!A.token()) { d.innerHTML = mut(L('Đăng nhập để thấy bạn bè, đồng nghiệp của bạn ở đây.')) + '<button class="mx-btn sm" data-mx="login">' + L('Tạo tài khoản / Đăng nhập') + '</button>'; return; }
+    if (!links) { d.innerHTML = mut(L('Đang tải…')); try { await ensureLinks(); } catch (e) { d.innerHTML = mut(esc(e.message)); return; } if (!d.isConnected) return; }
+    var seen = {}, ms = accepted().filter(function (m) { return (m.circle === 'friends' || m.circle === 'colleagues') && !seen[m.user.id] && (seen[m.user.id] = 1); });
+    d.innerHTML = (ms.length ? '<div class="mx-strip">' + ms.map(function (m) { return '<button data-mxu="' + m.user.id + '">' + av(m.user, 48) + '<span class="n">' + esc(m.user.name) + '</span></button>'; }).join('') + '</div>' : mut(L('Chưa có ai ở đây. Mời một người để bắt đầu nhé.'))) +
+      '<div class="mx-row"><button class="mx-btn sm" data-mxmoi="friends">💛 ' + L('Mời bạn bè') + '</button><button class="mx-btn sm" data-mxmoi="colleagues">👔 ' + L('Mời đồng nghiệp') + '</button></div>';
+  }
   async function fillRing(d, c) {
     /* Gia đình: nhật ký và ước mơ của nhà thay cho "Bảng tin vòng này" và "Gửi tương lai" (người dùng chốt 28/12/2026) */
     var K = window.YKC, home = '', nw = 0;
     if (c === 'family' && K) { nw = K.jrNew(); home = '<button class="mx-btn sm" data-jrgo="f">💌 ' + esc(Y.t('jrf')) + badge(nw) + '</button><button class="mx-btn sm ghost" data-go="uocmo">✨ ' + esc(Y.t('rt_uoc')) + '</button>'; }
+    if (c === 'both') return fillBoth(d);
     var head = '<h3>' + CM[c].ic + ' ' + esc(L('Người thân thật trong vòng {x}', { x: cn(c) })) + '</h3>';
     if (!A.token()) { d.innerHTML = head + '<p class="mx-mut mx-small">' + L('Đăng nhập để thấy người thân thật của bạn ở đây, thay cho bản mẫu.') + '</p><button class="mx-btn sm" data-mx="login">' + L('Tạo tài khoản / Đăng nhập') + '</button>' + (home ? '<div class="mx-row">' + home + '</div>' : ''); return; }
     if (!links) {

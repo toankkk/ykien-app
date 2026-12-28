@@ -581,7 +581,7 @@ NGU.add({
   'Các vòng quan hệ': 'Circles',
   'Zoyume · Trang chủ': 'Zoyume · Home',
   'Zoyume · Cho & nhận': 'Zoyume · Give & receive',
-  'Zoyume · Người thân': 'Zoyume · My people',
+  'Zoyume · Người thân': 'Zoyume · My people', 'Zoyume · Bạn bè & Đồng nghiệp': 'Zoyume · Friends & Co-workers',
   'Zoyume · Thêm': 'Zoyume · More',
   'Mở Zoyume toàn màn hình': 'Open Zoyume full screen',
   'Mở to': 'Expand',

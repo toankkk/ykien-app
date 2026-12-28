@@ -70,10 +70,6 @@
     setTimeout(loadList, 0);
     return '<h1>👥 ' + L('Nhóm bạn & quỹ nhóm') + '</h1><p>' + L('Mỗi nhóm có chỗ chat và một cuốn sổ quỹ chung.') + '</p><section id="qyList">' + listHtml() + '</section><p class="mx-mut mx-small">' + L('App chỉ ghi sổ. Tiền thật vẫn do người giữ quỹ của nhóm cầm.') + '</p>';
   };
-  (function () {
-    var b = Y.V.bf, card = function () { return '<button class="tn-in" data-go="nhomban"><i aria-hidden="true">👥</i><span><b>' + L('Nhóm bạn & quỹ nhóm') + '</b><small>' + L('Chat và quỹ chung của từng nhóm bạn') + '</small></span><em aria-hidden="true">›</em></button>'; };
-    Y.V.bf = function () { return card() + b(); };
-  })();
 
   function openNew() {
     if (X.needLogin(L('Đăng nhập để tạo nhóm và ghi quỹ cùng bạn bè.'))) return;

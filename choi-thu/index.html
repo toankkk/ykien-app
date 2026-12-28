@@ -1595,7 +1595,7 @@ ${RINGS.map(g=>`<text x="0" y="${g.k==='ban'?10:-g.r+30}" text-anchor="middle" f
 const YKSRC=INAPP?'../index.html':'ykien/index.html';
 const YKMAP={ban:'data-go="self"',nha:'data-fhome',ho:'data-clhome',ban2:'data-bfhome',dn:'data-cohome',tg:'data-go="chonhan"'};
 const YKBACK={s:'ban',f:'nha',c:'ho',b:'ban2',w:'dn',g:'tg',cn:'tg'};
-const YKTEN={h:'Zoyume · Trang chủ',cn:'Zoyume · Cho & nhận',p:'Zoyume · Người thân',m:'Zoyume · Thêm'};
+const YKTEN={h:'Zoyume · Trang chủ',cn:'Zoyume · Cho & nhận',p:'Zoyume · Người thân',b:'Zoyume · Bạn bè & Đồng nghiệp',m:'Zoyume · Thêm'};
 function ykNav(fr,k){try{const w=fr.contentWindow,d=w.document;if(!d||!d.body||typeof w.go!=='function')return false;
  const x=d.createElement('button');x.style.display='none';YKMAP[k].split(' ').forEach(t=>{const i=t.indexOf('=');i<0?x.setAttribute(t,''):x.setAttribute(t.slice(0,i),t.slice(i+2,-1))});
  d.body.appendChild(x);x.click();x.remove();return true}catch(e){return false}}
@@ -1667,7 +1667,7 @@ function make(){const o=host=document.createElement('div');o.id='yk-nho';
  mxBar(o,window.MXHCOUNTS);
  f.addEventListener('load',()=>{ready=true;css=null;
   try{const d=f.contentWindow.document;css=d.createElement('style');d.head.appendChild(css);
-   new MutationObserver(()=>{const r=d.documentElement.dataset.ring,rk=YKBACK[r];ten=YKTEN[r]||'';atHome=!!ten;if(rk&&rk!==cur.k){cur=RINGS.find(g=>g.k===rk)||cur;if(!fullEl)paint()}setNm()}).observe(d.documentElement,{attributes:true,attributeFilter:['data-ring']})}catch(e){css=css||{}}
+   new MutationObserver(()=>{const r=d.documentElement.dataset.ring,rk=YKBACK[r];ten=YKTEN[r]||'';atHome=!!ten;if(rk&&rk!==cur.k&&!(rk==='ban2'&&cur.k==='dn')){/* Zoyume gộp Bạn bè & Đồng nghiệp, game vẫn hai vòng */cur=RINGS.find(g=>g.k===rk)||cur;if(!fullEl)paint()}setNm()}).observe(d.documentElement,{attributes:true,attributeFilter:['data-ring']})}catch(e){css=css||{}}
   navGrab(f);const l=$('r-load');if(l)l.remove();
   if(fullEl)goTo(true);else{dress();ykNav(f,cur.k)}place()});
  o.addEventListener('click',e=>{if(fullEl&&(e.target.closest('[data-ykclose]')||e.target===o))history.state&&history.state.ykfull?history.back():fullClose()})}
