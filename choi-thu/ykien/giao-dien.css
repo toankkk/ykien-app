@@ -86,3 +86,14 @@ html.tvm .dt-tabs{position:static}
 .hn-day{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.hn-day>div{flex:1;min-width:0}.hn-day b::first-letter{text-transform:uppercase}.hn-day small{color:var(--mut);font-size:14px;margin-left:8px}
 .hn-day p{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 0;font-size:16px;line-height:1.45}.hn-day p span{overflow-wrap:anywhere}
 .hn-g{margin:4px 0 0;padding-top:4px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}.hn-g .hn-l{font-size:14px;margin-left:4px}
+/* Ba lựa chọn màu nền: chia đều một hàng */
+.nenc.n3>b{flex:1 1 100%}.nenc.n3>span{flex:1 1 100%}.nenc.n3 button{flex:1 1 auto;padding:0 8px}
+@media (max-width:359px){.nenc.n3 button{font-size:13.5px;padding:0 4px}}
+/* Nền Cầu vồng (html.cv, đặt trong nen.js): nhiều màu dịu phía sau, thẻ và thanh vẫn trắng để chữ dễ đọc. Màn tivi giữ nền riêng */
+html.cv:root{--bg2:#f1eefb;--line:#e0daf0;--mut:#4d5865;--back:#fbeaf3;--cvg:linear-gradient(90deg,#ff8a7a,#ffc36b,#ffe27a,#8bdca6,#83c5ff,#b7a2ff,#ff9fd0)}
+html.cv:not(.tvm) body{background:none}html.cv:not(.tvm){background:#fbeaf3}
+html.cv:not(.tvm) body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(165deg,#ffdcd8,#ffe9cf 18%,#fff8cf 34%,#dbf5e0 50%,#d6ecff 67%,#e5dcff 83%,#ffdcef)}
+html.cv:not(.tvm) .app{background:none;box-shadow:none}
+html.cv #nav{border-image:var(--cvg) 1}
+html.cv .dt-tabs{border-radius:14px 14px 0 0}
+html.cv :is(.nenc,.mx-empty,.dt-box){background:var(--bg)}html.cv .motiles{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg)}html.cv .motiles>.motile.motile.motile{padding-left:10px;padding-right:14px}html.cv .motiles .motile:last-child{border-bottom:0}
