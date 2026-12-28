@@ -141,11 +141,13 @@
   CLOUD.cfg = function () { return _cfg() || (A.token() ? { srv: 1 } : null); };
 
   /* Máy mới đăng nhập: tìm lại nhóm gia đình mình đang ở trên máy chủ */
-  async function restore() {
+  /* fid: vừa được nhận vào nhóm này thì chuyển sang, kể cả khi máy đang ở nhóm khác */
+  async function restore(fid) {
+    fid = typeof fid === 'string' ? fid : '';
     try {
-      var F = FM(); if (F.fid) return;
-      var r = await A.get('/fam/mine'), l = r.list || [], x = l.filter(function (y) { return y.owner !== CLOUD.uid; })[0] || l[0]; /* ưu tiên nhóm được người nhà mời vào hơn nhóm tự lập */
-      if (!x || FM().fid) return;
+      var F = FM(); if (fid ? F.fid === fid : F.fid) return;
+      var r = await A.get('/fam/mine'), l = r.list || [], x = fid ? l.filter(function (y) { return y.fid === fid; })[0] : l.filter(function (y) { return y.owner !== CLOUD.uid; })[0] || l[0]; /* ưu tiên nhóm được người nhà mời vào hơn nhóm tự lập */
+      if (!x || (!fid && FM().fid)) return;
       var me = await SRV.get('families/' + x.fid + '/mem/' + CLOUD.uid);
       Object.assign(F, { fid: x.fid, role: me && me.role === 'parent' ? 'parent' : 'child', me: (me && me.n) || pfName() || '',
         members: [], log: [], cl: 2, auto: true, since: fDay() });

@@ -31,6 +31,7 @@ const EN = {
   'KHẢO SÁT': 'SURVEY', 'Còn bạn, bạn nghĩ sao?': 'What do you think?', 'Chọn ý của bạn rồi xem mọi người nghĩ gì.': 'Pick your answer and see what others think.', 'Nói ý của bạn': 'Have your say',
   'CỜ HAI NGƯỜI': 'TWO-PLAYER GAME', 'GAME NHÓM': 'GROUP GAME', 'Vào phòng chơi': 'Join the room', 'vào chơi cùng mình nhé!': 'come and play with me!', 'Vào chơi': 'Play',
   'Nhanh và Đúng: bạn trả lời đúng được mấy câu?': 'Fast and Correct: how many can you get right?', 'Đố vui kiến thức, chơi ngay trên điện thoại, không cần cài đặt.': 'A quick knowledge quiz on your phone, nothing to install.',
+  'GIA ĐÌNH': 'FAMILY', 'Có một ước mơ gửi cho người thân': 'A dream for someone I love', 'Nội dung chỉ người trong nhóm gia đình đọc được.': 'Only people in the family group can read it.', 'Mở xem': 'Open',
   'Bấm vào là vào phòng, không cần đăng nhập.': 'Tap to join, no login needed.', 'Zoyume: Cho đi là còn mãi': 'Zoyume: What you give lives on',
 };
 const VN = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i;
@@ -41,11 +42,13 @@ const BG = { nha: '#e0483e,#7a1a3a', ve: '#1f7ae0,#0b2f7a', tamsao: '#0fa588,#07
 
 const icon = k => `<svg viewBox="0 0 100 100">${G[k].i}</svg>`;
 const card = (bg, tag, h, p, btn, art, cls = '') => `<div class="c ${cls}" style="background:linear-gradient(135deg,${bg})"><div class="l"><span class="tag">${tag}</span><h1>${h}</h1><p>${p}</p><span class="btn">${btn}</span></div><div class="r">${art}</div><b class="yk">Zoyume</b></div>`;
+const HEART = '<svg viewBox="0 0 100 100"><path d="M50 88 14 52a23 23 0 0 1 36-28 23 23 0 0 1 36 28Z" fill="#ffd6e3"/><path d="m50 34 5 13 13 5-13 5-5 13-5-13-13-5 13-5Z" fill="#ffd23f"/></svg>';
 const makeCards = (lang, t) => {
   const cards = {
   'nhanh-va-dung': `<div class="c game" style="background:#140c40 url(${img('bg-home.webp')}) center/cover"><img class="logo" src="${img(lang === 'en' ? 'logo-en.webp' : 'logo.webp')}"><h2>${t('Bạn trả lời đúng được mấy câu?')}</h2><span class="btn">${t('Chơi ngay, miễn phí')}</span></div>`,
   ykien: card('#2f8f5b,#12452c', `<img src="${uri(path.join(APP, 'app-icon/logo.svg'), 'image/svg+xml')}">Zoyume`, t('Cho đi là còn&nbsp;mãi'), t('Cho món đồ bạn không dùng, nhận thứ bạn đang cần, vui chơi cùng người thân.'), t('Vào xem'), '<svg viewBox="0 0 100 100"><path d="M14 44h72v42a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#fff"/><rect x="8" y="30" width="84" height="18" rx="5" fill="#ffd23f"/><path d="M43 30h14v62H43z" fill="#ff7a59"/><path d="M50 30C38 30 24 24 28 13s20-4 22 17c2-21 18-28 22-17s-10 17-22 17z" fill="none" stroke="#ff7a59" stroke-width="7" stroke-linejoin="round"/></svg>', 'no'),
   'cau-do': card('#2b1a86,#140c40', t('CÂU ĐỐ'), t('Bạn trả lời được câu này không?'), t('Trả lời đúng có thưởng vàng.'), t('Trả lời ngay'), '<b class="q">?</b>'),
+  'uoc-mo': card('#d6336c,#5c1238', t('GIA ĐÌNH'), t('Có một ước mơ gửi cho người thân'), t('Nội dung chỉ người trong nhóm gia đình đọc được.'), t('Mở xem'), HEART, 'dai w'),
   'khao-sat': card('#ff7a59,#d6336c', t('KHẢO SÁT'), t('Còn bạn, bạn nghĩ sao?'), t('Chọn ý của bạn rồi xem mọi người nghĩ gì.'), t('Nói ý của bạn'), '<b class="q">?</b>', 'w'),
 };
   for (const k of keys(lang)) cards[k] = card(BG[k] || '#2b1a86,#140c40', G[k].co ? t('CỜ HAI NGƯỜI') : t('GAME NHÓM'), t(G[k].n).replace('gia đình', 'gia&nbsp;đình'), t(CALL[k] || G[k].d), t('Vào phòng chơi'), icon(k), G[k].n.length > 20 ? 'dai' : '');
@@ -84,6 +87,8 @@ location.replace(to);</script>
     fs.writeFileSync(path.join(OUT, 'nhanh-va-dung.html'), page(lang, 'nhanh-va-dung', '🎮 ' + t('Nhanh và Đúng: bạn trả lời đúng được mấy câu?'), t('Đố vui kiến thức, chơi ngay trên điện thoại, không cần cài đặt.'), `'${u}?choi=1'`));
     for (const k of keys(lang)) fs.writeFileSync(path.join(OUT, k + '.html'), page(lang, k, `🎮 ${t(G[k].n)}: ${t(CALL[k] || 'vào chơi cùng mình nhé!')}`, `${t(G[k].d)} ${t('Bấm vào là vào phòng, không cần đăng nhập.')}`, `${k === 'nha' ? `q.get('dau') ? '${u}?choi=1&tro=nha&dau=' + encodeURIComponent(q.get('dau')) + '&ten=' + encodeURIComponent(q.get('ten') || '') : ` : ''}q.get('nhom') ? '${u}?choi=1&nhom=' + encodeURIComponent(q.get('nhom')) + '&tro=${k}' : '${u}?choi=1'`));
     /* Link lời mời vào app: bản tiếng Việt là thẻ og trong choi-thu/index.html, bản tiếng Anh đi qua trang này */
+    /* Link ước mơ của gia đình (ykien/uoc-mo.js): không ghi tên ai, không kèm nội dung */
+    fs.writeFileSync(path.join(OUT, 'uoc-mo.html'), page(lang, 'uoc-mo', '✨ ' + t('Có một ước mơ gửi cho người thân'), t('Nội dung chỉ người trong nhóm gia đình đọc được.'), `'${u}?uocmo=' + encodeURIComponent(q.get('k') || '')`).replace(t('Vào chơi') + '</a>', t('Mở xem') + '</a>'));
     if (lang === 'en') fs.writeFileSync(path.join(OUT, 'zoyume.html'), page(lang, 'ykien', t('Zoyume: Cho đi là còn mãi'), t('Cho món đồ bạn không dùng, nhận thứ bạn đang cần, vui chơi cùng người thân.'), `'${u}' + location.search + location.hash`).replace(t('Vào chơi') + '</a>', t('Vào xem') + '</a>'));
     for (const k in cards) {
       await p.setContent(`<style>${CSS}</style>${cards[k]}`); await p.evaluate(() => document.fonts.ready);
