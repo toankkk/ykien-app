@@ -27,6 +27,7 @@
     'Độ tỏa sáng': 'Glow', '{n} giọt sáng trong {d} ngày qua': '{n} drops of light in the last {d} days', 'Làm một việc tốt để cây thức dậy.': 'One good deed wakes your tree.', 'Thêm {n} giọt trong tuần để cây: {x}': 'Drops still needed this week for “{x}”: {n}', 'Cây đang sáng nhất. Giữ nhịp này nhé!': 'Your tree shines its brightest. Keep going!',
     'Hôm nay': 'Today', '{a} trên {b} giọt': '{a} of {b} drops', 'Làm {k} loại việc khác nhau trong ngày: thưởng thêm {p} giọt': 'Do {k} different kinds of deeds in a day: {p} bonus drops', 'Đã làm': 'Done', '{a}/{b} lần': '{a}/{b} times', 'Việc tự đến khi bạn cho đi': 'Comes by itself when you give',
     'Cây lớn lên thế nào?': 'How does the tree grow?', 'Muốn cây lớn nhanh: mỗi ngày làm vài việc tốt khác loại, thay vì lặp lại một việc.': 'To grow faster, do a few different kinds of good deeds each day instead of repeating one.', 'Mỗi ngày cây nhận nhiều nhất {n} giọt, nên cây lớn từ từ và ai cũng theo kịp.': 'A tree takes at most {n} drops a day, so it grows steadily and anyone can keep up.', 'Không mua được giọt sáng bằng Hạt. Bạn bận lâu thì cây ngủ, không nhỏ lại, và một việc tốt là cây thức dậy.': 'Drops of light cannot be bought with Seeds. If you are away the tree sleeps but never shrinks, and one good deed wakes it.', '{n} giọt': '{n} drops',
+    'Việc làm cây lớn': 'What makes your tree grow', 'Bấm vào một việc để làm. Xong việc, app đưa bạn về lại cây.': 'Tap one to do it. When you are done, you come back to your tree.', 'Xem {n} việc làm cây lớn': 'See {n} ways to help it grow', 'Cảm ơn bạn! Bạn vừa làm:': 'Thank you! You just did:', '+{n} giọt sáng': '+{n} drops of light', 'Hôm nay cây đã đủ giọt, việc này vẫn được ghi nhận.': 'Your tree is full for today, but this still counts as a good deed.', 'Các bậc của cây': 'Stages of the tree',
     'Đã báo người thân: bạn bình an. Cây có thêm ánh sáng ☀️': 'Your people know you are well. The tree got more light ☀️', 'Chưa làm được: {x}': 'That did not work: {x}', 'Chưa tải được cây của bạn.': 'Could not load your tree.', 'Thử lại': 'Retry', 'Đang tải…': 'Loading…', 'Chỉ mình bạn thấy bạn đã làm những việc gì.': 'Only you can see which deeds you did.'
   };
   function L(s, p) { var r = Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
@@ -34,12 +35,22 @@
 
   /* ------------------------------------------------------------ dữ liệu */
   var T = null, R = null, own = null, at = 0, st = '', none = false, busy = false, again = false, timer = 0, gain = 0, wasG = null;
+  /* Việc người dùng bấm từ cây: làm xong thì quay về cây (người dùng góp ý 29/12/2026). done: việc vừa xong, để báo trên màn cây */
+  var todo = null, done = null, ALSO = { give: 'post' };
+  function begin(k) { todo = T ? { k: k, at: Date.now(), on: T.today.day, was: T.today.did, g: T.g } : null; done = null; }
+  function finish(d) {
+    if (!todo || Date.now() - todo.at > 9e5) { todo = null; return; }
+    var was = todo.on === d.today.day ? todo.was : {}, k = [todo.k, ALSO[todo.k]].filter(function (x) { return x && (d.today.did[x] || 0) > (was[x] || 0); })[0]; if (!k) return;
+    var t = todo, quiet = 0; t.k = k; done = { k: k, n: d.g - t.g };
+    /* Đang mở bảng (xem kết quả câu hỏi, chia sẻ món vừa đăng): chờ người dùng đóng bảng rồi mới về cây */
+    (function wait() { if (todo !== t) return; quiet = X.sheetId() ? 0 : quiet + 1; if (quiet < 2) return void setTimeout(wait, 200); todo = null; if (Y.view === 'caytoi') Y.render(); else Y.go('caytoi'); scrollTo(0, 0); })();
+  }
   function uid() { var u = A.token() && A.user(); return u ? u.id : null; }
   function key() { return 'yk-ct:' + own; }
   /* Bản lần trước lưu trên máy: mở app là thấy cây ngay, không chờ máy chủ thức dậy */
   function owner() {
     var u = uid(); if (u === own) return;
-    own = u; T = null; at = 0; st = ''; gain = 0; wasG = null;
+    own = u; T = null; todo = done = null; at = 0; st = ''; gain = 0; wasG = null;
     if (u) try { T = JSON.parse(localStorage.getItem(key()) || 'null'); if (T) { R = T.rule; wasG = T.g; T.today = T.today.day === today() ? T.today : { day: today(), n: 0, did: {} }; } } catch (e) { T = null; }
   }
   function today() { return new Date(Date.now() + 252e5).toISOString().slice(0, 10); } /* ngày theo giờ VN như máy chủ */
@@ -53,7 +64,7 @@
       else if (!u) { R = d; st = 'ok'; }
       else {
         if (wasG !== null && d.g > wasG) gain = d.g - wasG;
-        var was = T && [T.k, T.s].join(); wasG = d.g; T = d; R = d.rule; st = 'ok';
+        var was = T && [T.k, T.s].join(); wasG = d.g; T = d; R = d.rule; st = 'ok'; finish(d);
         try { localStorage.setItem(key(), JSON.stringify(d)); } catch (e) { /* máy đầy */ }
         if (was !== [d.k, d.s].join()) window.dispatchEvent(new CustomEvent('cay-toi', { detail: { k: d.k, s: d.s } })); /* trái đất 3D nghe */
       }
@@ -98,7 +109,7 @@
     if (!T) return side(h + '<p>' + L(st === 'err' ? 'Chưa tải được cây của bạn.' : 'Đang tải…') + '</p>' + (st === 'err' ? '<button class="ct-tip" data-ct="re"><span>' + L('Thử lại') + '</span></button>' : ''));
     var k = tip();
     return side(h + (T.g ? '<p class="ct-st"><b>' + L(NAME[T.k]) + '</b> · ' + L(GLOW[T.s]) + '</p>' + bar() + '<p>' + next() + '</p>' : '<p>' + L('Làm một việc tốt, cây của bạn sẽ nảy mầm.') + '</p>') +
-      (k ? '<button class="ct-tip" ' + DO[k].a + '><span>' + L(DO[k].t) + '</span>' + pts(k) + '</button>' : '<p class="ct-ok">' + L('Hôm nay cây đã nhận đủ ánh sáng. Cảm ơn bạn!') + '</p>')) + plus();
+      (k ? '<button class="ct-tip" ' + DO[k].a + ' data-ctdo="' + k + '"><span>' + L(DO[k].t) + '</span>' + pts(k) + '</button>' : '<p class="ct-ok">' + L('Hôm nay cây đã nhận đủ ánh sáng. Cảm ơn bạn!') + '</p>') + '<button class="ct-all" data-go="caytoi">' + L('Xem {n} việc làm cây lớn', { n: Object.keys(R.deeds).length }) + ' ›</button>') + plus();
   }
   function card() { owner(); if (none) return ''; setTimeout(load, 0); return '<section class="ct" id="ctCard" aria-label="' + esc(L('Cây của tôi')) + '">' + inner() + '</section>'; }
   function paint() {
@@ -117,22 +128,27 @@
     return '<ul class="ct-do">' + Object.keys(DO).filter(function (k) { return R.deeds[k]; }).map(function (k) {
       var x = DO[k], m = R.deeds[k].day, n = own && T ? did(k) : 0, ok = n >= m, sub = ok ? L('Đã làm') : m > 1 && n ? L('{a}/{b} lần', { a: n, b: m }) : !x.a ? L('Việc tự đến khi bạn cho đi') : '';
       var b = '<i>' + x.i + '</i><span>' + L(x.t) + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (ok ? '<em class="ok">✓</em>' : pts(k));
-      return '<li>' + (x.a && !ok ? '<button ' + (own ? x.a : 'data-ct="login"') + '>' + b + '</button>' : '<div>' + b + '</div>') + '</li>';
+      return '<li>' + (x.a && !ok ? '<button ' + (own ? x.a + ' data-ctdo="' + k + '"' : 'data-ct="login"') + '>' + b + '<b class="go" aria-hidden="true">›</b></button>' : '<div>' + b + '</div>') + '</li>';
     }).join('') + '</ul>';
   }
   function how() {
-    return '<details class="ct-how"' + (own ? '' : ' open') + '><summary>' + L('Cây lớn lên thế nào?') + '</summary><p>' + L('Muốn cây lớn nhanh: mỗi ngày làm vài việc tốt khác loại, thay vì lặp lại một việc.') + '</p><p>' + L('Mỗi ngày cây nhận nhiều nhất {n} giọt, nên cây lớn từ từ và ai cũng theo kịp.', { n: R.max }) + '</p><ol>' +
-      NAME.map(function (x, i) { return '<li class="' + (T && T.k === i ? 'on' : '') + '"><b>' + L(x) + '</b><span>' + L('{n} giọt', { n: i ? R.steps[i - 1] : 0 }) + '</span></li>'; }).join('') + '</ol><p>' + L('Hoa nở khi bạn được cảm ơn. Đèn thắp lên khi bạn trao xong một món hoặc giúp được một người.') + '</p><p>' + L('Không mua được giọt sáng bằng Hạt. Bạn bận lâu thì cây ngủ, không nhỏ lại, và một việc tốt là cây thức dậy.') + '</p></details>';
+    return '<details class="ct-how"' + (own ? '' : ' open') + '><summary>' + L('Cây lớn lên thế nào?') + '</summary><p>' + L('Muốn cây lớn nhanh: mỗi ngày làm vài việc tốt khác loại, thay vì lặp lại một việc.') + '</p><p>' + L('Mỗi ngày cây nhận nhiều nhất {n} giọt, nên cây lớn từ từ và ai cũng theo kịp.', { n: R.max }) + '</p><p>' +
+      L('Hoa nở khi bạn được cảm ơn. Đèn thắp lên khi bạn trao xong một món hoặc giúp được một người.') + '</p><p>' + L('Không mua được giọt sáng bằng Hạt. Bạn bận lâu thì cây ngủ, không nhỏ lại, và một việc tốt là cây thức dậy.') + '</p></details>';
   }
+  function steps() {
+    return '<ol class="ct-steps" aria-label="' + esc(L('Các bậc của cây')) + '">' + NAME.map(function (x, i) { var k = T ? T.k : 0; return '<li class="' + (k === i ? 'on' : k > i ? 'past' : '') + '"' + (k === i ? ' aria-current="step"' : '') + '><i>' + V.mini(i, 2) + '</i><b>' + L(x) + '</b><span>' + L('{n} giọt', { n: i ? R.steps[i - 1] : 0 }) + '</span></li>'; }).join('') + '</ol>';
+  }
+  function thanks() { return done ? '<div class="ct-done" role="status"><i>' + DO[done.k].i + '</i><p>' + L('Cảm ơn bạn! Bạn vừa làm:') + ' <b>' + L(DO[done.k].t) + '</b>' + (done.n > 0 ? '' : '<br>' + L('Hôm nay cây đã đủ giọt, việc này vẫn được ghi nhận.')) + '</p>' + (done.n > 0 ? '<em>' + L('+{n} giọt sáng', { n: done.n }) + '</em>' : '') + '</div>' : ''; }
+  function ask() { return '<h2>' + L('Việc làm cây lớn') + '</h2><p class="ct-m ct-m0">' + L('Bấm vào một việc để làm. Xong việc, app đưa bạn về lại cây.') + '</p>'; }
   Y.V.caytoi = function () {
     owner(); setTimeout(load, 0);
     var h = '<h1 class="ct-h1">' + L('Cây của tôi') + '</h1><div class="ct-big">' + pic({ w: 900, h: 460, g: 372, z: .84 }) + (T && T.g ? '<div class="ct-num"><span>🌸 ' + L('{n} hoa', { n: T.h }) + '</span><span>🏮 ' + L('{n} đèn', { n: T.q }) + '</span>' + (T.kids ? '<span>🌱 ' + L('{n} cây con', { n: T.kids }) + '</span>' : '') + '</div>' : '') + plus() + '</div>';
-    if (!own) return h + '<p class="ct-lead">' + L('Mỗi việc tốt là một giọt sáng nuôi cây.') + '</p><button class="btn" data-ct="login">' + L('Đăng nhập để trồng cây') + '</button>' + (R ? list() + how() : '');
+    if (!own) return h + '<p class="ct-lead">' + L('Mỗi việc tốt là một giọt sáng nuôi cây.') + '</p><button class="btn" data-ct="login">' + L('Đăng nhập để trồng cây') + '</button>' + (R ? steps() + ask() + list() + how() : '');
     if (!T) return h + '<p class="ct-lead">' + L(st === 'err' ? 'Chưa tải được cây của bạn.' : 'Đang tải…') + '</p>' + (st === 'err' ? '<button class="btn" data-ct="re">' + L('Thử lại') + '</button>' : '');
     var left = R.mix.kinds - kinds();
-    h += '<div class="ct-prog"><b>' + L(NAME[T.k]) + '</b><p>' + (T.g ? next() : L('Làm một việc tốt, cây của bạn sẽ nảy mầm.')) + '</p>' + bar() + '</div>' + (window.TRAIDAT && TRAIDAT.row ? TRAIDAT.row() : '') + glow();
-    h += '<div class="ct-day"><h2>' + L('Hôm nay') + '</h2><span>' + L('{a} trên {b} giọt', { a: T.today.n, b: R.max }) + '</span></div><p class="ct-mix">' + (full() ? '💛 ' + L('Hôm nay cây đã nhận đủ ánh sáng. Cảm ơn bạn!') : left > 0 && left < R.mix.kinds ? '✨ ' + L('Thêm {n} loại việc nữa, được thưởng {p} giọt', { n: left, p: R.mix.pts }) : (left > 0 ? '✨ ' : '✓ ') + L('Làm {k} loại việc khác nhau trong ngày: thưởng thêm {p} giọt', { k: R.mix.kinds, p: R.mix.pts })) + '</p>';
-    return h + list() + '<p class="ct-m">🔒 ' + L('Chỉ mình bạn thấy bạn đã làm những việc gì.') + '</p>' + how();
+    h += thanks() + '<div class="ct-prog"><b>' + L(NAME[T.k]) + '</b><p>' + (T.g ? next() : L('Làm một việc tốt, cây của bạn sẽ nảy mầm.')) + '</p>' + bar() + '</div>' + steps() + ask();
+    h += '<div class="ct-day"><b>' + L('Hôm nay') + '</b><span>' + L('{a} trên {b} giọt', { a: T.today.n, b: R.max }) + '</span></div><p class="ct-mix">' + (full() ? '💛 ' + L('Hôm nay cây đã nhận đủ ánh sáng. Cảm ơn bạn!') : left > 0 && left < R.mix.kinds ? '✨ ' + L('Thêm {n} loại việc nữa, được thưởng {p} giọt', { n: left, p: R.mix.pts }) : (left > 0 ? '✨ ' : '✓ ') + L('Làm {k} loại việc khác nhau trong ngày: thưởng thêm {p} giọt', { k: R.mix.kinds, p: R.mix.pts })) + '</p>';
+    return h + list() + '<p class="ct-m">🔒 ' + L('Chỉ mình bạn thấy bạn đã làm những việc gì.') + '</p>' + (window.TRAIDAT && TRAIDAT.row ? TRAIDAT.row() : '') + glow() + how();
   };
 
   /* ------------------------------------------------------------ mở đúng chỗ làm việc tốt */
@@ -141,6 +157,10 @@
     if (tab && window.DONGTIN) DONGTIN.tab(tab);
     setTimeout(function () { var e = $(sel); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
   }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ctdo],nav [data-go],.ct [data-go]'); if (!b) return;
+    if (b.dataset.ctdo) begin(b.dataset.ctdo); else todo = done = null; /* tự chuyển sang mục khác thì thôi, không kéo về cây nữa */
+  }, true);
   document.addEventListener('click', async function (e) {
     var b = e.target.closest && e.target.closest('[data-ct]'); if (!b) return; var k = b.dataset.ct;
     if (k === 'login') return X.needLogin(L('Đăng nhập để trồng cây của bạn. Chỉ mất một phút.'));
