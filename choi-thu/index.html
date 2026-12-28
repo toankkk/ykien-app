@@ -280,6 +280,7 @@ img{display:block}
 .shg .ibtn,.shit .ibtn{width:300px;height:112px;font-size:40px}
 .shgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .shit{background:#2f2a86;border:3px solid #4c6fe0;border-radius:20px;padding:18px 14px 16px;display:grid;justify-items:center;gap:6px;text-align:center}
+.shgi svg{width:92px;height:92px}
 .shit .ic{display:flex;gap:4px;height:100px;align-items:center}.shit .ic img{width:92px;height:92px;object-fit:contain}
 .shit h3{margin:0;font-size:34px;color:var(--hi)}.shit .d{font-size:24px;font-weight:600;color:#bfe9ff;min-height:58px}
 .shit .ibtn span{display:inline-flex;align-items:center;gap:8px}.shit .ibtn .gi{width:46px}
@@ -287,7 +288,8 @@ img{display:block}
 .pfbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#43e6ff,#2b62d9);border-radius:28px}
 .pfbar b{position:absolute;right:20px;top:0;line-height:50px;font-size:32px;color:var(--hi)}
 .amtab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-.amtab>div{background:#2f2a86;border:3px solid #3a3f9a;border-radius:18px;padding:12px 10px;text-align:center;display:grid;justify-items:center;gap:4px}
+.amtab>div{background:#2f2a86;border:3px solid #3a3f9a;border-radius:18px;padding:12px 10px;text-align:center;display:grid;justify-items:center;gap:4px;align-content:start}
+.amtab .ibtn{margin-top:6px}
 .amtab>div.on{border-color:var(--hi);box-shadow:0 0 16px rgba(255,210,63,.5)}
 .amtab img{width:120px}.amtab b{font-size:30px}.amtab span{font-size:24px;color:var(--hi)}
 .amtab ul{margin:4px 0 0;padding:0 0 0 22px;text-align:left;font-size:21px;font-weight:600;color:#d8d4ff}
@@ -418,6 +420,7 @@ img{display:block}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="nhom.css">
+<link rel="stylesheet" href="cua-hang-game.css">
 <link rel="stylesheet" href="man-hinh.css">
 </head>
 <body class="load">
@@ -587,6 +590,7 @@ window.YKTRUOC=[...new URLSearchParams(location.search).keys()].every(k=>/^(cho|
 
 <script src="mxh-api.js"></script>
 <script src="socket.io.min.js"></script>
+<script src="cua-hang-game.js"></script>
 <script src="nhom.js"></script>
 <script src="hoi-dap.js"></script>
 <script src="tien-ich.js"></script>
@@ -614,16 +618,20 @@ const TEAMS=[{n:'Đội Xanh',c:'#43e6ff'},{n:'Đội Đỏ',c:'#ff7a7a'},{n:'Đ
 const BOTN=['Minh Thư','Tuấn Kiệt','Bảo Ngọc','Hoàng Long','Thu Hà','Quốc Anh','Mai Chi','Đức Huy','Khánh Linh','Gia Bảo'];
 const COLORS=['#ffcf4a','#43e6ff','#45e06a','#ff9f43','#c38bff','#ff6fa8'];
 let DB=null, W=null, G=null, AUTO=null, smallKind='';
-// Cấp Sứ giả (máy chủ cũ: ConfigAmbassador {value, helpNumber, saveNumber, createQuizPerDay...}; giá trị thật nằm trong DB nên đây là mốc tạm, sửa được)
+// Cấp Sứ giả (máy chủ cũ: ConfigAmbassador {value, helpNumber, saveNumber, createQuizPerDay...}; value = giá gói 30 ngày, khớp AMB ở máy chủ)
 const AMBC=[
  {n:'Sứ giả Học Việc',img:'av-normal',value:0,help:1,save:1,quiz:0,event:2},
- {n:'Sứ giả Trái Đất',img:'av-earth',value:2000,help:2,save:2,quiz:1,event:3},
- {n:'Sứ giả Mặt Trời',img:'av-sun',value:10000,help:3,save:3,quiz:2,event:4},
- {n:'Sứ giả Ngân Hà',img:'av-galaxy',value:50000,help:4,save:4,quiz:3,event:5},
- {n:'Sứ giả Vũ Trụ',img:'av-universe',value:200000,help:5,save:5,quiz:4,event:6}];
+ {n:'Sứ giả Trái Đất',img:'av-earth',value:400,help:2,save:2,quiz:1,event:3},
+ {n:'Sứ giả Mặt Trời',img:'av-sun',value:800,help:3,save:3,quiz:2,event:4},
+ {n:'Sứ giả Ngân Hà',img:'av-galaxy',value:1600,help:4,save:4,quiz:3,event:5},
+ {n:'Sứ giả Vũ Trụ',img:'av-universe',value:3000,help:5,save:5,quiz:4,event:6}];
 const ST={mode:'LIENTIEP',cats:[],botStar:5,nq:10,bots:5,rooms:[]};
 
-function loadW(){try{W=JSON.parse(localStorage.getItem('nvd-wallet'))}catch(e){}W={gold:100,h50:1,save:1,best:0,games:0,bought:0,amb:0,name:'Bạn',color:COLORS[0],photo:'',ok:0,bad:0,earned:0,...(W||{})};if(!W.uid)W.uid=String(1000+Math.floor(Math.random()*9000));if(!(W.amb>=0&&W.amb<=4))W.amb=0}
+function loadW(){try{W=JSON.parse(localStorage.getItem('nvd-wallet'))}catch(e){}W={gold:100,h50:1,save:1,best:0,games:0,bought:0,amb:0,name:'Bạn',color:COLORS[0],photo:'',ok:0,bad:0,earned:0,...(W||{})};if(!W.uid)W.uid=String(1000+Math.floor(Math.random()*9000));if(!(W.amb>=0&&W.amb<=4))W.amb=0;ambCheck()}
+// Gói Sứ giả hết hạn (W.ambEnd) thì về Học Việc. Mua cùng cấp thì nối ngày, lên cấp thì ngày còn lại đổi theo giá; khớp ambassador() ở máy chủ
+const AMB_DAY=30;
+function ambCheck(){if(W.amb&&!W.ambEnd)W.ambEnd=Date.now()+AMB_DAY*864e5;if(W.amb&&W.ambEnd<=Date.now()){W.amb=0;W.ambEnd=0}}
+function ambBuy(i){ambCheck();const n=AMBC[i],left=W.amb?W.ambEnd-Date.now():0;W.ambEnd=Date.now()+left*(AMBC[W.amb].value/n.value)+AMB_DAY*864e5;W.amb=i;WAL.op('amb',[-n.value],{ref:String(i)})}
 function saveW(){try{localStorage.setItem('nvd-wallet',JSON.stringify(W))}catch(e){}renderW()}
 /* ===== VÍ TRÊN MÁY CHỦ =====
  Đã đăng nhập Zoyume: số Hạt thật nằm ở máy chủ (/v1/wallet). W.gold chỉ là số để hiển thị; mỗi lần cộng, trừ gửi một lệnh lên,
@@ -631,19 +639,19 @@ function saveW(){try{localStorage.setItem('nvd-wallet',JSON.stringify(W))}catch(
  Chưa đăng nhập: ví khách nằm trên máy này như trước. Mức thưởng, giá phải khớp src/modules/wallet/wallet.data.ts của máy chủ. */
 const WAL=(()=>{
 const A=()=>window.MXHAPI,uid=()=>{const a=A(),u=a&&a.token()&&a.user();return u&&u.id||''};
-const on=()=>!!uid(),linked=()=>!!W&&!!W.acc&&W.acc===uid(),BK='ykv-khach',FRESH={gold:100,bought:0,h50:1,save:1,amb:0,fd:null};
+const on=()=>!!uid(),linked=()=>!!W&&!!W.acc&&W.acc===uid(),BK='ykv-khach',FRESH={gold:100,bought:0,h50:1,save:1,amb:0,ambEnd:0,fd:null};
 const ok=()=>'ykv-cho-'+W.acc;let t=0,busy=false,again=false,okAt=0;
 const load=()=>{try{return JSON.parse(localStorage.getItem(ok()))||[]}catch(e){return[]}},store=l=>{try{l.length?localStorage.setItem(ok(),JSON.stringify(l)):localStorage.removeItem(ok())}catch(e){}};
-const pack=w=>({gold:w.gold,bought:w.bought||0,fd:w.fd||null,h50:w.h50,save:w.save,amb:w.amb});
+const pack=w=>({gold:w.gold,bought:w.bought||0,fd:w.fd||null,h50:w.h50,save:w.save,amb:w.amb,ambEnd:w.ambEnd||0});
 const call=(p,b)=>A().req(b?'POST':'GET','/../wallet'+p,b);
 /* Hạt miễn phí mỗi ngày có trần FREE, tính như FREE_DAY ở máy chủ: W.fd = {d: ngày giờ VN, o: đã nhận, v: lãi lỗ phòng Thách Hạt}.
  W.bought = phần Hạt mua bằng tiền trong W.gold: chỉ mua đồ và trả phí; đặt cược, làm quỹ thưởng chỉ dùng own(). */
-const FREE=300,SRC=['match','prize','like','ad','quest','sv','qk','mj','online','party','ci'];
+const FREE=60,SRC=['match','prize','like','ad','quest','sv','qk','mj','online','party','ci'];
 const vnDay=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
 const fd=()=>{if(!W.fd||W.fd.d!==vnDay())W.fd={d:vnDay(),o:0,v:0};return W.fd};
 const tally=(k,g)=>{const f=fd();if(k==='vang'||k==='bet')f.v+=g;else if(SRC.includes(k))f.o+=g};
 const room=k=>{const f=fd();return Math.max(0,FREE-f.o-(k==='vang'?f.v:Math.max(0,f.v)))};
-const cap=(k,g)=>k==='vang'||k!=='ci'&&SRC.includes(k)?Math.min(g,room(k)):g; // điểm danh luôn nhận đủ
+const cap=(k,g)=>k==='vang'||k!=='ci'&&SRC.includes(k)?Math.min(g,room(k)):g; // điểm danh luôn nhận đủ; 'first' (nhiệm vụ làm một lần) không tính vào trần
 const own=()=>Math.max(0,W.gold-(W.bought||0)),can=(pool,fee)=>own()>=pool&&W.gold>=pool+fee;
 /* k = loại lệnh, d = [Hạt, 50/50, Cứu mạng, Hạt mua] cộng vào số đang hiển thị, o = {n, ref, h, s} gửi máy chủ */
 function op(k,d,o){d=[d[0]||0,d[1]||0,d[2]||0,0];const want=d[0];
@@ -655,7 +663,7 @@ function op(k,d,o){d=[d[0]||0,d[1]||0,d[2]||0,0];const want=d[0];
  if(!linked())return d[0];const l=load();l.push({id:'a-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),k,...o,d});store(l);soon(700);return d[0]}
 const soon=ms=>{clearTimeout(t);t=setTimeout(sync,ms)};
 function show(r){const l=load(),s=i=>l.reduce((a,o)=>a+(o.d[i]||0),0);
- W.gold=Math.max(0,r.gold+s(0));W.bought=Math.max(0,(r.bought||0)+s(3));if(r.free>=0){W.fd={d:r.day,o:r.free,v:r.duel};l.forEach(o=>tally(o.k,o.d[0]||0))}W.h50=Math.max(0,r.h50+s(1));W.save=Math.max(0,r.save+s(2));if(!l.some(o=>o.k==='amb'))W.amb=r.amb;
+ W.gold=Math.max(0,r.gold+s(0));W.bought=Math.max(0,(r.bought||0)+s(3));if(r.free>=0){W.fd={d:r.day,o:r.free,v:r.duel};l.forEach(o=>tally(o.k,o.d[0]||0))}W.h50=Math.max(0,r.h50+s(1));W.save=Math.max(0,r.save+s(2));if(!l.some(o=>o.k==='amb')){W.amb=r.amb;W.ambEnd=r.ambEnd||0}
  if(!l.some(o=>o.k==='gift'))W.gift=r.giftDay===r.day?new Date().toLocaleDateString('sv'):'';
  if(!l.some(o=>o.k==='ci'))window.nvdCI&&nvdCI(r.ciDay,r.ciStreak);saveW()}
 function guest(){let b=null;try{b=JSON.parse(localStorage.getItem(BK))}catch(e){}Object.assign(W,FRESH,b||{});delete W.acc;saveW()}
@@ -761,6 +769,8 @@ document.querySelector('[data-nd]').onclick=()=>{smallKind='';small('NHANH VÀ �
 window.nvdNha=()=>R.pick('nha');
 window.nvdPurse=()=>{if(!W)loadW();return W.gold};
 window.nvdOwn=()=>{if(!W)loadW();return WAL.own()};window.nvdCap=n=>{if(!W)loadW();return WAL.cap('party',n)};
+/* Khách chưa đăng nhập mua trợ giúp ở Góc game: trừ ví trên máy (n âm là trả lại). Có tài khoản thì máy chủ tự trừ. */
+window.nvdPay=n=>{if(!W)loadW();if(!WAL.on())WAL.op(n>0?'help':'helpback',[-n],{})};
 window.nvdGold=n=>{if(!W)loadW();W.earned+=n;WAL.op('party',[n],{})};
 function openMode(m){ST.mode=m;ST.cats=[];makeRooms();if(m==='CHUYENSAU')catsPop();else roomPop()}
 
@@ -1333,7 +1343,7 @@ const QK=[
 const BAD=['ngu','đần','dốt','béo như','xấu vãi','vl','đm','ugly','stupid','idiot','loser'];
 const toxic=s=>{const l=' '+s.toLowerCase().replace(/[.,!?]/g,' ')+' ';return BAD.some(w=>l.includes(' '+w+' ')||(w.includes(' ')&&l.includes(w)))};
 const ATTN=['Đồng ý','Màu xanh','Số 7','Không biết'];
-const CI=[10,15,20,25,30,40,50]; // thưởng điểm danh ngày 1..7 (ngày 7 kèm 1 Cứu mạng)
+const CI=[5,5,5,8,8,10,15]; // thưởng điểm danh ngày 1..7 (ngày 7 kèm 1 Cứu mạng)
 const LV=[[90,'Kim cương',1.5],[80,'Vàng',1.25],[60,'Bạc',1.1],[40,'Mới',1],[0,'Bị hạn chế',.5]];
 const level=s=>LV.find(l=>s>=l[0]);
 const num=n=>n.toLocaleString(NGU.loc);
@@ -1419,7 +1429,7 @@ function ciView(){const today=V.ci.last===dayStr();const run=V.ci.last===dayStr(
  ${WAL.on()?'':'<div style="text-align:center"><button class="lnk" data-y="nextday">⏭ Sang ngày mới (chỉ có ở bản thử, để xem chuỗi điểm danh)</button></div>'}`}
 function checkin(){if(V.ci.last===dayStr())return;V.ci.streak=V.ci.last===dayStr(-1)?V.ci.streak+1:1;V.ci.last=dayStr();
  const i=(V.ci.streak-1)%7;give('ci','',CI[i],0,i===6?1:0);flash=`Điểm danh ngày ${i+1}: ${rewardTxt(CI[i],0,i===6?1:0)}`;save();render()}
-function answerQk(k,j){const a=[...QKagg(k)];a[j]++;V.qk[k.id]={agg:a,my:j};give('qk',k.id,5);return a}
+function answerQk(k,j){const a=[...QKagg(k)];a[j]++;V.qk[k.id]={agg:a,my:j};give('qk',k.id,1);return a}
 
 // ---------- Đa số chọn gì? (kết quả khảo sát thành câu đố) ----------
 function mjPool(){const p=QK.map(k=>({q:k.q,opts:k.opts,agg:QKagg(k),src:'Câu hỏi nhanh'}));
@@ -1427,7 +1437,7 @@ function mjPool(){const p=QK.map(k=>({q:k.q,opts:k.opts,agg:QKagg(k),src:'Câu h
  return p.sort(()=>Math.random()-.5).slice(0,5)}
 function stopMj(){clearInterval(mjT);mjT=null}
 function mjView(){
- if(!mj)return `<div class="vsec" style="text-align:center"><h4>Đa số chọn gì?</h4><div class="ptext">5 câu lấy từ kết quả khảo sát thật của người chơi. Mỗi câu có 10 giây để đoán lựa chọn được nhiều người chọn nhất.<br>Đoán đúng: <b style="color:var(--hi)">+3 Hạt</b> mỗi câu. Đúng cả 5: <b style="color:var(--hi)">+1 lượt 50/50</b>.<br>${V.cnt.mj?'Hôm nay bạn đã nhận thưởng, các lượt sau chỉ để luyện tay.':'Thưởng tính cho lượt chơi đầu tiên trong ngày.'}</div><div class="vbtns"><button class="ibtn g" data-y="mjgo"><span>CHƠI</span></button></div></div>`;
+ if(!mj)return `<div class="vsec" style="text-align:center"><h4>Đa số chọn gì?</h4><div class="ptext">5 câu lấy từ kết quả khảo sát thật của người chơi. Mỗi câu có 10 giây để đoán lựa chọn được nhiều người chọn nhất.<br>Đoán đúng: <b style="color:var(--hi)">+1 Hạt</b> mỗi câu. Đúng cả 5: <b style="color:var(--hi)">+1 lượt 50/50</b>.<br>${V.cnt.mj?'Hôm nay bạn đã nhận thưởng, các lượt sau chỉ để luyện tay.':'Thưởng tính cho lượt chơi đầu tiên trong ngày.'}</div><div class="vbtns"><button class="ibtn g" data-y="mjgo"><span>CHƠI</span></button></div></div>`;
  const r=mj.rounds[mj.i];
  if(mj.i>=mj.rounds.length)return `<div class="vsec" style="text-align:center"><h4>Kết quả</h4><div class="vwin t">${mj.ok}/5 câu đúng</div><div class="ptext t">${mj.paid?rewardTxt(mj.ok*3,mj.ok===5?1:0,0)||'Chưa có thưởng lần này.':'Lượt luyện tay, không tính thưởng.'}</div><div class="vbtns"><button class="ibtn g" data-y="mjgo"><span>CHƠI LẠI</span></button></div></div>`;
  const mx=Math.max(...r.agg),win=r.agg.indexOf(mx);
@@ -1438,7 +1448,7 @@ function mjView(){
  `<div class="vwin t" style="font-size:40px;color:${mj.pick===win?'#7dff6a':'#ff9aa8'}">${mj.pick===win?'ĐÚNG RỒI! Đa số chọn "'+esc(r.opts[win])+'"':mj.pick<0?'HẾT GIỜ!':'CHƯA ĐÚNG. Đa số chọn "'+esc(r.opts[win])+'"'}</div><div style="margin:0 30px">${bars(r.opts,r.agg,mj.pick)}</div><div class="vbtns"><button class="ibtn g" data-y="mjn"><span>${mj.i===4?'XEM KẾT QUẢ':'CÂU TIẾP'}</span></button></div>`}`}
 function mjStart(){stopMj();mj={rounds:mjPool(),i:0,ok:0,pick:null,paid:!V.cnt.mj};if(mj.paid){V.cnt.mj=1;save()}mjRound()}
 function mjRound(){mj.pick=null;mj.left=10;render();stopMj();mjT=setInterval(()=>{mj.left--;const e=$('v-tm');if(e){e.textContent=mj.left;e.classList.toggle('low',mj.left<=3)}if(mj.left<=0)mjPick(-1)},1000)}
-function mjPick(j){if(!mj||mj.pick!=null)return;stopMj();const r=mj.rounds[mj.i];mj.pick=j;if(j>=0&&r.agg[j]===Math.max(...r.agg)){mj.ok++;if(mj.paid)give('mj','',3)}render()}
+function mjPick(j){if(!mj||mj.pick!=null)return;stopMj();const r=mj.rounds[mj.i];mj.pick=j;if(j>=0&&r.agg[j]===Math.max(...r.agg)){mj.ok++;if(mj.paid)give('mj','',1)}render()}
 function mjNext(){mj.i++;if(mj.i>=5){if(mj.paid&&mj.ok===5)give('mj','',0,1);render()}else mjRound()}
 
 // ---------- câu ý kiến nhanh sau trận ----------
@@ -1446,7 +1456,7 @@ let qkCur=null;
 function afterMatch(){daily();if(V.cnt.quick>=3)return;const k=QK.find(k=>!V.qk[k.id]&&k!==QK[dayNum()%QK.length]);if(!k)return;
  qkCur=k;smallKind='';small('Ý KIẾN NHANH · +5 HẠT',`<div class="ptext t" style="text-align:center;font-size:40px">${esc(k.q)}</div><div class="vopts" style="margin:0">${k.opts.map((o,j)=>`<button class="vopt t" data-y="qk" data-i="${j}">${esc(o)}</button>`).join('')}</div>`,[['close','y','BỎ QUA']])}
 function qkAns(j){const k=qkCur;if(!k||V.qk[k.id])return;const a=answerQk(k,j);V.cnt.quick++;save();
- $('ps-body').innerHTML=`<div class="vsm"><div class="ptext t" style="text-align:center;color:var(--hi)">+5 Hạt · Bạn chọn giống ${pctSame(a,j)}% người chơi</div>${bars(k.opts,a,j)}</div>`;
+ $('ps-body').innerHTML=`<div class="vsm"><div class="ptext t" style="text-align:center;color:var(--hi)">+1 Hạt · Bạn chọn giống ${pctSame(a,j)}% người chơi</div>${bars(k.opts,a,j)}</div>`;
  $('ps-acts').innerHTML=`<button class="ibtn y" data-act="close"><span>ĐÓNG</span></button><button class="ibtn g" data-y="more"><span>THÊM KHẢO SÁT</span></button>`}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b)return;const a=b.dataset.y,i=b.dataset.i;
@@ -1540,7 +1550,7 @@ tg:[['t1','MH-72','Chia sẻ 1 cách thực hiện ước mơ',20,0,0],['t2','MH
 let QS={};try{QS=JSON.parse(localStorage.getItem('nvd-quest'))||{}}catch(e){}
 const qsave=()=>{try{localStorage.setItem('nvd-quest',JSON.stringify(QS))}catch(e){}qbadge()};
 /* Nhiệm vụ mỗi ngày (đánh giá lần 6): việc có người thân thật, máy chủ xác nhận. Không tính chuỗi ngày, bỏ một ngày không mất gì. */
-const QDAY=[['dq1','MH-31','Báo bình an hôm nay cho cả nhà',10,0,0],['dq2','MH-31','Trả lời Đố vui 8 giờ tối cùng cả nhà',20,0,0],['dq3','MH-31','Nhắn 1 tin cho người thân',10,0,0]];
+const QDAY=[['dq1','MH-31','Báo bình an hôm nay cho cả nhà',5,0,0],['dq2','MH-31','Trả lời Đố vui 8 giờ tối cùng cả nhà',5,0,0],['dq3','MH-31','Nhắn 1 tin cho người thân',5,0,0]];
 const qday=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
 const qid=q=>q[0].startsWith('dq')?q[0]+':'+qday():q[0];
 const qAll=()=>Object.values(QUEST).flat().concat(QDAY);
@@ -1740,7 +1750,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.rfull!=null)return full();
  if(b.dataset.qopen){const qq=qAll().find(x=>x[0]===b.dataset.qopen);if(qq&&!QS[qid(qq)])QS[qid(qq)]={open:1};qsave();moreOn=false;$('r-more').hidden=true;paint();if(ready)ykNav(frame,cur.k);return}
  if(b.dataset.qget){const q=qAll().find(x=>x[0]===b.dataset.qget),id=q&&qid(q);if(!q||QS[id]?.got||b.disabled)return;b.disabled=true;
-  qCheck(q).then(msg=>{b.disabled=false;if(msg){toast('Chưa xong: '+msg);return}if(q[3]>WAL.room('quest')){toast(`Hôm nay bạn đã gần đủ ${WAL.FREE} Hạt miễn phí. Mai bấm nhận phần này để không bị mất nhé.`);return}QS[id]={...(QS[id]||{}),got:1};WAL.op('quest',[q[3],q[4],q[5]],{n:q[3],ref:id,h:q[4],s:q[5]});qsave();toast(`Nhận ${qrew(q)}`);const m=$('r-more'),y=m.scrollTop;paint();m.scrollTop=y});return}
+  qCheck(q).then(msg=>{b.disabled=false;if(msg){toast('Chưa xong: '+msg);return}const day=q[0].startsWith('dq');if(day&&q[3]>WAL.room('quest')){toast(`Hôm nay bạn đã gần đủ ${WAL.FREE} Hạt miễn phí. Mai bấm nhận phần này để không bị mất nhé.`);return}QS[id]={...(QS[id]||{}),got:1};WAL.op(day?'quest':'first',[q[3],q[4],q[5]],{n:q[3],ref:id,h:q[4],s:q[5]});qsave();toast(`Nhận ${qrew(q)}`);const m=$('r-more'),y=m.scrollTop;paint();m.scrollTop=y});return}
  if(b.id==='b-ring')open();else if(b.dataset.ring)pick(b.dataset.ring);else if(b.dataset.rplay)play(b.dataset.rplay);});
 qbadge();paint();
 return {open,play,pick,refresh:paint,again:()=>play(last)};
@@ -1752,14 +1762,14 @@ $('s2').onclick=$('r-x').onclick=()=>{lobby();Y.afterMatch()};
  - Thực hiện Quiz: từng câu (thời gian = số sao x 10 giây như trận thường), gửi đáp án ở câu cuối, nhận kết quả + BXH.
  - Xếp hạng: nhiều câu đúng hơn đứng trên, bằng nhau thì tổng thời gian ít hơn đứng trên.
  - Quiz của tôi / Tạo / Thông tin / BXH / Xóa quiz / Thêm, sửa, xóa câu hỏi (chỉ sửa được trước giờ bắt đầu).
- - Phí theo Sứ giả: Học Việc 0 lượt miễn phí/ngày, Trái Đất 1, Mặt Trời 2, Ngân Hà 3, Vũ Trụ 4; hết lượt thì 100 Hạt/lần tạo.
+ - Phí theo Sứ giả: Học Việc 0 lượt miễn phí/ngày, Trái Đất 1, Mặt Trời 2, Ngân Hà 3, Vũ Trụ 4; hết lượt thì 30 Hạt/lần tạo.
    Người tạo nạp thêm quỹ thưởng. Hết hạn: quỹ chia đều cho tối đa 10 người đứng đầu BXH, phần dư về người tạo;
    không ai tham gia thì hoàn quỹ cho người tạo. Xóa quiz đang mở: hoàn quỹ, không hoàn phí tạo. */
 const H=(()=>{
 const KEY='nvd-holaquiz';
 const AMB=['Sứ giả Học Việc','Sứ giả Trái Đất','Sứ giả Mặt Trời','Sứ giả Ngân Hà','Sứ giả Vũ Trụ'];
 const AMBIMG=['av-normal','av-earth','av-sun','av-galaxy','av-universe'];
-const FEE=100,TOP=10,HR=36e5,MIN=6e4;
+const FEE=30,TOP=10,HR=36e5,MIN=6e4;
 const QN=['Minh Thư','Tuấn Kiệt','Bảo Ngọc','Hoàng Long','Thu Hà','Quốc Anh','Mai Chi','Đức Huy','Khánh Linh','Gia Bảo','Ngọc Ánh','Thanh Tùng','Phương Thảo','Hải Đăng','Lan Anh','Trung Kiên','Hồng Nhung','Văn Nam','Thùy Dung','Anh Khoa','Diệu Linh','Minh Quân','Yến Nhi','Công Vinh'];
 const THEMES=[['Đố vui Lịch sử Việt Nam','LICH_SU'],['Vòng quanh thế giới','DIA_LY, DU LICH'],['Âm nhạc và phim ảnh','AM_NHAC, PHIM'],['Khoa học quanh ta','KHOA_HOC TU NHIEN'],['Thể thao 24h','THE_THAO'],['Văn học Việt Nam','VAN_HOC, NGHE THUAT'],['English Quiz','TIENG_ANH'],['Toán vui mỗi ngày','TOAN_HOC'],['Văn hoá, phong tục','VAN_HOA, XA HOI']];
 const num=n=>n.toLocaleString(NGU.loc);
@@ -1887,7 +1897,7 @@ function mineView(){const mine=S.quizzes.filter(q=>q.mine).sort((a,b)=>b.created
  return `<div class="vhd"><span class="vpill">${gimg}${num(W.gold)}</span><span class="vpill c"><img src="img/${AMBIMG[S.amb]}.webp" alt="">${AMB[S.amb]}</span><span class="vpill g">Lượt tạo miễn phí hôm nay: ${S.amb?S.free+'/'+S.amb:'0'}</span><span class="vpill">Phí tạo lần tới: ${cost()?FEE+' Hạt':'miễn phí'}</span></div>
  <div class="vbtns" style="margin:0 0 22px"><button class="ibtn g" data-h="new"><span>TẠO QUIZ</span></button></div>`+
  (mine.length?mine.map(q=>`<div class="vcard t${st(q)==='end'?' done':''}"><span class="vthumb" style="background:#2a1f6d">${THUMB(q.color)}</span><span><h3>${esc(q.name)}</h3><span class="vmeta"><span>${q.qs.length} câu</span><span>${q.plays.length} người đã làm</span><span>Quỹ ${num(q.reward)} Hạt</span></span><span style="display:flex;gap:10px;margin-top:8px">${stTxt(q)}${!q.qs.length&&st(q)!=='end'?'<span class="vpill r">Chưa có câu hỏi</span>':''}</span></span><span class="hact"><button class="hsm" data-h="info" data-i="${q.id}">ⓘ Thông tin</button><button class="hsm" data-h="board" data-i="${q.id}" data-f="mine">🏆 BXH</button><button class="hsm r" data-h="del" data-i="${q.id}">🗑 Xóa</button></span></div>`).join(''):'<div class="ptext t" style="text-align:center">Bạn chưa tạo quiz nào. Bấm TẠO QUIZ để bắt đầu.</div>')+
- `<div class="vsec" style="margin-top:20px"><h4>Phí tạo quiz theo Sứ giả</h4><div class="ptext" style="font-size:26px">Học Việc: 0 lượt miễn phí mỗi ngày · Trái Đất: 1 · Mặt Trời: 2 · Ngân Hà: 3 · Vũ Trụ: 4. Hết lượt miễn phí thì 100 Hạt mỗi lần tạo. Quỹ thưởng do người tạo tự nạp, chia đều cho top ${TOP} khi quiz kết thúc.</div>
+ `<div class="vsec" style="margin-top:20px"><h4>Phí tạo quiz theo Sứ giả</h4><div class="ptext" style="font-size:26px">Học Việc: 0 lượt miễn phí mỗi ngày · Trái Đất: 1 · Mặt Trời: 2 · Ngân Hà: 3 · Vũ Trụ: 4. Hết lượt miễn phí thì ${FEE} Hạt mỗi lần tạo. Quỹ thưởng do người tạo tự nạp, chia đều cho top ${TOP} khi quiz kết thúc.</div>
  ${WAL.on()?'':`<div class="orow" style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span class="ptext" style="font-size:24px;color:#a9b4ff">Đổi cấp để thử (bản thật theo cấp VIP):</span>${AMB.map((a,i)=>`<button class="chip t${S.amb===i?' on':''}" data-h="amb" data-i="${i}">${a.replace('Sứ giả ','')}</button>`).join('')}</div>`}</div>`+clock}
 const STARTS=[[10*MIN,'10 phút'],[30*MIN,'30 phút'],[HR,'1 giờ'],[3*HR,'3 giờ'],[864e5,'1 ngày']];
 const LENS=[[HR,'1 giờ'],[6*HR,'6 giờ'],[864e5,'1 ngày'],[3*864e5,'3 ngày'],[7*864e5,'7 ngày']];
@@ -1962,7 +1972,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b
  else if(a==='delok'){const q=byId(i);if(q){if(!q.settled)refund(q,q.reward);S.quizzes=S.quizzes.filter(x=>x!==q);save();flash=q.settled?'Đã xóa quiz.':`Đã xóa quiz, hoàn ${num(q.reward)} Hạt quỹ thưởng.`}view=null;render()}
  else if(a==='delq'){view={k:'delq',id:i,idx:+f};render()}
  else if(a==='delqok'){const q=byId(view.id);tick();if(q&&st(q)==='soon'){q.qs.splice(view.idx,1);save();flash='Đã xóa câu hỏi.'}else flash='Quiz đã bắt đầu, không thể thay đổi câu hỏi.';view={k:'info',id:view.id};render()}
- else if(a==='amb'&&!WAL.on()){S.amb=+i;S.free=S.amb;W.amb=S.amb;saveW();save();render()}
+ else if(a==='amb'&&!WAL.on()){S.amb=+i;S.free=S.amb;W.amb=S.amb;W.ambEnd=0;ambCheck();saveW();save();render()}
  else if(a==='ff'){syncF();S.off+=(+i)*HR;save();flash=`Đã tua nhanh ${+i===24?'1 ngày':'1 giờ'} (bản thử).`;if(view?.k==='play'){stopT();play=null;view=null}render()}
 });
 document.addEventListener('click',e=>{if(e.target.closest('#p-quiz [data-close]')){stopT();play=null}});
@@ -1973,7 +1983,7 @@ return {open};
 /* ===== CỬA HÀNG (kịch bản NvD sheet "Web game": mua trợ giúp trên web cho đỡ phí app; máy chủ cũ: inAppPurchase {ruby, save, help}) =====
  - Vật phẩm: mua 50/50, Cứu mạng bằng Hạt; quà mỗi ngày 1 lượt 50/50.
  - Nạp Hạt: gói tiền thật (bản thử chỉ giả lập thanh toán, không trừ tiền).
- - Sứ giả: nâng cấp bằng Hạt như máy chủ cũ (upgradeAmbassadorLevel trừ gold = value của cấp kế tiếp). */
+ - Sứ giả: gói 30 ngày mua bằng Hạt, hết hạn thì về Học Việc. */
 const SHOP=(()=>{
 const ITEMS=[['h1','Trợ giúp 50/50','Loại 2 đáp án sai trong 1 câu.',['i5050'],20,1,0],['h5','Gói 5 lượt 50/50','Rẻ hơn 10% so với mua lẻ.',['i5050'],90,5,0],
  ['s1','Cứu mạng','Trả lời sai vẫn được ở lại (phòng Liên tiếp, Đấu đội).',['isave'],30,0,1],['s5','Gói 5 lượt Cứu mạng','Rẻ hơn 10% so với mua lẻ.',['isave'],135,0,5],
@@ -1987,31 +1997,33 @@ function open(t){if(t)tab=t;view=null;render();openPopEl('p-shop')}
 function head(){return `<div class="vhd"><span class="vpill">${gimg}${num(W.gold)}</span><span class="vpill"><img src="img/i5050.webp" alt="">50/50: ${W.h50}</span><span class="vpill"><img src="img/isave.webp" alt="">Cứu mạng: ${W.save}</span><span class="vpill c"><img src="img/${AMBC[W.amb].img}.webp" alt="">${AMBC[W.amb].n}</span></div>`}
 function render(){
  const gift=W.gift!==today();
- $('s-tabs').innerHTML=[['item','VẬT PHẨM',gift?1:0],['gold','NẠP HẠT',0],['vip','SỨ GIẢ',W.amb<4&&W.gold>=AMBC[W.amb+1].value?1:0]].map(([k,l,n])=>`<button class="vtab t${tab===k?' on':''}" data-sh="tab" data-i="${k}">${l}${n?`<em>${n}</em>`:''}</button>`).join('');
+ $('s-tabs').innerHTML=[['item','VẬT PHẨM',gift?1:0],['game','TRONG GAME',0],['gold','NẠP HẠT',0],['vip','SỨ GIẢ',0]].map(([k,l,n])=>`<button class="vtab t${tab===k?' on':''}" data-sh="tab" data-i="${k}">${l}${n?`<em>${n}</em>`:''}</button>`).join('');
  const fl=flash?`<div class="vsec" style="text-align:center;border-color:#45e06a"><div class="vwin t" style="font-size:36px">${esc(flash)}</div></div>`:'';flash='';
- $('s-cnt').innerHTML=fl+head()+(view?.k==='pay'?payView():tab==='gold'?goldView():tab==='vip'?vipView():itemView());$('s-cnt').scrollTop=0;
+ $('s-cnt').innerHTML=fl+head()+(view?.k==='pay'?payView():tab==='gold'?goldView():tab==='game'?gameView():tab==='vip'?vipView():itemView());$('s-cnt').scrollTop=0;
  const b=$('shop-badge');if(b){b.textContent=gift?'1':'';b.style.display=gift?'':'none'}
 }
 function itemView(){const gift=W.gift!==today();
  return `<div class="vsec shg"><span class="vthumb" style="background:#2a1f6d"><img src="img/i5050.webp" alt="" style="width:88px"></span><span><h4 style="margin:0">Quà mỗi ngày</h4><span class="ptext" style="font-size:26px">Mỗi ngày nhận miễn phí 1 lượt 50/50.</span></span><button class="ibtn g" data-sh="gift"${gift?'':' disabled'}><span>${gift?'NHẬN':'ĐÃ NHẬN'}</span></button></div>
  <div class="shgrid">${ITEMS.map(([id,n,d,ic,p])=>`<div class="shit"><div class="ic">${ic.map(i=>`<img src="img/${i}.webp" alt="">`).join('')}</div><h3 class="t">${n}</h3><div class="d">${d}</div><button class="ibtn ${W.gold>=p?'g':'y'}" data-sh="buy" data-i="${id}"${W.gold>=p?'':' disabled'}><span>${gimg.replace('alt','class="gi" alt')}${p}</span></button></div>`).join('')}</div>
  <div class="ptext" style="font-size:24px;color:#a9b4ff;margin-top:10px">Mỗi phòng chỉ dùng được số lượt trợ giúp theo cấp Sứ giả (Học Việc 1 lượt, mỗi cấp thêm 1). Thiếu Hạt? Sang mục Nạp Hạt.</div><div class="ptext" style="font-size:24px;color:#a9b4ff">Hôm nay bạn đã nhận ${Math.min(WAL.got(),WAL.FREE)}/${WAL.FREE} Hạt miễn phí.</div>`}
+/* Đồ và trợ giúp của từng game ở Góc game: mở thẳng cửa hàng của game đó (cua-hang-game.js) */
+function gameView(){return `<div class="shgrid">${NHOM.shown().map(k=>`<button class="shit" data-sh="game" data-i="${k}"><div class="ic shgi">${NHOM.icon(k)}</div><h3 class="t">${NHOM.G[k].n}</h3><div class="d">${k==='nha'?'Trang trí ngôi nhà, trợ giúp':NHOM.G[k].co?'Bàn cờ, gợi ý khi đánh với máy':k==='ve'||k==='tamsao'?'Bút vẽ, trợ giúp':'Trợ giúp trong ván'}</div></button>`).join('')}</div>`}
 function goldView(){return `<div class="shgrid">${PACKS.map(([v,g],i)=>`<div class="shit"><div class="ic"><img src="img/gold.webp" alt="" style="width:${80+i*8}px;height:${80+i*8}px"></div><h3 class="t">${num(g)} Hạt</h3><div class="d">${i>1?`Thêm ${Math.round((g/v*50-1)*100)}% so với gói nhỏ nhất`:'&nbsp;'}</div><button class="ibtn g" data-sh="pack" data-i="${i}"><span>${num(v)}đ</span></button></div>`).join('')}</div>
- <div class="vsec" style="margin-top:16px"><h4>Hạt mua dùng làm gì?</h4><div class="ptext" style="font-size:26px">Hạt mua dùng để mua đồ, lên cấp Sứ giả và trả phí tạo. Đặt trong phòng Thách Hạt và làm quỹ thưởng thì chỉ dùng Hạt thưởng, là Hạt bạn kiếm được khi chơi. Hạt không hết hạn, không đổi ra tiền và không chuyển cho người khác.</div><h4 style="margin-top:16px">Vì sao nạp trên web?</h4><div class="ptext" style="font-size:26px">Theo kịch bản: người chơi bấm giỏ hàng trong app sẽ được đưa sang web để đăng nhập và mua, đỡ mất phí 15 đến 30% của App Store, Google Play. Bản thử chỉ giả lập thanh toán, không trừ tiền thật.</div></div>`}
+ <div class="vsec" style="margin-top:16px"><h4>Hạt mua dùng làm gì?</h4><div class="ptext" style="font-size:26px">Hạt mua dùng để mua đồ, mua gói Sứ giả và trả phí tạo. Đặt trong phòng Thách Hạt và làm quỹ thưởng thì chỉ dùng Hạt thưởng, là Hạt bạn kiếm được khi chơi. Hạt không hết hạn, không đổi ra tiền và không chuyển cho người khác.</div><h4 style="margin-top:16px">Vì sao nạp trên web?</h4><div class="ptext" style="font-size:26px">Theo kịch bản: người chơi bấm giỏ hàng trong app sẽ được đưa sang web để đăng nhập và mua, đỡ mất phí 15 đến 30% của App Store, Google Play. Bản thử chỉ giả lập thanh toán, không trừ tiền thật.</div></div>`}
 function payView(){const [v,g]=PACKS[view.i];
  return `<div class="vstep"><button class="lnk" data-sh="tab" data-i="gold">‹ Nạp Hạt</button></div><div class="vsec" style="margin-top:14px;text-align:center"><h4>Mua ${num(g)} Hạt · ${num(v)}đ</h4>
  <div class="hlb t">Chọn cách thanh toán</div><div class="hchips" style="justify-content:center">${PAYS.map((p,i)=>`<button class="chip t${view.m===i?' on':''}" data-sh="m" data-i="${i}">${p}</button>`).join('')}</div>
  <div class="ptext t" style="margin-top:18px">Bản chơi thử chưa nối cổng thanh toán thật (cần máy chủ và hợp đồng với MoMo, VNPay...). Bấm “Thanh toán thử” để cộng Hạt giả lập.</div>
  <div class="vbtns"><button class="ibtn y" data-sh="tab" data-i="gold"><span>HỦY</span></button><button class="ibtn g" data-sh="pay"><span>THANH TOÁN THỬ</span></button></div></div>`}
-function vipView(){const n=W.amb<4?AMBC[W.amb+1]:null;
- return `<div class="vsec"><h4>Cấp của bạn: ${AMBC[W.amb].n}</h4>${n?`<div class="ptext" style="font-size:27px">Lên <b style="color:var(--hi)">${n.n}</b> cần ${num(n.value)} Hạt (trừ vào ví, như máy chủ cũ).</div>
- <div class="pfbar" style="margin:12px 0"><i style="width:${Math.min(100,W.gold/n.value*100)}%"></i><b>${num(W.gold)} / ${num(n.value)}</b></div>
- <div class="vbtns" style="margin-top:10px"><button class="ibtn g" data-sh="up"${W.gold>=n.value?'':' disabled'}><span>NÂNG CẤP</span></button></div>`:'<div class="ptext t">Bạn đã ở cấp cao nhất.</div>'}</div>
- <div class="amtab">${AMBC.map((a,i)=>`<div class="${i===W.amb?'on':''}"><img src="img/${a.img}.webp" alt=""><b class="t">${a.n.replace('Sứ giả ','')}</b><span>${i?num(a.value)+' Hạt':'Mặc định'}</span><ul>${perks(a).map(p=>`<li>${p}</li>`).join('')}</ul></div>`).join('')}</div>
+const ambLeft=()=>Math.ceil((W.ambEnd-Date.now())/864e5);
+function vipView(){
+ return `<div class="vsec"><h4>Cấp của bạn: ${AMBC[W.amb].n}</h4><div class="ptext" style="font-size:27px">${W.amb?`Gói còn ${ambLeft()} ngày, hết hạn thì về Học Việc. Mua thêm cùng cấp thì được nối ngày, lên cấp cao hơn thì ngày còn lại đổi sang gói mới theo giá.`:`Mỗi gói dùng ${AMB_DAY} ngày. Đồ và Hạt của bạn không mất khi gói hết hạn.`}</div></div>
+ <div class="amtab">${AMBC.map((a,i)=>`<div class="${i===W.amb?'on':''}"><img src="img/${a.img}.webp" alt=""><b class="t">${a.n.replace('Sứ giả ','')}</b><span>${i?num(a.value)+' Hạt / '+AMB_DAY+' ngày':'Mặc định'}</span><ul>${perks(a).map(p=>`<li>${p}</li>`).join('')}</ul>${i&&i>=W.amb?`<button class="ibtn g" data-sh="up" data-i="${i}"${W.gold>=a.value?'':' disabled'}><span>${i===W.amb?'THÊM NGÀY':'MUA'}</span></button>`:''}</div>`).join('')}</div>
  ${WAL.on()?'':`<div class="orow" style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span class="ptext" style="font-size:24px;color:#a9b4ff">Đổi cấp để thử nhanh (chỉ bản thử):</span>${AMBC.map((a,i)=>`<button class="chip t${W.amb===i?' on':''}" data-sh="amb" data-i="${i}">${a.n.replace('Sứ giả ','')}</button>`).join('')}</div>`}`}
 function perks(a){return [`50/50 mỗi phòng: ${a.help}`,`Cứu mạng mỗi phòng: ${a.save}`,`Tạo phòng Sáng tạo/ngày: ${a.event}`,`Tạo HolaQuiz miễn phí/ngày: ${a.quiz}`]}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;const a=b.dataset.sh,i=b.dataset.i;
  if(a==='open')open(i);
+ else if(a==='game'){closePops();NHOM.shop(i)}
  else if(a==='tab'){tab=i;view=null;render()}
  else if(a==='gift'){if(W.gift!==today()){W.gift=today();WAL.op('gift',[0,1],{});flash='Đã nhận quà hôm nay: +1 lượt 50/50.'}render()}
  else if(a==='buy'){const it=ITEMS.find(x=>x[0]===i);if(it&&W.gold>=it[4]){WAL.op('buy',[-it[4],it[5],it[6]],{ref:it[0]});flash=`Đã mua ${it[1]}, trừ ${it[4]} Hạt.`}render()}
@@ -2019,8 +2031,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!
  else if(a==='pack'){view={k:'pay',i:+i,m:0};render()}
  else if(a==='m'){view.m=+i;render()}
  else if(a==='pay'&&!WAL.on()){const [v,g]=PACKS[view.i];W.gold+=g;W.bought=(W.bought||0)+g;W.paid=(W.paid||0)+v;saveW();flash=`Thanh toán thử thành công: +${num(g)} Hạt.`;view=null;render()}
- else if(a==='up'){const n=AMBC[W.amb+1];if(n&&W.gold>=n.value){W.amb++;WAL.op('amb',[-n.value],{ref:String(W.amb)});flash=`Chúc mừng! Bạn đã lên ${n.n}.`}render()}
- else if(a==='amb'&&!WAL.on()){W.amb=+i;saveW();render()}
+ else if(a==='up'){const n=AMBC[+i];if(+i&&n&&+i>=W.amb&&W.gold>=n.value){ambBuy(+i);flash=`Chúc mừng! Bạn là ${n.n}, gói còn ${ambLeft()} ngày.`}render()}
+ else if(a==='amb'&&!WAL.on()){W.amb=+i;W.ambEnd=0;ambCheck();saveW();render()}
 });
 return {open,render};
 })();
@@ -2041,7 +2053,7 @@ function render(){const a=AMBC[W.amb],n=W.amb<4?AMBC[W.amb+1]:null;
  </div>
  <div class="pfstat t"><span>Câu đúng <img src="img/ok.webp" alt=""><b>${num(W.ok||0)}</b></span><span>Câu sai <img src="img/fail.webp" alt=""><b>${num(W.bad||0)}</b></span><span>Kho Hạt <img src="img/gold.webp" alt=""><b>${num(W.gold)}</b></span><span>Số trận <img src="img/time.webp" alt=""><b>${num(W.games)}</b></span></div>
  <div class="pfbox"><div><h4>QUYỀN LỢI · ${a.n.toUpperCase()}</h4>${rows([['Trợ giúp 50/50 ở mỗi phòng',a.help],['Trợ giúp Cứu mạng ở mỗi phòng',a.save],['Phòng Sáng tạo được tạo/1 ngày',a.event],['HolaQuiz tạo miễn phí/1 ngày',a.quiz],['Chuỗi đúng dài nhất',W.best]])}</div>
- <div><h4>NHIỆM VỤ${n?' · LÊN '+n.n.replace('Sứ giả ','').toUpperCase():''}</h4>${n?rows([['Hạt cần có để nâng cấp',num(n.value)],['Hạt bạn đang có',num(W.gold)],['50/50 mỗi phòng sau khi lên',n.help],['Cứu mạng mỗi phòng sau khi lên',n.save]])+`<div style="text-align:center;margin-top:8px"><button class="hsm" data-sh="open" data-i="vip">${W.gold>=n.value?'⬆ Nâng cấp ngay':'Xem các cấp Sứ giả'}</button></div>`:'<div class="ptext t">Bạn đã đạt cấp cao nhất.</div>'}</div></div>
+ <div><h4>NHIỆM VỤ${n?' · LÊN '+n.n.replace('Sứ giả ','').toUpperCase():''}</h4>${n?rows([[`Giá gói ${AMB_DAY} ngày`,num(n.value)],['Hạt bạn đang có',num(W.gold)],['50/50 mỗi phòng sau khi lên',n.help],['Cứu mạng mỗi phòng sau khi lên',n.save]])+`<div style="text-align:center;margin-top:8px"><button class="hsm" data-sh="open" data-i="vip">${W.gold>=n.value?'⬆ Mua gói ngay':'Xem các cấp Sứ giả'}</button></div>`:'<div class="ptext t">Bạn đã đạt cấp cao nhất.</div>'}</div></div>
  <div class="pfamb">${AMBC.slice(1).map((x,i)=>`<div class="${W.amb>i?'ok':''}"><img src="img/${x.img}.webp" alt=""><span class="t">${x.n.toUpperCase()}</span></div>`).join('')}<i style="width:${W.amb/4*100}%"></i></div>
  <div class="vsec" style="margin-top:16px"><h4>Ảnh đại diện</h4><div class="hchips" style="align-items:center"><button class="hsm" data-pf="photo">📷 Chọn ảnh từ máy</button>${W.photo?'<button class="hsm r" data-pf="nophoto">Bỏ ảnh</button>':''}<span class="ptext" style="font-size:24px;color:#a9b4ff">hoặc chọn màu:</span>${COLORS.map(c=>`<button class="pfc${!W.photo&&W.color===c?' on':''}" data-pf="color" data-i="${c}" style="background:${c}" aria-label="Màu ${c}"></button>`).join('')}</div>
  <div class="ptext" style="font-size:23px;color:#a9b4ff;margin-top:8px">Ảnh, tên và số liệu chỉ lưu trên máy này (bản thử). Khi nối máy chủ, ảnh sẽ lưu vào tài khoản (uploadAvatar).</div></div>`;
@@ -2182,7 +2194,7 @@ return {open};
    máy chủ cũ: personalEvent.service.ts {responsePeriod, maxRewardRecipients, totalRewardPoint, approved}) =====
  - Tab: Tạo sự kiện / Tất cả sự kiện / Sự kiện của bạn / Sự kiện bạn đã tham gia, có ô tìm sự kiện.
  - Câu hỏi: chữ, Vua tiếng Việt (ghép chữ), hoặc ảnh tự vẽ tải lên; có chọn lĩnh vực để sau lọc vào kho.
- - Phải tạo trước giờ bắt đầu ít nhất 15 phút để duyệt; chỉ tạo sự kiện trong ngày. Sứ giả tạo miễn phí, Học Việc mất 2.000 Hạt mỗi lần.
+ - Phải tạo trước giờ bắt đầu ít nhất 15 phút để duyệt; chỉ tạo sự kiện trong ngày. Sứ giả tạo miễn phí, Học Việc mất 300 Hạt mỗi lần.
  - Quỹ thưởng 50 đến 1.000.000 Hạt lấy từ ví (kho), không lấy từ Tổng điểm để không tụt hạng.
  - Câu hỏi chỉ hiện khi sự kiện bắt đầu (cùng lúc cho mọi người). Mỗi người có 1 đến 10 phút kể từ lúc mở câu, trả lời 1 lần, biết đúng/sai ngay
    nhưng đáp án chỉ công bố khi sự kiện kết thúc (tránh lộ đáp án khi chia sẻ).
@@ -2190,7 +2202,7 @@ return {open};
  - Xem quảng cáo là tùy chọn (+5 Hạt), không bắt buộc để đăng ký. Like: mỗi 10 like chủ sự kiện nhận 20 Hạt. Chia sẻ Facebook, Zalo.
  - Chọn quốc gia hiển thị: để giai đoạn sau. */
 const EV=(()=>{
-const KEY='nvd-sukien',MIN=6e4,HR=36e5,FEE=2000,LIKE_STEP=10,LIKE_GOLD=20,AD_GOLD=5;
+const KEY='nvd-sukien',MIN=6e4,HR=36e5,FEE=300,LIKE_STEP=10,LIKE_GOLD=5,AD_GOLD=2;
 const NAMES=['Minh Thư','Tuấn Kiệt','Bảo Ngọc','Hoàng Long','Thu Hà','Quốc Anh','Mai Chi','Đức Huy','Khánh Linh','Gia Bảo','Ngọc Ánh','Thanh Tùng','Phương Thảo','Hải Đăng','Lan Anh','Trung Kiên','Hồng Nhung','Văn Nam','Thùy Dung','Anh Khoa','Diệu Linh','Minh Quân','Yến Nhi','Công Vinh','Bích Ngọc','Quang Huy','Thảo Vy','Đăng Khoa'];
 const IDEAS=['Khai trương cửa hàng','Mừng sinh nhật','Kỷ niệm ngày cưới','Chào năm mới','Mừng tân gia','Tri ân khách hàng'];
 const WORDS=['QUÊ HƯƠNG','ĐOÀN KẾT','SINH NHẬT','KHAI TRƯƠNG','HẠNH PHÚC','BÌNH MINH','GIA ĐÌNH','TRUNG THU'];
