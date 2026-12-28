@@ -39,7 +39,7 @@ img{display:block}
 .t{text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 8px rgba(0,0,0,.35)}
 .st{-webkit-text-stroke:5px #1d1352;paint-order:stroke fill}
 #stage{position:absolute;left:50%;top:50%;width:2341px;height:1080px;transform:translate(-50%,-50%) scale(var(--s));transform-origin:center}
-.layer{position:absolute;inset:0;display:none}.layer.on{display:block}
+.layer{position:absolute;inset:0;display:none}.layer.on{display:block}body.cho .layer{display:none}
 
 /* ---------- tải ---------- */
 #s-load .logo{left:670px;top:120px;width:1000px}
@@ -387,7 +387,8 @@ img{display:block}
 .rtb i{font-style:normal;background:#e8384f;color:#fff;border-radius:14px;padding:2px 10px;margin-left:4px}
 .rtb:hover{filter:brightness(1.12)}
 #r-yk{position:relative;flex:1;min-height:0;border-radius:12px;overflow:hidden;background:#fbf8f2;--k:1}
-#r-yk iframe{position:absolute;left:0;top:0;border:0;width:calc(100% / var(--k));height:calc(100% / var(--k));transform:scale(var(--k));transform-origin:0 0;background:#fbf8f2}
+#yk-nho{position:fixed;z-index:1;border-radius:6px;overflow:hidden;background:#fbf8f2;outline:none!important}#yk-nho .ykbar{display:none}
+#yk-nho iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fbf8f2}
 #r-load{position:absolute;inset:0;display:grid;place-items:center;font-size:32px;color:#555}
 #r-more{position:absolute;inset:84px 10px 10px;border-radius:12px;background:#231a60f5;border:3px solid #4c6fe0;overflow-y:auto;padding:22px 26px;z-index:2;scrollbar-width:thin}
 #r-more[hidden]{display:none}
@@ -411,7 +412,7 @@ img{display:block}
 #yk-full .mxb .mxme img,#yk-full .mxb .mxme span{width:34px;height:34px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font:800 16px system-ui}
 #yk-full .ykbar button.mxlogin{width:auto;padding:0 14px;font-size:14px;background:light-dark(#5b3df5,#a797ff);color:light-dark(#fff,#160a4d)}
 #yk-full iframe{flex:1;width:100%;min-height:0;border:0;background:#fbf8f2}
-:root[data-theme=dark] :is(#yk-full .ykbox,#yk-full iframe,#r-yk,#r-yk iframe){background:#08080c}
+:root[data-theme=dark] :is(#yk-full .ykbox,#yk-full iframe,#r-yk,#yk-nho,#yk-nho iframe){background:#08080c}
 @media (max-width:599px){#yk-full .mxb .nen{display:none}}
 @media (max-height:500px){#yk-full .ykbar{padding-top:4px;padding-bottom:4px}#yk-full .ykbar button{min-height:36px;font-size:14px}}
 /* Logo Nhanh và Đúng đặt trên khu chế độ chơi (theo góp ý 17/12), các nút chế độ thu nhỏ 75% */
@@ -423,52 +424,54 @@ img{display:block}
 <link rel="stylesheet" href="man-hinh.css">
 </head>
 <body class="load">
+<script>/* Mở app là vào Zoyume trước: chưa vẽ sảnh game để khỏi tải ảnh của game cùng lúc. Link vào thẳng game, vào phòng… thì vẫn như cũ. */
+window.YKTRUOC=[...new URLSearchParams(location.search).keys()].every(k=>/^(cho|hanhtrinh|lo|suynghi|mxh|moi|gt|ongba|lang)$/.test(k));if(YKTRUOC)document.body.className='cho'</script>
 <div id="khung">
 <div id="stage">
 <section class="layer on" id="s-load">
-  <img class="ab logo" src="img/logo.webp" data-en="img/logo-en.webp" alt="Nhanh và Đúng – Đấu trí, So tài">
+  <img loading="lazy" class="ab logo" src="img/logo.webp" data-en="img/logo-en.webp" alt="Nhanh và Đúng – Đấu trí, So tài">
   <div class="ab pbar"><i id="pfill"></i></div>
   <div class="ab t" id="loadtxt">Đang tải bộ câu hỏi…</div>
 </section>
 
 <section class="layer" id="s-lobby">
-  <img class="ab" id="h-top" src="img/topbar.webp" alt="">
+  <img loading="lazy" class="ab" id="h-top" src="img/topbar.webp" alt="">
   <div class="ab namepill t">Bạn</div>
   <div class="ab avbig" id="h-av"></div><img class="ab" id="h-avring" src="img/av-normal.webp" alt="">
   <button class="ab" id="b-prof" data-pf="open" aria-label="Thông tin người chơi"></button>
   <div class="ab vbadge" id="shop-badge" style="left:180px;top:220px"></div>
-  <div class="ab cnt t" id="c-gold"><img src="img/gold.webp" alt="Hạt"><span id="wgold">0</span></div>
-  <div class="ab cnt t" id="c-h50"><img src="img/i5050.webp" alt="50/50"><span id="wh50">0</span></div>
-  <div class="ab cnt t" id="c-save"><img src="img/isave.webp" alt="Cứu mạng"><span id="wsave">0</span></div>
+  <div class="ab cnt t" id="c-gold"><img loading="lazy" src="img/gold.webp" alt="Hạt"><span id="wgold">0</span></div>
+  <div class="ab cnt t" id="c-h50"><img loading="lazy" src="img/i5050.webp" alt="50/50"><span id="wh50">0</span></div>
+  <div class="ab cnt t" id="c-save"><img loading="lazy" src="img/isave.webp" alt="Cứu mạng"><span id="wsave">0</span></div>
   <button class="ab rbtn" id="b-mail" data-toast="mail" aria-label="Hộp thư"><svg viewBox="0 0 60 44" aria-hidden="true"><rect x="2" y="2" width="56" height="40" rx="6" fill="#fff"/><path d="M5 6l25 20L55 6" fill="none" stroke="#2f7fe0" stroke-width="5" stroke-linejoin="round"/></svg></button>
-  <img class="ab dot" src="img/notice.webp" alt="Có thư mới" style="left:1980px;top:20px">
-  <button class="ab rbtn" id="b-cam" data-toast="cam" aria-label="Chụp màn hình"><img src="img/camera.webp" alt=""></button>
-  <button class="ab rbtn" id="b-gear" data-open="SETTINGS" aria-label="Cài đặt"><img src="img/setting.webp" alt=""></button>
+  <img loading="lazy" class="ab dot" src="img/notice.webp" alt="Có thư mới" style="left:1980px;top:20px">
+  <button class="ab rbtn" id="b-cam" data-toast="cam" aria-label="Chụp màn hình"><img loading="lazy" src="img/camera.webp" alt=""></button>
+  <button class="ab rbtn" id="b-gear" data-open="SETTINGS" aria-label="Cài đặt"><img loading="lazy" src="img/setting.webp" alt=""></button>
 
-  <button class="ab sq" id="b-shop" data-sh="open"><img src="img/ico-shop.webp" alt=""><span class="t">CỬA HÀNG</span></button>
+  <button class="ab sq" id="b-shop" data-sh="open"><img loading="lazy" src="img/ico-shop.webp" alt=""><span class="t">CỬA HÀNG</span></button>
   <button class="ab sq" id="b-vote" data-hoidap="hoi" aria-label="Khảo sát"><svg viewBox="0 0 92 84" aria-hidden="true"><rect x="20" y="8" width="54" height="70" rx="8" fill="#ff5d6c" transform="rotate(-8 47 43)"/><rect x="24" y="10" width="48" height="64" rx="6" fill="#fff" transform="rotate(-8 47 43)"/><circle cx="46" cy="32" r="12" fill="#3cc76b"/><path d="M40 32l4 4 8-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="32" y="52" width="30" height="4" rx="2" fill="#c9c9e0" transform="rotate(-8 47 54)"/><rect x="33" y="60" width="24" height="4" rx="2" fill="#c9c9e0" transform="rotate(-8 45 62)"/></svg><span class="t">KHẢO SÁT</span></button>
   <div class="ab vbadge" id="v-badge"></div>
-  <button class="ab sq" id="b-event" data-hoidap="do"><img src="img/ico-event.webp" alt=""><span class="t">SÁNG TẠO</span></button>
+  <button class="ab sq" id="b-event" data-hoidap="do"><img loading="lazy" src="img/ico-event.webp" alt=""><span class="t">SÁNG TẠO</span></button>
   <button class="ab sq" id="b-quiz" data-h="open"><svg viewBox="0 0 92 84" aria-hidden="true"><rect x="6" y="6" width="46" height="38" rx="10" fill="#ffb52e"/><path d="M16 44l-4 12 14-12" fill="#ffb52e"/><text x="29" y="36" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">Q</text><rect x="40" y="34" width="46" height="38" rx="10" fill="#ff5d6c"/><path d="M76 72l4 10-14-10" fill="#ff5d6c"/><text x="63" y="63" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial">A</text></svg><span class="t">HOLAQUIZ</span></button>
 
   <div class="ab" id="h-rankbar2"></div>
   <button class="ab t" id="h-rankbar" data-open="RANK">BẢNG XẾP HẠNG</button>
-  <img class="ab" id="h-cup" src="img/ico-rank-big.webp" alt="">
+  <img loading="lazy" class="ab" id="h-cup" src="img/ico-rank-big.webp" alt="">
   <div class="ab" id="h-rbox" role="region" aria-label="Các vòng quan hệ Zoyume"><h2 class="t">CHƠI VỚI NGƯỜI THÂN · BẤM MỘT VÒNG ĐỂ XEM</h2><div id="r-map"></div><div id="r-info"></div></div>
   <div class="ab vbadge" id="ring-badge" style="left:1555px;top:180px"></div>
   <div class="ab t" id="h-rec">Chuỗi đúng dài nhất: <span id="wbest">0</span> · Số trận: <span id="wgames">0</span></div>
 
-  <div class="ab t" id="gz"><button class="nd" data-nd aria-label="Nhanh và Đúng, đấu trí so tài: bấm để chọn kiểu chơi"><img src="img/logo-text.webp" data-en="img/logo-text-en.webp" alt=""><span>CHƠI NGAY</span></button><h2>GAME NHÓM · RỦ CẢ NHÀ CÙNG CHƠI</h2></div>
+  <div class="ab t" id="gz"><button class="nd" data-nd aria-label="Nhanh và Đúng, đấu trí so tài: bấm để chọn kiểu chơi"><img loading="lazy" src="img/logo-text.webp" data-en="img/logo-text-en.webp" alt=""><span>CHƠI NGAY</span></button><h2>GAME NHÓM · RỦ CẢ NHÀ CÙNG CHƠI</h2></div>
 </section>
 
 <section class="layer" id="s-game">
   <div class="ab avbig" id="g-av"></div>
   <div class="ab t" id="g-info"><span id="gname">Liên tiếp</span><b id="ggold">Điểm: 0</b></div>
   <img class="ab" id="g-avring" src="img/av-sun.webp" alt="">
-  <button class="ab rbtn" id="g-cam" data-toast="cam" aria-label="Chụp màn hình"><img src="img/camera.webp" alt=""></button>
-  <button class="ab rbtn" id="g-gear" aria-label="Cài đặt, rời phòng"><img src="img/setting.webp" alt=""></button>
-  <button class="ab boost" id="h50" aria-label="Trợ giúp 50/50"><img src="img/i5050.webp" alt=""><em class="t" id="h50n">0</em><span class="t">50/50</span></button>
-  <button class="ab boost" id="hsave" aria-label="Cứu mạng"><img src="img/isave.webp" alt=""><em class="t" id="hsaven">0</em><span class="t">CỨU MẠNG</span></button>
+  <button class="ab rbtn" id="g-cam" data-toast="cam" aria-label="Chụp màn hình"><img loading="lazy" src="img/camera.webp" alt=""></button>
+  <button class="ab rbtn" id="g-gear" aria-label="Cài đặt, rời phòng"><img loading="lazy" src="img/setting.webp" alt=""></button>
+  <button class="ab boost" id="h50" aria-label="Trợ giúp 50/50"><img loading="lazy" src="img/i5050.webp" alt=""><em class="t" id="h50n">0</em><span class="t">50/50</span></button>
+  <button class="ab boost" id="hsave" aria-label="Cứu mạng"><img loading="lazy" src="img/isave.webp" alt=""><em class="t" id="hsaven">0</em><span class="t">CỨU MẠNG</span></button>
   <div class="ab" id="g-q">
     <div class="ab" id="stars"></div>
     <div class="ab" id="qinfo"></div>
@@ -484,7 +487,7 @@ img{display:block}
   <div class="ab seat L" id="seat0"></div><div class="ab seat R" id="seat1"></div>
   <div class="ab seat L" id="seat2"></div><div class="ab seat R" id="seat3"></div>
   <div class="ab seat L" id="seat4"></div><div class="ab seat R" id="seat5"></div>
-  <button class="ab" id="chat" data-toast="chat" aria-label="Chat"><img src="img/ico-chat.webp" alt=""></button>
+  <button class="ab" id="chat" data-toast="chat" aria-label="Chat"><img loading="lazy" src="img/ico-chat.webp" alt=""></button>
 </section>
 
 <div class="veil" id="veil"></div>
@@ -494,64 +497,64 @@ img{display:block}
     <button class="ab ibtn g" id="create"><span>TẠO PHÒNG</span></button>
     <input class="ab" id="p-search" type="search" placeholder="Tìm phòng theo tên hoặc ID" aria-label="Tìm phòng" autocomplete="off">
     <button class="ab ibtn y" id="quick"><span>CHƠI NHANH</span></button>
-    <div class="rhd t"><span style="color:var(--hi)">ID</span><span style="color:#7dff6a">Tên phòng</span><span style="color:var(--cy)">Loại phòng</span><span>Số người</span><span><img src="img/gold.webp" alt="">Cược</span></div>
+    <div class="rhd t"><span style="color:var(--hi)">ID</span><span style="color:#7dff6a">Tên phòng</span><span style="color:var(--cy)">Loại phòng</span><span>Số người</span><span><img loading="lazy" src="img/gold.webp" alt="">Cược</span></div>
     <div class="ab" id="p-list"><div id="p-rows"></div></div>
   </div>
   <div class="head t" id="p-room-h">CHỌN PHÒNG</div>
-  <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
+  <button class="x" data-close aria-label="Đóng"><img loading="lazy" src="img/close.webp" alt=""></button>
 </div>
 
 <div class="pop" id="p-small" role="dialog" aria-modal="true" aria-labelledby="p-small-h">
   <div class="body"><div class="cnt2" id="ps-body"></div><div class="acts" id="ps-acts"></div></div>
   <div class="head t" id="p-small-h"></div>
-  <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
+  <button class="x" data-close aria-label="Đóng"><img loading="lazy" src="img/close.webp" alt=""></button>
 </div>
 
 <div class="pop" id="p-vote" role="dialog" aria-modal="true" aria-labelledby="p-vote-h">
   <div class="body"><div class="ab" id="v-tabs"></div><div class="ab" id="v-box"><div id="v-cnt"></div></div></div>
   <div class="head t" id="p-vote-h">KHẢO SÁT · Ý KIẾN</div>
-  <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
+  <button class="x" data-close aria-label="Đóng"><img loading="lazy" src="img/close.webp" alt=""></button>
 </div>
 
 <div class="pop" id="p-quiz" role="dialog" aria-modal="true" aria-labelledby="p-quiz-h">
   <div class="body"><div class="ab" id="q-tabs"></div><div class="ab" id="q-box"><div id="q-cnt"></div></div></div>
   <div class="head t" id="p-quiz-h">HOLAQUIZ</div>
-  <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
+  <button class="x" data-close aria-label="Đóng"><img loading="lazy" src="img/close.webp" alt=""></button>
 </div>
 
 <div class="pop" id="p-shop" role="dialog" aria-modal="true" aria-labelledby="p-shop-h">
   <div class="body"><div class="ab" id="s-tabs"></div><div class="ab" id="s-box"><div id="s-cnt"></div></div></div>
   <div class="head t" id="p-shop-h">CỬA HÀNG</div>
-  <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
+  <button class="x" data-close aria-label="Đóng"><img loading="lazy" src="img/close.webp" alt=""></button>
 </div>
 
 <div class="pop" id="p-event" role="dialog" aria-modal="true" aria-labelledby="p-event-h">
   <div class="body"><div class="ab" id="e-box"><div id="e-cnt"></div></div></div>
   <div class="head t" id="p-event-h">SÁNG TẠO · CÙNG GÓP CÂU HỎI</div>
-  <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
+  <button class="x" data-close aria-label="Đóng"><img loading="lazy" src="img/close.webp" alt=""></button>
 </div>
 
 <div class="pop" id="p-ev" role="dialog" aria-modal="true" aria-labelledby="p-ev-h">
   <div class="body"><div class="ab" id="ev-tabs"></div><div class="ab" id="ev-box"><div id="ev-cnt"></div></div></div>
   <div class="head t" id="p-ev-h">SÁNG TẠO CÁ NHÂN · SỰ KIỆN</div>
-  <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
+  <button class="x" data-close aria-label="Đóng"><img loading="lazy" src="img/close.webp" alt=""></button>
 </div>
 
 <div class="pop" id="p-prof" role="dialog" aria-modal="true" aria-labelledby="p-prof-h">
   <div class="body"><div class="ab" id="f-box"><div id="f-cnt"></div></div></div>
   <div class="head t" id="p-prof-h">THÔNG TIN NGƯỜI CHƠI</div>
-  <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
+  <button class="x" data-close aria-label="Đóng"><img loading="lazy" src="img/close.webp" alt=""></button>
 </div>
 
 <div class="pop" id="p-board" role="dialog" aria-modal="true" aria-labelledby="b-ttl">
   <div class="body"></div>
   <div class="rhead">
-    <img class="ab decor" src="img/decor.webp" alt="" style="left:215px">
-    <img class="ab decor" src="img/decor.webp" alt="" style="left:1075px">
+    <img loading="lazy" class="ab decor" src="img/decor.webp" alt="" style="left:215px">
+    <img loading="lazy" class="ab decor" src="img/decor.webp" alt="" style="left:1075px">
     <div class="ab ttl" id="b-ttl">BẢNG XẾP HẠNG</div>
     <div class="ab sub t" id="b-sub"></div>
   </div>
-  <img class="ab cup" src="img/ico-rank-big.webp" alt="">
+  <img loading="lazy" class="ab cup" src="img/ico-rank-big.webp" alt="">
   <button class="ab tabx t" id="b1" data-bt="0"><b>Xếp hạng tính theo điểm</b><i></i></button>
   <button class="ab tabx t" id="b2" data-bt="1"><b>Kỷ lục trả lời đúng liên tiếp</b><i></i></button>
   <button class="ab tabx t" id="b3" data-bt="2"><b>Đua top tình yêu</b><i></i></button>
@@ -560,18 +563,18 @@ img{display:block}
   <button class="ab sbtn t" id="bp3" data-bp="2"></button>
   <div class="ab" id="b-list"><div id="b-rows"></div></div>
   <div class="ab" id="b-me"></div>
-  <button class="x" data-close aria-label="Đóng"><img src="img/close.webp" alt=""></button>
+  <button class="x" data-close aria-label="Đóng"><img loading="lazy" src="img/close.webp" alt=""></button>
 </div>
 
 <div class="pop" id="p-rank" role="dialog" aria-modal="true" aria-labelledby="r-ttl">
   <div class="body"></div>
   <div class="rhead">
-    <img class="ab decor" src="img/decor.webp" alt="" style="left:215px">
-    <img class="ab decor" src="img/decor.webp" alt="" style="left:1075px">
+    <img loading="lazy" class="ab decor" src="img/decor.webp" alt="" style="left:215px">
+    <img loading="lazy" class="ab decor" src="img/decor.webp" alt="" style="left:1075px">
     <div class="ab ttl" id="r-ttl">KẾT QUẢ</div>
     <div class="ab sub t" id="r-sub"></div>
   </div>
-  <img class="ab cup" src="img/ico-rank-big.webp" alt="">
+  <img loading="lazy" class="ab cup" src="img/ico-rank-big.webp" alt="">
   <div class="ab tabx t" id="t1"><b>Xếp hạng trong phòng</b><i id="t1s"></i></div>
   <div class="ab tabx t" id="t2"><b>Chuỗi đúng dài nhất</b><i id="t2s"></i></div>
   <div class="ab tabx t" id="t3"><b>Hạt nhận được</b><i id="t3s"></i></div>
@@ -580,7 +583,7 @@ img{display:block}
   <button class="ab sbtn t" id="s3">Khác máy chủ thật ở đâu?</button>
   <div class="ab" id="r-list"><div id="r-rows"></div></div>
   <div class="ab" id="r-me"></div>
-  <button class="x" id="r-x" aria-label="Về sảnh"><img src="img/close.webp" alt=""></button>
+  <button class="x" id="r-x" aria-label="Về sảnh"><img loading="lazy" src="img/close.webp" alt=""></button>
 </div>
 </div>
 </div>
@@ -637,7 +640,7 @@ function saveW(){try{localStorage.setItem('nvd-wallet',JSON.stringify(W))}catch(
 const WAL=(()=>{
 const A=()=>window.MXHAPI,uid=()=>{const a=A(),u=a&&a.token()&&a.user();return u&&u.id||''};
 const on=()=>!!uid(),linked=()=>!!W&&!!W.acc&&W.acc===uid(),BK='ykv-khach',FRESH={gold:100,bought:0,h50:1,save:1,amb:0,ambEnd:0,fd:null};
-const ok=()=>'ykv-cho-'+W.acc;let t=0,busy=false,again=false;
+const ok=()=>'ykv-cho-'+W.acc;let t=0,busy=false,again=false,okAt=0;
 const load=()=>{try{return JSON.parse(localStorage.getItem(ok()))||[]}catch(e){return[]}},store=l=>{try{l.length?localStorage.setItem(ok(),JSON.stringify(l)):localStorage.removeItem(ok())}catch(e){}};
 const pack=w=>({gold:w.gold,bought:w.bought||0,fd:w.fd||null,h50:w.h50,save:w.save,amb:w.amb,ambEnd:w.ambEnd||0});
 const call=(p,b)=>A().req(b?'POST':'GET','/../wallet'+p,b);
@@ -671,11 +674,11 @@ async function sync(){clearTimeout(t);if(!W)return;if(busy){again=true;return}
   // ví theo tài khoản: vào máy nào cũng cùng số Hạt; ví khách cất riêng, đăng xuất thì hiện lại
   if(!W.acc){localStorage.setItem(BK,JSON.stringify(pack(W)));Object.assign(W,FRESH);W.acc=me;saveW()}
   {const l=load().slice(0,50),r=l.length?await call('/ops',{ops:l.map(({d,...o})=>o)}):await call('');if(!linked()||uid()!==me)return;
-   const sent=new Set(l.map(o=>o.id)),rest=load().filter(o=>!sent.has(o.id));store(rest);show(r);
+   const sent=new Set(l.map(o=>o.id)),rest=load().filter(o=>!sent.has(o.id));store(rest);show(r);okAt=Date.now();
    const no=(r.bad||[])[0];if(no)toast(no.m);if(rest.length)wait=300}
  }catch(e){wait=on()?20000:0}
  finally{busy=false;if(again){again=false;wait=wait||300}if(wait)soon(wait)}}
-addEventListener('online',()=>soon(300));document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon(300)});
+addEventListener('online',()=>soon(300));document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W&&(!okAt||load().length||Date.now()-okAt>6e4))soon(300)});
 A()&&A().on(()=>soon(50));
 return{op,sync,on,linked,own,can,cap,room,FREE,got:()=>FREE-room('')};
 })();
@@ -697,6 +700,12 @@ function face(color,isBot){
 
 async function boot(){
  loadW();renderW();WAL.sync();
+ /* Zoyume không cần bộ câu hỏi: mở ngay, câu hỏi của game tải sau. */
+ const early=window.YKTRUOC&&!!window.socialStart;
+ if(early){socialStart();
+  // nhường đường truyền cho Zoyume; người dùng bấm "Chơi game" sớm thì tải câu hỏi ngay
+  const f=document.querySelector('#yk-full iframe');if(f)await new Promise(ok=>{f.addEventListener('load',()=>setTimeout(ok,1500));const n=setInterval(()=>{if(!f.closest('#yk-full')){clearInterval(n);ok()}},200);setTimeout(()=>{clearInterval(n);ok()},15000)});
+  document.body.classList.replace('cho','load')}
  try{
   /* Bộ câu theo ngôn ngữ: tiếng Anh có bộ riêng (questions-en.json), không có mục Thời sự */
   const r=await fetch(NGU.get()==='en'?'questions-en.json':'questions.json');const len=+r.headers.get('content-length')||830000;
@@ -711,9 +720,9 @@ async function boot(){
  try{const su=window.MXHAPI&&MXHAPI.user();if(su&&su.name&&(!W.name||W.name==='Bạn')){W.name=su.name.slice(0,20);saveW()}}catch(e){}
  renderMe();
  lobby();
- window.socialStart&&socialStart();
+ if(!early)window.socialStart&&socialStart();
 }
-function lobby(){clearTimeout(AUTO);G=null;show('s-lobby');renderW()}
+function lobby(){clearTimeout(AUTO);G=null;show('s-lobby');renderW();setTimeout(()=>window.ykSmall&&ykSmall(),0)}
 NVDX.init({W:()=>W,G:()=>G,small,toast,close:closePops,bot:n=>{ST.botStar=n},send:d=>ON.chat(d),mx:(...a)=>mxOpen(...a),prof:()=>PROF.open(),shop:()=>SHOP.open('item')});
 
 // ===== Popup nhỏ dùng chung =====
@@ -1597,19 +1606,38 @@ function more(){const g=cur;return `<button class="rx" data-rmore>✕</button><h
  <div class="rules">${g.rules.map(r=>`<span class="vpill ${/Không|Riêng|Chỉ|Cùng|Trong|Mời/.test(r)?'g':''}">${r}</span>`).join('')}</div><div class="ptext t" style="font-size:30px">${g.d}</div><div style="height:20px"></div>
  ${g.play.map(p=>`<div class="rplay"><div><b class="t">${p.t}</b><span>${p.s}</span></div><button class="ibtn g" data-rplay="${p.id}"><span>CHƠI</span></button></div>`).join('')}
  ${questHtml(g.k)}`}
-let frame=null,ready=false,moreOn=false;
+let frame=null,ready=false,moreOn=false,fullEl=null;
 function setK(){const el=$('r-yk');if(!el)return;const s=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'))||.5;const w=el.clientWidth||700;el.style.setProperty('--k',Math.min(1.8,Math.max(1,.9/s,w/560)).toFixed(3))}
-function watch(fr){try{const de=fr.contentWindow.document.documentElement;new MutationObserver(()=>{const k=YKBACK[de.dataset.ring];if(k&&k!==cur.k){cur=RINGS.find(g=>g.k===k);paint()}}).observe(de,{attributes:true,attributeFilter:['data-ring']})}catch(e){}}
-function paint(){$('r-map').innerHTML=svg();$('r-top').innerHTML=top();if(moreOn)$('r-more').innerHTML=more()}
+function paint(){$('r-map').innerHTML=svg();if(!$('r-yk'))return;$('r-top').innerHTML=top();if(moreOn)$('r-more').innerHTML=more()}
 function info(){return ''}
-function open(){qbadge();const ri=$('r-info');
- if(!frame){ri.innerHTML=`<div id="r-top"></div><div id="r-yk"><iframe title="Zoyume" allow="camera; microphone; autoplay; fullscreen" src="${YKSRC}"></iframe><div id="r-load" class="t"><span><img src="app-icon/logo.svg" alt="" style="display:block;width:96px;height:96px;border-radius:22px;margin:0 auto 14px">Đang mở Zoyume…</span></div></div><div id="r-more" hidden></div>`;
-  frame=ri.querySelector('iframe');setK();addEventListener('resize',()=>setTimeout(setK,50));
-  frame.addEventListener('load',()=>{ready=true;try{const d=frame.contentWindow.document,st=d.createElement('style');st.textContent='#mxFab,.app>header,.rband{display:none!important}.app,nav,#adbar{max-width:none!important}.app{box-shadow:none!important}';d.head.appendChild(st)}catch(e){}ykNav(frame,cur.k);watch(frame);navGrab(frame);const l=$('r-load');if(l)l.remove()})}
- paint()}
-function pick(k){cur=RINGS.find(g=>g.k===k)||cur;paint();if(ready)ykNav(frame,k);full()}
+/* Chỉ có MỘT khung Zoyume cho cả app. Mở to thì nó phủ kín màn (#yk-full); về sảnh game thì chính khung đó thu nhỏ, đặt đúng lên ô #r-yk (#yk-nho);
+   vào ván chơi thì cất đi. Không gỡ, không tải lại, nên sảnh hiện ngay và không gọi máy chủ thêm. */
+const NHO='#mxFab,.app>header,.rband{display:none!important}.app,nav,#adbar{max-width:none!important}.app{box-shadow:none!important}';
+let host=null,css=null;
+function open(){qbadge();
+ if(!$('r-yk')){$('r-info').innerHTML=`<div id="r-top"></div><div id="r-yk"><div id="r-load" class="t"><span><img src="app-icon/logo.svg" alt="" style="display:block;width:96px;height:96px;border-radius:22px;margin:0 auto 14px">Đang mở Zoyume…</span></div></div><div id="r-more" hidden></div>`;
+  new ResizeObserver(place).observe($('r-yk'))}
+ if(!host)make();
+ if(ready){const l=$('r-load');if(l)l.remove()}
+ setK();paint();place()}
+/* Chọn kiểu hiển thị bên trong khung theo cỡ đang mở; đổi cỡ mới vẽ lại */
+function dress(){if(!ready)return;const to=!!fullEl;if(css.to===to)return;css.to=to;css.textContent=to?YKWIDE:NHO;try{frame.contentWindow.ykWide(to)}catch(e){}}
+/* Đặt khung nhỏ đúng chỗ ô #r-yk. Có cửa sổ che ô đó, hoặc đã cuộn khuất, thì ẩn khung. */
+let placeT=0;
+function place(){if(!placeT)placeT=requestAnimationFrame(()=>{placeT=0;placeNow()})}
+function placeNow(){if(!host||fullEl)return;const el=$('r-yk'),on=!!el&&$('s-lobby').classList.contains('on');host.style.display=on?'':'none';if(!on)return;
+ const b=el.getBoundingClientRect(),x0=Math.max(0,b.left),x1=Math.min(innerWidth,b.right),y0=Math.max(0,b.top),y1=Math.min(innerHeight,b.bottom);
+ let see=ready&&x1-x0>4&&y1-y0>4;
+ if(see){const t=document.elementsFromPoint((x0+x1)/2,(y0+y1)/2).find(n=>!host.contains(n));see=!!t&&el.contains(t)}
+ host.style.visibility=see?'':'hidden';
+ const k=(b.width/(el.clientWidth||1))*(parseFloat(el.style.getPropertyValue('--k'))||1);
+ Object.assign(host.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px',right:'auto',bottom:'auto',transform:'none'});
+ Object.assign(frame.style,{width:b.width/k+'px',height:b.height/k+'px',transform:`scale(${k})`})}
+addEventListener('resize',()=>setTimeout(()=>{setK();place()},50));
+document.addEventListener('scroll',place,{capture:true,passive:true});
+new MutationObserver(ms=>{if(host&&!fullEl&&ms.some(m=>!host.contains(m.target)))place()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']});
+function pick(k){cur=RINGS.find(g=>g.k===k)||cur;paint();full()}
 /* Mở to: nav = số thứ tự nút ở thanh dưới Zoyume (để mở cả nút "Thêm"); không có thì mở đúng vòng đang chọn */
-let fullEl=null;
 /* Link chia sẻ của Zoyume (#a-…, #f-…, #h-…, #tv-…): trang ngoài nhận rồi chuyển vào khung Zoyume đúng một lần */
 const YKHASH=/^#(tv(-[A-Z0-9]+)?|(wck|[aprgjtsfhwb])-.+)$/;let ykHash='';
 /* Bố cục ngang cho khung to: thanh vòng chuyển sang cột dọc bên trái, nội dung dàn rộng như app trên máy tính bảng xoay ngang */
@@ -1628,31 +1656,43 @@ main{max-width:1180px;margin:0 auto;padding:16px 28px 96px!important}body.hasad 
 @media (orientation:landscape) and (max-height:500px){nav button{font-size:10px!important}nav button svg{width:20px!important;height:20px!important}main{padding:10px 20px 84px!important}body.hasad main{padding-bottom:140px!important}}`;
 /* App Android (APK): màn game khóa ngang; mở Zoyume thì mở khóa để xoay theo máy (plugin ScreenOrientation) */
 function nativeOri(free){try{const C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.isPluginAvailable&&C.isPluginAvailable('ScreenOrientation')&&C.Plugins.ScreenOrientation;if(!P)return;free?P.unlock():P.lock({orientation:'landscape'})}catch(e){}}
-function full(nav){if(fullEl)return;nativeOri(true);const o=document.createElement('div');fullEl=o;o.id='yk-full';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Zoyume');
+let want,setNm=()=>{},atHome=false,ten='';
+/* Dựng khung Zoyume một lần duy nhất */
+function make(){const o=host=document.createElement('div');o.id='yk-nho';
  o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Chơi game Nhanh và Đúng">${YKICON('game')}<span>Chơi game</span></button><b><span class="dot"></span><span class="nm"></span></b><span class="mxb"><button data-mxo="people" aria-label="Người thân">${YKICON('people')}<i></i></button><button data-mxo="notifs" aria-label="Thông báo">${YKICON('bell')}<i></i></button><button data-mxo="msgs" aria-label="Tin nhắn">${YKICON('chat')}<i></i></button><button data-nendoi class="nen"></button><button data-mxo="me" class="mxme" aria-label="Tài khoản">🙂</button></span></div><iframe title="Zoyume" allow="camera; microphone; autoplay; fullscreen" src="${YKSRC+esc(ykHash)}"></iframe></div>`;ykHash='';
  document.body.appendChild(o);NEN.put();
- /* Khung theo đúng phần màn hình đang thấy (điện thoại có thể đang thu nhỏ trang game): xoay máy thì khung xoay theo */
- /* Zoyume theo chiều máy (đánh giá lần 6): cầm dọc là bố cục điện thoại như Zalo, cầm ngang là bố cục rộng. Game vẫn nằm ngang. */
- const fit=()=>{const v=window.visualViewport,vw=v?v.width:innerWidth,vh=v?v.height:innerHeight,ox=v?v.offsetLeft:0,oy=v?v.offsetTop:0;if(!o.isConnected)return;const rot=false;
-  Object.assign(o.style,{left:ox+'px',top:oy+'px',width:(rot?vh:vw)+'px',height:(rot?vw:vh)+'px',right:'auto',bottom:'auto',transformOrigin:'0 0',transform:rot?`translateX(${vw}px) rotate(90deg)`:'none'});o.classList.toggle('rot',rot)};
- fit();if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}addEventListener('orientationchange',()=>setTimeout(fit,300));
- const f=o.querySelector('iframe'),k=cur.k,home=nav==='home';let atHome=home;
- let ten=home?YKTEN.h:'';const nm=()=>{const g=cur;const dt=o.querySelector('.dot');dt.classList.toggle('lg',atHome);dt.style.background=atHome?'':g.c;o.querySelector('.nm').textContent=atHome?ten:g.n};nm();
+ const f=frame=o.querySelector('iframe');
+ setNm=()=>{const dt=o.querySelector('.dot');dt.classList.toggle('lg',atHome);dt.style.background=atHome?'':cur.c;o.querySelector('.nm').textContent=atHome?ten:cur.n};
  o.addEventListener('click',e=>{const b=e.target.closest('[data-mxo]');if(!b)return;e.stopPropagation();try{f.contentWindow.MXH.open(b.dataset.mxo)}catch(x){}});
  mxBar(o,window.MXHCOUNTS);
- f.addEventListener('load',()=>{try{const d=f.contentWindow.document,st=d.createElement('style');st.textContent=YKWIDE;d.head.appendChild(st);try{f.contentWindow.ykWide&&f.contentWindow.ykWide(true)}catch(e){}
-  new MutationObserver(()=>{const r=d.documentElement.dataset.ring,rk=YKBACK[r];ten=YKTEN[r]||'';atHome=!!ten;if(rk&&rk!==cur.k)cur=RINGS.find(g=>g.k===rk)||cur;nm()}).observe(d.documentElement,{attributes:true,attributeFilter:['data-ring']})}catch(e){}
-  if(home){if(fullEl&&fullEl.mxOpen){const k2=[].concat(fullEl.mxOpen);fullEl.mxOpen=null;setTimeout(()=>{try{f.contentWindow.MXH.open(...k2)}catch(e){}},400)}return}
-  if(nav!=null){try{const b=f.contentWindow.document.querySelectorAll('#nav button')[nav];if(b){b.click();return}}catch(e){}}ykNav(f,k)});
- o.addEventListener('click',e=>{if(e.target.closest('[data-ykclose]')||e.target===o)history.state&&history.state.ykfull?history.back():fullClose()});
+ f.addEventListener('load',()=>{ready=true;css=null;
+  try{const d=f.contentWindow.document;css=d.createElement('style');d.head.appendChild(css);
+   new MutationObserver(()=>{const r=d.documentElement.dataset.ring,rk=YKBACK[r];ten=YKTEN[r]||'';atHome=!!ten;if(rk&&rk!==cur.k){cur=RINGS.find(g=>g.k===rk)||cur;if(!fullEl)paint()}setNm()}).observe(d.documentElement,{attributes:true,attributeFilter:['data-ring']})}catch(e){css=css||{}}
+  navGrab(f);const l=$('r-load');if(l)l.remove();
+  if(fullEl)goTo(true);else{dress();ykNav(f,cur.k)}place()});
+ o.addEventListener('click',e=>{if(fullEl&&(e.target.closest('[data-ykclose]')||e.target===o))history.state&&history.state.ykfull?history.back():fullClose()})}
+/* Khung to theo đúng phần màn hình đang thấy (điện thoại có thể đang thu nhỏ trang game) và theo chiều máy: cầm dọc như Zalo, cầm ngang là bố cục rộng */
+function fitFull(){if(!fullEl)return;const v=window.visualViewport;Object.assign(fullEl.style,{left:(v?v.offsetLeft:0)+'px',top:(v?v.offsetTop:0)+'px',width:(v?v.width:innerWidth)+'px',height:(v?v.height:innerHeight)+'px',right:'auto',bottom:'auto',transform:'none'})}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitFull);visualViewport.addEventListener('scroll',fitFull)}addEventListener('orientationchange',()=>setTimeout(fitFull,300));
+/* Tới đúng chỗ cần mở: trang chủ, nút thứ mấy ở thanh dưới, hoặc vòng đang chọn */
+function goTo(first){if(!fullEl||!ready)return;const w=frame.contentWindow,nav=want;dress();
+ try{if(nav==='home'){if(!first)w.go('home')}else{const b=nav!=null&&w.document.querySelectorAll('#nav button')[nav];b?b.click():ykNav(frame,cur.k)}}catch(e){}
+ if(fullEl.mxOpen){const a=[].concat(fullEl.mxOpen);fullEl.mxOpen=null;setTimeout(()=>{try{w.MXH.open(...a)}catch(e){}},first?400:0)}}
+function full(nav){if(fullEl)return;nativeOri(true);want=nav;if(nav==='home'){atHome=true;ten=YKTEN.h}else atHome=false;
+ if(!host)make();const o=fullEl=host;o.id='yk-full';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Zoyume');
+ o.style.display=o.style.visibility='';frame.style.cssText='';fitFull();setNm();
+ if(ready)setTimeout(goTo,0);
  try{history.pushState({ykfull:1},'')}catch(e){}o.tabIndex=-1;o.style.outline='none';setTimeout(()=>o.focus({preventScroll:true}),50)}
-function fullClose(){const o=fullEl;if(!o)return;fullEl=null;nativeOri(false);const f=o.querySelector('iframe');o.remove();
- try{frame.contentWindow.eval('load();render()')}catch(e){}paint();ready&&ykNav(frame,cur.k)}
+function fullClose(){const o=fullEl;if(!o)return;fullEl=null;o.mxOpen=null;nativeOri(false);o.id='yk-nho';['role','aria-modal','aria-label'].forEach(a=>o.removeAttribute(a));o.style.visibility='hidden';
+ if(ready){try{const w=frame.contentWindow;w.MXH&&w.MXH.rest();w.closeModal&&w.closeModal();w.vcLeave&&w.vcLeave(true)}catch(e){}dress();ykNav(frame,cur.k)}
+ small();place()}
+/* Vào sảnh game mà khung to không mở thì đặt khung nhỏ (chưa có khung nào thì lúc này mới tải) */
+function small(){if(!fullEl&&$('s-lobby').classList.contains('on'))open()}window.ykSmall=small;
 /* Mạng xã hội: số thông báo, tin nhắn, lời mời hiện ngay trên thanh của khung Zoyume */
 function mxBar(o,c){if(!o)return;c=c||{};const set=(k,n)=>{const i=o.querySelector(`[data-mxo="${k}"] i`);if(i)i.textContent=n?(n>9?'9+':n):''};set('people',c.i);set('notifs',c.n);set('msgs',c.m);
  const b=o.querySelector('.mxme');if(b){const u=c.user||(window.MXHAPI&&MXHAPI.user());b.classList.toggle('mxlogin',!u);b.innerHTML=u?(u.avatar?`<img src="${esc((/^\/v1\//.test(u.avatar)&&window.MXHAPI?MXHAPI.base:'')+u.avatar)}" alt="">`:`<span style="background:#ff7a59">${esc((u.name||'?').slice(0,1).toUpperCase())}</span>`):'Đăng nhập';b.setAttribute('aria-label',u?'Hồ sơ của tôi':'Đăng nhập')}}
 addEventListener('hashchange',()=>{if(YKHASH.test(location.hash))location.reload()});
-addEventListener('mxh-counts',e=>{window.MXHCOUNTS=e.detail;mxBar(fullEl,e.detail)});
+addEventListener('mxh-counts',e=>{window.MXHCOUNTS=e.detail;mxBar(host,e.detail)});
 /* Mở app là vào Zoyume (bảng tin người thân) trước; game là nút "Chơi game". Link có ?choi thì vào thẳng game. */
 function socialStart(){if(window.NHOM&&NHOM.active)return;
  if(YKHASH.test(location.hash)){ykHash=location.hash;try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}full('home');return}
@@ -1678,7 +1718,7 @@ if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=
 addEventListener('popstate',()=>{if(fullEl)fullClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fullEl){e.stopImmediatePropagation();history.state&&history.state.ykfull?history.back():fullClose()}},true);
 /* Bấm nút vòng ở thanh dưới của khung nhỏ: mở to đúng nút đó thay vì chuyển trong khung nhỏ */
-function navGrab(fr){try{const d=fr.contentWindow.document;d.addEventListener('click',e=>{const b=e.target.closest('#nav button');if(!b||!e.isTrusted)return;e.preventDefault();e.stopImmediatePropagation();
+function navGrab(fr){try{const d=fr.contentWindow.document;d.addEventListener('click',e=>{const b=e.target.closest('#nav button');if(!b||!e.isTrusted||fullEl)return;e.preventDefault();e.stopImmediatePropagation();
  const i=[...d.querySelectorAll('#nav button')].indexOf(b),rk=[,'tg',,'ban'][i]; /* thanh dưới Zoyume: Trang chủ, Cho & nhận, Người thân, Bản thân, Thêm */if(rk){cur=RINGS.find(g=>g.k===rk)||cur;paint()}full(i)},true)}catch(e){}}
 function play(id){
  if(id==='lt'){closePops();return openMode('LIENTIEP')}
@@ -1714,7 +1754,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.qget){const q=qAll().find(x=>x[0]===b.dataset.qget),id=q&&qid(q);if(!q||QS[id]?.got||b.disabled)return;b.disabled=true;
   qCheck(q).then(msg=>{b.disabled=false;if(msg){toast('Chưa xong: '+msg);return}const day=q[0].startsWith('dq');if(day&&q[3]>WAL.room('quest')){toast(`Hôm nay bạn đã gần đủ ${WAL.FREE} Hạt miễn phí. Mai bấm nhận phần này để không bị mất nhé.`);return}QS[id]={...(QS[id]||{}),got:1};WAL.op(day?'quest':'first',[q[3],q[4],q[5]],{n:q[3],ref:id,h:q[4],s:q[5]});qsave();toast(`Nhận ${qrew(q)}`);const m=$('r-more'),y=m.scrollTop;paint();m.scrollTop=y});return}
  if(b.id==='b-ring')open();else if(b.dataset.ring)pick(b.dataset.ring);else if(b.dataset.rplay)play(b.dataset.rplay);});
-qbadge();open();
+qbadge();paint();
 return {open,play,pick,refresh:paint,again:()=>play(last)};
 })();
 
@@ -2370,7 +2410,7 @@ boot();
 }
 </script>
 <script>/* App cài trên điện thoại (PWA): chạy được cả khi mất mạng sau lần mở đầu */
-if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),8000)); // lần đầu nó tải trước cả trăm ảnh: để sau khi app đã hiện
 </script>
 </body>
 </html>

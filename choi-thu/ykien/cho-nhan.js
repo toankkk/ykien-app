@@ -526,8 +526,8 @@
     var slow = setTimeout(function () { if (!topL) { topSt = 'slow'; paintTop(); } }, 3500);
     try {
       var get = async function (side, area) { return (await A.get('/give' + (A.token() ? '' : '/open') + '?side=' + side + '&kind=&area=' + encodeURIComponent(area) + '&q=' + at())).items.filter(function (p) { return !p.mine && p.status === 'open'; }).slice(0, 8); };
-      var near = await get('give', place()); topL = near.length || !place() ? near : await get('give', '');
-      try { needL = await get('need', place()); } catch (e) { needL = null; }
+      var both = await Promise.all([get('give', place()), get('need', place()).catch(function () { return null; })]), near = both[0];
+      topL = near.length || !place() ? near : await get('give', ''); needL = both[1];
     } catch (e) { topSt = 'err'; }
     clearTimeout(slow); topAt = topL ? Date.now() : 0; topBusy = false; paintTop();
   }

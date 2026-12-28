@@ -192,3 +192,4 @@ html #toast{z-index:100010}
 body .mx-callov>.sid{min-height:0;position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;z-index:2;margin:0}
 html.cn-new[data-ring=h] body #main>.sid{display:block}
 body .ht-paper .sid{min-height:0}
+.mx-moi{position:sticky;top:64px;z-index:5;display:block;margin:0 auto 10px;box-shadow:0 4px 14px #0004}

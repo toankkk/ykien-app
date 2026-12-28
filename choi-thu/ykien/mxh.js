@@ -54,7 +54,7 @@
     'Lời mời Zoyume': 'Zoyume invitation', 'Đã chép link mời. Bạn dán vào Zalo gửi người thân nhé.': 'Invite link copied. Paste it in a chat to your family.', 'Chép link này gửi qua Zalo:': 'Copy this link and send it:',
     'Người thân': 'Family & friends', 'Thông báo': 'Notifications', 'Tin nhắn': 'Messages', 'Hồ sơ của tôi': 'My profile', 'Đăng bài': 'Post', 'Đăng': 'Post',
     '📰 Bảng tin người thân': '📰 Family feed', '👥 Người thân': '👥 People', 'Chia sẻ một điều tốt hôm nay…': 'Share something good today…', '✨ Tất cả': '✨ All', 'Của tôi': 'Mine',
-    'Đang tải bảng tin…': 'Loading feed…', 'Thử lại': 'Retry', '⏳ Máy chủ đang thức dậy (bản miễn phí), chờ khoảng 1 phút nhé…': '⏳ The free server is waking up, give it about 1 minute…',
+    'Đang tải bảng tin…': 'Loading feed…', '↑ Có bài mới': '↑ New posts', 'Thử lại': 'Retry', '⏳ Máy chủ đang thức dậy (bản miễn phí), chờ khoảng 1 phút nhé…': '⏳ The free server is waking up, give it about 1 minute…',
     '👨‍👩‍👧 Bạn chưa kết nối với ai. Mời người thân vào vòng để thấy bài của nhau.': '👨‍👩‍👧 You are not connected with anyone yet. Invite family to see each other\'s posts.', 'Mời người thân': 'Invite family',
     '🌿 Chưa có bài mới trong {x} ngày qua. Bạn mở lời trước nhé!': '🌿 No new posts in the last {x} days. Why not go first!', 'Chia sẻ điều tốt': 'Share something good',
     '🌿 Bạn đã xem hết bài mới {x} ngày qua. Nghỉ tay, gọi điện hỏi thăm ai đó nhé.': '🌿 You\'re all caught up for the last {x} days. Take a break and call someone you love.',
@@ -303,7 +303,7 @@
     if (!code) code = localStorage.getItem('mxh-moi');
     if (!code) {
       /* Link mời chung (?gt=): mời người mới tạo tài khoản một lần, đóng lại thì vẫn xem app bình thường */
-      var fe = window.frameElement; if (fe && !fe.closest('.ykbox')) return; /* khung nhỏ nằm khuất trong màn game */
+      var fe = window.frameElement; if (fe && !fe.closest('#yk-full')) return; /* khung nhỏ nằm khuất trong màn game */
       var g = !A.token() && !localStorage.getItem('mxh-had') && !sheetId() && A.invitedOnce();
       if (g && /^(fb|link|moi)$/.test(g.via)) openLogin(L('Bạn được mời vào Zoyume, nơi mọi người cho nhau điều mình có và chơi vui cùng nhau. Tạo tài khoản miễn phí nhé.'));
       return;
@@ -385,7 +385,7 @@
   async function refreshMe() {
     if (!A.token()) { document.documentElement.classList.remove('mx-elder'); me = null; todayD = null; counts = { n: 0, m: 0, i: 0 }; paintBadges(); paintToday(); return; }
     try {
-      var fam0 = famN(); me = await A.get('/me'); A.setUser(me.user); window.MXH.me = me; if (window.PHONGCACH) window.PHONGCACH.fromServer(me); document.documentElement.classList.toggle('mx-elder', !!me.elder); if ((fam0 > 0) !== (famN() > 0) && Y.view === 'home') Y.render();
+      var fam0 = famN(); me = await A.get('/me'); meAt = Date.now(); A.setUser(me.user); window.MXH.me = me; if (window.PHONGCACH) window.PHONGCACH.fromServer(me); document.documentElement.classList.toggle('mx-elder', !!me.elder); if ((fam0 > 0) !== (famN() > 0) && Y.view === 'home') Y.render();
       counts = { n: me.unreadNotifs, m: me.unreadMessages + (me.unreadGroups || 0), i: me.pendingInvites };
       /* Lời chào ở trang chủ dùng tên thật thay cho tên mẫu */
       var su = Y.S && Y.S.user;
@@ -394,9 +394,13 @@
     } catch (e) { /* mất mạng: giữ nguyên */ }
     paintBadges(); paintToday(); paintHC(); loadPeace();
   }
+  /* Quay lại app: đang nối trực tiếp thì mọi thay đổi đã tự tới, khỏi hỏi lại trong vòng 1 phút */
+  var meAt = 0, dropped = false;
+  function softMe() { if (Date.now() - meAt > (liveOn() ? 60000 : 5000)) refreshMe(); }
+  function liveOn() { return !!(sock && sock.connected); }
   function poll() {
     clearTimeout(pollT);
-    pollT = setTimeout(async function () { if (document.visibilityState === 'visible' && A.token()) await refreshMe(); poll(); }, sock && sock.connected ? 120000 : 45000);
+    pollT = setTimeout(async function () { if (document.visibilityState === 'visible' && A.token()) await refreshMe(); poll(); }, liveOn() ? 300000 : 45000);
   }
 
   /* ------------------------------------------------------------ cập nhật tức thì (Socket.IO) */
@@ -414,17 +418,30 @@
     sock = window.io(A.base, { transports: ['websocket'], query: { token: A.token(), mxh: '1' }, reconnectionDelayMax: 30000 });
     sock.on('mxh', onLive);
     sock.on('mxh-rtc', onRtc);
-    sock.on('connect', function () { poll(); });
+    sock.on('disconnect', function () { dropped = true; });
+    /* Nối lại sau khi rớt mạng: hỏi một lượt những gì có thể đã lỡ */
+    sock.on('connect', function () { poll(); if (!dropped) return; dropped = false; freshFeed(); refreshMe(); if (curChat) curChat.load(); window.dispatchEvent(new CustomEvent('mxh-online')); });
+  }
+  /* Nhiều tin tới dồn dập thì tải gộp, mỗi giây nhiều nhất một lần */
+  var chatT = 0, chatAt = 0;
+  function loadChatSoon() {
+    if (chatT) return;
+    chatT = setTimeout(function () { chatT = 0; chatAt = Date.now(); if (curChat) curChat.load(); }, Math.max(0, chatAt + 1000 - Date.now()));
   }
   function onLive(d) {
     d = d || {};
     if (d.type === 'fam') { window.dispatchEvent(new CustomEvent('ykfam', { detail: d })); return; }
+    if (d.type === 'post') return freshFeed();
     window.dispatchEvent(new CustomEvent('mxlive', { detail: d }));
-    clearTimeout(liveT); liveT = setTimeout(refreshMe, 300);
+    var here = curChat && ((d.type === 'message' && curChat.id === 'th:' + d.from) || (d.type === 'group' && curChat.id === 'gr:' + d.groupId));
+    /* Tin nhắn, thông báo mới: tự cộng số trên chuông, không hỏi lại máy chủ mỗi lần */
+    if (d.type === 'message' || d.type === 'group') { if (!here && !d.quiet) { counts.m++; paintBadges(); } }
+    else if (d.type === 'notif' && d.kind !== 'accepted' && d.kind !== 'invite') { counts.n++; paintBadges(); }
+    else if (d.type !== 'peace') { clearTimeout(liveT); liveT = setTimeout(refreshMe, 300); }
     if (d.kind === 'refer') try { topWin().nvdWallet(); } catch (e) {} /* Hạt vừa được cộng ở máy chủ */
     if (d.kind === 'call' && d.room) showRing(d);
     if (d.type === 'peace') loadPeace(true);
-    if (curChat && ((d.type === 'message' && curChat.id === 'th:' + d.from) || (d.type === 'group' && curChat.id === 'gr:' + d.groupId))) curChat.load();
+    if (here) loadChatSoon();
     var sid = sheetId();
     if (d.type === 'notif') {
       cacheAt = {};
@@ -531,7 +548,7 @@
     var f = feedF, el = $('#mxPosts');
     if (!el) return;
     if (!A.token()) { cache[f] = demoFeed(); el.innerHTML = cache[f]; return; }
-    if (!force && cacheAt[f] && Date.now() - cacheAt[f] < 3000) { if (el.innerHTML !== cache[f]) el.innerHTML = cache[f]; return; }
+    if (!force && cacheAt[f] && Date.now() - cacheAt[f] < (liveOn() ? 60000 : 5000)) { if (el.innerHTML !== cache[f]) el.innerHTML = cache[f]; return; }
     if (loadingF[f]) return; loadingF[f] = 1;
     var slow = setTimeout(function () { var e = $('#mxPosts'); if (e && loadingF[f] && !cache[f]) e.innerHTML = '<p class="mx-mut">' + L('⏳ Máy chủ đang thức dậy (bản miễn phí), chờ khoảng 1 phút nhé…') + '</p>'; }, 3500);
     try {
@@ -545,6 +562,25 @@
     }
     clearTimeout(slow); loadingF[f] = 0;
     var el2 = $('#mxPosts'); if (el2 && feedF === f) el2.innerHTML = cache[f];
+    var moi = $('.mx-moi'); if (moi) moi.remove();
+  }
+  /* Máy chủ báo người thân vừa đăng, sửa, xóa bài: đang xem bảng tin thì tải lại ngay.
+     Đang đọc dở ở dưới thì chỉ hiện nút, không làm nhảy trang. Nhiều bài tới dồn dập thì tải gộp. */
+  var feedT = 0;
+  function freshFeed() {
+    cacheAt = {};
+    if (feedT) return;
+    feedT = setTimeout(function () {
+      feedT = 0;
+      var el = $('#mxPosts');
+      if (!el || !A.token() || document.visibilityState !== 'visible') return;
+      if (loadingF[feedF]) return freshFeed();
+      if (!el.offsetParent || el.getBoundingClientRect().top > 0) return loadFeed(true);
+      if ($('.mx-moi')) return;
+      var b = document.createElement('button'); b.className = 'mx-btn sm mx-moi'; b.textContent = L('↑ Có bài mới');
+      b.onclick = function () { b.remove(); loadFeed(true); var s = $('.mx-feed'); if (s) s.scrollIntoView({ behavior: 'smooth' }); };
+      el.before(b);
+    }, 300 + Math.random() * 700);
   }
   function rerenderFeed(force) { if (force) { cache = {}; cacheAt = {}; } var el = $('#mxPosts'); if (el) { if (force) el.innerHTML = '<p class="mx-mut">' + L('Đang tải bảng tin…') + '</p>'; loadFeed(force); } }
   new MutationObserver(function () { var el = $('#mxPosts'); if (el && !el.dataset.mx) { el.dataset.mx = '1'; loadFeed(false); } }).observe(document.body, { childList: true, subtree: true });
@@ -1195,6 +1231,7 @@
     clearInterval(threadT); closeMenu(); stopRec(false);
     var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: title, id: id, keep: opt.keep || sheetId() === id });
     var last = '', lastN = 0, st = chat = { id: id, gid: opt.gid, uid: opt.uid, sender: sender, reply: null, pins: [], msgs: {} };
+    var seen = false;
     async function load(force) {
       if (chat !== st) return;
       try {
@@ -1255,7 +1292,7 @@
         $('#mxTop', b).innerHTML = topHtml(r);
         if (near) b.scrollTop = b.scrollHeight;
         lastN = r.messages.length;
-        clearTimeout(liveT); liveT = setTimeout(refreshMe, 300);
+        if (!seen && counts.m) { clearTimeout(liveT); liveT = setTimeout(refreshMe, 300); } seen = true; /* vừa đọc xong: hỏi lại số tin chưa đọc một lần */
       } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; clearInterval(threadT); }
     }
     st.reload = load;
@@ -1488,7 +1525,7 @@
   function paintHC() { var el = $('#mxHC'); if (el) { var h = hcHtml(); if (el.innerHTML !== h) el.innerHTML = h; } }
   async function loadPeace(force) {
     if (!A.token() || !me || (!famN() && !me.peace)) return;
-    if (!force && Date.now() - peaceAt < 60000) return;
+    if (!force && Date.now() - peaceAt < (liveOn() ? 300000 : 60000)) return;
     peaceAt = Date.now();
     try { peaceD = await A.get('/peace'); } catch (e) { }
     paintHC();
@@ -1684,7 +1721,9 @@
     if (k === 'capsule') return window.HT && window.HT.open();
     if (k === 'feed') { if (Y.view !== 'home') Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 60); }
   }
-  window.MXH = { pushNote: pushNote, backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, shortOf: shortOf, live: function () { return !!(sock && sock.connected); },
+  /* Khung Zoyume thu nhỏ hoặc cất đi khi vào game: tắt cuộc gọi, đóng cửa sổ đang mở */
+  function rest() { endCall(); close(); }
+  window.MXH = { rest: rest, pushNote: pushNote, backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, shortOf: shortOf, live: liveOn,
     addPeople: addPeople, accepted: accepted, ensureLinks: ensureLinks, memberChecks: memberChecks, publicUrl: publicUrl, outUrl: outUrl, topWin: topWin,
     reloadChat: function () { return chat && sheetId() === chat.id ? chat.reload(true) : null; }, chatMsgs: function () { return chat ? Object.keys(chat.msgs).map(function (k) { return chat.msgs[k]; }) : []; }, refresh: function () { refreshMe(); rerenderFeed(true); } };
 
@@ -1694,8 +1733,13 @@
   /* ------------------------------------------------------------ khởi động */
   A.on(function () { refreshMe(); connectLive(); });
   paintBadges();
-  refreshMe().then(function () { renewPush(); readInvite(); readElder(); var f = $('#mxPosts'); if (f) loadFeed(true); connectLive(); });
+  addEventListener('mxh-wrote', function (e) { if (/^\/(posts|comments|links|block|unblock)/.test(e.detail)) cacheAt = {}; });
+  (function () {
+    var old = null; try { old = JSON.parse(localStorage.getItem('mxh-c:/me') || 'null'); } catch (e) { }
+    A.ahead(['/today', '/links'].concat(old && (old.familyLinked || old.peace) ? ['/peace'] : []));
+  })();
+  refreshMe().then(function () { renewPush(); readInvite(); readElder(); var f = $('#mxPosts'); if (f) loadFeed(false); connectLive(); });
   poll();
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && A.token()) { refreshMe(); if ($('#mxPosts')) loadFeed(false); } });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && A.token()) { softMe(); if ($('#mxPosts')) loadFeed(false); } });
   Y.render();
 })();

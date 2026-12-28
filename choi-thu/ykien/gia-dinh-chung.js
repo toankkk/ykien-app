@@ -9,7 +9,9 @@
   if (!A || !Y) return;
   var CLOUD = Y.CLOUD, cBoot = Y.cBoot, FM = Y.FM, JR = Y.JR, fApply = Y.fApply, cP = Y.cP, save = Y.save, fWatch = Y.fWatch,
     render = Y.render, pfName = Y.pfName, fDay = Y.fDay, cAdd = Y.cAdd;
-  var POLL = 20000, LOCAL = new Error('local');
+  /* Đang nối trực tiếp thì máy chủ tự báo khi nhà có thay đổi (sự kiện ykfam), chỉ hỏi lại thưa để phòng sót */
+  function live() { return !!(window.MXH && window.MXH.live && window.MXH.live()); }
+  var POLL = 20000, POLL_LIVE = 300000, LOCAL = new Error('local');
   var fams = {}, watchers = [], nextW = 1;
 
   function fidOf(p) { var s = String(p).split('/'); return s[0] === 'families' && s[1] ? s[1] : null; }
@@ -62,7 +64,7 @@
         });
         if (!r.more) break;
       }
-      f.ready = true; f.err = 0;
+      f.ready = true; f.err = 0; f.okAt = Date.now();
       if (first) fire(fid); else if (changed.size) fire(fid, changed);
     } catch (e) {
       f.err++;
@@ -76,7 +78,7 @@
   function schedule(fid, ms) {
     var f = fam(fid); clearTimeout(f.t);
     if (!watchers.some(function (w) { return w.fid === fid; })) return;
-    f.t = setTimeout(function () { if (document.hidden) schedule(fid); else sync(fid); }, ms != null ? ms : (f.err ? Math.min(120000, POLL * (1 + f.err)) : POLL));
+    f.t = setTimeout(function () { if (document.hidden) schedule(fid); else sync(fid); }, ms != null ? ms : (f.err ? Math.min(120000, POLL * (1 + f.err)) : live() ? POLL_LIVE : POLL));
   }
   /* Ghi xong thì cập nhật ngay trên máy (không chờ máy chủ), rồi hỏi lại máy chủ cho chắc */
   function local(p, d, merge) {
@@ -142,7 +144,7 @@
   async function restore() {
     try {
       var F = FM(); if (F.fid) return;
-      var r = await A.req('GET', '/fam/mine'), x = (r.list || [])[0]; if (!x || FM().fid) return;
+      var r = await A.get('/fam/mine'), x = (r.list || [])[0]; if (!x || FM().fid) return;
       var me = await SRV.get('families/' + x.fid + '/mem/' + CLOUD.uid);
       Object.assign(F, { fid: x.fid, role: me && me.role === 'parent' ? 'parent' : 'child', me: (me && me.n) || pfName() || '',
         members: [], log: [], cl: 2, auto: true, since: fDay() });
@@ -159,7 +161,8 @@
   }; });
 
   window.addEventListener('ykfam', function (e) { var fid = e.detail && e.detail.fid; if (fid && fams[fid]) { clearTimeout(fams[fid].t); fams[fid].t = setTimeout(function () { sync(fid); }, 200); } });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) Object.keys(fams).forEach(function (fid) { schedule(fid, 300); }); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) Object.keys(fams).forEach(function (fid) { if (!live() || Date.now() - (fams[fid].okAt || 0) > 60000) schedule(fid, 300); }); });
+  window.addEventListener('mxh-online', function () { Object.keys(fams).forEach(function (fid) { schedule(fid, 300); }); });
   A.on(function () { if (A.token()) start(); else if (CLOUD.be === SRV) { stop(); render(); } });
   window.YKFAM = { start: start, sync: sync, fams: function () { return fams; } };
   start();
