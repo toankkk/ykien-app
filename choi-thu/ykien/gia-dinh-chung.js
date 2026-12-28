@@ -101,7 +101,7 @@
     },
     async add(p, d) {
       if (!fidOf(p)) throw LOCAL;
-      var r = await A.post('/fam/add', { p: p, d: d }); local(p + '/' + r.id, d); return r.id;
+      var r = await A.post('/fam/add', { p: p, d: d }); local(p + '/' + r.id, d); if (r.hat !== undefined) dispatchEvent(new CustomEvent('ykhat', { detail: r.hat })); return r.id;
     },
     async del(p) {
       if (!fidOf(p)) throw LOCAL;
