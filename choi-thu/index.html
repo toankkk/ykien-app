@@ -766,7 +766,7 @@ function roomPop(){
 $('gz').insertAdjacentHTML('beforeend',NHOM.shown().map(k=>[k,NHOM.G[k]]).map(([k,g])=>`${k==='caro'?'<h2>CỜ · ĐẤU 2 NGƯỜI</h2>':''}<button class="gn g-${k}${g.co?' co':''}" data-nhom="${k}">${NHOM.icon(k)}<b>${g.n}</b><i>${g.s}</i></button>`).join(''));
 document.querySelector('[data-nd]').onclick=()=>{smallKind='';small('NHANH VÀ ĐÚNG',`<div class="nd-modes t">${[['LIENTIEP','btn-lientiep','Liên tiếp','Đua chuỗi câu đúng'],['CHUYENSAU','btn-advanced','Nâng cao','Chọn 1 đến 3 lĩnh vực'],['TEAM','btn-team','Đấu đội','3 đội, mỗi đội 2 người'],['VANG','btn-gold','Thách Hạt','Góp Hạt, thắng lấy hết']].map(([k,im,n,d])=>`<button data-open="${k}"><img src="img/${im}.webp" alt="">${n}<small>${d}</small></button>`).join('')}${NHOM.shown().includes('nha')?`<button class="nd-nha" data-nhom="nha">${NHOM.icon('nha')}${NHOM.G.nha.n}<small>Hai người một máy, đấu nhà khác</small></button>`:''}</div>`,[['close','y','ĐÓNG']])};
 /* Góc game mở mục Gia đình của Zoyume (Game gia đình đấu nhau lấy tên nhà ở đó) */
-window.nvdNha=()=>R.pick('nha');
+window.nvdNha=then=>{R.pick('nha');if(typeof then==='function')setTimeout(then,60)};
 window.nvdPurse=()=>{if(!W)loadW();return W.gold};
 window.nvdOwn=()=>{if(!W)loadW();return WAL.own()};window.nvdCap=n=>{if(!W)loadW();return WAL.cap('party',n)};
 /* Khách chưa đăng nhập mua trợ giúp ở Góc game: trừ ví trên máy (n âm là trả lại). Có tài khoản thì máy chủ tự trừ. */
