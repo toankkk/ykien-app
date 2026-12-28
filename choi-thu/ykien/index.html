@@ -3847,9 +3847,11 @@ V.jr=()=>{const cx=jrCtx(arg);if(!cx&&String(arg||'f')[0]!=='c')return `<h1 clas
  <p class="note">${t('jr_rule')} ${t(JR_AI_URL||sampleP?'jr_ai_on':'jr_ai_off')}</p>${cx.cloud?'':`<p class="note">${t('jr_local')}</p>`}`};
 /* ---- PU-41 Viết ---- */
 let jw=null,jrDelQ=null;
-function jwOpen(a){const cx=jrCtx(a);if(!cx)return;const c=cx.f?JR().fcat||'nha':JR().cat;jw={a,cat:(cx.f?JRCF:JRC).includes(c)?c:cx.f?'nha':'',to:'',x:'',anon:0,pics:[],msg:null,busy:0};jwDraw()}
+function jrWrite(){if(jrCtx('f'))return jwOpen('f');famHome().then(ok=>{if(ok){render();jwOpen('f')}},er=>toast(er.message))}
+/* Bài đang viết dở mà đóng hay về cây thì lần sau mở lại vẫn còn */
+function jwOpen(a){const cx=jrCtx(a);if(!cx)return;if(jw&&jw.a===a&&!jw.busy&&(String(jw.x).trim()||jw.pics.length)){jwDraw();return}const c=cx.f?JR().fcat||'nha':JR().cat;jw={a,cat:(cx.f?JRCF:JRC).includes(c)?c:cx.f?'nha':'',to:'',x:'',anon:0,pics:[],msg:null,busy:0};jwDraw()}
 function jwDrawF(cx){const n=jw.pics.length;
- modal(`<!--PU-41--><div class="jrw"><h2 style="margin-top:0">💌 ${t('jrf_w')}</h2><p class="mut" style="margin:0 0 8px">${esc(cx.me)} · ${esc(cx.name)}</p>
+ modal(`<!--PU-41--><div class="jrw">${window.VIEC&&VIEC.head(t('jrf_w'))||`<h2 style="margin-top:0">💌 ${t('jrf_w')}</h2>`}<p class="mut" style="margin:0 0 8px">${esc(cx.me)} · ${esc(cx.name)}</p>
  <textarea id="jwx" rows="5" maxlength="2000" placeholder="${esc(t('jrf_ph'))}" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px">${esc(jw.x)}</textarea>
  <div class="fmf"><label>${t('jrf_pics',{n:JRF_PICS})}</label><div class="jrth">${jw.pics.map((u,i)=>`<span><img src="${u}" alt=""><button data-jwrm="${i}">✕</button></span>`).join('')}${n<JRF_PICS?`<label class="btn sec sm" style="width:auto;margin:0;display:inline-grid;place-items:center">📷<input type="file" id="jwf" accept="image/*" multiple style="display:none"></label>`:''}</div>
  <label>${t('jrf_cat')}</label><div class="cats">${JRCF.map(k=>`<button class="${jw.cat===k?'on':''}" data-jwcat="${k}">${t('jr_c_'+k)}</button>`).join('')}</div>
@@ -3891,7 +3893,7 @@ function jrMore(id){const r=jrFind(id);if(!r||!r.cx)return;const p=r.p;
  <p class="note">${t('jr_rule')}</p><button class="btn sec" data-close>${t('close')}</button>`)}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-jrw],[data-jrcat],[data-jwcat],[data-jwsg],[data-jwrm],[data-jwanon],[data-jwpv],[data-jwgo],[data-jwforce],[data-jwsug],[data-jrmore],[data-jrhide],[data-jrrep],[data-jrdel],[data-jrlv],[data-jrpic],[data-jrunhide],[data-jrclp],[data-jrgo]');if(!el)return;const d=el.dataset,J=JR();
  if(d.jrgo){go('jr',d.jrgo);return}
- if(d.jrw){if(d.jrw==='f'&&!jrCtx('f')){famHome().then(ok=>{if(ok){render();jwOpen('f')}},er=>toast(er.message));return}jwOpen(d.jrw);return}
+ if(d.jrw){if(d.jrw==='f')jrWrite();else jwOpen(d.jrw);return}
  if(d.jrcat){if(jrCtx(arg)?.f){J.fcat=d.jrcat;jrfN=30}else J.cat=d.jrcat;save();render();return}
  if(d.jwcat){jwKeep();jw.cat=d.jwcat;jw.msg=null;jwDraw();return}
  if(d.jwsg){jwKeep();const s=t('jr_sug_'+jw.cat)[+d.jwsg];jw.x=jw.x.trim()?jw.x.trim()+' '+s:s;jwDraw();return}
@@ -7826,7 +7828,7 @@ const MLB={mealBad:(x,ing)=>{const hay=mlLow([x,...(ing.length?ing:mlDishIng(x))
   mlAvoids().forEach(a=>mlTerms(a.x).forEach(tm=>{const lt=mlLow(tm);if((ML_SYN[lt]||[]).concat([lt]).some(k=>mlHas(hay,k))&&!out.some(o=>o.w===a.w&&o.i===tm))out.push({w:a.w,i:tm})}));return out},
  mealAvoids:()=>mlAvoids().length,mealSet:(sl,x)=>mlSlot(sl,a=>a.some(y=>hhNorm(y)===hhNorm(x))?a:a.concat(x)),mealUnset:(sl,x)=>{const m=mlMenu();if(m&&m[sl])mlSlot(sl,a=>a.filter(y=>hhNorm(y)!==hhNorm(x)))},
  mealShop:(x,ing)=>{const F=HH(),have=F.shop.filter(s=>!s.done).map(s=>hhNorm(s.x));let n=0;ing.forEach(i=>{if(have.includes(hhNorm(i)))return;have.push(hhNorm(i));n++;hhPut('shop',{id:'sh'+uid(),x:i,for:x.slice(0,60),by:hhMe(),at:Date.now()+n})});return n}};
-window.YKC={...MLB,famHome,famSee,pfAv,jrfUp:(b,o)=>jrfUp(b,o),jrNew:()=>{const cx=jrCtx('f');if(!cx)return 0;jrWatch(cx);return jrNew(cx)},oldDreams:()=>DRA().filter(x=>drScOf(x)==='f').length,CLOUD,cBoot:ok=>cBoot(ok),FM:()=>FM(),JR:()=>JR(),fApply:o=>fApply(o),cP,save:()=>save(),fWatch:()=>fWatch(),render:()=>render(),pfName:()=>pfName(),fDay:()=>fDay(),cAdd:(p,d)=>cAdd(p,d),wrapFUp:f=>{const _u=fUp;fUp=f(_u)}};
+window.YKC={...MLB,famHome,jrWrite:()=>jrWrite(),famSee,pfAv,jrfUp:(b,o)=>jrfUp(b,o),jrNew:()=>{const cx=jrCtx('f');if(!cx)return 0;jrWatch(cx);return jrNew(cx)},oldDreams:()=>DRA().filter(x=>drScOf(x)==='f').length,CLOUD,cBoot:ok=>cBoot(ok),FM:()=>FM(),JR:()=>JR(),fApply:o=>fApply(o),cP,save:()=>save(),fWatch:()=>fWatch(),render:()=>render(),pfName:()=>pfName(),fDay:()=>fDay(),cAdd:(p,d)=>cAdd(p,d),wrapFUp:f=>{const _u=fUp;fUp=f(_u)}};
 /* Người mới: chưa ghi gì trên máy (sức khỏe, việc tốt, ước mơ, nhóm nhà, họ, bạn, đồng nghiệp). Bản mẫu xem thử không tính.
  Thẻ "Hôm nay của bạn" ở trang chủ (cảm xúc, việc tốt có hn) cũng không tính, để người mới ghi xong vẫn còn phần hướng dẫn. */
 const ykNew=()=>{try{const s=S.self||{},F=S.fam||{},real=a=>(a||[]).some(x=>!x.demo);
@@ -7913,7 +7915,15 @@ const SHPU={'login':['PU-83','Tham gia Zoyume, đăng nhập','Join or log in'],
 'vitri':['PU-157','Cách bật vị trí','Turn on location'],
 'cayten':['PU-158','Đặt tên cho cây','Name your tree'],
 'cayhoa':['PU-159','Bông hoa ước mơ','A dream flower'],
-'caykhoe':['PU-160','Khoe cây','Show off the tree']};
+'caykhoe':['PU-160','Khoe cây','Show off the tree'],
+'viecxong':['PU-161','Chăm cây · Chúc mừng, nhận quà','Tree care · Well done'],
+'viecok':['PU-162','Chăm cây · Báo bình an','Tree care · I am well'],
+'viecnha':['PU-163','Chăm cây · Chơi Game gia đình','Tree care · Family game'],
+'viecke':['PU-164','Chăm cây · Kể chuyện hoặc viết ước mơ','Tree care · Story or dream'],
+'hnviec':['PU-165','Chăm cây · Ghi việc ý nghĩa','Tree care · A good deed'],
+'dtcamon':['PU-166','Chăm cây · Cảm ơn người cho','Tree care · Thank a giver'],
+'cnhelp':['PU-167','Chăm cây · Giúp người đang cần','Tree care · Help someone'],
+'umviet':['PU-168','Chăm cây · Viết một ước mơ','Tree care · Write a dream']};
 Object.values(SHPU).forEach(x=>{POP[x[0]]=[x[1],x[2]]});
 /* Chỉ in số, vì tên bảng đã nằm trên tiêu đề; bấm vào thì chép cả số và tên */
 function shTag(id){id=String(id||'');const x=SHPU[id]||SHPU[id.split(':')[0]];if(!x||S.ids===false)return '';const n=x[S.lang==='vi'?1:2];return `<button class="sid" data-sid="${esc(x[0]+' · '+n)}" title="${esc(t('sid_tip'))}">${x[0]}</button>`}
@@ -7922,7 +7932,7 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 }
 </script>
 <script src="../mxh-api.js"></script>
-<script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
+<script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="nhiem-vu.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
 <script src="mon-an.js"></script><script src="noi-o.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
 <link rel="stylesheet" href="giao-dien.css"><script src="hom-nay.js"></script><link rel="stylesheet" href="tien.css"><script src="tien.js"></script><link rel="stylesheet" href="quy.css"><script src="quy.js"></script><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
 <link rel="stylesheet" href="nha-dau-nha.css"><script src="vuon-ve.js"></script><script src="vuon.js"></script><script src="cay-ve.js"></script><script src="nha-dau-nha.js"></script><script src="uoc-mo.js"></script><script src="cay.js"></script><script src="cay-toi-ve.js"></script><script src="cay-toi.js"></script><script src="trai-dat.js"></script><script src="nut-trong.js"></script>

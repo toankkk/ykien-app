@@ -7,6 +7,7 @@
   if (!A || !Y || !X || !M) return;
   var esc = Y.esc, toast = Y.toast, sheet = X.sheet;
   var EN = {
+    'Giúp người đang cần': 'Help someone in need', 'Bấm vào một người, nhắn vài lời xem bạn giúp được gì.': 'Tap someone and write a few words about how you can help.',
     'Tôi muốn cho': 'I want to give', 'Tôi cần': 'I need', 'Đồ dùng': 'Things', 'Thời gian': 'Time', 'Kinh nghiệm sống': 'Life experience', 'Tất cả': 'All',
     'Cho đi là còn mãi': 'What you give lives on', 'Thứ bạn không dùng nữa, có người đang cần. Cho đi một món, bớt đi một túi rác.': 'What you no longer use, someone needs. One thing given, one less bag of rubbish.',
     'Cần gì cứ nói, có người đang muốn cho. Mọi thứ ở đây đều miễn phí.': 'Just ask, someone is glad to give. Everything here is free.',
@@ -180,7 +181,7 @@
     var f = F[side], giving = side === 'give';
     if (!here()) f.km = 0;
     var tiles = Object.keys(KIND).map(function (k) { return '<button class="cn-tile" data-cn-new="' + side + ':' + k + '"><i>' + KIND[k].ic + '</i><span><b>' + L(KIND[k].n) + '</b><small>' + L(KIND[k].s) + '</small></span></button>'; }).join('');
-    var b = sheet((giving
+    var b = sheet((giving && find ? '<p>' + L('Bấm vào một người, nhắn vài lời xem bạn giúp được gì.') + '</p>' : giving
       ? hero('Cho đi là còn mãi', 'Thứ bạn không dùng nữa, có người đang cần. Cho đi một món, bớt đi một túi rác.') + '<h4 class="mx-h4">' + L('Bạn cho được gì hôm nay?') + '</h4><div class="cn-tiles">' + tiles + '<button class="cn-tile cn-bulk" data-cn-bulk><i>🧹</i><span><b>' + L('Dọn nhà cuối năm') + '</b><small>' + L('Chọn nhiều ảnh, đăng cả loạt một lượt') + '</small></span></button></div>'
       : (find ? '' : hero('Cho đi là còn mãi', 'Cần gì cứ nói, có người đang muốn cho. Mọi thứ ở đây đều miễn phí.') + '<button class="mx-btn cn-wide" data-cn-pick>' + L('✍️ Đăng điều tôi cần') + '</button><p class="mx-mut mx-small">' + L('🔔 Đăng rồi thì khi có người ở gần cho món hợp, app báo bạn ngay.') + '</p><button class="mx-lnk" data-cn-rent>' + L('🧳 Chỉ cần dùng vài ngày? Thuê đồ') + '</button><br>')) +
       (A.token() && !find ? '<button class="mx-lnk" data-cn-mine>' + L('📋 Tin của tôi') + '</button>' : '') +
@@ -189,7 +190,7 @@
       '<div class="cn-loc">' + NOIO.field('id="cnLoc" aria-label="' + esc(L('Ở đâu?')) + '"', place(), L('Mọi nơi')) + '<button class="mx-btn sm ghost" id="cnGeo">' + L('📍 Vị trí của tôi') + '</button></div>' +
       '<div class="mx-filt" id="cnKm">' + KMS.map(function (k) { return '<button data-km="' + k + '">' + (k ? L('Dưới {n} km', { n: k }) : L('Mọi khoảng cách')) + '</button>'; }).join('') + '</div>' +
       '<div class="mx-filt">' + [''].concat(Object.keys(KIND)).map(function (k) { return '<button data-cn-k="' + k + '" class="' + (f.kind === k ? 'on' : '') + '">' + (k ? KIND[k].ic + ' ' + L(KIND[k].n) : L('Tất cả')) + '</button>'; }).join('') + '</div>' +
-      '<div id="cnList"></div>', { title: L(find ? 'Tìm món đồ' : giving ? 'Tôi muốn cho' : 'Tôi cần'), id: find ? 'cnfind' : 'cn' + side, keep: keep });
+      '<div id="cnList"></div>', { title: L(find ? (giving ? 'Giúp người đang cần' : 'Tìm món đồ') : giving ? 'Tôi muốn cho' : 'Tôi cần'), id: find ? (giving ? 'cnhelp' : 'cnfind') : 'cn' + side, keep: keep });
     function load() { b.querySelectorAll('[data-km]').forEach(function (y) { y.classList.toggle('on', +y.dataset.km === f.km); }); loadList(b, side, load); }
     function geo(done) { locate(function (n) { if ($('#cnLoc', b)) { NOIO.put($('#cnLoc', b), n); if (done) done(); load(); } }); }
     $('#cnLoc', b).onchange = function () { if (this.value) localStorage.setItem('ag-loc', this.value); else localStorage.removeItem('ag-loc'); if (!here()) f.km = 0; load(); };
@@ -579,6 +580,7 @@
 
   X.backTo.cngive = function () { openSide('give', true); };
   X.backTo.cnfind = function () { openFind(true); };
+  X.backTo.cnhelp = function () { openSide('give', true, true); };
   X.backTo.cnneed = function () { openSide('need', true); };
   X.backTo.cnpick = openPick;
   X.backTo.cnform = function (x) { var k = x.split('-'); sheet('', { id: 'cnform:' + x, keep: true }); openForm(k[0], k[1]); };
@@ -608,7 +610,7 @@
   function link(k, id) { return k === 'hanhtrinh' ? openJourney(id) : k === 'lo' ? openBatch(id) : openItem(id); }
   /* Người mới thấy ngay chỗ đổi ngôn ngữ, viết bằng chính thứ tiếng kia */
   function langLink() { return '<p class="cn-lg" style="justify-content:center">🌐 <button class="mx-lnk" data-lang="' + (lang() === 'en' ? 'vi' : 'en') + '">' + (lang() === 'en' ? 'Tiếng Việt' : 'English') + '</button></p>'; }
-  window.CHONHAN = { langLink: langLink, where: where, gio: gio, away: away, at: at, here: here, locate: locate, find: openFind, link: link, L: L, open: openSide, item: openItem, mine: openMine };
+  window.CHONHAN = { langLink: langLink, where: where, gio: gio, away: away, at: at, here: here, locate: locate, find: openFind, link: link, L: L, open: openSide, item: openItem, mine: openMine, form: openForm, help: function () { openSide('give', false, true); } };
   /* cho dòng tin (dong-tin.js) */
   window.CHONHAN.stat = stat; window.CHONHAN.share = shareAny; window.CHONHAN.pass = function (p) { openForm('give', 'item', null, p); };
 
