@@ -1550,6 +1550,8 @@ NGU.add({
   'Không tìm thấy video': 'Video not found',
   'Không tìm thấy ước mơ này': 'Dream not found',
   'Ước mơ này không còn nữa': 'This dream is no longer available',
+  'Bạn ghi tên cây trước nhé': 'Please write a name for the tree first',
+  'Nhà mình chưa gieo cây': 'Your family has not planted a tree yet',
   'Bạn ghi tên để người nhà nhận ra nhé': 'Please write your name so they recognize you',
   'Nhóm gia đình này chưa nhận lời xin vào của bạn': 'This family group has not accepted your request',
   'Lời xin này đã có người trả lời': 'Someone has already answered this request',

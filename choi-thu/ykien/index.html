@@ -7731,6 +7731,8 @@ SCR_NOARG.push('nguoithan','chonhan','hoi');
 /* Những ước mơ của gia đình (uoc-mo.js) */
 SCR.uocmo=['MH-103','Những ước mơ của gia đình','Our family’s dreams'];Object.assign(RG_V,{uocmo:'f'});
 Object.assign(I18N.vi,{rt_uoc:'Những ước mơ của gia đình',rd_rt_uoc:'Gửi ước mơ cho bố, mẹ, ông, bà, từng người trong nhà. Ghi rõ ngày gửi và người gửi, cả nhà cùng xem.'});Object.assign(I18N.en,{rt_uoc:'Our family’s dreams',rd_rt_uoc:'Send a dream to Mum, Dad, Grandma or anyone in the family. Each one keeps its date and sender, and the whole family can see them.'});
+/* Cây Gia Đình (cay.js) */
+SCR.cay=['MH-104','Cây Gia Đình','Our Family Garden'];SCR_NOARG.push('cay');Object.assign(RG_V,{cay:'f'});
 /* Tài chính (tien.js) */
 SCR.tien=['MH-99','Tài chính của bạn','Your money'];SCR.tiennha=['MH-100','Chi tiêu gia đình','Family spending'];SCR_NOARG.push('tien','tiennha');Object.assign(RG_V,{tien:'s',tiennha:'f'});
 Object.assign(I18N.vi,{rt_tien:'Tài chính',rd_rt_tien:'Ghi nhanh thu chi, xem tháng này còn tiêu được bao nhiêu. Khoản riêng của bạn không tự hiện sang gia đình.',rt_tienf:'Chi tiêu gia đình',rd_rt_tienf:'Cả nhà ghi chung một sổ chi, cùng thấy hóa đơn nào đã trả, hóa đơn nào sắp đến hạn.'});Object.assign(I18N.en,{rt_tien:'Money',rd_rt_tien:'Track spending and see what is left this month. Your own entries never show up in the family book by themselves.',rt_tienf:'Family spending',rd_rt_tienf:'One shared book for the family, plus which bills are paid and which are due soon.'});
@@ -7900,7 +7902,10 @@ const SHPU={'login':['PU-83','Tham gia Zoyume, đăng nhập','Join or log in'],
 'quymem':['PU-154','Quỹ nhóm · Thành viên, link mời','Group fund · Members'],
 'quynhom':['PU-155','Tạo nhóm bạn','New friend group'],
 'quyvao':['PU-156','Lời mời vào nhóm bạn','Group invite'],
-'vitri':['PU-157','Cách bật vị trí','Turn on location']};
+'vitri':['PU-157','Cách bật vị trí','Turn on location'],
+'cayten':['PU-158','Đặt tên cho cây','Name your tree'],
+'cayhoa':['PU-159','Bông hoa ước mơ','A dream flower'],
+'caykhoe':['PU-160','Khoe cây','Show off the tree']};
 Object.values(SHPU).forEach(x=>{POP[x[0]]=[x[1],x[2]]});
 /* Chỉ in số, vì tên bảng đã nằm trên tiêu đề; bấm vào thì chép cả số và tên */
 function shTag(id){id=String(id||'');const x=SHPU[id]||SHPU[id.split(':')[0]];if(!x||S.ids===false)return '';const n=x[S.lang==='vi'?1:2];return `<button class="sid" data-sid="${esc(x[0]+' · '+n)}" title="${esc(t('sid_tip'))}">${x[0]}</button>`}
@@ -7912,6 +7917,6 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
 <script src="mon-an.js"></script><script src="noi-o.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
 <link rel="stylesheet" href="giao-dien.css"><script src="hom-nay.js"></script><link rel="stylesheet" href="tien.css"><script src="tien.js"></script><link rel="stylesheet" href="quy.css"><script src="quy.js"></script><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
-<link rel="stylesheet" href="nha-dau-nha.css"><script src="nha-dau-nha.js"></script><script src="uoc-mo.js"></script><script src="nut-trong.js"></script>
+<link rel="stylesheet" href="nha-dau-nha.css"><script src="cay-ve.js"></script><script src="nha-dau-nha.js"></script><script src="uoc-mo.js"></script><script src="cay.js"></script><script src="nut-trong.js"></script>
 </body>
 </html>
