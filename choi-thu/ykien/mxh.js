@@ -43,7 +43,7 @@
     'Lời mời Zoyume': 'Zoyume invitation', 'Đã chép link mời. Bạn dán vào Zalo gửi người thân nhé.': 'Invite link copied. Paste it in a chat to your family.', 'Chép link này gửi qua Zalo:': 'Copy this link and send it:',
     'Người thân': 'Family & friends', 'Thông báo': 'Notifications', 'Tin nhắn': 'Messages', 'Hồ sơ của tôi': 'My profile', 'Đăng bài': 'Post', 'Đăng': 'Post',
     '📰 Bảng tin người thân': '📰 Family feed', '👥 Người thân': '👥 People', 'Chia sẻ một điều tốt hôm nay…': 'Share something good today…', '✨ Tất cả': '✨ All', 'Của tôi': 'Mine',
-    'Đang tải bảng tin…': 'Loading feed…', 'Thử lại': 'Retry', '⏳ Máy chủ đang thức dậy (bản miễn phí), chờ khoảng 1 phút nhé…': '⏳ The free server is waking up, give it about 1 minute…',
+    'Đang tải bảng tin…': 'Loading feed…', '↑ Có bài mới': '↑ New posts', 'Thử lại': 'Retry', '⏳ Máy chủ đang thức dậy (bản miễn phí), chờ khoảng 1 phút nhé…': '⏳ The free server is waking up, give it about 1 minute…',
     '👨‍👩‍👧 Bạn chưa kết nối với ai. Mời người thân vào vòng để thấy bài của nhau.': '👨‍👩‍👧 You are not connected with anyone yet. Invite family to see each other\'s posts.', 'Mời người thân': 'Invite family',
     '🌿 Chưa có bài mới trong {x} ngày qua. Bạn mở lời trước nhé!': '🌿 No new posts in the last {x} days. Why not go first!', 'Chia sẻ điều tốt': 'Share something good',
     '🌿 Bạn đã xem hết bài mới {x} ngày qua. Nghỉ tay, gọi điện hỏi thăm ai đó nhé.': '🌿 You\'re all caught up for the last {x} days. Take a break and call someone you love.',
@@ -364,7 +364,7 @@
     sock.on('mxh-rtc', onRtc);
     sock.on('disconnect', function () { dropped = true; });
     /* Nối lại sau khi rớt mạng: hỏi một lượt những gì có thể đã lỡ */
-    sock.on('connect', function () { poll(); if (!dropped) return; dropped = false; cacheAt = {}; refreshMe(); if (curChat) curChat.load(); window.dispatchEvent(new CustomEvent('mxh-online')); });
+    sock.on('connect', function () { poll(); if (!dropped) return; dropped = false; freshFeed(); refreshMe(); if (curChat) curChat.load(); window.dispatchEvent(new CustomEvent('mxh-online')); });
   }
   /* Nhiều tin tới dồn dập thì tải gộp, mỗi giây nhiều nhất một lần */
   var chatT = 0, chatAt = 0;
@@ -375,6 +375,7 @@
   function onLive(d) {
     d = d || {};
     if (d.type === 'fam') { window.dispatchEvent(new CustomEvent('ykfam', { detail: d })); return; }
+    if (d.type === 'post') return freshFeed();
     window.dispatchEvent(new CustomEvent('mxlive', { detail: d }));
     var here = curChat && ((d.type === 'message' && curChat.id === 'th:' + d.from) || (d.type === 'group' && curChat.id === 'gr:' + d.groupId));
     /* Tin nhắn, thông báo mới: tự cộng số trên chuông, không hỏi lại máy chủ mỗi lần */
@@ -490,7 +491,7 @@
     var f = feedF, el = $('#mxPosts');
     if (!el) return;
     if (!A.token()) { cache[f] = demoFeed(); el.innerHTML = cache[f]; return; }
-    if (!force && cacheAt[f] && Date.now() - cacheAt[f] < 60000) { if (el.innerHTML !== cache[f]) el.innerHTML = cache[f]; return; }
+    if (!force && cacheAt[f] && Date.now() - cacheAt[f] < (liveOn() ? 60000 : 5000)) { if (el.innerHTML !== cache[f]) el.innerHTML = cache[f]; return; }
     if (loadingF[f]) return; loadingF[f] = 1;
     var slow = setTimeout(function () { var e = $('#mxPosts'); if (e && loadingF[f] && !cache[f]) e.innerHTML = '<p class="mx-mut">' + L('⏳ Máy chủ đang thức dậy (bản miễn phí), chờ khoảng 1 phút nhé…') + '</p>'; }, 3500);
     try {
@@ -504,6 +505,25 @@
     }
     clearTimeout(slow); loadingF[f] = 0;
     var el2 = $('#mxPosts'); if (el2 && feedF === f) el2.innerHTML = cache[f];
+    var moi = $('.mx-moi'); if (moi) moi.remove();
+  }
+  /* Máy chủ báo người thân vừa đăng, sửa, xóa bài: đang xem bảng tin thì tải lại ngay.
+     Đang đọc dở ở dưới thì chỉ hiện nút, không làm nhảy trang. Nhiều bài tới dồn dập thì tải gộp. */
+  var feedT = 0;
+  function freshFeed() {
+    cacheAt = {};
+    if (feedT) return;
+    feedT = setTimeout(function () {
+      feedT = 0;
+      var el = $('#mxPosts');
+      if (!el || !A.token() || document.visibilityState !== 'visible') return;
+      if (loadingF[feedF]) return freshFeed();
+      if (!el.offsetParent || el.getBoundingClientRect().top > 0) return loadFeed(true);
+      if ($('.mx-moi')) return;
+      var b = document.createElement('button'); b.className = 'mx-btn sm mx-moi'; b.textContent = L('↑ Có bài mới');
+      b.onclick = function () { b.remove(); loadFeed(true); var s = $('.mx-feed'); if (s) s.scrollIntoView({ behavior: 'smooth' }); };
+      el.before(b);
+    }, 300 + Math.random() * 700);
   }
   function rerenderFeed(force) { if (force) { cache = {}; cacheAt = {}; } var el = $('#mxPosts'); if (el) { if (force) el.innerHTML = '<p class="mx-mut">' + L('Đang tải bảng tin…') + '</p>'; loadFeed(force); } }
   new MutationObserver(function () { var el = $('#mxPosts'); if (el && !el.dataset.mx) { el.dataset.mx = '1'; loadFeed(false); } }).observe(document.body, { childList: true, subtree: true });
@@ -1642,7 +1662,9 @@
     if (k === 'capsule') return window.HT && window.HT.open();
     if (k === 'feed') { if (Y.view !== 'home') Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 60); }
   }
-  window.MXH = { pushNote: pushNote, backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, shortOf: shortOf, live: liveOn,
+  /* Khung Zoyume thu nhỏ hoặc cất đi khi vào game: tắt cuộc gọi, đóng cửa sổ đang mở */
+  function rest() { endCall(); close(); }
+  window.MXH = { rest: rest, pushNote: pushNote, backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, shortOf: shortOf, live: liveOn,
     addPeople: addPeople, accepted: accepted, ensureLinks: ensureLinks, memberChecks: memberChecks, publicUrl: publicUrl, outUrl: outUrl, topWin: topWin,
     reloadChat: function () { return chat && sheetId() === chat.id ? chat.reload(true) : null; }, chatMsgs: function () { return chat ? Object.keys(chat.msgs).map(function (k) { return chat.msgs[k]; }) : []; }, refresh: function () { refreshMe(); rerenderFeed(true); } };
 

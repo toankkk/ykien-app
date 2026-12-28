@@ -385,7 +385,8 @@ img{display:block}
 .rtb i{font-style:normal;background:#e8384f;color:#fff;border-radius:14px;padding:2px 10px;margin-left:4px}
 .rtb:hover{filter:brightness(1.12)}
 #r-yk{position:relative;flex:1;min-height:0;border-radius:12px;overflow:hidden;background:#fbf8f2;--k:1}
-#r-yk iframe{position:absolute;left:0;top:0;border:0;width:calc(100% / var(--k));height:calc(100% / var(--k));transform:scale(var(--k));transform-origin:0 0;background:#fbf8f2}
+#yk-nho{position:fixed;z-index:1;border-radius:6px;overflow:hidden;background:#fbf8f2;outline:none!important}#yk-nho .ykbar{display:none}
+#yk-nho iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fbf8f2}
 #r-load{position:absolute;inset:0;display:grid;place-items:center;font-size:32px;color:#555}
 #r-more{position:absolute;inset:84px 10px 10px;border-radius:12px;background:#231a60f5;border:3px solid #4c6fe0;overflow-y:auto;padding:22px 26px;z-index:2;scrollbar-width:thin}
 #r-more[hidden]{display:none}
@@ -409,7 +410,7 @@ img{display:block}
 #yk-full .mxb .mxme img,#yk-full .mxb .mxme span{width:34px;height:34px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font:800 16px system-ui}
 #yk-full .ykbar button.mxlogin{width:auto;padding:0 14px;font-size:14px;background:light-dark(#5b3df5,#a797ff);color:light-dark(#fff,#160a4d)}
 #yk-full iframe{flex:1;width:100%;min-height:0;border:0;background:#fbf8f2}
-:root[data-theme=dark] :is(#yk-full .ykbox,#yk-full iframe,#r-yk,#r-yk iframe){background:#08080c}
+:root[data-theme=dark] :is(#yk-full .ykbox,#yk-full iframe,#r-yk,#yk-nho,#yk-nho iframe){background:#08080c}
 @media (max-width:599px){#yk-full .mxb .nen{display:none}}
 @media (max-height:500px){#yk-full .ykbar{padding-top:4px;padding-bottom:4px}#yk-full .ykbar button{min-height:36px;font-size:14px}}
 /* Logo Nhanh và Đúng đặt trên khu chế độ chơi (theo góp ý 17/12), các nút chế độ thu nhỏ 75% */
@@ -695,7 +696,7 @@ async function boot(){
  const early=window.YKTRUOC&&!!window.socialStart;
  if(early){socialStart();
   // nhường đường truyền cho Zoyume; người dùng bấm "Chơi game" sớm thì tải câu hỏi ngay
-  const f=document.querySelector('#yk-full iframe');if(f)await new Promise(ok=>{f.addEventListener('load',()=>setTimeout(ok,1500));const n=setInterval(()=>{if(!f.isConnected){clearInterval(n);ok()}},200);setTimeout(()=>{clearInterval(n);ok()},15000)});
+  const f=document.querySelector('#yk-full iframe');if(f)await new Promise(ok=>{f.addEventListener('load',()=>setTimeout(ok,1500));const n=setInterval(()=>{if(!f.closest('#yk-full')){clearInterval(n);ok()}},200);setTimeout(()=>{clearInterval(n);ok()},15000)});
   document.body.classList.replace('cho','load')}
  try{
   /* Bộ câu theo ngôn ngữ: tiếng Anh có bộ riêng (questions-en.json), không có mục Thời sự */
@@ -1594,22 +1595,38 @@ function more(){const g=cur;return `<button class="rx" data-rmore>✕</button><h
  <div class="rules">${g.rules.map(r=>`<span class="vpill ${/Không|Riêng|Chỉ|Cùng|Trong|Mời/.test(r)?'g':''}">${r}</span>`).join('')}</div><div class="ptext t" style="font-size:30px">${g.d}</div><div style="height:20px"></div>
  ${g.play.map(p=>`<div class="rplay"><div><b class="t">${p.t}</b><span>${p.s}</span></div><button class="ibtn g" data-rplay="${p.id}"><span>CHƠI</span></button></div>`).join('')}
  ${questHtml(g.k)}`}
-let frame=null,ready=false,moreOn=false;
+let frame=null,ready=false,moreOn=false,fullEl=null;
 function setK(){const el=$('r-yk');if(!el)return;const s=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'))||.5;const w=el.clientWidth||700;el.style.setProperty('--k',Math.min(1.8,Math.max(1,.9/s,w/560)).toFixed(3))}
-function watch(fr){try{const de=fr.contentWindow.document.documentElement;new MutationObserver(()=>{const k=YKBACK[de.dataset.ring];if(k&&k!==cur.k){cur=RINGS.find(g=>g.k===k);paint()}}).observe(de,{attributes:true,attributeFilter:['data-ring']})}catch(e){}}
-function paint(){$('r-map').innerHTML=svg();if(!frame)return;$('r-top').innerHTML=top();if(moreOn)$('r-more').innerHTML=more()}
+function paint(){$('r-map').innerHTML=svg();if(!$('r-yk'))return;$('r-top').innerHTML=top();if(moreOn)$('r-more').innerHTML=more()}
 function info(){return ''}
-function open(){qbadge();const ri=$('r-info');
- if(!frame){ri.innerHTML=`<div id="r-top"></div><div id="r-yk"><iframe title="Zoyume" allow="camera; microphone; autoplay; fullscreen" src="${YKSRC}"></iframe><div id="r-load" class="t"><span><img src="app-icon/logo.svg" alt="" style="display:block;width:96px;height:96px;border-radius:22px;margin:0 auto 14px">Đang mở Zoyume…</span></div></div><div id="r-more" hidden></div>`;
-  const fr=frame=ri.querySelector('iframe');setK();
-  frame.addEventListener('load',()=>{if(frame!==fr)return;ready=true;try{const d=frame.contentWindow.document,st=d.createElement('style');st.textContent='#mxFab,.app>header,.rband{display:none!important}.app,nav,#adbar{max-width:none!important}.app{box-shadow:none!important}';d.head.appendChild(st)}catch(e){}ykNav(frame,cur.k);watch(frame);navGrab(frame);const l=$('r-load');if(l)l.remove()})}
- paint()}
-addEventListener('resize',()=>setTimeout(setK,50));
-/* Khung nhỏ chỉ chạy khi đang ở sảnh game. Khung to mở ra thì gỡ khung nhỏ, để không có hai bản Zoyume cùng tải và cùng gọi máy chủ. */
-function drop(){if(!fullEl||!frame)return;frame=null;ready=false;moreOn=false;$('r-info').innerHTML='';$('r-map').innerHTML=svg()}
-function pick(k){cur=RINGS.find(g=>g.k===k)||cur;paint();if(ready)ykNav(frame,k);full()}
+/* Chỉ có MỘT khung Zoyume cho cả app. Mở to thì nó phủ kín màn (#yk-full); về sảnh game thì chính khung đó thu nhỏ, đặt đúng lên ô #r-yk (#yk-nho);
+   vào ván chơi thì cất đi. Không gỡ, không tải lại, nên sảnh hiện ngay và không gọi máy chủ thêm. */
+const NHO='#mxFab,.app>header,.rband{display:none!important}.app,nav,#adbar{max-width:none!important}.app{box-shadow:none!important}';
+let host=null,css=null;
+function open(){qbadge();
+ if(!$('r-yk')){$('r-info').innerHTML=`<div id="r-top"></div><div id="r-yk"><div id="r-load" class="t"><span><img src="app-icon/logo.svg" alt="" style="display:block;width:96px;height:96px;border-radius:22px;margin:0 auto 14px">Đang mở Zoyume…</span></div></div><div id="r-more" hidden></div>`;
+  new ResizeObserver(place).observe($('r-yk'))}
+ if(!host)make();
+ if(ready){const l=$('r-load');if(l)l.remove()}
+ setK();paint();place()}
+/* Chọn kiểu hiển thị bên trong khung theo cỡ đang mở; đổi cỡ mới vẽ lại */
+function dress(){if(!ready)return;const to=!!fullEl;if(css.to===to)return;css.to=to;css.textContent=to?YKWIDE:NHO;try{frame.contentWindow.ykWide(to)}catch(e){}}
+/* Đặt khung nhỏ đúng chỗ ô #r-yk. Có cửa sổ che ô đó, hoặc đã cuộn khuất, thì ẩn khung. */
+let placeT=0;
+function place(){if(!placeT)placeT=requestAnimationFrame(()=>{placeT=0;placeNow()})}
+function placeNow(){if(!host||fullEl)return;const el=$('r-yk'),on=!!el&&$('s-lobby').classList.contains('on');host.style.display=on?'':'none';if(!on)return;
+ const b=el.getBoundingClientRect(),x0=Math.max(0,b.left),x1=Math.min(innerWidth,b.right),y0=Math.max(0,b.top),y1=Math.min(innerHeight,b.bottom);
+ let see=ready&&x1-x0>4&&y1-y0>4;
+ if(see){const t=document.elementsFromPoint((x0+x1)/2,(y0+y1)/2).find(n=>!host.contains(n));see=!!t&&el.contains(t)}
+ host.style.visibility=see?'':'hidden';
+ const k=(b.width/(el.clientWidth||1))*(parseFloat(el.style.getPropertyValue('--k'))||1);
+ Object.assign(host.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px',right:'auto',bottom:'auto',transform:'none'});
+ Object.assign(frame.style,{width:b.width/k+'px',height:b.height/k+'px',transform:`scale(${k})`})}
+addEventListener('resize',()=>setTimeout(()=>{setK();place()},50));
+document.addEventListener('scroll',place,{capture:true,passive:true});
+new MutationObserver(ms=>{if(host&&!fullEl&&ms.some(m=>!host.contains(m.target)))place()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']});
+function pick(k){cur=RINGS.find(g=>g.k===k)||cur;paint();full()}
 /* Mở to: nav = số thứ tự nút ở thanh dưới Zoyume (để mở cả nút "Thêm"); không có thì mở đúng vòng đang chọn */
-let fullEl=null;
 /* Link chia sẻ của Zoyume (#a-…, #f-…, #h-…, #tv-…): trang ngoài nhận rồi chuyển vào khung Zoyume đúng một lần */
 const YKHASH=/^#(tv(-[A-Z0-9]+)?|(wck|[aprgjtsfhwb])-.+)$/;let ykHash='';
 /* Bố cục ngang cho khung to: thanh vòng chuyển sang cột dọc bên trái, nội dung dàn rộng như app trên máy tính bảng xoay ngang */
@@ -1628,33 +1645,43 @@ main{max-width:1180px;margin:0 auto;padding:16px 28px 96px!important}body.hasad 
 @media (orientation:landscape) and (max-height:500px){nav button{font-size:10px!important}nav button svg{width:20px!important;height:20px!important}main{padding:10px 20px 84px!important}body.hasad main{padding-bottom:140px!important}}`;
 /* App Android (APK): màn game khóa ngang; mở Zoyume thì mở khóa để xoay theo máy (plugin ScreenOrientation) */
 function nativeOri(free){try{const C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.isPluginAvailable&&C.isPluginAvailable('ScreenOrientation')&&C.Plugins.ScreenOrientation;if(!P)return;free?P.unlock():P.lock({orientation:'landscape'})}catch(e){}}
-function full(nav){if(fullEl)return;nativeOri(true);const o=document.createElement('div');fullEl=o;o.id='yk-full';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Zoyume');
+let want,setNm=()=>{},atHome=false,ten='';
+/* Dựng khung Zoyume một lần duy nhất */
+function make(){const o=host=document.createElement('div');o.id='yk-nho';
  o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Chơi game Nhanh và Đúng">${YKICON('game')}<span>Chơi game</span></button><b><span class="dot"></span><span class="nm"></span></b><span class="mxb"><button data-mxo="people" aria-label="Người thân">${YKICON('people')}<i></i></button><button data-mxo="notifs" aria-label="Thông báo">${YKICON('bell')}<i></i></button><button data-mxo="msgs" aria-label="Tin nhắn">${YKICON('chat')}<i></i></button><button data-nendoi class="nen"></button><button data-mxo="me" class="mxme" aria-label="Tài khoản">🙂</button></span></div><iframe title="Zoyume" allow="camera; microphone; autoplay; fullscreen" src="${YKSRC+esc(ykHash)}"></iframe></div>`;ykHash='';
  document.body.appendChild(o);NEN.put();
- /* Khung theo đúng phần màn hình đang thấy (điện thoại có thể đang thu nhỏ trang game): xoay máy thì khung xoay theo */
- /* Zoyume theo chiều máy (đánh giá lần 6): cầm dọc là bố cục điện thoại như Zalo, cầm ngang là bố cục rộng. Game vẫn nằm ngang. */
- const fit=()=>{const v=window.visualViewport,vw=v?v.width:innerWidth,vh=v?v.height:innerHeight,ox=v?v.offsetLeft:0,oy=v?v.offsetTop:0;if(!o.isConnected)return;const rot=false;
-  Object.assign(o.style,{left:ox+'px',top:oy+'px',width:(rot?vh:vw)+'px',height:(rot?vw:vh)+'px',right:'auto',bottom:'auto',transformOrigin:'0 0',transform:rot?`translateX(${vw}px) rotate(90deg)`:'none'});o.classList.toggle('rot',rot)};
- fit();if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}addEventListener('orientationchange',()=>setTimeout(fit,300));
- const f=o.querySelector('iframe'),k=cur.k,home=nav==='home';let atHome=home;
- let ten=home?YKTEN.h:'';const nm=()=>{const g=cur;const dt=o.querySelector('.dot');dt.classList.toggle('lg',atHome);dt.style.background=atHome?'':g.c;o.querySelector('.nm').textContent=atHome?ten:g.n};nm();
+ const f=frame=o.querySelector('iframe');
+ setNm=()=>{const dt=o.querySelector('.dot');dt.classList.toggle('lg',atHome);dt.style.background=atHome?'':cur.c;o.querySelector('.nm').textContent=atHome?ten:cur.n};
  o.addEventListener('click',e=>{const b=e.target.closest('[data-mxo]');if(!b)return;e.stopPropagation();try{f.contentWindow.MXH.open(b.dataset.mxo)}catch(x){}});
  mxBar(o,window.MXHCOUNTS);
- f.addEventListener('load',()=>{try{const d=f.contentWindow.document,st=d.createElement('style');st.textContent=YKWIDE;d.head.appendChild(st);try{f.contentWindow.ykWide&&f.contentWindow.ykWide(true)}catch(e){}
-  new MutationObserver(()=>{const r=d.documentElement.dataset.ring,rk=YKBACK[r];ten=YKTEN[r]||'';atHome=!!ten;if(rk&&rk!==cur.k)cur=RINGS.find(g=>g.k===rk)||cur;nm()}).observe(d.documentElement,{attributes:true,attributeFilter:['data-ring']})}catch(e){}
-  if(home){if(fullEl&&fullEl.mxOpen){const k2=[].concat(fullEl.mxOpen);fullEl.mxOpen=null;setTimeout(()=>{try{f.contentWindow.MXH.open(...k2)}catch(e){}},400)}return}
-  if(nav!=null){try{const b=f.contentWindow.document.querySelectorAll('#nav button')[nav];if(b){b.click();return}}catch(e){}}ykNav(f,k)});
- o.addEventListener('click',e=>{if(e.target.closest('[data-ykclose]')||e.target===o)history.state&&history.state.ykfull?history.back():fullClose()});
- try{history.pushState({ykfull:1},'')}catch(e){}setTimeout(drop,0);o.tabIndex=-1;o.style.outline='none';setTimeout(()=>o.focus({preventScroll:true}),50)}
-function fullClose(){const o=fullEl;if(!o)return;fullEl=null;nativeOri(false);const f=o.querySelector('iframe');o.remove();
- paint();small()}
-/* Vào sảnh game mà khung to không mở thì mới tải khung nhỏ */
-function small(){if(!fullEl&&!frame&&$('s-lobby').classList.contains('on'))open()}window.ykSmall=small;
+ f.addEventListener('load',()=>{ready=true;css=null;
+  try{const d=f.contentWindow.document;css=d.createElement('style');d.head.appendChild(css);
+   new MutationObserver(()=>{const r=d.documentElement.dataset.ring,rk=YKBACK[r];ten=YKTEN[r]||'';atHome=!!ten;if(rk&&rk!==cur.k){cur=RINGS.find(g=>g.k===rk)||cur;if(!fullEl)paint()}setNm()}).observe(d.documentElement,{attributes:true,attributeFilter:['data-ring']})}catch(e){css=css||{}}
+  navGrab(f);const l=$('r-load');if(l)l.remove();
+  if(fullEl)goTo(true);else{dress();ykNav(f,cur.k)}place()});
+ o.addEventListener('click',e=>{if(fullEl&&(e.target.closest('[data-ykclose]')||e.target===o))history.state&&history.state.ykfull?history.back():fullClose()})}
+/* Khung to theo đúng phần màn hình đang thấy (điện thoại có thể đang thu nhỏ trang game) và theo chiều máy: cầm dọc như Zalo, cầm ngang là bố cục rộng */
+function fitFull(){if(!fullEl)return;const v=window.visualViewport;Object.assign(fullEl.style,{left:(v?v.offsetLeft:0)+'px',top:(v?v.offsetTop:0)+'px',width:(v?v.width:innerWidth)+'px',height:(v?v.height:innerHeight)+'px',right:'auto',bottom:'auto',transform:'none'})}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitFull);visualViewport.addEventListener('scroll',fitFull)}addEventListener('orientationchange',()=>setTimeout(fitFull,300));
+/* Tới đúng chỗ cần mở: trang chủ, nút thứ mấy ở thanh dưới, hoặc vòng đang chọn */
+function goTo(first){if(!fullEl||!ready)return;const w=frame.contentWindow,nav=want;dress();
+ try{if(nav==='home'){if(!first)w.go('home')}else{const b=nav!=null&&w.document.querySelectorAll('#nav button')[nav];b?b.click():ykNav(frame,cur.k)}}catch(e){}
+ if(fullEl.mxOpen){const a=[].concat(fullEl.mxOpen);fullEl.mxOpen=null;setTimeout(()=>{try{w.MXH.open(...a)}catch(e){}},first?400:0)}}
+function full(nav){if(fullEl)return;nativeOri(true);want=nav;if(nav==='home'){atHome=true;ten=YKTEN.h}else atHome=false;
+ if(!host)make();const o=fullEl=host;o.id='yk-full';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Zoyume');
+ o.style.display=o.style.visibility='';frame.style.cssText='';fitFull();setNm();
+ if(ready)setTimeout(goTo,0);
+ try{history.pushState({ykfull:1},'')}catch(e){}o.tabIndex=-1;o.style.outline='none';setTimeout(()=>o.focus({preventScroll:true}),50)}
+function fullClose(){const o=fullEl;if(!o)return;fullEl=null;o.mxOpen=null;nativeOri(false);o.id='yk-nho';['role','aria-modal','aria-label'].forEach(a=>o.removeAttribute(a));o.style.visibility='hidden';
+ if(ready){try{const w=frame.contentWindow;w.MXH&&w.MXH.rest();w.closeModal&&w.closeModal();w.vcLeave&&w.vcLeave(true)}catch(e){}dress();ykNav(frame,cur.k)}
+ small();place()}
+/* Vào sảnh game mà khung to không mở thì đặt khung nhỏ (chưa có khung nào thì lúc này mới tải) */
+function small(){if(!fullEl&&$('s-lobby').classList.contains('on'))open()}window.ykSmall=small;
 /* Mạng xã hội: số thông báo, tin nhắn, lời mời hiện ngay trên thanh của khung Zoyume */
 function mxBar(o,c){if(!o)return;c=c||{};const set=(k,n)=>{const i=o.querySelector(`[data-mxo="${k}"] i`);if(i)i.textContent=n?(n>9?'9+':n):''};set('people',c.i);set('notifs',c.n);set('msgs',c.m);
  const b=o.querySelector('.mxme');if(b){const u=c.user||(window.MXHAPI&&MXHAPI.user());b.classList.toggle('mxlogin',!u);b.innerHTML=u?(u.avatar?`<img src="${esc((/^\/v1\//.test(u.avatar)&&window.MXHAPI?MXHAPI.base:'')+u.avatar)}" alt="">`:`<span style="background:#ff7a59">${esc((u.name||'?').slice(0,1).toUpperCase())}</span>`):'Đăng nhập';b.setAttribute('aria-label',u?'Hồ sơ của tôi':'Đăng nhập')}}
 addEventListener('hashchange',()=>{if(YKHASH.test(location.hash))location.reload()});
-addEventListener('mxh-counts',e=>{window.MXHCOUNTS=e.detail;mxBar(fullEl,e.detail)});
+addEventListener('mxh-counts',e=>{window.MXHCOUNTS=e.detail;mxBar(host,e.detail)});
 /* Mở app là vào Zoyume (bảng tin người thân) trước; game là nút "Chơi game". Link có ?choi thì vào thẳng game. */
 function socialStart(){if(window.NHOM&&NHOM.active)return;
  if(YKHASH.test(location.hash)){ykHash=location.hash;try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}full('home');return}
@@ -1680,7 +1707,7 @@ if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=
 addEventListener('popstate',()=>{if(fullEl)fullClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fullEl){e.stopImmediatePropagation();history.state&&history.state.ykfull?history.back():fullClose()}},true);
 /* Bấm nút vòng ở thanh dưới của khung nhỏ: mở to đúng nút đó thay vì chuyển trong khung nhỏ */
-function navGrab(fr){try{const d=fr.contentWindow.document;d.addEventListener('click',e=>{const b=e.target.closest('#nav button');if(!b||!e.isTrusted)return;e.preventDefault();e.stopImmediatePropagation();
+function navGrab(fr){try{const d=fr.contentWindow.document;d.addEventListener('click',e=>{const b=e.target.closest('#nav button');if(!b||!e.isTrusted||fullEl)return;e.preventDefault();e.stopImmediatePropagation();
  const i=[...d.querySelectorAll('#nav button')].indexOf(b),rk=[,'tg',,'ban'][i]; /* thanh dưới Zoyume: Trang chủ, Cho & nhận, Người thân, Bản thân, Thêm */if(rk){cur=RINGS.find(g=>g.k===rk)||cur;paint()}full(i)},true)}catch(e){}}
 function play(id){
  if(id==='lt'){closePops();return openMode('LIENTIEP')}
