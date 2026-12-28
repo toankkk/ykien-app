@@ -187,13 +187,17 @@
       o = document.createElement('div'); o.id = 'mxSheet'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
       o.innerHTML = '<div class="mx-in"><div class="mx-sh"><button class="mx-x" data-mxback>‹</button><span class="mx-tt"><b class="mx-ttl"></b><span class="mx-so"></span></span><button class="mx-x" data-mxclose>✕</button></div><div class="mx-body"></div></div>';
       document.body.appendChild(o);
-      o.addEventListener('click', function (e) { if (e.target === o) close(); });
+      o.addEventListener('click', function (e) { if (e.target === o) quit(); });
     }
     $('[data-mxback]', o).setAttribute('aria-label', L('Quay lại'));
     $('[data-mxclose]', o).setAttribute('aria-label', L('Đóng'));
     if (opt.keep && stack.length) stack[stack.length - 1] = opt.id || ''; else stack.push(opt.id || '');
     $('.mx-ttl', o).textContent = opt.title || ''; $('.mx-so', o).innerHTML = Y.shTag(opt.id);
-    $('[data-mxback]', o).style.visibility = stack.length > 1 ? 'visible' : 'hidden';
+    /* Đang làm việc chăm cây (nhiem-vu.js): góc trái luôn có nút về cây, dưới tiêu đề nói cây được gì */
+    var task = window.VIEC && VIEC.on(), bk = $('[data-mxback]', o), toTree = task && stack.length < 2, old = $('.vc-n', o);
+    bk.style.visibility = stack.length > 1 || toTree ? 'visible' : 'hidden'; bk.className = toTree ? 'vc-ve' : 'mx-x'; bk.innerHTML = toTree ? VIEC.back() : '‹';
+    if (toTree) bk.setAttribute('aria-label', VIEC.L('Quay lại chăm cây'));
+    if (old) old.remove(); if (task) $('.mx-sh', o).insertAdjacentHTML('afterend', VIEC.strip());
     var b = $('.mx-body', o); b.innerHTML = html; o.classList.add('on'); o.dataset.id = opt.id || '';
     curChat = null;
     if (!opt.keepScroll) b.scrollTop = 0;
@@ -202,17 +206,20 @@
   }
   function sheetId() { var o = $('#mxSheet'); return o && o.classList.contains('on') ? o.dataset.id : ''; }
   function close() { var o = $('#mxSheet'); if (o) o.classList.remove('on'); stack = []; clearInterval(threadT); curChat = null; }
+  /* Người dùng tự đóng (✕, bấm ra ngoài, Escape): việc chăm cây đang làm cũng thôi */
+  function quit() { close(); if (window.VIEC) VIEC.end(); }
   var backTo = {};
   function back() {
+    if (stack.length < 2 && window.VIEC && VIEC.on()) return VIEC.tree();
     clearInterval(threadT); stack.pop();
     var prev = stack[stack.length - 1], p = (prev || '').split(':');
     if (prev !== undefined && backTo[p[0]]) backTo[p[0]](p[1]); else close();
   }
   document.addEventListener('click', function (e) {
-    if (e.target.closest('[data-mxclose]')) close();
+    if (e.target.closest('[data-mxclose]')) quit();
     else if (e.target.closest('[data-mxback]')) back();
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetId() !== '') { e.stopPropagation(); close(); } }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetId() !== '') { e.stopPropagation(); quit(); } }, true);
 
   /* ------------------------------------------------------------ đăng nhập, quên mật khẩu */
   function needLogin(why) { if (A.token()) return false; openLogin(why); return true; }
