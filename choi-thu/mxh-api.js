@@ -10,6 +10,8 @@
   var A = {
     base: BASE,
     srv: SRV,
+    /* Địa chỉ của link gửi ra ngoài. Facebook, Zalo in tên miền này dưới ảnh, nên khi có tên miền Zoyume trỏ về máy chủ thì chỉ đổi ở đây. */
+    share: (window.NVD_SHARE || BASE) + '/v1/social',
     CIRCLES: [
       { k: 'self', n: 'Chỉ mình tôi', s: 'Nhật ký riêng, không ai thấy', ic: '🌱', c: '#2f7a4a' },
       { k: 'family', n: 'Gia đình', s: 'Người trong nhà', ic: '🏡', c: '#b23a2c' },

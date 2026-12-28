@@ -11,7 +11,7 @@
     'Rủ nhau đi ăn gì?': 'Where shall we eat?',
     'Trưa nay ăn gì?': 'What’s for lunch?', 'Tối nay ăn gì?': 'What’s for dinner?', 'Trưa nay': 'Lunch', 'Tối nay': 'Dinner',
     'Chọn nơi đang ở để gợi ý đúng món, đúng thời tiết': 'Choose where you live for local, weather-based ideas', 'Nơi đang ở': 'Where you live', '📍 Dùng vị trí': '📍 Use my location', 'Miền Bắc': 'North', 'Miền Trung': 'Central', 'Tây Nguyên': 'Central Highlands', 'Miền Nam': 'South', 'Nước ngoài': 'Abroad',
-    'Vị trí chỉ dùng trên máy này để tìm nơi gần nhất, không gửi đi.': 'Your location is only used on this device to find the nearest place.', 'Máy chưa cho dùng vị trí, bạn chọn trong danh sách nhé': 'Location is blocked, please pick from the list',
+    'Vị trí chỉ dùng trên máy này để tìm nơi gần nhất, không gửi đi.': 'Your location is only used on this device to find the nearest place.', 
     'Đang xem thời tiết…': 'Checking the weather…', 'có mưa': 'rain', 'ước theo mùa': 'seasonal estimate', 'Dự báo: MET Norway': 'Forecast: MET Norway',
     'Trời lạnh, hợp món nóng, kho, hầm': 'Cold: hot, braised and stewed dishes', 'Trời mát, món nào cũng hợp': 'Mild: anything goes', 'Trời nóng, hợp món mát, canh chua, luộc': 'Hot: light, sour and boiled dishes', 'Mưa thì thêm món nước, món cay ấm': 'Rainy: soups and warming dishes',
     '🗳️ Hỏi cả nhà {n} món này': '🗳️ Ask the family about these {n}', '🗳️ Hỏi cả nhóm {n} món này': '🗳️ Ask the group about these {n}', '🔄 Món khác': '🔄 Other ideas', 'Bấm vào món để bỏ ra hoặc chọn lại.': 'Tap a dish to leave it out or put it back.',
@@ -266,7 +266,7 @@
     else if (k === 'more') { st.n++; st.off = {}; paint(); }
     else if (k === 'tog') { var x = sugs()[i]; if (st.off[x]) delete st.off[x]; else st.off[x] = 1; paint(); }
     else if (k === 'geo') {
-      navigator.geolocation.getCurrentPosition(function (g) { setPlace(near(g.coords.latitude, g.coords.longitude).n); }, function () { toast(L('Máy chưa cho dùng vị trí, bạn chọn trong danh sách nhé')); }, { timeout: 10000, maximumAge: 36e5 });
+      X.geo(function (g) { setPlace(near(g.coords.latitude, g.coords.longitude).n); });
     }
     else if (k === 'menu') { C.mealSet(st.m, sugs()[i]); toast(L('Đã đưa vào thực đơn')); rerender(); }
     else if (k === 'full') { var g = pickGroup(); if (g) X.openGroup(g); }

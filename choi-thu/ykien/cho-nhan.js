@@ -26,8 +26,9 @@
     'Cần gì cứ nói, có người đang muốn cho.': 'Just ask. Someone is glad to give.', 'Mọi thứ ở đây đều miễn phí.': 'Everything here is free.',
     'Quần áo, sách vở, đồ em bé, xe đạp…': 'Clothes, books, baby gear, a bike…', 'Trò chuyện với người già, trông giúp một buổi…': 'Chat with an elderly person, help out for a morning…', 'Điều bạn từng trải qua, ai cần thì hỏi': 'What you have lived through, for anyone who asks',
     'Bạn cho được gì hôm nay?': 'What can you give today?', '🙋 Có người đang cần': '🙋 People who need something', '🎁 Đang có người cho': '🎁 Being given away', '✍️ Đăng điều tôi cần': '✍️ Post what I need', '📋 Tin của tôi': '📋 My posts',
-    'Tìm món bạn cần…': 'Search…', 'Mọi nơi': 'Everywhere', '📍 Vị trí của tôi': '📍 Use my location', 'Gần': 'Near', 'Máy chưa cho dùng vị trí, bạn chọn trong danh sách nhé': 'Location is blocked, please pick from the list',
-    'Đang tải…': 'Loading…', 'Máy chủ đang thức dậy, chờ khoảng 1 phút nhé…': 'The server is waking up, about 1 minute…', 'Thử lại': 'Retry',
+    'Chia sẻ lên': 'Share on', 'Zalo, tin nhắn': 'Zalo, messages', '+{n} Hạt vì bạn đã cho đi': '+{n} Seeds for giving', 'Món này đã mang về cho bạn {n} Hạt. Cảm ơn bạn!': 'This gift has earned you {n} Seeds. Thank you!',
+    'Có {k} người mở link này, bạn được thêm <b>{n} Hạt</b>. Để chế độ Công khai thì nhiều người thấy hơn.': 'When {k} people open this link you get <b>{n} more Seeds</b>. More people see it if it is Public.', 'Đã có {a}/{k} người mở': '{a} of {k} people so far',
+    'Tìm món bạn cần…': 'Search…', 'Mọi nơi': 'Everywhere', '📍 Vị trí của tôi': '📍 Use my location', 'Gần': 'Near', 'Máy chủ đang thức dậy, chờ khoảng 1 phút nhé…': 'The server is waking up, about 1 minute…', 'Thử lại': 'Retry',
     'Chưa có ai cần gì ở mục này. Bạn cứ đăng món muốn cho, có người cần là app báo.': 'Nobody needs anything here yet. Post what you can give and we will tell you when someone needs it.', 'Chưa có món nào ở mục này. Bạn đăng điều mình cần, có người cho là app báo.': 'Nothing here yet. Post what you need and we will tell you when someone gives it.',
     'Biết ngay khi có người nhắn về món của bạn.': 'Know right away when someone writes about your post.', 'Qua mạng, ở đâu cũng được': 'Online, anywhere', 'Đang giữ cho một người': 'Reserved', 'Đã xong': 'Done', 'Đang mở': 'Open', 'Người đăng ẩn tên': 'Name hidden', 'Đăng nhập để biết ai đăng': 'Log in to see who posted', 'Bạn': 'You',
     'Tôi cho đồ dùng': 'I give a thing', 'Tôi cho thời gian': 'I give my time', 'Tôi cho kinh nghiệm sống': 'I share life experience', 'Tôi cần đồ dùng': 'I need a thing', 'Tôi cần người giúp': 'I need a hand', 'Tôi cần lời khuyên': 'I need advice',
@@ -100,13 +101,11 @@
   function r2(x) { return Math.round(x * 100) / 100; }
   /* quiet: không báo gì khi máy không cho; fail: gọi khi không lấy được */
   function locate(done, fail, quiet) {
-    function no() { if (!quiet) toast(L('Máy chưa cho dùng vị trí, bạn chọn trong danh sách nhé')); if (fail) fail(); }
-    if (!navigator.geolocation) return no();
-    navigator.geolocation.getCurrentPosition(function (g) {
+    X.geo(function (g) {
       var la = g.coords.latitude, best = NOIO.near(la, g.coords.longitude);
       var h = { n: best, la: r2(la), lo: r2(g.coords.longitude), t: Date.now() };
       localStorage.setItem('ag-loc', best); localStorage.setItem('cn-pos', JSON.stringify(h)); topAt = 0; done(best, h); loadTop();
-    }, no, { timeout: 10000, maximumAge: 36e5 });
+    }, fail, quiet);
   }
   function fresh(h) { return !!h && Date.now() - h.t < 36e5; }
   /* Đã cho phép từ trước thì cập nhật chỗ đứng khi mở lại app, không hiện câu hỏi nào */
@@ -290,17 +289,27 @@
     };
   }
   /* ------------------------------------------------------------ chia sẻ */
-  function shareUrl(p) { return A.gt(A.srv + '/give/share/' + p.id + (p.k ? '?k=' + p.k : '') + (lang() === 'en' ? (p.k ? '&' : '?') + 'l=en' : ''), 'cho'); }
-  function shareBar(p) { SHARE[p.id] = p; return '<div class="mx-row"><button class="mx-btn cn-fb" data-cn-fb="' + p.id + '">' + L('Chia sẻ Facebook') + '</button><button class="mx-btn ghost" data-cn-sh="' + p.id + '">' + L('Gửi Zalo, tin nhắn') + '</button></div>'; }
+  function shareUrl(p) { return A.gt(A.share + '/give/share/' + p.id + (p.k ? '?k=' + p.k : '') + (lang() === 'en' ? (p.k ? '&' : '?') + 'l=en' : ''), 'cho'); }
+  function shareBar(p) { SHARE[p.id] = p; return '<p class="mx-lbl">' + L('Chia sẻ lên') + '</p><div class="mx-row"><button class="mx-btn cn-fb" data-cn-fb="' + p.id + '">' + L('Facebook') + '</button><button class="mx-btn cn-x" data-cn-x="' + p.id + '">' + L('X') + '</button><button class="mx-btn ghost" data-cn-sh="' + p.id + '">' + L('Zalo, tin nhắn') + '</button></div>' + hatRow(p.hat); }
+  /* Hạt cho người cho đồ, mức do máy chủ trả về (GIVE_HAT ở wallet.data.ts). Chỉ thưởng khi có người mở link,
+     không hứa Hạt cho việc bấm chia sẻ: Meta không cho đổi thưởng lấy bài đăng. */
+  function hatRow(h) {
+    if (!h) return '';
+    return '<div class="mx-note cn-hat">🌱 ' + (h.paid ? L('Món này đã mang về cho bạn {n} Hạt. Cảm ơn bạn!', { n: h.post + h.seen })
+      : L('Có {k} người mở link này, bạn được thêm <b>{n} Hạt</b>. Để chế độ Công khai thì nhiều người thấy hơn.', { k: h.need, n: h.seen }) + '<br><small>' + L('Đã có {a}/{k} người mở', { a: h.opens, k: h.need }) + '</small>') + '</div>';
+  }
+  function wallet() { try { X.topWin().nvdWallet(); } catch (e) {} }
+  function hatGot(n) { return n ? '<p class="cn-got">' + L('+{n} Hạt vì bạn đã cho đi', { n: n }) + '</p>' : ''; }
   var SHARE = {}, wrote = {};
+  function textOf(p) { return (p.k ? '' : p.side === 'give' ? '🎁 ' : '🙋 ') + p.title; }
   async function shareAny(p) {
-    var url = shareUrl(p), text = (p.k ? '' : p.side === 'give' ? '🎁 ' : '🙋 ') + p.title;
+    var url = shareUrl(p), text = textOf(p);
     if (navigator.share) { try { await navigator.share({ title: 'Zoyume', text: text, url: url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(text + ' ' + url); toast(L('Đã chép link, bạn dán vào Zalo nhé')); } catch (e) { prompt(L('Chép link này'), url); }
   }
   function openPosted(r) {
-    var p = r.item;
-    sheet('<div class="mx-center"><h2>' + L('💚 Đã đăng rồi!') + '</h2><p>' + L(p.side === 'give' ? 'Cảm ơn bạn. Tin cứ nằm đó tới khi có người cần tìm tới. Chia sẻ thì họ thấy nhanh hơn.' : 'Giờ chia sẻ để người có thể giúp nhìn thấy nhé.') + '</p></div>' + card(p) + shareBar(p) + (localStorage.getItem('mxh-push') !== '1' ? '<button class="mx-btn ghost cn-wide" data-mx="notifs">' + L('🔔 Bật thông báo để không lỡ') + '</button>' : '') +
+    var p = r.item, got = r.hat ? r.hat.post : 0; p.hat = r.hat; if (got) wallet();
+    sheet('<div class="mx-center"><h2>' + L('💚 Đã đăng rồi!') + '</h2><p>' + L(p.side === 'give' ? 'Cảm ơn bạn. Tin cứ nằm đó tới khi có người cần tìm tới. Chia sẻ thì họ thấy nhanh hơn.' : 'Giờ chia sẻ để người có thể giúp nhìn thấy nhé.') + '</p>' + hatGot(got) + '</div>' + card(p) + shareBar(p) + (localStorage.getItem('mxh-push') !== '1' ? '<button class="mx-btn ghost cn-wide" data-mx="notifs">' + L('🔔 Bật thông báo để không lỡ') + '</button>' : '') +
       (r.matches.length ? '<h4 class="mx-h4">' + L(p.side === 'give' ? 'Có người đang cần đúng thứ này' : 'Có người đang cho đúng thứ này') + '</h4>' + cards(r.matches) : ''), { title: L('Tin cho nhận'), id: 'cnok:' + p.id, keep: true });
   }
 
@@ -422,22 +431,22 @@
       go.disabled = true; await ps.ask(); go.disabled = false;
       if (!bulk.area) { f.area.focus(); return toast(L('Bạn chọn tỉnh, thành để người ở gần tìm thấy nhé')); }
       if (!bulk.batch) bulk.batch = '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, function (c) { return (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16); });
-      go.disabled = true; var fail = null;
+      go.disabled = true; var fail = null, hat = null;
       for (var i = 0; i < todo.length; i++) {
         go.textContent = L('Đang đăng {i}/{n}…', { i: i + 1, n: todo.length });
-        try { todo[i].id = (await A.post('/give', ps.body({ side: 'give', kind: 'item', title: todo[i].title.trim(), area: bulk.area, spot: bulk.spot, pickup: bulk.pickup, phone: bulk.phone, image: todo[i].img, batch: bulk.batch }))).item.id; } catch (x) { fail = fail || x; }
+        try { var r = await A.post('/give', ps.body({ side: 'give', kind: 'item', title: todo[i].title.trim(), area: bulk.area, spot: bulk.spot, pickup: bulk.pickup, phone: bulk.phone, image: todo[i].img, batch: bulk.batch })); hat = r.hat && r.hat.post || !hat ? r.hat : hat; todo[i].id = r.item.id; } catch (x) { fail = fail || x; }
       }
       go.disabled = false; localStorage.setItem('ag-loc', bulk.area);
       if (fail) { if (f.isConnected) rows(); return toast(L('Còn {n} món chưa đăng được, bạn bấm lại nhé', { n: L0.filter(function (x) { return !x.id; }).length }) + ': ' + fail.message); }
-      var id = bulk.batch; bulk = null; if (f.isConnected) openBatch(id, true, true);
+      var id = bulk.batch; bulk = null; if (f.isConnected) openBatch(id, true, true, hat);
     };
   }
-  async function openBatch(id, keep, fresh) {
+  async function openBatch(id, keep, fresh, hat) {
     var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Cho đi là còn mãi'), id: 'cnlo:' + id, keep: keep });
     try {
       var r = await A.get('/give' + (A.token() ? '' : '/open') + '?side=give&batch=' + id + at()), n = r.items.length; if (X.sheetId() !== 'cnlo:' + id) return;
-      var sh = { id: id, k: 'b', title: '🧹 ' + L('Dọn nhà, cho {n} món', { n: n }) + '. ' + L('Cho đi là còn mãi') };
-      b.innerHTML = n ? '<div class="cn-hero"><b>' + (fresh ? L('💚 Đã đăng {n} món!', { n: n }) : '🧹 ' + L('Dọn nhà, cho {n} món', { n: n })) + '</b><span>' + L(fresh ? 'Gửi một link là người ta thấy hết các món này.' : 'Bấm vào món bạn cần để xin nhận.') + '</span></div>' + shareBar(sh) + '<h4 class="mx-h4"></h4>' + cards(r.items)
+      var sh = { id: id, k: 'b', title: '🧹 ' + L('Dọn nhà, cho {n} món', { n: n }) + '. ' + L('Cho đi là còn mãi'), hat: hat }; if (hat && hat.post) wallet();
+      b.innerHTML = n ? '<div class="cn-hero"><b>' + (fresh ? L('💚 Đã đăng {n} món!', { n: n }) : '🧹 ' + L('Dọn nhà, cho {n} món', { n: n })) + '</b><span>' + L(fresh ? 'Gửi một link là người ta thấy hết các món này.' : 'Bấm vào món bạn cần để xin nhận.') + '</span></div>' + (hat ? '<div class="mx-center">' + hatGot(hat.post) + '</div>' : '') + shareBar(sh) + '<h4 class="mx-h4"></h4>' + cards(r.items)
         : '<div class="mx-empty">' + L('Các món này đã có chủ mới rồi.') + '<br><button class="mx-btn sm" data-cn="need">🙋 ' + L('Tôi cần') + '</button></div>';
     } catch (x) { b.innerHTML = '<div class="mx-empty">' + esc(x.message) + '</div>'; }
   }
@@ -578,7 +587,7 @@
   X.backTo.cnpass = function (id) { openItem(id, true); };
   X.backTo.cnmine = function () { openMine(true); };
   document.addEventListener('click', function (e) {
-    var x = e.target.closest('[data-cho],[data-cn],[data-cn-new],[data-cn-mine],[data-cn-chat],[data-cn-fb],[data-cn-sh],[data-cn-jr],[data-cn-bulk],[data-cn-want],[data-cn-far],[data-cn-find]'); if (!x) return;
+    var x = e.target.closest('[data-cho],[data-cn],[data-cn-new],[data-cn-mine],[data-cn-chat],[data-cn-fb],[data-cn-x],[data-cn-sh],[data-cn-jr],[data-cn-bulk],[data-cn-want],[data-cn-far],[data-cn-find]'); if (!x) return;
     var d = x.dataset;
     if (d.cho) return openItem(d.cho);
     if (d.cn) return openSide(d.cn);
@@ -590,6 +599,7 @@
     if (d.cnNew) { var k = d.cnNew.split(':'); return openForm(k[0], k[1]); }
     if (d.cnChat) return X.openGroup(d.cnChat);
     if (d.cnFb) return void window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl(SHARE[d.cnFb])), '_blank', 'noopener');
+    if (d.cnX) { var s = SHARE[d.cnX]; return void window.open('https://x.com/intent/post?text=' + encodeURIComponent(textOf(s)) + '&url=' + encodeURIComponent(shareUrl(s)), '_blank', 'noopener'); }
     if (d.cnSh) return void shareAny(SHARE[d.cnSh]);
     openMine();
   });
