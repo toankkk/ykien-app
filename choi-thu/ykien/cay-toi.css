@@ -1,5 +1,5 @@
 /* Cây của tôi (cay-toi.js). Cảnh vẽ có màu riêng, trời sáng dần theo độ tỏa sáng; phần chữ theo màu của app. */
-.ct{position:relative;display:grid;grid-template-columns:min(40%,240px) minmax(0,1fr);min-height:196px;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:12px 0 4px;background:var(--bg)}
+.ct{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:clamp(168px,46vw,250px) auto;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:12px 0 4px;background:var(--bg)}
 .ct-pic{position:relative;border:0;padding:0;background:#4650a8;cursor:pointer;overflow:hidden}.ct-pic svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ct button:focus-visible,.ct-do button:focus-visible{outline:3px solid var(--pri);outline-offset:-3px}
 .ct-t{min-width:0;padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px}.ct-t p{margin:0;font-size:15px;line-height:1.35;color:var(--mut)}
@@ -9,6 +9,9 @@
 .ct-tip{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;min-height:48px;margin-top:auto;padding:6px 8px 6px 12px;border:0;border-radius:14px;background:var(--co2);color:var(--ink);font:inherit;font-size:15px;line-height:1.3;font-weight:700;text-align:left;cursor:pointer}.ct-tip span{min-width:0}
 .ct em{font-style:normal}.ct-tip em,.ct-do em{flex:none;font-style:normal;font-weight:800;font-size:15px;padding:3px 8px;border-radius:99px;background:#ffd84a;color:#4a2f00}
 .ct-plus{position:absolute;left:12px;top:12px;padding:5px 12px;border-radius:99px;background:#ffd84a;color:#4a2f00;font-weight:800;font-size:16px;pointer-events:none;animation:ctplus 3.6s ease-out forwards}
+.ct>.ct-t{grid-column:1/-1}.ct-hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
+/* Trước khi quả cầu 3D tải xong thì có sẵn hình tròn xanh cùng chỗ, cùng cỡ */
+.ct-globe{min-width:0;overflow:hidden;background:radial-gradient(circle closest-side at 50% 50%,#2b86cf 0,#1a63b4 74%,#5fb0ff55 78%,#0000 100%),#0a1030}.ct:not(:has(.ct-globe)) .ct-pic{grid-column:1/-1}
 /* màn cây */
 .ct-h1{margin:0 0 10px;font-size:22px;line-height:1.2}.ct-lead{font-size:17px;margin:0 0 12px}.ct-m{font-size:15px;line-height:1.45;color:var(--mut);margin:8px 0 0}
 .ct-big{position:relative;height:360px;margin:0 -16px 14px;overflow:hidden;background:#4650a8}.ct-big svg{display:block;width:100%;height:100%}.ct-big .ct-plus{left:50%;transform:translateX(-50%);top:18px;font-size:20px}
