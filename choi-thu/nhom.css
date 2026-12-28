@@ -243,3 +243,10 @@
 @media (prefers-reduced-motion:reduce){#nh *:not(.ck>i){transition:none!important;animation:none!important}}
 /* Nút chữ dài xuống dòng thì chia đều hai dòng, không rơi một chữ xuống cuối */
 .nh-btn{text-wrap:balance}
+/* Game gia đình đấu nhau: lá cờ và câu hỏi hai thứ tiếng */
+.nh-fl{margin-right:4px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}.nh-ho .nh-fl{font-size:14px;line-height:1;margin-right:2px}
+.nh-cc{display:flex;align-items:center;justify-content:space-between;gap:12px}.nh-cc span{font-weight:700}#nh .nh-cc select{min-height:44px;max-width:60%;border-radius:12px;border:2px solid #5f74e6;background:#120b40;color:#fff;font:inherit;padding:4px 10px}
+.nh-nha .q small{display:block;font-size:.78em;font-weight:600;color:#ffffffd9;line-height:1.15;margin-top:2px}
+.nh-nha .op.two button small{display:block;font-size:.76em;font-weight:600;line-height:1.05;opacity:.85}
+/* Màn rất thấp: mỗi thứ tiếng một dòng; đáp án dài thì chỉ hiện tiếng của mình, câu hỏi vẫn đủ hai thứ tiếng */
+@media (orientation:landscape) and (max-height:305px){#nh .nh-nha .op.two button{font-size:14px;padding:0 3px;min-width:0}#nh .nh-nha .op.two button.l{font-size:14px}.nh-nha .op.two button small{font-size:12px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nh-nha .op.two button.l small{display:none}}
