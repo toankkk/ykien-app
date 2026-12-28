@@ -124,14 +124,18 @@
   /* o: {w, h, g, k (bậc 0-5), grow (0-1 trong bậc), nf, nq, nd, rb, sleep, house, name, tree: [x, tỉ lệ], home: [x, tỉ lệ], sun: [x, y, r], clouds, sign: [x, y]} tính từ giữa khung. spot nhận chỗ bấm từng bông theo toạ độ khung */
   function scene(o, spot) {
     var m = o.w / 2, sp = [], s = o.tree[1] * (.86 + .14 * (o.grow == null ? 1 : o.grow)), tx = m + o.tree[0], ty = o.g + (o.drop == null ? 28 : o.drop), b = sky(o.w, o.h, o.g, o.sleep);
-    if (o.sleep) b += '<g transform="translate(' + (m + o.sun[0]) + ' ' + o.sun[1] + ') scale(' + o.sun[2] / 20 + ')">' + P('M-6 -19A20 20 0 1 1 -17 11A17 17 0 0 0 -6 -19z', '#fff6c9') + '</g>';
+    if (o.sleep && o.deco && o.deco.on.indexOf('trang') >= 0) b += ''; /* đã mua trăng thì chỉ vẽ một mặt trăng */
+    else if (o.sleep) b += '<g transform="translate(' + (m + o.sun[0]) + ' ' + o.sun[1] + ') scale(' + o.sun[2] / 20 + ')">' + P('M-6 -19A20 20 0 1 1 -17 11A17 17 0 0 0 -6 -19z', '#fff6c9') + '</g>';
     else b += C(m + o.sun[0], o.sun[1], o.sun[2] * 1.6, '#fffbe6', ' opacity=".4"') + C(m + o.sun[0], o.sun[1], o.sun[2], '#ffd84a');
     (o.clouds || []).forEach(function (c) { b += cloud(m + c[0], c[1], c[2]); });
-    b += at(m + o.home[0], o.g + 2, o.home[1], house(o.house));
+    /* Đồ trang trí cả nhà mua (vuon-ve.js) */
+    var W = [0, 0, 5, 11, 15, 29][o.k], D = o.deco && window.VUONVE ? VUONVE.layers(o.deco, { m: m, g: ty - 8, x: o.tree[0], z: o.dz || .9, k: o.k, w: W, h: -[0, 0, 100, 92, 112, 128][o.k], r: [0, 0, 44, 74, 100, 150][o.k], base: [50, 50, 54, 52, 62, 112][o.k], nha: -1, pos: o.pos, air: o.air, wide: o.wide }) : { air: '', back: '', trunk: '', front: '' };
+    b += D.air + D.back + at(m + o.home[0], o.g + 2, o.home[1], house(o.house));
     [-300, -168, 40, 170, 290].forEach(function (x, i) { b += tuft(m + x, o.g + 24 + i % 2 * 8); });
-    b += at(tx, ty, n(s * 100) / 100, tree(o.k, o, sp), o.pop ? 'cy-pop' : 'cy-tree' + (o.sleep ? ' cy-ngu' : ''));
+    b += at(tx, ty, n(s * 100) / 100, tree(o.k, o, sp) + D.trunk, o.pop ? 'cy-pop' : 'cy-tree' + (o.sleep ? ' cy-ngu' : ''));
     if (o.sign && o.name) b += '<g transform="translate(' + n(m + o.sign[0]) + ' ' + n(o.g + o.sign[1]) + ')">' + sign(o.name) + '</g>';
     if (o.sleep) b += '<text x="' + n(tx + 20) + '" y="' + n(ty - [70, 100, 195, 246, 304, 376][o.k] * s) + '" font-family="system-ui,sans-serif" font-weight="800" font-size="' + n(26 * o.tree[1]) + '" fill="#fff">z z Z</text>';
+    b += D.front;
     if (spot) sp.forEach(function (p) { spot.push([tx + p[0] * s, ty + p[1] * s]); });
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + o.w + ' ' + o.h + '" preserveAspectRatio="xMidYMax slice" ' + (o.attr || 'aria-hidden="true"') + '>' + b + '</svg>';
   }
