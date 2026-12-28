@@ -103,12 +103,13 @@
   }
   function pts(k) { return '<em>' + L('+{n}', { n: R.deeds[k].pts }) + '</em>'; }
   function plus() { return gain > 0 ? '<span class="ct-plus" role="status">' + L('+{n} giọt', { n: gain }) + '</span>' : ''; }
+  /* Hai hình cạnh nhau: cây bên trái, trái đất đang quay bên phải (trai-dat.js đặt vào ô data-tdhost), chữ nằm dưới (người dùng muốn 29/12/2026) */
   function inner() {
-    var side = function (b) { return '<button class="ct-pic" data-go="caytoi" aria-label="' + esc(L('Xem cây')) + '">' + pic({ w: 300, h: 360, g: 290, z: T && T.k > 4 ? .6 : .72 }) + '</button><div class="ct-t">' + b + '</div>'; }, h = '<h2><button data-go="caytoi">' + L('Cây của tôi') + '</button></h2>';
+    var side = function (b) { return '<button class="ct-pic" data-go="caytoi" aria-label="' + esc(L('Xem cây')) + '">' + pic({ w: 330, h: 360, g: 290, z: T && T.k > 4 ? .6 : .72 }) + '</button><div class="ct-globe" data-tdhost="nha"></div><div class="ct-t">' + b + '</div>'; }, h = '<h2><button data-go="caytoi">' + L('Cây của tôi') + '</button></h2>';
     if (!own) return side(h + '<p>' + L('Mỗi việc tốt là một giọt sáng nuôi cây.') + '</p><button class="ct-tip" data-ct="login"><span>' + L('Đăng nhập để trồng cây') + '</span></button>');
     if (!T) return side(h + '<p>' + L(st === 'err' ? 'Chưa tải được cây của bạn.' : 'Đang tải…') + '</p>' + (st === 'err' ? '<button class="ct-tip" data-ct="re"><span>' + L('Thử lại') + '</span></button>' : ''));
     var k = tip();
-    return side(h + (T.g ? '<p class="ct-st"><b>' + L(NAME[T.k]) + '</b> · ' + L(GLOW[T.s]) + '</p>' + bar() + '<p>' + next() + '</p>' : '<p>' + L('Làm một việc tốt, cây của bạn sẽ nảy mầm.') + '</p>') +
+    return side((T.g ? '<div class="ct-hd">' + h + '<p class="ct-st"><b>' + L(NAME[T.k]) + '</b> · ' + L(GLOW[T.s]) + '</p></div>' + bar() + '<p>' + next() + '</p>' : h + '<p>' + L('Làm một việc tốt, cây của bạn sẽ nảy mầm.') + '</p>') +
       (k ? '<button class="ct-tip" ' + DO[k].a + ' data-ctdo="' + k + '"><span>' + L(DO[k].t) + '</span>' + pts(k) + '</button>' : '<p class="ct-ok">' + L('Hôm nay cây đã nhận đủ ánh sáng. Cảm ơn bạn!') + '</p>') + '<button class="ct-all" data-go="caytoi">' + L('Xem {n} việc làm cây lớn', { n: Object.keys(R.deeds).length }) + ' ›</button>') + plus();
   }
   function card() { owner(); if (none) return ''; setTimeout(load, 0); return '<section class="ct" id="ctCard" aria-label="' + esc(L('Cây của tôi')) + '">' + inner() + '</section>'; }
