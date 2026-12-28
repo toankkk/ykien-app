@@ -66,6 +66,7 @@
   function link(c) { return site() + '?choi=1&nhom=' + c + '&tro=' + st.game; }
   /* Link gửi ra ngoài: trang moi/<game>.html có ảnh xem trước cho Zalo, Facebook, rồi chuyển về link(c). Thêm game mới thì chạy lại cong-cu/tao-trang-moi.js */
   function linkOut(c) { return site() + 'moi/' + (NGU.get() === 'en' && !G[st.game].vi ? 'en/' : '') + st.game + '.html?nhom=' + c; }
+  function moi(u) { return A && A.gt ? A.gt(u, 'game') : u; } /* gắn mã mời của mình, bạn mới tạo tài khoản thì mình được Hạt */
 
   // ------------------------------------------------------------------ khung
   var ext = null; /* màn khác mượn khung này (hoi-dap.js) */
@@ -327,6 +328,7 @@
   /* Thách bằng lượt chơi vừa ghi: nhà nhận link chơi lúc nào cũng được */
   function dare() { send1(NGU.tr((houseName() || NGU.tr('Nhà mình')) + ' được ' + meP().s + ' điểm trong Game gia đình đấu nhau. Nhà bạn vượt được không?'), site() + 'moi/' + (NGU.get() === 'en' ? 'en/' : '') + 'nha.html?dau=' + st.nha.rid + (houseName() ? '&ten=' + encodeURIComponent(houseName()) : '')); }
   async function send1(t, u) {
+    u = moi(u);
     if (navigator.share) { try { await navigator.share({ title: NGU.tr(G[st.game].n), text: t, url: u }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(t + ' ' + u); toast('Đã chép link. Dán vào Zalo hay Messenger để mời nhé.'); } catch (e) { ask(u, 'Đóng', function () {}); }
   }
