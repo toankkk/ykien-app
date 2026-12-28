@@ -85,8 +85,11 @@
   /* ------------------------------------------------------------ vẽ */
   function pic(o) {
     var t = T || { g: 0, k: 0, s: 1, q: 0, h: 0, kids: 0 }, a = t.k ? R.steps[t.k - 1] : 0, b = R && R.steps[t.k];
-    return V.scene(Object.assign({ k: t.k, s: t.g ? t.s : 1, nf: t.h, nq: t.q, kids: t.kids, grow: b ? (t.g - a) / (b - a) : 1, pop: gain > 0 }, o));
+    return V.scene(Object.assign({ k: t.k, s: t.g ? t.s : 1, nf: t.h, nq: t.q, kids: t.kids, grow: b ? (t.g - a) / (b - a) : 1, pop: gain > 0, deco: window.VUON && VUON.of('') }, o));
   }
+  /* Vườn rộng có đồ trang trí, ao, con vật (vuon.js) */
+  function wide(d) { var w = VUONVE.wide(d), z = T && T.k > 4 ? .84 : 1; return pic({ w: w ? 1400 : 900, h: 540, g: 380, z: z, dz: .84 / z, r: w ? 5000 : 1700, wide: w, deco: d }); }
+  function big(b) { var d = window.VUON && VUON.of(''); return d ? '<div class="ct-big vg-on">' + VUON.stage('u', wide(d), d) + plus() + '</div>' + b : '<div class="ct-big">' + pic({ w: 900, h: 460, g: 372, z: .84 }) + b + plus() + '</div>'; }
   function bar() {
     var a = T.k ? R.steps[T.k - 1] : 0, b = R.steps[T.k]; if (!b) return '';
     return '<i class="ct-bar"><u style="width:' + Math.max(4, Math.round((T.g - a) / (b - a) * 100)) + '%"></u></i>';
@@ -105,14 +108,14 @@
   function plus() { return gain > 0 ? '<span class="ct-plus" role="status">' + L('+{n} giọt', { n: gain }) + '</span>' : ''; }
   /* Hai hình cạnh nhau: cây bên trái, trái đất đang quay bên phải (trai-dat.js đặt vào ô data-tdhost), chữ nằm dưới (người dùng muốn 29/12/2026) */
   function inner() {
-    var side = function (b) { return '<button class="ct-pic" data-go="caytoi" aria-label="' + esc(L('Xem cây')) + '">' + pic({ w: 330, h: 360, g: 290, z: T && T.k > 4 ? .6 : .72 }) + '</button><div class="ct-globe" data-tdhost="nha"></div><div class="ct-t">' + b + '</div>'; }, h = '<h2><button data-go="caytoi">' + L('Cây của tôi') + '</button></h2>';
+    var side = function (b) { return '<button class="ct-pic" data-go="caytoi" aria-label="' + esc(L('Xem cây')) + '">' + pic({ w: 330, h: 360, g: 290, z: T && T.k > 4 ? .6 : .72 }) + (window.VUON ? VUON.frame('', 14) : '') + '</button><div class="ct-globe" data-tdhost="nha"></div><div class="ct-t">' + b + '</div>'; }, h = '<h2><button data-go="caytoi">' + L('Cây của tôi') + '</button></h2>';
     if (!own) return side(h + '<p>' + L('Mỗi việc tốt là một giọt sáng nuôi cây.') + '</p><button class="ct-tip" data-ct="login"><span>' + L('Đăng nhập để trồng cây') + '</span></button>');
     if (!T) return side(h + '<p>' + L(st === 'err' ? 'Chưa tải được cây của bạn.' : 'Đang tải…') + '</p>' + (st === 'err' ? '<button class="ct-tip" data-ct="re"><span>' + L('Thử lại') + '</span></button>' : ''));
     var k = tip();
     return side((T.g ? '<div class="ct-hd">' + h + '<p class="ct-st"><b>' + L(NAME[T.k]) + '</b> · ' + L(GLOW[T.s]) + '</p></div>' + bar() + '<p>' + next() + '</p>' : h + '<p>' + L('Làm một việc tốt, cây của bạn sẽ nảy mầm.') + '</p>') +
       (k ? '<button class="ct-tip" ' + DO[k].a + ' data-ctdo="' + k + '"><span>' + L(DO[k].t) + '</span>' + pts(k) + '</button>' : '<p class="ct-ok">' + L('Hôm nay cây đã nhận đủ ánh sáng. Cảm ơn bạn!') + '</p>') + '<button class="ct-all" data-go="caytoi">' + L('Xem {n} việc làm cây lớn', { n: Object.keys(R.deeds).length }) + ' ›</button>') + plus();
   }
-  function card() { owner(); if (none) return ''; setTimeout(load, 0); return '<section class="ct" id="ctCard" aria-label="' + esc(L('Cây của tôi')) + '">' + inner() + '</section>'; }
+  function card() { owner(); if (none) return ''; setTimeout(load, 0); if (own && window.VUON) setTimeout(function () { VUON.load(''); }, 0); return '<section class="ct" id="ctCard" aria-label="' + esc(L('Cây của tôi')) + '">' + inner() + '</section>'; }
   function paint() {
     var c = $('#ctCard');
     if (c) { if (none) c.remove(); else c.innerHTML = inner(); }
@@ -143,7 +146,7 @@
   function ask() { return '<h2>' + L('Việc làm cây lớn') + '</h2><p class="ct-m ct-m0">' + L('Bấm vào một việc để làm. Xong việc, app đưa bạn về lại cây.') + '</p>'; }
   Y.V.caytoi = function () {
     owner(); setTimeout(load, 0);
-    var h = '<h1 class="ct-h1">' + L('Cây của tôi') + '</h1><div class="ct-big">' + pic({ w: 900, h: 460, g: 372, z: .84 }) + (T && T.g ? '<div class="ct-num"><span>🌸 ' + L('{n} hoa', { n: T.h }) + '</span><span>🏮 ' + L('{n} đèn', { n: T.q }) + '</span>' + (T.kids ? '<span>🌱 ' + L('{n} cây con', { n: T.kids }) + '</span>' : '') + '</div>' : '') + plus() + '</div>';
+    var h = '<h1 class="ct-h1">' + L('Cây của tôi') + '</h1>' + big(T && T.g ? '<div class="ct-num"><span>🌸 ' + L('{n} hoa', { n: T.h }) + '</span><span>🏮 ' + L('{n} đèn', { n: T.q }) + '</span>' + (T.kids ? '<span>🌱 ' + L('{n} cây con', { n: T.kids }) + '</span>' : '') + '</div>' : '') + (window.VUON ? VUON.bar('') : '');
     if (!own) return h + '<p class="ct-lead">' + L('Mỗi việc tốt là một giọt sáng nuôi cây.') + '</p><button class="btn" data-ct="login">' + L('Đăng nhập để trồng cây') + '</button>' + (R ? steps() + ask() + list() + how() : '');
     if (!T) return h + '<p class="ct-lead">' + L(st === 'err' ? 'Chưa tải được cây của bạn.' : 'Đang tải…') + '</p>' + (st === 'err' ? '<button class="btn" data-ct="re">' + L('Thử lại') + '</button>' : '');
     var left = R.mix.kinds - kinds();
@@ -173,7 +176,7 @@
     if (b.disabled) return; b.disabled = true;
     try { await A.post('/peace'); Y.toast(L('Đã báo người thân: bạn bình an. Cây có thêm ánh sáng ☀️')); } catch (x) { Y.toast(L('Chưa làm được: {x}', { x: (x && x.message) || '?' })); b.disabled = false; }
   });
-  window.CAYTOI = { card: card, forget: function () { if (own) localStorage.removeItem(key()); } };
+  window.CAYTOI = { card: card, paint: paint, view: wide, forget: function () { if (own) localStorage.removeItem(key()); } };
   document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="cay-toi.css">');
   if (Y.view === 'home' || Y.view === 'caytoi') Y.render();
 })();

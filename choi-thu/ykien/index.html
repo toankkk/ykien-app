@@ -4588,7 +4588,7 @@ ADS.free.splice(ADS.free.indexOf('home'),1,'sv','more');
 const RG={s:{ic:'🌱',c:'#2f7a4a'},f:{ic:'🏡',c:'#b23a2c'},c:{ic:'🌳',c:'#8a5a12'},b:{ic:'💛',c:'#b0500a'},w:{ic:'👔',c:'#2563a6'},m:{ic:'🧰',c:'#55606b'}};
 const RG_V={self:'s',pf:'s',famstart:'f',famp:'f',famc:'f',famcal:'f',famev:'f',famfund:'f',famcare:'f',famalb:'f',famper:'f',famcomp:'f',
  clanstart:'c',clan:'c',clanp:'c',clancal:'c',clanxh:'c',clantet:'c',bf:'b',bfp:'b',co:'w',cot:'w',home:''};
-const ringOf=(v=view,a=arg)=>v==='wdh'?'g':v==='wish'?(['f','c','b','w'].includes(a)?a:'f'):v==='angi'?(a==='w'?'w':'b'):v==='dream'?String(a||'g').split('|')[0]:v==='me'?'m':v==='jr'?(String(a||'f').startsWith('c')?'c':'f'):(v==='vcall'||v==='vcplan')?(a==='f'?'f':'c'):(v in RG_V?RG_V[v]:'m');
+const ringOf=(v=view,a=arg)=>v==='wdh'?'g':v==='vuon'?(a==='f'?'f':''):v==='wish'?(['f','c','b','w'].includes(a)?a:'f'):v==='angi'?(a==='w'?'w':'b'):v==='dream'?String(a||'g').split('|')[0]:v==='me'?'m':v==='jr'?(String(a||'f').startsWith('c')?'c':'f'):(v==='vcall'||v==='vcplan')?(a==='f'?'f':'c'):(v in RG_V?RG_V[v]:'m');
 const rgGo={s:'data-go="self"',f:'data-fhome',c:'data-clhome',b:'data-bfhome',w:'data-cohome',m:'data-go="more"'};
 const RG_ICON={s:'<circle cx="12" cy="12" r="8.5"/><path d="M12 16.5v-5M12 11.5c0-2.5 2-4 4.2-4-.1 2.5-1.8 4-4.2 4zM12 13c0-2-1.6-3.2-3.4-3.2.1 2 1.4 3.2 3.4 3.2z"/>',f:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M12 18s-3.5-2-3.5-4.2a1.8 1.8 0 0 1 3.5-.6 1.8 1.8 0 0 1 3.5.6C15.5 16 12 18 12 18z"/>',
  c:'<path d="M12 21v-7"/><circle cx="12" cy="8" r="5"/><circle cx="6" cy="13" r="3"/><circle cx="18" cy="13" r="3"/>',
@@ -7735,6 +7735,8 @@ Object.assign(I18N.vi,{rt_uoc:'Những ước mơ của gia đình',rd_rt_uoc:'G
 SCR.cay=['MH-104','Cây Gia Đình','Our Family Garden'];SCR_NOARG.push('cay');Object.assign(RG_V,{cay:'f'});
 /* Cây của tôi (cay-toi.js), mở từ trang chủ */
 SCR.caytoi=['MH-105','Cây của tôi','My tree'];SCR_NOARG.push('caytoi');Object.assign(RG_V,{caytoi:''});
+/* Khu vườn quanh cây, cửa hàng trang trí (vuon.js) */
+SCR.vuon=['MH-107','Trang trí vườn cây','Decorate the garden'];SCR_NOARG.push('vuon');Object.assign(RG_V,{vuon:''});
 /* Trái đất 3D (trai-dat.js), ở vòng Thế giới */
 SCR.traidat=['MH-106','Trái đất của chúng ta','Our living Earth'];SCR_NOARG.push('traidat');Object.assign(RG_V,{traidat:'g'});
 Object.assign(I18N.vi,{rt_td:'Trái đất',rd_rt_td:'Quả địa cầu với cây của mọi người khắp nơi. Chọn một vùng đất để cây của bạn mọc lên ở đó.'});Object.assign(I18N.en,{rt_td:'Earth',rd_rt_td:'A globe with everyone’s trees. Pick a piece of land and your tree will grow there.'});
@@ -7923,6 +7925,6 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
 <script src="mon-an.js"></script><script src="noi-o.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
 <link rel="stylesheet" href="giao-dien.css"><script src="hom-nay.js"></script><link rel="stylesheet" href="tien.css"><script src="tien.js"></script><link rel="stylesheet" href="quy.css"><script src="quy.js"></script><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
-<link rel="stylesheet" href="nha-dau-nha.css"><script src="cay-ve.js"></script><script src="nha-dau-nha.js"></script><script src="uoc-mo.js"></script><script src="cay.js"></script><script src="cay-toi-ve.js"></script><script src="cay-toi.js"></script><script src="trai-dat.js"></script><script src="nut-trong.js"></script>
+<link rel="stylesheet" href="nha-dau-nha.css"><script src="vuon-ve.js"></script><script src="vuon.js"></script><script src="cay-ve.js"></script><script src="nha-dau-nha.js"></script><script src="uoc-mo.js"></script><script src="cay.js"></script><script src="cay-toi-ve.js"></script><script src="cay-toi.js"></script><script src="trai-dat.js"></script><script src="nut-trong.js"></script>
 </body>
 </html>

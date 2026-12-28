@@ -58,10 +58,13 @@
   /* ------------------------------------------------------------ vẽ */
   function pic(o, spot) {
     var k = lv(), a = k ? STEP[k - 1] : 0, b = STEP[k] || a + 1;
-    return V.scene(Object.assign({ w: 900, k: k, grow: k > 4 || !T ? 1 : (T.g - a) / (b - a), nf: W.length, nq: T ? T.q : 0, nd: T ? Math.min(12, T.f) : 0, rb: T ? T.rb : 0, sleep: sleeps(), house: brief(), name: T && T.n }, o), spot);
+    return V.scene(Object.assign({ w: 900, k: k, grow: k > 4 || !T ? 1 : (T.g - a) / (b - a), nf: W.length, nq: T ? T.q : 0, nd: T ? Math.min(12, T.f) : 0, rb: T ? T.rb : 0, sleep: sleeps(), house: brief(), name: T && T.n, deco: T && window.VUON && fidT ? VUON.of(fidT) : null }, o), spot);
   }
   var SZ = [1, 1, .78, .62, .55, .45];
-  function tilePic(pop) { return pic({ h: 300, g: T ? 232 : 206, tree: [-38, SZ[lv()]], drop: 14, home: [54, .5], sun: [84, 96, 13], clouds: [[-150, 40, .6], [150, 60, .7]], pop: pop }); }
+  /* Vườn rộng có đồ cả nhà mua (vuon.js) */
+  var POS = { xa: [[-190, 62], [196, 64], [-116, 128], [136, 128]], con: [[34, 122], [-28, 148]] }, POS2 = { xa: [[-150, 40], [150, 44], [-96, 66], [84, 68]], con: [[18, 58], [-22, 76]] };
+  function wide(d, spot, o) { var w = VUONVE.wide(d); return pic(Object.assign({ w: w ? 1400 : 900, h: 500, g: 330, tree: [-74, [1.1, 1.1, .94, .82, .72, .57][lv()]], drop: 30, home: [98, .78], sun: [176, 96, 18], clouds: [[-40, 110, .6], [-260, 60, .9], [250, 70, .8]], sign: [36, 20], deco: d, pos: POS, air: [[-206, 170], [96, 96]], wide: w }, o), spot); }
+  function tilePic(pop) { var d = T && window.VUON && fidT && VUON.of(fidT); return pic({ dz: .52, pos: POS2, air: [[-170, 116], [40, 84]], h: 300, g: d ? 200 : T ? 232 : 206, tree: [-38, SZ[lv()]], drop: 14, home: [54, .5], sun: [84, 96, 13], clouds: [[-150, 40, .6], [150, 60, .7]], pop: pop }); }
   /* Mỗi việc: tên, cây được gì, nút mở đúng chỗ làm việc đó, màu nền hình */
   var KIND = { jr: ['Kể một chuyện cho cả nhà', 'Cây được tưới nước', 'data-jrw="f"', '#e3efff'], wm: ['Viết một ước mơ', 'Nở thêm 1 bông hoa', 'data-go="uocmo"', '#ffe6ee'], ok: ['Báo cả nhà: tôi bình an', 'Cây có thêm nắng', 'data-cyok', '#fff5cf'], nha: ['Chơi Game gia đình', 'Đúng 5 câu một trận là có 1 đom đóm', 'data-cynha', '#efeaff'], give: ['Cho đi một món đồ', 'Người nhận lấy rồi thì cây ra 1 quả', 'data-cn="give"', '#ffeadb'] };
   var ASK = { jr: 'Cây khát rồi. Kể chuyện vui nhé!', wm: 'Viết một ước mơ, cây nở một bông hoa.', give: 'Đồ không dùng? Cho đi là có quả.', ok: 'Cây cần nắng. Báo bình an nhé!', nha: 'Đố vui không? Đom đóm đang chờ.' };
@@ -86,14 +89,14 @@
   function title() { return T && T.n ? T.n : L('Cây Gia Đình'); }
 
   /* ------------------------------------------------------------ ô cây ở đầu tab Gia đình, nằm cùng hàng với thẻ game (nha-dau-nha.js) */
-  var row = null, tile = null, seen = '';
+  var row = null, tile = null, seen = '', gAt = null;
   function tileHtml(pop) {
     if (!known) return '<div class="cy-pic">' + V.scene({ w: 900, h: 300, g: 206, k: 0, tree: [-38, 1], drop: 14, home: [54, .5], sun: [84, 96, 13], house: brief() }) + '</div><span class="cy-wait"></span>';
     var p = tip(), nw = news();
-    return '<button class="cy-pic" ' + (T ? 'data-go="cay"' : 'data-cysow') + ' aria-label="' + esc(title()) + '">' + tilePic(pop) + '</button><div class="cy-up"><button class="cy-say" ' + p.a + '>' + V.icon(p.i, 30) + '<span>' + L(p.t) + plus(p) + '</span></button>' + (nw ? '<span class="cy-news" translate="no">' + esc(nw) + '</span>' : '') + '</div>' +
+    return '<button class="cy-pic" ' + (T ? 'data-go="cay"' : 'data-cysow') + ' aria-label="' + esc(title()) + '">' + tilePic(pop) + (window.VUON && fidT ? VUON.frame(fidT, 16) : '') + '</button><div class="cy-up"><button class="cy-say" ' + p.a + '>' + V.icon(p.i, 30) + '<span>' + L(p.t) + plus(p) + '</span></button>' + (nw ? '<span class="cy-news" translate="no">' + esc(nw) + '</span>' : '') + '</div>' +
       (T ? '<button class="cy-foot" data-go="cay"><b translate="no">' + esc(title()) + '</b><small>' + left() + '</small>' + bar() + '</button>' : '<button class="cy-foot sow" data-cysow' + (busy ? ' disabled' : '') + '>' + L(busy ? 'Đang gieo…' : 'Gieo hạt') + '</button>');
   }
-  function sig() { return [fidT, known, busy, Y.S.lang, brief(), W.length, T && JSON.stringify(T), today(), outer(), sleeps(), people().length, mine()].join('|'); }
+  function sig() { return [fidT, known, busy, Y.S.lang, brief(), W.length, T && JSON.stringify(T), today(), outer(), sleeps(), people().length, mine(), window.VUON && fidT ? VUON.sig(fidT) : ''].join('|'); }
   function paint() {
     if (!tile) return; var s = sig(); if (s === seen) return; seen = s;
     /* Cây có thêm giọt từ lần mở trước thì nảy lên một cái cho dễ thấy */
@@ -112,7 +115,7 @@
     if (band ? band.nextElementSibling !== row : m.firstElementChild !== row) { if (band) band.after(row); else m.prepend(row); }
     if (tile.hidden !== inv) tile.hidden = inv;
     var one = inv || !outer(); if (row.classList.contains('one') !== one) row.classList.toggle('one', one);
-    load(); paint(); return row;
+    load(); if (T && fidT && window.VUON && gAt !== fidT) { gAt = fidT; VUON.load(fidT); } paint(); return row;
   }
   new MutationObserver(put).observe(document.body, { childList: true, subtree: true });
 
@@ -178,12 +181,12 @@
 
   Y.V.cay = function () {
     load(); spots = [];
-    var k = lv(), p = tip(), big = [1.1, 1.1, .96, .84, .72, .57][k], c = T ? card() : '', scene = pic({ h: 390, g: 306, tree: [-52, big], drop: 30, home: [78, .72], sun: [140, 104, 18], clouds: [[-40, 110, .6], [-260, 60, .9], [250, 70, .8]], sign: [54, 22], pop: T && bounce() }, spots);
+    var gd = T && window.VUON && fidT ? VUON.of(fidT) : null, k = lv(), p = tip(), big = [1.1, 1.1, .96, .84, .72, .57][k], c = T ? card() : '', pop = T && bounce(), scene = gd ? wide(gd, spots, { pop: pop }) : pic({ h: 390, g: 306, tree: [-52, big], drop: 30, home: [78, .72], sun: [140, 104, 18], clouds: [[-40, 110, .6], [-260, 60, .9], [250, 70, .8]], sign: [54, 22], pop: pop }, spots);
     /* Khoanh sáng bông hoa vừa nở */
     var w = c && last.k === 'wm' && spots[W.length - 1]; if (w) scene = scene.replace('</svg>', '<circle class="cy-new" cx="' + w[0] + '" cy="' + w[1] + '" r="15"/></svg>');
     var h = '<div class="cy-top"><div><h1' + (T && T.n ? ' translate="no"' : '') + '>' + esc(title()) + '</h1><p>' + (T ? L(T.dc ? 'Cả nhà chăm {n} ngày' : 'Vừa gieo hạt', { n: T.dc }) + ' <button class="lnk" data-cyname>' + L(T.n ? 'Đổi tên' : 'Đặt tên cho cây') + '</button>' : '') + '</p></div>' + (T ? '<button class="btn sm" data-cykhoe>📷 ' + L('Khoe cây') + '</button>' : '') + '</div>';
-    h += c + '<div class="cy-big' + (c ? ' lo' : '') + '"><div class="cy-pic" data-cyscene>' + scene + '</div>' + (c ? '' : '<button class="cy-say" ' + p.a + '>' + V.icon(p.i, 34) + '<span>' + L(p.t) + '</span>' + plus(p) + '</button>') +
-      (T ? '<div class="cy-num"><button data-cyfl="0"' + (W.length ? '' : ' disabled') + '>' + V.icon('wm', 24) + L('{n} hoa', { n: W.length }) + '</button><span>' + V.icon('give', 24) + L('{n} quả', { n: T.q }) + '</span><span>' + V.icon('nha', 24) + L('{n} đom đóm', { n: T.f }) + '</span></div>' : '') + '</div>';
+    h += c + '<div class="cy-big' + (c ? ' lo' : '') + (gd ? ' vg-on' : '') + '"><div class="cy-pic" data-cyscene>' + (gd ? VUON.stage(fidT, scene, gd) : scene) + '</div>' + (c ? '' : '<button class="cy-say" ' + p.a + '>' + V.icon(p.i, 34) + '<span>' + L(p.t) + '</span>' + plus(p) + '</button>') + (gd ? '</div>' : '') +
+      (T ? '<div class="cy-num"><button data-cyfl="0"' + (W.length ? '' : ' disabled') + '>' + V.icon('wm', 24) + L('{n} hoa', { n: W.length }) + '</button><span>' + V.icon('give', 24) + L('{n} quả', { n: T.q }) + '</span><span>' + V.icon('nha', 24) + L('{n} đom đóm', { n: T.f }) + '</span></div>' : '') + (gd ? '' : '</div>') + (T && window.VUON && fidT ? VUON.bar(fidT) : '');
     if (!T) return h + (known ? '<button class="btn" data-cysow' + (busy ? ' disabled' : '') + '>🌱 ' + L(busy ? 'Đang gieo…' : 'Gieo hạt') + '</button>' : '') + todo() + steps() + note();
     h += '<div class="cy-prog"><b>' + left() + '</b>' + bar() + '<span>' + L('Đã có {n} giọt chăm', { n: T.g }) + '</span></div>';
     return h + todo() + team() + steps() + (W.length ? '<p class="cy-m">' + L('Bấm vào một bông hoa để đọc ước mơ.') + '</p>' : '') + note();
@@ -231,7 +234,7 @@
   function photo(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
   async function draw(named) {
     var hn = named ? brief() : L('Nhà mình'), g = 806, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 1080;
-    var s = pic({ w: 1080, h: 1080, g: g, tree: [-200, [2.6, 2.6, 2.3, 2, 1.72, 1.36][lv()]], drop: 24, home: [256, 1.6], sun: [400, 150, 58], clouds: [[-420, 330, 1.7], [240, 320, 1.3]], house: hn, attr: 'width="1080" height="1080"' });
+    var s = pic({ dz: 1.5, pos: { xa: [[-300, 26], [290, 28], [-210, 44], [90, 44]], con: [[30, 38], [-95, 46]] }, air: [[-290, 330], [60, 310]], w: 1080, h: 1080, g: g, tree: [-200, [2.6, 2.6, 2.3, 2, 1.72, 1.36][lv()]], drop: 24, home: [256, 1.6], sun: [400, 150, 58], clouds: [[-420, 330, 1.7], [240, 320, 1.3]], house: hn, attr: 'width="1080" height="1080"' });
     x.drawImage(await photo('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s)), 0, 0, 1080, 1080);
     x.fillStyle = '#23683a'; x.beginPath(); x.moveTo(0, 890); x.bezierCurveTo(320, 868, 760, 872, 1080, 894); x.lineTo(1080, 1080); x.lineTo(0, 1080); x.fill();
     var head = !named ? L('Cây nhà mình') : Y.S.lang === 'vi' && /^Nhà /.test(hn) ? L('Cây n{x}', { x: hn.slice(1) }) : L('Cây của {x}', { x: hn });
@@ -276,6 +279,6 @@
     try { await A.post('/peace'); done('ok'); } catch (x) { err(x); }
     b.disabled = false;
   });
-  window.CAY = { put: put, done: done, on: function () { return !!T; } };
+  window.CAY = { put: put, done: done, paint: redraw, view: function (d) { return wide(d); }, fid: function () { load(); return T ? fidT : ''; }, on: function () { return !!T; } };
   document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="cay.css">'); put(); if (Y.view === 'cay') Y.render();
 })();

@@ -88,12 +88,15 @@
   }
   /* o: {w, h, g (mặt đất), x, z (tỉ lệ cây), k, s, nf, nq, kids, grow 0-1, attr} */
   function scene(o) {
-    var i = 'cts' + ++uid, w = o.w, h = o.h, g = o.g, s = o.s, m = w / 2 + (o.x || 0), R = rnd(23), b, j, r = w * .95, z = o.z * (.88 + .12 * (o.grow == null ? 1 : o.grow)), low = [1.5, 1.5, 1.25, 1, 1, 1][o.k];
+    var i = 'cts' + ++uid, w = o.w, h = o.h, g = o.g, s = o.s, m = w / 2 + (o.x || 0), R = rnd(23), b, j, r = o.r || w * .95, z = o.z * (.88 + .12 * (o.grow == null ? 1 : o.grow)), low = [1.5, 1.5, 1.25, 1, 1, 1][o.k];
     b = '<defs><linearGradient id="' + i + '" x2="0" y2="1"><stop offset="0" stop-color="' + SKY[s][0] + '"/><stop offset="1" stop-color="' + SKY[s][1] + '"/></linearGradient><clipPath id="' + i + 'c"><circle cx="' + m + '" cy="' + n(g + r - 6) + '" r="' + n(r) + '"/></clipPath></defs><rect width="' + w + '" height="' + h + '" fill="url(#' + i + ')"/>';
     if (s < 2) for (j = 0; j < 46; j++) b += C(R() * w, R() * g * .8, 1 + R() * 1.7, '#fff', ' opacity="' + n(.35 + R() * .6 - s * .25) + '"');
+    /* Đồ trang trí người dùng mua (vuon-ve.js): lớp trên trời nằm sau quả đất, lớp sau và trước cây, lớp quấn quanh thân */
+    var q = n(z * low * 100) / 100, D = o.deco && window.VUONVE ? VUONVE.layers(o.deco, { m: m, g: g, x: 0, z: o.z / .84 * .92 * (o.dz || 1), k: o.k, w: o.k > 1 ? TOP[o.k].w * .44 : 0, h: o.k > 1 ? TOP[o.k].y + TOP[o.k].r * .62 : 0, r: o.k > 1 ? TOP[o.k].r * .8 : 0, base: [46, 46, 42, 56, 68, 106][o.k], dy: function (x) { return r - Math.sqrt(r * r - x * x); }, air: [[-196, 118], [186, 92]], az: o.z / .84 * (o.dz || 1), wide: o.wide }) : { air: '', back: '', trunk: '', front: '' };
+    b += D.air;
     /* Một góc trái đất: nền biển, vài mảng đất */
     b += C(m, g + r - 6, r + 9, '#fff', ' opacity=".28"') + C(m, g + r - 6, r, LAND[s][0]) + '<g clip-path="url(#' + i + 'c)">' + P('M' + n(m - w * .3) + ' ' + (g - 30) + 'H' + n(m + w * .26) + 'C' + n(m + w * .3) + ' ' + (g + 34) + ' ' + n(m + w * .1) + ' ' + (g + 40) + ' ' + n(m + w * .06) + ' ' + (g + 62) + 'C' + n(m - w * .06) + ' ' + (g + 78) + ' ' + n(m - w * .12) + ' ' + (g + 44) + ' ' + n(m - w * .22) + ' ' + (g + 40) + 'C' + n(m - w * .34) + ' ' + (g + 30) + ' ' + n(m - w * .33) + ' ' + g + ' ' + n(m - w * .3) + ' ' + (g - 30) + 'z', LAND[s][1]) + '</g>';
-    b += '<g transform="translate(' + n(m) + ' ' + n(g + 4) + ') scale(' + n(z * low * 100) / 100 + ')">' + (o.pop ? '<g class="ct-pop">' : '<g>') + tree(o.k, s, o) + '</g></g>';
+    b += D.back + '<g transform="translate(' + n(m) + ' ' + n(g + 4) + ') scale(' + q + ')">' + (o.pop ? '<g class="ct-pop">' : '<g>') + tree(o.k, s, o) + D.trunk + '</g></g>' + D.front;
     if (!s) b += '<text x="' + n(m + 34) + '" y="' + n(g - [60, 88, 182, 262, 330, 416][o.k] * z * low) + '" font-family="system-ui,sans-serif" font-weight="800" font-size="22" fill="#fff">z z Z</text>';
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="xMidYMax slice" ' + (o.attr || 'aria-hidden="true"') + '>' + b + '</svg>';
   }
