@@ -2278,11 +2278,17 @@ V.famc=()=>{const F=FM();if(!F.fid)return V.famstart();const d=fDay(),now=fHM(),
   <button class="btn" style="margin-top:12px" data-fsave>${t('fm_save')}</button>
   <button class="lnk" style="margin-top:14px;color:var(--ret)" data-fleave>${t(fLeave?'fm_leave_q':'fm_leave')}</button></details>
  <p class="note">${t('fm_note')}</p><p class="note">${t('fm_inv_tip')}</p>`};
-function fInvite(){const F=FM(),lp=fLink('p'),lc=fLink('c');shorten(lp);shorten(lc);
+function fInvite(){setTimeout(fRing);const F=FM(),lp=fLink('p'),lc=fLink('c');shorten(lp);shorten(lc);
  modal(`<!--PU-21--><h2 style="margin-top:0">${esc(t('fm_inv_title',{x:F.name||t('fm_home_def')}))}</h2>
  <button class="fmbig" data-finvgo="p"><span style="font-size:34px">👵</span><span><b>${t('fm_inv_par').replace(/^\S+\s/,'')}</b><small>${t('fm_inv_par_s')}</small></span></button>
  <button class="fmbig" data-finvgo="c"><span style="font-size:34px">👨‍👩‍👧</span><span><b>${t('fm_inv_kid').replace(/^\S+\s/,'')}</b><small>${t('fm_inv_kid_s')}</small></span></button>
- ${F.cl===2?'':`<p class="note">${t('fm_inv_local')}</p>`}<p class="note">${t('fm_inv_tip')}</p><button class="btn sec" data-close>${t('close')}</button>`)}
+  <div id="fmring"></div>${F.cl===2||CLOUD.on?'':`<p class="note">${t('fm_inv_local')}</p>`}<p class="note">${t('fm_inv_tip')}</p><button class="btn sec" data-close>${t('close')}</button>`)}
+/* Người thân đã kết nối trong vòng Gia đình nhưng chưa ở trong nhóm nhà: mời thẳng qua Tin nhắn, họ bấm link là vào (không tự thêm ai) */
+async function fRing(){const M=window.MXH;if(!M||!CLOUD.on)return;try{await M.ensureLinks()}catch(e){return}const box=$('#fmring'),inn=FM().members.map(m=>m.id),l=M.accepted().filter(m=>m.circle==='family'&&!inn.includes(m.user.id));if(!box||!l.length)return;
+ box.innerHTML=`<h3 style="margin-bottom:2px">${t('fm_ring_t')}</h3><p class="note" style="margin:0">${t('fm_ring_s')}</p>`+l.map(m=>`<div class="fmring"><b>${esc(m.user.name)}</b>${['p','c'].map(r=>`<button class="btn sec sm" style="width:auto" data-fring="${esc(m.user.id)}|${r}">${t('fm_ring_'+r)}</button>`).join('')}</div>`).join('')}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-fring]');if(!b)return;const F=FM(),[to,r]=b.dataset.fring.split('|'),row=b.closest('.fmring'),n=row.querySelector('b').textContent;if(F.cl!==2){toast(t('jrf_wait'));return}
+ const bs=[...row.querySelectorAll('button')];bs.forEach(x=>x.disabled=true);const u=fLink(r);
+ try{await MXHAPI.post('/messages/'+to,{text:r==='p'?t('fm_msg_p',{x:n,u}):t('fm_msg_k',{x:F.name||t('fm_home_def'),u})});bs.forEach(x=>x.remove());row.insertAdjacentHTML('beforeend','<span class="mut">✓</span>');toast(t('fm_ring_ok',{x:n}))}catch(er){bs.forEach(x=>x.disabled=false);toast(er.message)}});
 function fMedNew(){modal(`<!--PU-22--><h2 style="margin-top:0">${t('fm_med_add').replace('+ ','')}</h2><div class="fmf"><label>${t('fm_med_n')}</label><input id="fmn1" maxlength="40" placeholder="${esc(t('fm_med_n_ph'))}">
  <label>${t('fm_med_t')}</label><input id="fmt1" type="time" value="08:00"><label>${t('fm_med_w')}</label><input id="fmw1" maxlength="20" placeholder="${esc(t('fm_med_w_ph'))}"></div>
  <div class="row" style="margin-top:14px"><button class="btn sec" data-close>${t('cancel')}</button><button class="btn" data-fmedadd>${t('fm_med_ok')}</button></div>`)}
@@ -2290,7 +2296,7 @@ async function fCreate(){const F=FM(),n=($('#fmn')?.value||'').trim();if(!n){toa
  Object.assign(F,{role:fs.role,me:n.slice(0,30),fid:uid()+uid(),name:(($('#fmh')?.value||'').trim()||t('fm_home_def')).slice(0,40),par:fs.role==='parent'?n.slice(0,30):(($('#fmp')?.value||'').trim()||t('fm_par_def')).slice(0,30),dl:$('#fmdl')?.value||'10:00',
   tz:fs.role==='parent'?myTZ():'Asia/Ho_Chi_Minh',meds:[],rota:{},extra:[],members:[{id:'me',n:n.slice(0,30),role:fs.role}],log:[],cl:0,auto:true,since:fDay()});
  if(fs.role==='child'&&myTZ()!=='Asia/Ho_Chi_Minh'&&!/^Asia\/(Saigon|Ho_Chi_Minh|Bangkok|Jakarta)$/.test(myTZ()))F.tz='Asia/Ho_Chi_Minh';
- save();toast(t('fm_created',{x:F.name}));go(fs.role==='parent'?'famp':'famc');fUp();fInvite()}
+ save();toast(t('fm_created',{x:F.name}));['jr','uocmo'].includes(view)?render():go(fs.role==='parent'?'famp':'famc');fUp().then(()=>render());fInvite()}
 async function fUp(){const F=FM();if(!CLOUD.on||F.cl||!F.fid)return;F.cl=1;
  try{await CLOUD.be.set('families/'+F.fid,{owner:CLOUD.uid,at:Date.now(),j:cJ(fCfg())});await CLOUD.be.set('families/'+F.fid+'/mem/'+CLOUD.uid,{n:F.me,role:F.role,ph:F.ph||'',by:CLOUD.uid,at:Date.now()},true);
   const loc=F.log.slice();F.cl=2;save();loc.forEach(e=>{const {id,...x}=e;cAdd('families/'+F.fid+'/log',x)});fWatch()}catch(e){F.cl=0;console.warn('cloud fam',e)}}
@@ -3554,7 +3560,7 @@ if(adMob())window.Capacitor.Plugins.AdMob.initialize({initializeForTesting:false
  Bạn bè góp thêm một điều về nhau: chỉ hiện khi chủ hồ sơ đồng ý. Đồng bộ: hồ sơ nằm trong mem của từng nhóm, lời góp ở pfc/{tự động}. */
 const JR_AI_URL=null; // máy chủ kiểm duyệt riêng (POST {text} → {ok,why,suggest}); null = dùng AI của khung xem Claude nếu có, không thì chỉ lọc từ khóa
 const JR_HIDE=2; // số lượt báo cáo (từ các máy khác nhau) để bài tự ẩn với cả nhóm
-SCR.jr=['MH-49','Nhật ký yêu thương','Loving journal'];SCR.pf=['MH-54','Hồ sơ của tôi','My profile'];
+SCR.jr=['MH-49','Nhật ký yêu thương gia đình','Family love journal'];SCR.pf=['MH-54','Hồ sơ của tôi','My profile'];
 POP['PU-41']=['Nhật ký yêu thương · Viết lời yêu thương','Loving journal · Write'];POP['PU-42']=['Nhật ký yêu thương · Ẩn / báo cáo / xóa bài','Loving journal · Hide / report / delete'];
 POP['PU-43']=['Hồ sơ một người','Person profile'];POP['PU-44']=['Hồ sơ · Góp một điều về bạn','Profile · Add something about a friend'];POP['PU-48']=['Nhật ký yêu thương · Xem ảnh','Loving journal · Photo'];
 SCR_NOARG.push('pf');
@@ -3608,6 +3614,31 @@ pf_cons:'What friends add about you',pf_cons_s:'Shown on your profile only if yo
 pf_empty:'{x} has not shared anything yet. Profiles show only what {x} shares, or what friends add and {x} approves.',pf_by_fr:'Friends say about {x}',pf_add:'✍️ Add something about {x}',pf_edit:'✏️ Edit my profile',
 pf_c_t:'Add something about {x}',pf_c_s:'Write something good you see in {x}. For weak spots, be gentle, like advice from someone who cares. It shows once {x} approves.',pf_c_k:'About their',pf_c_go:'Send to {x} for approval',
 pf_c_ok:'Sent. Once {x} approves it shows on their profile.',pf_c_mine:'You added (waiting for {x})',pf_c_from:'— {x}',pf_bd_n:'{d}/{m} · {w}',pf_me:'(you)'});
+/* Người dùng chốt 28/12/2026: ở Gia đình, "Bảng tin vòng này" thành "Nhật ký yêu thương gia đình": mọi bài theo thời gian, luôn hiện người đăng (không còn ẩn danh),
+   đăng ảnh hay viết chữ đều được, chỉ người trong nhóm nhà thấy, ai đăng thì cả nhà nhận thông báo (máy chủ: fam-news.service.ts). Nhật ký của họ hàng giữ như cũ. */
+Object.assign(I18N.vi,{jrf:'Nhật ký yêu thương gia đình',jrf_s:'Nhật ký, sự kiện, ảnh của nhà mình. Chỉ người trong nhà thấy.',
+jrf_note:'Nơi lưu lại nhật ký, sự kiện yêu thương của gia đình, hay đăng ảnh chia sẻ về gia đình… Mục này là riêng tư, chỉ thành viên trong nhóm nhìn thấy.',
+jrf_new:'Viết nhật ký hoặc đăng ảnh cho cả nhà…',jrf_w:'Đăng vào nhật ký gia đình',jrf_all:'✨ Tất cả',jr_c_nha:'🏡 Chuyện nhà',jr_c_sk:'🎊 Sự kiện',
+jrf_none:'Chưa có bài nào. Bạn mở đầu bằng một tấm ảnh hoặc một câu về nhà mình nhé.',jrf_ph:'Hôm nay nhà mình có gì vui?',jrf_pics:'📷 Thêm ảnh (tối đa {n})',jrf_go:'Đăng cho cả nhà',jrf_need:'Viết vài chữ hoặc thêm một tấm ảnh nhé',
+jrf_cat:'Loại bài',jrf_ok:'Đã đăng vào nhật ký gia đình 💖',jrf_ok_n:'Đã đăng. Cả nhà sẽ nhận được thông báo 💖',jrf_ok_me:'Đã lưu, chỉ mình bạn thấy',jrf_up:'Đang đăng…',jrf_err:'Chưa đăng được: {x}. Bài vẫn còn đây, bạn thử lại nhé.',jrf_old:'Xem bài cũ hơn ({n})',
+jrf_see:'Người xem được',jrf_push:'Biết ngay khi người nhà vừa đăng nhật ký.',jrf_login:'Đăng nhập để cả nhà cùng đăng và cùng xem.',jrf_login_b:'Tạo tài khoản / Đăng nhập',jrf_start:'Lập nhóm gia đình trước nhé, một lần thôi. Sau đó bạn mời bố mẹ, anh chị em vào, chỉ những người đó xem được.',jrf_wait:'Đang nối tới máy chủ, bạn chờ một chút nhé.',
+fm_ring_t:'Người thân đã kết nối, chưa vào nhóm nhà',fm_ring_s:'Bấm vai của người đó, app nhắn lời mời kèm link trong Tin nhắn.',fm_ring_p:'Là bố mẹ',fm_ring_c:'Là con cháu',fm_ring_ok:'Đã nhắn lời mời cho {x}'});
+Object.assign(I18N.en,{jrf:'Family love journal',jrf_s:'Your family’s diary, events and photos. Only family can see it.',
+jrf_note:'A place to keep your family’s diary and loving moments, or share family photos. It is private: only members of your family group can see it.',
+jrf_new:'Write a note or share a photo with the family…',jrf_w:'Post to the family journal',jrf_all:'✨ All',jr_c_nha:'🏡 Home life',jr_c_sk:'🎊 Events',
+jrf_none:'No posts yet. Start with a photo or a line about your family.',jrf_ph:'What’s good at home today?',jrf_pics:'📷 Add photos (up to {n})',jrf_go:'Post for the family',jrf_need:'Write a few words or add a photo first',
+jrf_cat:'Type of post',jrf_ok:'Posted to the family journal 💖',jrf_ok_n:'Posted. Your family will be notified 💖',jrf_ok_me:'Saved, only you can see it',jrf_up:'Posting…',jrf_err:'Could not post: {x}. Your post is still here, please try again.',jrf_old:'Show older posts ({n})',
+jrf_see:'Who can see this',jrf_push:'Know right away when someone in the family posts.',jrf_login:'Log in so the whole family can post and read.',jrf_login_b:'Sign up / Log in',jrf_start:'Set up your family group first, just once. Then invite parents and siblings. Only they can see it.',jrf_wait:'Connecting to the server, one moment please.',
+fm_ring_t:'Connected relatives who are not in the family group',fm_ring_s:'Tap their role and the app messages them an invite link.',fm_ring_p:'Parent',fm_ring_c:'Child',fm_ring_ok:'Invite sent to {x}'});
+document.head.insertAdjacentHTML('beforeend',`<style>
+body:has(.jrfam) #mxFab{display:none}
+.jrnote{background:color-mix(in srgb,#e64980 12%,var(--bg));color:var(--ink);border-radius:16px;padding:12px 14px;margin:10px 0;font-size:15px;line-height:1.5}
+.jrsee{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;font-size:14px}.jrsee>span{background:var(--bg2);border-radius:99px;padding:4px 10px}.jrsee .lnk{font-size:14px}
+.jrcomp{display:flex;gap:10px;align-items:center;width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--mut);border-radius:18px;padding:10px 12px;font-size:16px;text-align:left;cursor:pointer;margin:12px 0}.jrcomp i{margin-left:auto;font-style:normal;font-size:22px}
+.jrp .jrby{display:grid;line-height:1.3}.jrp .jrby small{font-size:12.5px;color:#6b5260}.jrp .pfav{color:#fff}
+.jrpics.n1{grid-template-columns:1fr}.jrpics.n1 img{aspect-ratio:auto;max-height:440px}.jrpics.n2,.jrpics.n4{grid-template-columns:1fr 1fr}.jrpics img:not([src]){background:rgba(0,0,0,.07);min-height:110px}
+.fmring{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.fmring b{flex:1;min-width:90px}
+</style>`);
 document.head.insertAdjacentHTML('beforeend',`<style>
 .qkhero.bf{background:#d6336c;color:#fff}.qkhero.bf .z{background:#fff}.qkhero.co{background:#1c5d99;color:#fff}.qkhero.co .z{background:#fff}.qkhero.jr{background:#c2255c;color:#fff;margin:10px 0}.qkhero.jr .z{background:#fff}
 .jrcats{display:flex;gap:6px;overflow:auto;margin:8px 0;padding-bottom:2px}.jrcats button{flex:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 12px;font-size:14px;cursor:pointer}
@@ -3716,14 +3747,16 @@ const pfReg={};const pfWho=(key,o,label)=>{pfReg[key]=o;return `<button class="w
 {const _m=V.me;V.me=()=>{const h=_m(),k='<h2>'+t('profile')+'</h2>';return h.includes(k)?h.replace(k,`<button class="qkhero" style="background:#7048e8;color:#fff" data-go="pf"><span class="z" style="background:#fff">🪪</span><span><b>${t('pf')}</b><small>${t('pf_btn_s')}</small></span></button>`+k):h}}
 {const _b=cBoot;cBoot=function(ok){_b(ok);if(ok)pfWatchCons()}}
 /* ---- Nhật ký yêu thương: dữ liệu ---- */
-const JRC=['thuong','dv','cam','chuc','nho'];
+const JRC=['thuong','dv','cam','chuc','nho'],JRCF=['nha','sk',...JRC],JRF_PICS=6;
+/* Ảnh nhật ký gia đình trên máy chủ: bài chỉ giữ 'p:<mã ảnh>', ảnh ở families/{fid}/jra, chỉ người trong nhà tải được và chỉ tải khi cuộn tới */
+const jrPicOk=u=>typeof u==='string'&&(u.startsWith('data:image/')||/^p:[\w-]{4,60}$/.test(u));
 const JR=()=>S.jr||(S.jr={p:{},hide:{},rep:{},lv:{},seen:{},seed:{},cat:'thuong'});
 const unesc=s=>String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
 function jrCtx(a){a=a||'f';if(a==='f'){const F=FM();if(!F.fid)return null;return {a,key:'f:'+F.fid,f:1,name:F.name||t('fm_home_def'),cloud:F.cl===2&&CLOUD.on?'families/'+F.fid:null,me:F.me||S.user.name||'',
   ppl:[...new Set(F.members.map(m=>m.n).concat(F.extra||[]))].filter(Boolean)}}
  const c=CLS().list.find(x=>'c:'+x.id===a);if(!c)return null;return {a,key:a,c,name:c.name,cloud:c.cl===2&&CLOUD.on&&!c.demo?'clans/'+c.id:null,me:c.me||S.user.name||'',ppl:c.ps.filter(p=>!p.dead).map(p=>p.n)}}
 const jrCnt={};const jrC=k=>jrCnt[k]||(jrCnt[k]={rep:{},lv:{},lvMe:{}});
-function jrPosts(cx){const J=JR();if(!J.p[cx.key])J.p[cx.key]=[];if(!cx.cloud&&!J.seed[cx.key]){J.seed[cx.key]=1;jrSeed(cx);save()}return J.p[cx.key]}
+function jrPosts(cx){const J=JR();if(!J.p[cx.key])J.p[cx.key]=[];if(!cx.cloud&&!cx.f&&!J.seed[cx.key]){J.seed[cx.key]=1;jrSeed(cx);save()}return J.p[cx.key]}
 function jrSeed(cx){const vi=S.lang==='vi',me=cx.me,o=cx.ppl.filter(n=>n!==me),A=o[0]||(vi?'Mẹ':'Mum'),B=o[1]||(vi?'Con Vy':'Vy'),now=Date.now(),H=36e5;
  const C_=cx.c?[{cat:'thuong',x:vi?'Chúc cả họ năm mới bình an. Tết này mong được gặp đông đủ ở nhà thờ họ!':'Wishing the whole clan a peaceful new year. Hope to see everyone at the ancestral house this Tết!',n:o[3]||B,to:'',at:now-4*H,lv:6},
  {cat:'dv',x:vi?'Cháu thi đại học cố lên nhé, cả họ chờ tin vui của cháu!':'Good luck with the university exam, the whole clan is cheering for you!',n:'',anon:1,to:o[o.length-1]||'',at:now-30*H,lv:4},
@@ -3736,15 +3769,26 @@ function jrSeed(cx){const vi=S.lang==='vi',me=cx.me,o=cx.ppl.filter(n=>n!==me),A
  {cat:'nho',x:vi?'Nhớ mùa hè năm nào cả nhà cũng về quê, ngồi ăn dưa hấu ngoài hiên.':'Remember every summer at the countryside, eating watermelon on the porch.',n:B,to:'',at:now-80*H,lv:4}];
  JR().p[cx.key]=L_.map(p=>({id:'d'+uid(),anon:0,pics:[],...p,demo:1}))}
 function jrWatch(cx){if(!cx||!cx.cloud)return;const k=cx.key,P=cx.cloud;
- cWatch('jr'+k,P+'/jr',list=>{JR().p[k]=list.filter(x=>x.x&&JRC.includes(x.cat)).map(x=>({id:x._id,cat:x.cat,x:String(x.x).slice(0,500),to:String(x.to||'').slice(0,50),anon:x.anon?1:0,n:x.anon?'':String(x.n||'?').slice(0,40),
-  pics:Array.isArray(x.pics)?x.pics.filter(u=>typeof u==='string'&&u.startsWith('data:image/')).slice(0,3):[],at:+x.at||0,mine:x.by===CLOUD.uid?1:0,priv:x.priv?1:0}));jrR()},{order:['at','desc'],limit:300});
+ cWatch('jr'+k,P+'/jr',list=>{JR().p[k]=list.filter(x=>(x.x||(x.pics||[]).length)&&(cx.f?JRCF:JRC).includes(x.cat)).map(x=>({id:x._id,cat:x.cat,x:String(x.x||'').slice(0,cx.f?2000:500),to:String(x.to||'').slice(0,50),anon:x.anon?1:0,n:x.anon?'':String(x.n||'?').slice(0,40),
+  pics:Array.isArray(x.pics)?x.pics.filter(jrPicOk).slice(0,cx.f?JRF_PICS:3):[],at:+x.at||0,mine:x.by===CLOUD.uid?1:0,by:x.by||'',priv:x.priv?1:0}));jrR()},{order:['at','desc'],limit:cx.f?3000:300});
  cWatch('jrr'+k,P+'/jrrep',list=>{const c=jrC(k);c.rep={};list.forEach(x=>{c.rep[x.p]=(c.rep[x.p]||0)+1});jrR()});
  cWatch('jrl'+k,P+'/jrlv',list=>{const c=jrC(k);c.lv={};c.lvMe={};list.forEach(x=>{c.lv[x.p]=(c.lv[x.p]||0)+1;if(x.by===CLOUD.uid)c.lvMe[x.p]=1});jrR()})}
 let jrRT=0;function jrR(){save();if(!['jr','famp','famc','clan'].includes(view))return;clearTimeout(jrRT);jrRT=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if($('#modal').classList.contains('on'))return;render()},250)}
+/* Nhật ký gia đình đã nằm trên máy chủ: máy chỉ nhớ 60 bài mới nhất để mở app là thấy ngay */
+{const _s=save;save=function(){const F=S&&S.fam,k=F&&F.cl===2?'f:'+F.fid:'',all=k&&S.jr&&S.jr.p[k];if(!all||all.length<=60)return _s();S.jr.p[k]=all.slice().sort((a,b)=>b.at-a.at).slice(0,60);try{_s()}finally{S.jr.p[k]=all}}}
+const jrPicC={};
+async function jrPicGet(u){if(!u.startsWith('p:'))return u;const F=FM();if(!jrPicC[u])jrPicC[u]=CLOUD.on&&F.fid?CLOUD.be.get('families/'+F.fid+'/jra/'+u.slice(2)).then(d=>d&&jrPicOk(d.d)?d.d:null).catch(()=>null):Promise.resolve(null);
+ const d=await jrPicC[u];if(!d)delete jrPicC[u];return d}
+const jrImg=(u,at)=>u.startsWith('p:')?`<img data-jrp="${esc(u)}" alt="" ${at}>`:`<img src="${u}" alt="" ${at}>`;
+const jrPicIO=new IntersectionObserver(l=>l.forEach(x=>{if(!x.isIntersecting)return;jrPicIO.unobserve(x.target);jrPicGet(x.target.dataset.jrp).then(d=>{if(d)x.target.src=d})}),{rootMargin:'400px'});
+{const _r=render;render=function(){_r();jrPicIO.disconnect();document.querySelectorAll('img[data-jrp]:not([src])').forEach(i=>jrPicIO.observe(i))}}
+/* Đăng một bài nhật ký gia đình lên máy chủ: ảnh trước, bài sau. Lỗi giữa chừng thì ném lỗi, không có bài thiếu ảnh. */
+async function jrfUp(base,o){const pics=[];for(const u of o.pics||[]){if(!u.startsWith('data:')){pics.push(u);continue}pics.push('p:'+await CLOUD.be.add(base+'/jra',{d:u,at:Date.now(),...(o.priv?{priv:1}:{})}))}
+ return CLOUD.be.add(base+'/jr',{...o,pics,by:CLOUD.uid,at:o.at||Date.now()})}
 const jrRep=(cx,p)=>cx.cloud?(jrC(cx.key).rep[p.id]||0):(p.rep||0);
 const jrLv=(cx,p)=>cx.cloud?(jrC(cx.key).lv[p.id]||0):(p.lv||0)+(JR().lv[p.id]?1:0);
 const jrLvMe=(cx,p)=>cx.cloud?!!jrC(cx.key).lvMe[p.id]:!!JR().lv[p.id];
-function jrVisible(cx){const J=JR();return jrPosts(cx).filter(p=>!J.hide[p.id]&&(p.mine||jrRep(cx,p)<JR_HIDE))}
+function jrVisible(cx){const J=JR();return jrPosts(cx).filter(p=>!J.hide[p.id]&&!(cx.f&&p.demo)&&(p.mine||jrRep(cx,p)<JR_HIDE))}
 function jrNew(cx){if(!cx)return 0;const s=JR().seen[cx.key]||0;return jrVisible(cx).filter(p=>!p.mine&&!p.demo&&p.at>s).length}
 /* Hồ sơ người trong nhà / trong họ theo tên */
 const famPf={};
@@ -3755,7 +3799,31 @@ function jrPerson(cx,name){if(!name)return null;const me=name===cx.me;if(me)retu
  const m=Object.values(famPf).find(x=>x.n===name);return m?{n:name,pf:m.pf,uid:m.uid}:{n:name,pf:{}}}
 const jrWho=(cx,name)=>pfWho('jr:'+cx.key+':'+name,()=>jrPerson(cx,name)||{n:name},name);
 /* ---- MH-47 ---- */
-V.jr=()=>{const cx=jrCtx(arg);if(!cx)return String(arg||'f')[0]==='c'?V.clanstart():V.famstart();const J=JR(),posts=jrPosts(cx),vis=jrVisible(cx);jrWatch(cx);
+/* Chưa có nhóm nhà: dùng đúng phần chọn vai và lập nhóm của màn Nhà mình bình an, lập xong quay lại màn đang mở (fCreate) */
+function famNeed(title,note){const F=FM(),head=`<h1 class="jrfam">${title}</h1><p class="jrnote">${note}</p>`;
+ if(!CLOUD.on)return head+(CLOUD.cfg()?`<p class="mut">${t('jrf_wait')}</p>`:`<p>${t('jrf_login')}</p><button class="btn" data-mx="login">${t('jrf_login_b')}</button>`);
+ if(F.fid)return head+`<p class="mut">${t('jrf_wait')}</p>`;const h=V.famstart(),a=h.indexOf('<h2>'+t('fm_who')),b=h.indexOf('<div class="hhsec">');
+ return a<0?h:head+`<p>${t('jrf_start')}</p>`+h.slice(a,b<0?undefined:b)}
+const famSee=()=>`<div class="jrsee"><b>👪 ${t('jrf_see')}:</b>${FM().members.map(m=>`<span>${esc(m.n)}${m.id===CLOUD.uid?` (${t('fm_you')})`:''}</span>`).join('')}<button class="lnk" data-finv>${t('fm_invite')}</button></div>`;
+let jrfN=30;
+function jrFam(cx){const J=JR(),posts=jrPosts(cx);jrWatch(cx);const vis=jrVisible(cx).sort((a,b)=>b.at-a.at),cat=JRCF.includes(J.fcat)?J.fcat:'all',list=vis.filter(p=>cat==='all'||p.cat===cat),hid=posts.filter(p=>J.hide[p.id]).length;
+ J.seen[cx.key]=Date.now();save();
+ const when=ms=>new Date(ms).toLocaleString(LOCALE[S.lang].loc,{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ const card=p=>{const m=!p.anon&&FM().members.find(x=>x.id===p.by),n=p.anon?t('jr_anon_n'):m?m.n:p.n||'?',px=p.pics||[];return `<article class="jrp ${p.cat}">
+  <div class="hd">${p.anon?'<span class="pfav sm">🎭</span>':pfAv(n,1)}<span class="jrby"><b>${p.anon?esc(n):jrWho(cx,n)}${p.to?` <span style="font-weight:400">${t('jr_to_x',{x:''})}</span> ${jrWho(cx,p.to)}`:''}</b><small>${when(p.at)} · ${t('jr_c_'+p.cat)}${p.priv?' · '+t('pv_me'):''}</small></span><span class="sp"></span>
+  <button class="lnk" style="font-size:18px;padding:0 4px" data-jrmore="${p.id}" aria-label="${esc(t('jrf'))}">${t('jr_more')}</button></div>
+  ${jrRep(cx,p)>=JR_HIDE&&p.mine?`<p class="mut" style="font-size:13px">${t('jr_rep_mine')}</p>`:''}${p.x?`<p>${esc(p.x)}</p>`:''}
+  ${px.length?`<div class="jrpics n${px.length}">${px.map((u,i)=>jrImg(u,`data-jrpic="${p.id}|${i}"`)).join('')}</div>`:''}
+  <div class="ft"><button class="${jrLvMe(cx,p)?'on':''}" data-jrlv="${p.id}">❤️ ${jrLv(cx,p)||''}</button></div></article>`};
+ return `<h1 class="jrfam">💌 ${t('jrf')}</h1><p class="mut" style="margin:0">🏡 ${esc(cx.name)}</p><p class="jrnote">${t('jrf_note')}</p>
+ ${cx.cloud?famSee()+(window.MXH&&FM().members.length>1?MXH.pushNote(t('jrf_push')):''):`<p class="note">${CLOUD.on||CLOUD.cfg()?t('jrf_wait'):t('jrf_login')+` <button class="btn sm" data-mx="login">${t('jrf_login_b')}</button>`}</p>`}
+ <button class="jrcomp" data-jrw="f">${pfAv(cx.me||'?',1)}<span>${t('jrf_new')}</span><i>📷</i></button>
+ <div class="jrcats">${['all'].concat(JRCF).map(k=>`<button class="${cat===k?'on':''}" data-jrcat="${k}">${t(k==='all'?'jrf_all':'jr_c_'+k)}<small>${k==='all'?vis.length:vis.filter(p=>p.cat===k).length}</small></button>`).join('')}</div>
+ ${list.length?list.slice(0,jrfN).map(card).join(''):`<p class="mut">${t(vis.length?'jr_none':'jrf_none')}</p>`}
+ ${list.length>jrfN?`<button class="btn sec" data-jrold>${t('jrf_old',{n:list.length-jrfN})}</button>`:''}
+ ${hid?`<button class="lnk" style="font-size:13px" data-jrunhide>${t('jr_unhide',{n:hid})}</button>`:''}`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-jrold]')){jrfN+=30;const y=scrollY;render();scrollTo(0,y)}});
+V.jr=()=>{const cx=jrCtx(arg);if(!cx&&String(arg||'f')[0]!=='c')return famNeed('💌 '+t('jrf'),t('jrf_note'));if(cx&&cx.f)return jrFam(cx);if(!cx)return String(arg||'f')[0]==='c'?V.clanstart():V.famstart();const J=JR(),posts=jrPosts(cx),vis=jrVisible(cx);jrWatch(cx);
  const cnt=k=>k==='me'?vis.filter(p=>p.to&&p.to===cx.me).length:vis.filter(p=>p.cat===k).length;const cat=J.cat||'thuong';
  const list=vis.filter(p=>cat==='me'?(p.to&&p.to===cx.me):p.cat===cat).sort((a,b)=>b.at-a.at);const hid=posts.filter(p=>J.hide[p.id]).length;
  J.seen[cx.key]=Date.now();save();
@@ -3773,8 +3841,22 @@ V.jr=()=>{const cx=jrCtx(arg);if(!cx)return String(arg||'f')[0]==='c'?V.clanstar
  <p class="note">${t('jr_rule')} ${t(JR_AI_URL||sampleP?'jr_ai_on':'jr_ai_off')}</p>${cx.cloud?'':`<p class="note">${t('jr_local')}</p>`}`};
 /* ---- PU-41 Viết ---- */
 let jw=null,jrDelQ=null;
-function jwOpen(a){const cx=jrCtx(a);if(!cx)return;const c=JR().cat;jw={a,cat:JRC.includes(c)?c:'',to:'',x:'',anon:0,pics:[],msg:null,busy:0};jwDraw()}
-function jwDraw(){const cx=jrCtx(jw.a);if(!cx)return;const sug=jw.cat?t('jr_sug_'+jw.cat):[];
+function jwOpen(a){const cx=jrCtx(a);if(!cx)return;const c=cx.f?JR().fcat||'nha':JR().cat;jw={a,cat:(cx.f?JRCF:JRC).includes(c)?c:cx.f?'nha':'',to:'',x:'',anon:0,pics:[],msg:null,busy:0};jwDraw()}
+function jwDrawF(cx){const n=jw.pics.length;
+ modal(`<!--PU-41--><div class="jrw"><h2 style="margin-top:0">💌 ${t('jrf_w')}</h2><p class="mut" style="margin:0 0 8px">${esc(cx.me)} · ${esc(cx.name)}</p>
+ <textarea id="jwx" rows="5" maxlength="2000" placeholder="${esc(t('jrf_ph'))}" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px">${esc(jw.x)}</textarea>
+ <div class="fmf"><label>${t('jrf_pics',{n:JRF_PICS})}</label><div class="jrth">${jw.pics.map((u,i)=>`<span><img src="${u}" alt=""><button data-jwrm="${i}">✕</button></span>`).join('')}${n<JRF_PICS?`<label class="btn sec sm" style="width:auto;margin:0;display:inline-grid;place-items:center">📷<input type="file" id="jwf" accept="image/*" multiple style="display:none"></label>`:''}</div>
+ <label>${t('jrf_cat')}</label><div class="cats">${JRCF.map(k=>`<button class="${jw.cat===k?'on':''}" data-jwcat="${k}">${t('jr_c_'+k)}</button>`).join('')}</div>
+ ${cx.cloud?`<div class="pfv" style="margin-top:12px"><button class="${jw.priv?'':'on'}" data-jwpv="0">${t('pv_all')}</button><button class="${jw.priv?'on':''}" data-jwpv="1">${t('pv_me')}</button></div>`:''}</div>
+ ${jw.msg?`<div class="jrmsg ${jw.msg.c}">${jw.msg.h}</div>`:''}
+ <button class="btn" style="margin-top:10px" data-jwgo ${jw.busy?'disabled':''}>${jw.busy?t('jrf_up'):t('jrf_go')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button></div>`)}
+async function jwPostF(cx,force){const w=jw,x=(w.x||'').trim();if(w.busy)return;if(!x&&!w.pics.length){w.msg={c:'bad',h:esc(t('jrf_need'))};jwDraw();return}
+ const m=x?modCheck(x):{lvl:'ok'};if(m.lvl==='hard'){w.msg={c:'bad',h:t('jr_bad',{x:esc(modStar(m.w))})};jwDraw();return}
+ const o={cat:w.cat||'nha',x:x.slice(0,2000),to:'',anon:0,n:String(cx.me||'?').slice(0,40),pics:w.pics.slice(0,JRF_PICS),...(w.priv&&cx.cloud?{priv:1}:{})};
+ if(cx.cloud){w.msg=null;w.busy=1;jwDraw();try{await jrfUp(cx.cloud,o)}catch(e){w.busy=0;w.msg={c:'bad',h:esc(t('jrf_err',{x:e.message||'?'}))};if(jw===w&&$('#modal').classList.contains('on'))jwDraw();else toast(t('jrf_err',{x:e.message||'?'}));return}}
+ else jrPosts(cx).unshift({...o,id:uid(),at:Date.now(),mine:1});
+ JR().fcat='all';save();if(jw===w){jw=null;closeModal()}toast(t(o.priv?'jrf_ok_me':cx.cloud&&FM().members.length>1?'jrf_ok_n':'jrf_ok'));render()}
+function jwDraw(){const cx=jrCtx(jw.a);if(!cx)return;if(cx.f)return jwDrawF(cx);const sug=jw.cat?t('jr_sug_'+jw.cat):[];
  modal(`<!--PU-41--><div class="jrw"><h2 style="margin-top:0">${t('jr_new')}</h2><div class="fmf"><label>${t('jr_w_cat')}</label>
  <div class="cats">${JRC.map(k=>`<button class="${jw.cat===k?'on':''}" data-jwcat="${k}">${t('jr_c_'+k)}</button>`).join('')}</div>
  <label>${t('jr_to')}</label><select id="jwto"><option value="">${t(cx.f?'jr_to_all_f':'jr_to_all_c')}</option>${cx.ppl.filter(n=>n!==cx.me).map(n=>`<option ${jw.to===n?'selected':''}>${esc(n)}</option>`).join('')}</select>
@@ -3786,7 +3868,7 @@ function jwDraw(){const cx=jrCtx(jw.a);if(!cx)return;const sug=jw.cat?t('jr_sug_
  ${jw.msg?`<div class="jrmsg ${jw.msg.c}">${jw.msg.h}</div>`:''}
  <button class="btn" style="margin-top:10px" data-jwgo ${jw.busy?'disabled':''}>${jw.busy?t('jr_chk'):t('jr_w_go')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button></div>`)}
 const jwKeep=()=>{if(!jw)return;const x=$('#jwx'),to=$('#jwto');if(x)jw.x=x.value;if(to)jw.to=to.value};
-async function jwPost(force){jwKeep();const x=(jw.x||'').trim(),cx=jrCtx(jw.a);if(!cx)return;
+async function jwPost(force){jwKeep();const x=(jw.x||'').trim(),cx=jrCtx(jw.a);if(!cx)return;if(cx.f)return jwPostF(cx,force);
  if(!jw.cat||!x){jw.msg={c:'bad',h:esc(t('jr_w_need'))};jwDraw();return}
  const m=modCheck(x);if(m.lvl==='hard'){jw.msg={c:'bad',h:t('jr_bad',{x:esc(modStar(m.w))})};jwDraw();return}
  if(m.lvl==='soft'&&!force){jw.msg={c:'soft',h:t('jr_soft',{x:esc(m.w.join(', '))})+`<div style="margin-top:8px"><button class="btn sm sec" data-jwforce>${t('jr_soft_go')}</button></div>`};jwDraw();return}
@@ -3795,16 +3877,16 @@ async function jwPost(force){jwKeep();const x=(jw.x||'').trim(),cx=jrCtx(jw.a);i
  const o={cat:jw.cat,x:x.slice(0,500),to:(jw.to||'').slice(0,50),anon:jw.anon?1:0,...(jw.priv&&cx.f&&cx.cloud?{priv:1}:{}),n:jw.anon?'':String(cx.me||'?').slice(0,40),pics:jw.pics.slice(0,3)};
  if(cx.cloud)cAdd(cx.cloud+'/jr',o);else{jrPosts(cx).unshift({...o,id:uid(),at:Date.now(),mine:1});save()}
  JR().cat=jw.cat;jw=null;closeModal();toast(t('jr_ok'));render()}
-async function jwFiles(files){for(const f of files){if(jw.pics.length>=3)break;if(!f.type.startsWith('image/'))continue;const u=await alFileUrl(f);try{jw.pics.push(await alShrink(u,800,.7))}catch(e){}URL.revokeObjectURL(u)}jwDraw()}
+async function jwFiles(files){const fam=jw.a==='f';for(const f of files){if(jw.pics.length>=(fam?JRF_PICS:3))break;if(!f.type.startsWith('image/'))continue;const u=await alFileUrl(f);try{jw.pics.push(await alShrink(u,fam?1080:800,.7))}catch(e){}URL.revokeObjectURL(u)}jwDraw()}
 function jrFind(id){const J=JR();for(const k in J.p){const p=J.p[k].find(x=>x.id===id);if(p)return {p,cx:jrCtx(k.startsWith('f:')?'f':k)}}return null}
 function jrMore(id){const r=jrFind(id);if(!r||!r.cx)return;const p=r.p;
- modal(`<!--PU-42--><h2 style="margin-top:0">${t('jr')}</h2><p class="mut">${esc(p.x.slice(0,90))}${p.x.length>90?'…':''}</p>
+ modal(`<!--PU-42--><h2 style="margin-top:0">${t(r.cx.f?'jrf':'jr')}</h2><p class="mut">${esc(p.x.slice(0,90))}${p.x.length>90?'…':''}</p>
  ${p.mine?`<button class="btn sec" style="margin-bottom:8px;color:var(--ret)" data-jrdel="${p.id}">${jrDelQ===p.id?t('jr_del_q'):t('jr_del')}</button>`:`<button class="btn sec" style="margin-bottom:8px" data-jrhide="${p.id}">${t('jr_hide')}</button><button class="btn sec" style="margin-bottom:8px" data-jrrep="${p.id}">${t('jr_rep')}</button>`}
  <p class="note">${t('jr_rule')}</p><button class="btn sec" data-close>${t('close')}</button>`)}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-jrw],[data-jrcat],[data-jwcat],[data-jwsg],[data-jwrm],[data-jwanon],[data-jwpv],[data-jwgo],[data-jwforce],[data-jwsug],[data-jrmore],[data-jrhide],[data-jrrep],[data-jrdel],[data-jrlv],[data-jrpic],[data-jrunhide],[data-jrclp],[data-jrgo]');if(!el)return;const d=el.dataset,J=JR();
  if(d.jrgo){go('jr',d.jrgo);return}
  if(d.jrw){jwOpen(d.jrw);return}
- if(d.jrcat){J.cat=d.jrcat;save();render();return}
+ if(d.jrcat){if(jrCtx(arg)?.f){J.fcat=d.jrcat;jrfN=30}else J.cat=d.jrcat;save();render();return}
  if(d.jwcat){jwKeep();jw.cat=d.jwcat;jw.msg=null;jwDraw();return}
  if(d.jwsg){jwKeep();const s=t('jr_sug_'+jw.cat)[+d.jwsg];jw.x=jw.x.trim()?jw.x.trim()+' '+s:s;jwDraw();return}
  if(d.jwrm){jwKeep();jw.pics.splice(+d.jwrm,1);jwDraw();return}
@@ -3818,18 +3900,18 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-jrw],[dat
  if(d.jrrep){const r=jrFind(d.jrrep);if(!r)return;if(!J.rep[d.jrrep]){J.rep[d.jrrep]=1;if(r.cx.cloud&&CLOUD.on)CLOUD.be.set(r.cx.cloud+'/jrrep/'+d.jrrep+'_'+CLOUD.uid,{p:d.jrrep,by:CLOUD.uid,at:Date.now()}).catch(e=>console.warn('jr rep',e));else r.p.rep=(r.p.rep||0)+1}
   J.hide[d.jrrep]=1;save();closeModal();toast(t('jr_rep_ok',{n:JR_HIDE}));render();return}
  if(d.jrdel){if(jrDelQ!==d.jrdel){jrDelQ=d.jrdel;jrMore(d.jrdel);return}jrDelQ=null;const r=jrFind(d.jrdel);if(!r)return;J.p[r.cx.key]=J.p[r.cx.key].filter(x=>x.id!==d.jrdel);save();
-  if(r.cx.cloud&&CLOUD.on)CLOUD.be.del(r.cx.cloud+'/jr/'+d.jrdel).catch(e=>console.warn('jr del',e));closeModal();render();return}
+  if(r.cx.cloud&&CLOUD.on){CLOUD.be.del(r.cx.cloud+'/jr/'+d.jrdel).catch(e=>console.warn('jr del',e));(r.p.pics||[]).filter(u=>u.startsWith('p:')).forEach(u=>CLOUD.be.del(r.cx.cloud+'/jra/'+u.slice(2)).catch(()=>{}))}closeModal();render();return}
  if(d.jrlv){const r=jrFind(d.jrlv);if(!r)return;const on=jrLvMe(r.cx,r.p);
   if(r.cx.cloud&&CLOUD.on){const k=r.cx.key,c=jrC(k),path=r.cx.cloud+'/jrlv/'+d.jrlv+'_'+CLOUD.uid;if(on){delete c.lvMe[d.jrlv];c.lv[d.jrlv]=Math.max(0,(c.lv[d.jrlv]||1)-1);CLOUD.be.del(path).catch(()=>{})}else{c.lvMe[d.jrlv]=1;c.lv[d.jrlv]=(c.lv[d.jrlv]||0)+1;CLOUD.be.set(path,{p:d.jrlv,by:CLOUD.uid,at:Date.now()}).catch(e=>console.warn('jr lv',e))}}
   else{if(on)delete J.lv[d.jrlv];else J.lv[d.jrlv]=1;save()}render();return}
- if(d.jrpic){const [id,i]=d.jrpic.split('|'),r=jrFind(id);if(!r)return;modal(`<!--PU-48--><img src="${r.p.pics[+i]}" alt="" style="width:100%;border-radius:14px"><p>${esc(r.p.x)}</p><button class="btn sec" data-close>${t('close')}</button>`);return}
+ if(d.jrpic){const [id,i]=d.jrpic.split('|'),r=jrFind(id);if(!r)return;jrPicGet(r.p.pics[+i]).then(u=>u&&modal(`<!--PU-48--><img src="${u}" alt="" style="width:100%;border-radius:14px"><p>${esc(r.p.x)}</p><button class="btn sec" data-close>${t('close')}</button>`));return}
  if('jrunhide' in d){const cx=jrCtx(arg);if(cx)jrPosts(cx).forEach(p=>{delete J.hide[p.id]});save();render();return}
  if(d.jrclp){closeModal();go('clanp',d.jrclp);return}});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='jwf'&&jw){jwKeep();jwFiles([...e.target.files])}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='jwx'&&jw)jw.x=e.target.value});
 /* Lối vào: Gia đình (màn hình các con và màn hình bố mẹ), Họ hàng */
 const jrBtn=(a,big)=>{const cx=jrCtx(a);if(!cx)return '';jrWatch(cx);jrPosts(cx);const n=jrNew(cx);
- return `<button class="qkhero jr" data-jrgo="${esc(a)}"${big?' style="min-height:80px"':''}><span class="z">💌</span><span><b>${t(big?'jr_open':'jr')}${n?` <span class="pill">${t('jr_n_new',{n})}</span>`:''}</b><small>${t(big?'jr_open_s':'jr_s')}</small></span></button>`};
+ return `<button class="qkhero jr" data-jrgo="${esc(a)}"${big?' style="min-height:80px"':''}><span class="z">💌</span><span><b>${t(cx.f?'jrf':'jr')}${n?` <span class="pill">${t('jr_n_new',{n})}</span>`:''}</b><small>${t(cx.f?'jrf_s':'jr_s')}</small></span></button>`};
 {const _c=V.famc;V.famc=()=>{const h=_c();famWatchPf();const k=h.includes('<div class="fxt al4">')?'<div class="fxt al4">':'<div class="fxt">';
  let out=h.includes(k)?h.replace(k,jrBtn('f')+k):h+jrBtn('f');
  return out.replace(/(<div class="hist"><span>)(👵|🧑) ([^<]*?)((?: <span class="mut">)|<\/span>)/g,(m0,a,ic,nm,z)=>{const n=unesc(nm.trim());if(!n)return m0;const cx=jrCtx('f');return a+ic+' '+(cx?jrWho(cx,n):esc(n))+z})}}
@@ -4558,7 +4640,7 @@ const rgStrip=k=>{const b=(go,ic,x)=>`<button ${go}><span>${ic}</span>${x}</butt
   c:[b('data-qkopen','⚡',t('rg_qk_c')),b('data-go="picker"','🎡',t('rg_pick_c'))],
   b:[b('data-go="angi" data-arg="b"','🍜',t('rt_eat')),b('data-go="picker"','🎡',t('rg_pick_b'))],
   w:[b('data-go="angi" data-arg="w"','🍜',t('rt_lunch')),b('data-qkopen','⚡',t('rg_qk_w'))]}[k];
- return `<h2>${t('rg_tools')}</h2><div class="rgtools"><button class="dmbtn" data-go="dream" data-arg="${k}"><span>✨</span>${t('dm_'+k)}</button>${L_.join('')}</div>`};
+ return `<h2>${t('rg_tools')}</h2><div class="rgtools">${k==='f'?`<button class="dmbtn" data-go="uocmo"><span>✨</span>${t('rt_uoc')}</button>`:`<button class="dmbtn" data-go="dream" data-arg="${k}"><span>✨</span>${t('dm_'+k)}</button>`}${L_.join('')}</div>`};
 [['famp','f'],['famc','f'],['clan','c'],['bf','b'],['co','w']].forEach(([v,k])=>{const _v=V[v];V[v]=()=>{const h=_v();return /data-(fcreate|clcreate|conew)\b/.test(h)?h:h+rgStrip(k)}});
 /* ===== Bản thân (MH-57): vòng ở giữa. Mình khỏe, mình vui thì mới chăm lo được cho người khác.
  Sức khỏe (nước, ngủ, đi bộ, thuốc của tôi, báo khỏe 1 chạm), tâm trạng + 1 câu biết ơn mỗi tối, sống tử tế (chỉ mình xem, không xếp hạng),
@@ -7469,20 +7551,20 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 @media (orientation:landscape),(min-width:700px){html.ykwide .rtstrip{--le:28px}}
 @media (max-height:500px){.rtstrip,html.ykwide .rtstrip{--le:20px;padding-top:6px;padding-bottom:8px;margin-bottom:10px}.rtstrip button{width:88px;min-height:66px;font-size:12px}.rtstrip button span{font-size:22px}}
 </style>`);
-Object.assign(I18N.vi,{rt_ht:'Gửi tương lai',rd_rt_ht:"Viết thư cho người thân, bạn bè, chính mình hoặc cả thế giới, hẹn ngày mới được mở: tuổi 18 của con, ngày cưới, 10 năm nữa.",rt_fhome:'Nhà mình bình an',rt_flich:'Lịch gia đình',rt_famcal:'Lịch giỗ, ngày lễ',rt_famfund:'Quỹ chung',rt_famcare:'Lịch chăm bố mẹ',rt_famalb:'Album gia đình',rt_nr:'Quy tắc nhà mình',rt_ck:'Cùng chăm con',rt_meal:'Bữa ăn nhà mình',rt_vcf:'Gọi video cả nhà',rt_jr:'Nhật ký yêu thương',rt_wish:'Lời chúc',rt_tv:'Tết trên tivi',rt_dream:'Ước mơ',
+Object.assign(I18N.vi,{rt_ht:'Gửi tương lai',rd_rt_ht:"Viết thư cho người thân, bạn bè, chính mình hoặc cả thế giới, hẹn ngày mới được mở: tuổi 18 của con, ngày cưới, 10 năm nữa.",rt_fhome:'Nhà mình bình an',rt_flich:'Lịch gia đình',rt_famcal:'Lịch giỗ, ngày lễ',rt_famfund:'Quỹ chung',rt_famcare:'Lịch chăm bố mẹ',rt_famalb:'Album gia đình',rt_nr:'Quy tắc nhà mình',rt_ck:'Cùng chăm con',rt_meal:'Bữa ăn nhà mình',rt_vcf:'Gọi video cả nhà',rt_jr:'Nhật ký yêu thương gia đình',rt_wish:'Lời chúc',rt_tv:'Tết trên tivi',rt_dream:'Ước mơ',
  rt_clhome:'Sơ đồ họ',rt_clancal:'Giỗ, sự kiện họ',rt_clanxh:'Gọi sao cho đúng',rt_clantet:'Tết về quê gặp ai',rt_clanvc:'Nhà mình có việc',rt_vcc:'Họp họ online',rt_clanmy:'Các dòng họ của tôi',
  rt_bfhome:'Sơ đồ bạn thân',rt_eat:'Rủ đi ăn',rt_pick:'Cuối tuần đi đâu?',rt_rent:'Thuê đồ đi chơi',rt_friends:'Nhóm chat, thử thách',
  rt_cohome:'Nhóm của tôi',rt_wk:'Làm việc cùng nhau',rt_cot:'Ăn trưa, sinh nhật, quỹ',rt_lunch:'Trưa nay ăn gì?',rt_qk:'Hỏi nhanh',
  rt_ctt:'Chủ đề sáng tạo',rt_ctnew:'Đăng bài sáng tạo',rt_sv:'Khảo sát có thưởng',rt_pf:'Hồ sơ của tôi',rt_me:'Tài khoản',rt_top:'Đầu trang'});
-Object.assign(I18N.en,{rt_ht:'Letters to the future',rd_rt_ht:"Write letters to family, friends, yourself or the whole world that open on a chosen day: a child's 18th birthday, a wedding, 10 years from now.",rt_fhome:'Family safe & sound',rt_flich:'Family calendar',rt_famcal:'Memorials & holidays',rt_famfund:'Shared fund',rt_famcare:'Parent care rota',rt_famalb:'Family album',rt_nr:'House rules',rt_ck:'Childcare together',rt_meal:'Family meals',rt_vcf:'Family video call',rt_jr:'Loving journal',rt_wish:'Wishes',rt_tv:'Tết on TV',rt_dream:'Dreams',
+Object.assign(I18N.en,{rt_ht:'Letters to the future',rd_rt_ht:"Write letters to family, friends, yourself or the whole world that open on a chosen day: a child's 18th birthday, a wedding, 10 years from now.",rt_fhome:'Family safe & sound',rt_flich:'Family calendar',rt_famcal:'Memorials & holidays',rt_famfund:'Shared fund',rt_famcare:'Parent care rota',rt_famalb:'Family album',rt_nr:'House rules',rt_ck:'Childcare together',rt_meal:'Family meals',rt_vcf:'Family video call',rt_jr:'Family love journal',rt_wish:'Wishes',rt_tv:'Tết on TV',rt_dream:'Dreams',
  rt_clhome:'Clan tree',rt_clancal:'Clan events',rt_clanxh:'How to address',rt_clantet:'Who to visit at Tết',rt_clanvc:'Family occasions',rt_vcc:'Clan video meeting',rt_clanmy:'My clans',
  rt_bfhome:'Friend map',rt_eat:'Go eat together',rt_pick:'Where this weekend?',rt_rent:'Rent trip gear',rt_friends:'Group chats',
  rt_cohome:'My team',rt_wk:'Work together',rt_cot:'Lunch, birthdays, fund',rt_lunch:'Lunch where?',rt_qk:'Quick poll',
  rt_ctt:'Creative topics',rt_ctnew:'Post something',rt_sv:'Paid surveys',rt_pf:'My profile',rt_me:'Account',rt_top:'Top'});
 /* [thuộc tính nút, biểu tượng, nhãn, màn (để tô sáng), đối số] */
-const RT={f:[['data-ht="c:family"','💌','rt_ht',''],['data-fhome','🏡','rt_fhome','famc|famp|famstart'],['data-go="flich"','📅','rt_flich','flich'],['data-go="famcal"','🕯️','rt_famcal','famcal|famev'],
+const RT={f:[['data-go="uocmo"','✨','rt_uoc','uocmo'],['data-fhome','🏡','rt_fhome','famc|famp|famstart'],['data-go="flich"','📅','rt_flich','flich'],['data-go="famcal"','🕯️','rt_famcal','famcal|famev'],
   ['data-go="famalb"','📷','rt_famalb','famalb|famper|famcomp'],['data-go="nr"','📜','rt_nr','nr'],['data-go="ck"','👶','rt_ck','ck|ckk'],['data-go="meal"','🍲','rt_meal','meal'],['data-go="vcall" data-arg="f"','📹','rt_vcf','vcall','f'],
-  ['data-go="jr" data-arg="f"','💌','rt_jr','jr'],['data-go="wish" data-arg="f"','✍️','rt_wish','wish','f'],['data-go="tv"','📺','rt_tv','tv|tvtet|tvtree|albs|albe|tvwish'],['data-go="dream" data-arg="f"','✨','rt_dream','dream','f']],
+  ['data-go="jr" data-arg="f"','💌','rt_jr','jr'],['data-go="wish" data-arg="f"','✍️','rt_wish','wish','f'],['data-go="tv"','📺','rt_tv','tv|tvtet|tvtree|albs|albe|tvwish']],
  c:[['data-ht="c:clan"','💌','rt_ht',''],['data-clhome','🌳','rt_clhome','clan|clanstart|clanp'],['data-go="clancal"','🕯️','rt_clancal','clancal'],['data-go="clanxh"','🗣️','rt_clanxh','clanxh'],['data-go="clantet"','🧧','rt_clantet','clantet'],['data-go="clanvc"','📣','rt_clanvc','clanvc|clanvcnew|clanvcv'],
   ['data-go="vcall" data-arg="c"','📹','rt_vcc','vcall','c'],['data-go="wish" data-arg="c"','✍️','rt_wish','wish','c'],['data-go="clanmy"','📚','rt_clanmy','clanmy|clankeep|clanpend|clanlog|clanvote'],['data-go="dream" data-arg="c"','✨','rt_dream','dream','c']],
  b:[['data-ht="c:friends"','💌','rt_ht',''],['data-bfhome','💛','rt_bfhome','bf|bfp'],['data-go="wish" data-arg="b"','✍️','rt_wish','wish','b'],['data-go="angi" data-arg="b"','🍜','rt_eat','angi','b'],['data-go="picker"','🎡','rt_pick','picker'],['data-go="rent"','🧳','rt_rent','rent|ritem|rnew|rmine'],['data-go="friends"','💬','rt_friends','friends'],['data-go="dream" data-arg="b"','✨','rt_dream','dream','b']],
@@ -7498,7 +7580,8 @@ function rtStrip(){if(!document.documentElement.classList.contains('ykwide'))ret
  /* Bản thân là một trang dài: thêm ô nhảy tới từng phần */
  if(view==='self')h+=[...m.querySelectorAll('h2')].map((e,i)=>{e.id=e.id||'rth'+i;const tx=e.textContent.trim();const em=(tx.match(/^\p{Extended_Pictographic}\uFE0F?/u)||['📍'])[0];return `<button class="sc" data-rtsc="${e.id}"><span>${em}</span>${esc(tx.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,''))}</button>`}).join('');
  const st=document.createElement('div');st.className='rtstrip';st.setAttribute('role','navigation');st.setAttribute('aria-label',t('rg_tools'));st.innerHTML=h;
- const band=m.querySelector('.rband');band?band.after(st):m.prepend(st);const on=st.querySelector('.on');if(on)st.scrollLeft=Math.max(0,on.offsetLeft-st.clientWidth/2+on.offsetWidth/2)}
+ const band=m.querySelector('.rband');band?band.after(st):m.prepend(st);/* Mới vào Gia đình thì dải đứng ở đầu, để thấy ngay 3 ô người dùng muốn nổi bật */
+ const on=st.querySelector('.on');if(on&&!/^fam(start|p|c)$/.test(view))st.scrollLeft=Math.max(0,on.offsetLeft-st.clientWidth/2+on.offsetWidth/2)}
 {const _r=render;render=function(){_r();try{rtStrip()}catch(e){console.warn(e)}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rtsc]');if(!b)return;const el=document.getElementById(b.dataset.rtsc);if(el){const top=el.getBoundingClientRect().top+scrollY-($('.rtstrip')?.offsetHeight||0)-10;scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}});
 /* ===== Hướng dẫn cho từng ô tiện ích (khung to): bấm ô nào thì ngay dưới dải hiện 1 dòng "tính năng này là gì, dùng để làm gì".
@@ -7576,6 +7659,8 @@ function rtGuide(st,r,L){let x=L.find(z=>rtMatch(z));
  /* Chưa lập nhóm: màn của tiện ích tự chuyển sang màn lập nhóm, nên giải thích và cho xem thử bản mẫu */
  const fb=['f','c','w'].includes(r)&&!!$('#main').querySelector('[data-frole],[data-fcreate],[data-clcreate],[data-conew]');const em=x[1];
  const need=fb?`<div class="need">ℹ️ ${t('rd_need',{x:t('rd_g_'+r)})}<div class="row"><button class="btn sm" data-rtdemo="${r}">${t('rd_demo')}</button></div></div>`:'';
+ /* Hai màn này đã có lời giải thích của riêng mình ở đầu trang */
+ if(['rt_jr','rt_uoc'].includes(x[2])&&['jr','uocmo'].includes(view))return;
  const g=document.createElement('div');g.className='rtguide';g.setAttribute('role','note');g.innerHTML=`<span>${em}</span><div><b>${esc(t(x[2]))}</b><p>${esc(t('rd_'+x[2]))}</p>${need}</div>`;st.after(g);
 }
 {const _s=rtStrip;rtStrip=function(){_s();const st=$('#main .rtstrip');if(!st)return;const r=ringOf(),rr=RT[r]?r:rtLast,L=RT[rr];if(!L)return;
@@ -7594,8 +7679,8 @@ window.ykWide=on=>{document.documentElement.classList.toggle('ykwide',!!on);rend
 /* Cầu nối cho mạng xã hội (mxh.js): bảng tin, đăng bài, hồ sơ, thông báo, tin nhắn */
 /* ===== Gọn tiện ích (đánh giá lần 6): mỗi vòng chỉ hiện 4-5 ô chính trên dải, các ô còn lại gom sau nút "＋ Thêm".
  Thế giới bỏ 3 màn còn dùng người dùng mẫu (Bản đồ nụ cười, Chuyền tay, Khoảnh khắc) cho tới khi đủ người thật.
- "Gửi tương lai" chỉ là ô chính ở Gia đình và Bản thân (trang chủ có thẻ riêng). */
-const RTF=JSON.parse(JSON.stringify(RT)),RT_CORE={f:['rt_fhome','rt_meal','rt_famcal','rt_famalb','rt_vcf','rt_ht'],c:['rt_clhome','rt_clancal','rt_clanxh','rt_vcc'],b:['rt_bfhome','rt_friends','rt_wish','rt_eat'],
+ "Gửi tương lai" chỉ là ô chính ở Bản thân (trang chủ có thẻ riêng); ở Gia đình ô này thành "Những ước mơ của gia đình" (uoc-mo.js, thư hẹn ngày mở vẫn vào được từ màn đó). */
+const RTF=JSON.parse(JSON.stringify(RT)),RT_CORE={f:['rt_nr','rt_tienf','rt_uoc','rt_meal','rt_fhome','rt_famcal','rt_famalb','rt_vcf'],/* thứ tự 3 ô đầu do người dùng chốt 28/12/2026 */c:['rt_clhome','rt_clancal','rt_clanxh','rt_vcc'],b:['rt_bfhome','rt_friends','rt_wish','rt_eat'],
  w:['rt_cohome','rt_wk','rt_cot','rt_lunch'],g:['rg_g','rt_ctt','rt_ctnew'],s:['rg_s','rt_pf','rt_me','rt_ht']},RT_HIDE=['tg_map','tg_chain','tg_day'],rtExp={};
 function rtPrep(){for(const k in RTF){const all=RTF[k].filter(x=>!RT_HIDE.includes(x[2])),core=RT_CORE[k]||[],a=String(arg??'').split('|')[0];
  const on=x=>x[3]&&x[3].split('|').includes(view)&&(!x[4]||x[4]===a);
@@ -7637,10 +7722,13 @@ Object.assign(I18N.en,{nv_h:'Home',nv_cn:'Give & get',nv_p:'My people',nv_p_s:'P
 ['vi','en'].forEach(k=>{I18N[k].qg_f=I18N[k].qg_f.filter((x,i)=>i!==2)});
 SCR.home=['MH-01','Trang chủ','Home'];SCR.nguoithan=['MH-95','Người thân · 4 vòng quan hệ','My people · 4 circles'];SCR.chonhan=['MH-96','Cho & nhận','Give & get'];SCR.hoi=['MH-97','Hỏi ý kiến','Ask for opinions'];SCR.sv=['MH-56','Khảo sát','Surveys'];SCR.me=['MH-19','Tài khoản','Account'];
 SCR_NOARG.push('nguoithan','chonhan','hoi');
+/* Những ước mơ của gia đình (uoc-mo.js) */
+SCR.uocmo=['MH-103','Những ước mơ của gia đình','Our family’s dreams'];Object.assign(RG_V,{uocmo:'f'});
+Object.assign(I18N.vi,{rt_uoc:'Những ước mơ của gia đình',rd_rt_uoc:'Gửi ước mơ cho bố, mẹ, ông, bà, từng người trong nhà. Ghi rõ ngày gửi và người gửi, cả nhà cùng xem.'});Object.assign(I18N.en,{rt_uoc:'Our family’s dreams',rd_rt_uoc:'Send a dream to Mum, Dad, Grandma or anyone in the family. Each one keeps its date and sender, and the whole family can see them.'});
 /* Tài chính (tien.js) */
-SCR.tien=['MH-99','Tài chính của bạn','Your money'];SCR.tiennha=['MH-100','Tài chính gia đình','Family money'];SCR_NOARG.push('tien','tiennha');Object.assign(RG_V,{tien:'s',tiennha:'f'});
-Object.assign(I18N.vi,{rt_tien:'Tài chính',rd_rt_tien:'Ghi nhanh thu chi, xem tháng này còn tiêu được bao nhiêu. Khoản riêng của bạn không tự hiện sang gia đình.',rt_tienf:'Tài chính',rd_rt_tienf:'Cả nhà ghi chung một sổ chi, cùng thấy hóa đơn nào đã trả, hóa đơn nào sắp đến hạn.'});Object.assign(I18N.en,{rt_tien:'Money',rd_rt_tien:'Track spending and see what is left this month. Your own entries never show up in the family book by themselves.',rt_tienf:'Money',rd_rt_tienf:'One shared book for the family, plus which bills are paid and which are due soon.'});
-RTF.s.splice(2,0,['data-go="tien"','💰','rt_tien','tien']);RTF.f.splice(2,0,['data-go="tiennha"','💰','rt_tienf','tiennha']);RT_CORE.s.splice(1,0,'rt_tien');RT_CORE.f.splice(1,0,'rt_tienf');
+SCR.tien=['MH-99','Tài chính của bạn','Your money'];SCR.tiennha=['MH-100','Chi tiêu gia đình','Family spending'];SCR_NOARG.push('tien','tiennha');Object.assign(RG_V,{tien:'s',tiennha:'f'});
+Object.assign(I18N.vi,{rt_tien:'Tài chính',rd_rt_tien:'Ghi nhanh thu chi, xem tháng này còn tiêu được bao nhiêu. Khoản riêng của bạn không tự hiện sang gia đình.',rt_tienf:'Chi tiêu gia đình',rd_rt_tienf:'Cả nhà ghi chung một sổ chi, cùng thấy hóa đơn nào đã trả, hóa đơn nào sắp đến hạn.'});Object.assign(I18N.en,{rt_tien:'Money',rd_rt_tien:'Track spending and see what is left this month. Your own entries never show up in the family book by themselves.',rt_tienf:'Family spending',rd_rt_tienf:'One shared book for the family, plus which bills are paid and which are due soon.'});
+RTF.s.splice(2,0,['data-go="tien"','💰','rt_tien','tien']);RTF.f.splice(2,0,['data-go="tiennha"','💰','rt_tienf','tiennha']);RT_CORE.s.splice(1,0,'rt_tien');
 /* Nhóm bạn, quỹ nhóm (quy.js) */
 SCR.nhomban=['MH-102','Nhóm bạn và quỹ nhóm','Friend groups and funds'];SCR_NOARG.push('nhomban');Object.assign(RG_V,{nhomban:'b'});
 Object.assign(I18N.vi,{rt_quy:'Quỹ nhóm',rd_rt_quy:'Mỗi nhóm bạn có chỗ chat và một cuốn sổ quỹ. Chi gì thì chụp bill, nói nội dung, cả nhóm thấy quỹ còn bao nhiêu.'});Object.assign(I18N.en,{rt_quy:'Group fund',rd_rt_quy:'Each friend group has a chat and a fund book. Take a photo of the bill, say what it was for, and everyone sees what is left.'});
@@ -7722,7 +7810,7 @@ const MLB={mealBad:(x,ing)=>{const hay=mlLow([x,...(ing.length?ing:mlDishIng(x))
   mlAvoids().forEach(a=>mlTerms(a.x).forEach(tm=>{const lt=mlLow(tm);if((ML_SYN[lt]||[]).concat([lt]).some(k=>mlHas(hay,k))&&!out.some(o=>o.w===a.w&&o.i===tm))out.push({w:a.w,i:tm})}));return out},
  mealAvoids:()=>mlAvoids().length,mealSet:(sl,x)=>mlSlot(sl,a=>a.some(y=>hhNorm(y)===hhNorm(x))?a:a.concat(x)),mealUnset:(sl,x)=>{const m=mlMenu();if(m&&m[sl])mlSlot(sl,a=>a.filter(y=>hhNorm(y)!==hhNorm(x)))},
  mealShop:(x,ing)=>{const F=HH(),have=F.shop.filter(s=>!s.done).map(s=>hhNorm(s.x));let n=0;ing.forEach(i=>{if(have.includes(hhNorm(i)))return;have.push(hhNorm(i));n++;hhPut('shop',{id:'sh'+uid(),x:i,for:x.slice(0,60),by:hhMe(),at:Date.now()+n})});return n}};
-window.YKC={...MLB,CLOUD,cBoot:ok=>cBoot(ok),FM:()=>FM(),JR:()=>JR(),fApply:o=>fApply(o),cP,save:()=>save(),fWatch:()=>fWatch(),render:()=>render(),pfName:()=>pfName(),fDay:()=>fDay(),cAdd:(p,d)=>cAdd(p,d),wrapFUp:f=>{const _u=fUp;fUp=f(_u)}};
+window.YKC={...MLB,famNeed,famSee,pfAv,jrfUp:(b,o)=>jrfUp(b,o),jrNew:()=>{const cx=jrCtx('f');if(!cx)return 0;jrWatch(cx);return jrNew(cx)},oldDreams:()=>DRA().filter(x=>drScOf(x)==='f').length,CLOUD,cBoot:ok=>cBoot(ok),FM:()=>FM(),JR:()=>JR(),fApply:o=>fApply(o),cP,save:()=>save(),fWatch:()=>fWatch(),render:()=>render(),pfName:()=>pfName(),fDay:()=>fDay(),cAdd:(p,d)=>cAdd(p,d),wrapFUp:f=>{const _u=fUp;fUp=f(_u)}};
 /* Người mới: chưa ghi gì trên máy (sức khỏe, việc tốt, ước mơ, nhóm nhà, họ, bạn, đồng nghiệp). Bản mẫu xem thử không tính.
  Thẻ "Hôm nay của bạn" ở trang chủ (cảm xúc, việc tốt có hn) cũng không tính, để người mới ghi xong vẫn còn phần hướng dẫn. */
 const ykNew=()=>{try{const s=S.self||{},F=S.fam||{},real=a=>(a||[]).some(x=>!x.demo);
@@ -7797,8 +7885,8 @@ const SHPU={'login':['PU-83','Tham gia Zoyume, đăng nhập','Join or log in'],
 'homnay':['PU-142','Hôm nay của bạn · Những ngày qua','Your day · Past days'],
 'tiensua':['PU-143','Tài chính · Sửa một khoản','Money · Edit an entry'],
 'tienmuc':['PU-144','Tài chính · Mức chi mỗi tháng','Money · Monthly limit'],
-'tienhd':['PU-145','Tài chính gia đình · Hóa đơn','Family money · Bill'],
-'tientra':['PU-146','Tài chính gia đình · Ghi đã trả','Family money · Mark paid'],
+'tienhd':['PU-145','Chi tiêu gia đình · Hóa đơn','Family spending · Bill'],
+'tientra':['PU-146','Chi tiêu gia đình · Ghi đã trả','Family spending · Mark paid'],
 'quy':['PU-150','Quỹ nhóm · Sổ quỹ','Group fund · Book'],
 'quychi':['PU-151','Quỹ nhóm · Ghi khoản chi','Group fund · Expense'],
 'quygop':['PU-152','Quỹ nhóm · Ghi tiền góp','Group fund · Money in'],
@@ -7818,6 +7906,6 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
 <script src="mon-an.js"></script><script src="noi-o.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
 <link rel="stylesheet" href="giao-dien.css"><script src="hom-nay.js"></script><link rel="stylesheet" href="tien.css"><script src="tien.js"></script><link rel="stylesheet" href="quy.css"><script src="quy.js"></script><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
-<link rel="stylesheet" href="nha-dau-nha.css"><script src="nha-dau-nha.js"></script><script src="nut-trong.js"></script>
+<link rel="stylesheet" href="nha-dau-nha.css"><script src="nha-dau-nha.js"></script><script src="uoc-mo.js"></script><script src="nut-trong.js"></script>
 </body>
 </html>
