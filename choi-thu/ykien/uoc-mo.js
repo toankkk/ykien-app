@@ -7,7 +7,7 @@
    Thư hẹn ngày mở viết trước đây (hop-thu.js) vẫn riêng tư giữa người gửi và người nhận, không đưa vào đây. */
 (function () {
   var Y = window.YK, K = window.YKC; if (!Y || !K) return;
-  var esc = Y.esc, D = [], fidD = '', draft = '', to = 'all', other = null, flt = '', lastArg = null, delQ = '', busy = false, asks = [], vid = null, sentId = '', when = '', opened = {}, asking = {};
+  var esc = Y.esc, D = [], fidD = '', draft = '', to = 'all', other = null, flt = '', lastArg = null, delQ = '', busy = false, asks = [], vid = null, sentId = '', when = '', opened = {}, asking = {}, got = 0;
   var EN = {
     'Những ước mơ của gia đình': 'Our family’s dreams', 'Bạn hãy gửi ước mơ của bạn đối với gia đình, với các thành viên gia đình…': 'Send your dreams for your family and for each person in it…',
     'Mong con 18 tuổi sẽ đỗ trường học con muốn…': 'I hope that at 18 you get into the school you want…', 'Mong ông sống trăm tuổi…': 'I hope Grandpa lives to be a hundred…',
@@ -15,6 +15,7 @@
     'Viết ước mơ của bạn': 'Write your dream', 'Mong…': 'I hope…', 'Gửi ước mơ': 'Send dream', 'Đang gửi…': 'Sending…', 'Đã gửi ước mơ ✨': 'Dream sent ✨', 'Viết ước mơ của bạn trước nhé': 'Write your dream first', 'Bạn ghi tên người nhận nhé': 'Please enter a name', 'Chưa gửi được: {x}': 'Could not send: {x}',
     'Chỉ người trong nhóm gia đình đọc được': 'Only people in your family group can read this', 'Ước mơ đã viết': 'Dreams written so far', 'Tất cả': 'All', 'Cho {x}': 'For {x}', 'Chưa có ước mơ nào. Bạn viết ước mơ đầu tiên nhé.': 'No dreams yet. Write the first one.', 'gửi': 'to', 'cho chính mình': 'to themselves', 'Viết ngày {x}': 'Written on {x}',
     'Xóa': 'Delete', 'Bấm lần nữa để xóa': 'Tap again to delete', 'Biết ngay khi có người gửi ước mơ cho bạn.': 'Know right away when someone sends you a dream.',
+    'Bản thân': 'Myself', 'bản thân': 'myself', 'Tạo ước mơ sẽ tặng Hạt vàng': 'Share a dream, get golden Seeds', 'Ước mơ đầu tiên mỗi ngày được tặng Hạt vàng': 'Your first dream each day earns golden Seeds', 'Bạn được tặng {n} Hạt vàng vì đã gửi ước mơ': 'You got {n} golden Seeds for sharing a dream',
     'Khi nào được đọc?': 'When can it be read?', 'Đọc ngay': 'Right away', 'Hẹn ngày mở': 'Open on a date', 'Ngày mở': 'Opening date', 'Bạn chọn ngày mở từ ngày mai trở đi nhé': 'Please choose a date from tomorrow on', 'Trước ngày mở, cả nhà chỉ thấy có một ước mơ đang chờ. Chỉ bạn đọc được nội dung.': 'Until that date your family only sees that a dream is waiting. Only you can read it.',
     'STT': 'No.', 'Ngày viết': 'Written on', 'Người viết': 'From', 'Người nhận': 'To', 'Nội dung': 'Dream', 'Thời gian mở': 'Opens', 'Mở ngày {x}': 'Opens on {x}', 'Đã mở {x}': 'Opened {x}', 'Vuốt ngang để xem đủ các cột, bấm vào một dòng để đọc hết.': 'Swipe sideways to see every column, tap a row to read it all.', 'Ước mơ này chưa tới ngày mở. Đến ngày đó cả nhà sẽ đọc được.': 'This dream is not open yet. Your family can read it on that date.', 'Một ước mơ': 'A dream',
     '🎥 Quay video lời chúc': '🎥 Record a video wish', 'Chọn video có sẵn': 'Choose a video', 'Video lời chúc, {n} giây': 'Video wish, {n} seconds', 'Video lời chúc': 'Video wish', 'Bỏ video': 'Remove video', 'Xem video': 'Watch video', 'Đang gửi video…': 'Sending video…',
@@ -52,7 +53,8 @@
   }
   /* Người nhận: người trong nhóm, tên đã ghi sẵn, tên từng được gửi; chưa đủ thì thêm Bố, Mẹ, Ông, Bà, Con */
   function people() {
-    var F = K.FM(), out = F.fid ? F.members.map(function (m) { return { k: m.id, id: m.id, n: m.n, me: m.id === meId() || m.id === 'me' }; }) : [];
+    var F = K.FM(), out = F.fid ? F.members.map(function (m) { return { k: m.id, id: m.id, n: m.n }; }) : [], mi = out.findIndex(function (p) { return p.id === meId() || p.id === 'me'; }), me = mi < 0 ? { n: '' } : out.splice(mi, 1)[0];
+    out.unshift({ k: 'me', id: meId() || 'me', n: me.n, me: true }); /* "Bản thân" luôn đứng đầu, kể cả khi chưa đăng nhập, chưa có nhóm */
     function add(n) { if (n && !out.some(function (p) { return p.n.toLowerCase() === n.toLowerCase(); })) out.push({ k: 'n~' + n, id: '', n: n }); }
     if (F.fid) (F.extra || []).forEach(add);
     D.forEach(function (d) { if (!d.to) add(d.toN); });
@@ -61,6 +63,8 @@
   }
   /* Ước mơ gửi cho tên chưa có tài khoản sẽ tự về đúng người khi người cùng tên vào nhóm */
   function of(p, d) { return d.to ? d.to === p.id : String(d.toN).toLowerCase() === p.n.toLowerCase(); }
+  function label(p) { return p.me ? L('Bản thân') : p.n; }
+  function toOf(d) { return d.to && d.to === d.by ? L('Bản thân') : nameOf(d.to, d.toN); }
   function nameOf(id, n) { if (id === 'all') return L('Cả nhà'); var m = K.FM().members.filter(function (x) { return x.id === id; })[0]; return m ? m.n : n || '?'; }
   function day(ms) { return new Date(ms).toLocaleDateString(Y.S.lang === 'vi' ? 'vi-VN' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
   /* Tới ngày mở mà máy chủ chưa kịp báo thì tự hỏi lại nội dung */
@@ -75,7 +79,7 @@
   function opens(d) { return !d.o ? L('Đọc ngay') : +d.o > Date.now() ? '🔒 ' + L('Mở ngày {x}', { x: day(+d.o) }) : L('Đã mở {x}', { x: day(+d.o) }); }
   function row(d0, i) {
     var d = fresh(d0), txt = d.lock ? '🔒 ' + L('Mở ngày {x}', { x: day(+d.o) }) : (d.v ? '🎥 ' : '') + (d.x || L('Video lời chúc'));
-    return '<tr data-um1="' + esc(d._id) + '"><td>' + (i + 1) + '</td><td>' + day(+d.at || 0) + '</td><td>' + esc(nameOf(d.by, d.n)) + '</td><td>' + esc(nameOf(d.to, d.toN)) + '</td><td><button class="um-t">' + esc(txt) + '</button></td><td>' + opens(d) + '</td></tr>';
+    return '<tr data-um1="' + esc(d._id) + '"><td>' + (i + 1) + '</td><td>' + day(+d.at || 0) + '</td><td>' + esc(nameOf(d.by, d.n)) + '</td><td>' + esc(toOf(d)) + '</td><td><button class="um-t">' + esc(txt) + '</button></td><td>' + opens(d) + '</td></tr>';
   }
   function table(l) {
     return '<p class="um-hint">' + L('Vuốt ngang để xem đủ các cột, bấm vào một dòng để đọc hết.') + '</p><div class="um-tb" tabindex="0" role="region" aria-label="' + L('Ước mơ đã viết') + '"><table><thead><tr>' + ['STT', 'Ngày viết', 'Người viết', 'Người nhận', 'Nội dung', 'Thời gian mở'].map(function (h) { return '<th scope="col">' + L(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + l.map(row).join('') + '</tbody></table></div>';
@@ -86,7 +90,7 @@
     var d = D.filter(function (x) { return x._id === id; })[0], keep = MXH.sheetId() === 'umone'; if (!d) return keep && MXH.close(); d = fresh(d);
     if (cur !== id) delQ = ''; cur = id;
     var from = nameOf(d.by, d.n);
-    MXH.sheet('<article class="um-d">' + K.pfAv(from, 1) + '<div><p class="um-h"><b>' + esc(from) + '</b> ' + (d.to && d.to === d.by ? L('cho chính mình') : L('gửi') + ' <b>' + esc(nameOf(d.to, d.toN)) + '</b>') + '</p>' + (d.lock ? '<p class="um-x">🔒 ' + L('Ước mơ này chưa tới ngày mở. Đến ngày đó cả nhà sẽ đọc được.') + '</p>' : '') + (d.x ? '<p class="um-x">' + esc(d.x) + '</p>' : '') +
+    MXH.sheet('<article class="um-d">' + K.pfAv(from, 1) + '<div><p class="um-h"><b>' + esc(from) + '</b> ' + L('gửi') + ' <b>' + esc(toOf(d)) + '</b>' + '</p>' + (d.lock ? '<p class="um-x">🔒 ' + L('Ước mơ này chưa tới ngày mở. Đến ngày đó cả nhà sẽ đọc được.') + '</p>' : '') + (d.x ? '<p class="um-x">' + esc(d.x) + '</p>' : '') +
       (d.v ? '<button class="um-v" data-umv="' + esc(d._id) + '" aria-label="' + L('Xem video') + '">' + pic(d.p) + '<i>▶</i><span>' + (+d.s ? L('Video lời chúc, {n} giây', { n: Math.round(+d.s) }) : L('Video lời chúc')) + '</span></button>' : '') + '<p class="um-h"><time>📅 ' + L('Viết ngày {x}', { x: day(+d.at || 0) }) + '</time>' + (d.o ? '<span>' + opens(d) + '</span>' : '') + '</p>' +
       (d.by === meId() ? '<p class="um-h um-ac"><button class="lnk" data-umsh="' + esc(d._id) + '">🔗 ' + L('Gửi link') + '</button><button class="lnk" data-umdel="' + esc(d._id) + '">' + L(delQ === d._id ? 'Bấm lần nữa để xóa' : 'Xóa') + '</button></p>' : '') + '</div></article>', { title: L('Một ước mơ'), id: 'umone', keep: keep });
   }
@@ -98,14 +102,14 @@
   function chip(attr, k, on, label) { return '<button ' + attr + '="' + esc(k) + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + !!on + '">' + esc(label) + '</button>'; }
   Y.V.uocmo = function () {
     var ok = ready(); if (ok) watch(K.FM().fid); else { D = []; asks = []; fidD = ''; }
-    if (Y.arg !== lastArg) { lastArg = Y.arg; flt = Y.arg || ''; }
+    if (Y.arg !== lastArg) { lastArg = Y.arg; flt = Y.arg && Y.arg === meId() ? 'me' : Y.arg || ''; }
     var P = people(), has = P.filter(function (p) { return D.some(function (d) { return of(p, d); }); }), f = has.filter(function (p) { return p.k === flt; })[0], l = f ? D.filter(function (d) { return of(f, d); }) : D;
     return '<h1 class="jrfam">✨ ' + L('Những ước mơ của gia đình') + '</h1><div class="jrnote"><b>' + L('Bạn hãy gửi ước mơ của bạn đối với gia đình, với các thành viên gia đình…') + '</b><br>' + L('Mong con 18 tuổi sẽ đỗ trường học con muốn…') + '<br>' + L('Mong ông sống trăm tuổi…') + '</div>' +
-      asks.map(askCard).join('') + '<div class="um-w"><p>' + L('Ước mơ này dành cho ai?') + '</p><div class="um-c">' + chip('data-umto', 'all', to === 'all', L('Cả nhà')) + P.map(function (p) { return chip('data-umto', p.k, to === p.k, p.n + (p.me ? ' (' + L('tôi') + ')' : '')); }).join('') + chip('data-umto', '+', to === '+', '＋ ' + L('Người khác')) + '</div>' +
+      asks.map(askCard).join('') + '<div class="um-w"><p>' + L('Ước mơ này dành cho ai?') + '</p><div class="um-c">' + chip('data-umto', 'all', to === 'all', L('Cả nhà')) + P.map(function (p) { return chip('data-umto', p.k, to === p.k, label(p)); }).join('') + chip('data-umto', '+', to === '+', '＋ ' + L('Người khác')) + '</div>' +
       (to === '+' ? '<input id="umn" maxlength="30" value="' + esc(other || '') + '" placeholder="' + esc(L('Tên người đó')) + '" aria-label="' + esc(L('Tên người đó')) + '">' : '') +
       '<label for="umx">' + L('Viết ước mơ của bạn') + '</label><textarea id="umx" rows="3" maxlength="500" placeholder="' + esc(L('Mong…')) + '">' + esc(draft) + '</textarea>' + (vid ? '<div class="um-p">' + pic(vid.p) + '<span>🎥 ' + (vid.s ? L('Video lời chúc, {n} giây', { n: Math.round(vid.s) }) : L('Video lời chúc')) + '</span><button class="lnk" data-umvx>' + L('Bỏ video') + '</button></div>' : '<div class="um-r"><button class="btn sec" data-umrec>' + L('🎥 Quay video lời chúc') + '</button><label class="lnk">' + L('Chọn video có sẵn') + '<input type="file" id="umf" accept="video/*"></label></div>') +
-      '<p>' + L('Khi nào được đọc?') + '</p><div class="um-c">' + chip('data-umw', '', !when, L('Đọc ngay')) + chip('data-umw', '1', !!when, '📅 ' + L('Hẹn ngày mở')) + '</div>' + (when ? '<input type="date" id="umd" min="' + morrow() + '" value="' + (when === '1' ? '' : esc(when)) + '" aria-label="' + L('Ngày mở') + '"><p class="um-l">' + L('Trước ngày mở, cả nhà chỉ thấy có một ước mơ đang chờ. Chỉ bạn đọc được nội dung.') + '</p>' : '') + '<button class="btn" data-umgo' + (busy ? ' disabled' : '') + '>' + L(busy ? (vid ? 'Đang gửi video…' : 'Đang gửi…') : 'Gửi ước mơ') + '</button><p class="um-l">🔒 ' + L('Chỉ người trong nhóm gia đình đọc được') + '</p></div>' +
-      '<h2>' + L('Ước mơ đã viết') + '</h2>' + (has.length ? '<div class="um-c">' + chip('data-umf', '', !f, L('Tất cả') + ' ' + D.length) + has.map(function (p) { return chip('data-umf', p.k, f === p, L('Cho {x}', { x: p.n }) + ' ' + D.filter(function (d) { return of(p, d); }).length); }).join('') + '</div>' : '') +
+      '<p>' + L('Khi nào được đọc?') + '</p><div class="um-c">' + chip('data-umw', '', !when, L('Đọc ngay')) + chip('data-umw', '1', !!when, '📅 ' + L('Hẹn ngày mở')) + '</div>' + (when ? '<input type="date" id="umd" min="' + morrow() + '" value="' + (when === '1' ? '' : esc(when)) + '" aria-label="' + L('Ngày mở') + '"><p class="um-l">' + L('Trước ngày mở, cả nhà chỉ thấy có một ước mơ đang chờ. Chỉ bạn đọc được nội dung.') + '</p>' : '') + '<button class="btn" data-umgo' + (busy ? ' disabled' : '') + '>' + L(busy ? (vid ? 'Đang gửi video…' : 'Đang gửi…') : 'Gửi ước mơ') + '</button>' + (hatLeft() ? '<p class="um-l um-hl">🌱 ' + L('Ước mơ đầu tiên mỗi ngày được tặng Hạt vàng') + '</p>' : '') + '<p class="um-l">🔒 ' + L('Chỉ người trong nhóm gia đình đọc được') + '</p></div>' +
+      '<h2>' + L('Ước mơ đã viết') + '</h2>' + (has.length ? '<div class="um-c">' + chip('data-umf', '', !f, L('Tất cả') + ' ' + D.length) + has.map(function (p) { return chip('data-umf', p.k, f === p, L('Cho {x}', { x: label(p) }) + ' ' + D.filter(function (d) { return of(p, d); }).length); }).join('') + '</div>' : '') +
       (l.length ? table(l) : '<p class="mut">' + L('Chưa có ước mơ nào. Bạn viết ước mơ đầu tiên nhé.') + '</p>') + (ok ? K.famSee() + (window.MXH && K.FM().members.length > 1 ? MXH.pushNote(L('Biết ngay khi có người gửi ước mơ cho bạn.')) : '') : '') +
       '<p class="um-f"><button class="lnk" data-ht="c:family">' + L('💌 Thư hẹn ngày mở (riêng tư)') + '</button>' + (K.oldDreams() ? '<button class="lnk" data-go="dream" data-arg="f">' + L('✨ Ước mơ chung ghi trước đây trên máy này') + '</button>' : '') + '</p>';
   };
@@ -124,11 +128,11 @@
     if (busy) return;
     var x = draft.trim(), nm = (other || '').trim(), p = to === '+' ? { id: '', n: nm } : people().filter(function (q) { return q.k === to; })[0], all = to === 'all' || !p;
     if (!x && !vid) { Y.toast(L('Viết ước mơ của bạn trước nhé')); return; }
-    if (!all && !p.n) { Y.toast(L('Bạn ghi tên người nhận nhé')); return; }
+    if (!all && !p.me && !p.n) { Y.toast(L('Bạn ghi tên người nhận nhé')); return; }
     var o = when ? new Date((when === '1' ? '' : when) + 'T00:00').getTime() : 0;
     if (when && !(o > Date.now())) { Y.toast(L('Bạn chọn ngày mở từ ngày mai trở đi nhé')); return; }
     if (to === '+') p = people().filter(function (q) { return q.n.toLowerCase() === nm.toLowerCase(); })[0] || p;
-    busy = true; Y.render();
+    busy = true; got = 0; Y.render();
     try {
       if (await K.famHome()) {
         var F = K.FM(); watch(F.fid);
@@ -138,8 +142,18 @@
       }
     } catch (er) { Y.toast(L('Chưa gửi được: {x}', { x: er.message || '?' })); }
     busy = false; if (Y.view === 'uocmo') Y.render();
-    if (sentId) { var si = sentId; sentId = ''; shareSheet(si, all ? L('cả nhà') : p.n); }
+    if (sentId) { var si = sentId; sentId = ''; shareSheet(si, all ? L('cả nhà') : p.me ? L('bản thân') : p.n, got); }
   });
+  /* ------------------------------------------------------------ tặng Hạt: ước mơ đầu tiên mỗi ngày, mức ở WISH_HAT (wallet.data.ts) */
+  function hatKey() { return (meId() || '') + ':' + new Date(Date.now() + 252e5).toISOString().slice(0, 10); } /* ngày theo giờ VN như máy chủ */
+  function hatLeft() { return localStorage.getItem('um-hat') !== hatKey(); }
+  addEventListener('ykhat', function (e) {
+    got = e.detail; localStorage.setItem('um-hat', hatKey());
+    if (got) try { MXH.topWin().nvdWallet(); } catch (x) {}
+  });
+  /* Ô Ước mơ ở tab Gia đình nhấp nháy vàng khi hôm nay còn Hạt để nhận (rtStrip trong index.html gọi) */
+  function glow(b) { if (Y.view === 'uocmo' || !hatLeft()) return; b.classList.add('um-glow'); b.insertAdjacentHTML('beforeend', '<em>' + L('Tạo ước mơ sẽ tặng Hạt vàng') + '</em>'); }
+
   /* ------------------------------------------------------------ video lời chúc */
   var MAX_S = 30, MAX_B = 5 * 1024 * 1024;
   async function api(path, opt) {
@@ -220,9 +234,9 @@
   }
 
   /* ------------------------------------------------------------ link gửi Zalo, Facebook, X */
-  async function shareSheet(id, toN) {
+  async function shareSheet(id, toN, hat) {
     var A = window.MXHAPI, M = window.MXH; if (!M || !A.token()) return;
-    var b = M.sheet('<div class="mx-note">🔒 ' + L('Người mở link không thấy nội dung. Ai muốn đọc phải xin vào nhóm gia đình, bạn đồng ý thì mới vào được.') + '</div><div class="mx-row"><button class="mx-btn" data-us="zalo" style="background:#0068ff" disabled>' + L('Zalo, tin nhắn') + '</button><button class="mx-btn" data-us="fb" style="background:#1877f2" disabled>Facebook</button><button class="mx-btn" data-us="x" style="background:#000;color:#fff" disabled>X</button></div>' +
+    var b = M.sheet((hat ? '<p class="um-got">🌱 ' + L('Bạn được tặng {n} Hạt vàng vì đã gửi ước mơ', { n: hat }) + '</p>' : '') + '<div class="mx-note">🔒 ' + L('Người mở link không thấy nội dung. Ai muốn đọc phải xin vào nhóm gia đình, bạn đồng ý thì mới vào được.') + '</div><div class="mx-row"><button class="mx-btn" data-us="zalo" style="background:#0068ff" disabled>' + L('Zalo, tin nhắn') + '</button><button class="mx-btn" data-us="fb" style="background:#1877f2" disabled>Facebook</button><button class="mx-btn" data-us="x" style="background:#000;color:#fff" disabled>X</button></div>' +
       '<button class="mx-btn ghost" data-us="link" style="width:100%" disabled>🔗 ' + L('Chép link') + '</button><p class="mx-center"><button class="mx-lnk" data-mxclose>' + L('Để sau') + '</button></p>', { title: L('Báo tin cho người thân'), id: 'umsh' });
     var F = K.FM(), k, text = L('{x} vừa gửi một ước mơ cho {y} trên Zoyume. Bạn mở xem nhé:', { x: F.me || (A.user() || {}).name || '', y: toN });
     try { k = (await A.post('/fam/wish/link', { fid: F.fid, id: id })).k; } catch (e) { if (M.sheetId() === 'umsh') b.innerHTML = '<p class="mx-mut">' + esc(e.message) + '</p>'; return; }
@@ -283,7 +297,7 @@
     var F = K.FM(), l = (await window.MXHAPI.get('/fam/mine')).list.filter(function (x) { return x.owner !== meId() && x.fid !== F.fid; });
     if (l.length && (!F.fid || F.members.length < 2)) return enter(l[l.length - 1].fid); if (window.MXH) MXH.close(); Y.go('uocmo');
   }
-  window.UOCMO = { link: link, joined: joined };
+  window.UOCMO = { glow: glow, link: link, joined: joined };
   window.addEventListener('ykfam', function (e) { if (localStorage.getItem(KEY) && (e.detail || {}).fid !== K.FM().fid) setTimeout(check, 500); });
   if (window.MXHAPI) MXHAPI.on(function () { if (MXHAPI.token() && localStorage.getItem(KEY)) setTimeout(openLink, 600); });
   setTimeout(function () {
@@ -297,7 +311,7 @@
     if ('umvx' in s) { vid = null; return Y.render(); }
     if (s.umv) return watchVideo(s.umv);
     if ('umin' in s) return joined().catch(function (x) { Y.toast(x.message); });
-    if (s.umsh) { var d = D.filter(function (x) { return x._id === s.umsh; })[0]; return d && shareSheet(d._id, d.to === 'all' ? L('cả nhà') : nameOf(d.to, d.toN)); }
+    if (s.umsh) { var d = D.filter(function (x) { return x._id === s.umsh; })[0]; return d && shareSheet(d._id, d.to === 'all' ? L('cả nhà') : d.to === d.by ? L('bản thân') : nameOf(d.to, d.toN)); }
     var who = s.umok || s.umno; b.disabled = true;
     try { await MXHAPI.post('/fam/wish/answer', { fid: K.FM().fid, user: who, ok: !!s.umok }); asks = asks.filter(function (a) { return a._id !== who; }); } catch (x) { Y.toast(x.message); }
     Y.render();
@@ -306,6 +320,8 @@
     '.um-c{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.um-c button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;min-height:42px;padding:6px 14px;font:inherit;font-size:15px;cursor:pointer}.um-c button.on{background:#c2255c;border-color:#c2255c;color:#fff}' +
     '.um-w{background:var(--bg2);border-radius:18px;padding:12px 14px;margin:10px 0 18px}.um-w p,.um-w label{font-weight:700;display:block;margin:0 0 6px}.um-w .um-l{font-weight:400;font-size:14px;color:var(--mut);text-align:center;margin:8px 0 0}.um-w input[type=date]{min-height:48px;-webkit-appearance:none;appearance:none}.um-w textarea,.um-w input{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;margin-bottom:10px}' +
     '.um-d{display:flex;gap:10px;padding:6px 0}.um-ac{border-top:1px solid var(--line);margin-top:10px!important;padding-top:6px}.um-ac .lnk{font-size:15px!important;min-height:44px;margin:0 16px 0 0!important}.um-hint{font-size:14px;color:var(--mut);margin:0 0 8px}.um-tb{overflow-x:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}.um-tb table{border-collapse:collapse;min-width:600px;width:100%;font-size:14px}.um-tb th,.um-tb td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:9px 7px;text-align:left;vertical-align:top;white-space:nowrap}.um-tb tr:last-child td{border-bottom:0}.um-tb th:last-child,.um-tb td:last-child{border-right:0}.um-tb th{background:var(--bg2);font-size:13px;white-space:normal}.um-tb td:first-child,.um-tb th:first-child{text-align:center;width:34px}.um-tb td:nth-child(5){white-space:normal;min-width:200px}.um-tb tbody tr{cursor:pointer}.um-t{all:unset;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.4}.um-t:focus-visible{outline:2px solid #c2255c}.um-d>div{flex:1;min-width:0}.um-h{margin:0;font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:0 5px}.um-h b{color:var(--ink)}.um-x{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.5}.um-d .lnk{font-size:13px;padding:0;margin-left:auto}.um-f{display:grid;gap:8px;justify-items:start;margin-top:18px}' +
+    '.rtstrip button.um-glow{width:128px;border-color:#e0a100;background:#fff3c4;color:#5c3d00;animation:umglow 1.6s ease-in-out infinite}.um-glow em{font-style:normal;font-size:12px;line-height:1.25;font-weight:800;background:#ffc933;color:#4a2f00;border-radius:9px;padding:4px 6px;margin-top:2px}@keyframes umglow{0%,100%{background:#fff3c4;box-shadow:0 0 0 0 rgba(255,193,7,0)}50%{background:#ffd95a;box-shadow:0 0 12px 3px rgba(255,193,7,.75)}}@media (prefers-reduced-motion:reduce){.rtstrip button.um-glow{animation:none;background:#ffe28a}}' +
+    '.um-got{background:#ffc933;color:#4a2f00;font-weight:800;border-radius:14px;padding:12px 14px;margin:0 0 10px;text-align:center}.um-w .um-hl{color:light-dark(#7a5200,#ffd766);font-weight:700}' +
     '.um-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:12px}.um-r .btn{width:auto;flex:1 1 200px}.um-w .um-r label{font-weight:600;margin:0;cursor:pointer;padding:10px 0;position:relative}.um-w .um-r input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}' +
     '.um-p{display:flex;align-items:center;gap:10px;margin-bottom:12px}.um-p img{width:64px;height:48px;object-fit:cover;border-radius:10px}.um-p span{flex:1;min-width:0}' +
     '.um-v{position:relative;display:block;width:200px;max-width:100%;border:0;border-radius:14px;overflow:hidden;background:#33131f;color:#fff;font:inherit;font-size:14px;padding:0;margin:6px 0;cursor:pointer;text-align:left}.um-v img{display:block;width:100%;height:140px;object-fit:cover}.um-v i{position:absolute;left:50%;top:70px;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;font-style:normal;font-size:20px}.um-v span{display:block;padding:7px 10px}.um-v i:first-child{position:static;transform:none;margin:14px auto 6px}' +

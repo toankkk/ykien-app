@@ -7670,7 +7670,7 @@ function rtGuide(st,r,L){let x=L.find(z=>rtMatch(z));
  const g=document.createElement('div');g.className='rtguide';g.setAttribute('role','note');g.innerHTML=`<span>${em}</span><div><b>${esc(t(x[2]))}</b><p>${esc(t('rd_'+x[2]))}</p>${need}</div>`;st.after(g);
 }
 {const _s=rtStrip;rtStrip=function(){_s();const st=$('#main .rtstrip');if(!st)return;const r=ringOf(),rr=RT[r]?r:rtLast,L=RT[rr];if(!L)return;
- [...st.querySelectorAll('button:not(.sc)')].forEach((b,i)=>{if(L[i])b.setAttribute('data-rtk',L[i][2])});rtGuide(st,rr,L)}}
+ [...st.querySelectorAll('button:not(.sc)')].forEach((b,i)=>{if(L[i])b.setAttribute('data-rtk',L[i][2]);if(L[i]&&L[i][2]==='rt_uoc'&&window.UOCMO)UOCMO.glow(b)});rtGuide(st,rr,L)}}
 document.addEventListener('click',e=>{const b=e.target.closest('.rtstrip button[data-rtk]');if(!b)return;const r=RT[ringOf()]?ringOf():rtLast;rtSel={r,k:b.dataset.rtk,t:Date.now()};const x=RT[r]&&RT[r].find(z=>z[2]===rtSel.k);if(x&&!x[3])setTimeout(()=>{const st=$('#main .rtstrip');if(st){$('#main .rtguide')?.remove();rtGuide(st,r,RT[r])}},30)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('.rtstrip button.sc');if(b)rtSel=null},true);
 /* Xem thử với bản mẫu: Họ hàng và Đồng nghiệp dùng bản mẫu có sẵn; Gia đình tạo nhanh một nhà mẫu trên máy */
