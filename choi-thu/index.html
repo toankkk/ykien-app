@@ -1593,7 +1593,7 @@ function svg(){return `<svg viewBox="-260 -260 520 520" aria-label="Các vòng q
 ${RINGS.map(g=>`<text x="0" y="${g.k==='ban'?10:-g.r+30}" text-anchor="middle" font-size="${g.k==='ban'?22:24}" font-weight="800" fill="#fff" style="pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:4px">${g.n}</text>`).join('')}</svg>`}
 // Khung bên phải là CHÍNH app Zoyume (bản đầy đủ từ GitHub toankkk/ykien-app), chạy trong khung; bấm vòng nào thì app mở đúng vòng đó.
 const YKSRC=INAPP?'../index.html':'ykien/index.html';
-const YKMAP={ban:'data-go="self"',nha:'data-fhome',ho:'data-clhome',ban2:'data-bfhome',dn:'data-cohome',tg:'data-go="chonhan"'};
+const YKMAP={ban:'data-go="self"',nha:'data-fhome',ho:'data-clhome',ban2:'data-bfhome',dn:'data-cohome',tg:'data-go="thegioi"'};
 const YKBACK={s:'ban',f:'nha',c:'ho',b:'ban2',w:'dn',g:'tg',cn:'tg'};
 const YKTEN={h:'Zoyume · Trang chủ',cn:'Zoyume · Cho & nhận',p:'Zoyume · Người thân',b:'Zoyume · Bạn bè & Đồng nghiệp',m:'Zoyume · Thêm'};
 function ykNav(fr,k){try{const w=fr.contentWindow,d=w.document;if(!d||!d.body||typeof w.go!=='function')return false;
