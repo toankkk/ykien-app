@@ -510,19 +510,22 @@
     fillRing(d, c);
   }
   async function fillRing(d, c) {
+    /* Gia đình: nhật ký và ước mơ của nhà thay cho "Bảng tin vòng này" và "Gửi tương lai" (người dùng chốt 28/12/2026) */
+    var K = window.YKC, home = '', nw = 0;
+    if (c === 'family' && K) { nw = K.jrNew(); home = '<button class="mx-btn sm" data-jrgo="f">💌 ' + esc(Y.t('jrf')) + badge(nw) + '</button><button class="mx-btn sm ghost" data-go="uocmo">✨ ' + esc(Y.t('rt_uoc')) + '</button>'; }
     var head = '<h3>' + CM[c].ic + ' ' + esc(L('Người thân thật trong vòng {x}', { x: cn(c) })) + '</h3>';
-    if (!A.token()) { d.innerHTML = head + '<p class="mx-mut mx-small">' + L('Đăng nhập để thấy người thân thật của bạn ở đây, thay cho bản mẫu.') + '</p><button class="mx-btn sm" data-mx="login">' + L('Tạo tài khoản / Đăng nhập') + '</button>'; return; }
+    if (!A.token()) { d.innerHTML = head + '<p class="mx-mut mx-small">' + L('Đăng nhập để thấy người thân thật của bạn ở đây, thay cho bản mẫu.') + '</p><button class="mx-btn sm" data-mx="login">' + L('Tạo tài khoản / Đăng nhập') + '</button>' + (home ? '<div class="mx-row">' + home + '</div>' : ''); return; }
     if (!links) {
       d.innerHTML = head + '<p class="mx-mut mx-small">' + L('Đang tải…') + '</p>';
       if (ringBusy) return; ringBusy = true;
-      try { await ensureLinks(); } catch (e) { ringBusy = false; d.innerHTML = head + '<p class="mx-mut mx-small">' + esc(e.message) + '</p>'; return; }
+      try { await ensureLinks(); } catch (e) { ringBusy = false; d.innerHTML = head + '<p class="mx-mut mx-small">' + esc(e.message) + '</p>' + (home ? '<div class="mx-row">' + home + '</div>' : ''); return; }
       ringBusy = false;
       if (!d.isConnected) return;
     }
     var ms = accepted().filter(function (m) { return m.circle === c || (c === 'clan' && m.circle === 'family'); });
     d.innerHTML = head + (ms.length ? '<div class="mx-strip">' + ms.map(function (m) { return '<button data-mxu="' + m.user.id + '">' + av(m.user, 48) + '<span class="n">' + esc(m.user.name) + '</span></button>'; }).join('') + '</div>'
       : '<p class="mx-mut mx-small">' + L('Chưa có ai trong vòng này. Mời người thân để thấy nhau ở đây.') + '</p>') +
-      '<div class="mx-row">' + (ms.length ? '<button class="mx-btn sm" data-mxringchat="' + c + '">' + L('💬 Nhóm chat vòng này') + '</button>' : '') + '<button class="mx-btn sm ghost" data-mxringfeed="' + c + '">' + L('📰 Bảng tin vòng này') + '</button><button class="mx-btn sm" data-mxmoi="' + c + '">' + L('🔗 Mời vào vòng') + '</button><button class="mx-btn sm ghost" data-ht="c:' + c + '">' + L('💌 Gửi tương lai') + '</button></div>';
+      '<div class="mx-row">' + home + (ms.length ? '<button class="mx-btn sm" data-mxringchat="' + c + '">' + L('💬 Nhóm chat vòng này') + '</button>' : '') + (home ? '' : '<button class="mx-btn sm ghost" data-mxringfeed="' + c + '">' + L('📰 Bảng tin vòng này') + '</button>') + '<button class="mx-btn sm" data-mxmoi="' + c + '">' + L('🔗 Mời vào vòng') + '</button>' + (home ? '' : '<button class="mx-btn sm ghost" data-ht="c:' + c + '">' + L('💌 Gửi tương lai') + '</button>') + '</div>';
   }
 
   /* ------------------------------------------------------------ bảng tin ở trang chủ */
@@ -902,7 +905,7 @@
   }
 
   /* ------------------------------------------------------------ thông báo */
-  var NIC = { refer: '🌱', reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧', capsule: '💌', peace: '☀️', give: '🎁', think: '💭', bill: '🧾' };
+  var NIC = { refer: '🌱', reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧', capsule: '💌', peace: '☀️', give: '🎁', think: '💭', bill: '🧾', jr: '💌', wm: '✨' };
   var NEN = { reaction: '{x} gửi cảm xúc cho bài của bạn', comment: '{x} bình luận bài của bạn', invite: '{x} muốn kết nối với bạn', accepted: '{x} đã kết nối với bạn', thanks: '{x} vừa gửi lời cảm ơn tới bạn', group: '{x} thêm bạn vào một nhóm chat', bill: 'Nhà mình có hóa đơn sắp đến hạn' };
   function nText(n) {
     if (lang() === 'vi') return n.text;
@@ -922,7 +925,7 @@
         : pushOk ? '<p class="mx-mut mx-small">' + L('🔔 Máy này đang bật thông báo.') + ' <button class="mx-lnk" id="mxPushT">' + L('Gửi thử') + '</button> · <button class="mx-lnk" id="mxPushX">' + L('Tắt') + '</button></p>'
         : '<p class="mx-mut mx-small">' + (isNative() ? L('Bản app Android này chưa bật thông báo. Bản cập nhật sau sẽ có.') : L('Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.')) + '</p>') +
         (list.length ? list.map(function (n) {
-          var go = n.type === 'think' ? 'data-sn="people"' : n.type === 'give' ? (n.postId ? 'data-cho="' + n.postId + '"' : '') : n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'bill' ? 'data-go="tiennha"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
+          var go = n.type === 'think' ? 'data-sn="people"' : n.type === 'give' ? (n.postId ? 'data-cho="' + n.postId + '"' : '') : n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'jr' ? 'data-jrgo="f"' : n.type === 'wm' ? 'data-go="uocmo" data-arg="' + esc(A.user().id) + '"' : n.type === 'bill' ? 'data-go="tiennha"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
           return '<button class="mx-nt' + (n.read ? '' : ' new') + '" ' + go + '>' + (n.actor ? av(n.actor, 38) : '') + '<span><span class="mx-ni">' + (NIC[n.type] || '🔔') + '</span> ' + esc(nText(n)) + '<small>' + ago(n.createdAt) + '</small></span></button>';
         }).join('') : '<p class="mx-mut">' + L('Chưa có thông báo nào.') + '</p>');
       var pb = $('#mxPush', b); if (pb) pb.onclick = function () { enablePush(pb); };
@@ -1013,6 +1016,8 @@
     if (id && p[0] === 'nguoi') return openThread(id);
     if (id && p[0] === 'bai') return openComments(id);
     if (id && p[0] === 'quy' && window.QUY) return window.QUY.open(id);
+    if (p[0] === 'nhatky') { close(); return Y.go('jr', 'f'); }
+    if (p[0] === 'uocmo') { close(); return Y.go('uocmo', A.user() ? A.user().id : null); }
     if (p[0] === 'hoadon') { close(); return Y.go('tiennha'); }
     if (/^msgs?$/.test(p[0])) return openMsgs();
     if (/^(people|capsule|suynghi)$/.test(p[0])) return open(p[0]);

@@ -8,7 +8,7 @@
   var A = window.MXHAPI, Y = window.YKC;
   if (!A || !Y) return;
   var CLOUD = Y.CLOUD, cBoot = Y.cBoot, FM = Y.FM, JR = Y.JR, fApply = Y.fApply, cP = Y.cP, save = Y.save, fWatch = Y.fWatch,
-    render = Y.render, pfName = Y.pfName, fDay = Y.fDay, cAdd = Y.cAdd;
+    render = Y.render, pfName = Y.pfName, fDay = Y.fDay, jrfUp = Y.jrfUp;
   /* Đang nối trực tiếp thì máy chủ tự báo khi nhà có thay đổi (sự kiện ykfam), chỉ hỏi lại thưa để phòng sót */
   function live() { return !!(window.MXH && window.MXH.live && window.MXH.live()); }
   var POLL = 20000, POLL_LIVE = 300000, LOCAL = new Error('local');
@@ -157,7 +157,7 @@
     var F = FM(), key = 'f:' + F.fid, J = JR(), loc = (J.p[key] || []).filter(function (p) { return p.mine && !p.demo; });
     await _fUp();
     if (F.cl !== 2 || !CLOUD.on) return;
-    loc.forEach(function (p) { var o = Object.assign({}, p); delete o.id; delete o.mine; cAdd('families/' + F.fid + '/jr', o); });
+    loc.forEach(function (p) { var o = Object.assign({}, p); delete o.id; delete o.mine; jrfUp('families/' + F.fid, o).catch(function (e) { console.warn('jr up', e); }); });
   }; });
 
   window.addEventListener('ykfam', function (e) { var fid = e.detail && e.detail.fid; if (fid && fams[fid]) { clearTimeout(fams[fid].t); fams[fid].t = setTimeout(function () { sync(fid); }, 200); } });
