@@ -36,7 +36,7 @@
     if (!c) { c = document.createElement('button'); c.id = 'ndn'; c.type = 'button'; c.innerHTML = html(); c.dataset.k = k; }
     row.append(c); load();
   }
-  function play() { var F = fam(), N = outer(); if (N) N.fromYk('nha', F ? F.fid : '', F ? F.name : ''); }
+  function play() { var F = fam(), N = outer(); if (N) N.fromYk('nha', F ? F.fid : '', F ? F.name : '', function () { if (window.CAY) window.CAY.done('nha'); }); }
   document.addEventListener('click', function (e) { if (e.target.closest('#ndn')) play(); });
   window.NDN = { on: function () { return !!outer(); }, play: play };
   new MutationObserver(put).observe(document.body, { childList: true, subtree: true });

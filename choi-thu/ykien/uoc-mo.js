@@ -142,7 +142,9 @@
       }
     } catch (er) { Y.toast(L('Chưa gửi được: {x}', { x: er.message || '?' })); }
     busy = false; if (Y.view === 'uocmo') Y.render();
-    if (sentId) { var si = sentId; sentId = ''; shareSheet(si, all ? L('cả nhà') : p.me ? L('bản thân') : p.n, got); }
+    if (sentId) { var si = sentId; sentId = ''; var whom = all ? L('cả nhà') : p.me ? L('bản thân') : p.n, open = function (hat) { shareSheet(si, whom, hat); };
+      /* Nhà đã có cây thì về màn cây xem bông hoa vừa nở, gửi link là nút ở đó (cay.js) */
+      if (!(window.CAY && CAY.done('wm', { hat: got, share: function () { open(0); } }))) open(got); }
   });
   /* ------------------------------------------------------------ tặng Hạt: ước mơ đầu tiên mỗi ngày, mức ở WISH_HAT (wallet.data.ts) */
   function hatKey() { return (meId() || '') + ':' + new Date(Date.now() + 252e5).toISOString().slice(0, 10); } /* ngày theo giờ VN như máy chủ */

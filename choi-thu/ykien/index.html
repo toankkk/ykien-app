@@ -3861,7 +3861,7 @@ async function jwPostF(cx,force){const w=jw,x=(w.x||'').trim();if(w.busy)return;
  const o={cat:w.cat||'nha',x:x.slice(0,2000),to:'',anon:0,n:String(cx.me||'?').slice(0,40),pics:w.pics.slice(0,JRF_PICS),...(w.priv&&cx.cloud?{priv:1}:{})};
  if(cx.cloud){w.msg=null;w.busy=1;jwDraw();try{await jrfUp(cx.cloud,o)}catch(e){w.busy=0;w.msg={c:'bad',h:esc(t('jrf_err',{x:e.message||'?'}))};if(jw===w&&$('#modal').classList.contains('on'))jwDraw();else toast(t('jrf_err',{x:e.message||'?'}));return}}
  else jrPosts(cx).unshift({...o,id:uid(),at:Date.now(),mine:1});
- JR().fcat='all';save();if(jw===w){jw=null;closeModal()}toast(t(o.priv?'jrf_ok_me':cx.cloud&&FM().members.length>1?'jrf_ok_n':'jrf_ok'));render()}
+ JR().fcat='all';save();if(jw===w){jw=null;closeModal()}toast(t(o.priv?'jrf_ok_me':cx.cloud&&FM().members.length>1?'jrf_ok_n':'jrf_ok'));if(!(cx.cloud&&window.CAY&&CAY.done('jr',{priv:!!o.priv})))render()}
 function jwDraw(){const cx=jrCtx(jw.a);if(!cx)return;if(cx.f)return jwDrawF(cx);const sug=jw.cat?t('jr_sug_'+jw.cat):[];
  modal(`<!--PU-41--><div class="jrw"><h2 style="margin-top:0">${t('jr_new')}</h2><div class="fmf"><label>${t('jr_w_cat')}</label>
  <div class="cats">${JRC.map(k=>`<button class="${jw.cat===k?'on':''}" data-jwcat="${k}">${t('jr_c_'+k)}</button>`).join('')}</div>
@@ -7911,7 +7911,7 @@ const SHPU={'login':['PU-83','Tham gia Zoyume, đăng nhập','Join or log in'],
 Object.values(SHPU).forEach(x=>{POP[x[0]]=[x[1],x[2]]});
 /* Chỉ in số, vì tên bảng đã nằm trên tiêu đề; bấm vào thì chép cả số và tên */
 function shTag(id){id=String(id||'');const x=SHPU[id]||SHPU[id.split(':')[0]];if(!x||S.ids===false)return '';const n=x[S.lang==='vi'?1:2];return `<button class="sid" data-sid="${esc(x[0]+' · '+n)}" title="${esc(t('sid_tip'))}">${x[0]}</button>`}
-window.YK={SF:()=>SF(),sfD:()=>sfD(),shTag,isNew:ykNew,V,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),render:()=>render(),get view(){return view},get arg(){return arg}};
+window.YK={SF:()=>SF(),sfD:()=>sfD(),shTag,isNew:ykNew,V,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),goBack:v=>{go.back=true;go(v)},render:()=>render(),get view(){return view},get arg(){return arg}};
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>
