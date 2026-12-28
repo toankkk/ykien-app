@@ -284,7 +284,7 @@
         if (old) { await A.patch('/give/' + old.id, body); toast(L('Đã lưu')); X.back(); return; }
         var r = await A.post('/give', body); delete drafts[key];
         if (d.area) localStorage.setItem('ag-loc', d.area);
-        openPosted(r);
+        if (toTree(side, r.hat ? r.hat.post : 0, function () { openPosted(r); })) wallet(); else openPosted(r);
       } catch (x) { err(x); X.busy(bt, false); }
     };
   }
@@ -307,6 +307,8 @@
     if (navigator.share) { try { await navigator.share({ title: 'Zoyume', text: text, url: url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(text + ' ' + url); toast(L('Đã chép link, bạn dán vào Zalo nhé')); } catch (e) { prompt(L('Chép link này'), url); }
   }
+  /* Cho đồ mở từ Cây Gia Đình thì đăng xong về lại cây, chia sẻ là nút ở đó (cay.js) */
+  function toTree(side, hat, share) { return !!(side === 'give' && window.CAY && window.CAY.done('give', { hat: hat, share: share })); }
   function openPosted(r) {
     var p = r.item, got = r.hat ? r.hat.post : 0; p.hat = r.hat; if (got) wallet();
     sheet('<div class="mx-center"><h2>' + L('💚 Đã đăng rồi!') + '</h2><p>' + L(p.side === 'give' ? 'Cảm ơn bạn. Tin cứ nằm đó tới khi có người cần tìm tới. Chia sẻ thì họ thấy nhanh hơn.' : 'Giờ chia sẻ để người có thể giúp nhìn thấy nhé.') + '</p>' + hatGot(got) + '</div>' + card(p) + shareBar(p) + (localStorage.getItem('mxh-push') !== '1' ? '<button class="mx-btn ghost cn-wide" data-mx="notifs">' + L('🔔 Bật thông báo để không lỡ') + '</button>' : '') +
@@ -438,7 +440,7 @@
       }
       go.disabled = false; localStorage.setItem('ag-loc', bulk.area);
       if (fail) { if (f.isConnected) rows(); return toast(L('Còn {n} món chưa đăng được, bạn bấm lại nhé', { n: L0.filter(function (x) { return !x.id; }).length }) + ': ' + fail.message); }
-      var id = bulk.batch; bulk = null; if (f.isConnected) openBatch(id, true, true, hat);
+      var id = bulk.batch; bulk = null; if (toTree('give', hat ? hat.post : 0, function () { openBatch(id, false, true, hat); })) wallet(); else if (f.isConnected) openBatch(id, true, true, hat);
     };
   }
   async function openBatch(id, keep, fresh, hat) {
