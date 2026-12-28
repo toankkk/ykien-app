@@ -22,6 +22,7 @@ const NGU = (() => {
   return w.NGU;
 })();
 const EN = {
+  'Nhà bạn có dám đấu với nhà mình không?': 'Can your family beat mine?',
   'Mình vẽ, bạn đoán nhé?': 'I draw, you guess?', 'Câu này qua tay bạn sẽ thành gì?': 'What will you turn this into?', 'Vào đội mình, giải mật mã nhé?': 'Join my team and crack the code?', 'Bạn tìm ra kẻ giả mạo không?': 'Can you spot the impostor?',
   'Làm một ván caro với mình nhé?': 'Five in a row, one round with me?', 'Làm một ván cờ tướng với mình nhé?': 'A game of Chinese chess with me?', 'Làm một ván cờ vua với mình nhé?': 'A game of chess with me?',
   'Bạn trả lời đúng được mấy câu?': 'How many can you get right?', 'Chơi ngay, miễn phí': 'Play now, free', 'Cho đi là còn&nbsp;mãi': 'What you give lives&nbsp;on',
