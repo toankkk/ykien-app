@@ -590,7 +590,7 @@ const ICON={home:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',quick:'<path d="M13
 function renderNav(){const top={home:'home',survey:'home',res:'home',rent:'home',ritem:'home',rnew:'home',rmine:'home',quick:'quick',qnew:'quick',shop:'quick',shopres:'quick',poll:'quick',guest:'quick',qask:'quick',qa:'quick',qguest:'quick',create:'create',friends:'friends',group:'friends',quiz:'friends',ask:'friends',gguest:'friends',picker:'friends',rewards:'me',me:'me'}[view];
  $('#nav').innerHTML=['home','quick','create','friends','me'].map(k=>`<button data-go="${k==='create'?'create':k}" class="${k==='create'?'plus ':''}${top===k?'on':''}"><svg viewBox="0 0 24 24" fill="${k==='create'?'none':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">${ICON[k]}</svg>${t('nav_'+k)}</button>`).join('');
  $('#hdr').innerHTML=`<span style="display:flex;gap:6px"><select class="chip" id="citySel" aria-label="${esc(t('city_lbl'))}">${CITIES.map(c=>`<option value="${c.id}" ${c.id===S.user.city?'selected':''}>${esc(c.n)}</option>`).join('')}</select><button class="chip y" data-go="rewards">${num(S.user.points)} ${t('pts')}</button><select class="chip" id="langSel" aria-label="Language">${Object.keys(LOCALE).map(k=>`<option value="${k}" ${k===S.lang?'selected':''}>${k.toUpperCase()}</option>`).join('')}</select></span>`;
- document.documentElement.lang=S.lang}
+ if(S.lang==="vi"||NGU.code()==="en")document.documentElement.lang=S.lang/* thứ tiếng khác: ngon-ngu.js đã đặt */}
 
 /* ===== Màn hình ===== */
 const V={};
