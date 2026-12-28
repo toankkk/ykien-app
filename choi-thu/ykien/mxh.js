@@ -17,6 +17,7 @@
 
   /* ------------------------------------------------------------ tiếng Anh cho phần mạng xã hội */
   var EN = {
+    'Bật Wi-Fi hoặc 4G, đứng gần cửa sổ hơn một chút.': 'Turn on Wi-Fi or mobile data and move closer to a window.', 'Bấm Thử lại.': 'Tap Try again.', 'Bạn đang mở Zoyume bên trong Facebook hoặc Zalo, nơi này thường không cho dùng vị trí.': 'You opened Zoyume inside another app, which usually blocks location.', 'Bấm dấu ba chấm ở góc, chọn mở bằng Safari hoặc Chrome.': 'Tap the three dots in the corner and open it in Safari or Chrome.', 'Mở Cài đặt của máy, chọn Ứng dụng, chọn Zoyume.': 'Open Settings, Apps, Zoyume.', 'Chọn Quyền, chọn Vị trí, bấm Cho phép khi dùng ứng dụng.': 'Choose Permissions, Location, Allow only while using the app.', 'Quay lại đây, bấm Thử lại.': 'Come back here and tap Try again.', 'Mở Cài đặt, chọn Quyền riêng tư & Bảo mật, chọn Dịch vụ định vị. Gạt cho bật.': 'Open Settings, Privacy & Security, Location Services, and turn it on.', 'Kéo xuống trong danh sách ngay đó, chọn Trang web Safari, bấm Khi dùng ứng dụng.': 'Scroll down the list, choose Safari Websites, then While Using the App.', 'Quay lại đây, tải lại trang, bấm nút vị trí rồi chọn Cho phép.': 'Come back, reload the page, tap the location button and choose Allow.', 'Vẫn chưa được: Cài đặt, Ứng dụng, Safari, Vị trí, chọn Hỏi.': 'Still blocked: Settings, Apps, Safari, Location, choose Ask.', 'Bấm biểu tượng bên trái địa chỉ trang web, mở phần Quyền.': 'Tap the icon to the left of the web address and open Permissions.', 'Bật Vị trí cho trang này. Trên điện thoại, nhớ bật cả Vị trí của máy.': 'Turn on Location for this site. On a phone, turn on the device location too.', 'Chưa tìm thấy vị trí của bạn': 'We could not find your location', 'Trình duyệt này không có định vị': 'This browser has no location', 'Máy đang chặn vị trí': 'Location is blocked', 'Máy đã cho phép, nhưng chưa bắt được vị trí.': 'Location is allowed, but your device has not found it yet.', 'Zoyume chưa được phép xem vị trí. Bật lại như sau:': 'Zoyume is not allowed to use your location. To turn it on:', 'Không bật cũng được: bạn chọn tỉnh, thành trong danh sách.': 'You can skip this and choose your place from the list.', 'Tôi tự chọn': 'I will choose myself',
     'Chỉ mình tôi': 'Only me', 'Gia đình': 'Family', 'Họ hàng': 'Relatives', 'Bạn thân': 'Close friends', 'Đồng nghiệp': 'Colleagues', 'Thế giới': 'World',
     'Nhật ký riêng, không ai thấy': 'Private diary, nobody else sees it', 'Người trong nhà': 'People at home', 'Cả họ, gia đình cũng thấy': 'Whole clan, family sees it too',
     'Những người bạn thân': 'Your close friends', 'Người cùng chỗ làm': 'People at work', 'Ai dùng Zoyume cũng thấy': 'Everyone on Zoyume sees it',
@@ -438,7 +439,7 @@
     if (d.type === 'message' || d.type === 'group') { if (!here && !d.quiet) { counts.m++; paintBadges(); } }
     else if (d.type === 'notif' && d.kind !== 'accepted' && d.kind !== 'invite') { counts.n++; paintBadges(); }
     else if (d.type !== 'peace') { clearTimeout(liveT); liveT = setTimeout(refreshMe, 300); }
-    if (d.kind === 'refer') try { topWin().nvdWallet(); } catch (e) {} /* Hạt vừa được cộng ở máy chủ */
+    if (d.kind === 'refer' || d.kind === 'hat') try { topWin().nvdWallet(); } catch (e) {} /* Hạt vừa được cộng ở máy chủ */
     if (d.kind === 'call' && d.room) showRing(d);
     if (d.type === 'peace') loadPeace(true);
     if (here) loadChatSoon();
@@ -902,7 +903,7 @@
   }
 
   /* ------------------------------------------------------------ thông báo */
-  var NIC = { refer: '🌱', reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧', capsule: '💌', peace: '☀️', give: '🎁', think: '💭', bill: '🧾' };
+  var NIC = { refer: '🌱', hat: '🌱', reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧', capsule: '💌', peace: '☀️', give: '🎁', think: '💭', bill: '🧾' };
   var NEN = { reaction: '{x} gửi cảm xúc cho bài của bạn', comment: '{x} bình luận bài của bạn', invite: '{x} muốn kết nối với bạn', accepted: '{x} đã kết nối với bạn', thanks: '{x} vừa gửi lời cảm ơn tới bạn', group: '{x} thêm bạn vào một nhóm chat', bill: 'Nhà mình có hóa đơn sắp đến hạn' };
   function nText(n) {
     if (lang() === 'vi') return n.text;
@@ -922,7 +923,7 @@
         : pushOk ? '<p class="mx-mut mx-small">' + L('🔔 Máy này đang bật thông báo.') + ' <button class="mx-lnk" id="mxPushT">' + L('Gửi thử') + '</button> · <button class="mx-lnk" id="mxPushX">' + L('Tắt') + '</button></p>'
         : '<p class="mx-mut mx-small">' + (isNative() ? L('Bản app Android này chưa bật thông báo. Bản cập nhật sau sẽ có.') : L('Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.')) + '</p>') +
         (list.length ? list.map(function (n) {
-          var go = n.type === 'think' ? 'data-sn="people"' : n.type === 'give' ? (n.postId ? 'data-cho="' + n.postId + '"' : '') : n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'bill' ? 'data-go="tiennha"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
+          var go = n.type === 'think' ? 'data-sn="people"' : n.type === 'give' || n.type === 'hat' ? (n.postId ? 'data-cho="' + n.postId + '"' : '') : n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'bill' ? 'data-go="tiennha"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
           return '<button class="mx-nt' + (n.read ? '' : ' new') + '" ' + go + '>' + (n.actor ? av(n.actor, 38) : '') + '<span><span class="mx-ni">' + (NIC[n.type] || '🔔') + '</span> ' + esc(nText(n)) + '<small>' + ago(n.createdAt) + '</small></span></button>';
         }).join('') : '<p class="mx-mut">' + L('Chưa có thông báo nào.') + '</p>');
       var pb = $('#mxPush', b); if (pb) pb.onclick = function () { enablePush(pb); };
@@ -937,6 +938,35 @@
   }
   function b64u(s) { var p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
   /* App Android (APK): WebView không có Web Push, dùng plugin PushNotifications (Firebase) của trang ngoài. */
+  /* ------------------------------------------------------------ vị trí: dùng chung cho mọi nút "Dùng vị trí" */
+  /* ok(tọa độ); fail() khi không lấy được; quiet: không hiện gì khi hỏng (lúc app tự hỏi, không phải người dùng bấm) */
+  function geo(ok, fail, quiet) {
+    var g = navigator.geolocation;
+    function no(e) { if (fail) fail(); if (!quiet) geoHelp(e && e.code === 1 ? 'deny' : g ? 'lost' : 'none', function () { geo(ok, fail); }); }
+    if (!g) return no();
+    g.getCurrentPosition(ok, function (e) {
+      if (e.code === 1 || quiet) return no(e);
+      /* Được phép mà chưa định vị kịp (trong nhà, vừa bật máy): thử thêm một lần, chờ lâu hơn, nhận cả vị trí của ngày hôm nay */
+      g.getCurrentPosition(ok, no, { enableHighAccuracy: true, timeout: 20000, maximumAge: 864e5 });
+    }, { timeout: 10000, maximumAge: 36e5 });
+  }
+  function geoHelp(why, again) {
+    var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+    var inApp = /FBAN|FBAV|Zalo|Instagram|Line\//i.test(ua), steps;
+    if (why === 'lost') steps = ['Bật Wi-Fi hoặc 4G, đứng gần cửa sổ hơn một chút.', 'Bấm Thử lại.'];
+    else if (inApp) steps = ['Bạn đang mở Zoyume bên trong Facebook hoặc Zalo, nơi này thường không cho dùng vị trí.', 'Bấm dấu ba chấm ở góc, chọn mở bằng Safari hoặc Chrome.'];
+    else if (isNative()) steps = ['Mở Cài đặt của máy, chọn Ứng dụng, chọn Zoyume.', 'Chọn Quyền, chọn Vị trí, bấm Cho phép khi dùng ứng dụng.', 'Quay lại đây, bấm Thử lại.'];
+    else if (ios) steps = ['Mở Cài đặt, chọn Quyền riêng tư & Bảo mật, chọn Dịch vụ định vị. Gạt cho bật.', 'Kéo xuống trong danh sách ngay đó, chọn Trang web Safari, bấm Khi dùng ứng dụng.', 'Quay lại đây, tải lại trang, bấm nút vị trí rồi chọn Cho phép.', 'Vẫn chưa được: Cài đặt, Ứng dụng, Safari, Vị trí, chọn Hỏi.'];
+    else steps = ['Bấm biểu tượng bên trái địa chỉ trang web, mở phần Quyền.', 'Bật Vị trí cho trang này. Trên điện thoại, nhớ bật cả Vị trí của máy.', 'Quay lại đây, bấm Thử lại.'];
+    var old = $('#mxGeo'); if (old) old.remove();
+    var o = document.createElement('div'); o.id = 'mxGeo'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'mxGeoT');
+    o.innerHTML = '<div class="mx-geo">' + Y.shTag('vitri') + '<h2 id="mxGeoT">📍 ' + L(why === 'lost' ? 'Chưa tìm thấy vị trí của bạn' : why === 'none' ? 'Trình duyệt này không có định vị' : 'Máy đang chặn vị trí') + '</h2>' +
+      (why === 'none' ? '' : '<p>' + L(why === 'lost' ? 'Máy đã cho phép, nhưng chưa bắt được vị trí.' : 'Zoyume chưa được phép xem vị trí. Bật lại như sau:') + '</p><ol>' + steps.map(function (s) { return '<li>' + L(s) + '</li>'; }).join('') + '</ol>') +
+      '<p class="mx-mut">' + L('Không bật cũng được: bạn chọn tỉnh, thành trong danh sách.') + '</p><div class="mx-row">' + (why === 'none' ? '' : '<button class="mx-btn" data-g="1">' + L('Thử lại') + '</button>') + '<button class="mx-btn ghost" data-g="0">' + L('Tôi tự chọn') + '</button></div></div>';
+    document.body.appendChild(o);
+    o.onclick = function (e) { var b = e.target.closest('[data-g]'); if (!b && e.target !== o) return; o.remove(); if (b && b.dataset.g === '1') again(); };
+    $('[data-g]', o).focus();
+  }
   function isNative() { try { var C = topWin().Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform()); } catch (e) { return false; } }
   function nativePush() {
     try { var C = topWin().Capacitor; return isNative() && C.isPluginAvailable && C.isPluginAvailable('PushNotifications') ? C.Plugins.PushNotifications : null; } catch (e) { return null; }
@@ -1723,7 +1753,7 @@
   }
   /* Khung Zoyume thu nhỏ hoặc cất đi khi vào game: tắt cuộc gọi, đóng cửa sổ đang mở */
   function rest() { endCall(); close(); }
-  window.MXH = { rest: rest, pushNote: pushNote, backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, shortOf: shortOf, live: liveOn,
+  window.MXH = { geo: geo, rest: rest, pushNote: pushNote, backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, shortOf: shortOf, live: liveOn,
     addPeople: addPeople, accepted: accepted, ensureLinks: ensureLinks, memberChecks: memberChecks, publicUrl: publicUrl, outUrl: outUrl, topWin: topWin,
     reloadChat: function () { return chat && sheetId() === chat.id ? chat.reload(true) : null; }, chatMsgs: function () { return chat ? Object.keys(chat.msgs).map(function (k) { return chat.msgs[k]; }) : []; }, refresh: function () { refreshMe(); rerenderFeed(true); } };
 
