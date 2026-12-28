@@ -144,13 +144,16 @@
   async function restore() {
     try {
       var F = FM(); if (F.fid) return;
-      var r = await A.get('/fam/mine'), x = (r.list || [])[0]; if (!x || FM().fid) return;
+      var r = await A.get('/fam/mine'), l = r.list || [], x = l.filter(function (y) { return y.owner !== CLOUD.uid; })[0] || l[0]; /* ưu tiên nhóm được người nhà mời vào hơn nhóm tự lập */
+      if (!x || FM().fid) return;
       var me = await SRV.get('families/' + x.fid + '/mem/' + CLOUD.uid);
       Object.assign(F, { fid: x.fid, role: me && me.role === 'parent' ? 'parent' : 'child', me: (me && me.n) || pfName() || '',
         members: [], log: [], cl: 2, auto: true, since: fDay() });
       fApply(cP(x.d && x.d.j)); save(); fWatch(); render();
     } catch (e) { console.warn('fam restore', e); }
   }
+
+  Y.famRestore = restore;
 
   /* Nhật ký yêu thương viết khi chưa lên máy chủ: đưa lên khi nhóm vừa lên máy chủ */
   Y.wrapFUp(function (_fUp) { return async function () {
