@@ -7583,10 +7583,10 @@ const RT={f:[['data-go="uocmo"','✨','rt_uoc','uocmo'],['data-fhome','🏡','rt
  /* Bạn bè & Đồng nghiệp: mục trùng (nhóm, ăn gì, lời chúc, ước mơ, gửi tương lai) chỉ giữ một */
  b:[['data-go="banbe"','💛','rt_bw','banbe'],['data-go="angi"','🍜','rt_eat','angi'],['data-bfhome','💞','rt_bfhome','bf|bfp'],['data-cohome','👔','rt_cohome','co'],['data-go="wk"','📋','rt_wk','wk|wkm'],['data-go="cot"','🎂','rt_cot','cot'],
   ['data-go="wish" data-arg="b"','✍️','rt_wish','wish'],['data-go="dream" data-arg="b"','✨','rt_dream','dream'],['data-ht="c:friends"','💌','rt_ht',''],['data-go="picker"','🎡','rt_pick','picker'],['data-qkopen','⚡','rt_qk',''],['data-go="friends"','💬','rt_friends','friends|group|quiz']],
- g:[['data-ht="c:world"','💌','rt_ht',''],['data-go="dream" data-arg="g"','🌏','rg_g','dream','g'],['data-go="tgmap"','🌍','tg_map','tgmap'],['data-go="tgchain"','🤝','tg_chain','tgchain'],['data-go="tgday"','🌅','tg_day','tgday'],['data-go="ctt" data-arg="explore"','🎨','rt_ctt','ctt|ctme'],['data-go="ctnew"','✍️','rt_ctnew','ctnew'],['data-go="sv"','📝','rt_sv','sv']],
+ g:[['data-ht="c:world"','💌','rt_ht',''],['data-go="thegioi"','🌏','rg_g','thegioi'],['data-go="dream" data-arg="g"','✨','cn_dream','dream','g'],['data-go="tgmap"','🌍','tg_map','tgmap'],['data-go="tgchain"','🤝','tg_chain','tgchain'],['data-go="tgday"','🌅','tg_day','tgday'],['data-go="ctt" data-arg="explore"','🎨','rt_ctt','ctt|ctme'],['data-go="ctnew"','✍️','rt_ctnew','ctnew'],['data-go="sv"','📝','rt_sv','sv']],
  s:[['data-ht="c:self"','💌','rt_ht',''],['data-go="self"','🌱','rg_s','self'],['data-go="pf"','🪪','rt_pf','pf'],['data-go="me"','🙂','rt_me','me']]};
 let rtLast=null;
-function rtStrip(){if(!document.documentElement.classList.contains('ykwide')||view==='banbe')return;let r=ringOf();/* màn chung của Bạn bè & Đồng nghiệp đã bày đủ ô */
+function rtStrip(){if(!document.documentElement.classList.contains('ykwide')||view==='banbe'||view==='thegioi')return;let r=ringOf();/* màn chung của Bạn bè & Đồng nghiệp đã bày đủ ô */
  /* Tiện ích dùng chung (Cuối tuần đi đâu, Tài khoản, Khảo sát…) mở từ dải: giữ dải của vòng vừa ở */
  if(RT[r])rtLast=r;else if(rtLast&&RT[rtLast].some(x=>x[3]&&x[3].split('|').includes(view)))r=rtLast;const L=RT[r];const m=$('#main');if(!L||!m||m.querySelector('.rtstrip'))return;
  const a=String(arg??'').split('|')[0];
@@ -7634,7 +7634,7 @@ Object.assign(I18N.vi,{rd_rt_fhome:'Mỗi sáng bố mẹ bấm 1 nút "Bố m�
  rd_rt_friends:'Nhóm chat với bạn bè, câu hỏi mỗi ngày và thử thách nhỏ làm cùng nhau.',
  rd_rt_cohome:'Nhóm đồng nghiệp của bạn: mời vào bằng link, xem thành viên và mở các tiện ích của nhóm.',
  rd_rt_wk:'Bảng việc, hôm nay làm gì, lịch họp, tài liệu, nghỉ phép và chấm công cho cả nhóm.',
- rd_rt_cot:'Góp quà sinh nhật, nhờ đổi ca, gửi lời cảm ơn, ký thiệp chung.',rd_rt_bw:'Mọi tiện ích với bạn bè và đồng nghiệp.',
+ rd_rt_cot:'Góp quà sinh nhật, nhờ đổi ca, gửi lời cảm ơn, ký thiệp chung.',rd_rt_bw:'Mọi tiện ích với bạn bè và đồng nghiệp.',rd_cn_dream:'Viết ước mơ lớn cho cộng đồng và việc nhỏ góp phần.',
  rd_rt_lunch:'Gợi ý món trưa theo vùng và thời tiết, cả nhóm bấm chọn, hết cảnh "ăn gì cũng được".',
  rd_rt_qk:'Hỏi nhanh cả nhóm một câu (ăn gì, họp lúc nào...), mọi người bấm chọn, có kết quả ngay.',
  rd_rg_g:'Trang chính của vòng Thế giới: lan truyền điều tích cực với người khắp nơi và xem ước mơ chung của mọi người.',
@@ -7659,7 +7659,7 @@ Object.assign(I18N.en,{rd_rt_fhome:'Each morning parents tap one "We are fine" b
  rd_rt_clantet:'Which relatives to visit first at Tết, with wish ideas.',rd_rt_clanvc:'Weddings, longevity parties, funerals: invite and collect replies.',rd_rt_vcc:'Online clan meetings by video.',rd_rt_clanmy:'Your clans, record keepers and edit history.',
  rd_rt_bfhome:'Your friend map with birthdays and interests. Closeness is private.',rd_rt_eat:'Quick poll to pick a place to eat.',rd_rt_pick:'A spinner to decide where to go, what to eat, who pays.',rd_rt_rent:'Rent trip gear from people nearby or rent out yours.',
  rd_rt_friends:'Group chats, daily questions and small challenges.',rd_rt_cohome:'Your team: invite by link, see members and team tools.',rd_rt_wk:'Task board, today’s plan, meetings, docs, leave and timesheets.',
- rd_rt_cot:'Birthday gifts, shift swaps, thank-yous and group cards.',rd_rt_bw:'Everything you do with friends and co-workers.',rd_rt_lunch:'Spin to choose the team lunch spot.',rd_rt_qk:'Ask the team a quick question and see results instantly.',
+ rd_rt_cot:'Birthday gifts, shift swaps, thank-yous and group cards.',rd_rt_bw:'Everything you do with friends and co-workers.',rd_cn_dream:'Write a big dream for the community and the small steps.',rd_rt_lunch:'Spin to choose the team lunch spot.',rd_rt_qk:'Ask the team a quick question and see results instantly.',
  rd_rg_g:'The World circle home: spread good things and see shared dreams.',rd_tg_map:'Send a smile a day and it lights up on the globe.',rd_tg_chain:'Do a good deed and pass it to 3 people; watch it travel.',rd_tg_day:'Capture a moment where you live; it joins "A day of the world".',
  rd_rt_ctt:'Read posts by topic: cooking, study, parenting, green living...',rd_rt_ctnew:'Share your tips or recipes in the right topic.',rd_rt_sv:'Answer surveys to earn points for rewards.',
  rd_rg_s:'Check in, track health, mood, gratitude and your own dreams. Private to you.',rd_rt_pf:'Your profile: birthday, interests, dreams.',rd_rt_me:'Points, wallet, history and settings.',rd_sc:'Jump to this part of the Myself page.',
@@ -7694,7 +7694,7 @@ window.ykWide=on=>{document.documentElement.classList.toggle('ykwide',!!on);rend
 /* ===== Gọn tiện ích (đánh giá lần 6): mỗi vòng chỉ hiện 4-5 ô chính trên dải, các ô còn lại gom sau nút "＋ Thêm".
  Thế giới bỏ 3 màn còn dùng người dùng mẫu (Bản đồ nụ cười, Chuyền tay, Khoảnh khắc) cho tới khi đủ người thật.
  "Gửi tương lai" chỉ là ô chính ở Bản thân (trang chủ có thẻ riêng); ở Gia đình ô này thành "Những ước mơ của gia đình" (uoc-mo.js, thư hẹn ngày mở vẫn vào được từ màn đó). */
-const RTF=JSON.parse(JSON.stringify(RT)),RT_CORE={f:['rt_nr','rt_tienf','rt_uoc','rt_meal','rt_fhome','rt_famcal','rt_famalb','rt_vcf'],/* thứ tự 3 ô đầu do người dùng chốt 28/12/2026 */c:['rt_clhome','rt_clancal','rt_clanxh','rt_vcc'],b:['rt_bw','rt_eat','rt_bfhome','rt_wk'],g:['rg_g','rt_ctt','rt_ctnew'],s:['rg_s','rt_pf','rt_me','rt_ht']},RT_HIDE=['tg_map','tg_chain','tg_day'],rtExp={};
+const RTF=JSON.parse(JSON.stringify(RT)),RT_CORE={f:['rt_nr','rt_tienf','rt_uoc','rt_meal','rt_fhome','rt_famcal','rt_famalb','rt_vcf'],/* thứ tự 3 ô đầu do người dùng chốt 28/12/2026 */c:['rt_clhome','rt_clancal','rt_clanxh','rt_vcc'],b:['rt_bw','rt_eat','rt_bfhome','rt_wk'],g:['rg_g','cn_dream','rt_ctt','rt_ctnew'],s:['rg_s','rt_pf','rt_me','rt_ht']},RT_HIDE=['tg_map','tg_chain','tg_day'],rtExp={};
 function rtPrep(){for(const k in RTF){const all=RTF[k].filter(x=>!RT_HIDE.includes(x[2])),core=RT_CORE[k]||[],a=String(arg??'').split('|')[0];
  const on=x=>x[3]&&x[3].split('|').includes(view)&&(!x[4]||x[4]===a);
  const main=core.map(c=>all.find(x=>x[2]===c)).filter(Boolean),rest=all.filter(x=>!core.includes(x[2]));
@@ -7733,9 +7733,10 @@ Object.assign(I18N.en,{nv_h:'Home',nv_cn:'Give & get',nv_p:'My people',nv_p_s:'P
  mo_me_s:'Name, city, my posts, settings',mo_sv:'Surveys',sv_t:'Surveys',rt_sv:'Surveys',rd_rt_sv:'Answer surveys to help shops and brands.',rd_rt_me:'Name, city, my posts and account settings.',
  wd_shared:'🌏 Shared anonymously',wd_shared_n:'🌏 Shared with my name',wd_named_more:'Others chose to stay anonymous',tg_chain_inb:'Do a good deed, then pass it to 3 people',mo_fr_s:'Question of the day, group chats',tg_map_c:'Send a smile and it lights up on the globe',tg_city_s:'Smiles in {x}',tg_day_ws:'From sunrise to night, east to west.'});
 ['vi','en'].forEach(k=>{I18N[k].qg_f=I18N[k].qg_f.filter((x,i)=>i!==2)});
-SCR.home=['MH-01','Trang chủ','Home'];SCR.nguoithan=['MH-95','Người thân · 3 vòng quan hệ','My people · 3 circles'];SCR.chonhan=['MH-96','Cho & nhận','Give & get'];SCR.hoi=['MH-97','Hỏi ý kiến','Ask for opinions'];SCR.sv=['MH-56','Khảo sát','Surveys'];SCR.me=['MH-19','Tài khoản','Account'];
+SCR.home=['MH-01','Trang chủ','Home'];SCR.nguoithan=['MH-95','Người thân · 4 vòng quan hệ','My people · 4 circles'];SCR.chonhan=['MH-96','Cho & nhận','Give & get'];SCR.hoi=['MH-97','Hỏi ý kiến','Ask for opinions'];SCR.sv=['MH-56','Khảo sát','Surveys'];SCR.me=['MH-19','Tài khoản','Account'];
 SCR_NOARG.push('nguoithan','chonhan','hoi');
 SCR.banbe=['MH-108','Bạn bè & Đồng nghiệp','Friends & Co-workers'];SCR_NOARG.push('banbe');Object.assign(RG_V,{banbe:'b'});
+SCR.thegioi=['MH-109','Thế giới rộng lớn','The wide world'];SCR_NOARG.push('thegioi');Object.assign(RG_V,{thegioi:'g'});
 /* Những ước mơ của gia đình (uoc-mo.js) */
 SCR.uocmo=['MH-103','Những ước mơ của gia đình','Our family’s dreams'];Object.assign(RG_V,{uocmo:'f'});
 Object.assign(I18N.vi,{rt_uoc:'Những ước mơ của gia đình',rd_rt_uoc:'Gửi ước mơ cho bố, mẹ, ông, bà, từng người trong nhà. Ghi rõ ngày gửi và người gửi, cả nhà cùng xem.'});Object.assign(I18N.en,{rt_uoc:'Our family’s dreams',rd_rt_uoc:'Send a dream to Mum, Dad, Grandma or anyone in the family. Each one keeps its date and sender, and the whole family can see them.'});
@@ -7760,7 +7761,7 @@ RTF.b.splice(1,0,['data-go="nhomban"','👥','rt_quy','nhomban']);RT_CORE.b.spli
 document.head.insertAdjacentHTML('beforeend',`<style>
 nav{grid-template-columns:repeat(5,minmax(0,1fr))}nav button{font-size:12.5px;letter-spacing:0}
 :root[data-ring=cn]{--co:#2f7a4a;--co2:light-dark(#e6f3ea,#1d3125)}
-.rsw{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:6px;margin:-4px 0 12px}.rsw button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;min-height:54px;padding:5px 2px;font-family:inherit;font-weight:700;font-size:12.5px;line-height:1.15;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.rsw{display:grid;grid-template-columns:1fr 1fr 1.25fr 1.1fr;gap:6px;margin:-4px 0 12px}.rsw button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;min-height:54px;padding:5px 2px;font-family:inherit;font-weight:700;font-size:12.5px;line-height:1.15;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .rsw button span{font-size:19px;line-height:1}.rsw button.on{background:color-mix(in srgb,var(--rc) 14%,var(--bg));border-color:var(--rc);color:light-dark(var(--rc),#fff)}.rsw~.rband,html.tvm .rsw{display:none!important}
 .smp{background:#fff4cf;color:#5a4200;border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:14px;line-height:1.4}
 .durs label span{display:none}
@@ -7775,6 +7776,9 @@ html.ykwide body.hasad #mxFab{bottom:76px}@media (orientation:portrait){html.ykw
 /* Hai nút nổi: gọn trên điện thoại, tránh khi đang gõ chữ, và cuối trang luôn chừa chỗ để nội dung cuộn lên khỏi nút */
 body:has(#main :is(input:not([type=checkbox],[type=radio]),textarea,select):focus) #mxFab{display:none}
 @media (max-width:699px) and (orientation:portrait){#adbar{bottom:calc(71px + env(safe-area-inset-bottom))}html body #mxFab button{min-height:44px;font-size:14px;padding:0 14px}.app{padding-bottom:calc(144px + env(safe-area-inset-bottom))}body.hasad .app{padding-bottom:calc(208px + env(safe-area-inset-bottom))}}
+/* Hai nút nổi "Tôi muốn cho", "Tôi cần" chỉ ở Trang chủ và Cho & nhận; Người thân, Bản thân, Thêm không có (người dùng chốt 29/12/2026) */
+html:is([data-nav=p],[data-nav=s],[data-nav=m]) body #mxFab{display:none}
+@media (max-width:699px) and (orientation:portrait){html:is([data-nav=p],[data-nav=s],[data-nav=m]) .app{padding-bottom:calc(88px + env(safe-area-inset-bottom))}html:is([data-nav=p],[data-nav=s],[data-nav=m]) body.hasad .app{padding-bottom:calc(152px + env(safe-area-inset-bottom))}}
 @media (min-width:700px) and (orientation:portrait){html.ykwide body #mxFab{left:auto;right:24px;transform:none;bottom:24px}html.ykwide body.hasad #mxFab{bottom:76px}}
 @media (max-width:380px){nav button{font-size:11px;white-space:nowrap;letter-spacing:-.4px}}
 </style>`);
@@ -7789,7 +7793,7 @@ for(const k in DUR)DUR[k]=0;for(const k in AUD)AUD[k]=0;
  V.me=()=>cut(cut(_m(),'<div class="box"><div class="mut">','<button class="qkhero"'),'<h2>'+t('pts_hist')+'</h2>','<h2>🏷')}
 /* Nhóm chat: bỏ điểm danh lấy điểm và bảng xếp hạng mẫu (app không xếp hạng) */
 {const _f=V.friends;V.friends=()=>{let h=_f();const a=h.indexOf('<div class="box"'),b=h.indexOf('<div class="ai">',a);if(a>=0&&b>a)h=h.slice(0,a)+h.slice(b);const c=h.lastIndexOf('<h2>'+t('lb_t'));return c<0?h:h.slice(0,c)}}
-rgGo.g='data-go="chonhan"';{const _s=rgSvg;rgSvg=()=>_s().replace('data-go="dream" data-arg="g"',rgGo.g)}
+rgGo.g='data-go="thegioi"';{const _s=rgSvg;rgSvg=()=>_s().replace('data-go="dream" data-arg="g"',rgGo.g)}
 V.rewards=()=>V.me();
 /* Số tự sinh ở Thế giới: chỉ còn chủ đề ước mơ, không đếm người */
 wdPanel=()=>{const mine=[...new Set(wdMine().map(x=>x.wd))],row=k=>`<div class="wdrow"><span><b>${esc(wdN(k))}</b>${mine.includes(k)?`<small>💚 ${t('wd_you')}</small>`:''}<button class="lnk" style="font-size:13.5px" data-go="wdh" data-arg="${k}">💡 ${t('wh_t')}</button></span></div>`;
@@ -7798,8 +7802,8 @@ wdPanel=()=>{const mine=[...new Set(wdMine().map(x=>x.wd))],row=k=>`<div class="
 {const _m=V.tgmap;V.tgmap=()=>_m().replace(/<div class="tgcnt">[\s\S]*?<\/div>/,()=>`<p class="mut" style="text-align:center">${t('tg_drag')}</p>`)}
 /* Ba màn mới */
 V.nguoithan=()=>{const F=FM(),cl=CLS().list,cc=cl.find(x=>x.id===CLS().cur)||cl[0],B=BF().list,T=CO().teams;
- const sub={f:F.fid?(F.name||t('fm_home_def')):t('rg_f_s0'),c:cc?t('rg_c_s',{x:cc.name,n:cc.ps.length}):t('rg_c_s0'),b:[B.length&&t('rg_b_s',{n:B.length}),T.length&&t('rg_w_s',{n:T.length,x:T.map(x=>x.name).join(', ')})].filter(Boolean).join(' · ')||t('rg_bw_s0')};
- return `<h1>👥 ${t('nv_p')}</h1><p class="mut">${t('nv_p_s')}</p><div class="rgcards">${['f','c','b'].map(k=>`<button class="rgcard${k==='b'?' wide':''}" ${rgGo[k]} style="--rc:${RG[k].c}"><span class="ic">${RG[k].ic}</span>${k==='b'?'<span>':''}<b>${t(rgKey(k))}</b><small>${esc(sub[k])}</small>${k==='b'?'</span>':''}</button>`).join('')}<button class="rgcard wide" data-mx="people" style="--rc:#5b3df5"><span class="ic">👥</span><span><b>${t('nv_people')}</b><small>${t('nv_people_s')}</small></span></button></div>
+ const sub={f:F.fid?(F.name||t('fm_home_def')):t('rg_f_s0'),c:cc?t('rg_c_s',{x:cc.name,n:cc.ps.length}):t('rg_c_s0'),b:[B.length&&t('rg_b_s',{n:B.length}),T.length&&t('rg_w_s',{n:T.length,x:T.map(x=>x.name).join(', ')})].filter(Boolean).join(' · ')||t('rg_bw_s0'),g:t('rg_g_s2')};
+ return `<h1>👥 ${t('nv_p')}</h1><p class="mut">${t('nv_p_s')}</p><div class="rgcards">${['f','c','b','g'].map(k=>`<button class="rgcard" ${rgGo[k]} style="--rc:${RG[k].c}"><span class="ic">${RG[k].ic}</span><b>${t(rgKey(k))}</b><small>${esc(sub[k])}</small></button>`).join('')}<button class="rgcard wide" data-mx="people" style="--rc:#5b3df5"><span class="ic">👥</span><span><b>${t('nv_people')}</b><small>${t('nv_people_s')}</small></span></button></div>
  <h2>${t('rg_rings')}</h2><p class="mut" style="margin-top:-4px">${t('rg_rings_s')}</p>${rgSvg()}`};
 /* Bạn bè & Đồng nghiệp (MH-108): gộp hai vòng, mục trùng chỉ còn một ô; dưới nút là sinh nhật và việc sắp tới của cả hai */
 V.banbe=()=>{const td=rgToday().filter(x=>x.r==='b'||x.r==='w').slice(0,4);
@@ -7808,15 +7812,18 @@ V.banbe=()=>{const td=rgToday().filter(x=>x.r==='b'||x.r==='w').slice(0,4);
  <h2>${t('bw_g1')}</h2><div class="motiles">${gpTile('data-go="nhomban"','👥','rt_quy','#e6f1ee','bw_quy_s')}${gpTile('data-go="angi"','🍜','rt_eat','#fde8d7','bw_eat_s')}${gpTile('data-go="wish" data-arg="b"','✍️','rt_wish','#fbe4ea','bw_wish_s')}${gpTile('data-go="dream" data-arg="b"','✨','rt_dream','#fff2cc','bw_dream_s')}${gpTile('data-ht="c:friends"','💌','rt_ht','#fde8d7','bw_ht_s')}${gpTile('data-go="picker"','🎡','rt_pick','#e6f1ee','bw_pick_s')}${gpTile('data-qkopen','⚡','rt_qk','#fff2cc','bw_qk_s')}${gpTile('data-go="friends"','💬','rt_friends','#e5edf7','bw_fr_s')}</div>
  <h2>${t('bw_g2')}</h2><div class="motiles">${gpTile('data-bfhome','💞','rt_bfhome','#fbe4ea','bw_bf_s')}</div>
  <h2>${t('bw_g3')}</h2><div class="motiles">${gpTile('data-cohome','👔','rt_cohome','#e5edf7','bw_co_s')}${gpTile('data-go="wk"','📋','rt_wk','#e6f1ee','bw_wk_s')}${gpTile('data-go="cot" data-arg="fund"','🎂','co_t_fund','#fff2cc')}${gpTile('data-go="cot" data-arg="swap"','🔁','co_t_swap','#e6f1ee')}${gpTile('data-go="cot" data-arg="kudo"','👏','co_t_kudo','#fde8d7')}${gpTile('data-go="cot" data-arg="card"','💌','co_t_card','#fbe4ea')}</div>`};
-Object.assign(I18N.vi,{rg_bw:'Bạn bè & Đồng nghiệp',rg_bw_s0:'Chat, quỹ nhóm, rủ ăn, lời chúc, việc chung',bw_s:'Bạn bè và đồng nghiệp ở chung một chỗ.',bw_g1:'Cùng nhau',bw_g2:'Bạn thân',bw_g3:'Công việc',
+Object.assign(I18N.vi,{rg_bw:'Bạn bè & Đồng nghiệp',rg_g_s2:'Trái đất, việc tốt, ước mơ chung',rg_bw_s0:'Chat, quỹ nhóm, rủ ăn, lời chúc, việc chung',bw_s:'Bạn bè và đồng nghiệp ở chung một chỗ.',bw_g1:'Cùng nhau',bw_g2:'Bạn thân',bw_g3:'Công việc',
  bw_quy_s:'Chat, sổ quỹ, chụp bill',bw_eat_s:'Cả nhóm cùng chọn món, chọn quán',bw_wish_s:'Sinh nhật, ngày lễ, Tết',bw_dream_s:'Ước mơ chung và cho từng người',bw_ht_s:'Viết thư, hẹn ngày mở',bw_pick_s:'Quay một cái là xong',bw_qk_s:'Một câu, mọi người bấm chọn',bw_fr_s:'Trả lời vui cùng nhóm',bw_bf_s:'Nhớ sinh nhật, nhắc hỏi thăm',bw_co_s:'Mời vào bằng link, xem thành viên',bw_wk_s:'Bảng việc, họp, nghỉ phép, chấm công'});
-Object.assign(I18N.en,{rg_bw:'Friends & Co-workers',rg_bw_s0:'Chat, group fund, eating out, wishes, work',bw_s:'Friends and co-workers in one place.',bw_g1:'Together',bw_g2:'Close friends',bw_g3:'Work',
+Object.assign(I18N.en,{rg_bw:'Friends & Co-workers',rg_g_s2:'The Earth, good deeds, shared dreams',rg_bw_s0:'Chat, group fund, eating out, wishes, work',bw_s:'Friends and co-workers in one place.',bw_g1:'Together',bw_g2:'Close friends',bw_g3:'Work',
  bw_quy_s:'Chat, fund book, bill photos',bw_eat_s:'Pick a dish or a place together',bw_wish_s:'Birthdays, holidays, New Year',bw_dream_s:'Shared dreams and one for each person',bw_ht_s:'Write now, choose when it opens',bw_pick_s:'One spin and it is settled',bw_qk_s:'One question, everyone taps',bw_fr_s:'Answer for fun with your group',bw_bf_s:'Birthdays and reminders to say hi',bw_co_s:'Invite by link, see members',bw_wk_s:'Tasks, meetings, leave, timesheets'});
 const gpTile=(go,ic,k,c,s)=>`<button class="motile" ${go}><span class="ic" style="background:${c}">${ic}</span><b>${t(k)}</b><small>${t(s||k+'_s')}</small></button>`;
 /* Khối hai nút to và dải món đang cho do cho-nhan.js thêm vào đầu màn này */
-V.chonhan=()=>`<div class="motiles">${gpTile('data-cn-mine','📋','cn_mine','#e6f1ee')}${gpTile('data-cn-bulk','🧹','cn_bulk','#fff2cc')}</div>
- ${tgEntry().replace(/<h2>[\s\S]*?<\/p>/,()=>`<h2>✨ ${t('cn_world')}</h2><p class="mut" style="margin-top:0">${t('cn_world_s')}</p>`)}
+const worldPart=()=>`${tgEntry().replace(/<h2>[\s\S]*?<\/p>/,()=>`<h2>✨ ${t('cn_world')}</h2><p class="mut" style="margin-top:0">${t('cn_world_s')}</p>`)}
  <div class="motiles">${gpTile('data-go="dream" data-arg="g"','🌏','cn_dream','#e5edf7')}${gpTile('data-go="ctt" data-arg="explore"','🎨','cn_ctt','#fbe4ea')}${gpTile('data-ht="c:world"','💌','cn_fut','#fde8d7')}</div>`;
+V.chonhan=()=>`<div class="motiles">${gpTile('data-cn-mine','📋','cn_mine','#e6f1ee')}${gpTile('data-cn-bulk','🧹','cn_bulk','#fff2cc')}</div>
+ ${worldPart()}`;
+/* Thế giới rộng lớn (MH-109): mở từ ô ở Người thân (người dùng yêu cầu 29/12/2026), cùng nội dung với nửa dưới của Cho & nhận */
+V.thegioi=()=>`<h1>🌏 ${t('rg_g')}</h1>${worldPart()}`;
 /* Nền sáng / nền tối (nen.js) */
 const nenBox=()=>{const g=NEN.get();return `<div class="nenc"><b>${t('nen_t')}</b><span role="group" aria-label="${t('nen_t')}">${[['sang','☀️'],['toi','🌙']].map(([k,i])=>`<button data-nen="${k}" class="${g===k?'on':''}" aria-pressed="${g===k}">${i} ${t('nen_'+k)}</button>`).join('')}</span></div>${lgBox()}`};
 /* Ngôn ngữ (ngon-ngu.js): bấm là đổi cả app */
@@ -7826,14 +7833,14 @@ V.hoi=()=>`<h1>❓ ${t('ho_t')}</h1><div class="motiles">${gpTile('data-qkopen',
 /* Thanh dưới */
 const NV={h:['data-go="home"','#4a3b32','nv_h','<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'],cn:['data-go="chonhan"','#2f7a4a','nv_cn','<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>'],s:['data-go="self"',RG.s.c,'rg_s',RG_ICON.s]/* ngay sau Cho & nhận: người dùng chốt 29/12/2026 */,p:['data-go="nguoithan"','#b23a2c','nv_p',RG_ICON.b],m:['data-go="more"',RG.m.c,'nav_more',RG_ICON.m]};
 const NVI={h:'home',cn:'gift',p:'people',s:'self',m:'more'}; /* mục đang mở dùng icon màu (icon.js) */
-const navOf=()=>{const r=ringOf();return view==='nguoithan'||['f','c','b'].includes(r)?'p':r==='g'||['chonhan','ctt','ctme','ctnew','rent','ritem','rnew','rmine'].includes(view)?'cn':r==='s'||r==='m'?r:'h'};
-{const _n=renderNav;renderNav=function(){_n();const on=navOf();if(view==='nguoithan')document.documentElement.dataset.ring='p';if(view==='chonhan')document.documentElement.dataset.ring='cn';
+const navOf=()=>{const r=ringOf();return view==='nguoithan'||view==='thegioi'||['f','c','b'].includes(r)?'p':r==='g'||['chonhan','ctt','ctme','ctnew','rent','ritem','rnew','rmine'].includes(view)?'cn':r==='s'||r==='m'?r:'h'};
+{const _n=renderNav;renderNav=function(){_n();const on=navOf();document.documentElement.dataset.nav=on;if(view==='nguoithan')document.documentElement.dataset.ring='p';if(view==='chonhan')document.documentElement.dataset.ring='cn';
  $('#nav').innerHTML=Object.keys(NV).map(k=>`<button ${NV[k][0]} class="${k===on?'on':''}" style="--rc:${NV[k][1]}" ${k===on?'aria-current="page"':''}>${k===on&&window.YKICON?YKICON(NVI[k],28):`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NV[k][3]}</svg>`}${t(NV[k][2])}</button>`).join('');
  document.querySelectorAll('#hdr .chip.y,#hdr>span>[data-go="home"],#hdr>span>[data-go="self"]').forEach(x=>x.remove())}}
 /* Đầu mỗi vòng: chuyển nhanh giữa 4 vòng; màn còn dữ liệu mẫu thì nói rõ */
 const SAMPLE=['ask','quiz','tpar','sv','survey','res','quick','poll','qa','rent','ritem','tgmap','tgchain','tgday','wdh','ctt','friends','group'];
 {const _r=render;render=function(){_r();const m=$('#main'),r=ringOf();if(!m)return;
- if(['f','c','b'].includes(r))m.insertAdjacentHTML('afterbegin',`<div class="rsw" role="navigation" aria-label="${esc(t('nv_p'))}">${['f','c','b'].map(k=>`<button ${rgGo[k]} class="${k===r?'on':''}" style="--rc:${RG[k].c}" ${k===r?'aria-current="page"':''}><span>${RG[k].ic}</span>${t(rgKey(k))}</button>`).join('')}</div>`);
+ if(['f','c','b'].includes(r)||view==='thegioi')m.insertAdjacentHTML('afterbegin',`<div class="rsw" role="navigation" aria-label="${esc(t('nv_p'))}">${['f','c','b','g'].map(k=>`<button ${rgGo[k]} class="${k===r?'on':''}" style="--rc:${RG[k].c}" ${k===r?'aria-current="page"':''}><span>${RG[k].ic}</span>${t(rgKey(k))}</button>`).join('')}</div>`);
  if(SAMPLE.includes(view)){const h1=m.querySelector('h1'),h=h1&&h1.closest('.hero')||h1;if(h)h.insertAdjacentHTML(h===h1?'afterend':'beforebegin',`<p class="smp" role="note">${t('sample')}</p>`)}
  $('#fab')?.classList.remove('on'); /* Hỏi nhanh đã nằm trong Hỏi ý kiến, nút nổi này từng đè lên Tôi cần */
  if(S.user.wallet<1e8)S.user.wallet=1e9}}
