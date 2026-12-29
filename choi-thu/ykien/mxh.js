@@ -115,8 +115,8 @@
     'Hôm nay': 'Today', 'Sinh nhật {x} hôm nay 🎂': '{x}\'s birthday is today 🎂', 'Sinh nhật {x} ngày mai': '{x}\'s birthday is tomorrow', 'Sinh nhật {x} còn {d} ngày': '{x}\'s birthday in {d} days',
     'Gửi lời chúc': 'Send wishes', 'Đã {d} ngày chưa nhắn với {x}': '{d} days since you messaged {x}', 'Hỏi thăm một câu nhé': 'Say hello', '{x} lời mời kết nối đang chờ': '{x} connection requests waiting',
     'Chúc mừng sinh nhật {x}! 🎂 Chúc {x} luôn mạnh khỏe và vui vẻ.': 'Happy birthday {x}! 🎂 Wishing you health and happiness.', 'Lâu rồi không hỏi thăm, {x} dạo này khỏe không?': 'It\'s been a while! How are you doing, {x}?',
-    'Người thân thật trong vòng {x}': 'Real people in your {x} circle', 'Chưa có ai trong vòng này. Mời người thân để thấy nhau ở đây.': 'Nobody in this circle yet. Invite family to see each other here.',
-    'Đăng nhập để thấy người thân thật của bạn ở đây, thay cho bản mẫu.': 'Log in to see your real family here instead of the sample.', '📰 Bảng tin vòng này': '📰 This circle\'s feed', '🔗 Mời vào vòng': '🔗 Invite to this circle', '💬 Nhóm chat vòng này': '💬 This circle\'s group chat',
+    'Người trong vòng {x}': 'People in your {x} circle', 'Chưa có ai trong vòng này. Mời người thân để thấy nhau ở đây.': 'Nobody in this circle yet. Invite family to see each other here.',
+    'Đăng nhập để thấy người thân của bạn ở đây.': 'Log in to see your real family here instead of the sample.', '📰 Bảng tin vòng này': '📰 This circle\'s feed', '🔗 Mời vào vòng': '🔗 Invite to this circle', '💬 Nhóm chat vòng này': '💬 This circle\'s group chat',
     'Phiên đăng nhập đã hết, bạn đăng nhập lại nhé.': 'Your session expired, please log in again.'
   };
   function lang() { return (Y.S && Y.S.lang) || 'vi'; }
@@ -567,7 +567,7 @@
     var c = RINGV[Y.view], m = $('#main');
     if (!c || !m || $('#mxRing', m)) return;
     var d = document.createElement('section'); d.id = 'mxRing'; d.className = 'mx-ring'; d.dataset.c = c;
-    var band = $('.rband', m); band ? band.after(d) : m.prepend(d);
+    var band = $('.rtstrip.grid', m) || $('.rband', m); band ? band.after(d) : m.prepend(d); /* Gia đình: người trong vòng đứng sau lưới tiện ích */
     fillRing(d, c);
   }
   /* Màn chung Bạn bè & Đồng nghiệp: mặt mọi người ở cả hai vòng; mời thì vẫn chọn vòng, vì ai xem được bài và hồ sơ theo từng vòng */
@@ -582,10 +582,11 @@
   async function fillRing(d, c) {
     /* Gia đình: nhật ký và ước mơ của nhà thay cho "Bảng tin vòng này" và "Gửi tương lai" (người dùng chốt 28/12/2026) */
     var K = window.YKC, home = '', nw = 0;
-    if (c === 'family' && K) { nw = K.jrNew(); home = '<button class="mx-btn sm" data-jrgo="f">💌 ' + esc(Y.t('jrf')) + badge(nw) + '</button><button class="mx-btn sm ghost" data-go="uocmo">✨ ' + esc(Y.t('rt_uoc')) + '</button>'; }
+    if (c === 'family' && K && $('.rtstrip.grid')) home = ' '; /* Nhật ký, Ước mơ đã có ô trong lưới, không lặp lại */
+    else if (c === 'family' && K) { nw = K.jrNew(); home = '<button class="mx-btn sm" data-jrgo="f">💌 ' + esc(Y.t('jrf')) + badge(nw) + '</button><button class="mx-btn sm ghost" data-go="uocmo">✨ ' + esc(Y.t('rt_uoc')) + '</button>'; }
     if (c === 'both') return fillBoth(d);
-    var head = '<h3>' + CM[c].ic + ' ' + esc(L('Người thân thật trong vòng {x}', { x: cn(c) })) + '</h3>';
-    if (!A.token()) { d.innerHTML = head + '<p class="mx-mut mx-small">' + L('Đăng nhập để thấy người thân thật của bạn ở đây, thay cho bản mẫu.') + '</p><button class="mx-btn sm" data-mx="login">' + L('Tạo tài khoản / Đăng nhập') + '</button>' + (home ? '<div class="mx-row">' + home + '</div>' : ''); return; }
+    var head = '<h3>' + CM[c].ic + ' ' + esc(L('Người trong vòng {x}', { x: cn(c) })) + '</h3>';
+    if (!A.token()) { d.innerHTML = head + '<p class="mx-mut mx-small">' + L('Đăng nhập để thấy người thân của bạn ở đây.') + '</p><button class="mx-btn sm" data-mx="login">' + L('Tạo tài khoản / Đăng nhập') + '</button>' + (home ? '<div class="mx-row">' + home + '</div>' : ''); return; }
     if (!links) {
       d.innerHTML = head + '<p class="mx-mut mx-small">' + L('Đang tải…') + '</p>';
       if (ringBusy) return; ringBusy = true;

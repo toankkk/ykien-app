@@ -157,7 +157,7 @@ NGU.dich({
   'Friends & Co-workers': 'เพื่อนและเพื่อนร่วมงาน',
   'The wide world': 'โลกกว้าง',
   'Family love journal': 'บันทึกรักของครอบครัว',
-  'Real people in your {x} circle': 'คนจริงในวง{x}ของคุณ',
+  'People in your {x} circle': 'คนในวง{x}ของคุณ',
   'Log in to see your real family here instead of the sample.': 'เข้าสู่ระบบเพื่อดูครอบครัวจริงของคุณแทนตัวอย่าง',
   'Sign up / Log in': 'สมัคร / เข้าสู่ระบบ',
   'Our house': 'บ้านของเรา',

@@ -151,7 +151,7 @@ NGU.dich({
   'Friends & Co-workers': 'Mga Kaibigan at Katrabaho',
   'The wide world': 'Malawak na mundo',
   'Family love journal': 'Talaarawan ng pagmamahal ng pamilya',
-  'Real people in your {x} circle': 'Mga totoong tao sa bilog mong {x}',
+  'People in your {x} circle': 'Mga tao sa bilog mong {x}',
   'Log in to see your real family here instead of the sample.': 'Mag-log in para makita ang tunay mong pamilya sa halip na halimbawa.',
   'Sign up / Log in': 'Mag-sign up / Mag-log in',
   'Our house': 'Tahanan natin',
