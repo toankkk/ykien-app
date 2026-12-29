@@ -1,11 +1,13 @@
 # Giữ máy chủ mạng xã hội (Render bản miễn phí) không ngủ trong giờ người dùng hay mở app.
-# Render miễn phí ngủ sau 15 phút không ai gọi, lần mở đầu phải chờ ~30-50 giây.
-# Gọi nhẹ 10 phút một lần từ 6h đến 24h giờ Việt Nam (23h-17h UTC). Khi lên gói Render trả phí thì xóa file này.
+# Render miễn phí ngủ sau 15 phút không ai gọi, lần mở đầu phải chờ nó dậy.
+# Lịch của GitHub hay bị bỏ qua (thực tế chỉ chạy khoảng 4 lần một ngày), nên ban ngày máy chủ tự gọi mình (src/common/activity.ts bên máy chủ).
+# File này chỉ để đánh thức buổi sáng và khi máy chủ lỡ ngủ. Chọn phút lẻ vì đầu giờ GitHub đông nhất.
+# Khi lên gói Render trả phí thì xóa file này.
 name: Giữ máy chủ thức
 on:
   schedule:
-    - cron: '*/10 23 * * *'
-    - cron: '*/10 0-16 * * *'
+    - cron: '3-59/5 23 * * *'
+    - cron: '7-59/10 0-16 * * *'
   workflow_dispatch:
 jobs:
   ping:

@@ -17,8 +17,8 @@
     setTimeout(function () {
       if (changes !== was || !f.isConnected || f.value.trim() || (document.activeElement !== act && document.activeElement === f)) return;
       f.focus();
-      var en = document.documentElement.lang === 'en';
-      if (typeof toast === 'function') toast(en ? 'Please fill in this box first' : 'Bạn điền vào ô này trước nhé');
+      var en = window.NGU && NGU.get() === 'en';
+      if (typeof toast === 'function') toast(en ? NGU.x('Please fill in this box first') : 'Bạn điền vào ô này trước nhé');
     }, 300);
   }, true);
 })();

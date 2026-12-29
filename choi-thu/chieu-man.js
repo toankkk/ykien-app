@@ -50,7 +50,7 @@
   /* Bắt đầu ván sau khi người chơi kịp xoay máy, để không mất giây của câu đầu */
   function start(f) { apply(); if (tip) go = f; else f(); }
 
-  window.CHIEU = { turned: turned, start: start };
+  window.CHIEU = { turned: turned, start: start, apply: apply };
   document.addEventListener('DOMContentLoaded', function () {
     var ob = new MutationObserver(apply); ob.observe(document.body, { childList: true }); ob.observe($('s-game'), { attributes: true, attributeFilter: ['class'] }); apply();
   });

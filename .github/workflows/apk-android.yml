@@ -36,7 +36,7 @@ jobs:
           mkdir www
           cp -r ../choi-thu/. www/
           rm -rf www/sw.js www/app-icon/android
-          npx cap init "Nhanh và Đúng 2026" vn.ykien.nhanhvadung --web-dir www
+          npx cap init "Zoyume" vn.ykien.nhanhvadung --web-dir www
           npx cap add android
 
       # Thông báo cho app Android: WebView không có Web Push, nên dùng Firebase Cloud Messaging.
@@ -52,14 +52,21 @@ jobs:
           npm install @capacitor/push-notifications@7
           printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
           npx cap sync android
+          # Icon nhỏ trên thanh trạng thái phải là hình trắng nền trong, dùng icon app sẽ ra ô vuông trắng
+          cat > android/app/src/main/res/drawable/ic_thong_bao.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M12,22c1.1,0 2,-0.9 2,-2h-4c0,1.1 0.9,2 2,2zM18,16v-5c0,-3.07 -1.64,-5.64 -4.5,-6.32V4c0,-0.83 -0.67,-1.5 -1.5,-1.5s-1.5,0.67 -1.5,1.5v0.68C7.63,5.36 6,7.92 6,11v5l-2,2v1h16v-1l-2,-2z"/>
+          </vector>
+          XML
+          sed -i 's#</application>#    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_thong_bao" />\n    </application>#' android/app/src/main/AndroidManifest.xml
           echo "Đã bật thông báo đẩy Firebase"
 
       - name: Mở app ở màn dọc (chieu-man.js đổi chiều theo từng game), toàn màn hình, icon
         working-directory: apk/android/app/src/main
         run: |
           sed -i 's/<activity/<activity android:screenOrientation="portrait"/' AndroidManifest.xml
-          # Tin nhắn thoại và gọi video cả nhà cần micro + camera
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n</manifest>#' AndroidManifest.xml
+          # Tin nhắn thoại và gọi video cả nhà cần micro + camera; "cách bạn khoảng ... km" cần vị trí
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n</manifest>#' AndroidManifest.xml
           grep -n "uses-permission" AndroidManifest.xml
           sed -i 's#<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">#&\n        <item name="android:windowFullscreen">true</item>\n        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>#' res/values/styles.xml
           rm -rf res/mipmap-anydpi-v26
@@ -135,5 +142,5 @@ jobs:
         run: |
           gh release delete app-android-moi-nhat --yes --cleanup-tag || true
           gh release create app-android-moi-nhat nhanh-va-dung-2026.apk \
-            --title "App Android Nhanh và Đúng 2026 (bản mới nhất)" \
+            --title "App Android Zoyume (bản mới nhất)" \
             --notes "Tải file nhanh-va-dung-2026.apk về điện thoại Android rồi mở để cài. Bản build từ commit ${GITHUB_SHA::7}."

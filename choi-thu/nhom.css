@@ -151,6 +151,60 @@
 .nh-say p{font-size:16px;line-height:1.25;margin-top:4px!important;overflow-wrap:anywhere}
 @media (orientation:portrait){.nh-gm{grid-template:"k" auto "l" minmax(0,1.6fr) "a" auto "t" minmax(110px,1fr)/minmax(0,1fr)}}
 #nh.kb .nh-gm .k{display:none}
+/* nhà đấu nhà */
+.cg-u{white-space:nowrap;font-size:11px;letter-spacing:0;padding-right:4px}
+#nh .cg-go{margin-left:auto}@media (max-width:640px){.nh-hero{flex-wrap:wrap}.nh-hero>div{flex:1}#nh .cg-go{margin:0;width:100%}}
+.nh-hs{display:grid;gap:8px;background:#1b1458;border-radius:14px;padding:10px 12px}.nh-hs label{display:flex;align-items:center;gap:10px}.nh-hs label b{flex:none;width:80px;color:var(--hi)}
+.nh-hs .nh-row{gap:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.nh-hs .nh-chip{min-height:44px;padding:0 4px!important;font-size:14px!important;line-height:1.1!important}
+.nh-kids{display:flex;flex-wrap:wrap;gap:6px}.nh-kids .nh-chip{min-height:36px;padding:0 12px!important}.nh-nm{font-size:24px;line-height:1.15;color:#fff}
+#nh .hd-idea{min-height:44px;font-weight:700}
+.nh-rec{display:flex!important;gap:10px;align-items:center;text-align:left;font-size:14px!important;color:#dfe3ff!important;min-height:44px}.nh-rec i{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid #8fa2ff;display:grid;place-items:center;font-style:normal;font-weight:800}.nh-rec[aria-checked=true] i{background:#1a8f45;border-color:#a9f5c2}
+.nh-vs{background:#14663a;border-radius:14px;padding:10px 14px;text-align:center}.nh-vs b{font-size:20px;color:var(--hi)}
+.nh-san{display:grid;place-items:center;text-align:center}.nh-san .nh-card{display:grid;gap:14px;max-width:460px;width:100%;font-size:17px}.nh-san h2{font-size:28px;line-height:1.1;color:var(--hi)}
+.nh-sit{display:grid;gap:8px}.nh-sit div{border-radius:14px;padding:10px;background:#1d4b9e;display:grid}.nh-sit div+div{background:#0f6b57}.nh-sit b{font-size:24px;line-height:1.15}.nh-sit span{font-size:15px}
+.nh-nha{height:100%;display:grid;gap:8px;padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));grid-template:auto minmax(0,1fr) auto minmax(0,1fr)/minmax(0,1fr);max-width:760px;margin:0 auto;user-select:none;-webkit-user-select:none}
+.nh-nha .sc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nh-nha .sd{display:contents}.nh-nha.many .sc{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.nh-ho{display:flex;flex-direction:column;justify-content:center;gap:1px;border:2px solid transparent;padding:3px 9px;min-width:0}
+.nh-ho .nm{line-height:1.25;font-size:17px;font-weight:800;text-align:center}.nh-ho small{position:absolute;left:0;right:0;bottom:100%;text-align:center;font-size:10px;line-height:1.05;font-weight:800;white-space:nowrap}
+.nh-ho .pt b{margin-left:auto;font-size:28px;line-height:1.1;color:var(--hi);font-variant-numeric:tabular-nums}.nh-ho em{font-style:normal;font-weight:800;color:#7dff9a}
+.nh-ho .pt{display:flex;align-items:center;gap:5px;min-height:24px}.nh-ho.out{opacity:.5}
+.nh-nha.many .nh-ho{padding:2px 8px;--h:14px!important}.nh-nha.many .sc{column-gap:12px;padding:0 5px}.nh-nha.many .nh-ho .nm{font-size:15px}.nh-nha.many .nh-ho .pt{min-height:20px}.nh-nha.many .nh-ho .pt b{font-size:20px;line-height:1}.nh-nha.many .nh-ho em{font-size:13px}.nh-nha.many .nh-ho .dt i{width:10px;height:10px}
+.nh-vsl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-bottom:8px}.nh-vsl{column-gap:16px!important;padding:0 6px}.nh-vsl>span{padding:4px 8px 6px;font-weight:800;line-height:1.15}.nh-vsl small{display:block;font-size:13px;font-weight:600;color:#c3c9ff}
+.nh-ho .dt{display:flex;gap:4px}/* Hai ô cửa sổ là hai người trong nhà: ai chốt xong thì cửa sổ người đó sáng đèn */
+.nh-ho .dt i{width:12px;height:12px;border-radius:3px;border:2px solid #ffffffb0;background:#0005}.nh-ho .dt i.on{background:var(--hi);border-color:#fff;box-shadow:0 0 8px var(--hi)}
+/* Biển trên mái ghi Máy, Bản ghi, Mất mạng, Đã rời */
+/* Ngôi nhà: mái và ống khói vẽ phía trên ô, tên ghi trong tường. Nhà mình mái vàng, viền vàng */
+#nh .nh-roof{--h:18px;position:relative;margin-top:var(--h);background:var(--w);border-radius:3px 3px 10px 10px;overflow:visible}
+.nh-roof::before{content:"";position:absolute;left:-5px;right:-5px;bottom:calc(100% - 1px);height:var(--h);background:var(--r);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.nh-roof::after{content:"";position:absolute;z-index:-1;right:17%;bottom:100%;width:9px;height:calc(var(--h) - 2px);background:var(--w);border-radius:2px 2px 0 0}
+#nh .nh-roof.me{border:2px solid var(--hi)}.nh-roof.me::before{background:var(--hi);left:-7px;right:-7px;bottom:100%}
+.nh-ho small{color:#1b1458}.nh-find .nh-roof small,.nh-vsl small{color:#ffffffd9!important}.nh-ho em{color:#fff!important}.nh-ho bdi{display:block;margin:0 -4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nh-avh{width:36px;height:36px;flex:none}.nh-find .nh-roof{--h:24px!important;text-align:center;padding:6px 12px}
+.nh-nha,.nh-vsl,.nh-find .nh-ps{isolation:isolate}
+.nh-nha .hf{border-radius:18px;padding:8px 12px 12px;background:#1d4b9e;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}.nh-nha .hf.b{background:#0f6b57}
+.nh-nha .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px;line-height:1.1}.nh-nha .hd b{font-size:17px;color:var(--hi)}.nh-nha .hd em{font-style:normal;font-size:15px;font-weight:800}
+.nh-nha .hd em.ok,.nh-nha .hd em.no{border-radius:12px;padding:3px 12px;background:#fff;color:#14663a}.nh-nha .hd em.no{color:#b3213a}
+.nh-nha .q{flex:1;min-height:0;overflow-y:auto;display:grid;align-content:safe center;text-align:center;font-size:clamp(19px,3.1vh,28px);font-weight:800;line-height:1.2;text-wrap:balance}.nh-nha .q.l{font-size:clamp(17px,2.6vh,23px)}
+.nh-nha .op{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-auto-rows:clamp(44px,7.4vh,68px)}
+#nh .nh-nha .op button{border-radius:14px;background:#fff;color:#1b1458;font-weight:800;font-size:19px;line-height:1.1;padding:2px 8px;touch-action:none;opacity:1;border:3px solid #fff;overflow-wrap:anywhere}#nh .nh-nha .op button.l{font-size:16px}
+#nh .nh-nha .op button.on{background:var(--hi);border-color:#fff}#nh .nh-nha .op button.right{background:#1a8f45;border-color:#a9f5c2;color:#fff}#nh .nh-nha .op button.wrong{background:#c92b40;border-color:#ffb3bd;color:#fff}
+.nh-nha .ck{position:relative;height:32px;border-radius:16px;background:#120b40;overflow:hidden;display:grid;place-items:center}.nh-nha .ck>b{position:relative;font-size:18px;font-variant-numeric:tabular-nums}
+.nh-nha .ck>i{position:absolute;inset:0;background:linear-gradient(90deg,#e8384f,#a35a00 40%,#1a7d3f);transform-origin:0 50%;animation:nhck linear forwards}@keyframes nhck{to{transform:scaleX(0)}}
+/* Cầm ngang: các nhà ngồi hai bên như phòng Nhanh và Đúng, hai câu ở giữa. Thanh trên thu lại vì Safari đã chiếm một phần tư màn */
+@media (orientation:landscape) and (max-height:620px){
+#nh:has(.nh-nha) .nh-bar{padding-top:max(3px,env(safe-area-inset-top));padding-bottom:3px}#nh:has(.nh-nha) .nh-bar>b{font-size:16px}#nh:has(.nh-nha) .nh-bar small{display:inline;margin-left:10px}#nh:has(.nh-nha) .nh-back{width:32px;height:32px;position:relative}#nh:has(.nh-nha) .nh-back::after{content:"";position:absolute;inset:-6px -10px}
+.nh-nha{max-width:none;gap:6px;padding-top:6px;grid-template:"l a b r" minmax(0,1fr) "l c c r" auto/clamp(84px,12vw,124px) minmax(0,1fr) minmax(0,1fr) clamp(84px,12vw,124px)}
+.nh-nha .sc{display:contents}.nh-nha .sd{grid-area:l;display:flex;flex-direction:column;gap:6px;min-height:0}.nh-nha .sd+.sd{grid-area:r}
+.nh-nha .nh-ho,.nh-nha.many .nh-ho{flex:0 1 80px;min-height:0;padding:2px 7px;margin-inline:5px;--h:clamp(14px,6.4vh,26px)!important}
+.nh-nha .nh-ho .nm,.nh-nha.many .nh-ho .nm{font-size:15px}.nh-nha .nh-ho .pt b,.nh-nha.many .nh-ho .pt b{font-size:22px;line-height:1}
+.nh-nha #nh-h0{grid-area:a}.nh-nha #nh-h1{grid-area:b}.nh-nha .ck{grid-area:c;height:20px}.nh-nha .ck>b{font-size:14px;line-height:1}
+.nh-nha .hf{padding:5px 10px 8px;gap:4px;border-radius:14px}.nh-nha .hd{min-height:20px}.nh-nha .hd b{font-size:15px}.nh-nha .hd em{font-size:13px}.nh-nha .hd em.ok,.nh-nha .hd em.no{padding:1px 10px}
+.nh-nha .q{font-size:18px}.nh-nha .q.l{font-size:17px}.nh-nha .op{gap:6px;grid-auto-rows:clamp(36px,12.5vh,60px)}#nh .nh-nha .op button{font-size:17px;padding:1px 6px;line-height:1.05}#nh .nh-nha .op button.l{font-size:15px}
+.nh-san{padding-top:8px}.nh-san .nh-card{max-width:640px;gap:8px;font-size:15px}.nh-san h2{font-size:22px}.nh-san .nh-sit{grid-template-columns:1fr 1fr}.nh-san .nh-sit div{padding:6px}.nh-san .nh-sit b{font-size:19px}.nh-vsl{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));margin-bottom:0}
+}
+@media (orientation:landscape) and (max-height:305px){.nh-nha .nh-ho .nm,.nh-nha.many .nh-ho .nm{font-size:13px}.nh-nha.many .nh-ho .pt b{font-size:18px}}
+/* Màn dọc thấp (điện thoại nhỏ, còn thanh địa chỉ) */
+@media (orientation:portrait) and (max-height:640px){.nh-nha{gap:5px}.nh-nha .ck{height:20px}.nh-nha .ck>b{font-size:14px;line-height:1}.nh-nha .hf{padding:4px 10px 8px;gap:3px}.nh-nha .hd{min-height:20px}.nh-nha .hd b{font-size:15px}.nh-nha .op{gap:6px;grid-auto-rows:clamp(36px,6.6vh,44px)}#nh .nh-nha .op button{font-size:17px;padding:1px 6px}}
 /* thông báo, hộp hỏi */
 #nh-toast{position:absolute;left:50%;top:62px;transform:translateX(-50%);max-width:92%;background:#fff;color:#22222a;border-radius:14px;padding:9px 16px;font-weight:800;text-align:center;z-index:9;box-shadow:0 6px 24px #0008}
 .nh-ask2{position:absolute;inset:0;background:rgba(8,4,30,.75);display:grid;place-items:center;z-index:8;padding:16px}
@@ -178,11 +232,23 @@
 #gz .gn b{display:block;font-size:31px;font-weight:800;line-height:1.05}
 #gz .gn i{display:block;font-style:normal;font-size:21px;font-weight:600;color:#fff;line-height:1.1}
 #gz .gn.co{grid-column:span 2}
+#gz .g-nha{grid-column:span 4;background:linear-gradient(#e0483e,#9c2340);display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;column-gap:20px;padding:8px 26px;text-align:left!important}#gz .g-nha svg{grid-row:1/3;align-self:center;width:128px;height:128px}#gz .g-nha b{font-size:34px;line-height:1;align-self:end;text-wrap:balance}#gz .g-nha i{font-size:24px}
+#gz:has(.g-nha) .g-ve,#gz:has(.g-nha) .g-tamsao,#gz:has(.g-nha) .g-matma,#gz:has(.g-nha) .g-giamao{grid-column:span 2}#gz:has(.g-nha) .g-ve svg,#gz:has(.g-nha) .g-tamsao svg,#gz:has(.g-nha) .g-matma svg,#gz:has(.g-nha) .g-giamao svg{height:70px;width:70px}#gz:has(.g-nha) .g-ve b,#gz:has(.g-nha) .g-tamsao b,#gz:has(.g-nha) .g-matma b,#gz:has(.g-nha) .g-giamao b{font-size:28px;line-height:1}
 #gz .g-ve{background:linear-gradient(#ee7a2c,#c93f24)}#gz .g-tamsao{background:linear-gradient(#1f9f80,#0b6b5a)}#gz .g-matma{background:linear-gradient(#3a7be6,#1f46a8)}#gz .g-giamao{background:linear-gradient(#9a55dd,#5d2aa8)}
 #gz .g-caro{background:linear-gradient(#c7457e,#8a2456)}#gz .g-tuong{background:linear-gradient(#a3582a,#6d3312)}#gz .g-vua{background:linear-gradient(#5b6bb5,#333f80)}
-.nd-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.nd-modes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:20px}
 .nd-modes button{position:relative;height:330px;display:grid;justify-items:center;align-content:center;gap:10px;border-radius:24px;background:#2f2a86;border:4px solid #4c6fe0;font-size:34px;font-weight:800;line-height:1.05;padding:10px}
 .nd-modes button:hover{filter:brightness(1.12)}
 .nd-modes img{height:200px;max-width:100%;object-fit:contain}
+.nd-modes svg{height:200px;max-width:100%}
 .nd-modes small{font-size:23px;font-weight:600;color:#d8d4ff;line-height:1.15}
-@media (prefers-reduced-motion:reduce){#nh *{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){#nh *:not(.ck>i){transition:none!important;animation:none!important}}
+/* Nút chữ dài xuống dòng thì chia đều hai dòng, không rơi một chữ xuống cuối */
+.nh-btn{text-wrap:balance}
+/* Game gia đình đấu nhau: lá cờ và câu hỏi hai thứ tiếng */
+.nh-fl{margin-right:4px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}.nh-ho .nh-fl{font-size:14px;line-height:1;margin-right:2px}
+.nh-cc{display:flex;align-items:center;justify-content:space-between;gap:12px}.nh-cc span{font-weight:700}#nh .nh-cc select{min-height:44px;max-width:60%;border-radius:12px;border:2px solid #5f74e6;background:#120b40;color:#fff;font:inherit;padding:4px 10px}
+.nh-nha .q small{display:block;font-size:.78em;font-weight:600;color:#ffffffd9;line-height:1.15;margin-top:2px}
+.nh-nha .op.two button small{display:block;font-size:.76em;font-weight:600;line-height:1.05;opacity:.85}
+/* Màn rất thấp: mỗi thứ tiếng một dòng; đáp án dài thì chỉ hiện tiếng của mình, câu hỏi vẫn đủ hai thứ tiếng */
+@media (orientation:landscape) and (max-height:305px){#nh .nh-nha .op.two button{font-size:14px;padding:0 3px;min-width:0}#nh .nh-nha .op.two button.l{font-size:14px}.nh-nha .op.two button small{font-size:12px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nh-nha .op.two button.l small{display:none}}

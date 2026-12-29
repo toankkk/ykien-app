@@ -67,6 +67,7 @@
 .cdr{display:flex;align-items:center;gap:18px 24px;flex-wrap:wrap;background:#2f2a86;border:3px solid #4c6fe0;border-radius:20px;padding:14px 22px}
 .cdr>label,.cdr>b{font-size:32px;flex:1 1 260px;font-weight:800;line-height:1.1}.cdr small{display:block;font-size:24px;font-weight:600;color:#c9d2ff;line-height:1.25;margin-top:4px}
 .cdr .hchips .chip{min-width:110px}
+.cdr .ngu-pick{font:inherit;font-size:28px;font-weight:700;height:72px;max-width:100%;padding:0 18px;border:3px solid #4c6fe0;border-radius:16px;background:#1b1458;color:#fff}
 .cdr.new{border-color:var(--hi)}
 .cdv{text-align:center;font-size:24px;font-weight:600;color:#c9d2ff}
 .sw{flex:none;width:130px;height:68px;border-radius:34px;background:#18104a;border:4px solid #6b78c9;position:relative}
@@ -95,6 +96,8 @@
 .doc #gz .nd{height:220px}.doc #gz .nd span{font-size:46px;width:200px}
 .doc #gz h2{font-size:32px;margin:12px 0 0}
 .doc #gz .gn{height:190px}.doc #gz .gn svg{height:96px;width:96px}.doc #gz .gn b{font-size:36px}.doc #gz .gn i{font-size:26px}.doc #gz .gn.co b{font-size:33px}
+.doc #gz:has(.g-nha) .g-ve svg,.doc #gz:has(.g-nha) .g-tamsao svg,.doc #gz:has(.g-nha) .g-matma svg,.doc #gz:has(.g-nha) .g-giamao svg{height:78px;width:78px}.doc #gz:has(.g-nha) .g-ve b,.doc #gz:has(.g-nha) .g-tamsao b,.doc #gz:has(.g-nha) .g-matma b,.doc #gz:has(.g-nha) .g-giamao b{font-size:30px}.doc #gz:has(.g-nha) .g-ve i,.doc #gz:has(.g-nha) .g-tamsao i,.doc #gz:has(.g-nha) .g-matma i,.doc #gz:has(.g-nha) .g-giamao i{font-size:23px}
+.doc #gz .g-nha svg{height:136px;width:136px}.doc #gz .g-nha b{font-size:46px}
 .doc #h-rankbar2{display:none}
 .doc #h-cup{position:relative;left:0;top:0;order:3;width:120px;justify-self:center}
 .doc #h-rankbar{position:relative;left:0;top:0;order:3;grid-column:2/-1;width:100%;height:92px;align-self:center;font-size:40px}
@@ -109,7 +112,7 @@
 .doc #v-box,.doc #q-box,.doc #s-box,.doc #e-box,.doc #f-box,.doc #ev-box{left:14px;right:14px}
 .doc #v-cnt,.doc #q-cnt,.doc #s-cnt,.doc #e-cnt,.doc #f-cnt,.doc #ev-cnt{padding:18px 18px 40px}
 .doc #p-small .cnt2{padding:26px 26px 12px}
-.doc .nd-modes{grid-template-columns:1fr 1fr}.doc .nd-modes button{height:min(100%,520px)}
+.doc .nd-modes{grid-auto-flow:row;grid-template-columns:1fr 1fr}.doc .nd-modes button{height:min(100%,520px)}.doc .nd-modes .nd-nha{grid-column:1/-1;height:min(100%,380px)}
 .doc #p-search{left:20px;right:20px;top:166px}
 .doc #p-room .rhd{top:252px;left:30px;right:30px;font-size:27px}.doc #p-list{top:312px;left:14px;right:14px}
 .doc #p-room .rhd,.doc .room{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 130px 110px;gap:12px}
@@ -168,11 +171,28 @@
 .thap #a1{bottom:328px}.thap #a2{bottom:224px}.thap #a3{bottom:120px}.thap #a4{bottom:16px}
 .thap #chat{bottom:438px}.thap #cap-th{bottom:456px}
 .thap #qtext{top:88px;bottom:104px;font-size:38px}.thap #qtext.long{font-size:30px}.thap #msg,.thap #msg.long{bottom:76px;font-size:24px}
-/* thanh trên của khung Ýkiến ở màn hẹp: nút không bị bóp, bỏ ✕ vì "Chơi game" làm cùng việc */
+/* thanh trên của khung Zoyume ở màn hẹp: nút không bị bóp, bỏ ✕ vì "Chơi game" làm cùng việc */
 #yk-full .ykbar button{flex:none}
 @media (max-width:480px){#yk-full .ykbar{gap:6px}#yk-full .ykbar>button.x{display:none}#yk-full .ykbar>button{font-size:14px;padding:0 11px}#yk-full .mxb button{width:42px}#yk-full .ykbar button.mxlogin{font-size:13px;padding:0 9px}#yk-full .ykbar b{font-size:15px}}
 @media (max-width:480px){#yk-full .ykbar>b{display:none}#yk-full .ykbar{justify-content:space-between}#yk-full .ykbar .mxb{gap:4px}#yk-full .mxb button{width:38px;font-size:17px}#yk-full .ykbar>button:first-child{font-size:13px;padding:0 9px}#yk-full .ykbar button.mxlogin{font-size:12px;padding:0 7px}}
 @media (max-width:350px){#yk-full .mxb button{width:32px;font-size:15px}#yk-full .ykbar{padding-left:5px;padding-right:5px;gap:4px}}
+/* Sửa bố cục 24/12: chữ tên phòng bị cắt đầu, tên nút trợ giúp quá nhỏ, cúp rơi xuống hàng riêng khi cầm dọc, chữ chạm khung câu hỏi ở máy ngắn */
+#g-info{line-height:1.12;padding-top:8px}#g-info span{line-height:1.3;margin-bottom:-4px}
+.boost span{font-size:25px;line-height:1;bottom:-14px;left:-24px;right:-24px;text-shadow:0 2px 3px #000,0 0 5px #000}.boost em{font-size:26px}
+.boost img{width:62px;height:62px}
+.doc .boost span{bottom:-20px;font-size:23px}
+.doc #h-rankbar{order:4}
+.doc .seat .nb{padding:0 6px}
+.thap #qinfo{top:84px;left:60px;font-size:23px}.thap #msg,.thap #msg.long{bottom:92px}
+/* Khung câu hỏi kéo cao trên máy dài thì viền trên cũng dày theo: đặt chữ theo phần trăm để không nằm dưới viền */
+.doc #qinfo,.thap #qinfo{top:13%}.doc #pot,.thap #pot{top:12%}
+.doc #msg,.doc #msg.long,.thap #msg,.thap #msg.long{bottom:17.5%}
+/* Ký hiệu màn GM-xx (ky-hieu.js): chỉ là chữ in thêm ở chỗ trống, không nhận bấm */
+#h-rec::after{content:"  ·  " var(--gmb,"");font-size:29px}#loadtxt::after{content:"  " var(--gmb,"")}
+#g-info::after{content:var(--gmb,"");position:absolute;left:46px;top:100%;font-size:29px;font-weight:700;line-height:1;color:#b9c2ff}
+.pop .head::after{content:var(--gm,"");position:absolute;left:18px;top:50%;transform:translateY(-50%);font-size:30px;font-weight:700;letter-spacing:0;line-height:1;opacity:.85}
+#p-rank .sub::after,#p-board .sub::after{content:"  ·  " var(--gm,"");font-size:29px}
+.nh-bar::after{content:var(--gm,"");flex:none;font:700 11px/1 system-ui;color:#b9c2ff}
 
 /* ================= CHIỀU MÀN CỐ ĐỊNH (chieu-man.js) ================= */
 /* điện thoại đang dọc mà vào phòng Nhanh và Đúng: xoay cả khung 90 độ */

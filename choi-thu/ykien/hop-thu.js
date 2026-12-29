@@ -7,6 +7,42 @@
   var esc = Y.esc, toast = Y.toast;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var EN = {
+    'Đến ngày này, mình mong đã làm được…': 'By this day, I hope I have…',
+    'Gửi mình 5 năm nữa': 'To me, 5 years from now',
+    'Chào mình của 5 năm sau, bây giờ mình đang…': 'Hello, me in 5 years. Right now I am…',
+    'Mở khi mình muốn bỏ cuộc': 'Open when I want to give up',
+    'Nếu đang đọc thư này, chắc mình đang mệt. Hãy nhớ…': 'If I\'m reading this, I must be tired. Remember…',
+    'Khi mình muốn bỏ cuộc': 'When I want to give up',
+    'Gửi mình ngày sinh nhật': 'To me, on my birthday',
+    'Chúc mừng sinh nhật mình! Một năm qua…': 'Happy birthday to me! This past year…',
+    'Gửi các cháu, khi các cháu đọc thư này…': 'Dear grandchildren, when you read this…',
+    'Nhân ngày giỗ': 'For the memorial day',
+    'Nhân ngày giỗ ông bà, con cháu nhớ…': 'On this memorial day, we remember…',
+    'Gửi cả họ dịp Tết': 'To the whole family at New Year',
+    'Tết này cả họ sum họp…': 'This New Year we are all together…',
+    'Gửi bạn 10 năm nữa': 'To my friend, 10 years from now',
+    '10 năm nữa, mong hai đứa mình vẫn…': 'In 10 years, I hope we still…',
+    'Gửi bạn ngày ra trường': 'To my friend, on graduation day',
+    'Hôm nay ra trường rồi…': 'Today you graduate…',
+    'Gửi bạn ngày cưới': 'To my friend, on the wedding day',
+    'Hôm nay bạn lấy chồng/vợ…': 'Today you are getting married…',
+    'Mở khi bạn buồn': 'Open when you feel sad',
+    'Nếu bạn đang buồn, nhớ là luôn có mình…': 'If you\'re sad, remember I\'m always here…',
+    'Khi bạn thấy buồn': 'When you feel sad',
+    'Mở khi dự án hoàn thành': 'Open when the project is done',
+    'Nếu đang đọc thư này, dự án đã xong rồi…': 'If you\'re reading this, the project is finished…',
+    'Khi dự án hoàn thành': 'When the project is done',
+    'Mở ngày chia tay': 'Open on the last day',
+    'Cảm ơn những ngày làm việc cùng nhau…': 'Thank you for the days we worked together…',
+    'Ngày bạn rời công ty': 'The day you leave the company',
+    'Gửi đội ngày thành công': 'To the team, on the day we succeed',
+    'Đến ngày này, mong cả đội đã…': 'By this day, I hope the team has…',
+    'Thế giới xanh hơn': 'A greener world',
+    '10 năm nữa, mình mong thế giới có nhiều cây xanh hơn…': 'In 10 years, I hope the world has more trees…',
+    'Thế giới hòa bình': 'A world at peace',
+    'Mình mong 10 năm nữa thế giới…': 'In 10 years, I hope the world…',
+    'Ước mơ của mình cho thế giới': 'My dream for the world',
+    'Ước mơ của mình cho thế giới là…': 'My dream for the world is…',
     '💌 Hộp thư thời gian': '💌 Time capsule letters', 'Viết thư cho người thân, hẹn ngày mới được mở: tuổi 18 của con, ngày cưới, khi vợ chồng cãi nhau…': 'Write letters to family that open on a chosen day: your child\'s 18th birthday, a wedding, after a quarrel…',
     'Viết thư': 'Write', '✍️ Viết thư mới': '✍️ New letter', 'Thư cho tôi': 'For me', 'Thư tôi viết': 'I wrote', 'Đang tải…': 'Loading…',
     'Chưa có thư nào cho bạn.': 'No letters for you yet.', 'Bạn chưa viết thư nào. Viết cho con, cho vợ/chồng, cho bố mẹ một lá thư để mở sau này nhé.': 'You have not written any letters. Write one for your child, partner or parents to open later.',
@@ -23,7 +59,7 @@
     'Lời cảm ơn của bạn…': 'Your thank-you…', 'Gửi': 'Send', 'Đã gửi lời cảm ơn': 'Thank-you sent', 'Ẩn lá thư này khỏi hộp thư của bạn?': 'Hide this letter from your inbox?',
     'Lời cảm ơn: "{x}"': 'Thank-you: "{x}"', 'Thư riêng · {x} đang đọc': 'Private letter · {x} reading',
     'Chọn người đã kết nối để gắn thư': 'Choose a connected person for this letter', 'Chưa có ai kết nối với bạn.': 'Nobody is connected with you yet.',
-    'Hôm nay mình mở lá thư {x} viết cho mình từ {t} trước 💌 Bạn cũng có thể viết thư gửi tương lai cho người thân trên Ýkiến: ': 'Today I opened a letter {x} wrote me {t} ago 💌 You can write letters to the future for your family on Ýkiến: ',
+    'Hôm nay mình mở lá thư {x} viết cho mình từ {t} trước 💌 Bạn cũng có thể viết thư gửi tương lai cho người thân trên Zoyume: ': 'Today I opened a letter {x} wrote me {t} ago 💌 You can write letters to the future for your family on Zoyume: ',
     'Đã chép, bạn dán vào Zalo/Facebook nhé': 'Copied, paste it into Zalo/Facebook',
     'Máy chưa cho ghi âm. Bạn cho phép micro nhé.': 'Microphone is blocked. Please allow it.',
     'Tuổi 18': 'Age 18', 'Tuổi 30': 'Age 30', 'Ngày cưới': 'Wedding day', 'Khi vợ chồng cãi nhau': 'After a quarrel', 'Bảo vệ người mình thương': 'Protecting loved ones', 'Kinh nghiệm sống': 'Life lessons', 'Sinh nhật': 'Birthday', 'Chủ đề khác': 'Other',
@@ -47,7 +83,7 @@
 
   };
   function lang() { return (Y.S && Y.S.lang) || 'vi'; }
-  function L(s, p) { var r = lang() === 'vi' ? s : (EN[s] || s); if (p) for (var k in p) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = lang() === 'vi' ? s : NGU.x(EN[s] || s); if (p) for (var k in p) r = r.split('{' + k + '}').join(p[k]); return r; }
   var FAM = {
     '18': ['🎂', 'Tuổi 18', 'Gửi con tuổi 18', 'Khi con đọc thư này, con đã 18 tuổi. Bố/mẹ muốn con biết rằng…', 'date', ''],
     '30': ['🧭', 'Tuổi 30', 'Gửi con tuổi 30', 'Tuổi 30 là lúc…', 'date', ''],
@@ -220,7 +256,7 @@
       var bt = $('button:not([type])', f) || f.querySelector('.mx-btn:last-child'); M.busy(bt, true);
       try {
         if (old) await A.patch('/capsules/' + old.id, body); else await A.post('/capsules', body);
-        toast(old ? L('Đã lưu') : L('Đã gửi thư 💌')); openList('out');
+        toast(old ? L('Đã lưu') : L('Đã gửi thư 💌')); openList(cir === 'self' ? 'in' : 'out');
       } catch (x) { err(x); M.busy(bt, false); }
     };
   }
@@ -269,7 +305,7 @@
   function letter(c, fresh) {
     var t = TOP[c.topic] || TOP.other, ov = document.createElement('div');
     ov.className = 'ht-ov' + (fresh ? ' fresh' : ''); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-    ov.innerHTML = '<div class="ht-paper" style="background-image:' + wm() + '"><div class="ht-seal">' + t[0] + '</div>' +
+    ov.innerHTML = '<div class="ht-paper" style="background-image:' + wm() + '">' + Y.shTag('htopen') + '<div class="ht-seal">' + t[0] + '</div>' +
       '<h2>' + esc(c.title || L(t[1])) + '</h2><p class="ht-meta">' + esc(L('Từ {x}', { x: (c.from && c.from.name) || '' })) + ' · ' + esc(L('Viết ngày {d}', { d: dLocal(c.createdAt) })) + '</p>' +
       (c.text ? '<div class="ht-text">' + esc(c.text) + '</div>' : '') + (c.audio ? '<audio controls src="' + esc(c.audio) + '"></audio>' : '') +
       (c.thanks ? '<p class="ht-th">' + esc(L('Lời cảm ơn: "{x}"', { x: c.thanks })) + '</p>' : '') +
@@ -289,7 +325,7 @@
       }
       if (k === 'share') {
         var url; try { var u = new URL(window.top.location.href); u.search = ''; u.hash = ''; url = u.href; } catch (x) { url = location.href; }
-        var text = L('Hôm nay mình mở lá thư {x} viết cho mình từ {t} trước 💌 Bạn cũng có thể viết thư gửi tương lai cho người thân trên Ýkiến: ', { x: (c.from && c.from.name) || '', t: ago(c.createdAt) });
+        var text = L('Hôm nay mình mở lá thư {x} viết cho mình từ {t} trước 💌 Bạn cũng có thể viết thư gửi tương lai cho người thân trên Zoyume: ', { x: (c.from && c.from.name) || '', t: ago(c.createdAt) });
         if (navigator.share) { try { await navigator.share({ text: text, url: url }); return; } catch (x) { if (x && x.name === 'AbortError') return; } }
         try { await navigator.clipboard.writeText(text + url); toast(L('Đã chép, bạn dán vào Zalo/Facebook nhé')); } catch (x) { prompt('', text + url); }
       }
