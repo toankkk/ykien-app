@@ -259,8 +259,7 @@
   function dShort(d) { return new Date(d + 'T00:00:00Z').toLocaleDateString(loc(), { day: 'numeric', month: 'numeric', timeZone: 'UTC' }); }
   function lock() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'; }
   function head(f) {
-    return '<h1>💰 ' + L(f ? 'Chi tiêu gia đình' : 'Tài chính của bạn') + '</h1><p class="tn-lock">' + lock() + L(f ? 'Chỉ người trong nhóm nhà thấy' : 'Chỉ mình bạn thấy') + '</p>' +
-      '<div class="tn-tab">' + [['tien', 'Của bạn'], ['tiennha', 'Gia đình']].map(function (x, i) { return '<button data-go="' + x[0] + '"' + (!!f === !!i ? ' class="on" aria-current="page"' : '') + '>' + L(x[1]) + '</button>'; }).join('') + '</div>';
+    return '<h1>💰 ' + L(f ? 'Chi tiêu gia đình' : 'Tài chính của bạn') + '</h1><p class="tn-lock">' + lock() + L(f ? 'Chỉ người trong nhóm nhà thấy' : 'Chỉ mình bạn thấy') + '</p>';
   }
   /* Số chính của tháng */
   function left(r, m) {

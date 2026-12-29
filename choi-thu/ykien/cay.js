@@ -87,7 +87,7 @@
     var l = T && T.l, n = l && Date.now() - l.at < DAY && l.by !== mine() ? who(l.by) : ''; if (!n) return '';
     return L({ jr: '{x} vừa kể chuyện', wm: '{x} vừa ước', give: '{x} vừa cho đồ', ok: '{x} vừa báo bình an', nha: '{x} vừa thắng câu đố' }[l.k] || '', { x: n });
   }
-  function title() { return T && T.n ? T.n : L('Cây Gia Đình'); }
+  function title() { return T && T.n ? T.n === 'Nhà mình' || T.n === 'Our home' ? Y.t('fm_home_def') : T.n : L('Cây Gia Đình'); }
 
   /* ------------------------------------------------------------ ô cây ở đầu tab Gia đình, nằm cùng hàng với thẻ game (nha-dau-nha.js) */
   var row = null, tile = null, seen = '', gAt = null;
