@@ -18,6 +18,11 @@
     'Tiếp theo có thể là nhà bạn': 'Next could be your home', 'Món này đang tìm chủ mới, miễn phí.': 'Looking for a new home, for free.', 'Đang có người hẹn nhận.': 'Someone has arranged to collect it.', 'Xem và xin nhận': 'See it and ask',
     'Nhà bạn có món nào đang chờ chủ mới không?': 'Is something at your home waiting for a new owner?', 'Viết tiếp hành trình': 'Continue the story', 'Món đồ giờ ở nhà bạn. Để lại một câu và một tấm ảnh, người cho trước và người nhận sau đều đọc được.': 'It is yours now. Leave a line and a photo for those before and after you.',
     'Ví dụ: Bé nhà mình mê chiếc xe này, chiều nào cũng đòi đi': 'e.g. My daughter loves this bike and rides it every afternoon', 'Ai có link cũng đọc được phần này. Đừng để lộ số nhà hoặc mặt trẻ nhỏ.': 'Anyone with the link can read this. Avoid house numbers and children’s faces.',
+    'Ghi thêm': 'Add details', 'Giờ có thể lấy, tình trạng món đồ, số điện thoại': 'Pick-up times, condition, phone number',
+    'Tôi đã nhận': 'I got it', 'Tôi đã được giúp': 'I got the help', 'Món đồ đã tới tay bạn thì bấm nút này để người cho yên tâm.': 'Once it is in your hands, tap here so the giver knows.', 'Được giúp xong thì bấm nút này để người giúp yên tâm.': 'Once you have been helped, tap here so the helper knows.',
+    'Người nhận đã xác nhận': 'The receiver confirmed', 'Đã báo cho người cho. Bạn gửi một lời cảm ơn nhé 💚': 'The giver has been told. Send a word of thanks 💚',
+    'Tin này đang tạm ẩn vì chưa thấy bạn trả lời.': 'This post is hidden for now because we have not heard from you.', 'Món này còn không?': 'Is this still available?', 'Bạn còn cần món này không?': 'Do you still need this?', 'Vẫn còn': 'Still available', 'Vẫn cần': 'Still need it', 'Còn, hiện lại': 'Yes, show it again', 'Hết rồi, khép tin': 'Gone, close it', 'Không cần nữa': 'No longer needed',
+    'Cảm ơn bạn, tin vẫn hiện cho mọi người': 'Thank you, your post stays visible', 'Đã khép tin': 'Post closed', 'Bạn xem lại giúp nhé': 'Please take a look',
     'Hiện tên tôi trong hành trình': 'Show my name in the journey', 'Lưu vào hành trình': 'Save to the journey', 'Đã viết vào hành trình 🧭': 'Added to the journey 🧭', 'Sửa chặng của tôi': 'Edit my part', 'Không dùng nữa? Trao tiếp': 'No longer need it? Pass it on', 'Trao tiếp món này': 'Pass this on', 'Xem tin trao tiếp của tôi': 'See my pass-on post',
     'Một câu về món này': 'One line about it', 'Ví dụ: Con tôi tập xe bằng chiếc này, nay bé lớn rồi, xin gửi bạn tiếp theo': 'e.g. My child learned to ride on this. Now it is for the next one', '🧭 Câu này mở đầu hành trình của món đồ, ai xem cũng đọc được.': '🧭 This opens the journey. Everyone can read it.', '🧭 Câu này là chặng của nhà bạn trong hành trình, ai xem cũng đọc được.': '🧭 This is your part of the journey. Everyone can read it.',
     'Chia sẻ hành trình': 'Share the journey', '🏡 Món đang ở nhà tôi': '🏡 Now at my home',
@@ -162,6 +167,7 @@
     f.querySelectorAll('[data-gio]').forEach(function (x) { x.onclick = function () { f.pickup.value = x.textContent; f.pickup.dispatchEvent(new Event('input', { bubbles: true })); }; });
     return function () {
       if (told || f.pickup.value.trim()) return false;
+      var mo = f.pickup.closest('details'); if (mo) mo.open = true;
       told = true; f.pickup.focus(); toast(L('Bạn ghi thời gian có thể lấy cho người cần nhìn rõ nhé. Chưa biết thì bấm Đăng lần nữa.')); return true;
     };
   }
@@ -247,20 +253,21 @@
     var tells = side === 'give' && kind === 'item' && !(old && old.homes > 1);
     var d = old ? Object.assign({}, old) : drafts[key] = drafts[key] || { anon: side === 'need' }, T = FORM[side][kind], item = kind === 'item', lay = item && side === 'give';
     if (d.area === undefined) { d.area = place(); d.isNew = item; }
+    var pos = posHtml(d, item ? 'Chọn tỉnh, thành' : 'Qua mạng, ở đâu cũng được'),
+      note = '<label>' + L('Kể thêm một chút') + '<textarea name="note" rows="3" maxlength="1000" placeholder="' + esc(L(T[3])) + '">' + esc(d.note || '') + '</textarea></label>';
+    /* Cho đồ chỉ hỏi ảnh, tên món, ở đâu; các ô khác nằm trong "Ghi thêm" (người dùng chốt 29/12/2026) */
     var b = sheet('<form class="mx-form" id="cnForm">' +
       (item || d.image || d.img ? '<div id="cnPic"></div><label class="mx-btn ghost mx-file"><span id="cnPicT"></span><input type="file" accept="image/*" id="cnFile" hidden></label>' + (side === 'give' ? '<p class="mx-mut mx-small">' + L('Có ảnh thì người ta dễ nhận hơn.') + '</p>' : '') : '') +
       '<label>' + L(T[1]) + '<input name="title" maxlength="120" placeholder="' + esc(L(T[2])) + '" value="' + esc(d.title || '') + '" autocomplete="off"></label>' +
-      '<label>' + L('Kể thêm một chút') + '<textarea name="note" rows="3" maxlength="1000" placeholder="' + esc(L(T[3])) + '">' + esc(d.note || '') + '</textarea></label>' +
-      (tells ? '<label>' + L('Một câu về món này') + '<textarea name="story" rows="2" maxlength="300" placeholder="' + esc(L('Ví dụ: Con tôi tập xe bằng chiếc này, nay bé lớn rồi, xin gửi bạn tiếp theo')) + '">' + esc(d.story || '') + '</textarea></label><p class="mx-mut mx-small">' + L(pass ? '🧭 Câu này là chặng của nhà bạn trong hành trình, ai xem cũng đọc được.' : '🧭 Câu này mở đầu hành trình của món đồ, ai xem cũng đọc được.') + '</p>' +
-        '<label class="cn-chk"><input type="checkbox" name="named"' + (d.named ? ' checked' : '') + '><span>' + L('Hiện tên tôi trong hành trình') + '</span></label>' : '') +
-      posHtml(d, item ? 'Chọn tỉnh, thành' : 'Qua mạng, ở đâu cũng được') +
+      (tells && (pass || d.story) ? '<label>' + L('Một câu về món này') + '<textarea name="story" rows="2" maxlength="300" placeholder="' + esc(L('Ví dụ: Con tôi tập xe bằng chiếc này, nay bé lớn rồi, xin gửi bạn tiếp theo')) + '">' + esc(d.story || '') + '</textarea></label><p class="mx-mut mx-small">' + L(pass ? '🧭 Câu này là chặng của nhà bạn trong hành trình, ai xem cũng đọc được.' : '🧭 Câu này mở đầu hành trình của món đồ, ai xem cũng đọc được.') + '</p>' : '') +
+      (lay ? pos + '<details class="cn-more"' + (d.pickup || d.note || d.spot || d.phone || d.anon || d.named ? ' open' : '') + '><summary><b>' + L('Ghi thêm') + '</b><small>' + L('Giờ có thể lấy, tình trạng món đồ, số điện thoại') + '</small></summary>' + gioForm(d.pickup) + note : note + pos) +
       '<label>' + L('Phường, khu vực') + '<input name="spot" maxlength="80" placeholder="' + esc(L('Chỉ ghi phường hoặc khu, đừng ghi số nhà')) + '" value="' + esc(d.spot || '') + '"></label>' +
-      (lay ? gioForm(d.pickup) : '') +
       '<label>' + L('Số điện thoại (không bắt buộc)') + '<input name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" value="' + esc(d.phone || '') + '"></label><p class="mx-mut mx-small">' + L('🔒 Không ai thấy số này cho tới khi bạn bấm "Cho xem số" với đúng người đó.') + '</p>' +
-      '<label class="cn-chk"><input type="checkbox" name="anon"' + (d.anon ? ' checked' : '') + '><span>' + L('Ẩn tên tôi cho tới khi tôi trả lời') + '</span></label>' +
+      (tells ? '<label class="cn-chk"><input type="checkbox" name="named"' + (d.named ? ' checked' : '') + '><span>' + L('Hiện tên tôi trong hành trình') + '</span></label>' : '') +
+      '<label class="cn-chk"><input type="checkbox" name="anon"' + (d.anon ? ' checked' : '') + '><span>' + L('Ẩn tên tôi cho tới khi tôi trả lời') + '</span></label>' + (lay ? '</details>' : '') +
       '<button class="mx-btn" type="submit">' + L(old ? 'Lưu' : side === 'give' ? 'Đăng để cho' : 'Đăng điều tôi cần') + '</button></form>', { title: L(old ? 'Sửa tin' : pass ? 'Trao tiếp món này' : T[0]), id: old ? 'cnedit:' + old.id : pass ? 'cnpass:' + pass.id : 'cnform:' + side + '-' + kind, keep: /^cn(form|edit|pass)/.test(X.sheetId()) });
     var f = $('#cnForm', b);
-    function grab() { ['title', 'note', 'area', 'spot', 'phone'].forEach(function (k) { d[k] = f[k].value.trim(); }); if (lay) d.pickup = f.pickup.value.trim(); d.anon = f.anon.checked; if (tells) { d.story = f.story.value.trim(); d.named = f.named.checked; } }
+    function grab() { ['title', 'note', 'area', 'spot', 'phone'].forEach(function (k) { d[k] = f[k].value.trim(); }); if (lay) d.pickup = f.pickup.value.trim(); d.anon = f.anon.checked; if (f.story) d.story = f.story.value.trim(); if (tells) d.named = f.named.checked; }
     f.oninput = f.onchange = grab;
     var ps = bindPos(f, d), noGio = lay && bindGio(f);
     function pic() {
@@ -362,10 +369,11 @@
     if (!m) return p.status === 'done' ? '' : (p.homes > 1 ? '<p class="mx-mut">' + L('Bạn sẽ là nhà thứ {n}', { n: p.homes + 1 }) + '</p>' : '') + '<form class="mx-form" id="cnAsk"><label>' + L(R[1] ? 'Viết vài lời cho người đăng' : 'Vì sao bạn cần món này?') + '<textarea name="t" rows="3" maxlength="500"' + (R[1] ? '' : ' placeholder="' + esc(L('Ví dụ: Con mình sắp vào lớp 1 mà chưa có xe. Chiều thứ Bảy mình qua lấy được.')) + '"') + '>' + esc(wrote[p.id] || (R[1] && L(R[1]))) + '</textarea></label><button class="mx-btn">' + L(R[0]) + '</button></form>' + safe;
     var chat = m.groupId && m.status !== 'no' ? '<button class="mx-btn" data-cn-chat="' + m.groupId + '">' + L('💬 Trò chuyện') + '</button>' : '';
     var call = p.phone ? '<a class="mx-btn" href="tel:' + esc(p.phone) + '">' + L('📞 Gọi {x}', { x: esc(p.phone) }) + '</a>' : '';
-    if (m.status === 'done' && m.stop) return '<div class="mx-row">' + chat + (m.next ? '<button class="mx-btn" data-cho="' + m.next + '">' + L('Xem tin trao tiếp của tôi') + '</button>' : '<button class="mx-btn cn-go" data-cn-pass>🎁 ' + L('Không dùng nữa? Trao tiếp') + '</button>') + '</div>' +
+    var give = p.side === 'give', got = give && !m.got && (m.status === 'pick' || m.status === 'done') ? '<div class="cn-got2"><p>' + L(p.kind === 'item' ? 'Món đồ đã tới tay bạn thì bấm nút này để người cho yên tâm.' : 'Được giúp xong thì bấm nút này để người giúp yên tâm.') + '</p><button class="mx-btn cn-go" data-ask="' + m.id + ':got">✅ ' + L(p.kind === 'item' ? 'Tôi đã nhận' : 'Tôi đã được giúp') + '</button></div>' : '';
+    if (m.status === 'done' && m.stop) return got + '<div class="mx-row">' + chat + (m.next ? '<button class="mx-btn" data-cho="' + m.next + '">' + L('Xem tin trao tiếp của tôi') + '</button>' : '<button class="mx-btn cn-go" data-cn-pass>🎁 ' + L('Không dùng nữa? Trao tiếp') + '</button>') + '</div>' +
       (m.thanks ? '<div class="mx-note">🙏 ' + esc(m.thanks) + '</div>' : thankHtml(m.id)) + stopHtml(m);
-    if (m.status === 'done') return '<div class="mx-row">' + chat + '</div>' + (p.side === 'give' ? thankHtml(m.id, m.thanks) : '<div class="mx-note">' + L('Đã xong 💚') + (m.thanks ? '<br>🙏 ' + esc(m.thanks) : '') + '</div>');
-    return (m.status === 'pick' ? '<div class="mx-note"><b>' + L('🤝 Người đăng đã chọn bạn!') + '</b></div>' : p.status === 'held' || p.status === 'done' || m.status === 'no' ? '<div class="mx-note">' + L('Người đăng đã chọn người khác.') + '</div>' : m.groupId ? '' : '<div class="mx-note">' + L('⏳ Đã gửi, chờ người đăng trả lời.') + '</div>') +
+    if (m.status === 'done') return got + '<div class="mx-row">' + chat + '</div>' + (p.side === 'give' ? thankHtml(m.id, m.thanks) : '<div class="mx-note">' + L('Đã xong 💚') + (m.thanks ? '<br>🙏 ' + esc(m.thanks) : '') + '</div>');
+    return (m.status === 'pick' ? '<div class="mx-note"><b>' + L('🤝 Người đăng đã chọn bạn!') + '</b></div>' + got : p.status === 'held' || p.status === 'done' || m.status === 'no' ? '<div class="mx-note">' + L('Người đăng đã chọn người khác.') + '</div>' : m.groupId ? '' : '<div class="mx-note">' + L('⏳ Đã gửi, chờ người đăng trả lời.') + '</div>') +
       '<div class="mx-row">' + chat + call + '</div>' + safe + (m.status === 'new' || m.status === 'chat' ? '<button class="mx-lnk" data-ask="' + m.id + ':cancel">' + L('Rút lại') + '</button>' : '');
   }
   /* Người nhận viết chặng của nhà mình */
@@ -453,16 +461,29 @@
     } catch (x) { b.innerHTML = '<div class="mx-empty">' + esc(x.message) + '</div>'; }
   }
 
+  /* Tin nằm đã lâu: máy chủ hỏi "còn không?" (give.service.ts askStill), hai lần không trả lời thì tạm ẩn */
+  function stillHtml(p) {
+    if (!p.still) return '';
+    var give = p.side === 'give', rest = p.still === 'rest';
+    return '<div class="cn-still"><p>' + (rest ? '🌙 ' + L('Tin này đang tạm ẩn vì chưa thấy bạn trả lời.') + ' ' : '') + '<b>' + L(give ? 'Món này còn không?' : 'Bạn còn cần món này không?') + '</b></p><div class="mx-row"><button class="mx-btn sm cn-go" data-cn-still="' + p.id + ':open">' + L(rest ? 'Còn, hiện lại' : give ? 'Vẫn còn' : 'Vẫn cần') + '</button><button class="mx-btn sm ghost" data-cn-still="' + p.id + ':done">' + L(give ? 'Hết rồi, khép tin' : 'Không cần nữa') + '</button></div></div>';
+  }
+  async function stillAct(x) {
+    var i = x.dataset.cnStill.split(':'); X.busy(x, true);
+    try {
+      await A.patch('/give/' + i[0], { status: i[1] }); toast(L(i[1] === 'open' ? 'Cảm ơn bạn, tin vẫn hiện cho mọi người' : 'Đã khép tin'));
+      if (X.sheetId() === 'cnmine') openMine(true); else openItem(i[0], true);
+    } catch (e) { err(e); X.busy(x, false); }
+  }
   function ownerHtml(p) {
     var as = p.asks || [];
-    return '<h4 class="mx-h4">' + L(p.side === 'give' ? 'Người muốn nhận' : 'Người muốn giúp') + '</h4>' + (as.length ? as.map(function (a) {
+    return stillHtml(p) + '<h4 class="mx-h4">' + L(p.side === 'give' ? 'Người muốn nhận' : 'Người muốn giúp') + '</h4>' + (as.length ? as.map(function (a) {
       var bt = function (op, t, c) { return '<button class="mx-btn sm ' + (c || 'ghost') + '" data-ask="' + a.id + ':' + op + '">' + L(t) + '</button>'; }, acts = '';
       if (a.status !== 'done' && a.status !== 'no') {
         acts = (a.status === 'pick' ? bt('done', p.side === 'give' ? '🤝 Đã trao xong' : '🤝 Đã nhận xong', 'go') : '') + bt('chat', '💬 Trò chuyện', a.status === 'pick' ? '' : 'go') + (p.phone ? bt(a.phoneOk ? 'unphone' : 'phone', a.phoneOk ? 'Thôi cho xem số' : '📞 Cho xem số') : '') +
           (a.status === 'pick' ? bt('unpick', 'Bỏ chọn') : (p.status === 'open' ? bt('pick', '✅ Chọn người này') : '') + bt('no', 'Từ chối'));
       }
       return '<div class="cn-ask' + (a.status === 'pick' ? ' on' : '') + '"><p data-mxu="' + a.user.id + '">' + X.av(a.user, 34) + ' <b>' + esc(a.user.name) + '</b> <span class="mx-mut mx-small">' + X.ago(a.createdAt) + '</span></p><p>' + esc(a.text) + '</p>' +
-        (a.status === 'done' ? '<p><b>' + L('Đã xong 💚') + '</b>' + (p.kind === 'item' ? ' ' + L('🌱 Lại thêm một món không thành rác.') : '') + '</p>' + (p.side === 'need' ? thankHtml(a.id, a.thanks) : a.thanks ? '<div class="mx-note">🙏 ' + esc(a.thanks) + '</div>' : '') : a.status === 'no' ? '<p class="mx-mut">' + L('Đã từ chối') + '</p>' + bt('chat', '💬 Trò chuyện') : '<div class="cn-acts">' + acts + '</div>') + '</div>';
+        (a.status === 'done' ? '<p><b>' + L('Đã xong 💚') + '</b>' + (p.kind === 'item' ? ' ' + L('🌱 Lại thêm một món không thành rác.') : '') + '</p>' + (a.got ? '<p class="cn-got">✅ ' + L('Người nhận đã xác nhận') + '</p>' : '') + (p.side === 'need' ? thankHtml(a.id, a.thanks) : a.thanks ? '<div class="mx-note">🙏 ' + esc(a.thanks) + '</div>' : '') : a.status === 'no' ? '<p class="mx-mut">' + L('Đã từ chối') + '</p>' + bt('chat', '💬 Trò chuyện') : '<div class="cn-acts">' + acts + '</div>') + '</div>';
     }).join('') + '<p class="cn-safe">' + L(SAFE) + '</p>' : '<p class="mx-mut">' + L('Chưa có ai nhắn. Chia sẻ tin để nhiều người thấy hơn nhé.') + '</p>');
   }
   async function act(b, p, x) {
@@ -473,6 +494,7 @@
     X.busy(x, true);
     try {
       var r = await A.post('/give/ask/' + i[0], { op: op }); paint(b, r);
+      if (op === 'got') toast(L('Đã báo cho người cho. Bạn gửi một lời cảm ơn nhé 💚'));
       if (op === 'chat') X.openGroup(r.asks.filter(function (y) { return y.id === i[0]; })[0].groupId);
     } catch (e) { err(e); X.busy(x, false); }
   }
@@ -495,8 +517,9 @@
       var gave = r.posts.filter(function (p) { return p.side === 'give' && p.asks.some(function (a) { return a.status === 'done'; }); }).concat(r.joined.filter(function (p) { return p.side === 'need' && p.my.status === 'done'; }));
       var home = r.joined.filter(function (p) { return p.homed && p.my.status === 'done' && !p.my.next; });
       var sec = function (t, l) { return l.length ? '<h4 class="mx-h4">' + L(t) + '</h4>' + cards(l) : ''; };
-      var live = function (s) { return r.posts.filter(function (p) { return p.side === s && gave.indexOf(p) < 0; }); };
-      b.innerHTML = (r.posts.length ? X.pushNote(L('Biết ngay khi có người nhắn về món của bạn.')) : '') + (sec('Tôi đang cho', live('give')) + sec('Tôi đang cần', live('need')) + sec('🏡 Món đang ở nhà tôi', home) + sec('Tôi đã nhắn', r.joined.filter(function (p) { return gave.indexOf(p) < 0 && home.indexOf(p) < 0 && !(p.my && p.my.next); })) +
+      var old = r.posts.filter(function (p) { return p.still; });
+      var live = function (s) { return r.posts.filter(function (p) { return p.side === s && gave.indexOf(p) < 0 && old.indexOf(p) < 0; }); };
+      b.innerHTML = (r.posts.length ? X.pushNote(L('Biết ngay khi có người nhắn về món của bạn.')) : '') + (old.length ? '<h4 class="mx-h4">' + L('Bạn xem lại giúp nhé') + '</h4>' + old.map(function (p) { return card(p) + stillHtml(p); }).join('') : '') + (sec('Tôi đang cho', live('give')) + sec('Tôi đang cần', live('need')) + sec('🏡 Món đang ở nhà tôi', home) + sec('Tôi đã nhắn', r.joined.filter(function (p) { return gave.indexOf(p) < 0 && home.indexOf(p) < 0 && !(p.my && p.my.next); })) +
         (gave.length ? '<h4 class="mx-h4">' + L('💚 Những điều tôi đã cho') + '</h4>' + gave.map(function (p) {
           var th = (p.asks ? p.asks.map(function (a) { return a.thanks; }) : [p.my.thanks]).filter(Boolean);
           return card(p) + th.map(function (t) { return '<div class="cn-th">🙏 ' + esc(t) + '</div>'; }).join('');
@@ -567,6 +590,7 @@
   }
   new MutationObserver(watchTop).observe(document.body, { childList: true, subtree: true });
   document.head.insertAdjacentHTML('beforeend', '<style>html.cn-attop #mxFab{display:none}' +
+    '.cn-more{border:1px solid var(--line);border-radius:14px;padding:0 14px;margin:14px 0}.cn-more[open]{padding-bottom:12px}.cn-more summary{cursor:pointer;padding:13px 0;min-height:44px}.cn-more summary small{display:block;color:var(--mut);font-size:14px;margin:2px 0 0 18px}.cn-still,.cn-got2{background:var(--bg2);border-radius:14px;padding:12px 14px;margin:8px 0 16px}.cn-still p,.cn-got2 p{margin:0 0 8px}.cn-still .mx-btn,.cn-got2 .mx-btn{margin-bottom:0}' +
     '.cn-top{margin:4px 0 18px}.cn-top h2{margin:0 0 10px;text-align:center;font-size:22px;color:#2f7a4a}' +
     '.cn-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cn-two button{border:0;border-radius:18px;color:#fff;background:#2f7a4a;padding:14px 10px;min-height:116px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}.cn-two .need{background:#c2410c}' +
     '.cn-two i{font-style:normal;font-size:30px;line-height:1}.cn-two b{font-size:18px}.cn-two small{font-size:13px;line-height:1.35;color:#fff}html.cn-new[data-ring=h] #main>.sid{display:none}.cn-lead{text-align:center;margin:-6px 0 12px}.cn-lead span{display:inline-block}.cn-strip.cn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));overflow:visible}.cn-strip.cn-grid .cn-mini{width:auto}.cn-strip.cn-grid .cn-mini img,.cn-strip.cn-grid .cn-mini .cn-ph{height:120px}' +
@@ -590,8 +614,9 @@
   X.backTo.cnpass = function (id) { openItem(id, true); };
   X.backTo.cnmine = function () { openMine(true); };
   document.addEventListener('click', function (e) {
-    var x = e.target.closest('[data-cho],[data-cn],[data-cn-new],[data-cn-mine],[data-cn-chat],[data-cn-fb],[data-cn-x],[data-cn-sh],[data-cn-jr],[data-cn-bulk],[data-cn-want],[data-cn-far],[data-cn-find]'); if (!x) return;
+    var x = e.target.closest('[data-cho],[data-cn],[data-cn-new],[data-cn-mine],[data-cn-chat],[data-cn-fb],[data-cn-x],[data-cn-sh],[data-cn-jr],[data-cn-bulk],[data-cn-want],[data-cn-far],[data-cn-find],[data-cn-still]'); if (!x) return;
     var d = x.dataset;
+    if (d.cnStill) return stillAct(x);
     if (d.cho) return openItem(d.cho);
     if (d.cn) return openSide(d.cn);
     if (d.cnFind !== undefined) return openFind();

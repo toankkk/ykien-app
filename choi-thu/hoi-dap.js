@@ -75,7 +75,7 @@
       (d && (tab === 'new' || tab === 'hot') ? '<div class="nh-row">' + ['Mọi độ khó', 'Dễ', 'Vừa', 'Khó'].map(function (n, i) { return chip('lv', i, n, lv === i); }).join('') + '</div>' : '') +
       (items.length ? '<div class="hd-list">' + items.map(card).join('') + '</div>' + (more ? '<div class="nh-row" style="justify-content:center"><button class="nh-btn" data-nh="more">Xem thêm</button></div>' : '')
         : '<p class="hd-mid">' + (loading ? 'Đang tải…' : tab === 'mine' ? (d ? 'Bạn chưa ra câu đố nào. Thử một câu về quê hương hay gia đình bạn nhé.' : 'Bạn chưa hỏi câu nào. Hỏi điều bạn thật sự tò mò nhé.') : tab === 'done' ? 'Bạn chưa trả lời câu nào.' : 'Bạn đã trả lời hết các câu ở đây. Giờ đến lượt bạn hỏi mọi người!') + '</p>') +
-      '<div class="nh-card"><h3>' + (d ? 'Cách chơi khác' : 'Nhận thêm Hạt') + '</h3><div class="nh-row">' + (d ? chip('old', 'ev', 'Sự kiện hẹn giờ', 0) + chip('old', 'sang', 'Đội sáng tạo', 0) : chip('old', 'ci', 'Điểm danh hôm nay', 0) + chip('old', 'mj', 'Đa số chọn gì?', 0) + chip('old', 'sv', 'Khảo sát của nhãn hàng', 0)) + '</div></div>');
+      '<div class="nh-card"><h3>' + (d ? 'Cách chơi khác' : 'Nhận thêm Hạt') + '</h3><div class="nh-row">' + (d ? chip('old', 'ev', 'Sự kiện hẹn giờ', 0) + chip('old', 'sang', 'Đội sáng tạo', 0) + chip('old', 'quiz', 'HolaQuiz: làm cả bộ câu', 0) : chip('old', 'ci', 'Điểm danh hôm nay', 0) + chip('old', 'mj', 'Đa số chọn gì?', 0) + chip('old', 'sv', 'Khảo sát của nhãn hàng', 0)) + '</div></div>');
     purse(); u.$('.nh-scroll').scrollTop = y;
   }
   function chip(a, v, t, on) { return '<button class="nh-chip' + (on ? ' on' : '') + '" data-nh="' + a + '" data-v="' + v + '"' + (a === 'old' ? '' : ' aria-pressed="' + !!on + '"') + '>' + t + '</button>'; }

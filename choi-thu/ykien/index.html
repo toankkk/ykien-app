@@ -7593,7 +7593,8 @@ const RT={f:[['data-go="uocmo"','✨','rt_uoc','uocmo'],['data-fhome','🏡','rt
  b:[['data-go="banbe"','💛','rt_bw','banbe'],['data-go="angi"','🍜','rt_eat','angi'],['data-bfhome','💞','rt_bfhome','bf|bfp'],['data-cohome','👔','rt_cohome','co'],['data-go="wk"','📋','rt_wk','wk|wkm'],['data-go="cot"','🎂','rt_cot','cot'],
   ['data-go="wish" data-arg="b"','✍️','rt_wish','wish'],['data-go="dream" data-arg="b"','✨','rt_dream','dream'],['data-ht="c:friends"','💌','rt_ht',''],['data-go="picker"','🎡','rt_pick','picker'],['data-qkopen','⚡','rt_qk',''],['data-go="friends"','💬','rt_friends','friends|group|quiz']],
  g:[['data-ht="c:world"','💌','rt_ht',''],['data-go="thegioi"','🌏','rg_g','thegioi'],['data-go="dream" data-arg="g"','✨','cn_dream','dream','g'],['data-go="tgmap"','🌍','tg_map','tgmap'],['data-go="tgchain"','🤝','tg_chain','tgchain'],['data-go="tgday"','🌅','tg_day','tgday'],['data-go="ctt" data-arg="explore"','🎨','rt_ctt','ctt|ctme'],['data-go="ctnew"','✍️','rt_ctnew','ctnew'],['data-go="sv"','📝','rt_sv','sv']],
- s:[['data-ht="c:self"','💌','rt_ht',''],['data-go="self"','🌱','rg_s','self'],['data-go="pf"','🪪','rt_pf','pf'],['data-go="me"','🙂','rt_me','me']]};
+ /* Gửi tương lai của Bản thân chỉ có một nút: thẻ do hop-thu.js chèn (PU-106) */
+ s:[['data-go="self"','🌱','rg_s','self'],['data-go="pf"','🪪','rt_pf','pf'],['data-go="me"','🙂','rt_me','me']]};
 let rtLast=null;
 function rtStrip(){if(!document.documentElement.classList.contains('ykwide')||view==='banbe'||view==='thegioi')return;let r=ringOf();/* màn chung của Bạn bè & Đồng nghiệp đã bày đủ ô */
  /* Tiện ích dùng chung (Cuối tuần đi đâu, Tài khoản, Khảo sát…) mở từ dải: giữ dải của vòng vừa ở */
@@ -7703,7 +7704,7 @@ window.ykWide=on=>{document.documentElement.classList.toggle('ykwide',!!on);rend
 /* ===== Gọn tiện ích (đánh giá lần 6): mỗi vòng chỉ hiện 4-5 ô chính trên dải, các ô còn lại gom sau nút "＋ Thêm".
  Thế giới bỏ 3 màn còn dùng người dùng mẫu (Bản đồ nụ cười, Chuyền tay, Khoảnh khắc) cho tới khi đủ người thật.
  "Gửi tương lai" chỉ là ô chính ở Bản thân (trang chủ có thẻ riêng); ở Gia đình ô này thành "Những ước mơ của gia đình" (uoc-mo.js, thư hẹn ngày mở vẫn vào được từ màn đó). */
-const RTF=JSON.parse(JSON.stringify(RT)),RT_CORE={f:['rt_nr','rt_tienf','rt_uoc','rt_meal','rt_fhome','rt_famcal','rt_famalb','rt_vcf'],/* thứ tự 3 ô đầu do người dùng chốt 28/12/2026 */c:['rt_clhome','rt_clancal','rt_clanxh','rt_vcc'],b:['rt_bw','rt_eat','rt_bfhome','rt_wk'],g:['rg_g','cn_dream','rt_ht'],s:['rg_s','rt_pf','rt_me','rt_ht']},RT_HIDE=['tg_map','tg_chain','tg_day','rt_ctt','rt_ctnew'],rtExp={};
+const RTF=JSON.parse(JSON.stringify(RT)),RT_CORE={f:['rt_nr','rt_tienf','rt_uoc','rt_meal','rt_fhome','rt_famcal','rt_famalb','rt_vcf'],/* thứ tự 3 ô đầu do người dùng chốt 28/12/2026 */c:['rt_clhome','rt_clancal','rt_clanxh','rt_vcc'],b:['rt_bw','rt_eat','rt_bfhome','rt_wk'],g:['rg_g','cn_dream','rt_ht'],s:['rg_s','rt_pf','rt_me']},RT_HIDE=['tg_map','tg_chain','tg_day','rt_ctt','rt_ctnew'],rtExp={};
 const FAMH=['famstart','famc'];
 function rtPrep(){for(const k in RTF){const all=RTF[k].filter(x=>!RT_HIDE.includes(x[2])),core=(RT_CORE[k]||[]).slice(),a=String(arg??'').split('|')[0];
  const on=x=>x[3]&&x[3].split('|').includes(view)&&(!x[4]||x[4]===a);
@@ -7846,7 +7847,7 @@ const nenBox=()=>{const g=NEN.get();return `<div class="nenc n3"><b>${t('nen_t')
 /* Ngôn ngữ (ngon-ngu.js): chọn là đổi cả app */
 const lgBox=()=>`<div class="nenc"><b>🌐 ${S.lang==='vi'?'Ngôn ngữ':NGU.x('Language')}</b>${NGU.pick()}</div>`;
 {const _m=V.me;V.me=()=>_m().replace(/<\/h1>/,m=>m+nenBox())}
-V.hoi=()=>`<h1>❓ ${t('ho_t')}</h1><div class="motiles">${gpTile('data-qkopen','⚡','qk','#fde8d7','ho_qk_s')}${gpTile('data-go="quick"','👗','ho_out','#fbe4ea')}${gpTile('data-go="sv"','📝','ho_sv','#fff2cc')}${gpTile('data-go="create"','➕','mo_create','#e6f1ee')}</div>`;
+V.hoi=()=>`<h1>❓ ${t('ho_t')}</h1><div class="motiles">${gpTile('data-qkopen','⚡','qk','#fde8d7','ho_qk_s')}${gpTile('data-go="quick"','👗','ho_out','#fbe4ea')}${gpTile('data-go="create"','➕','mo_create','#e6f1ee')}</div>`;
 /* Thanh dưới */
 const NV={h:['data-go="home"','#4a3b32','nv_h','<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'],cn:['data-go="chonhan"','#2f7a4a','nv_cn','<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>'],s:['data-go="self"',RG.s.c,'rg_s',RG_ICON.s]/* ngay sau Cho & nhận: người dùng chốt 29/12/2026 */,p:['data-go="nguoithan"','#b23a2c','nv_p',RG_ICON.b],m:['data-go="more"',RG.m.c,'nav_more',RG_ICON.m]};
 const NVI={h:'home',cn:'gift',p:'people',s:'self',m:'more'}; /* mục đang mở dùng icon màu (icon.js) */
@@ -7862,6 +7863,8 @@ const SAMPLE=['ask','quiz','tpar','sv','survey','res','quick','poll','qa','rent'
  $('#fab')?.classList.remove('on'); /* Hỏi nhanh đã nằm trong Hỏi ý kiến, nút nổi này từng đè lên Tôi cần */
  if(S.user.wallet<1e8)S.user.wallet=1e9}}
 RTF.g=RTF.g.filter(x=>x[2]!=='rt_sv');
+/* Khảo sát có thưởng (MH-56) là màn mẫu, trùng tên với Khảo sát trong game: ẩn từ 29/12/2026, link cũ dẫn sang Hỏi ý kiến, nơi có "Mọi người nghĩ gì?". Mở lại: bỏ dòng dưới, thêm ô data-go="sv" vào V.hoi. */
+V.sv=()=>V.hoi();
 /* ===== Gia đình mở ra là dùng được (MH-31, người dùng chốt 29/12/2026) =====
  Đã có người trong vòng Gia đình thì app tự lập nhóm Nhà mình với những người đó (máy chủ: fam-home.service.ts, chỉ tính người hai bên cùng xếp vào Gia đình).
  Người trong vòng đã có nhóm sẵn thì mời xin vào, không tự vào vì nhóm có nhật ký và sổ chi tiêu.
@@ -7999,7 +8002,10 @@ const SHPU={'login':['PU-83','Tham gia Zoyume, đăng nhập','Join or log in'],
 'hnviec':['PU-165','Chăm cây · Ghi việc ý nghĩa','Tree care · A good deed'],
 'dtcamon':['PU-166','Chăm cây · Cảm ơn người cho','Tree care · Thank a giver'],
 'cnhelp':['PU-167','Chăm cây · Giúp người đang cần','Tree care · Help someone'],
-'umviet':['PU-168','Chăm cây · Viết một ước mơ','Tree care · Write a dream']};
+'umviet':['PU-168','Chăm cây · Viết một ước mơ','Tree care · Write a dream'],
+'refer':['PU-169','Mời bạn mới, nhận Hạt','Invite friends, get Seeds'],
+'umsh':['PU-170','Báo tin cho người thân','Tell your people'],
+'hatcuatoi':['PU-171','Hạt của tôi','My Seeds']};
 Object.values(SHPU).forEach(x=>{POP[x[0]]=[x[1],x[2]]});
 /* Chỉ in số, vì tên bảng đã nằm trên tiêu đề; bấm vào thì chép cả số và tên */
 function shTag(id){id=String(id||'');const x=SHPU[id]||SHPU[id.split(':')[0]];if(!x||S.ids===false)return '';const n=x[S.lang==='vi'?1:2];return `<button class="sid" data-sid="${esc(x[0]+' · '+n)}" title="${esc(t('sid_tip'))}">${x[0]}</button>`}
