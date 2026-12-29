@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Zoyume</title>
+</head>
+<body style="font:16px system-ui;text-align:center;padding:40vh 16px 0;margin:0">
+Zoyume…
+<script>
+/* Google, Apple trả người dùng về đây sau khi đăng nhập (địa chỉ này khai báo ở Google Cloud và Apple Developer, đừng đổi).
+   Cất kết quả rồi vào app; máy chủ mới là nơi kiểm tra mã thật hay giả (mxh-api.js: oauthTake). */
+(function () {
+  var h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search), g = function (k) { return h.get(k) || q.get(k) || ''; };
+  if (g('state')) localStorage.setItem('mxh-oauth-r', JSON.stringify({ state: g('state'), token: g('id_token'), error: g('error') }));
+  location.replace('../?oauth=1');
+})();
+</script>
+</body>
+</html>

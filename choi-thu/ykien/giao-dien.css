@@ -16,6 +16,7 @@ nav button svg{height:28px!important}
 .cn-two button i{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center}.cn-two button i .yki{width:28px;height:28px}
 #mxFab button .yki{background:#fff;border-radius:50%;padding:3px;box-sizing:content-box;width:20px;height:20px;vertical-align:middle}
 .cn-top h2{color:var(--ink)}
+.dt-ten{display:none;align-items:center;justify-content:center;gap:8px;margin:0 0 10px;font-size:20px;font-weight:800;color:var(--ink)}.dt-ten img{width:30px;height:30px;border-radius:8px}@media (max-width:480px){.dt-ten{display:flex}}
 /* ô icon và màn Thêm: danh sách từng dòng */
 .motile .ic,.rgcard .ic{background:none!important}.motile .ic .yki,.rgcard .ic .yki{width:40px;height:40px}.cn-ph .yki{width:44px;height:44px}
 .cn-how li i .yki{width:36px;height:36px}.rsw button span .yki,.rgtools button span .yki{width:26px;height:26px}
@@ -26,7 +27,12 @@ nav button svg{height:28px!important}
 .motiles .motile:hover{background:var(--bg2)}
 @media (min-width:760px){.motiles{grid-template-columns:1fr 1fr;column-gap:28px}}
 /* dòng tin */
-.dt-top{margin:0 0 6px}.dt-top .cn-two button{min-height:64px;flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 12px;text-align:left;border-radius:16px}.dt-top .cn-two button i{flex:none}.dt-top .cn-two small{display:none}
+/* Khung nổi: viền vàng sáng ở trên, đậm dần xuống dưới, thêm gờ dày ở đáy */
+.dt-top{--gd:#b7770b;margin:4px 0 18px;padding:12px 12px 14px;border:3px solid transparent;border-radius:24px;background:linear-gradient(#fffdf6,#fff3d1) padding-box,linear-gradient(165deg,#ffe9a3,#f7c23c 45%,#d9930f) border-box;box-shadow:inset 0 2px 0 #fff,inset 0 -3px 8px #f0b42a33,0 5px 0 var(--gd),0 12px 20px -4px #7a4a0055}
+html[data-theme=dark] .dt-top{--gd:#7c4f06;background:linear-gradient(#2a2415,#1a160c) padding-box,linear-gradient(165deg,#ffdf85,#d99a1c 45%,#a86c08) border-box;box-shadow:inset 0 1px 0 #ffe9a34d,0 5px 0 var(--gd),0 12px 22px -4px #000}
+/* Hai nút rộng theo chữ để không cụt chữ */
+.dt-top .cn-two{display:flex}.dt-top .cn-two button{flex:1 1 auto}
+.dt-top .cn-two button{box-shadow:inset 0 2px 0 #ffffff40,inset 0 -3px 0 #00000030}.dt-top .cn-two button:active{transform:translateY(2px);box-shadow:inset 0 2px 4px #00000040}.dt-top .cn-two button{min-height:64px;flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 12px;text-align:left;border-radius:16px}.dt-top .cn-two button i{flex:none}.dt-top .cn-two small{display:none}
 .dt-find{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin:10px 0 0;border:0;border-radius:99px;background:var(--bg2);color:var(--mut);padding:0 16px;font:inherit;font-size:16px;text-align:left;cursor:pointer}
 .dt-tabs{display:flex;position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line);margin:4px 0 0}
 .dt-tabs button{flex:1 1 auto;border:0;background:none;color:var(--mut);font:inherit;font-size:15px;font-weight:700;min-height:50px;padding:0 6px;cursor:pointer;position:relative;white-space:nowrap}
@@ -59,5 +65,54 @@ html.tvm .dt-tabs{position:static}
 @media (max-width:480px){.dt-act button .tx{display:none}.dt-act button{padding:0 8px}.dt-act .go{padding:0 14px;margin-right:0}.dt-top .cn-two button i{width:38px;height:38px}.dt-top .cn-two button i .yki{width:24px;height:24px}.dt-top .cn-two b{font-size:16px;white-space:nowrap}.dt-top .cn-two button{padding:8px 10px;gap:8px}}
 .nenc button.on .yki{background:#fff;border-radius:50%}
 @media (max-width:359px){.dt-top .cn-two button{gap:6px;padding:8px}.dt-top .cn-two b{font-size:14px}.dt-top .cn-two button i{width:30px;height:30px}.dt-tabs{overflow-x:auto;scrollbar-width:none}.dt-tabs button{padding:0 8px;flex:none}.dt-act button{padding:0 6px}}
-/* đầu trang khi mở thẳng trang Ýkiến */
+/* đầu trang khi mở thẳng trang Zoyume */
 .app>header{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}.app>header .mx-hb{background:none;color:var(--ink)}.app>header .chip{color:var(--ink);background:var(--bg2)}
+/* Hôm nay của bạn (hom-nay.js) */
+.hn{border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:12px 0 4px;background:var(--bg)}
+.hn-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px}.hn h2{margin:0;font-size:18px;line-height:1.35}
+.hn-h small{display:inline-flex;align-items:center;gap:4px;color:var(--mut);font-size:13.5px}.hn-h svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.hn-q{display:block;margin:6px 0 8px;font-size:16px;font-weight:400;color:var(--ink)}
+.hn-m{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.hn-m button{border:1.5px solid transparent;border-radius:14px;background:none;color:var(--mut);font:inherit;font-size:13px;line-height:1.25;padding:6px 1px;min-height:64px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.hn-m button span{font-size:28px;line-height:1.15}.hn-m button:hover{background:var(--bg2)}
+.hn-m button[aria-pressed=true]{border-color:var(--pri);background:var(--co2);color:var(--ink);font-weight:700}
+.hn-r{margin:8px 0 0;font-size:15px;color:var(--mut)}
+.hn-f{margin:0}.hn-f .hn-q{margin-top:12px;font-weight:700}.hn-f>div{display:flex;gap:8px;align-items:center}
+.hn-f input{flex:1;min-width:0;margin:0;min-height:46px;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}.hn-f .mx-btn{margin:0;flex:none;width:auto;min-height:46px}
+.hn-c{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.hn-c button{border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);font:inherit;font-size:14.5px;min-height:44px;padding:0 12px;cursor:pointer}.hn-c button:hover{background:var(--bg2)}
+.hn-sum{display:flex;align-items:center;gap:10px;margin:4px 0 0;font-size:16px}.hn-sum .hn-l{margin-left:12px}.hn-e{font-size:28px;line-height:1.2;flex:none}
+.hn-d{margin:6px 0 0;padding:0 0 0 20px;font-size:16px;line-height:1.5}.hn-d li{overflow-wrap:anywhere}
+.hn footer{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:4px}.hn-l{border:0;background:none;color:var(--cot);font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0;cursor:pointer}
+.hn-day{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.hn-day>div{flex:1;min-width:0}.hn-day b::first-letter{text-transform:uppercase}.hn-day small{color:var(--mut);font-size:14px;margin-left:8px}
+.hn-day p{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 0;font-size:16px;line-height:1.45}.hn-day p span{overflow-wrap:anywhere}
+.hn-g{margin:4px 0 0;padding-top:4px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}.hn-g .hn-l{font-size:14px;margin-left:4px}
+.hn.gon{padding:6px 12px;margin:10px 0 0}.hn.gon .hn-m button{min-height:44px;padding:2px}.hn .hn-h h2{font-size:16px}.hn .hn-p{font-size:20px;min-width:44px;margin:-8px -8px -8px 0}
+.hn-1{display:flex;align-items:center;gap:10px;min-height:44px}.hn-1 p{flex:1;min-width:0;margin:0;font-size:16px;line-height:1.25}.hn-1 small{display:block;color:var(--mut);font-size:13.5px}.hn-1 .hn-l{flex:none}
+.hn .hn-h{align-items:center;flex-wrap:nowrap}.hn .hn-h h2{flex:1;min-width:0}.hn .hn-h small{flex:none}
+/* Ba lựa chọn màu nền: chia đều một hàng */
+.nenc.n3>b{flex:1 1 100%}.nenc.n3>span{flex:1 1 100%}.nenc.n3 button{flex:1 1 auto;padding:0 8px}
+@media (max-width:359px){.nenc.n3 button{font-size:13.5px;padding:0 4px}}
+/* Nền Cầu vồng (html.cv, đặt trong nen.js): nhiều màu dịu phía sau, thẻ và thanh vẫn trắng để chữ dễ đọc. Màn tivi giữ nền riêng */
+html.cv:root{--bg2:#f1eefb;--line:#e0daf0;--mut:#4d5865;--back:#fbeaf3;--cvg:linear-gradient(90deg,#ff8a7a,#ffc36b,#ffe27a,#8bdca6,#83c5ff,#b7a2ff,#ff9fd0)}
+html.cv:not(.tvm) body{background:none}html.cv:not(.tvm){background:#fbeaf3}
+html.cv:not(.tvm) body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(165deg,#ffdcd8,#ffe9cf 18%,#fff8cf 34%,#dbf5e0 50%,#d6ecff 67%,#e5dcff 83%,#ffdcef)}
+html.cv:not(.tvm) .app{background:none;box-shadow:none}
+html.cv #nav{border-image:var(--cvg) 1}
+html.cv .dt-tabs{border-radius:14px 14px 0 0}
+html.cv :is(.nenc,.mx-empty,.dt-box){background:var(--bg)}html.cv .motiles{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg)}html.cv .motiles>.motile.motile.motile{padding-left:10px;padding-right:14px}html.cv .motiles .motile:last-child{border-bottom:0}
+/* Thứ tiếng khác (tieng/*.js): câu dài hơn thì xuống dòng trong nút, tiếng Việt và tiếng Anh giữ nguyên */
+html:not([lang=vi]):not([lang=en]) :is(.cn-two b,.clsx button,.nenc button,.ndn-b){white-space:normal;overflow-wrap:break-word;line-height:1.2}
+html:not([lang=vi]):not([lang=en]) .cn-two button{flex:1 1 0;min-width:0;padding:10px 8px;gap:8px}
+html:not([lang=vi]):not([lang=en]) .cn-two b{font-size:15px;min-width:0}
+html:not([lang=vi]):not([lang=en]) .nenc button{padding:0 9px;font-size:14px}
+html:not([lang=vi]):not([lang=en]) .clsx button{min-width:0}
+html:not([lang=vi]):not([lang=en]) #nav>button{white-space:normal;min-width:0;overflow-wrap:break-word}
+/* Gia đình (MH-31, MH-33): tên màn ngay dưới 4 vòng, tiện ích thành lưới 4 cột */
+.fhtop{display:flex;align-items:center;gap:10px;margin:-4px 0 8px;min-height:32px}.fhtop .back,.fhtop .sid{margin:0}.fhtop .sid{flex:0 1 auto;min-width:0;margin-left:auto}
+.rtstrip.grid{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible;margin:0 0 14px;padding:0;border:0}
+.rtstrip.grid button{width:auto;min-width:0;min-height:92px;padding:8px 4px;font-size:12.5px;position:relative;overflow-wrap:break-word}
+.rtstrip.grid button[data-rtmore]{grid-column:1/-1;min-height:44px;display:flex;flex-direction:row;gap:8px;padding:6px;font-size:14px}.rtstrip.grid button[data-rtmore] span{font-size:16px;margin:0}
+.rtstrip.grid button.um-glow{width:auto}
+.fhn{position:absolute;top:4px;right:4px;min-width:20px;padding:0 5px;border-radius:10px;background:#c2255c;color:#fff;font-style:normal;font-size:12px;line-height:20px}
+.fmst.fmask{background:var(--bg2);color:var(--ink);border:1.5px solid var(--line)}.fmst.fmask h2{margin-top:0}.fmst.fmask .btn{width:auto}
+.fhtop .back{flex:none;white-space:nowrap}.fhtop .sid{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

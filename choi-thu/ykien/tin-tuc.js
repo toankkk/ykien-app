@@ -15,7 +15,7 @@
     'Chưa kết nối được. Đây là tin lưu trên máy từ lần xem trước.': 'No connection. These are the headlines saved from your last visit.', 'Bạn đã xem hết tin mới của nhóm này.': 'That is all the latest for this topic.', 'mở trang báo': 'opens the news site'
   };
   function app() { return Y.S && Y.S.lang && Y.S.lang !== 'vi' ? 'en' : 'vi'; }
-  function L(s) { return app() === 'en' ? EN[s] || s : s; }
+  function L(s) { return app() === 'en' ? NGU.x(EN[s] || s) : s; }
   function $(s) { return document.querySelector(s); }
   var T = [
     ['thoisu', '🌍', 'Thời sự', 'Chuyện đang diễn ra trong nước và thế giới'],
@@ -39,10 +39,14 @@
     var slow = setTimeout(function () { s.slow = true; paint(); }, 3500);
     A.req('GET', '/news?topic=' + tp[0] + '&lang=' + l).then(function (r) {
       if (!r.items || !r.items.length) throw new Error();
+      r.items.forEach(function (x) { x.title = plain(x.title); });
       s.r = r; s.got = Date.now();
       try { localStorage.setItem('tt-c:' + k, JSON.stringify(r)); } catch (e) {}
     }).catch(function () { s.err = true; if (!s.r) s.r = saved(k); }).then(function () { clearTimeout(slow); s.busy = false; paint(); });
   }
+
+  /* Có báo ghi chữ có dấu dạng &ocirc;. Ô textarea chỉ đổi thành chữ, không chạy mã; lúc vẽ vẫn qua esc() */
+  function plain(v) { v = String(v || ''); if (v.indexOf('&') < 0) return v; var b = document.createElement('textarea'); b.innerHTML = v; return b.value; }
 
   /* ------------------------------------------------------------ màn hình */
   function link(u) { return /^https:\/\//.test(u) ? u : '#'; }

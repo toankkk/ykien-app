@@ -1,6 +1,6 @@
 /* Dữ liệu chung của nhóm gia đình, lưu trên máy chủ Nhanh và Đúng (/v1/social/fam).
-   App Ýkiến có sẵn lớp CLOUD với 7 hàm kiểu Firestore (init, get, set, add, del, watchDoc, watch).
-   File này là "máy chủ riêng" thay cho Firebase: khi đã đăng nhập tài khoản Ýkiến, mọi đường dẫn families/...
+   App Zoyume có sẵn lớp CLOUD với 7 hàm kiểu Firestore (init, get, set, add, del, watchDoc, watch).
+   File này là "máy chủ riêng" thay cho Firebase: khi đã đăng nhập tài khoản Zoyume, mọi đường dẫn families/...
    (Lịch gia đình, Quy tắc nhà mình, Cùng chăm con, Bữa ăn nhà mình, Nhật ký yêu thương, nhóm Bố mẹ - con…)
    đi lên máy chủ để cả nhà cùng xem, cùng ghi. Đường dẫn khác (asks, clans, teams…) vẫn lưu trên máy như cũ.
    Thay đổi đến nhanh nhờ sự kiện 'mxh' {type:'fam'} qua Socket.IO; không có thì tự hỏi lại 20 giây/lần. */
@@ -8,8 +8,10 @@
   var A = window.MXHAPI, Y = window.YKC;
   if (!A || !Y) return;
   var CLOUD = Y.CLOUD, cBoot = Y.cBoot, FM = Y.FM, JR = Y.JR, fApply = Y.fApply, cP = Y.cP, save = Y.save, fWatch = Y.fWatch,
-    render = Y.render, pfName = Y.pfName, fDay = Y.fDay, cAdd = Y.cAdd;
-  var POLL = 20000, LOCAL = new Error('local');
+    render = Y.render, pfName = Y.pfName, fDay = Y.fDay, jrfUp = Y.jrfUp;
+  /* Đang nối trực tiếp thì máy chủ tự báo khi nhà có thay đổi (sự kiện ykfam), chỉ hỏi lại thưa để phòng sót */
+  function live() { return !!(window.MXH && window.MXH.live && window.MXH.live()); }
+  var POLL = 20000, POLL_LIVE = 300000, LOCAL = new Error('local');
   var fams = {}, watchers = [], nextW = 1;
 
   function fidOf(p) { var s = String(p).split('/'); return s[0] === 'families' && s[1] ? s[1] : null; }
@@ -62,7 +64,7 @@
         });
         if (!r.more) break;
       }
-      f.ready = true; f.err = 0;
+      f.ready = true; f.err = 0; f.okAt = Date.now();
       if (first) fire(fid); else if (changed.size) fire(fid, changed);
     } catch (e) {
       f.err++;
@@ -76,7 +78,7 @@
   function schedule(fid, ms) {
     var f = fam(fid); clearTimeout(f.t);
     if (!watchers.some(function (w) { return w.fid === fid; })) return;
-    f.t = setTimeout(function () { if (document.hidden) schedule(fid); else sync(fid); }, ms != null ? ms : (f.err ? Math.min(120000, POLL * (1 + f.err)) : POLL));
+    f.t = setTimeout(function () { if (document.hidden) schedule(fid); else sync(fid); }, ms != null ? ms : (f.err ? Math.min(120000, POLL * (1 + f.err)) : live() ? POLL_LIVE : POLL));
   }
   /* Ghi xong thì cập nhật ngay trên máy (không chờ máy chủ), rồi hỏi lại máy chủ cho chắc */
   function local(p, d, merge) {
@@ -99,7 +101,7 @@
     },
     async add(p, d) {
       if (!fidOf(p)) throw LOCAL;
-      var r = await A.post('/fam/add', { p: p, d: d }); local(p + '/' + r.id, d); return r.id;
+      var r = await A.post('/fam/add', { p: p, d: d }); local(p + '/' + r.id, d); if (r.hat !== undefined) dispatchEvent(new CustomEvent('ykhat', { detail: r.hat })); return r.id;
     },
     async del(p) {
       if (!fidOf(p)) throw LOCAL;
@@ -139,10 +141,14 @@
   CLOUD.cfg = function () { return _cfg() || (A.token() ? { srv: 1 } : null); };
 
   /* Máy mới đăng nhập: tìm lại nhóm gia đình mình đang ở trên máy chủ */
-  async function restore() {
+  /* fid: vừa được nhận vào nhóm này thì chuyển sang, kể cả khi máy đang ở nhóm khác */
+  async function restore(fid) {
+    fid = typeof fid === 'string' ? fid : '';
     try {
-      var F = FM(); if (F.fid) return;
-      var r = await A.req('GET', '/fam/mine'), x = (r.list || [])[0]; if (!x || FM().fid) return;
+      var F = FM(); if (fid ? F.fid === fid : F.fid) return;
+      var S = window.YK && YK.S || {}; if (fid) delete S.famOff; else if (S.famOff) return; /* máy này đã bấm rời nhóm thì không tự vào lại */
+      var r = await A.get('/fam/mine'), l = r.list || [], x = fid ? l.filter(function (y) { return y.fid === fid; })[0] : l.filter(function (y) { return y.owner !== CLOUD.uid; })[0] || l[0]; /* ưu tiên nhóm được người nhà mời vào hơn nhóm tự lập */
+      if (!x || (!fid && FM().fid)) return;
       var me = await SRV.get('families/' + x.fid + '/mem/' + CLOUD.uid);
       Object.assign(F, { fid: x.fid, role: me && me.role === 'parent' ? 'parent' : 'child', me: (me && me.n) || pfName() || '',
         members: [], log: [], cl: 2, auto: true, since: fDay() });
@@ -150,16 +156,19 @@
     } catch (e) { console.warn('fam restore', e); }
   }
 
+  Y.famRestore = restore;
+
   /* Nhật ký yêu thương viết khi chưa lên máy chủ: đưa lên khi nhóm vừa lên máy chủ */
   Y.wrapFUp(function (_fUp) { return async function () {
     var F = FM(), key = 'f:' + F.fid, J = JR(), loc = (J.p[key] || []).filter(function (p) { return p.mine && !p.demo; });
     await _fUp();
     if (F.cl !== 2 || !CLOUD.on) return;
-    loc.forEach(function (p) { var o = Object.assign({}, p); delete o.id; delete o.mine; cAdd('families/' + F.fid + '/jr', o); });
+    loc.forEach(function (p) { var o = Object.assign({}, p); delete o.id; delete o.mine; jrfUp('families/' + F.fid, o).catch(function (e) { console.warn('jr up', e); }); });
   }; });
 
   window.addEventListener('ykfam', function (e) { var fid = e.detail && e.detail.fid; if (fid && fams[fid]) { clearTimeout(fams[fid].t); fams[fid].t = setTimeout(function () { sync(fid); }, 200); } });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) Object.keys(fams).forEach(function (fid) { schedule(fid, 300); }); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) Object.keys(fams).forEach(function (fid) { if (!live() || Date.now() - (fams[fid].okAt || 0) > 60000) schedule(fid, 300); }); });
+  window.addEventListener('mxh-online', function () { Object.keys(fams).forEach(function (fid) { schedule(fid, 300); }); });
   A.on(function () { if (A.token()) start(); else if (CLOUD.be === SRV) { stop(); render(); } });
   window.YKFAM = { start: start, sync: sync, fams: function () { return fams; } };
   start();

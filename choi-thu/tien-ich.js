@@ -47,18 +47,19 @@
       (canVib ? sw('rung', 'Rung khi đúng, sai') : '') +
       (g && g.online ? '' : '<div class="cdr"><b>Độ giỏi của bot<small>' + (g ? 'Áp dụng từ phòng sau.' : 'Bot đúng khoảng ' + CD.bot * 10 + '% số câu.') + '</small></b><div class="hchips">' + bots.map(function (b) { return '<button class="chip t' + (CD.bot === b[0] ? ' on' : '') + '" data-cd="bot" data-v="' + b[0] + '">' + b[1] + '</button>'; }).join('') + '</div></div>') +
       (document.fullscreenEnabled ? line('Toàn màn hình', '', 'full', document.fullscreenElement ? 'Thu nhỏ' : 'Phóng to') : '') +
+      '<div class="cdr"><b>Ngôn ngữ</b>' + NGU.pick('chip t ngu-pick') + '</div>' +
       line('Cách chơi', 'Luật của từng kiểu phòng, 50/50, Cứu mạng.', 'luat', 'Xem') +
       (g ? '' : line('Tên và ảnh của bạn', esc(X.W().name), 'hoso', 'Đổi') +
-        line('Tài khoản Ýkiến', u ? 'Đang dùng: ' + esc(u.name || u.username) : 'Đăng nhập để giữ vàng khi đổi máy và chơi cùng người thân.', 'tk', u ? 'Mở' : 'Đăng nhập')) +
+        line('Tài khoản Zoyume', u ? 'Đang dùng: ' + esc(u.name || u.username) : 'Đăng nhập để giữ Hạt khi đổi máy và chơi cùng người thân.', 'tk', u ? 'Mở' : 'Đăng nhập')) +
       '</div>';
     X.small('CÀI ĐẶT', h, g ? [['leave', 'g', 'RỜI PHÒNG'], ['close', 'y', 'CHƠI TIẾP']] : [['close', 'y', 'ĐÓNG']]);
     if (keep) $('ps-body').scrollTop = old;
   }
   function rules() {
-    var L = [['Liên tiếp', 'Ai đúng nhiều câu liền nhau nhất. Sai một câu là bị loại và giữ một nửa số vàng. Có 50/50 và Cứu mạng.'],
-      ['Nâng cao', 'Chọn 1 đến 3 lĩnh vực mình giỏi. Câu càng khó càng nhiều vàng. Sai là bị loại. Chỉ có 50/50.'],
-      ['Đấu đội', '3 đội, mỗi đội 2 người. Vàng của cả đội cộng lại rồi chia đôi. Đội còn người là còn chơi.'],
-      ['Thách vàng', 'Mỗi câu ai cũng góp vàng, người đúng và nhanh nhất lấy hết. Hết vàng thì dừng.'],
+    var L = [['Liên tiếp', 'Ai đúng nhiều câu liền nhau nhất. Sai một câu là bị loại và giữ một nửa số điểm. Có 50/50 và Cứu mạng.'],
+      ['Nâng cao', 'Chọn 1 đến 3 lĩnh vực mình giỏi. Câu càng khó càng nhiều điểm. Sai là bị loại. Chỉ có 50/50.'],
+      ['Đấu đội', '3 đội, mỗi đội 2 người. Điểm của cả đội cộng lại rồi chia đôi. Đội còn người là còn chơi.'],
+      ['Thách Hạt', 'Mỗi câu ai cũng góp Hạt, người đúng và nhanh nhất lấy hết. Hết Hạt thì dừng.'],
       ['Phòng riêng', 'Chọn 5, 10, 20 hoặc 30 câu. Trả lời sai không bị loại.'],
       ['50/50', 'Bỏ bớt 2 đáp án sai.'], ['Cứu mạng', 'Bật trước khi trả lời: câu đó sai vẫn được ở lại.']];
     X.small('CÁCH CHƠI', '<div class="cd">' + L.map(function (x) { return '<div class="cdr"><b>' + x[0] + '<small>' + x[1] + '</small></b></div>'; }).join('') + '</div>', [['x-set', 'y', 'QUAY LẠI']]);
@@ -68,19 +69,19 @@
   function letters() {
     var W = X.W(), out = [], today = new Date().toLocaleDateString('sv');
     var c = window.MXHCOUNTS || {}, n = (c.n || 0) + (c.m || 0) + (c.i || 0);
-    if (n) out.push({ id: 'yk' + today + n, t: 'Ýkiến có ' + n + ' tin mới', s: 'Thông báo, tin nhắn hoặc lời mời từ người thân.', b: ['mx', 'Xem'] });
+    if (n) out.push({ id: 'yk' + today + n, t: 'Zoyume có ' + n + ' tin mới', s: 'Thông báo, tin nhắn hoặc lời mời từ người thân.', b: ['mx', 'Xem'] });
     if (W.gift !== today) out.push({ id: 'gift' + today, t: 'Quà hôm nay: 1 lượt 50/50', s: 'Nhận miễn phí mỗi ngày trong Cửa hàng.', b: ['qua', 'Nhận'] });
     [['nvd-holaquiz', 'HolaQuiz'], ['nvd-sukien', 'Sự kiện Sáng tạo']].forEach(function (k) {
       ((read(k[0], {}).mail) || []).slice(0, 20).forEach(function (m) { out.push({ id: k[0] + m.t + m.m, t: k[1], s: m.m, at: m.t }); });
     });
-    out.push({ id: 'chao', t: 'Chào mừng bạn đến Nhanh và Đúng', s: 'Quà tân thủ đã vào ví: 100 vàng, 1 lượt 50/50, 1 lượt Cứu mạng.' });
+    out.push({ id: 'chao', t: 'Chào mừng bạn đến Nhanh và Đúng', s: 'Quà tân thủ đã vào ví: 100 Hạt, 1 lượt 50/50, 1 lượt Cứu mạng.' });
     return out;
   }
   function dot() { var d = document.querySelector('#s-lobby .dot'); if (!d || !X.W()) return; var r = read('nvd-thu', []); d.style.display = letters().some(function (l) { return r.indexOf(l.id) < 0; }) ? '' : 'none'; }
   function mail() {
     var r = read('nvd-thu', []), l = letters();
     X.small('HỘP THƯ', '<div class="cd">' + l.map(function (m) {
-      return '<div class="cdr' + (r.indexOf(m.id) < 0 ? ' new' : '') + '"><b>' + esc(m.t) + '<small>' + esc(m.s) + (m.at ? ' · ' + new Date(m.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '') + '</small></b>' + (m.b ? '<button class="chip on t" data-cd="' + m.b[0] + '">' + m.b[1] + '</button>' : '') + '</div>';
+      return '<div class="cdr' + (r.indexOf(m.id) < 0 ? ' new' : '') + '"><b>' + esc(m.t) + '<small>' + esc(m.s) + (m.at ? ' · ' + new Date(m.at).toLocaleString(NGU.loc, { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '') + '</small></b>' + (m.b ? '<button class="chip on t" data-cd="' + m.b[0] + '">' + m.b[1] + '</button>' : '') + '</div>';
     }).join('') + '</div>', [['close', 'y', 'ĐÓNG']]);
     write('nvd-thu', l.map(function (m) { return m.id; })); dot();
   }

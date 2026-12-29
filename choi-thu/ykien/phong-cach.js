@@ -7,7 +7,7 @@
   if (!A || !Y || !X) return;
   var esc = Y.esc, toast = Y.toast, K = 'yk-style', D = document.documentElement;
   var EN = {
-    'Phong cách của tôi': 'My style', 'Trang trí': 'Decorate', 'Trang trí theo ý tôi': 'Decorate it my way', 'Khách': 'Guest', 'Đăng nhập': 'Log in', 'Xem trang của tôi': 'View my page', 'Tiện ích': 'Tools',
+    'Phong cách của tôi': 'My style', 'Trang trí': 'Decorate', 'Trang trí theo ý tôi': 'Decorate it my way', 'Khách': 'Guest', 'Đăng nhập': 'Log in', 'Xem trang của tôi': 'View my page', 'Tiện ích': 'Tools', 'Tài chính': 'Money',
     'Ảnh bìa': 'Cover', 'Màu chính': 'Main colour', 'Hình nền': 'Background', 'Khung ảnh đại diện': 'Avatar frame', 'Ảnh của tôi': 'My photo', 'Đổi ảnh đại diện': 'Change avatar', 'Về mặc định': 'Reset', 'Xong': 'Done', 'Không': 'None',
     'Chạm để thử, app đổi ngay. Ai ghé trang của bạn cũng thấy phong cách này.': 'Tap to try, the app changes at once. Anyone who visits your page sees this style.',
     'Đang lưu trên máy này. Đăng nhập để người ghé trang cũng thấy.': 'Saved on this device. Log in so visitors can see it too.',
@@ -19,7 +19,7 @@
     'Vòng màu': 'Colour ring', 'Vòng lá': 'Leaf wreath', 'Nắng': 'Sunshine', 'Trăng sao': 'Moon and stars',
     'Tin của tôi': 'My posts', 'Gia đình': 'Family', 'Họ hàng': 'Relatives', 'Trưa nay ăn gì?': "What's for lunch?", 'Người cùng suy nghĩ': 'Like-minded people', 'Gửi tương lai': 'Letters to the future', 'Hỏi ý kiến': 'Ask for opinions', 'Dọn nhà cuối năm': 'Year-end clear-out', 'Tin tức': 'News'
   };
-  function L(s, p) { var r = Y.S && Y.S.lang && Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = Y.S && Y.S.lang && Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
   function uri(svg) { return 'url("data:image/svg+xml,' + encodeURIComponent(svg).replace(/'/g, '%27') + '")'; }
 
@@ -122,7 +122,7 @@
   A.on(function () { if (my.uid && my.uid !== uid()) { my = { uid: uid(), s: {}, d: 0 }; try { localStorage.removeItem(K); } catch (e) {} } bio = uid() ? bio : ''; apply(); });
 
   /* ------------------------------------------------------------ cột trái trên web */
-  var TOOLS = [['data-fhome', 'family', 'Gia đình'], ['data-clhome', 'clan', 'Họ hàng'], ['data-cn-mine', 'mine', 'Tin của tôi'], ['data-sn="people"', 'mind', 'Người cùng suy nghĩ'], ['data-go="angi" data-arg="b"', 'food', 'Trưa nay ăn gì?'], ['data-ht="c:self"', 'letter', 'Gửi tương lai'], ['data-go="hoi"', 'ask', 'Hỏi ý kiến'], ['data-cn-bulk', 'bulk', 'Dọn nhà cuối năm']].concat(window.TINTUC ? [['data-go="tintuc"', 'news', 'Tin tức']] : []);
+  var TOOLS = [['data-fhome', 'family', 'Gia đình'], ['data-clhome', 'clan', 'Họ hàng'], ['data-go="tien"', 'money', 'Tài chính'], ['data-cn-mine', 'mine', 'Tin của tôi'], ['data-sn="people"', 'mind', 'Người cùng suy nghĩ'], ['data-go="angi" data-arg="b"', 'food', 'Trưa nay ăn gì?'], ['data-ht="c:self"', 'letter', 'Gửi tương lai'], ['data-go="hoi"', 'ask', 'Hỏi ý kiến'], ['data-cn-bulk', 'bulk', 'Dọn nhà cuối năm']].concat(window.TINTUC ? [['data-go="tintuc"', 'news', 'Tin tức']] : []);
   function face(n) { var u = user(); return u ? X.av(u, n) : '<span class="pc-kh" style="width:' + n + 'px;height:' + n + 'px">' + YKICON('me') + '</span>'; }
   function label() { var u = user(); return u ? u.name : L('Khách'); }
   function edit() { return '<button class="pc-edit" data-pc-open>' + YKICON('palette') + '<span>' + L('Trang trí') + '</span></button>'; }
@@ -145,7 +145,8 @@
   function heroIn() { return '<i class="pc-cover" style="background-image:' + esc(coverCss(my.s.cover)) + '"></i><div class="pc-hb"><button class="pc-hf" data-mx="me" aria-label="' + esc(L(user() ? 'Xem trang của tôi' : 'Đăng nhập')) + '">' + face(92) + '</button><div><b>' + esc(label()) + '</b>' + (bio && user() ? '<p>' + esc(bio) + '</p>' : '') + '</div>' + edit() + '</div>'; }
   function paintHero() { var h = $('#pcHero'); if (h) h.innerHTML = heroIn(); }
   var _s = Y.V.self; Y.V.self = function () { return hero() + _s(); };
-  ['me', 'more'].forEach(function (k) { var f = Y.V[k]; Y.V[k] = function () { return f().replace('<div class="nenc">', '<button class="mx-btn ghost pc-mo" data-pc-open>' + YKICON('palette') + L('Trang trí theo ý tôi') + '</button><div class="nenc">'); }; });
+  /* Tài khoản: ngay trên ô Màu nền; Thêm: trước nhóm đầu tiên */
+  [['me', '<div class="nenc n3">'], ['more', '<h2>']].forEach(function (x) { var f = Y.V[x[0]]; Y.V[x[0]] = function () { return f().replace(x[1], '<button class="mx-btn ghost pc-mo" data-pc-open>' + YKICON('palette') + L('Trang trí theo ý tôi') + '</button>' + x[1]); }; });
 
   /* ------------------------------------------------------------ trang của một người (mxh.js gọi) */
   function band(u, st, size) { return '<div class="pc-band"><i class="pc-cover" style="background-image:' + esc(coverCss(st.cover)) + '"></i>' + X.av(u, size || 96) + '</div>'; }

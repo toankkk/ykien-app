@@ -8,7 +8,7 @@
   if (!A || !Y || !X || !window.SUYNGHI_CAU) return;
   var esc = Y.esc, toast = Y.toast, sheet = X.sheet, TK = 'sn-thu';
   var EN = {
-    'Bản đồ suy nghĩ của tôi': 'My mind map', 'Người cùng suy nghĩ': 'People who think like me', 'Bình yên': 'Peace', 'Gắn bó': 'Closeness', 'Tự do': 'Freedom', 'Khám phá': 'Discovery', 'Bền bỉ': 'Grit', 'Tử tế': 'Kindness',
+    'Bản đồ suy nghĩ của tôi': 'My mind map', 'Người cùng suy nghĩ': 'People who think like me', 'Trả lời vài câu, gặp người nghĩ giống bạn ở bất cứ đâu.': 'Answer a few questions and meet people who think like you, anywhere.', 'Bình yên': 'Peace', 'Gắn bó': 'Closeness', 'Tự do': 'Freedom', 'Khám phá': 'Discovery', 'Bền bỉ': 'Grit', 'Tử tế': 'Kindness',
     'Bạn cần những khoảng lặng, ở đó mọi thứ tự về đúng chỗ.': 'You need quiet moments, where things fall back into place.',
     'Khi vui hay buồn, bạn tìm về những người thân thiết trước tiên.': 'In joy or sorrow, you turn to the people close to you first.',
     'Bạn muốn được là mình và tự chọn cách sống.': 'You want to be yourself and choose your own way.',
@@ -38,7 +38,7 @@
     '🛡️ Đừng gửi tiền hay giấy tờ cho người mới quen. Nếu hẹn gặp, chọn nơi đông người và nói cho người nhà biết.': '🛡️ Never send money or documents to someone you just met. If you meet, choose a public place and tell your family.',
     'Lời giới thiệu và cài đặt': 'My line and settings', 'Lưu': 'Save', 'Đã lưu': 'Saved', 'Tắt, đừng giới thiệu tôi nữa': 'Turn off, stop introducing me', 'Đã tắt. Không ai được giới thiệu với bạn nữa.': 'Turned off. No one will be introduced to you.', 'Mục này đang tạm khóa vì nhiều người đã báo cáo.': 'This is locked because several people reported you.',
     '{n} người muốn trò chuyện': '{n} want to talk', 'Mọi người nghĩ gì?': 'What do people think?', 'Câu hỏi thật, người thật trả lời. Xem bao nhiêu người nghĩ giống bạn': 'Real questions, real people. See how many think like you',
-    'Mình đang vẽ bản đồ suy nghĩ trên Ýkiến. Bạn trả lời thử xem hai đứa mình nghĩ giống nhau tới đâu nhé:': 'I am drawing my mind map on Ykien. Try it and see how alike we think:', 'Đã chép link, bạn dán vào Zalo nhé': 'Link copied, paste it anywhere'
+    'Mình đang vẽ bản đồ suy nghĩ trên Zoyume. Bạn trả lời thử xem hai đứa mình nghĩ giống nhau tới đâu nhé:': 'I am drawing my mind map on Zoyume. Try it and see how alike we think:', 'Đã chép link, bạn dán vào Zalo nhé': 'Link copied, paste it anywhere'
   };
   var AX = {
     y: ['Bình yên', 'Bạn cần những khoảng lặng, ở đó mọi thứ tự về đúng chỗ.'], g: ['Gắn bó', 'Khi vui hay buồn, bạn tìm về những người thân thiết trước tiên.'], t: ['Tử tế', 'Bạn thấy vui khi người khác được nhẹ lòng.'],
@@ -46,11 +46,11 @@
   };
   var ORDER = ['y', 'g', 't', 'k', 'd', 'b'], DRAW = 5;
   function lang() { return Y.S && Y.S.lang && Y.S.lang !== 'vi' ? 'en' : 'vi'; }
-  function L(s, p) { var r = lang() === 'en' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = lang() === 'en' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
   function err(e) { toast((e && e.message) || L('Có lỗi, bạn thử lại nhé')); }
-  function tq(q) { return lang() === 'en' ? q.en[0] : q.q; }
-  function to(q, i) { return (lang() === 'en' ? q.en[1] : q.opts)[i - 1]; }
+  function tq(q) { return lang() === 'en' ? NGU.x(q.en[0]) : q.q; }
+  function to(q, i) { return lang() === 'en' ? NGU.x(q.en[1][i - 1]) : q.opts[i - 1]; }
   function qOf(id) { return D.qs.filter(function (q) { return q.id === id; })[0]; }
 
   /* ------------------------------------------------------------ dữ liệu */
@@ -163,6 +163,13 @@
   function outer() { try { return window.parent !== window && window.parent.HOIDAP && window.parent.HOIDAP.fromYk ? window.parent.HOIDAP : null; } catch (e) { return null; } }
   var _hoi = Y.V.hoi;
   if (_hoi) Y.V.hoi = function () { return outer() ? _hoi().replace('<div class="motiles">', function (m) { return '<button class="rgcard wide sn-poll" data-sn="poll" style="--rc:#2f7a4a"><span class="ic">📊</span><span><b>' + L('Mọi người nghĩ gì?') + '</b><small>' + L('Câu hỏi thật, người thật trả lời. Xem bao nhiêu người nghĩ giống bạn') + '</small></span></button>' + m; }) : _hoi(); };
+
+  /* Thế giới rộng lớn (MH-109): hai mục có người thật */
+  var _tg = Y.V.thegioi;
+  if (_tg) Y.V.thegioi = function () {
+    var card = function (c, k, ic, b, s) { return '<button class="tgcard ' + c + '" data-sn="' + k + '"><span>' + ic + '</span><div><b>' + L(b) + '</b><small>' + L(s) + '</small></div></button>'; };
+    return _tg().replace('<!--sn-->', card('c1', 'people', '💭', 'Người cùng suy nghĩ', 'Trả lời vài câu, gặp người nghĩ giống bạn ở bất cứ đâu.') + (outer() ? card('c2', 'poll', '📊', 'Mọi người nghĩ gì?', 'Câu hỏi thật, người thật trả lời. Xem bao nhiêu người nghĩ giống bạn') : ''));
+  };
 
   /* ------------------------------------------------------------ màn bản đồ */
   function screen(id, title, keep) { view = { id: id }; return sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L(title), id: id, keep: keep || X.sheetId() === id }); }
@@ -344,7 +351,7 @@
     } catch (e) { err(e); x.disabled = false; }
   }
   async function invite() {
-    var url = 'https://toankkk.github.io/ykien-app/choi-thu/?suynghi=1', t = L('Mình đang vẽ bản đồ suy nghĩ trên Ýkiến. Bạn trả lời thử xem hai đứa mình nghĩ giống nhau tới đâu nhé:');
+    var url = 'https://toankkk.github.io/ykien-app/choi-thu/?suynghi=1', t = L('Mình đang vẽ bản đồ suy nghĩ trên Zoyume. Bạn trả lời thử xem hai đứa mình nghĩ giống nhau tới đâu nhé:');
     if (navigator.share) { try { await navigator.share({ text: t, url: url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(t + ' ' + url); toast(L('Đã chép link, bạn dán vào Zalo nhé')); } catch (e) { prompt('', url); }
   }
@@ -379,6 +386,6 @@
     '.sn-p{border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}.sn-p header{position:static;background:none;color:var(--ink);padding:0;display:block}.sn-p header b{display:block;font-size:18px}.sn-p header small{color:var(--mut);font-size:14px}.sn-it{font-size:16.5px;margin:10px 0}.sn-lb{color:var(--mut);font-size:13.5px;font-weight:700;margin:10px 0 0}.sn-df{margin:4px 0}.sn-act{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:6px}.sn-act label,.sn-act textarea,.sn-act>small{flex:1 1 100%}' +
     '.sn-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.sn-f b{flex:1}.sn-f .mx-btn{margin:0}.sn-poll{width:100%;margin-bottom:12px}</style>');
   if (Y.view === 'self' || Y.view === 'hoi') Y.render();
-  /* Mở thẳng trang Ýkiến bằng link rủ bạn (bình thường trang ngoài đọc link này) */
+  /* Mở thẳng trang Zoyume bằng link rủ bạn (bình thường trang ngoài đọc link này) */
   if (window.top === window && new URLSearchParams(location.search).get('suynghi')) setTimeout(function () { openQ(); }, 300);
 })();
