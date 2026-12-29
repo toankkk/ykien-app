@@ -7711,7 +7711,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rtmore]');
 Object.assign(I18N.vi,{rt_more:'Thêm {n} tiện ích',rt_less:'Thu gọn'});Object.assign(I18N.en,{rt_more:'{n} more tools',rt_less:'Show less'});
 /* ===== Gộp phần (người dùng chốt 24/12/2026): thanh dưới còn 5 mục Trang chủ, Cho & nhận, Người thân, Bản thân, Thêm.
  Bốn vòng Gia đình, Họ hàng, Bạn thân, Đồng nghiệp nằm trong Người thân; Thế giới cũng nằm trong Người thân (từ 29/12/2026, trước đó ở Cho & nhận); các mục hỏi và khảo sát gộp thành Hỏi ý kiến (trong Thêm);
- Thuê đồ mở từ "Tôi cần". Điểm, ví, đổi quà mẫu và các con số tự sinh ở Thế giới không hiện nữa (dữ liệu cũ trên máy vẫn giữ). Vàng của game không đổi. */
+ Thuê đồ đang tạm ẩn (từ 29/12/2026). Điểm, ví, đổi quà mẫu và các con số tự sinh ở Thế giới không hiện nữa (dữ liệu cũ trên máy vẫn giữ). Vàng của game không đổi. */
 Object.assign(I18N.vi,{nv_h:'Trang chủ',nv_cn:'Cho & nhận',nv_p:'Người thân',nv_p_s:'Chọn một vòng để vào.',nv_people:'Danh sách người thân',nv_people_s:'Mời, chấp nhận kết nối, xem ai ở vòng nào',
  cn_mine:'Tin của tôi',cn_mine_s:'Món đang cho, điều đang cần, người đã nhắn',cn_bulk:'Dọn nhà cuối năm',cn_bulk_s:'Chọn nhiều ảnh, đăng cả loạt một lượt',
  cn_world:'Lan truyền điều tốt',cn_world_s:'Cho đi không chỉ là đồ vật: một nụ cười, một việc tốt cũng là cho.',cn_dream:'Ước mơ cho thế giới',cn_dream_s:'Viết ước mơ lớn và việc nhỏ góp phần',cn_ctt:'Chủ đề sáng tạo',cn_ctt_s:'Đọc và chia sẻ cách làm: nấu ăn, học tập, nuôi con…',cn_fut:'Gửi tương lai cho thế giới',cn_fut_s:'Viết thông điệp, hẹn năm mở',
@@ -7793,6 +7793,12 @@ for(const k in DUR)DUR[k]=0;for(const k in AUD)AUD[k]=0;
 {const _s=V.sv;V.sv=()=>_s().replace(/<text x="82"[^>]*>\+P<\/text>/,'<text x="82" y="86" text-anchor="middle" font-size="22" fill="#1d1a2b">✓</text>')}
 {const _m=V.me,cut=(h,a,b)=>{const i=h.indexOf(a),j=i<0?-1:h.indexOf(b,i+1);return i<0||j<0?h:h.slice(0,i)+h.slice(j)};
  V.me=()=>cut(cut(_m(),'<div class="box"><div class="mut">','<button class="qkhero"'),'<h2>'+t('pts_hist')+'</h2>','<h2>🏷')}
+/* Thuê đồ (MH-20 tới MH-23) tạm ẩn, người dùng bảo 29/12/2026: bỏ ô trong Tài khoản, lời gợi ý ở Hỏi chọn đồ và nút trong Tôi cần (cho-nhan.js); link cũ thì về Cho & nhận.
+   Màn và dữ liệu trên máy vẫn còn. Mở lại: bỏ khối này và thêm lại nút mở V.rent trong Tôi cần. */
+{const _m=V.me;V.me=()=>{const h=_m(),i=h.indexOf('<h2>'+t('rent_t')+'</h2>'),j=i<0?-1:h.indexOf('</button>',i);return j<0?h:h.slice(0,i)+h.slice(j+9)};
+ rTip=()=>'';for(const k of ['rent','ritem','rnew','rmine'])V[k]=()=>{view='chonhan';arg=null;return V.chonhan()};
+ /* Danh sách tên màn trong Tài khoản: bỏ các màn đang ẩn (Thuê đồ, cụm giáo viên) */
+ for(const k of ['rent','rnew','rmine','teach','tnew','tpar']){const i=SCR_NOARG.indexOf(k);if(i>=0)SCR_NOARG.splice(i,1)}}
 /* Nhóm chat: bỏ điểm danh lấy điểm và bảng xếp hạng mẫu (app không xếp hạng) */
 {const _f=V.friends;V.friends=()=>{let h=_f();const a=h.indexOf('<div class="box"'),b=h.indexOf('<div class="ai">',a);if(a>=0&&b>a)h=h.slice(0,a)+h.slice(b);const c=h.lastIndexOf('<h2>'+t('lb_t'));return c<0?h:h.slice(0,c)}}
 rgGo.g='data-go="thegioi"';{const _s=rgSvg;rgSvg=()=>_s().replace('data-go="dream" data-arg="g"',rgGo.g)}
