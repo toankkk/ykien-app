@@ -1001,4 +1001,10 @@ NGU.dich({
   'Confirm with Apple': 'Kumpirmahin gamit ang Apple',
   'Privacy policy': 'Patakaran sa privacy',
   'Terms of use': 'Mga tuntunin ng paggamit',
+  'Turn your phone upright to keep playing': 'Itayo ang telepono para magpatuloy sa laro',
+  'Turn your phone upright to keep viewing': 'Itayo ang telepono para magpatuloy sa panonood',
+  'Turn your phone sideways': 'Ihiga nang pahalang ang telepono',
+  'This game is played sideways. Tap to start now.': 'Pahalang nilalaro ang larong ito. Pindutin para magsimula na.',
+  'Your screen is kept as it was.': 'Nananatili ang screen mo kung ano ito.',
+  'Your screen is kept as it was. In online games the clock keeps running.': 'Nananatili ang screen mo kung ano ito. Sa online na laro, tuloy ang oras.'
 });

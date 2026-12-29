@@ -1024,4 +1024,10 @@ NGU.dich({
   'Confirm with Apple': 'Confirmar con Apple',
   'Privacy policy': 'Política de privacidad',
   'Terms of use': 'Términos de uso',
+  'Turn your phone upright to keep playing': 'Pon el teléfono en vertical para seguir jugando',
+  'Turn your phone upright to keep viewing': 'Pon el teléfono en vertical para seguir viendo',
+  'Turn your phone sideways': 'Gira el teléfono en horizontal',
+  'This game is played sideways. Tap to start now.': 'Este juego se juega en horizontal. Toca para empezar ya.',
+  'Your screen is kept as it was.': 'Tu pantalla se mantiene como estaba.',
+  'Your screen is kept as it was. In online games the clock keeps running.': 'Tu pantalla se mantiene como estaba. En las partidas en línea el reloj sigue corriendo.'
 });

@@ -1031,4 +1031,10 @@ NGU.dich({
   'Confirm with Apple': 'Appleで確認',
   'Privacy policy': 'プライバシーポリシー',
   'Terms of use': '利用規約',
+  'Turn your phone upright to keep playing': 'スマホを縦にして続けてください',
+  'Turn your phone upright to keep viewing': 'スマホを縦にして続きを見てください',
+  'Turn your phone sideways': 'スマホを横にしてください',
+  'This game is played sideways. Tap to start now.': 'このゲームは横画面で遊びます。タップするとすぐ始まります。',
+  'Your screen is kept as it was.': '画面はそのまま残っています。',
+  'Your screen is kept as it was. In online games the clock keeps running.': '画面はそのまま残っています。オンライン対戦では時間が進み続けます。'
 });

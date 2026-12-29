@@ -76,15 +76,13 @@
     el.innerHTML = '<div class="nh-bar"><button class="nh-back" data-nh="back" aria-label="Quay lại">‹</button><b id="nh-ttl"></b>' + CHG.barHtml + '<span class="nh-time" id="nh-time" hidden></span></div><div id="nh-body"></div>';
     document.body.appendChild(el); body = $('#nh-body');
     var s = document.getElementById('stage'), r = document.getElementById('rot'); if (s) s.style.display = 'none'; if (r) r.style.display = 'none';
-    ori(true); fit();
+    fit();
     el.addEventListener('pointerdown', function (e) { var b = e.target.closest('[data-nh=tl]'); if (b && !b.disabled && !ext) act(b); });
     el.addEventListener('input', function (e) { if (!ext && e.target.dataset.h !== undefined) { H.nm[+e.target.dataset.h] = e.target.value.trim(); saveH(); } });
     el.addEventListener('change', function (e) { if (!ext && e.target.dataset.cc !== undefined) { H.cc = e.target.value; houseSet(); } });
     el.addEventListener('click', onClick); el.addEventListener('submit', onSubmit);
     try { history.pushState({ nh: 1 }, ''); } catch (e) {}
   }
-  /* App Android khóa màn ngang cho game chính; góc game nhóm chơi được cả dọc */
-  function ori(free) { try { var C = window.Capacitor, P = C && C.isNativePlatform() && C.isPluginAvailable('ScreenOrientation') && C.Plugins.ScreenOrientation; if (P) { if (free) P.unlock(); else P.lock({ orientation: 'landscape' }); } } catch (e) {} }
   function fit() {
     if (!el) return;
     var v = window.visualViewport, h = v ? v.height : innerHeight;
@@ -100,7 +98,7 @@
     code = ''; st = null; album = {}; chat = []; pad = null; want = null; setUrl(''); if (ext) { ext.closed(); ext = null; }
     CHG.reset(); if (el) { el.remove(); el = body = null; }
     var g = document.getElementById('stage'), r = document.getElementById('rot'); if (g) g.style.display = ''; if (r) r.style.display = '';
-    ori(false); dispatchEvent(new Event('resize'));
+    dispatchEvent(new Event('resize'));
     N.active = false;
     if (ret) { var then = ret; ret = false; setTimeout(function () { if (!el && window.nvdNha) window.nvdNha(then); }, 60); }
   }

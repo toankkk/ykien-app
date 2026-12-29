@@ -1030,4 +1030,10 @@ NGU.dich({
   'Confirm with Apple': 'Konfirmasi dengan Apple',
   'Privacy policy': 'Kebijakan privasi',
   'Terms of use': 'Ketentuan penggunaan',
+  'Turn your phone upright to keep playing': 'Tegakkan ponsel untuk lanjut bermain',
+  'Turn your phone upright to keep viewing': 'Tegakkan ponsel untuk lanjut melihat',
+  'Turn your phone sideways': 'Putar ponsel ke samping',
+  'This game is played sideways. Tap to start now.': 'Permainan ini dimainkan mendatar. Ketuk untuk mulai sekarang.',
+  'Your screen is kept as it was.': 'Layar Anda tetap seperti semula.',
+  'Your screen is kept as it was. In online games the clock keeps running.': 'Layar Anda tetap seperti semula. Di permainan online, waktu terus berjalan.'
 });
