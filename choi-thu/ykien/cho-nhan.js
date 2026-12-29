@@ -54,7 +54,7 @@
     'Thứ bạn không dùng nữa, có người đang cần.': 'What you no longer use, someone needs.', 'Cho và nhận trong 3 bước': 'Give and receive in 3 steps', 'Chụp món bạn không dùng nữa': 'Photograph something you no longer use', 'Đăng chưa tới một phút, không mất tiền.': 'Posting takes under a minute and is free.',
     'Người cần nhắn cho bạn': 'People who need it write to you', 'Họ kể vì sao cần, bạn chọn người nhận.': 'They say why, you choose who gets it.', 'Trao tay': 'Hand it over', 'Món đồ có chủ mới và bắt đầu một hành trình.': 'It finds a new home and starts a journey.',
     '🔒 Số điện thoại của bạn được giấu, chỉ người bạn đồng ý mới thấy.': '🔒 Your phone number stays hidden until you agree to share it.', 'Tạo tài khoản miễn phí': 'Create a free account', 'Xem thì không cần tài khoản.': 'No account needed to look around.',
-    'Xem hết': 'See all', '🧳 Chỉ cần dùng vài ngày? Thuê đồ': '🧳 Only need it for a few days? Rent it', 'Đồ dùng, thời gian, kinh nghiệm sống': 'Things, time, life experience', 'Tìm thứ có người đang cho, miễn phí': 'Find what others are giving, free',
+    'Xem hết': 'See all', 'Đồ dùng, thời gian, kinh nghiệm sống': 'Things, time, life experience', 'Tìm thứ có người đang cho, miễn phí': 'Find what others are giving, free',
     'Cách bạn dưới 2 km': 'Less than 2 km away', 'Cách bạn khoảng {n} km': 'About {n} km away', '📍 Xem cách bạn bao xa': '📍 See how far it is', 'Đang lấy vị trí…': 'Finding you…',
     '📍 Dùng vị trí hiện tại': '📍 Use my current location', '✅ Đã có vị trí': '✅ Location added', 'Bỏ vị trí': 'Remove location', '🔒 Người xem chỉ thấy cách họ khoảng bao nhiêu km. App chỉ lưu vị trí ước chừng trong khoảng 1 km, không lưu số nhà.': '🔒 People only see roughly how many km away you are. We keep an approximate spot, within about 1 km, never your address.',
     'Tìm món đồ': 'Find things', 'Mọi khoảng cách': 'Any distance', 'Dưới {n} km': 'Within {n} km', 'Gần bạn nhất hiện trước.': 'Nearest first.', 'Chưa có món nào trong {n} km quanh bạn.': 'Nothing within {n} km of you yet.', 'Xem xa hơn': 'Look further',
@@ -183,7 +183,7 @@
     var tiles = Object.keys(KIND).map(function (k) { return '<button class="cn-tile" data-cn-new="' + side + ':' + k + '"><i>' + KIND[k].ic + '</i><span><b>' + L(KIND[k].n) + '</b><small>' + L(KIND[k].s) + '</small></span></button>'; }).join('');
     var b = sheet((giving && find ? '<p>' + L('Bấm vào một người, nhắn vài lời xem bạn giúp được gì.') + '</p>' : giving
       ? hero('Cho đi là còn mãi', 'Thứ bạn không dùng nữa, có người đang cần. Cho đi một món, bớt đi một túi rác.') + '<h4 class="mx-h4">' + L('Bạn cho được gì hôm nay?') + '</h4><div class="cn-tiles">' + tiles + '<button class="cn-tile cn-bulk" data-cn-bulk><i>🧹</i><span><b>' + L('Dọn nhà cuối năm') + '</b><small>' + L('Chọn nhiều ảnh, đăng cả loạt một lượt') + '</small></span></button></div>'
-      : (find ? '' : hero('Cho đi là còn mãi', 'Cần gì cứ nói, có người đang muốn cho. Mọi thứ ở đây đều miễn phí.') + '<button class="mx-btn cn-wide" data-cn-pick>' + L('✍️ Đăng điều tôi cần') + '</button><p class="mx-mut mx-small">' + L('🔔 Đăng rồi thì khi có người ở gần cho món hợp, app báo bạn ngay.') + '</p><button class="mx-lnk" data-cn-rent>' + L('🧳 Chỉ cần dùng vài ngày? Thuê đồ') + '</button><br>')) +
+      : (find ? '' : hero('Cho đi là còn mãi', 'Cần gì cứ nói, có người đang muốn cho. Mọi thứ ở đây đều miễn phí.') + '<button class="mx-btn cn-wide" data-cn-pick>' + L('✍️ Đăng điều tôi cần') + '</button><p class="mx-mut mx-small">' + L('🔔 Đăng rồi thì khi có người ở gần cho món hợp, app báo bạn ngay.') + '</p>')) +
       (A.token() && !find ? '<button class="mx-lnk" data-cn-mine>' + L('📋 Tin của tôi') + '</button>' : '') +
       '<h4 class="mx-h4">' + L(giving ? '🙋 Có người đang cần' : '🎁 Đang có người cho') + '</h4>' +
       '<input id="cnQ" class="cn-q" type="search" maxlength="60" placeholder="' + esc(L('Tìm món bạn cần…')) + '" value="' + esc(f.q) + '">' +
@@ -198,7 +198,6 @@
     b.querySelectorAll('[data-km]').forEach(function (x) { x.onclick = function () { var k = +x.dataset.km, go = function () { f.km = k; }; if (k && !here()) geo(go); else { go(); load(); } }; });
     b.querySelectorAll('[data-cn-k]').forEach(function (x) { x.onclick = function () { f.kind = x.dataset.cnK; b.querySelectorAll('[data-cn-k]').forEach(function (y) { y.classList.toggle('on', y === x); }); load(); }; });
     var q = $('#cnQ', b), qt = 0; if (q) q.oninput = function () { f.q = q.value.trim(); clearTimeout(qt); qt = setTimeout(load, 350); };
-    var rt = $('[data-cn-rent]', b); if (rt) rt.onclick = function () { X.close(); Y.go('rent'); };
     var pk = $('[data-cn-pick]', b); if (pk) pk.onclick = function () { openPick(); };
     load();
   }
