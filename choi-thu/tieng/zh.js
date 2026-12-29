@@ -1066,4 +1066,13 @@ NGU.dich({
   '☁️ Your data is kept in your account, even if you change phones': '☁️ 你的資料存在帳號裡，換手機也還在',
   'Log in to keep your data when you change phones': '登入後，換手機資料也還在',
   'For companies and individuals who want to survey products, trends and more': '供企業與個人調查產品、趨勢等',
+  'Once it is handed over and the receiver taps "I got it", you get <b>{n} more Seeds</b>.': '送出後，對方點「我收到了」，你會<b>再得 {n} 種子</b>。',
+  'Post an item with a photo and get <b>{n} Seeds</b>. {k} of your first items still earn this much.': '發布附照片的物品可得 <b>{n} 種子</b>。最初幾件還剩 {k} 件能得這麼多。',
+  'Post an item with a photo and get <b>{n} Seeds</b>.': '發布附照片的物品可得 <b>{n} 種子</b>。',
+  'The whole batch counts as one item for Seeds.': '整批物品以一件計算種子。',
+  'This gift has earned you {n} Seeds. Thank you!': '這件禮物已為你帶來 {n} 種子，謝謝你！',
+  'When {k} people open this link you get <b>{n} more Seeds</b>. More people see it if it is Public.': '有 {k} 人打開這個連結，你會<b>再得 {n} 種子</b>。設為公開會有更多人看到。',
+  '{a} of {k} people so far': '目前 {k} 人中已有 {a} 人',
+  '+{n} Seeds for giving': '因為你的付出 +{n} 種子',
+  'A photo helps people decide.': '有照片更容易讓人決定。',
 });

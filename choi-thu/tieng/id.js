@@ -1065,4 +1065,13 @@ NGU.dich({
   '☁️ Your data is kept in your account, even if you change phones': '☁️ Datamu tersimpan di akun, meski ganti ponsel',
   'Log in to keep your data when you change phones': 'Masuk agar datamu tetap ada saat ganti ponsel',
   'For companies and individuals who want to survey products, trends and more': 'Untuk perusahaan dan perorangan yang ingin menyurvei produk, tren, dan lainnya',
+  'Once it is handed over and the receiver taps "I got it", you get <b>{n} more Seeds</b>.': 'Setelah diserahkan dan penerima menekan "Sudah saya terima", kamu dapat <b>{n} Benih lagi</b>.',
+  'Post an item with a photo and get <b>{n} Seeds</b>. {k} of your first items still earn this much.': 'Pasang barang dengan foto dan dapat <b>{n} Benih</b>. Masih ada {k} barang pertama dengan hadiah ini.',
+  'Post an item with a photo and get <b>{n} Seeds</b>.': 'Pasang barang dengan foto dan dapat <b>{n} Benih</b>.',
+  'The whole batch counts as one item for Seeds.': 'Satu kumpulan dihitung sebagai satu barang untuk Benih.',
+  'This gift has earned you {n} Seeds. Thank you!': 'Pemberian ini sudah memberimu {n} Benih. Terima kasih!',
+  'When {k} people open this link you get <b>{n} more Seeds</b>. More people see it if it is Public.': 'Kalau {k} orang membuka tautan ini, kamu dapat <b>{n} Benih lagi</b>. Kalau Publik, lebih banyak yang melihat.',
+  '{a} of {k} people so far': 'Baru {a} dari {k} orang',
+  '+{n} Seeds for giving': '+{n} Benih karena memberi',
+  'A photo helps people decide.': 'Foto membantu orang memutuskan.',
 });

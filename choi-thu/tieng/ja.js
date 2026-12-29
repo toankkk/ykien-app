@@ -1066,4 +1066,13 @@ NGU.dich({
   '☁️ Your data is kept in your account, even if you change phones': '☁️ データはアカウントに保存され、機種変更しても残ります',
   'Log in to keep your data when you change phones': 'ログインすると、機種変更してもデータが残ります',
   'For companies and individuals who want to survey products, trends and more': '商品やトレンドなどを調査したい企業や個人のために',
+  'Once it is handed over and the receiver taps "I got it", you get <b>{n} more Seeds</b>.': '渡したあと、受け取った人が「受け取りました」を押すと、<b>さらに{n}タネ</b>もらえます。',
+  'Post an item with a photo and get <b>{n} Seeds</b>. {k} of your first items still earn this much.': '写真つきで品物を出すと<b>{n}タネ</b>もらえます。この特典は最初の品物あと{k}件です。',
+  'Post an item with a photo and get <b>{n} Seeds</b>.': '写真つきで品物を出すと<b>{n}タネ</b>もらえます。',
+  'The whole batch counts as one item for Seeds.': 'まとめて出した分は、タネでは1件として数えます。',
+  'This gift has earned you {n} Seeds. Thank you!': 'この贈りもので{n}タネもらいました。ありがとう！',
+  'When {k} people open this link you get <b>{n} more Seeds</b>. More people see it if it is Public.': '{k}人がこのリンクを開くと、<b>さらに{n}タネ</b>もらえます。公開にすると、より多くの人に届きます。',
+  '{a} of {k} people so far': '今のところ{k}人中{a}人',
+  '+{n} Seeds for giving': 'ゆずったので+{n}タネ',
+  'A photo helps people decide.': '写真があると決めやすくなります。',
 });
