@@ -938,6 +938,8 @@ NGU.add({
   'Đăng ký trước, câu hỏi chỉ hiện khi sự kiện bắt đầu. Mỗi người trả lời 1 lần, có thời gian giới hạn kể từ lúc mở câu.': 'Sign up first; the question only shows when the event starts. One answer each, with a time limit from the moment you open it.',
   'Biết đúng hay sai ngay, đáp án công bố khi sự kiện kết thúc.': 'You see right or wrong at once; the answer is revealed when the event ends.',
   'Những người đúng nhanh nhất (theo số người nhận thưởng) chia đều quỹ thưởng.': 'The fastest correct players (up to the number of winners) share the prize equally.',
+  'Người nhận đã xác nhận “{0}”. Bạn được thêm {1} Hạt': 'The receiver confirmed “{0}”. You get {1} more Seeds',
+  'Đã có {0} người mở link “{1}”. Bạn được thêm {2} Hạt': '{0} people opened the link “{1}”. You get {2} more Seeds',
   'Đã đăng ký “{0}”': 'Signed up for “{0}”',
   'Sự kiện đang diễn ra, bạn vào trả lời ngay được.': 'The event is live. You can answer right now.',
   'Trạng thái: chờ tham gia. Sự kiện bắt đầu lúc': 'Status: waiting. The event starts at',

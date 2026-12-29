@@ -1066,4 +1066,13 @@ NGU.dich({
   '☁️ Your data is kept in your account, even if you change phones': '☁️ आपका डेटा आपके खाते में रहता है, फ़ोन बदलने पर भी',
   'Log in to keep your data when you change phones': 'फ़ोन बदलने पर भी डेटा बना रहे, इसके लिए लॉग इन करें',
   'For companies and individuals who want to survey products, trends and more': 'उन कंपनियों और लोगों के लिए जो उत्पाद, ट्रेंड आदि पर सर्वे करना चाहते हैं',
+  'Once it is handed over and the receiver taps "I got it", you get <b>{n} more Seeds</b>.': 'सामान देने के बाद पाने वाला "मुझे मिल गया" दबाए तो आपको <b>{n} बीज और</b> मिलेंगे।',
+  'Post an item with a photo and get <b>{n} Seeds</b>. {k} of your first items still earn this much.': 'फ़ोटो के साथ सामान डालें और <b>{n} बीज</b> पाएँ। पहले सामानों में से {k} पर अभी इतना ही मिलेगा।',
+  'Post an item with a photo and get <b>{n} Seeds</b>.': 'फ़ोटो के साथ सामान डालें और <b>{n} बीज</b> पाएँ।',
+  'The whole batch counts as one item for Seeds.': 'बीज के लिए पूरा समूह एक ही सामान गिना जाता है।',
+  'This gift has earned you {n} Seeds. Thank you!': 'इस उपहार से आपको {n} बीज मिले हैं। धन्यवाद!',
+  'When {k} people open this link you get <b>{n} more Seeds</b>. More people see it if it is Public.': '{k} लोग यह लिंक खोलें तो आपको <b>{n} बीज और</b> मिलेंगे। सार्वजनिक रखने पर ज़्यादा लोग देखते हैं।',
+  '{a} of {k} people so far': 'अभी तक {k} में से {a} लोग',
+  '+{n} Seeds for giving': 'देने के लिए +{n} बीज',
+  'A photo helps people decide.': 'फ़ोटो से लोगों को फ़ैसला करने में मदद मिलती है।',
 });

@@ -1066,4 +1066,13 @@ NGU.dich({
   '☁️ Your data is kept in your account, even if you change phones': '☁️ 데이터가 계정에 저장되어 휴대폰을 바꿔도 남아요',
   'Log in to keep your data when you change phones': '로그인하면 휴대폰을 바꿔도 데이터가 남아요',
   'For companies and individuals who want to survey products, trends and more': '제품, 트렌드 등을 조사하려는 기업과 개인을 위한 설문',
+  'Once it is handed over and the receiver taps "I got it", you get <b>{n} more Seeds</b>.': '전달한 뒤 받은 사람이 "받았어요"를 누르면 <b>씨앗 {n}개를 더</b> 받아요.',
+  'Post an item with a photo and get <b>{n} Seeds</b>. {k} of your first items still earn this much.': '사진과 함께 물건을 올리면 <b>씨앗 {n}개</b>를 받아요. 처음 물건 혜택이 {k}번 남았어요.',
+  'Post an item with a photo and get <b>{n} Seeds</b>.': '사진과 함께 물건을 올리면 <b>씨앗 {n}개</b>를 받아요.',
+  'The whole batch counts as one item for Seeds.': '한꺼번에 올린 물건은 씨앗을 줄 때 하나로 세요.',
+  'This gift has earned you {n} Seeds. Thank you!': '이 나눔으로 씨앗 {n}개를 받았어요. 고마워요!',
+  'When {k} people open this link you get <b>{n} more Seeds</b>. More people see it if it is Public.': '{k}명이 이 링크를 열면 <b>씨앗 {n}개를 더</b> 받아요. 공개로 하면 더 많은 사람이 봐요.',
+  '{a} of {k} people so far': '지금까지 {k}명 중 {a}명',
+  '+{n} Seeds for giving': '나눔으로 씨앗 +{n}',
+  'A photo helps people decide.': '사진이 있으면 결정하기 쉬워요.',
 });

@@ -1036,4 +1036,13 @@ NGU.dich({
   '☁️ Your data is kept in your account, even if you change phones': '☁️ Nasa account mo ang data mo, kahit magpalit ka ng telepono',
   'Log in to keep your data when you change phones': 'Mag-log in para manatili ang data mo kapag nagpalit ng telepono',
   'For companies and individuals who want to survey products, trends and more': 'Para sa mga kumpanya at indibiduwal na gustong mag-survey tungkol sa produkto, uso at iba pa',
+  'Once it is handed over and the receiver taps "I got it", you get <b>{n} more Seeds</b>.': 'Kapag naibigay na at pinindot ng tumanggap ang "Natanggap ko na", may <b>dagdag kang {n} Binhi</b>.',
+  'Post an item with a photo and get <b>{n} Seeds</b>. {k} of your first items still earn this much.': 'Mag-post ng gamit na may larawan at kumuha ng <b>{n} Binhi</b>. May {k} ka pang unang gamit na ganito ang makukuha.',
+  'Post an item with a photo and get <b>{n} Seeds</b>.': 'Mag-post ng gamit na may larawan at kumuha ng <b>{n} Binhi</b>.',
+  'The whole batch counts as one item for Seeds.': 'Isang gamit lang ang bilang ng buong grupo para sa Binhi.',
+  'This gift has earned you {n} Seeds. Thank you!': 'Nagbigay na sa iyo ang regalong ito ng {n} Binhi. Salamat!',
+  'When {k} people open this link you get <b>{n} more Seeds</b>. More people see it if it is Public.': 'Kapag {k} tao ang nagbukas ng link na ito, may <b>dagdag kang {n} Binhi</b>. Mas marami ang makakakita kung Pampubliko.',
+  '{a} of {k} people so far': '{a} sa {k} tao pa lang',
+  '+{n} Seeds for giving': '+{n} Binhi sa pagbibigay',
+  'A photo helps people decide.': 'Nakakatulong ang larawan sa pagpapasya.',
 });

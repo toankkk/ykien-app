@@ -1066,4 +1066,13 @@ NGU.dich({
   '☁️ Your data is kept in your account, even if you change phones': '☁️ ข้อมูลของคุณอยู่ในบัญชี แม้เปลี่ยนโทรศัพท์',
   'Log in to keep your data when you change phones': 'เข้าสู่ระบบเพื่อให้ข้อมูลยังอยู่เมื่อเปลี่ยนโทรศัพท์',
   'For companies and individuals who want to survey products, trends and more': 'สำหรับบริษัทและบุคคลที่ต้องการสำรวจสินค้า เทรนด์ และอื่น ๆ',
+  'Once it is handed over and the receiver taps "I got it", you get <b>{n} more Seeds</b>.': 'เมื่อส่งมอบแล้วและผู้รับกด "ฉันได้รับแล้ว" คุณจะได้ <b>เพิ่มอีก {n} เมล็ด</b>',
+  'Post an item with a photo and get <b>{n} Seeds</b>. {k} of your first items still earn this much.': 'ลงของพร้อมรูปแล้วรับ <b>{n} เมล็ด</b> ของชิ้นแรก ๆ ที่ได้เท่านี้เหลืออีก {k} ชิ้น',
+  'Post an item with a photo and get <b>{n} Seeds</b>.': 'ลงของพร้อมรูปแล้วรับ <b>{n} เมล็ด</b>',
+  'The whole batch counts as one item for Seeds.': 'ของที่ลงพร้อมกันทั้งชุดนับเมล็ดเป็นหนึ่งชิ้น',
+  'This gift has earned you {n} Seeds. Thank you!': 'ของชิ้นนี้ทำให้คุณได้ {n} เมล็ดแล้ว ขอบคุณนะ!',
+  'When {k} people open this link you get <b>{n} more Seeds</b>. More people see it if it is Public.': 'เมื่อมี {k} คนเปิดลิงก์นี้ คุณจะได้ <b>เพิ่มอีก {n} เมล็ด</b> ถ้าตั้งเป็นสาธารณะจะมีคนเห็นมากขึ้น',
+  '{a} of {k} people so far': 'ตอนนี้ {a} จาก {k} คน',
+  '+{n} Seeds for giving': '+{n} เมล็ดจากการให้',
+  'A photo helps people decide.': 'มีรูปช่วยให้คนตัดสินใจง่ายขึ้น',
 });

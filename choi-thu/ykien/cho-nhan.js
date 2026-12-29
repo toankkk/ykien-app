@@ -35,7 +35,8 @@
     'Quần áo, sách vở, đồ em bé, xe đạp…': 'Clothes, books, baby gear, a bike…', 'Trò chuyện với người già, trông giúp một buổi…': 'Chat with an elderly person, help out for a morning…', 'Điều bạn từng trải qua, ai cần thì hỏi': 'What you have lived through, for anyone who asks',
     'Bạn cho được gì hôm nay?': 'What can you give today?', '🙋 Có người đang cần': '🙋 People who need something', '🎁 Đang có người cho': '🎁 Being given away', '✍️ Đăng điều tôi cần': '✍️ Post what I need', '📋 Tin của tôi': '📋 My posts',
     'Chia sẻ lên': 'Share on', 'Zalo, tin nhắn': 'Zalo, messages', '+{n} Hạt vì bạn đã cho đi': '+{n} Seeds for giving', 'Món này đã mang về cho bạn {n} Hạt. Cảm ơn bạn!': 'This gift has earned you {n} Seeds. Thank you!',
-    'Có {k} người mở link này, bạn được thêm <b>{n} Hạt</b>. Để chế độ Công khai thì nhiều người thấy hơn.': 'When {k} people open this link you get <b>{n} more Seeds</b>. More people see it if it is Public.', 'Đã có {a}/{k} người mở': '{a} of {k} people so far',
+    'Có {k} người mở link này, bạn được thêm <b>{n} Hạt</b>. Để chế độ Công khai thì nhiều người thấy hơn.': 'When {k} people open this link you get <b>{n} more Seeds</b>. More people see it if it is Public.', 'Trao xong, người nhận bấm "Tôi đã nhận" thì bạn được thêm <b>{n} Hạt</b>.': 'Once it is handed over and the receiver taps "I got it", you get <b>{n} more Seeds</b>.', 'Đăng món có ảnh, bạn được <b>{n} Hạt</b>. Bạn còn {k} món được mức này.': 'Post an item with a photo and get <b>{n} Seeds</b>. {k} of your first items still earn this much.', 'Đăng món có ảnh, bạn được <b>{n} Hạt</b>.': 'Post an item with a photo and get <b>{n} Seeds</b>.', 'Cả loạt được tính Hạt như một món.': 'The whole batch counts as one item for Seeds.',
+    'Đã có {a}/{k} người mở': '{a} of {k} people so far',
     'Tìm món bạn cần…': 'Search…', 'Mọi nơi': 'Everywhere', '📍 Vị trí của tôi': '📍 Use my location', 'Gần': 'Near', 'Máy chủ đang thức dậy, chờ khoảng 1 phút nhé…': 'The server is waking up, about 1 minute…', 'Thử lại': 'Retry',
     'Chưa có ai cần gì ở mục này. Bạn cứ đăng món muốn cho, có người cần là app báo.': 'Nobody needs anything here yet. Post what you can give and we will tell you when someone needs it.', 'Chưa có món nào ở mục này. Bạn đăng điều mình cần, có người cho là app báo.': 'Nothing here yet. Post what you need and we will tell you when someone gives it.',
     'Biết ngay khi có người nhắn về món của bạn.': 'Know right away when someone writes about your post.', 'Qua mạng, ở đâu cũng được': 'Online, anywhere', 'Đang giữ cho một người': 'Reserved', 'Đã xong': 'Done', 'Đang mở': 'Open', 'Người đăng ẩn tên': 'Name hidden', 'Đăng nhập để biết ai đăng': 'Log in to see who posted', 'Bạn': 'You',
@@ -281,7 +282,7 @@
       note = '<label>' + L('Kể thêm một chút') + '<textarea name="note" rows="3" maxlength="1000" placeholder="' + esc(L(T[3])) + '">' + esc(d.note || '') + '</textarea></label>';
     /* Cho đồ chỉ hỏi ảnh, tên món, ở đâu; các ô khác nằm trong "Ghi thêm" (người dùng chốt 29/12/2026) */
     var b = sheet('<form class="mx-form" id="cnForm">' +
-      (item || d.image || d.img ? '<div id="cnPic"></div><label class="mx-btn ghost mx-file"><span id="cnPicT"></span><input type="file" accept="image/*" id="cnFile" hidden></label>' + (side === 'give' ? '<p class="mx-mut mx-small">' + L('Có ảnh thì người ta dễ nhận hơn.') + '</p>' : '') : '') +
+      (item || d.image || d.img ? '<div id="cnPic"></div><label class="mx-btn ghost mx-file"><span id="cnPicT"></span><input type="file" accept="image/*" id="cnFile" hidden></label>' + (side === 'give' ? '<p class="mx-mut mx-small' + (lay && !old ? ' cn-off' : '') + '">' + L('Có ảnh thì người ta dễ nhận hơn.') + '</p>' : '') : '') +
       '<label>' + L(T[1]) + '<input name="title" maxlength="120" placeholder="' + esc(L(T[2])) + '" value="' + esc(d.title || '') + '" autocomplete="off"></label>' +
       (tells && (pass || d.story) ? '<label>' + L('Một câu về món này') + '<textarea name="story" rows="2" maxlength="300" placeholder="' + esc(L('Ví dụ: Con tôi tập xe bằng chiếc này, nay bé lớn rồi, xin gửi bạn tiếp theo')) + '">' + esc(d.story || '') + '</textarea></label><p class="mx-mut mx-small">' + L(pass ? '🧭 Câu này là chặng của nhà bạn trong hành trình, ai xem cũng đọc được.' : '🧭 Câu này mở đầu hành trình của món đồ, ai xem cũng đọc được.') + '</p>' : '') +
       (lay ? pos + '<details class="cn-more"' + (d.pickup || d.note || d.spot || d.phone || d.anon || d.named ? ' open' : '') + '><summary><b>' + L('Ghi thêm') + '</b><small>' + L('Giờ có thể lấy, tình trạng món đồ, số điện thoại') + '</small></summary>' + gioForm(d.pickup) + note : note + pos) +
@@ -290,7 +291,7 @@
       (tells ? '<label class="cn-chk"><input type="checkbox" name="named"' + (d.named ? ' checked' : '') + '><span>' + L('Hiện tên tôi trong hành trình') + '</span></label>' : '') +
       '<label class="cn-chk"><input type="checkbox" name="anon"' + (d.anon ? ' checked' : '') + '><span>' + L('Ẩn tên tôi cho tới khi tôi trả lời') + '</span></label>' + (lay ? '</details>' : '') +
       '<button class="mx-btn" type="submit">' + L(old ? 'Lưu' : side === 'give' ? 'Đăng để cho' : 'Đăng điều tôi cần') + '</button></form>', { title: L(old ? 'Sửa tin' : pass ? 'Trao tiếp món này' : T[0]), id: old ? 'cnedit:' + old.id : pass ? 'cnpass:' + pass.id : 'cnform:' + side + '-' + kind, keep: /^cn(form|edit|pass)/.test(X.sheetId()) });
-    var f = $('#cnForm', b);
+    var f = $('#cnForm', b); offer(b);
     function grab() { ['title', 'note', 'area', 'spot', 'phone'].forEach(function (k) { d[k] = f[k].value.trim(); }); if (lay) d.pickup = f.pickup.value.trim(); d.anon = f.anon.checked; if (f.story) d.story = f.story.value.trim(); if (tells) d.named = f.named.checked; }
     f.oninput = f.onchange = grab;
     var ps = bindPos(f, d), noGio = lay && bindGio(f);
@@ -326,8 +327,20 @@
      không hứa Hạt cho việc bấm chia sẻ: Meta không cho đổi thưởng lấy bài đăng. */
   function hatRow(h) {
     if (!h) return '';
-    return '<div class="mx-note cn-hat">🌱 ' + (h.paid ? L('Món này đã mang về cho bạn {n} Hạt. Cảm ơn bạn!', { n: h.post + h.seen })
-      : L('Có {k} người mở link này, bạn được thêm <b>{n} Hạt</b>. Để chế độ Công khai thì nhiều người thấy hơn.', { k: h.need, n: h.seen }) + '<br><small>' + L('Đã có {a}/{k} người mở', { a: h.opens, k: h.need }) + '</small>') + '</div>';
+    var l = [], n = h.post + (h.paid ? h.seen : 0) + (h.gotPaid ? h.got : 0);
+    if (h.paid || h.gotPaid) l.push(L('Món này đã mang về cho bạn {n} Hạt. Cảm ơn bạn!', { n: n }));
+    if (h.got && !h.gotPaid) l.push(L('Trao xong, người nhận bấm "Tôi đã nhận" thì bạn được thêm <b>{n} Hạt</b>.', { n: h.got }));
+    if (!h.paid && h.seen) l.push(L('Có {k} người mở link này, bạn được thêm <b>{n} Hạt</b>. Để chế độ Công khai thì nhiều người thấy hơn.', { k: h.need, n: h.seen }) + '<br><small>' + L('Đã có {a}/{k} người mở', { a: h.opens, k: h.need }) + '</small>');
+    return l.length ? '<div class="mx-note cn-hat">' + l.map(function (x) { return '<div>🌱 ' + x + '</div>'; }).join('') + '</div>' : '';
+  }
+  /* Ghi số Hạt ngay trên form đăng. Không hỏi được máy chủ thì để nguyên câu cũ. */
+  function offer(b) {
+    var el = $('.cn-off', b); if (!el) return;
+    A.get('/give/hat').then(function (h) {
+      if (!el.isConnected || !h.got) return;
+      el.innerHTML = '🌱 ' + (h.post ? L(h.left ? 'Đăng món có ảnh, bạn được <b>{n} Hạt</b>. Bạn còn {k} món được mức này.' : 'Đăng món có ảnh, bạn được <b>{n} Hạt</b>.', { n: h.post, k: h.left }) + ' ' : '') +
+        L('Trao xong, người nhận bấm "Tôi đã nhận" thì bạn được thêm <b>{n} Hạt</b>.', { n: h.got });
+    }).catch(function () {});
   }
   function wallet() { try { X.topWin().nvdWallet(); } catch (e) {} }
   function hatGot(n) { return n ? '<p class="cn-got">' + L('+{n} Hạt vì bạn đã cho đi', { n: n }) + '</p>' : ''; }
@@ -440,7 +453,7 @@
   function openBulk(keep) {
     if (login(function () { openBulk(); })) return;
     bulk = bulk || { list: [], area: place(), spot: '', pickup: '', phone: '', batch: '' };
-    var b = sheet('<form class="mx-form" id="cnBulk"><p>' + L('Chụp mỗi món một tấm, chọn hết một lượt (tối đa {n} món).', { n: MAXB }) + '</p><div id="cnRows"></div><label class="mx-btn ghost mx-file"><span id="cnBt"></span><input type="file" accept="image/*" multiple id="cnFiles" hidden></label>' +
+    var b = sheet('<form class="mx-form" id="cnBulk"><p>' + L('Chụp mỗi món một tấm, chọn hết một lượt (tối đa {n} món).', { n: MAXB }) + '</p><p class="mx-mut mx-small">' + L('Cả loạt được tính Hạt như một món.') + '</p><div id="cnRows"></div><label class="mx-btn ghost mx-file"><span id="cnBt"></span><input type="file" accept="image/*" multiple id="cnFiles" hidden></label>' +
       posHtml(bulk, 'Chọn tỉnh, thành') + '<label>' + L('Phường, khu vực') + '<input name="spot" maxlength="80" placeholder="' + esc(L('Chỉ ghi phường hoặc khu, đừng ghi số nhà')) + '" value="' + esc(bulk.spot) + '"></label>' +
       gioForm(bulk.pickup) + '<label>' + L('Số điện thoại (không bắt buộc)') + '<input name="phone" type="tel" maxlength="20" autocomplete="tel" value="' + esc(bulk.phone) + '"></label><p class="mx-mut mx-small">' + L('🔒 Không ai thấy số này cho tới khi bạn bấm "Cho xem số" với đúng người đó.') + '</p><button class="mx-btn" type="submit"></button></form>', { title: L('Dọn nhà cuối năm'), id: 'cnbulk', keep: keep || X.sheetId() === 'cnbulk' });
     var f = $('#cnBulk', b), go = $('[type=submit]', f), ps = bindPos(f, bulk), noGio = bindGio(f);
