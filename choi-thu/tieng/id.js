@@ -1063,5 +1063,6 @@ NGU.dich({
   'You have {n} Seeds': 'Anda punya {n} Benih',
   'Your score on this device': 'Skor Anda di perangkat ini',
   '☁️ Your data is kept in your account, even if you change phones': '☁️ Datamu tersimpan di akun, meski ganti ponsel',
-  'Log in to keep your data when you change phones': 'Masuk agar datamu tetap ada saat ganti ponsel'
+  'Log in to keep your data when you change phones': 'Masuk agar datamu tetap ada saat ganti ponsel',
+  'For companies and individuals who want to survey products, trends and more': 'Untuk perusahaan dan perorangan yang ingin menyurvei produk, tren, dan lainnya',
 });

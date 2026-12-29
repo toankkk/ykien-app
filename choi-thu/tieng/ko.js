@@ -1064,5 +1064,6 @@ NGU.dich({
   'You have {n} Seeds': '씨앗 {n}개가 있어요',
   'Your score on this device': '이 기기의 내 점수',
   '☁️ Your data is kept in your account, even if you change phones': '☁️ 데이터가 계정에 저장되어 휴대폰을 바꿔도 남아요',
-  'Log in to keep your data when you change phones': '로그인하면 휴대폰을 바꿔도 데이터가 남아요'
+  'Log in to keep your data when you change phones': '로그인하면 휴대폰을 바꿔도 데이터가 남아요',
+  'For companies and individuals who want to survey products, trends and more': '제품, 트렌드 등을 조사하려는 기업과 개인을 위한 설문',
 });

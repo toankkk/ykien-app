@@ -1064,5 +1064,6 @@ NGU.dich({
   'You have {n} Seeds': 'タネを{n}個持っています',
   'Your score on this device': 'この端末でのスコア',
   '☁️ Your data is kept in your account, even if you change phones': '☁️ データはアカウントに保存され、機種変更しても残ります',
-  'Log in to keep your data when you change phones': 'ログインすると、機種変更してもデータが残ります'
+  'Log in to keep your data when you change phones': 'ログインすると、機種変更してもデータが残ります',
+  'For companies and individuals who want to survey products, trends and more': '商品やトレンドなどを調査したい企業や個人のために',
 });
