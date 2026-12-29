@@ -146,6 +146,7 @@
     fid = typeof fid === 'string' ? fid : '';
     try {
       var F = FM(); if (fid ? F.fid === fid : F.fid) return;
+      var S = window.YK && YK.S || {}; if (fid) delete S.famOff; else if (S.famOff) return; /* máy này đã bấm rời nhóm thì không tự vào lại */
       var r = await A.get('/fam/mine'), l = r.list || [], x = fid ? l.filter(function (y) { return y.fid === fid; })[0] : l.filter(function (y) { return y.owner !== CLOUD.uid; })[0] || l[0]; /* ưu tiên nhóm được người nhà mời vào hơn nhóm tự lập */
       if (!x || (!fid && FM().fid)) return;
       var me = await SRV.get('families/' + x.fid + '/mem/' + CLOUD.uid);

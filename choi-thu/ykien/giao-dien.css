@@ -107,3 +107,12 @@ html:not([lang=vi]):not([lang=en]) .cn-two b{font-size:15px;min-width:0}
 html:not([lang=vi]):not([lang=en]) .nenc button{padding:0 9px;font-size:14px}
 html:not([lang=vi]):not([lang=en]) .clsx button{min-width:0}
 html:not([lang=vi]):not([lang=en]) #nav>button{white-space:normal;min-width:0;overflow-wrap:break-word}
+/* Gia đình (MH-31, MH-33): tên màn ngay dưới 4 vòng, tiện ích thành lưới 4 cột */
+.fhtop{display:flex;align-items:center;gap:10px;margin:-4px 0 8px;min-height:32px}.fhtop .back,.fhtop .sid{margin:0}.fhtop .sid{flex:0 1 auto;min-width:0;margin-left:auto}
+.rtstrip.grid{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible;margin:0 0 14px;padding:0;border:0}
+.rtstrip.grid button{width:auto;min-width:0;min-height:92px;padding:8px 4px;font-size:12.5px;position:relative;overflow-wrap:break-word}
+.rtstrip.grid button[data-rtmore]{grid-column:1/-1;min-height:44px;display:flex;flex-direction:row;gap:8px;padding:6px;font-size:14px}.rtstrip.grid button[data-rtmore] span{font-size:16px;margin:0}
+.rtstrip.grid button.um-glow{width:auto}
+.fhn{position:absolute;top:4px;right:4px;min-width:20px;padding:0 5px;border-radius:10px;background:#c2255c;color:#fff;font-style:normal;font-size:12px;line-height:20px}
+.fmst.fmask{background:var(--bg2);color:var(--ink);border:1.5px solid var(--line)}.fmst.fmask h2{margin-top:0}.fmst.fmask .btn{width:auto}
+.fhtop .back{flex:none;white-space:nowrap}.fhtop .sid{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

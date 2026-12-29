@@ -2118,7 +2118,7 @@ function cBoot(ok){if(!ok){if(view==='me')render();return}const now=Date.now(),d
  Đồng bộ: families/{fid} (cài đặt, trường j), families/{fid}/mem/{máy} (thành viên), families/{fid}/log/{tự động} (sự kiện, chỉ thêm không sửa).
  Không có máy chủ: lưu trên máy này, xem thử được cả 2 màn hình trên 1 điện thoại.
  Báo động chỉ hiện khi app đang mở; báo khi app đóng cần máy chủ gửi thông báo (FCM + Cloud Functions hoặc máy chủ riêng). */
-SCR.famstart=['MH-31','Nhà mình bình an · Bắt đầu / Nhận lời mời','Family safe · Start / Join'];SCR.famp=['MH-32','Nhà mình bình an · Màn hình bố mẹ','Family safe · Parents screen'];SCR.famc=['MH-33','Nhà mình bình an · Cả nhà (con cháu)','Family safe · Family dashboard'];
+SCR.famstart=['MH-31','Gia đình · Chưa có nhóm / Nhận lời mời','Family · Start / Join'];SCR.famp=['MH-32','Nhà mình bình an · Màn hình bố mẹ','Family safe · Parents screen'];SCR.famc=['MH-33','Nhà mình bình an · Cả nhà (con cháu)','Family safe · Family dashboard'];
 POP['PU-21']=['Nhà mình bình an · Mời cả nhà','Family safe · Invite family'];POP['PU-22']=['Nhà mình bình an · Thêm thuốc','Family safe · Add medicine'];
 SCR_NOARG.push('famstart','famp','famc');
 Object.assign(I18N.vi,{fm:'Nhà mình bình an',fm_hero_s:'Bố mẹ bấm 1 nút mỗi sáng, các con ở xa yên tâm. Nhắc thuốc, chia lịch gọi điện.',
@@ -2200,6 +2200,7 @@ const fDay=(ms=Date.now())=>{try{return new Intl.DateTimeFormat('en-CA',{timeZon
 const fHM=(ms=Date.now())=>{try{return new Intl.DateTimeFormat('en-GB',{timeZone:fTZ(),hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ms)}catch(e){return new Date(ms).toTimeString().slice(0,5)}};
 const fDow=d=>new Date(d+'T12:00:00Z').getUTCDay();
 const fWd=(d,f='short')=>new Date(d+'T12:00:00Z').toLocaleDateString(LOCALE[S.lang].loc,{weekday:f,timeZone:'UTC'});
+const famPar=()=>FM().members.some(m=>m.role==='parent');
 const fParN=()=>{const F=FM();return F.par||t('fm_par_def')};
 const fCfg=()=>{const F=FM();return {n:F.name,par:F.par,dl:F.dl,tz:F.tz,meds:F.meds,rota:F.rota,extra:F.extra,pph:F.pph,s:F.since}};
 function fApply(o){const F=FM();if(!o)return;if(o.n!=null)F.name=String(o.n).slice(0,40);if(o.par!=null)F.par=String(o.par).slice(0,30);if(/^\d\d:\d\d$/.test(o.dl))F.dl=o.dl;if(o.tz)F.tz=String(o.tz);
@@ -2258,14 +2259,17 @@ V.famc=()=>{const F=FM();if(!F.fid)return V.famstart();const d=fDay(),now=fHM(),
  const rota=kids.length?`<div class="fmrota">${[...Array(7)].map((_,i)=>{const x=fDay(Date.now()+(i)*864e5);const w=fRotaWho(x);return `<div class="${i===0?'on':''}"><b>${esc(i===0?t('fm_today'):fWd(x))}</b>${esc(w||'–')}</div>`}).join('')}</div>`:`<p class="mut">${t('fm_no_kids')}</p>`;
  const mem=F.members.map(m=>`<div class="hist"><span>${m.role==='parent'?'👵':'🧑'} ${esc(m.n)}${m.id===CLOUD.uid||m.id==='me'?` <span class="mut">(${t('fm_you')})</span>`:''}</span><span class="mut">${t(m.role==='parent'?'fm_role_p':'fm_role_k')}</span></div>`).join('')+F.extra.map(n=>`<div class="hist"><span>🧑 ${esc(n)}</span><span class="mut">${t('fm_role_k')}</span></div>`).join('');
  const np=window.Notification?Notification.permission:'na';
+ /* Nhà chưa có bố mẹ thì không báo "Bố mẹ chưa báo", chỉ mời (người dùng chốt 29/12/2026, MH-33) */
+ const hasP=famPar(),care=hasP||F.meds.length||F.pph||Object.keys(F.rota).length;
  return `<h1>🏡 ${esc(F.name||t('fm_home_def'))}</h1><p class="pill ${F.cl===2?'g':''}" style="display:inline-block;margin:0 0 4px;white-space:normal">${t(F.cl===2?'fm_sync':'fm_local')}</p>
- <div class="fmst ${st==='miss'?'late':st}"><h2>${esc(head)}</h2>${sub?`<p>${esc(sub)}</p>`:''}${callBtns}</div>
- <div class="box"><b>${t('fm_week')}</b><div style="margin-top:8px">${wk}</div></div>
- <div class="box"><b>${t('fm_meds')}</b><div style="margin-top:6px">${meds}</div></div>
+ ${hasP?'':F.cl===2&&!F.members.length?'':`<div class="fmst fmask"><h2>👵 ${t('fm_nop')}</h2><p>${t('fm_nop_s')}</p><div class="row"><button class="btn" data-finv>${t('fm_nop_b')}</button><button class="btn sec" data-fiam>${t('fm_nop_me')}</button></div></div>`}
+ ${hasP?`<div class="fmst ${st==='miss'?'late':st}"><h2>${esc(head)}</h2>${sub?`<p>${esc(sub)}</p>`:''}${callBtns}</div>
+ <div class="box"><b>${t('fm_week')}</b><div style="margin-top:8px">${wk}</div></div>`:''}
+ ${care?`<div class="box"><b>${t('fm_meds')}</b><div style="margin-top:6px">${meds}</div></div>
  <div class="box"><b>${t('fm_rota')}</b><p class="note" style="margin:2px 0 8px">${t('fm_rota_s')}</p>${rota}
-  <div style="margin-top:10px">${call?`<p class="pill g" style="display:block;white-space:normal">✓ ${esc(t('fm_called',{x:call.n,y:fHM(call.at)}))}</p>`:`<button class="btn" data-fcalled>${t('fm_i_called')}</button>`}</div></div>
+  <div style="margin-top:10px">${call?`<p class="pill g" style="display:block;white-space:normal">✓ ${esc(t('fm_called',{x:call.n,y:fHM(call.at)}))}</p>`:`<button class="btn" data-fcalled>${t('fm_i_called')}</button>`}</div></div>`:''}
  <div class="box"><b>${t('fm_mem')}</b><div style="margin-top:6px">${mem}</div><button class="btn sec" style="margin-top:10px" data-finv>${t('fm_invite')}</button></div>
- <button class="btn sec" data-fprev>${t('fm_preview')}</button>
+ ${hasP?`<button class="btn sec" data-fprev>${t('fm_preview')}</button>`:''}
  <button class="btn sec" style="margin-top:10px" data-fnotif ${np==='granted'?'disabled':''}>${t(np==='granted'?'fm_notif_on':'fm_notif')}</button>
  <details class="box fmf"${fs.open?' open':''}><summary style="cursor:pointer;font-weight:700" data-fsetopen>${t('fm_set')}</summary>
   <label>${t('fm_home')}</label><input id="fsn" maxlength="40" value="${esc(F.name)}"><label>${t('fm_par')}</label><input id="fsp" maxlength="30" value="${esc(par)}">
@@ -2293,6 +2297,7 @@ function fMedNew(){modal(`<!--PU-22--><h2 style="margin-top:0">${t('fm_med_add')
  <label>${t('fm_med_t')}</label><input id="fmt1" type="time" value="08:00"><label>${t('fm_med_w')}</label><input id="fmw1" maxlength="20" placeholder="${esc(t('fm_med_w_ph'))}"></div>
  <div class="row" style="margin-top:14px"><button class="btn sec" data-close>${t('cancel')}</button><button class="btn" data-fmedadd>${t('fm_med_ok')}</button></div>`)}
 async function fCreate(){const F=FM(),n=($('#fmn')?.value||'').trim();if(!n){toast(t('fm_need_name'));$('#fmn')?.focus();return}
+ delete S.famOff;
  Object.assign(F,{role:fs.role,me:n.slice(0,30),fid:uid()+uid(),name:(($('#fmh')?.value||'').trim()||t('fm_home_def')).slice(0,40),par:fs.role==='parent'?n.slice(0,30):(($('#fmp')?.value||'').trim()||t('fm_par_def')).slice(0,30),dl:$('#fmdl')?.value||'10:00',
   tz:fs.role==='parent'?myTZ():'Asia/Ho_Chi_Minh',meds:[],rota:{},extra:[],members:[{id:'me',n:n.slice(0,30),role:fs.role}],log:[],cl:0,auto:true,since:fDay()});
  if(fs.role==='child'&&myTZ()!=='Asia/Ho_Chi_Minh'&&!/^Asia\/(Saigon|Ho_Chi_Minh|Bangkok|Jakarta)$/.test(myTZ()))F.tz='Asia/Ho_Chi_Minh';
@@ -2305,13 +2310,14 @@ function fWatch(){const F=FM();if(!CLOUD.on||F.cl!==2)return;const id=F.fid;
  cWatch('fm'+id,'families/'+id+'/mem',list=>{F.members=list.map(x=>({id:x._id,n:String(x.n||'?').slice(0,30),role:x.role==='parent'?'parent':'child',ph:String(x.ph||'').slice(0,20)}));fR()});
  cWatch('fl'+id,'families/'+id+'/log',list=>{F.log=list.filter(x=>['ok','tired','help','med','call'].includes(x.k)&&/^\d{4}-\d\d-\d\d$/.test(x.d)).map(x=>({id:x._id,k:x.k,d:x.d,n:String(x.n||'?').slice(0,30),m:x.m?String(x.m):undefined,at:+x.at||0}));fSeen();fR()},{where:['d','>=',fDay(Date.now()-8*864e5)]})}
 async function fJoin(name,role){const F=FM(),inv=fInv;if(!inv)return;name=String(name||'').trim().slice(0,30);if(!name){toast(t('fm_need_name'));$('#fmjn')?.focus();return}
+ delete S.famOff;
  Object.assign(F,{role,me:name,fid:inv.fid,members:[{id:'me',n:name,role}],log:[],cl:0,auto:true,since:inv.s||fDay()});fApply(inv);if(role==='parent'){F.tz=myTZ();if(!inv.par)F.par=name}
  fInv=null;save();toast(t('fm_joined',{x:F.name||t('fm_home_def')}));history.replaceState(null,'',location.pathname+location.search);go(role==='parent'?'famp':'famc');
  if(CLOUD.on&&inv.c){try{await CLOUD.be.set('families/'+F.fid+'/mem/'+CLOUD.uid,{n:name,role,ph:'',by:CLOUD.uid,at:Date.now()},true);F.cl=2;save();fWatch();if(role==='parent')setTimeout(fSet,1500)}catch(e){console.warn('cloud fam join',e)}}}
 /* Báo cho các con khi bố mẹ chọn "Muốn các con gọi" / "Hơi mệt" (khi app đang mở) */
 function fSeen(){const F=FM();if(F.role==='parent')return;const ev=fLast(fToday(),['ok','tired','help']);if(!ev||ev.k==='ok')return;const k=ev.d+ev.k+ev.at;if(F.seen===k)return;const first=F.seen==null;F.seen=k;save();if(!first||Date.now()-ev.at<36e5)fNotify(t(ev.k==='help'?'fm_n_help':'fm_n_tired',{x:fParN()}))}
 function fTick(){const F=S&&S.fam;if(!F||!F.fid)return;const d=fDay(),now=fHM();
- if(F.role!=='parent'){if(fState(d)==='late'&&F.alerted!==d){F.alerted=d;save();fNotify(t('fm_n_late',{x:fParN(),y:F.dl}))}}
+ if(F.role!=='parent'){if(famPar()&&fState(d)==='late'&&F.alerted!==d){F.alerted=d;save();fNotify(t('fm_n_late',{x:fParN(),y:F.dl}))}}
  else F.meds.forEach(m=>{const k=d+m.id;if(m.t<=now&&!fMedAt(d,m.id)&&(F.medN||{})[k]==null){F.medN=Object.fromEntries(Object.entries(F.medN||{}).filter(([x])=>x.startsWith(d)));F.medN[k]=1;save();fNotify(t('fm_med_due',{x:m.n}))}});
  fR()}
 function fGrab(){const F=FM();if(!$('#fsn'))return;F.name=($('#fsn').value.trim()||F.name).slice(0,40);F.par=($('#fsp').value.trim()||F.par).slice(0,30);F.dl=$('#fsdl').value;F.pph=$('#fsph').value.trim().slice(0,20);
@@ -2337,7 +2343,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-frole],[d
  if('fmednew' in d){fMedNew();return}
  if('fmedadd' in d){fGrab();const n=($('#fmn1').value||'').trim();if(!n){toast(t('fm_med_need'));return}F.meds.push({id:uid(),n:n.slice(0,40),t:$('#fmt1').value||'08:00',w:($('#fmw1').value||'').trim().slice(0,20)});fSet();closeModal();fs.open=true;render();return}
  if(d.fmedrm){fGrab();F.meds=F.meds.filter(m=>m.id!==d.fmedrm);fSet();render();return}
- if('fleave' in d){if(!fLeave){fLeave=true;render();return}fLeave=false;delete S.fam;fs={role:null};save();go('home');return}});
+ if('fleave' in d){if(!fLeave){fLeave=true;render();return}fLeave=false;S.famOff=(MXHAPI.user()||{}).id||1;delete S.fam;fs={role:null};save();go('home');return}});
 {const _g=go;go=function(v,a){if(v!=='famp')fPrev=false;if(v!=='famc')fLeave=false;return _g(v,a)}}
 {const _l=load;load=function(){_l();if(S.fam&&S.fam.fid&&S.fam.role==='parent'&&S.fam.auto!==false&&!location.hash)view='famp'}}
 {const _b=cBoot;cBoot=function(ok){_b(ok);if(ok&&S.fam&&S.fam.fid){if(S.fam.cl===2)fWatch();else if(!S.fam.cl)fUp()}}}
@@ -3805,7 +3811,7 @@ let famHomeP=null;
 const famHome=()=>famHomeP||(famHomeP=famHome1().finally(()=>{famHomeP=null}));
 async function famHome1(){const F=()=>FM();if(!MXHAPI.token()){MXH.needLogin(t('jrf_login'));return false}
  if(!CLOUD.on)await CLOUD.p;if(!CLOUD.on)throw new Error(t('jrf_wait'));
- if(!F().fid){/* Đã có nhóm trên máy chủ (đổi máy) thì về nhóm cũ, không lập thêm nhóm mới */
+ delete S.famOff;if(!F().fid){/* Đã có nhóm trên máy chủ (đổi máy) thì về nhóm cũ, không lập thêm nhóm mới */
   if((await MXHAPI.get('/fam/mine')).list.length)await YKC.famRestore();
   else{const n=String(pfName()||MXHAPI.user().name||'?').slice(0,30);
    Object.assign(F(),{role:'child',me:n,fid:uid()+uid(),name:t('fm_home_def'),par:t('fm_par_def'),dl:'10:00',tz:'Asia/Ho_Chi_Minh',meds:[],rota:{},extra:[],members:[{id:'me',n,role:'child'}],log:[],cl:0,auto:true,since:fDay()});save()}}
@@ -4613,7 +4619,7 @@ const _svHome=V.home;
 V.sv=()=>_svHome().replace(/<button class="qkhero[^"]*"[\s\S]*?<\/button>/g,'').replace(/<h2>[^<]*<\/h2><div class="tools">[\s\S]*?<\/button><\/div>/,'').replace('<h1>'+t('hero_t')+'</h1>','<h1>'+t('sv_t')+'</h1><p style="margin:0 0 4px"><b>'+t('hero_t')+'</b></p>');
 /* "Hôm nay": gom nhắc việc từ cả 4 vòng, việc gần nhất lên đầu */
 function rgToday(){const out=[],fd=fDay(),F=FM();
- if(F.fid){if(F.role!=='parent'){const st=fState(fd),ev=fLast(fToday(),['ok','tired','help']),par=fParN(),x=st==='ok'?t('fm_st_ok',{x:par,y:fHM(ev.at)}):st==='tired'?t('fm_st_tired',{x:par,y:fHM(ev.at)}):st==='help'?t('fm_st_help',{x:par,y:fHM(ev.at)}):st==='late'?t('fm_st_late',{x:par,y:fHM()}):st==='wait'?t('fm_st_wait',{x:par}):'';
+ if(F.fid){if(F.role!=='parent'&&famPar()){const st=fState(fd),ev=fLast(fToday(),['ok','tired','help']),par=fParN(),x=st==='ok'?t('fm_st_ok',{x:par,y:fHM(ev.at)}):st==='tired'?t('fm_st_tired',{x:par,y:fHM(ev.at)}):st==='help'?t('fm_st_help',{x:par,y:fHM(ev.at)}):st==='late'?t('fm_st_late',{x:par,y:fHM()}):st==='wait'?t('fm_st_wait',{x:par}):'';
    if(x)out.push({r:'f',o:st==='help'?-3:st==='late'||st==='tired'?-2:-1,ic:st==='ok'?'💚':st==='wait'?'⏳':'❗',x,go:'data-fhome',warn:['help','late','tired'].includes(st)})}
   try{const {evs,cs}=fxSoon();evs.forEach(e=>out.push({r:'f',o:e.n,ic:fxIcon[e.ev.ty]||'📅',x:e.ev.n,w:inDays(e.n),go:'data-go="famcal"'}));cs.forEach(o=>out.push({r:'f',o:o.s===fd?0:1,ic:careIc[o.c.ty]||'✏️',x:o.c.x+(o.c.time?' · '+o.c.time:''),w:o.s===fd?t('fx_is_today'):t('fx_tmr'),go:'data-go="famcare"'}))}catch(e){}
   try{const cx=jrCtx('f');if(cx){const n=jrVisible(cx).filter(p=>!p.mine&&Date.now()-(p.at||0)<48*36e5).length;if(n)out.push({r:'f',o:2,ic:'💌',x:t('rg_t_jr',{n}),go:'data-go="jr" data-arg="f"'})}}catch(e){}
@@ -6011,8 +6017,7 @@ const hhLo=()=>hhCloud()?'':`<p class="hhlo">📱 ${t('hh_local')}</p>`;
 let hhDelQ=null;const hhConfirm=id=>{if(hhDelQ===id){hhDelQ=null;return true}hhDelQ=id;toast(t('hh_del_q'));setTimeout(()=>{if(hhDelQ===id)hhDelQ=null},4000);return false};
 /* Lối vào: ô trong màn hình Cả nhà và màn hình bắt đầu */
 const hhTiles=()=>`<div class="hhsec"><h2>${t('hh_sec')}</h2><p class="mut">${t('hh_sec_s')}</p><div class="fxt"><button data-go="nr"><i>📜</i><b>${t('nr')}</b><span>${t('nr_s')}</span></button><button data-go="ck"><i>👶</i><b>${t('ck')}</b><span>${t('ck_s')}</span></button><button data-go="meal"><i>🍲</i><b>${t('meal')}</b><span>${t('meal_s')}</span></button></div></div>`;
-{const _c=V.famc;V.famc=()=>{const h=_c(),k='<div class="box"><b>'+t('fm_week')+'</b>';return h.includes(k)?h.replace(k,hhTiles()+k):h+hhTiles()}}
-{const _s=V.famstart;V.famstart=()=>{const h=_s();return fInv?h:h+hhTiles()}}
+/* Ba ô Quy tắc, Chăm con, Bữa ăn (hhTiles) không lặp lại ở MH-31, MH-33 nữa vì đã có trong lưới tiện ích ở trên (29/12/2026) */
 
 /* ===== MH-73 Quy tắc nhà mình ===== */
 const NR_SUG={all:['Ăn cơm cùng nhau, cất điện thoại khi ngồi vào mâm','Đi đâu, về muộn thì nhắn cả nhà một câu','Có chuyện gì cùng ngồi lại nói nhẹ nhàng','Tối Chủ nhật cả nhà dọn nhà 30 phút','Chào nhau khi đi và khi về'],
@@ -6611,9 +6616,11 @@ function lgTick(){try{const me=hhMe(),sn=S.lgSeen||(S.lgSeen={});let ch=0;LGC().
   else if(o.st==='home'&&o.w!==me&&(o.ap||[]).includes(me))fNotify(t('lg_n_home',{w:o.w}))});if(ch)save()}catch(e){console.warn('lg tick',e)}}
 {const _r=hhR;hhR=function(){_r();lgTick()}}
 const lgSum=()=>{const its=lgItems(hhToday()).filter(it=>it.t||it.big);return its.length?t('lg_card_s',{x:its.slice(0,3).map(it=>(it.who?it.who+' ':'')+it.x.toLowerCase().slice(0,32)).join(' · ')}):t('lg_card_0')};
+/* Cùng chăm con không có ô trong lưới nên đi kèm thẻ Lịch gia đình */
+const ckCard=()=>`<button class="lgcard" data-go="ck"><span class="ic">👶</span><span><b>${t('ck')}</b><small>${esc(t('ck_s'))}</small></span></button>`;
 const lgCard=()=>`<button class="lgcard" data-go="flich"><span class="ic">📅</span><span><b>${t('lg')}</b><small>${esc(lgSum())}</small></span></button>`;
-{const _c=V.famc;V.famc=()=>{const h=_c(),k='<div class="hhsec">';return h.includes(k)?h.replace(k,lgCard()+k):h+lgCard()}}
-{const _s=V.famstart;V.famstart=()=>{const h=_s();if(fInv)return h;const k='<div class="hhsec">';return h.includes(k)?h.replace(k,lgCard()+k):h+lgCard()}}
+{const _c=V.famc;V.famc=()=>{const h=_c(),k='<div class="box"><b>'+t(FM().members.some(m=>m.role==='parent')?'fm_week':'fm_mem')+'</b>';return h.includes(k)?h.replace(k,lgCard()+ckCard()+k):h+lgCard()+ckCard()}}
+{const _s=V.famstart;V.famstart=()=>fInv?_s():_s()+lgCard()+ckCard()}
 /* Bấm */
 document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||el.dataset.mvf==null||view!=='clanvcnew')return;const D=mvDr(),path=el.dataset.mvf.split('.');let o=D;for(let i=0;i<path.length-1;i++){o=o[path[i]]=o[path[i]]||{}}
  const k=path[path.length-1];if(path[2]==='ml'){if(o[k]!=null)o[k]=el.value}else o[k]=el.value;mvDSave();if(k==='place'||k==='d'||k==='who'||k==='tt'){clearTimeout(mvDT);mvDT=setTimeout(()=>{if(document.activeElement===el){const pv=$('.mvcard');const c=CL();if(pv&&c){const me=clP(c,c.myPid);pv.outerHTML=mvCardHtml(c,{...D,host:c.myPid,hostN:me?me.n:'',mine:1},null)}}},300)}});
@@ -7697,8 +7704,11 @@ window.ykWide=on=>{document.documentElement.classList.toggle('ykwide',!!on);rend
  Thế giới bỏ 3 màn còn dùng người dùng mẫu (Bản đồ nụ cười, Chuyền tay, Khoảnh khắc) cho tới khi đủ người thật.
  "Gửi tương lai" chỉ là ô chính ở Bản thân (trang chủ có thẻ riêng); ở Gia đình ô này thành "Những ước mơ của gia đình" (uoc-mo.js, thư hẹn ngày mở vẫn vào được từ màn đó). */
 const RTF=JSON.parse(JSON.stringify(RT)),RT_CORE={f:['rt_nr','rt_tienf','rt_uoc','rt_meal','rt_fhome','rt_famcal','rt_famalb','rt_vcf'],/* thứ tự 3 ô đầu do người dùng chốt 28/12/2026 */c:['rt_clhome','rt_clancal','rt_clanxh','rt_vcc'],b:['rt_bw','rt_eat','rt_bfhome','rt_wk'],g:['rg_g','cn_dream','rt_ht'],s:['rg_s','rt_pf','rt_me','rt_ht']},RT_HIDE=['tg_map','tg_chain','tg_day','rt_ctt','rt_ctnew'],rtExp={};
-function rtPrep(){for(const k in RTF){const all=RTF[k].filter(x=>!RT_HIDE.includes(x[2])),core=RT_CORE[k]||[],a=String(arg??'').split('|')[0];
+const FAMH=['famstart','famc'];
+function rtPrep(){for(const k in RTF){const all=RTF[k].filter(x=>!RT_HIDE.includes(x[2])),core=(RT_CORE[k]||[]).slice(),a=String(arg??'').split('|')[0];
  const on=x=>x[3]&&x[3].split('|').includes(view)&&(!x[4]||x[4]===a);
+ /* Ở màn Gia đình (MH-31, MH-33): ô của chính màn này nhường chỗ cho Nhật ký, đủ 8 ô thành lưới */
+ if(k==='f'&&FAMH.includes(view)){core.splice(0,core.length,...core.map(c=>c==='rt_fhome'?'rt_jr':c));for(let i=all.length;i--;)if(all[i][2]==='rt_fhome')all.splice(i,1)}
  const main=core.map(c=>all.find(x=>x[2]===c)).filter(Boolean),rest=all.filter(x=>!core.includes(x[2]));
  /* Người dùng đã bấm mở / thu thì theo họ; chưa bấm thì tự mở khi đang ở một ô nằm trong phần gom */
  const ex=rtExp[k]??rest.some(on);RT[k]=ex?main.concat(rest):main;RT[k].more=rest.length;RT[k].exp=ex}}
@@ -7852,6 +7862,41 @@ const SAMPLE=['ask','quiz','tpar','sv','survey','res','quick','poll','qa','rent'
  $('#fab')?.classList.remove('on'); /* Hỏi nhanh đã nằm trong Hỏi ý kiến, nút nổi này từng đè lên Tôi cần */
  if(S.user.wallet<1e8)S.user.wallet=1e9}}
 RTF.g=RTF.g.filter(x=>x[2]!=='rt_sv');
+/* ===== Gia đình mở ra là dùng được (MH-31, người dùng chốt 29/12/2026) =====
+ Đã có người trong vòng Gia đình thì app tự lập nhóm Nhà mình với những người đó (máy chủ: fam-home.service.ts, chỉ tính người hai bên cùng xếp vào Gia đình).
+ Người trong vòng đã có nhóm sẵn thì mời xin vào, không tự vào vì nhóm có nhật ký và sổ chi tiêu.
+ Thứ tự màn: tên màn, Cây và Game, 8 ô tiện ích thành lưới, người trong vòng, rồi tới Nhà mình bình an. */
+let fa={u:'',st:'',at:0,near:[],busy:0};
+const faMe=()=>MXHAPI.token()?(MXHAPI.user()||{}).id||'':'';
+function famAuto(){const u=faMe();if(!u||FM().fid||fInv||S.famOff)return;if(fa.u!==u)fa={u,st:'',at:0,near:[],busy:0};
+ if(fa.busy||Date.now()-fa.at<15000)return;const me=fa,was=JSON.stringify([me.st,me.near]);me.busy=1;
+ (async()=>{try{await CLOUD.p;const r=await MXHAPI.post('/fam/home',{j:cJ({...fCfg(),n:t('fm_home_def'),par:t('fm_par_def'),dl:'10:00',tz:'Asia/Ho_Chi_Minh',meds:[],rota:{},extra:[],pph:'',s:fDay()})});
+   if(faMe()!==u||fInv)return;
+   if(r.fid){const f=view==='famstart';if(f)view='famc';await YKC.famRestore(r.fid);if(FM().fid!==r.fid){if(f)view='famstart';throw new Error('restore')}
+    me.st='in';if(r.made)toast(t('fa_made',{n:r.made}));return}
+   me.st=r.near?'near':'none';me.near=r.near||[]}
+  catch(e){me.st='err';console.warn('fam home',e)}
+  finally{me.busy=0;me.at=Date.now();if(!FM().fid&&!fs.role&&was!==JSON.stringify([me.st,me.near])&&$('#main [data-fa]'))render()}})()}
+{const _s=V.famstart;V.famstart=()=>{if(fInv||!faMe())return _s();
+ if(S.famOff)return `<div data-fa><div class="fmst fmask"><h2>🏡 ${t('fa_off')}</h2><p>${t('fa_off_s')}</p><button class="btn" data-faback>${t('fa_off_b')}</button></div></div>`+_s();
+ famAuto();if(fa.busy&&!fa.st)return `<div data-fa><h1>🏡 ${t('fm')}</h1><p class="mut" role="status">${t('fa_wait')}</p></div>`;
+ if(fa.st!=='near')return '<div data-fa></div>'+_s();
+ return `<div data-fa><h1>🏡 ${t('fm_home_def')}</h1>${fa.near.map(x=>`<div class="fmst fmask"><h2>${esc(t('fa_near',{x:x.name}))}</h2><p>${t(x.st==='wait'?'fa_sent':x.st==='no'?'fa_no':'fa_near_s')}</p>${x.st?'':`<button class="btn" data-faask="${esc(x.id)}">${esc(t('fa_ask',{x:x.name}))}</button>`}</div>`).join('')}</div><details class="box"${fs.role?' open':''}><summary style="cursor:pointer;font-weight:700">${t('fa_own')}</summary>${_s()}</details>`}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-faask],[data-faback],[data-fiam]');if(!b)return;const F=FM();
+ if('faback' in b.dataset){delete S.famOff;fa.at=0;fa.st='';save();render();return}
+ if('fiam' in b.dataset){F.role='parent';F.par=F.me||F.par;F.tz=myTZ();F.members=F.members.map(m=>m.id==='me'||m.id===CLOUD.uid?{...m,role:'parent'}:m);if(F.cl===2)cMy('families/'+F.fid+'/mem',{n:F.me,role:'parent',ph:F.ph||''});fSet();go('famp');return}
+ b.disabled=true;try{const r=await MXHAPI.post('/fam/home/ask',{user:b.dataset.faask});fa.near.forEach(x=>{if(x.id===b.dataset.faask)x.st=r.st});if(r.st==='ok')fa.at=0;toast(t('fa_sent'));render()}catch(x){b.disabled=false;toast(x.message)}});
+{const _r=render;render=function(){_r();const m=$('#main');if(!m||!FAMH.includes(view)||document.documentElement.classList.contains('tvm'))return;
+ const sw=m.querySelector('.rsw'),st=m.querySelector('.rtstrip'),sid=m.querySelector(':scope>.sid'),bk=m.querySelector(':scope>.back');
+ if(sw&&(sid||bk)){const d=document.createElement('div');d.className='fhtop';if(bk)d.append(bk);if(sid)d.append(sid);sw.after(d)}
+ /* Mục đã có ô trong lưới thì bỏ chỗ bấm thứ hai ở dưới (Nhật ký, Ước mơ, Chi tiêu, Album, Lịch giỗ, Gọi video) */
+ if(st){const has='[data-jrgo="f"],[data-go="jr"],[data-go="uocmo"],[data-go="tiennha"],[data-go="famalb"],[data-go="famcal"],[data-go="vcall"]';
+  m.querySelectorAll(has).forEach(b=>{if(b.closest('.rtstrip,.mx-ring,.vcbox,#cyr,.rgt'))return;const p=b.parentElement;b.remove();if(p&&p!==m&&!p.children.length)p.remove()})}
+ if(st){st.classList.add('grid');const n=YKC.jrNew(),j=st.querySelector('[data-rtk=rt_jr]');if(n&&j)j.insertAdjacentHTML('beforeend',`<em class="fhn">${n}</em>`)}}}
+Object.assign(I18N.vi,{fa_made:'Đã lập nhóm Nhà mình với {n} người trong vòng Gia đình',fa_wait:'Đang mở nhóm Nhà mình…',fa_near:'{x} đã có nhóm nhà trên Zoyume',fa_near_s:'Bạn xin vào, người trong nhà đồng ý là cả nhà thấy nhau ngay.',fa_ask:'Xin vào nhóm của {x}',fa_sent:'Đã gửi lời xin vào. Người trong nhà đồng ý là bạn vào được.',fa_no:'Nhóm này chưa nhận lời xin vào của bạn. Bạn nhắn người nhà hỏi thêm nhé.',fa_own:'Hoặc lập một nhóm riêng',fa_off:'Máy này đã rời nhóm Nhà mình',fa_off_s:'Bạn vào lại được bất cứ lúc nào.',fa_off_b:'Vào lại nhóm Nhà mình',
+ fm_nop:'Mời bố mẹ vào nhà',fm_nop_s:'Mỗi sáng bố mẹ bấm một nút báo khỏe là các con yên tâm.',fm_nop_b:'Mời bố mẹ',fm_nop_me:'Tôi là bố / mẹ'});
+Object.assign(I18N.en,{fa_made:'Your home group is ready with {n} from your Family circle',fa_wait:'Opening your home group…',fa_near:'{x} already has a home group on Zoyume',fa_near_s:'Ask to join. Once someone in the group agrees, you will all see each other.',fa_ask:'Ask to join {x}’s group',fa_sent:'Request sent. You are in once someone in the group agrees.',fa_no:'This group has not accepted your request. Try messaging your family.',fa_own:'Or start a separate group',fa_off:'This device has left your home group',fa_off_s:'You can come back any time.',fa_off_b:'Rejoin my home group',
+ fm_nop:'Invite your parents home',fm_nop_s:'Each morning they tap one button to say they are fine, and you can relax.',fm_nop_b:'Invite parents',fm_nop_me:'I am the parent'});
 /* cầu nối cho gia-dinh-chung.js (dữ liệu nhóm gia đình trên máy chủ) */
 /* cầu nối cho an-gi.js (Trưa nay / Tối nay ăn gì?) */
 function mlSlot(sl,fn){const F=HH(),d=hhToday(),o=mlMenu(d),m={...(o||{}),id:o?o.id:'mn'+d.replace(/-/g,''),d};m[sl]=fn(String(m[sl]||'').split(/\s*,\s*/).filter(Boolean)).join(', ').slice(0,200);m.by=hhMe();m.at=Date.now();hhPut('menu',m)}

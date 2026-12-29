@@ -154,7 +154,7 @@ NGU.dich({
   'Friends & Co-workers': 'Amigos y compañeros',
   'The wide world': 'El ancho mundo',
   'Family love journal': 'Diario de amor familiar',
-  'Real people in your {x} circle': 'Personas reales de tu círculo {x}',
+  'People in your {x} circle': 'Personas de tu círculo {x}',
   'Log in to see your real family here instead of the sample.': 'Entra para ver aquí a tu familia real en vez del ejemplo.',
   'Sign up / Log in': 'Crear cuenta / Entrar',
   'Our house': 'Nuestra casa',

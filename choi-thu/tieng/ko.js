@@ -157,7 +157,7 @@ NGU.dich({
   'Friends & Co-workers': '친구와 동료',
   'The wide world': '넓은 세계',
   'Family love journal': '가족 사랑 일기',
-  'Real people in your {x} circle': '내 {x} 모임의 실제 사람들',
+  'People in your {x} circle': '내 {x} 모임의 사람들',
   'Log in to see your real family here instead of the sample.': '로그인하면 예시 대신 진짜 가족이 보여요.',
   'Sign up / Log in': '가입 / 로그인',
   'Our house': '우리 집',
