@@ -1064,5 +1064,6 @@ NGU.dich({
   'You have {n} Seeds': 'आपके पास {n} बीज हैं',
   'Your score on this device': 'इस डिवाइस पर आपका स्कोर',
   '☁️ Your data is kept in your account, even if you change phones': '☁️ आपका डेटा आपके खाते में रहता है, फ़ोन बदलने पर भी',
-  'Log in to keep your data when you change phones': 'फ़ोन बदलने पर भी डेटा बना रहे, इसके लिए लॉग इन करें'
+  'Log in to keep your data when you change phones': 'फ़ोन बदलने पर भी डेटा बना रहे, इसके लिए लॉग इन करें',
+  'For companies and individuals who want to survey products, trends and more': 'उन कंपनियों और लोगों के लिए जो उत्पाद, ट्रेंड आदि पर सर्वे करना चाहते हैं',
 });

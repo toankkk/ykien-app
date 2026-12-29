@@ -1064,5 +1064,6 @@ NGU.dich({
   'You have {n} Seeds': 'คุณมี {n} เมล็ด',
   'Your score on this device': 'คะแนนของคุณในเครื่องนี้',
   '☁️ Your data is kept in your account, even if you change phones': '☁️ ข้อมูลของคุณอยู่ในบัญชี แม้เปลี่ยนโทรศัพท์',
-  'Log in to keep your data when you change phones': 'เข้าสู่ระบบเพื่อให้ข้อมูลยังอยู่เมื่อเปลี่ยนโทรศัพท์'
+  'Log in to keep your data when you change phones': 'เข้าสู่ระบบเพื่อให้ข้อมูลยังอยู่เมื่อเปลี่ยนโทรศัพท์',
+  'For companies and individuals who want to survey products, trends and more': 'สำหรับบริษัทและบุคคลที่ต้องการสำรวจสินค้า เทรนด์ และอื่น ๆ',
 });

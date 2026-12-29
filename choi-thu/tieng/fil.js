@@ -1034,5 +1034,6 @@ NGU.dich({
   'You have {n} Seeds': 'May {n} Binhi ka',
   'Your score on this device': 'Iskor mo sa device na ito',
   '☁️ Your data is kept in your account, even if you change phones': '☁️ Nasa account mo ang data mo, kahit magpalit ka ng telepono',
-  'Log in to keep your data when you change phones': 'Mag-log in para manatili ang data mo kapag nagpalit ng telepono'
+  'Log in to keep your data when you change phones': 'Mag-log in para manatili ang data mo kapag nagpalit ng telepono',
+  'For companies and individuals who want to survey products, trends and more': 'Para sa mga kumpanya at indibiduwal na gustong mag-survey tungkol sa produkto, uso at iba pa',
 });

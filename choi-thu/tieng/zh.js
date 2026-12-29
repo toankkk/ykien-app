@@ -1064,5 +1064,6 @@ NGU.dich({
   'You have {n} Seeds': '你有 {n} 顆種子',
   'Your score on this device': '你在這台裝置的分數',
   '☁️ Your data is kept in your account, even if you change phones': '☁️ 你的資料存在帳號裡，換手機也還在',
-  'Log in to keep your data when you change phones': '登入後，換手機資料也還在'
+  'Log in to keep your data when you change phones': '登入後，換手機資料也還在',
+  'For companies and individuals who want to survey products, trends and more': '供企業與個人調查產品、趨勢等',
 });
