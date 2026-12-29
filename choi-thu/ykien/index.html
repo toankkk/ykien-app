@@ -4638,12 +4638,14 @@ V.home=()=>{const h=new Date().getHours(),nm=pfName()||S.user.name||'',fd=fDay()
  <section class="rgtoday" aria-label="${esc(t('rg_today'))}"><h2>☀️ ${t('rg_today')}</h2>${td.length?show.map(x=>`<button class="rgt${x.warn?' warn':''}" ${x.go} style="--rc:${RG[x.r].c}"><span class="ic">${x.ic}</span><span class="tx">${esc(x.x)}${x.w?`<small>${esc(x.w)}</small>`:''}</span><i>${esc(t('rg_'+x.r))}</i></button>`).join('')+(td.length>5?`<button class="lnk" data-rgmore>${rgMore?t('rg_today_less'):t('rg_today_more',{n:td.length-5})}</button>`:''):`<p class="mut">${t('rg_today_none')}</p>`}</section>`};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-rgmore]');if(!el)return;rgMore=!rgMore;render()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.rgsvg g[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+/* Cụm giáo viên, phụ huynh (MH-26 tới MH-30) tạm ẩn, người dùng bảo để sau 29/12/2026: chỉ bỏ ô ở đây, màn và bài đã soạn vẫn còn, link bài đã gửi vẫn mở được.
+   Mở lại: thêm ô tl('data-go="teach"','🍎',t('tc'),t('tc_hero_s'),'#e3f3ef') vào sau ô shop. */
 /* MH-55 Thêm: mọi tiện ích dùng chung, tên mỗi nút trùng tên màn hình nó mở */
 V.more=()=>{const it=(go,ic,k,c)=>`<button class="motile" ${go}><span class="ic" style="background:${c}">${ic}</span><b>${t(k)}</b><small>${t(k+'_s')}</small></button>`;
  const tl=(go,ic,n,s,c)=>`<button class="motile" ${go}><span class="ic" style="background:${c}">${ic}</span><b>${n}</b><small>${s}</small></button>`;
  return `<h1>🧰 ${t('mo_t')}</h1><p class="mut">${t('mo_s')}</p>
  <h2>${t('mo_g1')}</h2><div class="motiles">${it('data-go="hoi"','❓','ho_t','#fff2cc')}${tl('data-go="picker"','🎡',t('tool_picker'),t('tool_picker_s'),'#e6f1ee')}${it('data-go="friends"','💬','mo_fr','#e5edf7')}</div>
- <h2>${t('mo_g3')}</h2><div class="motiles">${it('data-go="shop"','🛍️','mo_shop','#fbe4ea')}${tl('data-go="teach"','🍎',t('tc'),t('tc_hero_s'),'#e3f3ef')}</div>
+ <h2>${t('mo_g3')}</h2><div class="motiles">${it('data-go="shop"','🛍️','mo_shop','#fbe4ea')}</div>
  <h2>${t('mo_g4')}</h2><div class="motiles">${it('data-go="me"','🙂','mo_me','#f3ede4')}</div>`};
 /* Tiện ích chung mở ngay trong từng vòng (lối tắt, không trùng màn hình) */
 const rgStrip=k=>{const b=(go,ic,x)=>`<button ${go}><span>${ic}</span>${x}</button>`;
@@ -7192,7 +7194,7 @@ SCR_NOARG.push('tgmap','tgchain','tgday');Object.assign(RG_V,{tgmap:'g',tgchain:
 document.head.insertAdjacentHTML('beforeend',`<style>
 .tgent{margin:10px 0 4px}.tgent h2{margin:4px 0 2px}
 .tgcard{display:flex;gap:12px;align-items:center;width:100%;border:0;border-radius:18px;padding:14px;margin:8px 0;color:#fff;text-align:left;cursor:pointer;font-size:15px;min-height:76px}
-.tgcard>span{font-size:34px;line-height:1}.tgcard b{display:block;font-size:18px}.tgcard small{opacity:.93;font-size:13.5px}
+.tgcard>span{flex:none;font-size:34px;line-height:1}.tgcard b{display:block;font-size:18px}.tgcard small{opacity:.93;font-size:13.5px}
 .tgcard.c1{background:linear-gradient(135deg,#1e4e8c,#2f8fbf)}.tgcard.c2{background:linear-gradient(135deg,#b4436c,#f0866b)}.tgcard.c3{background:linear-gradient(135deg,#d9822b,#7b4fa0)}
 .tgh2{margin:22px 0 2px;font-size:20px}
 .tgglobe{position:relative;max-width:420px;margin:6px auto 0}.tgglobe canvas{width:100%;height:auto;display:block;touch-action:pan-y;cursor:grab}
@@ -7694,7 +7696,7 @@ window.ykWide=on=>{document.documentElement.classList.toggle('ykwide',!!on);rend
 /* ===== Gọn tiện ích (đánh giá lần 6): mỗi vòng chỉ hiện 4-5 ô chính trên dải, các ô còn lại gom sau nút "＋ Thêm".
  Thế giới bỏ 3 màn còn dùng người dùng mẫu (Bản đồ nụ cười, Chuyền tay, Khoảnh khắc) cho tới khi đủ người thật.
  "Gửi tương lai" chỉ là ô chính ở Bản thân (trang chủ có thẻ riêng); ở Gia đình ô này thành "Những ước mơ của gia đình" (uoc-mo.js, thư hẹn ngày mở vẫn vào được từ màn đó). */
-const RTF=JSON.parse(JSON.stringify(RT)),RT_CORE={f:['rt_nr','rt_tienf','rt_uoc','rt_meal','rt_fhome','rt_famcal','rt_famalb','rt_vcf'],/* thứ tự 3 ô đầu do người dùng chốt 28/12/2026 */c:['rt_clhome','rt_clancal','rt_clanxh','rt_vcc'],b:['rt_bw','rt_eat','rt_bfhome','rt_wk'],g:['rg_g','cn_dream','rt_ctt','rt_ctnew'],s:['rg_s','rt_pf','rt_me','rt_ht']},RT_HIDE=['tg_map','tg_chain','tg_day'],rtExp={};
+const RTF=JSON.parse(JSON.stringify(RT)),RT_CORE={f:['rt_nr','rt_tienf','rt_uoc','rt_meal','rt_fhome','rt_famcal','rt_famalb','rt_vcf'],/* thứ tự 3 ô đầu do người dùng chốt 28/12/2026 */c:['rt_clhome','rt_clancal','rt_clanxh','rt_vcc'],b:['rt_bw','rt_eat','rt_bfhome','rt_wk'],g:['rg_g','cn_dream','rt_ht'],s:['rg_s','rt_pf','rt_me','rt_ht']},RT_HIDE=['tg_map','tg_chain','tg_day','rt_ctt','rt_ctnew'],rtExp={};
 function rtPrep(){for(const k in RTF){const all=RTF[k].filter(x=>!RT_HIDE.includes(x[2])),core=RT_CORE[k]||[],a=String(arg??'').split('|')[0];
  const on=x=>x[3]&&x[3].split('|').includes(view)&&(!x[4]||x[4]===a);
  const main=core.map(c=>all.find(x=>x[2]===c)).filter(Boolean),rest=all.filter(x=>!core.includes(x[2]));
@@ -7708,7 +7710,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rtmore]');
 {const _r=render;render=function(){_r();try{const k='yk-seen',o=JSON.parse(localStorage.getItem(k)||'{}');if(!o[view]){o[view]=Date.now();localStorage.setItem(k,JSON.stringify(o))}}catch(e){}}}
 Object.assign(I18N.vi,{rt_more:'Thêm {n} tiện ích',rt_less:'Thu gọn'});Object.assign(I18N.en,{rt_more:'{n} more tools',rt_less:'Show less'});
 /* ===== Gộp phần (người dùng chốt 24/12/2026): thanh dưới còn 5 mục Trang chủ, Cho & nhận, Người thân, Bản thân, Thêm.
- Bốn vòng Gia đình, Họ hàng, Bạn thân, Đồng nghiệp nằm trong Người thân; Thế giới nằm trong Cho & nhận; các mục hỏi và khảo sát gộp thành Hỏi ý kiến (trong Thêm);
+ Bốn vòng Gia đình, Họ hàng, Bạn thân, Đồng nghiệp nằm trong Người thân; Thế giới cũng nằm trong Người thân (từ 29/12/2026, trước đó ở Cho & nhận); các mục hỏi và khảo sát gộp thành Hỏi ý kiến (trong Thêm);
  Thuê đồ mở từ "Tôi cần". Điểm, ví, đổi quà mẫu và các con số tự sinh ở Thế giới không hiện nữa (dữ liệu cũ trên máy vẫn giữ). Vàng của game không đổi. */
 Object.assign(I18N.vi,{nv_h:'Trang chủ',nv_cn:'Cho & nhận',nv_p:'Người thân',nv_p_s:'Chọn một vòng để vào.',nv_people:'Danh sách người thân',nv_people_s:'Mời, chấp nhận kết nối, xem ai ở vòng nào',
  cn_mine:'Tin của tôi',cn_mine_s:'Món đang cho, điều đang cần, người đã nhắn',cn_bulk:'Dọn nhà cuối năm',cn_bulk_s:'Chọn nhiều ảnh, đăng cả loạt một lượt',
@@ -7818,12 +7820,12 @@ Object.assign(I18N.en,{rg_bw:'Friends & Co-workers',rg_g_s2:'The Earth, good dee
  bw_quy_s:'Chat, fund book, bill photos',bw_eat_s:'Pick a dish or a place together',bw_wish_s:'Birthdays, holidays, New Year',bw_dream_s:'Shared dreams and one for each person',bw_ht_s:'Write now, choose when it opens',bw_pick_s:'One spin and it is settled',bw_qk_s:'One question, everyone taps',bw_fr_s:'Answer for fun with your group',bw_bf_s:'Birthdays and reminders to say hi',bw_co_s:'Invite by link, see members',bw_wk_s:'Tasks, meetings, leave, timesheets'});
 const gpTile=(go,ic,k,c,s)=>`<button class="motile" ${go}><span class="ic" style="background:${c}">${ic}</span><b>${t(k)}</b><small>${t(s||k+'_s')}</small></button>`;
 /* Khối hai nút to và dải món đang cho do cho-nhan.js thêm vào đầu màn này */
-const worldPart=()=>`${tgEntry().replace(/<h2>[\s\S]*?<\/p>/,()=>`<h2>✨ ${t('cn_world')}</h2><p class="mut" style="margin-top:0">${t('cn_world_s')}</p>`)}
- <div class="motiles">${gpTile('data-go="dream" data-arg="g"','🌏','cn_dream','#e5edf7')}${gpTile('data-go="ctt" data-arg="explore"','🎨','cn_ctt','#fbe4ea')}${gpTile('data-ht="c:world"','💌','cn_fut','#fde8d7')}</div>`;
-V.chonhan=()=>`<div class="motiles">${gpTile('data-cn-mine','📋','cn_mine','#e6f1ee')}${gpTile('data-cn-bulk','🧹','cn_bulk','#fff2cc')}</div>
- ${worldPart()}`;
-/* Thế giới rộng lớn (MH-109): mở từ ô ở Người thân (người dùng yêu cầu 29/12/2026), cùng nội dung với nửa dưới của Cho & nhận */
-V.thegioi=()=>`<h1>🌏 ${t('rg_g')}</h1>${worldPart()}`;
+V.chonhan=()=>`<div class="motiles">${gpTile('data-cn-mine','📋','cn_mine','#e6f1ee')}${gpTile('data-cn-bulk','🧹','cn_bulk','#fff2cc')}</div>`;
+/* Thế giới rộng lớn (MH-109), mở từ ô ở Người thân. Người dùng chốt 29/12/2026: phần Lan truyền điều tốt chỉ nằm ở đây, không lặp lại ở Cho & nhận;
+   chỉ để thứ chạy thật: Trái đất (trai-dat.js chèn vào dấu td), Người cùng suy nghĩ, Mọi người nghĩ gì (suy-nghi.js chèn vào dấu sn).
+   Bốn ô dữ liệu mẫu đang ẩn (Bản đồ nụ cười, Chuyền tay điều tốt, Khoảnh khắc đẹp, Chủ đề sáng tạo): màn vẫn còn, khi có dữ liệu thật thì thêm lại ô và bỏ khỏi RT_HIDE. */
+V.thegioi=()=>`<h1>🌏 ${t('rg_g')}</h1><section class="tgent"><h2>✨ ${t('cn_world')}</h2><p class="mut" style="margin-top:0">${t('cn_world_s')}</p><!--td--><!--sn--></section>
+ <div class="motiles">${gpTile('data-go="dream" data-arg="g"','🌏','cn_dream','#e5edf7')}${gpTile('data-ht="c:world"','💌','cn_fut','#fde8d7')}</div>`;
 /* Màu nền Sáng, Tối, Cầu vồng (nen.js). Cùng ô ngôn ngữ, chỉ nằm ở màn Tài khoản (người dùng yêu cầu 29/12/2026) */
 const nenBox=()=>{const g=NEN.get();return `<div class="nenc n3"><b>${t('nen_t')}</b><span role="group" aria-label="${t('nen_t')}">${[['sang','☀️'],['toi','🌙'],['vong','🌈']].map(([k,i])=>`<button data-nen="${k}" class="${g===k?'on':''}" aria-pressed="${g===k}">${i} ${t('nen_'+k)}</button>`).join('')}</span></div>${lgBox()}`};
 /* Ngôn ngữ (ngon-ngu.js): chọn là đổi cả app */
@@ -7833,7 +7835,7 @@ V.hoi=()=>`<h1>❓ ${t('ho_t')}</h1><div class="motiles">${gpTile('data-qkopen',
 /* Thanh dưới */
 const NV={h:['data-go="home"','#4a3b32','nv_h','<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'],cn:['data-go="chonhan"','#2f7a4a','nv_cn','<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>'],s:['data-go="self"',RG.s.c,'rg_s',RG_ICON.s]/* ngay sau Cho & nhận: người dùng chốt 29/12/2026 */,p:['data-go="nguoithan"','#b23a2c','nv_p',RG_ICON.b],m:['data-go="more"',RG.m.c,'nav_more',RG_ICON.m]};
 const NVI={h:'home',cn:'gift',p:'people',s:'self',m:'more'}; /* mục đang mở dùng icon màu (icon.js) */
-const navOf=()=>{const r=ringOf();return view==='nguoithan'||view==='thegioi'||['f','c','b'].includes(r)?'p':r==='g'||['chonhan','ctt','ctme','ctnew','rent','ritem','rnew','rmine'].includes(view)?'cn':r==='s'||r==='m'?r:'h'};
+const navOf=()=>{const r=ringOf();return view==='nguoithan'||view==='thegioi'||['f','c','b','g'].includes(r)?'p':['chonhan','rent','ritem','rnew','rmine'].includes(view)?'cn':r==='s'||r==='m'?r:'h'};
 {const _n=renderNav;renderNav=function(){_n();const on=navOf();document.documentElement.dataset.nav=on;if(view==='nguoithan')document.documentElement.dataset.ring='p';if(view==='chonhan')document.documentElement.dataset.ring='cn';
  $('#nav').innerHTML=Object.keys(NV).map(k=>`<button ${NV[k][0]} class="${k===on?'on':''}" style="--rc:${NV[k][1]}" ${k===on?'aria-current="page"':''}>${k===on&&window.YKICON?YKICON(NVI[k],28):`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NV[k][3]}</svg>`}${t(NV[k][2])}</button>`).join('');
  document.querySelectorAll('#hdr .chip.y,#hdr>span>[data-go="home"],#hdr>span>[data-go="self"]').forEach(x=>x.remove())}}

@@ -33,3 +33,5 @@
 body:has(.vg-st) #mxFab{display:none}
 /* đang chọn món thì dòng báo nhỏ nằm trên hình, không che nút mua */
 body:has(.vg-st) #toast{top:calc(var(--vgh,0px) + 14px);bottom:auto}
+.vg-kiem{display:flex;gap:8px}.vg-kiem button{flex:1 1 0;min-width:0;min-height:60px;padding:6px 4px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);color:var(--ink);font:inherit;font-size:15px;font-weight:700;line-height:1.25;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.vg-kiem i{font-style:normal;font-size:20px;line-height:1.2}
+.vg-kiem button:focus-visible{outline:3px solid var(--pri,var(--co));outline-offset:2px}

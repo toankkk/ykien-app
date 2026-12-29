@@ -17,7 +17,7 @@
     'Chưa có ngày nào được ghi.': 'Nothing written yet.', 'Biết ơn: {x}': 'Grateful for: {x}', 'Xóa': 'Delete', 'Xóa dòng này?': 'Delete this line?',
     'Đang lưu trên máy này. Đăng nhập để đổi máy vẫn còn.': 'Kept on this device for now. Log in to keep it when you change devices.', 'Đăng nhập': 'Log in',
     'Đã lưu trong tài khoản của bạn, đổi máy vẫn còn.': 'Saved in your account. It stays when you change devices.', 'Đang chờ gửi lên máy chủ. App sẽ tự gửi lại.': 'Waiting to be sent to the server. The app will retry by itself.', 'Đăng nhập để cảm xúc và việc bạn ghi không mất khi đổi máy.': 'Log in so your moods and notes stay when you change devices.',
-    'Mở Bản thân': 'Open Myself', 'Ghi một việc ý nghĩa hôm nay': 'Note one good thing you did today', 'Bấm một việc bạn vừa làm, hoặc tự viết.': 'Tap something you did, or write your own.', 'Hôm nay bạn đã ghi': 'Written today', 'Bạn ghi việc này rồi, thử một việc khác nhé': 'You already wrote this one. Try another.'
+    'Riêng bạn': 'Private', 'Đã ghi 1 việc ý nghĩa': '1 good thing noted', 'Đã ghi {n} việc ý nghĩa': '{n} good things noted', 'Mở Bản thân': 'Open Myself', 'Ghi một việc ý nghĩa hôm nay': 'Note one good thing you did today', 'Bấm một việc bạn vừa làm, hoặc tự viết.': 'Tap something you did, or write your own.', 'Hôm nay bạn đã ghi': 'Written today', 'Bạn ghi việc này rồi, thử một việc khác nhé': 'You already wrote this one. Try another.'
   };
   function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
@@ -33,20 +33,22 @@
   function lock() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'; }
   function card() {
     if (day !== K.fDay()) { day = K.fDay(); open = false; }
-    var d = today(), l = deeds(day), m = d.mood != null ? MOOD[d.mood] : null, short = m && l.length && !open;
-    var h = '<section class="hn" id="hnCard" aria-label="' + esc(L('Hôm nay của bạn')) + '"><div class="hn-h"><h2>' + L('Hôm nay của bạn') + '</h2><small>' + lock() + L('Chỉ mình bạn thấy') + '</small></div>';
-    if (short) h += '<p class="hn-sum"><span class="hn-e">' + m[0] + '</span><span><b>' + L(m[1]) + '</b><button class="hn-l" data-hn="more">' + L('Đổi') + '</button></span></p>';
-    else h += '<p class="hn-q" id="hnQ1">' + L('Hôm nay bạn vui không?') + '</p><div class="hn-m" role="group" aria-labelledby="hnQ1">' + MOOD.map(function (x, i) {
-      return '<button data-hn-m="' + i + '" aria-pressed="' + (d.mood === i) + '"><span>' + x[0] + '</span>' + L(x[1]) + '</button>'; }).join('') + '</div>';
-    if (m && !short) h += '<p class="hn-r" role="status">' + L(m[2]) + '</p>';
-    if (m && d.mood > 2) h += '<button class="hn-l" data-hn="msg">' + L('Nhắn cho người thân') + '</button>';
+    /* Người dùng chốt 29/12/2026: ở trang chủ chỉ là một hàng để món đang cho hiện ngay lúc mở app.
+       Chưa chọn: một hàng mặt cười. Chọn rồi: một hàng tóm tắt. Bấm vào thì mới mở phần ghi việc, danh sách, chia sẻ. */
+    var d = today(), l = deeds(day), m = d.mood != null ? MOOD[d.mood] : null;
+    var old = past() ? '<button class="hn-l hn-p" data-hn="past" aria-label="' + esc(L('Những ngày qua')) + '" title="' + esc(L('Những ngày qua')) + '">📅</button>' : '';
+    var h = '<section class="hn' + (open ? '' : ' gon') + '" id="hnCard" aria-label="' + esc(L('Hôm nay của bạn')) + '">';
+    if (!open && (m || l.length)) return h + '<div class="hn-1"><span class="hn-e" aria-hidden="true">' + (m ? m[0] : '🌼') + '</span><p><b>' + L(m ? m[1] : 'Hôm nay của bạn') + '</b><small>' + (l.length ? L(l.length === 1 ? 'Đã ghi 1 việc ý nghĩa' : 'Đã ghi {n} việc ý nghĩa', { n: l.length }) : L('Hôm nay của bạn')) + '</small></p><button class="hn-l" data-hn="more">' + L('Ghi thêm') + '</button>' + old + '</div></section>';
+    h += '<div class="hn-h"><h2 id="hnQ1">' + L('Hôm nay bạn vui không?') + '</h2><small>' + lock() + L('Riêng bạn') + '</small>' + (open ? '' : old) + '</div><div class="hn-m" role="group" aria-labelledby="hnQ1">' + MOOD.map(function (x, i) {
+      return '<button data-hn-m="' + i + '" aria-label="' + esc(L(x[1])) + '" title="' + esc(L(x[1])) + '" aria-pressed="' + (d.mood === i) + '"><span aria-hidden="true">' + x[0] + '</span></button>'; }).join('') + '</div>';
+    if (!open) return h + '</section>';
+    if (m) h += '<p class="hn-r" role="status"><b>' + L(m[1]) + '.</b> ' + L(m[2]) + (d.mood > 2 ? ' <button class="hn-l" data-hn="msg">' + L('Nhắn cho người thân') + '</button>' : '') + '</p>';
     if (l.length) h += '<ul class="hn-d">' + l.map(function (x) { return '<li>' + esc(x.x) + '</li>'; }).join('') + '</ul>';
-    if ((m || l.length) && !short) h += '<form class="hn-f" id="hnForm"><label class="hn-q" for="hnX">' + L('Hôm nay bạn làm được gì ý nghĩa?') + '</label>' +
+    h += '<form class="hn-f" id="hnForm"><label class="hn-q" for="hnX">' + L('Hôm nay bạn làm được gì ý nghĩa?') + '</label>' +
       '<div><input id="hnX" maxlength="140" autocomplete="off" placeholder="' + esc(L('Việc nhỏ cũng tính')) + '" value="' + esc(text) + '"><button class="mx-btn sm">' + L('Ghi lại') + '</button></div></form>' +
       '<div class="hn-c">' + QUICK.map(function (x) { return '<button data-hn-k="' + esc(L(x)) + '">' + L(x) + '</button>'; }).join('') + '</div>';
-    var f = short ? '<button class="hn-l" data-hn="more">' + L('Ghi thêm') + '</button><button class="hn-l" data-hn="tell">' + L('Kể cho người thân') + '</button>' : m && l.length ? '<button class="hn-l" data-hn="less">' + L('Xong') + '</button>' : '';
-    if (past()) f += '<button class="hn-l" data-hn="past">' + L('Những ngày qua') + '</button>';
-    return h + (f ? '<footer>' + f + '</footer>' : '') + (l.length && !A.token() ? '<p class="hn-g">' + L('Đang lưu trên máy này. Đăng nhập để đổi máy vẫn còn.') + ' <button class="hn-l" data-hn="login">' + L('Đăng nhập') + '</button></p>' : '') + '</section>';
+    h += '<footer><button class="hn-l" data-hn="less">' + L('Xong') + '</button>' + (l.length ? '<button class="hn-l" data-hn="tell">' + L('Kể cho người thân') + '</button>' : '') + (past() ? '<button class="hn-l" data-hn="past">' + L('Những ngày qua') + '</button>' : '') + '</footer>';
+    return h + (l.length && !A.token() ? '<p class="hn-g">' + L('Đang lưu trên máy này. Đăng nhập để đổi máy vẫn còn.') + ' <button class="hn-l" data-hn="login">' + L('Đăng nhập') + '</button></p>' : '') + '</section>';
   }
   function paint() { var c = $('#hnCard'); if (c) c.outerHTML = card(); }
   /* Dòng tin tải xong có thể vẽ lại trang khi đang gõ: giữ chữ và con trỏ */
@@ -100,7 +102,7 @@
     var b = e.target.closest('[data-hn],[data-hn-m],[data-hn-k],[data-hn-x]'); if (!b) return;
     var d = b.dataset;
     if (d.hnM) {
-      var i = +d.hnM, t = Y.sfD(); t.mood = t.mood === i ? null : i; t.mAt = Date.now(); Y.save(); changed(); if (deeds(K.fDay()).length) open = true; paint();
+      var i = +d.hnM, t = Y.sfD(); t.mood = t.mood === i ? null : i; t.mAt = Date.now(); Y.save(); changed(); open = t.mood !== null; paint();
       var n = $('[data-hn-m="' + i + '"]'); if (n) n.focus({ preventScroll: true }); return;
     }
     if (d.hnK) return add(d.hnK);

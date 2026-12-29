@@ -10,6 +10,8 @@
     'Chúc mừng bạn đã được {n} giọt nước để tưới cây!': 'Well done! You earned {n} drops of water for the tree!', 'Chúc mừng bạn đã được 1 giọt nước để tưới cây!': 'Well done! You earned 1 drop of water for the tree!',
     'Nhận quà': 'Collect', 'Về chăm cây': 'Back to the tree', 'Cảm ơn bạn!': 'Thank you!', '+{n} Hạt vàng cho bạn': '+{n} golden Seeds for you',
     'Việc của bạn đã được ghi. Máy chủ trả lời hơi chậm, cây sẽ nhận giọt nước sau ít phút.': 'What you did is saved. The server is a little slow, so the tree will get its water in a few minutes.',
+    'Người nhận tin: {x}.': 'Who will be told: {x}.', 'và {n} người nữa': 'and {n} more',
+    'Mời một người thân trước nhé': 'Invite a family member first', 'Chưa có ai trong vòng Gia đình nên chưa có người nhận tin bình an của bạn. Khi người ấy vào, bạn báo một cái là họ biết ngay.': 'Nobody is in your Family circle yet, so there is no one to tell. Once they join, one tap lets them know you are fine.', 'Gửi link mời người thân': 'Send an invite link',
     'Báo người thân: tôi bình an': 'Tell your people you are well', 'Bấm một cái là người nhà biết hôm nay bạn vẫn khỏe, khỏi phải gọi hỏi.': 'One tap and your family knows you are fine today.', 'Tôi bình an': 'I am well'
   };
   function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
@@ -70,7 +72,17 @@
 
   /* Việc chỉ cần một nút bấm. o: ic, h, p, b chữ trên nút, a thuộc tính của nút, id */
   function ask(o) { return X.sheet('<div class="vc-win"><span class="vc-e" aria-hidden="true">' + o.ic + '</span><h2>' + o.h + '</h2><p>' + o.p + '</p><button class="mx-btn vc-b" ' + o.a + '>' + o.b + '</button></div>', { title: o.h, id: o.id }); }
-  function peace(a) { return ask({ ic: '☀️', h: L('Báo người thân: tôi bình an'), p: L('Bấm một cái là người nhà biết hôm nay bạn vẫn khỏe, khỏi phải gọi hỏi.'), b: L('Tôi bình an'), a: a, id: 'viecok' }); }
+  /* Chưa có ai trong vòng Gia đình thì tin bình an không tới được ai (máy chủ chỉ báo cho vòng Gia đình). Chưa tải xong thông tin thì coi như có */
+  function alone() { return !!(X.me && !X.famN()); }
+  function peace(a) { return alone() ? ask({ ic: '👪', h: L('Mời một người thân trước nhé'), p: L('Chưa có ai trong vòng Gia đình nên chưa có người nhận tin bình an của bạn. Khi người ấy vào, bạn báo một cái là họ biết ngay.'), b: L('Gửi link mời người thân'), a: 'data-mxmoi="family"', id: 'viecok' }) : told(ask({ ic: '☀️', h: L('Báo người thân: tôi bình an'), p: '<span data-vcai></span>' + L('Bấm một cái là người nhà biết hôm nay bạn vẫn khỏe, khỏi phải gọi hỏi.'), b: L('Tôi bình an'), a: a, id: 'viecok' })); }
+  /* Nói rõ ai sẽ nhận tin: tên hai người đầu trong vòng Gia đình, còn lại thì đếm */
+  function told(b) {
+    X.ensureLinks().then(function () {
+      var l = X.accepted().filter(function (m) { return m.circle === 'family' && m.user; }).map(function (m) { return Y.esc(m.user.name); }), e = b.querySelector('[data-vcai]');
+      if (e && l.length) e.innerHTML = '<b>' + L('Người nhận tin: {x}.', { x: l.slice(0, 2).join(', ') + (l.length > 2 ? ' ' + L('và {n} người nữa', { n: l.length - 2 }) : '') }) + '</b><br>';
+    }).catch(function () { /* mất mạng: không có tên thì vẫn báo được */ });
+    return b;
+  }
 
   document.addEventListener('click', function (e) {
     var q = function (s) { return e.target.closest && e.target.closest(s); };
@@ -81,7 +93,7 @@
     var b = e.target.closest && e.target.closest('[data-vcve],[data-vcshare]'); if (!b) return;
     if ('vcve' in b.dataset) tree(); else if (shown && shown.share) shown.share.fn();
   });
-  window.VIEC = { start: start, on: on, is: is, tree: tree, end: end, strip: strip, back: back, head: head, wait: wait, mine: mine, slow: slow, win: win, ask: ask, peace: peace, L: L };
+  window.VIEC = { start: start, on: on, is: is, tree: tree, end: end, strip: strip, back: back, head: head, wait: wait, mine: mine, slow: slow, win: win, ask: ask, peace: peace, alone: alone, L: L };
 
   document.head.insertAdjacentHTML('beforeend', '<style>' +
     '.vc-ve{flex:none;border:0;border-radius:99px;min-height:40px;padding:0 13px 0 10px;background:#dff3e4;color:#0e3d1f;font:inherit;font-size:14.5px;font-weight:800;white-space:nowrap;cursor:pointer}.vc-ve span{font-size:19px;line-height:1}' +
