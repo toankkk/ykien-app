@@ -22,11 +22,12 @@
     'Đồ trang trí': 'Decorations', 'Ao cá': 'Pond', 'Gà và cừu': 'Hens and sheep', 'Thức ăn': 'Food', 'Khung': 'Frames', 'Trang trí vườn cây': 'Decorate the garden', 'Vườn của tôi': 'My garden', 'Vườn nhà mình': 'Our family garden', '{n} Hạt': '{n} Seeds',
     'Bấm vào một món để xem thử ngay trên vườn.': 'Tap an item to try it in the garden.', 'đang xem thử': 'trying it on', 'Mua {n} Hạt': 'Buy for {n} Seeds', 'Mua cho cả nhà, {n} Hạt': 'Buy for the family, {n} Seeds', 'Đang bày': 'On show', 'Trong kho': 'Stored', 'Bày ra': 'Put on show', 'Cất vào kho': 'Put away', 'Dùng khung này': 'Use this frame', 'Bỏ khung': 'Remove frame',
     'Trả lại, nhận lại đủ {n} Hạt': 'Return it, get all {n} Seeds back', 'Đã trả lại, Hạt đã về ví.': 'Returned. The Seeds are back.', 'Chỉ bán tới {x}': 'On sale until {x}', 'Bán lại từ {x}': 'Back on sale from {x}', 'Cây lên bậc Cây non mới có chỗ đặt': 'Your tree needs to be a Sapling first', 'Cây lên bậc Cây lớn mới có chỗ đặt': 'Your tree needs to be a Big tree first', 'Đợi cây lớn': 'Tree too small',
-    'Còn thiếu {n} Hạt. Giúp người khác, cho đồ hoặc chơi game là có thêm Hạt.': 'You need {n} more Seeds. Help someone, give things away or play a game to earn Seeds.', 'Đăng nhập để mua': 'Log in to buy', 'Đăng nhập để có khu vườn của bạn. Chỉ mất một phút.': 'Log in to have your own garden. It takes a minute.',
+    'Đăng nhập để mua': 'Log in to buy', 'Đăng nhập để có khu vườn của bạn. Chỉ mất một phút.': 'Log in to have your own garden. It takes a minute.',
     'Bạn nhỏ ngủ tới khi bạn làm một việc tốt trong ngày.': 'Your friend sleeps until you do a good deed that day.', 'Mua một lần, dùng mãi. Trả lại được trong {n} giờ.': 'Buy once, keep forever. You can return it within {n} hours.', 'Mua một lần, dùng mãi. Đổi khung lúc nào cũng được.': 'Buy once, keep forever. Switch frames any time.',
     'Góp chung với cả nhà': 'Chip in together', 'Cả nhà đã góp {a} trên {b} Hạt': 'The family has put in {a} of {b} Seeds', 'Góp {n}': 'Add {n}', 'Góp nốt {n}': 'Add the last {n}', 'Thôi góp, trả Hạt cho mọi người': 'Stop, give everyone their Seeds back', 'Đủ Hạt là món đồ về vườn ngay.': 'The item arrives as soon as it is paid for.', 'Cả nhà đang góp mua {x}': 'The family is chipping in for {x}', 'Xem': 'View', 'Đã góp {n} Hạt. Cảm ơn bạn!': 'You added {n} Seeds. Thank you!', 'Đủ Hạt rồi! {x} đã về vườn nhà mình.': 'All paid! {x} is now in your family garden.', 'Đã trả Hạt lại cho mọi người.': 'Everyone has their Seeds back.',
     '{x} đã về vườn của bạn.': '{x} is now in your garden.', '{x} đã nằm trong kho. Cất bớt một món rồi bày ra nhé.': '{x} is stored. Put something away first to show it.', 'Chưa làm được: {x}': 'That did not work: {x}', 'Mất mạng, bạn thử lại nhé. Hạt không bị trừ hai lần.': 'Connection lost, please try again. You will not be charged twice.', 'Đang tải…': 'Loading…', 'Chưa tải được cửa hàng.': 'Could not load the shop.', 'Thử lại': 'Retry',
     'Quà cho bạn': 'A gift for you', 'Cây đã nảy mầm! Chọn một món để trang trí, không tốn Hạt.': 'Your tree has sprouted! Pick one decoration, free.', 'Nhận món này': 'Take this one', 'Chọn quà': 'Pick your gift',
+    'Gói Ao đầu tiên': 'First pond pack', 'Cho người mới': 'For a new garden', 'Ao {a} m² đầy nước và một con cá vàng, có ngay không phải chờ đào. Mua lẻ hết {n} Hạt.': 'A {a} m² pond full of water and a goldfish, ready at once with no digging. Bought separately: {n} Seeds.', 'Ao đầu tiên đã xong, cá vàng đang bơi.': 'Your first pond is ready and the goldfish is swimming.', 'Gói này chỉ dành cho vườn chưa có ao': 'This pack is only for a garden without a pond', 'Thả cá hoặc nuôi gà trước nhé': 'Add a fish or a hen first', 'Tới ao cá': 'Go to the pond', 'Còn thiếu {n} Hạt. Có thêm Hạt bằng cách:': 'You need {n} more Seeds. Ways to earn them:', 'Cho một món': 'Give something', 'Mời bạn mới': 'Invite a friend', 'Chơi game': 'Play a game',
     'Đào ao {a} m²': 'Dig a {a} m² pond', 'Nới ao lên {a} m²': 'Widen the pond to {a} m²', 'Ao {a} m²': '{a} m² pond', 'Thuê thợ đào {n} giờ là xong. Thả được nhiều nhất {m} con. Nước đổ sau, thêm {w} Hạt.': 'A worker digs it in {n} hours. Room for up to {m} animals. Water comes after, {w} more Seeds.', 'Bác thợ đang đào ao, còn {x} nữa là xong.': 'The worker is digging. Ready in {x}.', 'Ao đã đào xong, giờ đổ nước vào thôi.': 'The pond is dug. Time to fill it with water.', '{n} giờ': '{n} h', '{n} phút': '{n} min', 'Bước 1: đào ao': 'Step 1: dig the pond', 'Bước 1: ao của bạn': 'Step 1: your pond', 'Bước 2: đổ nước': 'Step 2: add water', 'Bước 3: thả con vật': 'Step 3: add animals', 'Đổ {a} m² nước, chỉ trả một lần.': '{a} m² of water, paid once.', 'Ao đã có {a} m² nước.': 'The pond holds {a} m² of water.', 'Ao rộng {a} m², còn chỗ {b} m². Đang có {n} trên {m} con.': '{a} m² pond, {b} m² free. {n} of {m} animals.', 'Ao rộng nhất rồi': 'Largest size', 'Ao và con vật mua rồi thì không trả lại được.': 'Ponds and animals cannot be returned.', 'của bạn': 'yours',
     'Mỗi ngày ăn {f} miếng, cần {m} m² ao.': 'Eats {f} bites a day, needs {m} m² of pond.', 'Mỗi ngày ăn {f} miếng.': 'Eats {f} bites a day.', 'Ăn đủ {g} ngày là lớn hẳn.': 'Fully grown after {g} days of meals.', 'Cần ao từ {n} m².': 'Needs a pond of {n} m² or more.', 'Hai ngày được ăn thì đẻ một trứng, ấp ra gà con.': 'Lays an egg every two fed days, and eggs can hatch.', 'Ăn đủ {n} ngày thì xén được len, đan khăn cho cây.': 'After {n} fed days you can shear the wool and knit a tree scarf.', 'Bạn có {n} con': 'You have {n}', '{n} con': '{n}', 'Thả {n} Hạt': 'Add for {n} Seeds', 'Đón về {n} Hạt': 'Bring home for {n} Seeds', 'Thả một con về thiên nhiên': 'Set one free', 'Bấm lần nữa để thả đi. Không nhận lại Hạt.': 'Tap again to set it free. No Seeds back.', 'Con lớn nhất đã ăn {n} ngày.': 'The oldest has eaten for {n} days.', 'Đã thả về thiên nhiên.': 'Set free.',
     'Chuồng nuôi được {a} gà mái, {b} gà trống và gà con.': 'Room for {a} hens, {b} rooster, and chicks.', 'Bãi cỏ nuôi được {n} con cừu.': 'Room for {n} sheep.', 'Chuồng và bãi': 'Buildings', 'Con vật': 'Animals', 'Trứng và len': 'Eggs and wool', '{n} quả trứng': 'Eggs: {n}', 'Ấp một quả': 'Hatch one', 'Gà con đã nở!': 'A chick has hatched!', '{n} cuộn len': 'Balls of wool: {n}', 'Xén lông cừu': 'Shear the sheep', 'Đan khăn cho cây': 'Knit a tree scarf', 'Đã xén xong, có len rồi.': 'Done, you have wool now.', 'Khăn đã đan xong, nằm trong kho.': 'The scarf is ready, in your storage.', 'Chưa có trứng, chưa có len. Cho gà và cừu ăn mỗi ngày nhé.': 'No eggs or wool yet. Feed your hens and sheep every day.',
@@ -109,10 +110,10 @@
   var sel = '', tab = 'do', pay = false, busy = false, sure = '';
   function where() { return Y.arg === 'f' && window.CAY ? CAY.fid() || '-' : ''; }
   function part(p) { return p.split(':'); }
-  function iconOf(p) { var a = part(p); return a[0] === 'dao' ? 'dao' : a[1] || p; }
-  function title(p) { var a = part(p); return a[0] === 'dao' ? L('Ao {a} m²', { a: a[1] }) : nm(a[1] || p); }
+  function iconOf(p) { var a = part(p); return p === 'goi-ao' ? 'ca' : a[0] === 'dao' ? 'dao' : a[1] || p; }
+  function title(p) { var a = part(p); return p === 'goi-ao' ? L('Gói Ao đầu tiên') : a[0] === 'dao' ? L('Ao {a} m²', { a: a[1] }) : nm(a[1] || p); }
   function price(d, p) {
-    var a = part(p); if (a[0] === 'dao') return (a[1] - (d && d.ao ? d.ao.a : 0)) * rule.dig;
+    var a = part(p); if (p === 'goi-ao') return rule.pack.p; if (a[0] === 'dao') return (a[1] - (d && d.ao ? d.ao.a : 0)) * rule.dig;
     if (p === 'nuoc') return d && d.ao ? (d.ao.a - d.ao.w) * rule.water : 0;
     return a[0] === 'con' ? rule.kinds[a[1]].p : a[0] === 'an' ? rule.foods[a[1]].p : rule.items[p].p;
   }
@@ -125,6 +126,7 @@
   /* Vì sao chưa mua được; rỗng là mua được */
   function why(d, p) {
     var a = part(p), x;
+    if (p === 'goi-ao') return d && d.ao ? L('Gói này chỉ dành cho vườn chưa có ao') : '';
     if (a[0] === 'dao') return digging(d) ? L('Bác thợ đang đào, chờ xong rồi đào thêm nhé') : d && d.ao && +a[1] <= d.ao.a ? L('Ao của bạn đã rộng từng này rồi') : '';
     if (p === 'nuoc') return !d || !d.ao ? L('Vườn chưa có ao, bạn đào ao trước nhé') : digging(d) ? L('Bác thợ đang đào, chờ xong rồi đổ nước nhé') : d.ao.w >= d.ao.a ? L('Ao đã đầy nước rồi') : '';
     if (a[0] === 'con') {
@@ -134,7 +136,7 @@
       if (x.min && w < x.min) return L('Cần ao từ {n} m².', { n: x.min });
       return swim(d).length >= rule.ponds.filter(function (y) { return y.a <= w; }).pop().max || space(d) + x.m > w ? L('Ao đã đông rồi, bạn đào rộng thêm nhé') : '';
     }
-    if (a[0] === 'an') return '';
+    if (a[0] === 'an') return d && !d.an.length ? L('Thả cá hoặc nuôi gà trước nhé') : ''; /* chưa có con vật thì mua thức ăn là phí Hạt */
     x = rule.items[p]; if (!inSea(x.m)) return L('Bán lại từ {x}', { x: dm(rule.seasons[x.m][0]) });
     return x.k && d && d.k < x.k ? L(x.k > 2 ? 'Cây lên bậc Cây lớn mới có chỗ đặt' : 'Cây lên bậc Cây non mới có chỗ đặt') : '';
   }
@@ -143,7 +145,8 @@
   function preview(d) {
     var o = deco(d) || { on: [], an: [], ao: null, egg: 0, good: true }; if (!own) o.good = true; if (!sel) return o;
     var a = part(sel); o = Object.assign({}, o);
-    if (a[0] === 'dao') { if (!o.ao || !o.ao.dig) o.ao = { a: +a[1], w: +a[1] }; }
+    if (sel === 'goi-ao') { if (!o.ao) { o.ao = { a: rule.pack.a, w: rule.pack.a }; o.an = o.an.concat({ i: 7, k: rule.pack.k, n: 90, ok: true, w: 0 }); } }
+    else if (a[0] === 'dao') { if (!o.ao || !o.ao.dig) o.ao = { a: +a[1], w: +a[1] }; }
     else if (sel === 'nuoc') { if (o.ao && !o.ao.dig) o.ao = { a: o.ao.a, w: o.ao.a }; }
     else if (a[0] === 'con') {
       var x = rule.kinds[a[1]]; if (x.at) { if (o.on.indexOf(x.at) < 0) o.on = o.on.concat(x.at); } else if (!o.ao || (!o.ao.w && !o.ao.dig)) o.ao = { a: 12, w: 12 };
@@ -171,9 +174,10 @@
   }
   function left(d) { var m = Math.max(1, Math.ceil((d.ao.end - Date.now()) / 6e4)); return m > 90 ? L('{n} giờ', { n: Math.ceil(m / 60) }) : L('{n} phút', { n: m }); }
   function tabAo(d) {
-    var ao = d && d.ao, dig = digging(d), h = '<h2>' + L(ao ? 'Bước 1: ao của bạn' : 'Bước 1: đào ao') + '</h2>';
+    /* Vườn chưa có ao thì mời gói Ao đầu tiên, thay cho ô đào ao cùng cỡ (mua lẻ đắt hơn). Máy chủ bản cũ chưa có gói thì thôi */
+    var ao = d && d.ao, dig = digging(d), pk = !ao && rule.pack, h = (pk ? '<h2>' + L('Cho người mới') + '</h2>' + grid([card(d, 'goi-ao')]) : '') + '<h2>' + L(ao ? 'Bước 1: ao của bạn' : 'Bước 1: đào ao') + '</h2>';
     if (dig) h += '<p class="vg-note">' + L('Bác thợ đang đào ao, còn {x} nữa là xong.', { x: left(d) }) + '</p>';
-    h += grid(rule.ponds.map(function (x) { return card(d, 'dao:' + x.a, ao && x.a <= ao.a ? { sub: x.a === ao.a ? '<em class="on">✓ ' + L('của bạn') + '</em>' : '<em>✓</em>' } : {}); }));
+    h += grid(rule.ponds.filter(function (x) { return !pk || x.a !== pk.a; }).map(function (x) { return card(d, 'dao:' + x.a, ao && x.a <= ao.a ? { sub: x.a === ao.a ? '<em class="on">✓ ' + L('của bạn') + '</em>' : '<em>✓</em>' } : {}); }));
     h += '<h2>' + L('Bước 2: đổ nước') + '</h2>' + (ao && ao.w >= ao.a ? '<p class="vg-m">✓ ' + L('Ao đã có {a} m² nước.', { a: ao.w }) + '</p>' : grid([card(d, 'nuoc', ao ? {} : { sub: '<em>' + hat(rule.water) + '/m²</em>' })]));
     h += '<h2>' + L('Bước 3: thả con vật') + '</h2>';
     if (ao && ao.w) h += '<p class="vg-m">' + L('Ao rộng {a} m², còn chỗ {b} m². Đang có {n} trên {m} con.', { a: ao.w, b: ao.w - space(d), n: swim(d).length, m: rule.ponds.filter(function (y) { return y.a <= ao.w; }).pop().max }) + '</p>';
@@ -197,6 +201,7 @@
 
   function about(d, p) {
     var a = part(p), x, s;
+    if (p === 'goi-ao') { x = rule.pack; return L('Ao {a} m² đầy nước và một con cá vàng, có ngay không phải chờ đào. Mua lẻ hết {n} Hạt.', { a: x.a, n: num(x.a * (rule.dig + rule.water) + rule.kinds[x.k].p) }); }
     if (a[0] === 'dao') { x = rule.ponds.filter(function (y) { return y.a === +a[1]; })[0]; return L('Thuê thợ đào {n} giờ là xong. Thả được nhiều nhất {m} con. Nước đổ sau, thêm {w} Hạt.', { n: x.h, m: x.max, w: num((x.a - (d && d.ao ? d.ao.w : 0)) * rule.water) }); }
     if (p === 'nuoc') return d && d.ao ? L('Đổ {a} m² nước, chỉ trả một lần.', { a: d.ao.a - d.ao.w }) : '';
     if (a[0] === 'an') return L(rule.foods[a[1]].ngon ? 'Ăn món này, con vật lớn nhanh gấp đôi.' : 'Thức ăn cho cá, vịt, thiên nga, gà và cừu.');
@@ -224,15 +229,17 @@
       return h + '</div>';
     }
     if (a[0] === 'con' && rule.kinds[a[1]].no) w = ' ';
-    if (w) h += w === ' ' ? '' : '<p class="vg-w">' + w + '</p>';
+    if (w) h += w === ' ' ? '' : '<p class="vg-w">' + w + '</p>' + (a[0] === 'an' ? '<button class="btn" data-vgtab="ao">' + L('Tới ao cá') + '</button>' : '');
     else if (d.pot && d.pot.p === p || pay) h += pot(d, p, c);
     else {
-      if (c > d.gold) h += '<p class="vg-w">' + L('Còn thiếu {n} Hạt. Giúp người khác, cho đồ hoặc chơi game là có thêm Hạt.', { n: num(c - d.gold) }) + '</p>'; else h += '<button class="btn" data-vgbuy' + dis() + '>' + L(f ? 'Mua cho cả nhà, {n} Hạt' : a[0] === 'con' ? (rule.kinds[a[1]].at ? 'Đón về {n} Hạt' : 'Thả {n} Hạt') : 'Mua {n} Hạt', { n: num(c) }) + '</button>';
+      if (c > d.gold) h += '<p class="vg-w">' + L('Còn thiếu {n} Hạt. Có thêm Hạt bằng cách:', { n: num(c - d.gold) }) + '</p><div class="vg-kiem"><button data-vgmore="give"><i>🎁</i>' + L('Cho một món') + '</button><button data-vgmore="moi"><i>👋</i>' + L('Mời bạn mới') + '</button>' + (gameUp() ? '<button data-vgmore="game"><i>🎮</i>' + L('Chơi game') + '</button>' : '') + '</div>'; else h += '<button class="btn" data-vgbuy' + dis() + '>' + L(f ? 'Mua cho cả nhà, {n} Hạt' : a[0] === 'con' ? (rule.kinds[a[1]].at ? 'Đón về {n} Hạt' : 'Thả {n} Hạt') : 'Mua {n} Hạt', { n: num(c) }) + '</button>';
       if (f && !d.pot && c >= 50) h += '<button class="btn sec" data-vgpot>' + L('Góp chung với cả nhà') + '</button>';
     }
     if (a[0] === 'con' && count(d, a[1])) h += '<button class="lnk" data-vgfree' + dis() + '>' + L(sure === p ? 'Bấm lần nữa để thả đi. Không nhận lại Hạt.' : 'Thả một con về thiên nhiên') + '</button>';
     return h + '</div>';
   }
+  /* App mở bên trong game thì khép app lại là về sảnh game */
+  function gameUp() { try { return window.parent !== window && window.parent.document.querySelector('#yk-full [data-ykclose]'); } catch (e) { return null; } }
   function dis() { return busy ? ' disabled' : ''; }
   function pot(d, p, c) {
     var s = d.pot ? potSum(d) : 0, r = c - s, l = [20, 50, 100, 200].filter(function (n) { return n < r && n <= d.gold; }); if (r <= d.gold) l.push(r);
@@ -265,20 +272,21 @@
     var k = f + p + (n || ''), op = ops[k] || (ops[k] = opId()), a = part(p), b = { p: p, op: op }; if (n) b.n = n;
     return send(f, 'buy', b, function (r) {
       wallet(); if (n && r.pot) return Y.toast(L('Đã góp {n} Hạt. Cảm ơn bạn!', { n: num(n) }));
-      pay = false; if (a[0] === 'dao' || p === 'nuoc') sel = '';
-      Y.toast(n ? L('Đủ Hạt rồi! {x} đã về vườn nhà mình.', { x: title(p) }) : a[0] === 'dao' ? L('Bác thợ đang đào ao, còn {x} nữa là xong.', { x: left(r) }) : a[0] === 'an' ? L('Đã thêm {n} miếng vào kho.', { n: rule.foods[a[1]].n }) : p === 'nuoc' ? L('Ao đã có {a} m² nước.', { a: r.ao.w }) : rule.items[p] && r.on.indexOf(p) < 0 ? L('{x} đã nằm trong kho. Cất bớt một món rồi bày ra nhé.', { x: title(p) }) : L('{x} đã về vườn của bạn.', { x: title(p) }));
+      pay = false; if (a[0] === 'dao' || p === 'nuoc' || p === 'goi-ao') sel = '';
+      Y.toast(p === 'goi-ao' && !n ? L('Ao đầu tiên đã xong, cá vàng đang bơi.') : n ? L('Đủ Hạt rồi! {x} đã về vườn nhà mình.', { x: title(p) }) : a[0] === 'dao' ? L('Bác thợ đang đào ao, còn {x} nữa là xong.', { x: left(r) }) : a[0] === 'an' ? L('Đã thêm {n} miếng vào kho.', { n: rule.foods[a[1]].n }) : p === 'nuoc' ? L('Ao đã có {a} m² nước.', { a: r.ao.w }) : rule.items[p] && r.on.indexOf(p) < 0 ? L('{x} đã nằm trong kho. Cất bớt một món rồi bày ra nhé.', { x: title(p) }) : L('{x} đã về vườn của bạn.', { x: title(p) }));
     });
   }
   /* Mở cửa hàng: bắt đầu từ mục đầu, không giữ món đang xem của lần trước hay của vườn kia */
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-go="vuon"]'); if (b) { sel = ''; tab = 'do'; pay = false; sure = ''; } }, true);
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-vgsel],[data-vgtab],[data-vgto],[data-vgbuy],[data-vgpot],[data-vgchip],[data-vgunpot],[data-vgwear],[data-vgback],[data-vggift],[data-vgfree],[data-vgfeed],[data-vgact],[data-vglogin],[data-vgre]'); if (!b) return;
+    var b = e.target.closest && e.target.closest('[data-vgsel],[data-vgtab],[data-vgmore],[data-vgto],[data-vgbuy],[data-vgpot],[data-vgchip],[data-vgunpot],[data-vgwear],[data-vgback],[data-vggift],[data-vgfree],[data-vgfeed],[data-vgact],[data-vglogin],[data-vgre]'); if (!b) return;
     var s = b.dataset, f = where(), d = cell(f).d, p = sel;
     if ('vgto' in s) { var e2 = b.closest('.vg-view').querySelector('.vg-sc'), to = s.vgto === 'l' ? 0 : 1; return slide(e2, Math.abs(e2.scrollLeft - at(e2, to)) < 8 ? .5 : to); } /* đang ở đó rồi thì về lại cây */
     if ('vgsel' in s) {
-      sel = s.vgsel === sel ? '' : s.vgsel; pay = false; sure = ''; if (sel) { var a = part(sel); if (s.go) tab = a[0] === 'dao' || sel === 'nuoc' || a[0] === 'con' && rule.kinds[a[1]].m ? 'ao' : 'do'; }
+      sel = s.vgsel === sel ? '' : s.vgsel; pay = false; sure = ''; if (sel) { var a = part(sel); if (s.go) tab = a[0] === 'dao' || sel === 'goi-ao' || sel === 'nuoc' || a[0] === 'con' && rule.kinds[a[1]].m ? 'ao' : 'do'; }
       if (Y.view !== 'vuon') return; redraw(); if (sel) look(side()); return;
     }
+    if ('vgmore' in s) { if (s.vgmore === 'give') return CHONHAN.form('give', 'item'); if (s.vgmore === 'moi') return X.open('refer'); var g = gameUp(); return g && g.click(); }
     if ('vgtab' in s) { tab = s.vgtab; sel = ''; pay = false; sure = ''; redraw(); look(side()); return; }
     if ('vglogin' in s) return X.needLogin(L('Đăng nhập để có khu vườn của bạn. Chỉ mất một phút.'));
     if ('vgre' in s) { cell(f).at = 0; return load(f, true); }

@@ -157,7 +157,7 @@
   Y.V.traidat = function () { return host(true) || '<h1>' + L('Trái đất của chúng ta') + '</h1><p class="mut">' + L('Chưa tải được cây của mọi người.') + '</p>'; };
   /* Trang chính của vòng Thế giới: quả cầu đứng đầu trang */
   var _d = Y.V.dream; Y.V.dream = function () { var h = _d(), t = '<h1>🌏 ' + Y.t('cn_dream') + '</h1>', i = h.indexOf(t); return i < 0 || none ? h : '<h1>' + L('Trái đất của chúng ta') + '</h1><p class="mut">' + L('Mỗi người làm việc tốt là trái đất có thêm một cái cây.') + '</p>' + host() + h.replace(t, '<h2 class="tgh2">🌏 ' + Y.t('cn_dream') + '</h2>'); };
-  ['chonhan', 'thegioi'].forEach(function (v) { var _c = Y.V[v]; Y.V[v] = function () { var h = _c(); return none ? h : h.replace('<button class="tgcard c1"', function (m) { return '<button class="tgcard td-in" data-go="traidat"><span>🌍</span><div><b>' + L('Trái đất của chúng ta') + '</b><small>' + L('Xem cây của mọi người khắp nơi, xoay được bằng tay') + '</small></div></button>' + m; }); }; });
+  var _t = Y.V.thegioi; Y.V.thegioi = function () { return _t().replace('<!--td-->', none ? '' : '<button class="tgcard td-in" data-go="traidat"><span>🌍</span><div><b>' + L('Trái đất của chúng ta') + '</b><small>' + L('Xem cây của mọi người khắp nơi, xoay được bằng tay') + '</small></div></button>'); };
   /* Hàng ở màn Cây của tôi (cay-toi.js gọi) */
   function row() {
     owner(); if (none) return ''; if (own && !asked) mine().then(function () { if (Y.view === 'caytoi' && row.was !== !!plot) Y.render(); }); row.was = !!plot;
@@ -165,5 +165,5 @@
   }
   window.TRAIDAT = { row: row, open: function () { Y.go('traidat'); } };
   document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="trai-dat.css">');
-  if (['traidat', 'dream', 'chonhan', 'caytoi'].indexOf(Y.view) >= 0) Y.render(); else put();
+  if (['traidat', 'dream', 'thegioi', 'caytoi'].indexOf(Y.view) >= 0) Y.render(); else put();
 })();

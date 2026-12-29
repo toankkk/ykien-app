@@ -21,6 +21,7 @@
   };
   var EN = {
     'Hạt giống': 'Seed', 'Mầm': 'Sprout', 'Cây non': 'Sapling', 'Cây lớn': 'Big tree', 'Ra hoa': 'In bloom', 'Cổ thụ': 'Ancient tree', 'Đang ngủ': 'Asleep', 'Ấm áp': 'Warm', 'Tỏa sáng': 'Shining', 'Rực rỡ': 'Radiant',
+    '{n} việc': '{n} tasks', 'còn {n} giọt': '{n} drops to go', 'Cần có người thân trong Gia đình': 'Needs someone in your Family circle', 'Cây này lớn nhờ việc tốt của riêng bạn.': 'This tree grows from your own good deeds.', 'Cây Gia Đình': 'Family Garden',
     'Ghi một việc ý nghĩa hôm nay': 'Note one good thing you did today', 'Cảm ơn một người cho': 'Thank someone who gives', 'Báo người thân: tôi bình an': 'Tell your people you are well', 'Trả lời một câu để hiểu mình': 'Answer one question about yourself', 'Kể chuyện hoặc viết ước mơ cho nhà': 'Share a story or dream with family', 'Đăng một món có ảnh để cho': 'Offer a thing, with a photo', 'Trao xong một món đồ': 'Hand over a thing you gave', 'Giúp được người đang cần': 'Help someone in need', 'Bạn mới vào nhờ bạn mời và quay lại': 'A friend you invited joins and returns', 'Được người khác cảm ơn': 'Someone thanks you',
     'Cây của tôi': 'My tree', 'Xem cây': 'See my tree', 'Mỗi việc tốt là một giọt nước nuôi cây.': 'Every good deed is a drop of water for your tree.', 'Làm một việc tốt, cây của bạn sẽ nảy mầm.': 'Do one good thing and your tree will sprout.', 'Đăng nhập để trồng cây': 'Log in to plant your tree', 'Đăng nhập để trồng cây của bạn. Chỉ mất một phút.': 'Log in to plant your tree. It takes a minute.',
     'Còn {n} giọt nước nữa là thành {x}': 'Drops still needed for “{x}”: {n}', 'Cây đã thành cổ thụ. Làm thêm việc tốt, quanh gốc sẽ mọc cây con.': 'Your tree is ancient now. More good deeds grow young trees around it.', 'Hôm nay cây đã nhận đủ ánh sáng. Cảm ơn bạn!': 'Your tree has all its light for today. Thank you!', 'Thêm {n} loại việc nữa, được thưởng {p} giọt': 'Kinds of deeds still needed for {p} bonus drops: {n}', '+{n} giọt': '+{n} drops', '+{n}': '+{n}',
@@ -50,7 +51,7 @@
   };
   function base(d) { todo.on = d.today.day; todo.was = d.today.did; todo.g = d.g; todo.mix = d.today.mix; todo.lv = d.k; }
   function begin(k) {
-    if (!T) return; done = null; todo = { k: k, at: Date.now(), acts: 0, fresh: false }; base(T);
+    if (!T) return; if (k === 'ok' && VIEC.alone()) { done = todo = null; VIEC.start('u', k); return OPEN.ok(); } done = null; todo = { k: k, at: Date.now(), acts: 0, fresh: false }; base(T);
     VIEC.start('u', k, SENT[k] && full() ? L('Hôm nay cây đã đủ giọt, việc này vẫn được ghi nhận.') : L(DO[k].o || NOW, { n: SENT[k] ? Math.min(R.deeds[k].pts, R.max - T.today.n) : R.deeds[k].pts }));
     OPEN[k](); load(true); /* số trên máy có thể đã cũ: hỏi lại để đếm đúng phần vừa thêm */
   }
@@ -131,18 +132,18 @@
   function tip() {
     if (full()) return null;
     var l = ['day', 'thank', 'ok', 'think', 'home', 'post'], d = Math.floor((Date.now() + 252e5) / 864e5) % l.length;
-    return l.slice(d).concat(l.slice(0, d)).filter(function (k) { return !did(k) && (k !== 'thank' || Y.view === 'home'); })[0] || (did('give') ? 'help' : 'give');
+    return l.slice(d).concat(l.slice(0, d)).filter(function (k) { return !did(k) && (k !== 'thank' || Y.view === 'home') && (k !== 'ok' || !VIEC.alone()); })[0] || (did('give') ? 'help' : 'give');
   }
   function pts(k) { return '<em>' + L('+{n}', { n: R.deeds[k].pts }) + '</em>'; }
   function plus() { return gain > 0 ? '<span class="ct-plus" role="status">' + L('+{n} giọt', { n: gain }) + '</span>' : ''; }
   /* Hai hình cạnh nhau: cây bên trái, trái đất đang quay bên phải (trai-dat.js đặt vào ô data-tdhost), chữ nằm dưới (người dùng muốn 29/12/2026) */
   function inner() {
-    var side = function (b) { return '<button class="ct-pic" data-go="caytoi" aria-label="' + esc(L('Xem cây')) + '">' + pic({ w: 330, h: 360, g: 290, z: T && T.k > 4 ? .6 : .72 }) + (window.VUON ? VUON.frame('', 14) : '') + '</button><div class="ct-globe" data-tdhost="nha"></div><div class="ct-t">' + b + '</div>'; }, h = '<h2><button data-go="caytoi">' + L('Cây của tôi') + '</button></h2>';
+    var side = function (b) { return '<button class="ct-pic" data-go="caytoi" aria-label="' + esc(L('Xem cây')) + '">' + pic({ w: 330, h: 200, g: 164, z: T && T.k > 4 ? .34 : .44 }) + (window.VUON ? VUON.frame('', 14) : '') + '</button><div class="ct-globe" data-tdhost="nha"></div><div class="ct-t">' + b + '</div>'; }, h = '<h2><button data-go="caytoi">' + L('Cây của tôi') + '</button></h2>';
     if (!own) return side(h + '<p>' + L('Mỗi việc tốt là một giọt nước nuôi cây.') + '</p><button class="ct-tip" data-ct="login"><span>' + L('Đăng nhập để trồng cây') + '</span></button>');
     if (!T) return side(h + '<p>' + L(st === 'err' ? 'Chưa tải được cây của bạn.' : 'Đang tải…') + '</p>' + (st === 'err' ? '<button class="ct-tip" data-ct="re"><span>' + L('Thử lại') + '</span></button>' : ''));
-    var k = tip();
-    return side((T.g ? '<div class="ct-hd">' + h + '<p class="ct-st"><b>' + L(NAME[T.k]) + '</b> · ' + L(GLOW[T.s]) + '</p></div>' + bar() + '<p>' + next() + '</p>' : h + '<p>' + L('Làm một việc tốt, cây của bạn sẽ nảy mầm.') + '</p>') +
-      (k ? '<button class="ct-tip" data-ctdo="' + k + '"><span>' + L(DO[k].t) + '</span>' + pts(k) + '</button>' : '<p class="ct-ok">' + L('Hôm nay cây đã nhận đủ ánh sáng. Cảm ơn bạn!') + '</p>') + '<button class="ct-all" data-go="caytoi">' + L('Xem {n} việc làm cây lớn', { n: Object.keys(R.deeds).length }) + ' ›</button>') + plus();
+    var k = tip(), more = function (p) { return '<div class="ct-nx">' + p + '<button class="ct-all" data-go="caytoi">' + L('{n} việc', { n: Object.keys(R.deeds).length }) + ' ›</button></div>'; };
+    return side((T.g ? '<div class="ct-hd">' + h + '<p class="ct-st"><b>' + L(NAME[T.k]) + '</b>' + (R.steps[T.k] ? ' · ' + L('còn {n} giọt', { n: R.steps[T.k] - T.g }) : '') + '</p></div>' + bar() : h + '<p>' + L('Làm một việc tốt, cây của bạn sẽ nảy mầm.') + '</p>') +
+      more(k ? '<button class="ct-tip" data-ctdo="' + k + '"><span>' + L(DO[k].t) + '</span>' + pts(k) + '</button>' : '<p class="ct-ok">' + L('Hôm nay cây đã nhận đủ ánh sáng. Cảm ơn bạn!') + '</p>')) + plus();
   }
   function card() { owner(); if (none) return ''; setTimeout(load, 0); if (own && window.VUON) setTimeout(function () { VUON.load(''); }, 0); return '<section class="ct" id="ctCard" aria-label="' + esc(L('Cây của tôi')) + '">' + inner() + '</section>'; }
   function paint() {
@@ -159,7 +160,7 @@
   }
   function list() {
     return '<ul class="ct-do">' + Object.keys(DO).filter(function (k) { return R.deeds[k]; }).map(function (k) {
-      var x = DO[k], m = R.deeds[k].day, n = own && T ? did(k) : 0, ok = n >= m, sub = ok ? L('Đã làm') : m > 1 && n ? L('{a}/{b} lần', { a: n, b: m }) : x.auto ? L('Việc tự đến khi bạn cho đi') : '';
+      var x = DO[k], m = R.deeds[k].day, n = own && T ? did(k) : 0, ok = n >= m, sub = ok ? L('Đã làm') : k === 'ok' && own && VIEC.alone() ? L('Cần có người thân trong Gia đình') : m > 1 && n ? L('{a}/{b} lần', { a: n, b: m }) : x.auto ? L('Việc tự đến khi bạn cho đi') : '';
       var b = '<i>' + x.i + '</i><span>' + L(x.t) + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (ok ? '<em class="ok">✓</em>' : pts(k));
       return '<li>' + (!x.auto && !ok ? '<button ' + (own ? 'data-ctdo="' + k + '"' : 'data-ct="login"') + '>' + b + '<b class="go" aria-hidden="true">›</b></button>' : '<div>' + b + '</div>') + '</li>';
     }).join('') + '</ul>';
@@ -175,7 +176,7 @@
   function ask() { return '<h2>' + L('Việc làm cây lớn') + '</h2><p class="ct-m ct-m0">' + L('Bấm vào một việc để làm. Xong việc, bạn nhận giọt nước cho cây.') + '</p>'; }
   Y.V.caytoi = function () {
     owner(); setTimeout(load, 0);
-    var h = '<h1 class="ct-h1">' + L('Cây của tôi') + '</h1>' + big(T && T.g ? '<div class="ct-num"><span>🌸 ' + L('{n} hoa', { n: T.h }) + '</span><span>🏮 ' + L('{n} đèn', { n: T.q }) + '</span>' + (T.kids ? '<span>🌱 ' + L('{n} cây con', { n: T.kids }) + '</span>' : '') + '</div>' : '') + (window.VUON ? VUON.bar('') : '');
+    var h = '<h1 class="ct-h1">' + L('Cây của tôi') + '</h1><div class="ct-vs"><p>' + L('Cây này lớn nhờ việc tốt của riêng bạn.') + '</p><button data-go="cay">🏡 ' + L('Cây Gia Đình') + ' ›</button></div>' + big(T && T.g ? '<div class="ct-num"><span>🌸 ' + L('{n} hoa', { n: T.h }) + '</span><span>🏮 ' + L('{n} đèn', { n: T.q }) + '</span>' + (T.kids ? '<span>🌱 ' + L('{n} cây con', { n: T.kids }) + '</span>' : '') + '</div>' : '') + (window.VUON ? VUON.bar('') : '');
     if (!own) return h + '<p class="ct-lead">' + L('Mỗi việc tốt là một giọt nước nuôi cây.') + '</p><button class="btn" data-ct="login">' + L('Đăng nhập để trồng cây') + '</button>' + (R ? steps() + ask() + list() + how() : '');
     if (!T) return h + '<p class="ct-lead">' + L(st === 'err' ? 'Chưa tải được cây của bạn.' : 'Đang tải…') + '</p>' + (st === 'err' ? '<button class="btn" data-ct="re">' + L('Thử lại') + '</button>' : '');
     var left = R.mix.kinds - kinds();

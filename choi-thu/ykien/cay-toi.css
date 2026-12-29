@@ -1,8 +1,8 @@
 /* Cây của tôi (cay-toi.js). Cảnh vẽ có màu riêng, trời sáng dần theo độ tỏa sáng; phần chữ theo màu của app. */
-.ct{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:clamp(168px,46vw,250px) auto;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:12px 0 4px;background:var(--bg)}
+.ct{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:clamp(108px,30vw,200px) auto;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:12px 0 0;background:var(--bg)}
 .ct-pic{position:relative;border:0;padding:0;background:#4650a8;cursor:pointer;overflow:hidden}.ct-pic svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ct button:focus-visible,.ct-do button:focus-visible{outline:3px solid var(--pri);outline-offset:-3px}
-.ct-t{min-width:0;padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px}.ct-t p{margin:0;font-size:15px;line-height:1.35;color:var(--mut)}
+.ct-t{min-width:0;padding:8px 12px 10px;display:flex;flex-direction:column;gap:4px}.ct-t p{margin:0;font-size:15px;line-height:1.35;color:var(--mut)}
 .ct h2{margin:0;font-size:18px;line-height:1.35}.ct h2 button{border:0;background:none;color:inherit;font:inherit;padding:0;min-height:28px;cursor:pointer;text-align:left}
 .ct-t .ct-st,.ct-t .ct-st b{color:var(--ink)}.ct-t .ct-ok{color:var(--ink);margin-top:auto}
 .ct-bar{display:block;height:10px;border-radius:9px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}.ct-bar u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#43bd6b,#ffc42e)}
@@ -12,6 +12,9 @@
 .ct>.ct-t{grid-column:1/-1}.ct-hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
 /* Trước khi quả cầu 3D tải xong thì có sẵn hình tròn xanh cùng chỗ, cùng cỡ */
 .ct-globe{min-width:0;overflow:hidden;background:radial-gradient(circle closest-side at 50% 50%,#2b86cf 0,#1a63b4 74%,#5fb0ff55 78%,#0000 100%),#0a1030}.ct:not(:has(.ct-globe)) .ct-pic{grid-column:1/-1}
+.ct-nx{display:flex;align-items:center;justify-content:space-between;gap:10px}.ct-nx p,.ct-nx .ct-tip{flex:1;min-width:0;width:auto;margin:0}.ct-nx .ct-all{align-self:auto;flex:none;min-height:44px}.ct-t .ct-tip{min-height:44px}
+/* Một câu nói cây này lớn nhờ ai, kèm nút sang cây kia (cay-toi.js, cay.js) */
+.ct-vs{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:0 0 10px}.ct-vs p{margin:0;font-size:16px;line-height:1.4;color:var(--ink);flex:1 1 150px}.ct-vs button{flex:none;border:1px solid var(--line);border-radius:99px;background:var(--bg2);color:var(--ink);font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 14px;cursor:pointer}
 /* màn cây */
 .ct-h1{margin:0 0 10px;font-size:22px;line-height:1.2}.ct-lead{font-size:17px;margin:0 0 12px}.ct-m{font-size:15px;line-height:1.45;color:var(--mut);margin:8px 0 0}
 .ct-big{position:relative;height:360px;margin:0 -16px 14px;overflow:hidden;background:#4650a8}.ct-big svg{display:block;width:100%;height:100%}.ct-big .ct-plus{left:50%;transform:translateX(-50%);top:18px;font-size:20px}

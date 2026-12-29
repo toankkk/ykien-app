@@ -8,7 +8,7 @@
   if (!A || !Y || !X || !window.SUYNGHI_CAU) return;
   var esc = Y.esc, toast = Y.toast, sheet = X.sheet, TK = 'sn-thu';
   var EN = {
-    'Bản đồ suy nghĩ của tôi': 'My mind map', 'Người cùng suy nghĩ': 'People who think like me', 'Bình yên': 'Peace', 'Gắn bó': 'Closeness', 'Tự do': 'Freedom', 'Khám phá': 'Discovery', 'Bền bỉ': 'Grit', 'Tử tế': 'Kindness',
+    'Bản đồ suy nghĩ của tôi': 'My mind map', 'Người cùng suy nghĩ': 'People who think like me', 'Trả lời vài câu, gặp người nghĩ giống bạn ở bất cứ đâu.': 'Answer a few questions and meet people who think like you, anywhere.', 'Bình yên': 'Peace', 'Gắn bó': 'Closeness', 'Tự do': 'Freedom', 'Khám phá': 'Discovery', 'Bền bỉ': 'Grit', 'Tử tế': 'Kindness',
     'Bạn cần những khoảng lặng, ở đó mọi thứ tự về đúng chỗ.': 'You need quiet moments, where things fall back into place.',
     'Khi vui hay buồn, bạn tìm về những người thân thiết trước tiên.': 'In joy or sorrow, you turn to the people close to you first.',
     'Bạn muốn được là mình và tự chọn cách sống.': 'You want to be yourself and choose your own way.',
@@ -163,6 +163,13 @@
   function outer() { try { return window.parent !== window && window.parent.HOIDAP && window.parent.HOIDAP.fromYk ? window.parent.HOIDAP : null; } catch (e) { return null; } }
   var _hoi = Y.V.hoi;
   if (_hoi) Y.V.hoi = function () { return outer() ? _hoi().replace('<div class="motiles">', function (m) { return '<button class="rgcard wide sn-poll" data-sn="poll" style="--rc:#2f7a4a"><span class="ic">📊</span><span><b>' + L('Mọi người nghĩ gì?') + '</b><small>' + L('Câu hỏi thật, người thật trả lời. Xem bao nhiêu người nghĩ giống bạn') + '</small></span></button>' + m; }) : _hoi(); };
+
+  /* Thế giới rộng lớn (MH-109): hai mục có người thật */
+  var _tg = Y.V.thegioi;
+  if (_tg) Y.V.thegioi = function () {
+    var card = function (c, k, ic, b, s) { return '<button class="tgcard ' + c + '" data-sn="' + k + '"><span>' + ic + '</span><div><b>' + L(b) + '</b><small>' + L(s) + '</small></div></button>'; };
+    return _tg().replace('<!--sn-->', card('c1', 'people', '💭', 'Người cùng suy nghĩ', 'Trả lời vài câu, gặp người nghĩ giống bạn ở bất cứ đâu.') + (outer() ? card('c2', 'poll', '📊', 'Mọi người nghĩ gì?', 'Câu hỏi thật, người thật trả lời. Xem bao nhiêu người nghĩ giống bạn') : ''));
+  };
 
   /* ------------------------------------------------------------ màn bản đồ */
   function screen(id, title, keep) { view = { id: id }; return sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L(title), id: id, keep: keep || X.sheetId() === id }); }
