@@ -47,7 +47,7 @@
       (canVib ? sw('rung', 'Rung khi đúng, sai') : '') +
       (g && g.online ? '' : '<div class="cdr"><b>Độ giỏi của bot<small>' + (g ? 'Áp dụng từ phòng sau.' : 'Bot đúng khoảng ' + CD.bot * 10 + '% số câu.') + '</small></b><div class="hchips">' + bots.map(function (b) { return '<button class="chip t' + (CD.bot === b[0] ? ' on' : '') + '" data-cd="bot" data-v="' + b[0] + '">' + b[1] + '</button>'; }).join('') + '</div></div>') +
       (document.fullscreenEnabled ? line('Toàn màn hình', '', 'full', document.fullscreenElement ? 'Thu nhỏ' : 'Phóng to') : '') +
-      '<div class="cdr"><b>Ngôn ngữ · Language</b><div class="hchips" translate="no">' + [['vi', 'Tiếng Việt'], ['en', 'English']].map(function (l) { return '<button class="chip t' + (NGU.get() === l[0] ? ' on' : '') + '" data-lang="' + l[0] + '" lang="' + l[0] + '">' + l[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="cdr"><b>Ngôn ngữ</b>' + NGU.pick('chip t ngu-pick') + '</div>' +
       line('Cách chơi', 'Luật của từng kiểu phòng, 50/50, Cứu mạng.', 'luat', 'Xem') +
       (g ? '' : line('Tên và ảnh của bạn', esc(X.W().name), 'hoso', 'Đổi') +
         line('Tài khoản Zoyume', u ? 'Đang dùng: ' + esc(u.name || u.username) : 'Đăng nhập để giữ Hạt khi đổi máy và chơi cùng người thân.', 'tk', u ? 'Mở' : 'Đăng nhập')) +

@@ -17,9 +17,10 @@
     'Trò chuyện dưới món này': 'Talk about this', 'Chưa có ai nói gì. Bạn hỏi thăm hoặc cảm ơn một câu nhé.': 'No one has written yet. Ask or say something kind.', 'Ai cũng đọc được. Đừng ghi số điện thoại, số nhà.': 'Everyone can read this. Do not write phone or house numbers.', 'Viết một lời…': 'Write something…', 'Gửi': 'Send',
     'Người cho': 'Giver', 'Người cần': 'Asker', 'Xóa': 'Delete', 'Báo cáo': 'Report', 'Xóa lời này?': 'Delete this?', 'Báo cáo lời này là không phù hợp?': 'Report this as inappropriate?', 'Đã báo cáo, bạn sẽ không thấy lời này nữa': 'Reported. You will not see it again',
     'Đăng nhập': 'Log in', '{n} lời trò chuyện': '{n} messages', 'Người cùng suy nghĩ': 'Like-minded people', 'Trả lời vài câu, gặp người nghĩ giống bạn ở bất cứ đâu.': 'Answer a few questions and meet people who think like you, anywhere.', 'Xem ai nghĩ giống tôi': 'See who thinks like me',
-    'Nhanh và Đúng': 'Fast & Right', 'Đố vui nhanh cùng bạn bè, người thân.': 'Quick quizzes with friends and family.', 'Chơi game': 'Play', 'Hỏi ý kiến mọi người': 'Ask for opinions', 'Đang phân vân chuyện gì, hỏi thử xem người khác nghĩ sao.': 'Torn about something? See what others think.', 'Đặt câu hỏi': 'Ask', 'Có lỗi, bạn thử lại nhé': 'Something went wrong, please try again'
+    'Nhanh và Đúng': 'Fast & Right', 'Đố vui nhanh cùng bạn bè, người thân.': 'Quick quizzes with friends and family.', 'Chơi game': 'Play', 'Hỏi ý kiến mọi người': 'Ask for opinions', 'Đang phân vân chuyện gì, hỏi thử xem người khác nghĩ sao.': 'Torn about something? See what others think.', 'Đặt câu hỏi': 'Ask', 'Có lỗi, bạn thử lại nhé': 'Something went wrong, please try again',
+    'Cảm ơn một người cho': 'Thank someone who gives', 'Những người này đang cho đi thứ họ có. Một lời cảm ơn làm họ vui cả ngày.': 'These people are giving what they have. A thank-you makes their day.', 'Bạn đã cảm ơn hết mọi người rồi. Khi có món mới, bạn quay lại nhé.': 'You have thanked everyone. Come back when there are new gifts.'
   };
-  function L(s, p) { var r = Y.S && Y.S.lang && Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = Y.S && Y.S.lang && Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
   function err(e) { toast((e && e.message) || L('Có lỗi, bạn thử lại nhé')); }
   var ic = function (d) { return '<svg class="l" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
@@ -118,10 +119,12 @@
     if (nw && tab === 'nha') tab = 'give';
     var T = [['give', 'Đang cho'], ['need', 'Đang cần'], ['nghi', 'Cùng suy nghĩ']].concat(nw ? [] : [['nha', 'Người thân']]);
     setTimeout(function () { if (tab === 'give' || tab === 'need') load(tab); else if (tab === 'nghi' && window.SUYNGHI && SUYNGHI.card) SUYNGHI.card(); }, 0);
-    return '<div class="dt"><div class="dt-mid"><section class="cn-top dt-top" aria-label="' + esc(L('Cho đi là còn mãi')) + '">' +
+    return '<div class="dt"><div class="dt-mid">' +
       /* Màn hẹp: thanh của khung ngoài không đủ chỗ cho tên app nên hiện ở đây (giao-dien.css) */
-      (window.parent !== window ? '<p class="dt-ten"><img src="../app-icon/logo.svg" alt="">Zoyume</p>' : '') + '<h2>' + L('Cho đi là còn mãi') + '</h2>' + (nw ? '<p class="cn-lead">' + L('Thứ bạn không dùng nữa, có người đang cần.') + '</p>' + CHONHAN.langLink() : '') +
-      '<div class="cn-two"><button class="give" data-cn="give"><i>🎁</i><b>' + L('Tôi muốn cho') + '</b></button><button class="need" data-cn="need"><i>🙋</i><b>' + L('Tôi cần') + '</b></button></div></section>' + (window.HOMNAY ? HOMNAY.card() : '') + find() +
+      (window.parent !== window ? '<p class="dt-ten"><img src="../app-icon/logo.svg" alt="">Zoyume</p>' : '') +
+      /* Khung nổi viền vàng ấm, tách hẳn với ô cây ở dưới (người dùng muốn 29/12/2026) */
+      '<section class="cn-top dt-top" aria-label="' + esc(L('Cho đi là còn mãi')) + '"><h2>' + L('Cho đi là còn mãi') + '</h2>' + (nw ? '<p class="cn-lead">' + L('Thứ bạn không dùng nữa, có người đang cần.') + '</p>' + CHONHAN.langLink() : '') +
+      '<div class="cn-two"><button class="give" data-cn="give"><i>🎁</i><b>' + L('Tôi muốn cho') + '</b></button><button class="need" data-cn="need"><i>🙋</i><b>' + L('Tôi cần') + '</b></button></div></section>' + (window.CAYTOI ? CAYTOI.card() : '') + (window.HOMNAY ? HOMNAY.card() : '') + find() +
       '<div class="dt-tabs" role="tablist">' + T.map(function (t) { return '<button role="tab" data-dt-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + L(t[1]) + '</button>'; }).join('') + '</div>' +
       '<div id="dtBody">' + (tab === 'nha' ? rest : tab === 'nghi' ? '<section class="sfbox sn-card" id="snCard" style="margin-top:14px"></section>' + box('Hỏi ý kiến mọi người', 'Đang phân vân chuyện gì, hỏi thử xem người khác nghĩ sao.', '<button class="mx-btn ghost" data-go="hoi">' + L('Đặt câu hỏi') + '</button>') : listHtml()) + '</div>' + (nw && tab !== 'nghi' ? rest : '') +
       '</div><aside class="dt-side">' + find() + (tab === 'nghi' ? '' : mindBox()) + (framed() ? box('Nhanh và Đúng', 'Đố vui nhanh cùng bạn bè, người thân.', '<button class="mx-btn" data-dt-game>' + L('Chơi game') + '</button>') : '') + '</aside></div>';
@@ -166,6 +169,23 @@
       try { done(del ? await A.del('/give/talk/' + del) : await A.post('/give/talk/' + x.dataset.dtRep + '/report', {})); if (!del) toast(L('Đã báo cáo, bạn sẽ không thấy lời này nữa')); } catch (y) { err(y); }
     };
   }
+  /* Cửa sổ khi bấm việc "Cảm ơn một người cho" từ Cây của tôi: các món mình chưa cảm ơn */
+  async function thankList(keep) {
+    var b = X.sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Cảm ơn một người cho'), id: 'dtcamon', keep: keep }), slow = setTimeout(function () { if (X.sheetId() === 'dtcamon') b.innerHTML = '<p class="mx-mut">⏳ ' + L('Máy chủ đang thức dậy, chờ khoảng 1 phút nhé…') + '</p>'; }, 3500);
+    try {
+      var l = (await A.get('/give?feed=1&side=give&kind=&area=&q=' + (C.at ? C.at() || '' : ''))).items.filter(function (p) { return !p.mine && !p.thanked && p.thanksN !== undefined; }).slice(0, 20);
+      if (X.sheetId() !== 'dtcamon') return clearTimeout(slow);
+      b.innerHTML = l.length ? '<p>' + L('Những người này đang cho đi thứ họ có. Một lời cảm ơn làm họ vui cả ngày.') + '</p>' + l.map(function (p) {
+        return '<div class="dt-cam">' + (p.image ? '<img src="' + esc(X.src(p.image)) + '" alt="" loading="lazy">' : '<span class="dt-an">' + YKICON('gift') + '</span>') + '<span><b>' + esc(p.title) + '</b><small>' + (p.user ? esc(p.user.name) : L('Người đăng ẩn tên')) + '</small></span><button class="mx-btn sm" data-cam="' + p.id + '" aria-label="' + esc(L('Cảm ơn') + ': ' + p.title) + '">💜 ' + L('Cảm ơn') + '</button></div>';
+      }).join('') : '<div class="mx-empty">' + L('Bạn đã cảm ơn hết mọi người rồi. Khi có món mới, bạn quay lại nhé.') + '</div>';
+      b.querySelectorAll('[data-cam]').forEach(function (x) { x.onclick = async function () {
+        X.busy(x, true);
+        try { put(await A.post('/give/' + x.dataset.cam + '/thank', {})); if (X.sheetId() === 'dtcamon') VIEC.wait(); } catch (e) { err(e); X.busy(x, false); }
+      }; });
+    } catch (e) { if (X.sheetId() === 'dtcamon') { b.innerHTML = '<div class="mx-empty">' + esc(e.message) + '<br><button class="mx-btn sm">' + L('Thử lại') + '</button></div>'; $('button', b).onclick = function () { thankList(true); }; } }
+    clearTimeout(slow);
+  }
+  document.head.insertAdjacentHTML('beforeend', '<style>.dt-cam{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.dt-cam img,.dt-cam .dt-an{flex:none;width:56px;height:56px;border-radius:12px;object-fit:cover}.dt-cam>span:not(.dt-an){flex:1;min-width:0}.dt-cam b,.dt-cam small{display:block;overflow-wrap:anywhere}.dt-cam b{font-size:16px;line-height:1.3}.dt-cam small{font-size:14px;color:var(--mut)}.dt-cam .mx-btn{flex:none;margin:0;min-height:44px}</style>');
   X.backTo.dt = function (id) { openTalk(id, true); };
 
   document.addEventListener('click', function (e) {
@@ -187,6 +207,7 @@
   });
   /* Màn một món (cho-nhan.js gọi): thêm lời cảm ơn, trò chuyện dưới phần người đăng */
   window.DONGTIN = {
+    thankList: thankList,
     attach: function (b, p) { var w = $('.cn-who', b); if (w) w.insertAdjacentHTML('afterend', bar(p)); put(p); },
     tab: function (t) { tab = t; if (Y.view === 'home') Y.render(); }
   };

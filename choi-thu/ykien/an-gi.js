@@ -8,10 +8,10 @@
   if (!A || !Y || !C || !M || !X) return;
   var esc = Y.esc, toast = Y.toast;
   var EN = {
-    'Rủ nhau đi ăn gì?': 'Where shall we eat?',
+    'Bạn bè': 'Friends', 'Đồng nghiệp': 'Co-workers',
     'Trưa nay ăn gì?': 'What’s for lunch?', 'Tối nay ăn gì?': 'What’s for dinner?', 'Trưa nay': 'Lunch', 'Tối nay': 'Dinner',
     'Chọn nơi đang ở để gợi ý đúng món, đúng thời tiết': 'Choose where you live for local, weather-based ideas', 'Nơi đang ở': 'Where you live', '📍 Dùng vị trí': '📍 Use my location', 'Miền Bắc': 'North', 'Miền Trung': 'Central', 'Tây Nguyên': 'Central Highlands', 'Miền Nam': 'South', 'Nước ngoài': 'Abroad',
-    'Vị trí chỉ dùng trên máy này để tìm nơi gần nhất, không gửi đi.': 'Your location is only used on this device to find the nearest place.', 'Máy chưa cho dùng vị trí, bạn chọn trong danh sách nhé': 'Location is blocked, please pick from the list',
+    'Vị trí chỉ dùng trên máy này để tìm nơi gần nhất, không gửi đi.': 'Your location is only used on this device to find the nearest place.', 
     'Đang xem thời tiết…': 'Checking the weather…', 'có mưa': 'rain', 'ước theo mùa': 'seasonal estimate', 'Dự báo: MET Norway': 'Forecast: MET Norway',
     'Trời lạnh, hợp món nóng, kho, hầm': 'Cold: hot, braised and stewed dishes', 'Trời mát, món nào cũng hợp': 'Mild: anything goes', 'Trời nóng, hợp món mát, canh chua, luộc': 'Hot: light, sour and boiled dishes', 'Mưa thì thêm món nước, món cay ấm': 'Rainy: soups and warming dishes',
     '🗳️ Hỏi cả nhà {n} món này': '🗳️ Ask the family about these {n}', '🗳️ Hỏi cả nhóm {n} món này': '🗳️ Ask the group about these {n}', '🔄 Món khác': '🔄 Other ideas', 'Bấm vào món để bỏ ra hoặc chọn lại.': 'Tap a dish to leave it out or put it back.',
@@ -25,7 +25,7 @@
     'Chọn quán': 'Pick a place', 'Rủ nhau đi ăn ở đâu?': 'Where shall we eat?', 'Đóng': 'Close', 'Tên quán hoặc món': 'Place or dish', 'Gợi ý món, bấm để thêm:': 'Ideas, tap to add:', 'Bỏ {x}': 'Remove {x}', 'Hỏi cả nhóm': 'Ask the group', 'Thêm vào bình chọn': 'Add to the vote', '＋ Thêm quán khác': '＋ Another place', 'Bạn thêm ít nhất một quán hoặc món nhé': 'Add at least one place or dish', 'Đã thêm vào bình chọn': 'Added to the vote'
   };
   function lang() { return Y.S && Y.S.lang === 'en' ? 'en' : 'vi'; }
-  function L(s, p) { var r = lang() === 'en' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = lang() === 'en' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
   function low(s) { return String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim(); }
 
@@ -35,7 +35,7 @@
   function parts(x) { return String(x || '').split(/\s*[+,;]\s*/).filter(Boolean); }
   function ing(x) { var o = []; parts(x).forEach(function (p) { var d = BYN[low(p)]; if (d) d.i.forEach(function (i) { if (o.indexOf(i) < 0) o.push(i); }); }); return o; }
   /* Tên quán tự gõ ("Quán Lan, 12 Lê Lợi") thì giữ nguyên */
-  function name(x) { return lang() === 'en' && parts(x).some(function (p) { return BYN[low(p)]; }) ? parts(x).map(function (p) { var d = BYN[low(p)]; return d ? d.en : p; }).join(' + ') : x; }
+  function name(x) { return lang() === 'en' && parts(x).some(function (p) { return BYN[low(p)]; }) ? parts(x).map(function (p) { var d = BYN[low(p)]; return d ? NGU.x(d.en) : p; }).join(' + ') : x; }
   function bad(x) { try { return C.mealBad(x, ing(x)); } catch (e) { return []; } }
 
   /* số ngẫu nhiên có hạt giống: vẽ lại màn không làm đổi món đang xem */
@@ -266,7 +266,7 @@
     else if (k === 'more') { st.n++; st.off = {}; paint(); }
     else if (k === 'tog') { var x = sugs()[i]; if (st.off[x]) delete st.off[x]; else st.off[x] = 1; paint(); }
     else if (k === 'geo') {
-      navigator.geolocation.getCurrentPosition(function (g) { setPlace(near(g.coords.latitude, g.coords.longitude).n); }, function () { toast(L('Máy chưa cho dùng vị trí, bạn chọn trong danh sách nhé')); }, { timeout: 10000, maximumAge: 36e5 });
+      X.geo(function (g) { setPlace(near(g.coords.latitude, g.coords.longitude).n); });
     }
     else if (k === 'menu') { C.mealSet(st.m, sugs()[i]); toast(L('Đã đưa vào thực đơn')); rerender(); }
     else if (k === 'full') { var g = pickGroup(); if (g) X.openGroup(g); }
@@ -289,8 +289,9 @@
 
   /* ------------------------------------------------------------ màn của Bạn bè, Đồng nghiệp */
   Y.V.angi = function () {
-    var a = Y.arg === 'w' ? 'w' : 'b';
-    return '<h1>🍜 ' + (a === 'w' ? L('Trưa nay ăn gì?') : L('Rủ nhau đi ăn gì?')) + '</h1><p class="mut">' + L('Cả nhóm cùng chọn món, không cần hỏi từng người.') + '</p><section class="mlbox" id="agBox" data-c="' + (a === 'w' ? 'colleagues' : 'friends') + '"></section>' +
+    /* một màn cho cả hai: chọn hỏi bạn bè hay đồng nghiệp, nhớ lần chọn trước */
+    var a = Y.arg === 'w' || Y.arg === 'b' ? Y.arg : localStorage.getItem('ag-ai') === 'w' ? 'w' : 'b'; localStorage.setItem('ag-ai', a);
+    return '<h1>🍜 ' + Y.t('rt_eat') + '</h1><div class="ag-tabs" role="group">' + ['b', 'w'].map(function (k) { return '<button data-go="angi" data-arg="' + k + '" aria-pressed="' + (k === a) + '"' + (k === a ? ' class="on"' : '') + '>' + (k === 'b' ? '💛 ' + L('Bạn bè') : '👔 ' + L('Đồng nghiệp')) + '</button>'; }).join('') + '</div><p class="mut">' + L('Cả nhóm cùng chọn món, không cần hỏi từng người.') + '</p><section class="mlbox" id="agBox" data-c="' + (a === 'w' ? 'colleagues' : 'friends') + '"></section>' +
       '<div class="ag-row"><button class="lnk" data-go="picker">' + L('🎡 Quay ngẫu nhiên') + '</button><button class="lnk" data-qkopen>' + L('⚡ Hỏi nhanh bằng link') + '</button></div>';
   };
 

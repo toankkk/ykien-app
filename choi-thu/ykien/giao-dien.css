@@ -27,7 +27,12 @@ nav button svg{height:28px!important}
 .motiles .motile:hover{background:var(--bg2)}
 @media (min-width:760px){.motiles{grid-template-columns:1fr 1fr;column-gap:28px}}
 /* dòng tin */
-.dt-top{margin:0 0 6px}.dt-top .cn-two button{min-height:64px;flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 12px;text-align:left;border-radius:16px}.dt-top .cn-two button i{flex:none}.dt-top .cn-two small{display:none}
+/* Khung nổi: viền vàng sáng ở trên, đậm dần xuống dưới, thêm gờ dày ở đáy */
+.dt-top{--gd:#b7770b;margin:4px 0 26px;padding:12px 12px 14px;border:3px solid transparent;border-radius:24px;background:linear-gradient(#fffdf6,#fff3d1) padding-box,linear-gradient(165deg,#ffe9a3,#f7c23c 45%,#d9930f) border-box;box-shadow:inset 0 2px 0 #fff,inset 0 -3px 8px #f0b42a33,0 5px 0 var(--gd),0 12px 20px -4px #7a4a0055}
+html[data-theme=dark] .dt-top{--gd:#7c4f06;background:linear-gradient(#2a2415,#1a160c) padding-box,linear-gradient(165deg,#ffdf85,#d99a1c 45%,#a86c08) border-box;box-shadow:inset 0 1px 0 #ffe9a34d,0 5px 0 var(--gd),0 12px 22px -4px #000}
+/* Hai nút rộng theo chữ để không cụt chữ */
+.dt-top .cn-two{display:flex}.dt-top .cn-two button{flex:1 1 auto}
+.dt-top .cn-two button{box-shadow:inset 0 2px 0 #ffffff40,inset 0 -3px 0 #00000030}.dt-top .cn-two button:active{transform:translateY(2px);box-shadow:inset 0 2px 4px #00000040}.dt-top .cn-two button{min-height:64px;flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 12px;text-align:left;border-radius:16px}.dt-top .cn-two button i{flex:none}.dt-top .cn-two small{display:none}
 .dt-find{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin:10px 0 0;border:0;border-radius:99px;background:var(--bg2);color:var(--mut);padding:0 16px;font:inherit;font-size:16px;text-align:left;cursor:pointer}
 .dt-tabs{display:flex;position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line);margin:4px 0 0}
 .dt-tabs button{flex:1 1 auto;border:0;background:none;color:var(--mut);font:inherit;font-size:15px;font-weight:700;min-height:50px;padding:0 6px;cursor:pointer;position:relative;white-space:nowrap}
@@ -81,3 +86,21 @@ html.tvm .dt-tabs{position:static}
 .hn-day{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.hn-day>div{flex:1;min-width:0}.hn-day b::first-letter{text-transform:uppercase}.hn-day small{color:var(--mut);font-size:14px;margin-left:8px}
 .hn-day p{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 0;font-size:16px;line-height:1.45}.hn-day p span{overflow-wrap:anywhere}
 .hn-g{margin:4px 0 0;padding-top:4px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}.hn-g .hn-l{font-size:14px;margin-left:4px}
+/* Ba lựa chọn màu nền: chia đều một hàng */
+.nenc.n3>b{flex:1 1 100%}.nenc.n3>span{flex:1 1 100%}.nenc.n3 button{flex:1 1 auto;padding:0 8px}
+@media (max-width:359px){.nenc.n3 button{font-size:13.5px;padding:0 4px}}
+/* Nền Cầu vồng (html.cv, đặt trong nen.js): nhiều màu dịu phía sau, thẻ và thanh vẫn trắng để chữ dễ đọc. Màn tivi giữ nền riêng */
+html.cv:root{--bg2:#f1eefb;--line:#e0daf0;--mut:#4d5865;--back:#fbeaf3;--cvg:linear-gradient(90deg,#ff8a7a,#ffc36b,#ffe27a,#8bdca6,#83c5ff,#b7a2ff,#ff9fd0)}
+html.cv:not(.tvm) body{background:none}html.cv:not(.tvm){background:#fbeaf3}
+html.cv:not(.tvm) body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(165deg,#ffdcd8,#ffe9cf 18%,#fff8cf 34%,#dbf5e0 50%,#d6ecff 67%,#e5dcff 83%,#ffdcef)}
+html.cv:not(.tvm) .app{background:none;box-shadow:none}
+html.cv #nav{border-image:var(--cvg) 1}
+html.cv .dt-tabs{border-radius:14px 14px 0 0}
+html.cv :is(.nenc,.mx-empty,.dt-box){background:var(--bg)}html.cv .motiles{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg)}html.cv .motiles>.motile.motile.motile{padding-left:10px;padding-right:14px}html.cv .motiles .motile:last-child{border-bottom:0}
+/* Thứ tiếng khác (tieng/*.js): câu dài hơn thì xuống dòng trong nút, tiếng Việt và tiếng Anh giữ nguyên */
+html:not([lang=vi]):not([lang=en]) :is(.cn-two b,.clsx button,.nenc button,.ndn-b){white-space:normal;overflow-wrap:break-word;line-height:1.2}
+html:not([lang=vi]):not([lang=en]) .cn-two button{flex:1 1 0;min-width:0;padding:10px 8px;gap:8px}
+html:not([lang=vi]):not([lang=en]) .cn-two b{font-size:15px;min-width:0}
+html:not([lang=vi]):not([lang=en]) .nenc button{padding:0 9px;font-size:14px}
+html:not([lang=vi]):not([lang=en]) .clsx button{min-width:0}
+html:not([lang=vi]):not([lang=en]) #nav>button{white-space:normal;min-width:0;overflow-wrap:break-word}

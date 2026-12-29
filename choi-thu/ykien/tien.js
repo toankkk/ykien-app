@@ -9,7 +9,7 @@
   if (!A || !Y || !X || !K) return;
   var esc = Y.esc;
   var EN = {
-    'Tài chính của bạn': 'Your money', 'Tài chính gia đình': 'Family money', 'Của bạn': 'Yours', 'Gia đình': 'Family', 'Tài chính': 'Money',
+    'Tài chính của bạn': 'Your money', 'Chi tiêu gia đình': 'Family spending', 'Của bạn': 'Yours', 'Gia đình': 'Family', 'Tài chính': 'Money',
     'Chỉ mình bạn thấy': 'Only you can see this', 'Chỉ người trong nhóm nhà thấy': 'Only your family group can see this',
     'Tháng này còn tiêu được': 'Left to spend this month', 'Tháng này đã vượt': 'Over your limit this month', 'Đã chi {a} trong {b}.': 'Spent {a} of {b}.', 'Đã chi {a}, thu {b}.': 'Spent {a}, received {b}.',
     'Còn {n} ngày, khoảng {x} mỗi ngày.': '{n} days left, about {x} a day.', 'Hôm nay là ngày cuối tháng.': 'Today is the last day of the month.', 'Mức này là do bạn đặt, đổi lúc nào cũng được.': 'You set this limit and can change it any time.',
@@ -32,9 +32,9 @@
     'Sổ chung nằm trong nhóm Gia đình. Tạo nhóm, mời người nhà vào, rồi cả nhà cùng ghi.': 'The family book lives in your Family group. Create the group, invite your family, then record together.', 'Tạo nhóm Gia đình': 'Create a Family group', 'Đang nối với máy chủ…': 'Connecting to the server…', 'Chưa tải được sổ của nhà. App sẽ tự thử lại.': 'Could not load the family book yet. The app will retry by itself.', 'Mời người nhà': 'Invite family',
     'Chưa lưu được vào sổ của nhà. Bạn thử lại nhé.': 'Could not save to the family book. Please try again.', 'Đã ghi.': 'Saved.', 'Đã xóa.': 'Deleted.', 'Ghi thu chi, xem tháng này còn tiêu được bao nhiêu': 'Track spending and see what is left this month', 'Sổ chung của nhà, hóa đơn chung': 'Family book and shared bills', 'Mở': 'Open'
   };
-  function L(s, p) { var r = Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
-  function loc() { return Y.S.lang === 'vi' ? 'vi-VN' : navigator.language && navigator.language.slice(0, 2) === Y.S.lang ? navigator.language : Y.S.lang || 'en'; }
+  function loc() { return Y.S.lang === 'vi' ? 'vi-VN' : NGU.l(/^en/.test(navigator.language) ? navigator.language : 'en'); }
 
   /* ------------------------------------------------------------ nhóm chi, nhóm thu; từ khóa để tự xếp nhóm */
   var OUT = [
@@ -259,7 +259,7 @@
   function dShort(d) { return new Date(d + 'T00:00:00Z').toLocaleDateString(loc(), { day: 'numeric', month: 'numeric', timeZone: 'UTC' }); }
   function lock() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'; }
   function head(f) {
-    return '<h1>💰 ' + L(f ? 'Tài chính gia đình' : 'Tài chính của bạn') + '</h1><p class="tn-lock">' + lock() + L(f ? 'Chỉ người trong nhóm nhà thấy' : 'Chỉ mình bạn thấy') + '</p>' +
+    return '<h1>💰 ' + L(f ? 'Chi tiêu gia đình' : 'Tài chính của bạn') + '</h1><p class="tn-lock">' + lock() + L(f ? 'Chỉ người trong nhóm nhà thấy' : 'Chỉ mình bạn thấy') + '</p>' +
       '<div class="tn-tab">' + [['tien', 'Của bạn'], ['tiennha', 'Gia đình']].map(function (x, i) { return '<button data-go="' + x[0] + '"' + (!!f === !!i ? ' class="on" aria-current="page"' : '') + '>' + L(x[1]) + '</button>'; }).join('') + '</div>';
   }
   /* Số chính của tháng */
@@ -387,7 +387,7 @@
     var x = left(read(who()), K.fDay().slice(0, 7)), any = x.base || x.l.length;
     return '<button class="tn-in" id="tnSelf" data-go="tien"><i>💰</i><span><b>' + L('Tài chính của bạn') + '</b><small>' + (any ? L(x.base ? x.rest < 0 ? 'Tháng này đã vượt' : 'Tháng này còn tiêu được' : 'Tháng này đã chi') + ' <strong>' + fmt(Math.abs(x.base ? x.rest : x.out), x.c) + '</strong>' : L('Ghi thu chi, xem tháng này còn tiêu được bao nhiêu')) + '</small></span><em aria-hidden="true">›</em></button>';
   }
-  function famCard() { return '<button class="tn-in" data-go="tiennha"><i>💰</i><span><b>' + L('Tài chính gia đình') + '</b><small>' + L('Sổ chung của nhà, hóa đơn chung') + '</small></span><em aria-hidden="true">›</em></button>'; }
+  function famCard() { return '<button class="tn-in" data-go="tiennha"><i>💰</i><span><b>' + L('Chi tiêu gia đình') + '</b><small>' + L('Sổ chung của nhà, hóa đơn chung') + '</small></span><em aria-hidden="true">›</em></button>'; }
   (function () {
     var s = Y.V.self, c = Y.V.famc, p = Y.V.famp;
     Y.V.self = function () { var h = s(); return h.indexOf('<section class="sfbox">') < 0 ? h : h.replace('<section class="sfbox">', function (m) { return selfCard() + m; }); };
@@ -519,7 +519,7 @@
       b.disabled = true; try { await remove(d.tn); X.close(); paint(); Y.toast(L('Đã xóa.')); } catch (x) { b.disabled = false; Y.toast(why(x)); }
     }
   });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - syncAt > 30000) sync(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - syncAt > 300000) sync(); });
   A.on(owner); window.addEventListener('online', sync); setTimeout(owner, 0);
 
   window.TIEN = {

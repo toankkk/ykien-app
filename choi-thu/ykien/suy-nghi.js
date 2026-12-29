@@ -46,11 +46,11 @@
   };
   var ORDER = ['y', 'g', 't', 'k', 'd', 'b'], DRAW = 5;
   function lang() { return Y.S && Y.S.lang && Y.S.lang !== 'vi' ? 'en' : 'vi'; }
-  function L(s, p) { var r = lang() === 'en' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = lang() === 'en' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
   function err(e) { toast((e && e.message) || L('Có lỗi, bạn thử lại nhé')); }
-  function tq(q) { return lang() === 'en' ? q.en[0] : q.q; }
-  function to(q, i) { return (lang() === 'en' ? q.en[1] : q.opts)[i - 1]; }
+  function tq(q) { return lang() === 'en' ? NGU.x(q.en[0]) : q.q; }
+  function to(q, i) { return lang() === 'en' ? NGU.x(q.en[1][i - 1]) : q.opts[i - 1]; }
   function qOf(id) { return D.qs.filter(function (q) { return q.id === id; })[0]; }
 
   /* ------------------------------------------------------------ dữ liệu */

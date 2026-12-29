@@ -33,9 +33,9 @@
     'Lời mời vào nhóm': 'Group invite', 'Bạn được mời vào nhóm {x}, đang có {n} người.': 'You are invited to {x}, a group of {n}.', 'Người trong nhóm thấy tên và ảnh của bạn. Bạn cùng xem chat và sổ quỹ của nhóm.': 'Members see your name and photo. You can see the group chat and fund.', 'Vào nhóm': 'Join group', 'Để sau': 'Not now', 'Đăng nhập hoặc tạo tài khoản để vào nhóm {x}.': 'Log in or create an account to join {x}.',
     'Góp quỹ': 'Money in', 'Chi': 'Spent', 'Sửa khoản góp': 'Edited money in', 'Xóa khoản góp': 'Deleted money in', 'Xóa khoản chi': 'Deleted expense', 'Nhóm mới có mình bạn. Gửi link mời để mọi người cùng xem quỹ.': 'You are the only one here. Send the invite link so everyone can see the fund.', 'Bạn đặt tên nhóm nhé.': 'Please name the group.', 'Chọn hết': 'Select all', 'Bỏ chọn hết': 'Clear all'
   };
-  function L(s, p) { var r = Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
-  function loc() { return Y.S.lang === 'vi' ? 'vi-VN' : navigator.language && navigator.language.slice(0, 2) === Y.S.lang ? navigator.language : Y.S.lang || 'en'; }
+  function loc() { return Y.S.lang === 'vi' ? 'vi-VN' : NGU.l(/^en/.test(navigator.language) ? navigator.language : 'en'); }
   function dShort(d) { return new Date(d + 'T00:00:00Z').toLocaleDateString(loc(), { day: 'numeric', month: 'numeric', timeZone: 'UTC' }); }
   function dLong(d) { return new Date(d + 'T00:00:00Z').toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' }); }
   function moName(m) { return new Date(m + '-01T00:00:00Z').toLocaleDateString(loc(), { month: 'long', year: 'numeric', timeZone: 'UTC' }); }
@@ -70,10 +70,6 @@
     setTimeout(loadList, 0);
     return '<h1>👥 ' + L('Nhóm bạn & quỹ nhóm') + '</h1><p>' + L('Mỗi nhóm có chỗ chat và một cuốn sổ quỹ chung.') + '</p><section id="qyList">' + listHtml() + '</section><p class="mx-mut mx-small">' + L('App chỉ ghi sổ. Tiền thật vẫn do người giữ quỹ của nhóm cầm.') + '</p>';
   };
-  (function () {
-    var b = Y.V.bf, card = function () { return '<button class="tn-in" data-go="nhomban"><i aria-hidden="true">👥</i><span><b>' + L('Nhóm bạn & quỹ nhóm') + '</b><small>' + L('Chat và quỹ chung của từng nhóm bạn') + '</small></span><em aria-hidden="true">›</em></button>'; };
-    Y.V.bf = function () { return card() + b(); };
-  })();
 
   function openNew() {
     if (X.needLogin(L('Đăng nhập để tạo nhóm và ghi quỹ cùng bạn bè.'))) return;
@@ -371,7 +367,7 @@
     X.busy(bt, true);
     try {
       var r = await A.post('/funds/' + gid + '/invite'), u = X.publicUrl(), t = L('Mời bạn vào nhóm {x}', { x: r.name }), s = L('{x}: nhóm có chat và sổ quỹ chung. Bấm vào để tham gia: ', { x: r.name });
-      u.searchParams.set('nhomban', r.code); X.busy(bt, false);
+      u.searchParams.set('nhomban', r.code); u = new URL(A.gt(u.href, 'nhom')); X.busy(bt, false);
       if (navigator.share) { try { return await navigator.share({ title: t, text: s, url: u.href }); } catch (e) { if (e && e.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(s + u.href); Y.toast(L('Đã chép link mời. Bạn dán vào Zalo gửi cả nhóm nhé.')); } catch (e) { prompt(L('Chép link này:'), u.href); }
     } catch (e) { err(e); X.busy(bt, false); }

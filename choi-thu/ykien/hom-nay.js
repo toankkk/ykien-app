@@ -17,9 +17,9 @@
     'Chưa có ngày nào được ghi.': 'Nothing written yet.', 'Biết ơn: {x}': 'Grateful for: {x}', 'Xóa': 'Delete', 'Xóa dòng này?': 'Delete this line?',
     'Đang lưu trên máy này. Đăng nhập để đổi máy vẫn còn.': 'Kept on this device for now. Log in to keep it when you change devices.', 'Đăng nhập': 'Log in',
     'Đã lưu trong tài khoản của bạn, đổi máy vẫn còn.': 'Saved in your account. It stays when you change devices.', 'Đang chờ gửi lên máy chủ. App sẽ tự gửi lại.': 'Waiting to be sent to the server. The app will retry by itself.', 'Đăng nhập để cảm xúc và việc bạn ghi không mất khi đổi máy.': 'Log in so your moods and notes stay when you change devices.',
-    'Mở Bản thân': 'Open Myself'
+    'Mở Bản thân': 'Open Myself', 'Ghi một việc ý nghĩa hôm nay': 'Note one good thing you did today', 'Bấm một việc bạn vừa làm, hoặc tự viết.': 'Tap something you did, or write your own.', 'Hôm nay bạn đã ghi': 'Written today', 'Bạn ghi việc này rồi, thử một việc khác nhé': 'You already wrote this one. Try another.'
   };
-  function L(s, p) { var r = Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
   /* Cùng thứ tự với SF_MOOD trong index.html */
   var MOOD = [['😄', 'Rất vui', 'Thật vui khi bạn có một ngày như vậy.'], ['🙂', 'Vui', 'Một ngày vui, đáng nhớ lắm.'], ['😐', 'Bình thường', 'Ngày bình thường cũng là một ngày quý.'],
@@ -60,13 +60,13 @@
     var s = Y.SF(), d = K.fDay();
     if (!deeds(d).some(function (x) { return x.x === v; })) { s.deeds.unshift({ id: 'k' + Y.uid(), x: v, d: d, hn: 1, at: Date.now() }); s.deeds = s.deeds.slice(0, 400); Y.save(); changed(); }
     text = ''; open = false; paint();
-    var n = $('#hnCard [data-hn=more],#hnX'); if (n) n.focus({ preventScroll: true });
+    var n = $('#hnCard [data-hn=more],#hnX'); if (n && !X.sheetId()) n.focus({ preventScroll: true });
   }
 
   /* ------------------------------------------------------------ những ngày qua */
   function when(k) {
     var p = k.split('-');
-    return new Date(Date.UTC(+p[0], p[1] - 1, +p[2])).toLocaleDateString(Y.S.lang === 'vi' ? 'vi-VN' : Y.S.lang || 'en', { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'UTC' });
+    return new Date(Date.UTC(+p[0], p[1] - 1, +p[2])).toLocaleDateString(Y.S.lang === 'vi' ? 'vi-VN' : NGU.l('en'), { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'UTC' });
   }
   function pastHtml() {
     var s = Y.SF(), by = {};
@@ -80,6 +80,14 @@
         (d.gr ? '<p><span>' + L('Biết ơn: {x}', { x: esc(d.gr) }) + '</span></p>' : '') + '</div></div>';
     }).join('') : '<div class="mx-empty">' + L('Chưa có ngày nào được ghi.') + '</div>') +
       '<p class="mx-mut mx-small">' + L(!A.token() ? 'Đang lưu trên máy này. Đăng nhập để đổi máy vẫn còn.' : waiting() ? 'Đang chờ gửi lên máy chủ. App sẽ tự gửi lại.' : 'Đã lưu trong tài khoản của bạn, đổi máy vẫn còn.') + '</p>' + (A.token() ? '' : '<button class="mx-btn" data-hn="login">' + L('Đăng nhập') + '</button>') + '<button class="mx-btn ghost" data-hn="self">' + L('Mở Bản thân') + '</button>';
+  }
+  /* Cửa sổ khi bấm việc này từ Cây của tôi (cay-toi.js): chỉ có phần ghi việc ý nghĩa */
+  function viec() {
+    var l = deeds(K.fDay()), b = X.sheet('<form class="hn-f" id="hnvForm"><label class="hn-q" for="hnvX">' + L('Hôm nay bạn làm được gì ý nghĩa?') + '</label><p class="mx-mut">' + L('Bấm một việc bạn vừa làm, hoặc tự viết.') + '</p><div class="hn-c">' + QUICK.map(function (x) { return '<button type="button" data-hnv>' + L(x) + '</button>'; }).join('') + '</div>' +
+      '<div><input id="hnvX" maxlength="140" autocomplete="off" placeholder="' + esc(L('Việc nhỏ cũng tính')) + '"><button class="mx-btn sm">' + L('Ghi lại') + '</button></div></form>' + (l.length ? '<p class="mx-lbl">' + L('Hôm nay bạn đã ghi') + '</p><ul class="hn-d">' + l.map(function (x) { return '<li>' + esc(x.x) + '</li>'; }).join('') + '</ul>' : '') + '<p class="mx-mut mx-small">🔒 ' + L('Chỉ mình bạn thấy') + '</p>', { title: L('Ghi một việc ý nghĩa hôm nay'), id: 'hnviec' });
+    function put(v) { v = v.trim(); if (!v) return $('#hnvX', b).focus(); if (deeds(K.fDay()).some(function (x) { return x.x === v; })) return Y.toast(L('Bạn ghi việc này rồi, thử một việc khác nhé')); add(v); VIEC.wait(); }
+    b.querySelectorAll('[data-hnv]').forEach(function (x) { x.onclick = function () { put(x.textContent); }; });
+    $('form', b).onsubmit = function (e) { e.preventDefault(); put($('#hnvX', b).value); };
   }
   function showPast(k) { X.sheet(pastHtml(), { title: L('Những ngày qua'), id: 'homnay', keep: k }); }
 
@@ -108,7 +116,7 @@
     else if (d.hn === 'msg') { if (window.MXHAPI && MXHAPI.token()) X.open('msgs'); else Y.go('nguoithan'); }
     else if (d.hn === 'tell') X.open('compose', { kind: 'moment', text: deeds(K.fDay()).map(function (x) { return x.x; }).reverse().join('\n') });
   });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (day !== K.fDay()) paint(); if (Date.now() - syncAt > 30000) sync(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (day !== K.fDay()) paint(); if (Date.now() - syncAt > (waiting() ? 30000 : 300000)) sync(); });
 
   /* ------------------------------------------------------------ lưu trong tài khoản
      Mỗi tài khoản có một bản gương trên máy: khóa 'yk-hn:<id>' = { since, days: { ngày: { m: [cảm xúc, giờ], g: [biết ơn, giờ], d: { id: [việc | null, giờ] } } }, cho: { ngày: 1 } }.
@@ -203,7 +211,7 @@
   A.on(owner); window.addEventListener('online', sync); setTimeout(owner, 0);
 
   window.HOMNAY = {
-    card: function () { keep(); return card(); }, changed: changed,
+    card: function () { keep(); return card(); }, changed: changed, viec: viec,
     /* Xóa tài khoản: bỏ luôn bản trên máy */
     forget: function () { var u = uid(); if (u) localStorage.removeItem(key(u)); }
   };

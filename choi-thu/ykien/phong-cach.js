@@ -19,7 +19,7 @@
     'Vòng màu': 'Colour ring', 'Vòng lá': 'Leaf wreath', 'Nắng': 'Sunshine', 'Trăng sao': 'Moon and stars',
     'Tin của tôi': 'My posts', 'Gia đình': 'Family', 'Họ hàng': 'Relatives', 'Trưa nay ăn gì?': "What's for lunch?", 'Người cùng suy nghĩ': 'Like-minded people', 'Gửi tương lai': 'Letters to the future', 'Hỏi ý kiến': 'Ask for opinions', 'Dọn nhà cuối năm': 'Year-end clear-out'
   };
-  function L(s, p) { var r = Y.S && Y.S.lang && Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = Y.S && Y.S.lang && Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
   function uri(svg) { return 'url("data:image/svg+xml,' + encodeURIComponent(svg).replace(/'/g, '%27') + '")'; }
 
@@ -145,7 +145,8 @@
   function heroIn() { return '<i class="pc-cover" style="background-image:' + esc(coverCss(my.s.cover)) + '"></i><div class="pc-hb"><button class="pc-hf" data-mx="me" aria-label="' + esc(L(user() ? 'Xem trang của tôi' : 'Đăng nhập')) + '">' + face(92) + '</button><div><b>' + esc(label()) + '</b>' + (bio && user() ? '<p>' + esc(bio) + '</p>' : '') + '</div>' + edit() + '</div>'; }
   function paintHero() { var h = $('#pcHero'); if (h) h.innerHTML = heroIn(); }
   var _s = Y.V.self; Y.V.self = function () { return hero() + _s(); };
-  ['me', 'more'].forEach(function (k) { var f = Y.V[k]; Y.V[k] = function () { return f().replace('<div class="nenc">', '<button class="mx-btn ghost pc-mo" data-pc-open>' + YKICON('palette') + L('Trang trí theo ý tôi') + '</button><div class="nenc">'); }; });
+  /* Tài khoản: ngay trên ô Màu nền; Thêm: trước nhóm đầu tiên */
+  [['me', '<div class="nenc n3">'], ['more', '<h2>']].forEach(function (x) { var f = Y.V[x[0]]; Y.V[x[0]] = function () { return f().replace(x[1], '<button class="mx-btn ghost pc-mo" data-pc-open>' + YKICON('palette') + L('Trang trí theo ý tôi') + '</button>' + x[1]); }; });
 
   /* ------------------------------------------------------------ trang của một người (mxh.js gọi) */
   function band(u, st, size) { return '<div class="pc-band"><i class="pc-cover" style="background-image:' + esc(coverCss(st.cover)) + '"></i>' + X.av(u, size || 96) + '</div>'; }

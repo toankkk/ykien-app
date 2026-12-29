@@ -9,7 +9,7 @@
   var listeners = [];
   var HERE = (document.currentScript && document.currentScript.src) || location.href;
   /* Đăng nhập Google, Apple: mã ứng dụng công khai, phải trùng GOOGLE_CLIENT_ID, APPLE_CLIENT_ID trên máy chủ. Để trống thì nút không hiện. */
-  var OAUTH = { google: '', apple: '' };
+  var OAUTH = { google: '584792589743-sjemve8lopob15krv49tnuov5huueolf.apps.googleusercontent.com', apple: '' };
   var ONAME = { google: 'Google', apple: 'Apple' };
   var OICON = {
     google: '<svg viewBox="0 0 18 18" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>',
@@ -20,6 +20,8 @@
   var A = {
     base: BASE,
     srv: SRV,
+    /* Địa chỉ của link gửi ra ngoài. Facebook, Zalo in tên miền này dưới ảnh, nên khi có tên miền Zoyume trỏ về máy chủ thì chỉ đổi ở đây. */
+    share: (window.NVD_SHARE || BASE) + '/v1/social',
     CIRCLES: [
       { k: 'self', n: 'Chỉ mình tôi', s: 'Nhật ký riêng, không ai thấy', ic: '🌱', c: '#2f7a4a' },
       { k: 'family', n: 'Gia đình', s: 'Người trong nhà', ic: '🏡', c: '#b23a2c' },
@@ -31,19 +33,20 @@
     token: function () { return localStorage.getItem(TK); },
     user: function () { try { return JSON.parse(localStorage.getItem(UK) || 'null'); } catch (e) { return null; } },
     setUser: function (u) { localStorage.setItem(UK, JSON.stringify(u)); },
-    setAuth: function (r) { localStorage.setItem(TK, r.accessToken); A.setUser(r.user); A.emit(); },
+    setAuth: function (r) { localStorage.setItem(TK, r.accessToken); A.setUser(r.user); keepInvite(r.user.id); A.emit(); },
     logout: function () { localStorage.removeItem(TK); localStorage.removeItem(UK); A.clearCache(); A.emit(); },
     /* Máy chủ miễn phí ngủ sau 15 phút, lần mở đầu phải chờ nó dậy. Các màn chính hiện ngay dữ liệu lần trước
        (lưu trên máy), khi máy chủ trả lời thì tự cập nhật (sự kiện 'mxh-fresh'). */
     CACHE: /^\/(me|today|peace|links|groups|feed|events|notifications|messages|elder|funds)(\b|\?|$)/,
     clearCache: function () { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('mxh-c:') === 0) localStorage.removeItem(k); }); } catch (e) {} },
     get: function (p) {
-      if (!A.token() || !A.CACHE.test(p)) return A.req('GET', p);
+      if (!A.token() || !A.CACHE.test(p)) return pull(p);
       var key = 'mxh-c:' + p, old = null;
       try { old = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
-      var live = A.req('GET', p).then(function (d) {
+      var live = pull(p).then(function (d) {
         try { localStorage.setItem(key, JSON.stringify(d)); } catch (e) {}
-        if (live.stale) dispatchEvent(new CustomEvent('mxh-fresh', { detail: p }));
+        /* Màn sẽ vẽ lại ngay sau sự kiện này: đưa luôn dữ liệu vừa nhận, khỏi hỏi máy chủ lần nữa */
+        if (live.stale) { ready[p] = { at: Date.now(), r: Promise.resolve(d) }; dispatchEvent(new CustomEvent('mxh-fresh', { detail: p })); }
         return d;
       });
       if (!old) return live;
@@ -57,8 +60,23 @@
         });
       });
     },
-    req: async function (method, path, body) {
-      var h = { 'Content-Type': 'application/json' }, t = A.token();
+    /* Hỏi trước những thứ sắp cần, để đi chung một lượt gọi với lượt đang gửi. Lần A.get kế tiếp dùng luôn kết quả này. */
+    ahead: function (ps) {
+      if (A.token()) ps.forEach(function (p) { var r = A.req('GET', p); r.catch(function () {}); ready[p] = { at: Date.now(), r: r }; });
+    },
+    req: function (method, path, body) {
+      var key = method + ' ' + path.split('?')[0], quiet = method === 'GET' || BATCH[key];
+      if (!quiet) ready = {};
+      var r = BATCH[key] && A.token() && !noBatch && JSON.stringify(body || 0).length < 2e5 ? new Promise(function (ok, no) {
+        line.push({ p: path, b: body, m: method, t: A.token(), ok: ok, no: no });
+        if (!lineT) lineT = setTimeout(sendLine, 30);
+      }) : A.send(method, path, body);
+      /* Vừa ghi gì đó lên máy chủ: màn nào giữ dữ liệu cũ thì biết để tải lại */
+      return quiet ? r : r.then(function (d) { ready = {}; dispatchEvent(new CustomEvent('mxh-wrote', { detail: path })); return d; });
+    },
+    send: async function (method, path, body) {
+      var h = {}, t = A.token();
+      if (body) h['Content-Type'] = 'application/json'; /* không gửi kèm khi chỉ đọc: khách xem khỏi bị trình duyệt hỏi máy chủ thêm một lượt */
       if (t) h.Authorization = 'Bearer ' + t;
       var r;
       try {
@@ -122,6 +140,31 @@
       });
     }
   };
+  /* Gom các lượt gọi phát ra gần như cùng lúc (mở app, chuyển màn) thành một lượt /batch.
+     Danh sách này phải khớp với batch.controller.ts của máy chủ. Máy chủ bản cũ chưa có /batch thì gọi từng cái như trước. */
+  var BATCH = {}, line = [], lineT = 0, noBatch = false, ready = {};
+  ['/me', '/today', '/peace', '/links', '/feed', '/events', '/notifications', '/messages', '/groups', '/give', '/trees', '/fam/mine', '/funds', '/think', '/my-tree', '/garden'].forEach(function (p) { BATCH['GET ' + p] = 1; });
+  ['/diary/sync', '/money/sync'].forEach(function (p) { BATCH['POST ' + p] = 1; });
+  function pull(p) {
+    var x = ready[p]; delete ready[p];
+    return x && Date.now() - x.at < 15000 ? x.r : A.req('GET', p);
+  }
+  function each(xs) { xs.forEach(function (x) { A.send(x.m, x.p, x.b).then(x.ok, x.no); }); }
+  async function sendLine() {
+    var xs = line.splice(0, 20); lineT = line.length ? setTimeout(sendLine, 0) : 0;
+    if (xs.length < 2 || xs.some(function (x) { return x.t !== A.token(); })) return each(xs);
+    try {
+      var rs = await A.send('POST', '/batch', { calls: xs.map(function (x) { return x.b ? { p: x.p, b: x.b } : { p: x.p }; }) });
+      xs.forEach(function (x, i) {
+        var r = rs[i] || { s: 500 };
+        if (r.s === 200) return x.ok(r.d);
+        var bad = new Error(T(r.m || 'Lỗi máy chủ ' + r.s)); bad.status = r.s; x.no(bad);
+      });
+    } catch (e) {
+      if (e.status === 404) { noBatch = true; return each(xs); }
+      xs.forEach(function (x) { x.no(e); });
+    }
+  }
   /* Báo máy chủ ngôn ngữ đang dùng, để thông báo và câu đố hằng ngày cùng thứ tiếng. Mỗi tài khoản chỉ gửi khi đổi. */
   function sayLang() {
     var u = A.user(); if (!window.NGU || !A.token() || !u) return;
@@ -129,6 +172,53 @@
     A.post('/me/lang', { lang: NGU.get() }).then(function () { localStorage.setItem('mxh-lang', v); }, function () {});
   }
   A.on(sayLang); setTimeout(sayLang, 1500);
+
+  /* ------------------------------------------------------------ mời bạn mới, người mời được Hạt
+     Link gửi đi mang ?gt=<mã mời>-<gửi từ đâu>. Người nhận mở link thì máy nhớ mã 30 ngày; tạo tài khoản xong thì báo máy chủ,
+     máy chủ tự kiểm tra và cộng Hạt cho người mời (src/modules/social/referral.service.ts). */
+  var IN = 'mxh-gt', SEND = 'mxh-gt-cho', MINE = 'mxh-ma';
+  function rd(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function wr(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+  (function () {
+    try {
+      var u = new URL(location.href), m = /^([a-z0-9]{4,12})(?:-([a-z]{1,12}))?$/i.exec(u.searchParams.get('gt') || '');
+      if (m) wr(IN, { code: m[1].toUpperCase(), via: m[2] || '', at: Date.now(), hoi: 1 });
+      if (u.searchParams.has('gt')) { u.searchParams.delete('gt'); history.replaceState(history.state, '', u.href); }
+    } catch (e) {}
+  })();
+  A.invited = function () { var v = rd(IN); return v && v.code && Date.now() - v.at < 30 * 864e5 ? v : null; };
+  /* hoi: vừa mở link mời, chưa mời tạo tài khoản lần nào */
+  A.invitedOnce = function () { var v = A.invited(); if (!v || !v.hoi) return null; delete v.hoi; wr(IN, v); return v; };
+  A.setInvited = function (code) { code ? wr(IN, { code: code, via: 'ma', at: Date.now() }) : localStorage.removeItem(IN); };
+  /* Gắn mã mời của mình vào một link gửi đi */
+  A.gt = function (url, via) {
+    var m = rd(MINE), u = A.user(); if (!A.token() || !u || !m || m.u !== u.id) return url;
+    var p = url.split('#'); return p[0] + (p[0].indexOf('?') < 0 ? '?' : '&') + 'gt=' + m.c + (via ? '-' + via : '') + (p[1] ? '#' + p[1] : '');
+  };
+  A.setCode = function (c) { var u = A.user(); if (u && c) wr(MINE, { u: u.id, c: c }); };
+  function myCode() {
+    var u = A.user(), m = rd(MINE); if (!A.token() || !u || m && m.u === u.id) return;
+    A.req('GET', '/refer').then(function (r) { A.setCode(r.code); }, function () { /* lần mở sau lấy lại */ });
+  }
+  /* Vừa đăng nhập: máy này chưa từng có tài khoản thì giữ lại lời mời để báo máy chủ */
+  function keepInvite(uid) {
+    var v = A.invited(), moi = localStorage.getItem('mxh-moi'); localStorage.removeItem(IN);
+    if (!localStorage.getItem('mxh-had') && (v || moi)) wr(SEND, { u: uid, b: v ? { code: v.code, via: v.via } : { moi: moi, via: 'vong' } });
+  }
+  var sending = false;
+  async function sendInvite() {
+    var v = rd(SEND), u = A.user(); if (sending || !v || !A.token() || !u) return;
+    if (v.u !== u.id) return localStorage.removeItem(SEND);
+    var d = localStorage.getItem('mxh-may'); if (!d) { d = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); localStorage.setItem('mxh-may', d); }
+    sending = true;
+    try {
+      var r = await A.post('/refer', Object.assign({ device: d }, v.b)); localStorage.removeItem(SEND);
+      if (r.ok) dispatchEvent(new CustomEvent('mxh-refer', { detail: r }));
+    } catch (e) { if (e.status && e.status < 500) localStorage.removeItem(SEND); /* mất mạng, máy chủ ngủ: lần sau gửi lại */ }
+    sending = false;
+  }
+  function inviteTick() { sendInvite(); myCode(); }
+  A.on(inviteTick); setTimeout(inviteTick, 2500); addEventListener('online', inviteTick);
   addEventListener('storage', function (e) { if (e.key === TK) A.emit(); });
   /* Báo "hôm nay có mở app" một lần mỗi ngày (giờ VN) khi màn hình đang hiện, để chủ app biết mỗi tuần bao nhiêu người quay lại */
   function visit() {
