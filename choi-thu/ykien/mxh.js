@@ -965,7 +965,7 @@
     { title: L('Xóa tài khoản'), id: 'delacc', focus: 'input' });
     $('#mxDel', b).onsubmit = async function (e) {
       e.preventDefault(); var bt = $('button', this); busy(bt, true);
-      try { await A.post('/me/delete', id || { password: this.password.value }); localStorage.removeItem('mxh-had'); if (window.HOMNAY) HOMNAY.forget(); if (window.TIEN) TIEN.forget(); if (window.CAYTOI) CAYTOI.forget(); logoutLocal(); toast(L('Đã xóa tài khoản. Cảm ơn bạn đã dùng Zoyume.')); }
+      try { await A.post('/me/delete', id || { password: this.password.value }); localStorage.removeItem('mxh-had'); if (window.HOMNAY) HOMNAY.forget(); if (window.TIEN) TIEN.forget(); if (window.LUU) LUU.forget(); if (window.CAYTOI) CAYTOI.forget(); logoutLocal(); toast(L('Đã xóa tài khoản. Cảm ơn bạn đã dùng Zoyume.')); }
       catch (x) { err(x); busy(bt, false); }
     };
   }

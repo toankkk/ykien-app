@@ -294,7 +294,7 @@ NGU.dich({
   'Break your dream into small steps you can do this week.': 'Pecah impianmu menjadi langkah kecil untuk minggu ini.',
   'A small step this week, e.g. save 200k': 'Langkah kecil minggu ini, mis. menabung sedikit',
   'Just for me': 'Untuk diri sendiri',
-  '🔒 Only you can see this. When you are logged in, your mind map, mood, gratitude and good deeds are kept in your account. The rest stays on this device.': '🔒 Hanya kamu yang bisa melihat ini. Saat masuk, peta pikiran, suasana hati, syukur dan kebaikanmu disimpan di akunmu. Sisanya tetap di perangkat ini.',
+  '🔒 Only you can see this. Log in and everything here stays in your account, even if you change phones.': '🔒 Hanya kamu yang bisa melihat ini. Masuk dan semua di sini tersimpan di akunmu, meski ganti ponsel.',
   'Dreams & small steps': 'Impian & langkah kecil',
   'Big dreams on top, broken down into small steps you can do tomorrow. At most 3 per level: few but meaningful.': 'Impian besar di atas, dipecah menjadi langkah kecil untuk besok. Maksimal 3 per tingkat: sedikit tapi berarti.',
   'End of the year. How far did you come?': 'Akhir tahun. Sejauh mana kamu melangkah?',
@@ -504,7 +504,7 @@ NGU.dich({
   'Nothing recorded for this month.': 'Tak ada catatan untuk bulan ini.',
   'Currency': 'Mata uang',
   'Changing currency does not convert past entries.': 'Mengubah mata uang tidak mengonversi catatan lama.',
-  'Kept on this device for now. Log in to keep it when you change devices.': 'Untuk sekarang disimpan di perangkat ini. Masuk agar tetap ada saat ganti perangkat.',
+  'Log in to keep it when you change devices.': 'Masuk agar tetap ada saat ganti perangkat.',
   'Track spending and see what is left this month. Your own entries never show up in the family book by themselves.': 'Catat pengeluaran dan lihat sisa bulan ini. Catatanmu tak pernah muncul sendiri di buku keluarga.',
   'Only your family group can see this': 'Hanya grup keluargamu yang bisa melihat ini',
   'Friend groups & group funds': 'Grup teman & kas grup',
@@ -657,7 +657,7 @@ NGU.dich({
   'Within {n} km': 'Dalam {n} km',
   'Log in to give or receive. It takes a minute.': 'Masuk untuk memberi atau menerima. Hanya semenit.',
   'My style': 'Gayaku',
-  'Saved on this device. Log in so visitors can see it too.': 'Disimpan di perangkat ini. Masuk agar pengunjung juga bisa melihat.',
+  'Log in so visitors can see it too.': 'Masuk agar pengunjung juga bisa melihat.',
   'Cover': 'Sampul',
   'Morning hills': 'Bukit pagi',
   'Sea': 'Laut',
@@ -1062,4 +1062,6 @@ NGU.dich({
   'Is this still available?': 'Apakah ini masih ada?',
   'You have {n} Seeds': 'Anda punya {n} Benih',
   'Your score on this device': 'Skor Anda di perangkat ini',
+  '☁️ Your data is kept in your account, even if you change phones': '☁️ Datamu tersimpan di akun, meski ganti ponsel',
+  'Log in to keep your data when you change phones': 'Masuk agar datamu tetap ada saat ganti ponsel'
 });

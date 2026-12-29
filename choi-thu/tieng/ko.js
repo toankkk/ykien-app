@@ -294,7 +294,7 @@ NGU.dich({
   'Break your dream into small steps you can do this week.': '꿈을 이번 주에 할 작은 걸음으로 나눠 보세요.',
   'A small step this week, e.g. save 200k': '이번 주의 작은 걸음, 예: 조금 저축하기',
   'Just for me': '나만을 위해',
-  '🔒 Only you can see this. When you are logged in, your mind map, mood, gratitude and good deeds are kept in your account. The rest stays on this device.': '🔒 나만 볼 수 있어요. 로그인하면 생각 지도, 기분, 감사, 착한 일이 계정에 저장돼요. 나머지는 이 기기에만 남아요.',
+  '🔒 Only you can see this. Log in and everything here stays in your account, even if you change phones.': '🔒 나만 볼 수 있어요. 로그인하면 여기 있는 모든 내용이 계정에 저장되어 휴대폰을 바꿔도 남아요.',
   'Dreams & small steps': '꿈과 작은 걸음',
   'Big dreams on top, broken down into small steps you can do tomorrow. At most 3 per level: few but meaningful.': '위에는 큰 꿈, 아래에는 내일 할 작은 걸음. 단계마다 최대 3개, 적지만 의미 있게.',
   'End of the year. How far did you come?': '한 해의 끝. 얼마나 왔나요?',
@@ -504,7 +504,7 @@ NGU.dich({
   'Nothing recorded for this month.': '이 달의 기록이 없어요.',
   'Currency': '통화',
   'Changing currency does not convert past entries.': '통화를 바꿔도 이전 기록은 환산되지 않아요.',
-  'Kept on this device for now. Log in to keep it when you change devices.': '지금은 이 기기에 저장돼요. 로그인하면 기기를 바꿔도 남아요.',
+  'Log in to keep it when you change devices.': '로그인하면 기기를 바꿔도 남아요.',
   'Track spending and see what is left this month. Your own entries never show up in the family book by themselves.': '지출을 적고 이번 달 남은 돈을 확인해요. 내 기록이 가족 장부에 저절로 나타나는 일은 없어요.',
   'Only your family group can see this': '가족 모임만 볼 수 있어요',
   'Friend groups & group funds': '친구 모임과 회비',
@@ -658,7 +658,7 @@ NGU.dich({
   'Within {n} km': '{n} km 이내',
   'Log in to give or receive. It takes a minute.': '로그인하고 나누거나 받으세요. 1분이면 돼요.',
   'My style': '내 스타일',
-  'Saved on this device. Log in so visitors can see it too.': '이 기기에 저장됐어요. 로그인하면 방문자도 볼 수 있어요.',
+  'Log in so visitors can see it too.': '로그인하면 방문자도 볼 수 있어요.',
   'Cover': '커버',
   'Morning hills': '아침 언덕',
   'Sea': '바다',
@@ -1063,4 +1063,6 @@ NGU.dich({
   'Is this still available?': '아직 있나요?',
   'You have {n} Seeds': '씨앗 {n}개가 있어요',
   'Your score on this device': '이 기기의 내 점수',
+  '☁️ Your data is kept in your account, even if you change phones': '☁️ 데이터가 계정에 저장되어 휴대폰을 바꿔도 남아요',
+  'Log in to keep your data when you change phones': '로그인하면 휴대폰을 바꿔도 데이터가 남아요'
 });

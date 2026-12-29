@@ -286,7 +286,7 @@ NGU.dich({
   'Break your dream into small steps you can do this week.': 'Hatiin ang pangarap mo sa maliliit na hakbang ngayong linggo.',
   'A small step this week, e.g. save 200k': 'Isang maliit na hakbang ngayong linggo, hal. mag-ipon nang kaunti',
   'Just for me': 'Para sa sarili ko lang',
-  '🔒 Only you can see this. When you are logged in, your mind map, mood, gratitude and good deeds are kept in your account. The rest stays on this device.': '🔒 Ikaw lang ang makakakita nito. Kapag naka-log in ka, itinatago sa account mo ang mapa ng isip, mood, pasasalamat at kabutihan mo. Ang iba ay nananatili sa device na ito.',
+  '🔒 Only you can see this. Log in and everything here stays in your account, even if you change phones.': '🔒 Ikaw lang ang makakakita nito. Mag-log in at mananatili ang lahat dito sa account mo, kahit magpalit ka ng telepono.',
   'Dreams & small steps': 'Mga pangarap at maliliit na hakbang',
   'Big dreams on top, broken down into small steps you can do tomorrow. At most 3 per level: few but meaningful.': 'Malalaking pangarap sa itaas, hinati sa maliliit na hakbang para bukas. Hanggang 3 bawat antas: kaunti pero mahalaga.',
   'End of the year. How far did you come?': 'Dulo ng taon. Gaano na kalayo ang narating mo?',
@@ -495,7 +495,7 @@ NGU.dich({
   'Nothing recorded for this month.': 'Walang naitala para sa buwang ito.',
   'Currency': 'Pera',
   'Changing currency does not convert past entries.': 'Hindi kino-convert ang mga lumang tala kapag pinalitan ang pera.',
-  'Kept on this device for now. Log in to keep it when you change devices.': 'Sa device na ito muna itinatago. Mag-log in para manatili kapag nagpalit ka ng device.',
+  'Log in to keep it when you change devices.': 'Mag-log in para manatili kapag nagpalit ka ng device.',
   'Track spending and see what is left this month. Your own entries never show up in the family book by themselves.': 'Itala ang gastos at tingnan ang natitira ngayong buwan. Hindi kusang lalabas ang mga tala mo sa listahan ng pamilya.',
   'Only your family group can see this': 'Grupo lang ng pamilya mo ang makakakita nito',
   'Friend groups & group funds': 'Mga grupo ng kaibigan at pondo',
@@ -645,7 +645,7 @@ NGU.dich({
   'Within {n} km': 'Sa loob ng {n} km',
   'Log in to give or receive. It takes a minute.': 'Mag-log in para magbigay o tumanggap. Isang minuto lang.',
   'My style': 'Estilo ko',
-  'Saved on this device. Log in so visitors can see it too.': 'Naka-save sa device na ito. Mag-log in para makita rin ng mga bisita.',
+  'Log in so visitors can see it too.': 'Mag-log in para makita rin ng mga bisita.',
   'Morning hills': 'Burol sa umaga',
   'Sea': 'Dagat',
   'Rice terraces': 'Hagdan-hagdang palayan',
@@ -1033,4 +1033,6 @@ NGU.dich({
   'Is this still available?': 'Meron pa ba nito?',
   'You have {n} Seeds': 'May {n} Binhi ka',
   'Your score on this device': 'Iskor mo sa device na ito',
+  '☁️ Your data is kept in your account, even if you change phones': '☁️ Nasa account mo ang data mo, kahit magpalit ka ng telepono',
+  'Log in to keep your data when you change phones': 'Mag-log in para manatili ang data mo kapag nagpalit ng telepono'
 });

@@ -15,7 +15,7 @@
     'Gọi bố mẹ': 'Called my parents', 'Giúp một người': 'Helped someone', 'Cho đi một món': 'Gave something away', 'Nói lời cảm ơn': 'Said thank you',
     'Ghi thêm': 'Add more', 'Kể cho người thân': 'Tell my people', 'Những ngày qua': 'Past days', 'Xong': 'Done', 'Đổi': 'Change',
     'Chưa có ngày nào được ghi.': 'Nothing written yet.', 'Biết ơn: {x}': 'Grateful for: {x}', 'Xóa': 'Delete', 'Xóa dòng này?': 'Delete this line?',
-    'Đang lưu trên máy này. Đăng nhập để đổi máy vẫn còn.': 'Kept on this device for now. Log in to keep it when you change devices.', 'Đăng nhập': 'Log in',
+    'Đăng nhập để đổi máy vẫn còn.': 'Log in to keep it when you change devices.', 'Đăng nhập': 'Log in',
     'Đã lưu trong tài khoản của bạn, đổi máy vẫn còn.': 'Saved in your account. It stays when you change devices.', 'Đang chờ gửi lên máy chủ. App sẽ tự gửi lại.': 'Waiting to be sent to the server. The app will retry by itself.', 'Đăng nhập để cảm xúc và việc bạn ghi không mất khi đổi máy.': 'Log in so your moods and notes stay when you change devices.',
     'Riêng bạn': 'Private', 'Đã ghi 1 việc ý nghĩa': '1 good thing noted', 'Đã ghi {n} việc ý nghĩa': '{n} good things noted', 'Mở Bản thân': 'Open Myself', 'Ghi một việc ý nghĩa hôm nay': 'Note one good thing you did today', 'Bấm một việc bạn vừa làm, hoặc tự viết.': 'Tap something you did, or write your own.', 'Hôm nay bạn đã ghi': 'Written today', 'Bạn ghi việc này rồi, thử một việc khác nhé': 'You already wrote this one. Try another.'
   };
@@ -48,7 +48,7 @@
       '<div><input id="hnX" maxlength="140" autocomplete="off" placeholder="' + esc(L('Việc nhỏ cũng tính')) + '" value="' + esc(text) + '"><button class="mx-btn sm">' + L('Ghi lại') + '</button></div></form>' +
       '<div class="hn-c">' + QUICK.map(function (x) { return '<button data-hn-k="' + esc(L(x)) + '">' + L(x) + '</button>'; }).join('') + '</div>';
     h += '<footer><button class="hn-l" data-hn="less">' + L('Xong') + '</button>' + (l.length ? '<button class="hn-l" data-hn="tell">' + L('Kể cho người thân') + '</button>' : '') + (past() ? '<button class="hn-l" data-hn="past">' + L('Những ngày qua') + '</button>' : '') + '</footer>';
-    return h + (l.length && !A.token() ? '<p class="hn-g">' + L('Đang lưu trên máy này. Đăng nhập để đổi máy vẫn còn.') + ' <button class="hn-l" data-hn="login">' + L('Đăng nhập') + '</button></p>' : '') + '</section>';
+    return h + (l.length && !A.token() ? '<p class="hn-g">' + L('Đăng nhập để đổi máy vẫn còn.') + ' <button class="hn-l" data-hn="login">' + L('Đăng nhập') + '</button></p>' : '') + '</section>';
   }
   function paint() { var c = $('#hnCard'); if (c) c.outerHTML = card(); }
   /* Dòng tin tải xong có thể vẽ lại trang khi đang gõ: giữ chữ và con trỏ */
@@ -81,7 +81,7 @@
         by[k].map(function (x) { return '<p><span>' + esc(x.x) + '</span><button class="mx-more" data-hn-x="' + esc(x.id) + '" aria-label="' + esc(L('Xóa') + ': ' + x.x) + '">✕</button></p>'; }).join('') +
         (d.gr ? '<p><span>' + L('Biết ơn: {x}', { x: esc(d.gr) }) + '</span></p>' : '') + '</div></div>';
     }).join('') : '<div class="mx-empty">' + L('Chưa có ngày nào được ghi.') + '</div>') +
-      '<p class="mx-mut mx-small">' + L(!A.token() ? 'Đang lưu trên máy này. Đăng nhập để đổi máy vẫn còn.' : waiting() ? 'Đang chờ gửi lên máy chủ. App sẽ tự gửi lại.' : 'Đã lưu trong tài khoản của bạn, đổi máy vẫn còn.') + '</p>' + (A.token() ? '' : '<button class="mx-btn" data-hn="login">' + L('Đăng nhập') + '</button>') + '<button class="mx-btn ghost" data-hn="self">' + L('Mở Bản thân') + '</button>';
+      '<p class="mx-mut mx-small">' + L(!A.token() ? 'Đăng nhập để đổi máy vẫn còn.' : waiting() ? 'Đang chờ gửi lên máy chủ. App sẽ tự gửi lại.' : 'Đã lưu trong tài khoản của bạn, đổi máy vẫn còn.') + '</p>' + (A.token() ? '' : '<button class="mx-btn" data-hn="login">' + L('Đăng nhập') + '</button>') + '<button class="mx-btn ghost" data-hn="self">' + L('Mở Bản thân') + '</button>';
   }
   /* Cửa sổ khi bấm việc này từ Cây của tôi (cay-toi.js): chỉ có phần ghi việc ý nghĩa */
   function viec() {

@@ -21,7 +21,7 @@
     'Tháng trước': 'Previous month', 'Tháng sau': 'Next month', 'Chi vào việc gì': 'Where it went', 'Hôm nay': 'Today', 'Hôm qua': 'Yesterday',
     'Chưa ghi khoản nào trong tháng này.': 'Nothing recorded for this month.', 'Có {n} khoản bằng tiền khác, không cộng vào đây.': '{n} entries in another currency are not counted here.',
     'Loại tiền': 'Currency', 'Đổi loại tiền không quy đổi các khoản đã ghi.': 'Changing currency does not convert past entries.', 'Đã chia sẻ với nhà': 'Shared with family',
-    'Đang lưu trên máy này. Đăng nhập để đổi máy vẫn còn.': 'Kept on this device for now. Log in to keep it when you change devices.', 'Đăng nhập': 'Log in', 'Đăng nhập để sổ của bạn không mất khi đổi máy.': 'Log in so your book stays when you change devices.', 'Đăng nhập để cả nhà cùng ghi một sổ.': 'Log in so the whole family can share one book.',
+    'Đăng nhập để đổi máy vẫn còn.': 'Log in to keep it when you change devices.', 'Đăng nhập': 'Log in', 'Đăng nhập để sổ của bạn không mất khi đổi máy.': 'Log in so your book stays when you change devices.', 'Đăng nhập để cả nhà cùng ghi một sổ.': 'Log in so the whole family can share one book.',
     'Đã lưu trong tài khoản của bạn, đổi máy vẫn còn.': 'Saved in your account. It stays when you change devices.', 'Đang chờ gửi lên máy chủ. App sẽ tự gửi lại.': 'Waiting to be sent to the server. The app will retry by itself.',
     'Sửa khoản này': 'Edit entry', 'Số tiền': 'Amount', 'Ghi chú': 'Note', 'Ngày': 'Date', 'Lưu': 'Save changes', 'Xóa': 'Delete', 'Xóa khoản này?': 'Delete this entry?', 'Cho nhà cùng thấy khoản này': 'Let my family see this entry', 'Khoản này sẽ hiện trong Sổ chung của nhà.': 'It will appear in the family book.', 'Số tiền chưa đúng. Ví dụ: {x}.': 'That amount does not look right. For example: {x}.',
     'Tháng này cả nhà đã chi': 'The family spent this month', 'Hóa đơn chung': 'Shared bills', 'Thêm hóa đơn': 'Add a bill', 'Chưa có hóa đơn nào. Thêm tiền điện, tiền nước, tiền nhà để cả nhà biết khoản nào đã trả.': 'No bills yet. Add electricity, water or rent so everyone knows what has been paid.',
@@ -332,7 +332,7 @@
   function foot() {
     var w = Object.keys(read(who()).cho).length;
     return curBox(myCur()) + (me() ? '<p class="mx-mut mx-small">' + L(w ? 'Đang chờ gửi lên máy chủ. App sẽ tự gửi lại.' : 'Đã lưu trong tài khoản của bạn, đổi máy vẫn còn.') + '</p>'
-      : '<p class="mx-mut">' + L('Đang lưu trên máy này. Đăng nhập để đổi máy vẫn còn.') + '</p><button class="mx-btn ghost" data-tn="login">' + L('Đăng nhập') + '</button>');
+      : '<p class="mx-mut">' + L('Đăng nhập để đổi máy vẫn còn.') + '</p><button class="mx-btn ghost" data-tn="login">' + L('Đăng nhập') + '</button>');
   }
   function form(w) {
     var c = w === 'me' ? myCur() : famCur();

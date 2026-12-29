@@ -10,7 +10,7 @@
     'Phong cách của tôi': 'My style', 'Trang trí': 'Decorate', 'Trang trí theo ý tôi': 'Decorate it my way', 'Khách': 'Guest', 'Đăng nhập': 'Log in', 'Xem trang của tôi': 'View my page', 'Tiện ích': 'Tools', 'Tài chính': 'Money',
     'Ảnh bìa': 'Cover', 'Màu chính': 'Main colour', 'Hình nền': 'Background', 'Khung ảnh đại diện': 'Avatar frame', 'Ảnh của tôi': 'My photo', 'Đổi ảnh đại diện': 'Change avatar', 'Về mặc định': 'Reset', 'Xong': 'Done', 'Không': 'None',
     'Chạm để thử, app đổi ngay. Ai ghé trang của bạn cũng thấy phong cách này.': 'Tap to try, the app changes at once. Anyone who visits your page sees this style.',
-    'Đang lưu trên máy này. Đăng nhập để người ghé trang cũng thấy.': 'Saved on this device. Log in so visitors can see it too.',
+    'Đăng nhập để người ghé trang cũng thấy.': 'Log in so visitors can see it too.',
     'Đăng nhập để dùng ảnh của bạn làm ảnh bìa.': 'Log in to use your own photo as cover.', 'Máy chủ chưa nhận được ảnh bìa riêng, bạn thử lại sau nhé.': 'The server cannot store a cover photo yet, please try again later.', 'Có lỗi, bạn thử lại nhé': 'Something went wrong, please try again',
     'Bỏ hết trang trí và về giao diện ban đầu?': 'Remove all decoration and go back to the original look?', 'Đã đổi ảnh đại diện': 'Avatar changed', 'Phong cách của {x}': "{x}'s style",
     'Đồi sớm': 'Morning hills', 'Biển': 'Sea', 'Ruộng bậc thang': 'Rice terraces', 'Hoa đào': 'Peach blossom', 'Phố đèn lồng': 'Lantern street', 'Đêm sao': 'Starry night', 'Đầm sen': 'Lotus pond',
@@ -177,7 +177,7 @@
   function drawEdit(b) {
     var e = $('#pcEd', b); if (!e) return;
     e.innerHTML = '<section class="pc-hero pc-xem">' + '<i class="pc-cover" style="background-image:' + esc(coverCss(my.s.cover)) + '"></i><div class="pc-hb"><span class="pc-hf">' + face(84) + '</span><div><b>' + esc(label()) + '</b></div>' + (user() ? '<label class="pc-edit pc-up">' + YKICON('camera') + '<span>' + L('Đổi ảnh đại diện') + '</span><input type="file" accept="image/*" data-pc-file="avatar"></label>' : '') + '</div></section>' +
-      '<p class="mx-mut">' + L(user() ? 'Chạm để thử, app đổi ngay. Ai ghé trang của bạn cũng thấy phong cách này.' : 'Đang lưu trên máy này. Đăng nhập để người ghé trang cũng thấy.') + (user() ? '' : ' <button class="mx-lnk" data-mx="me">' + L('Đăng nhập') + '</button>') + '</p>' +
+      '<p class="mx-mut">' + L(user() ? 'Chạm để thử, app đổi ngay. Ai ghé trang của bạn cũng thấy phong cách này.' : 'Đăng nhập để người ghé trang cũng thấy.') + (user() ? '' : ' <button class="mx-lnk" data-mx="me">' + L('Đăng nhập') + '</button>') + '</p>' +
       [['cover', 'Ảnh bìa'], ['color', 'Màu chính'], ['bg', 'Hình nền'], ['frame', 'Khung ảnh đại diện']].map(function (x) { return '<h4 class="mx-h4">' + L(x[1]) + '</h4><div class="pc-os ' + x[0] + '" role="group" aria-label="' + esc(L(x[1])) + '">' + opts(x[0]) + '</div>'; }).join('') +
       '<div class="mx-row"><button class="mx-btn ghost" data-pc-reset>' + L('Về mặc định') + '</button><button class="mx-btn" data-mxclose>' + L('Xong') + '</button></div>';
   }

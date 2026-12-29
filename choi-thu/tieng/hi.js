@@ -294,7 +294,7 @@ NGU.dich({
   'Break your dream into small steps you can do this week.': 'सपने को इस हफ़्ते के छोटे कदमों में बाँटें।',
   'A small step this week, e.g. save 200k': 'इस हफ़्ते का एक छोटा कदम, जैसे थोड़ी बचत',
   'Just for me': 'सिर्फ़ मेरे लिए',
-  '🔒 Only you can see this. When you are logged in, your mind map, mood, gratitude and good deeds are kept in your account. The rest stays on this device.': '🔒 यह सिर्फ़ आप देख सकते हैं। लॉग इन रहने पर आपका मन का नक्शा, मूड, आभार और नेक काम खाते में रहते हैं। बाकी इसी डिवाइस पर रहता है।',
+  '🔒 Only you can see this. Log in and everything here stays in your account, even if you change phones.': '🔒 इसे केवल आप देख सकते हैं। लॉग इन करें, तो यहाँ की हर चीज़ आपके खाते में रहेगी, फ़ोन बदलने पर भी।',
   'Dreams & small steps': 'सपने और छोटे कदम',
   'Big dreams on top, broken down into small steps you can do tomorrow. At most 3 per level: few but meaningful.': 'ऊपर बड़े सपने, नीचे कल के छोटे कदम। हर स्तर पर ज़्यादा से ज़्यादा 3: कम, पर सार्थक।',
   'End of the year. How far did you come?': 'साल का अंत। आप कहाँ तक पहुँचे?',
@@ -504,7 +504,7 @@ NGU.dich({
   'Nothing recorded for this month.': 'इस महीने कुछ नहीं लिखा।',
   'Currency': 'मुद्रा',
   'Changing currency does not convert past entries.': 'मुद्रा बदलने से पुरानी प्रविष्टियाँ नहीं बदलतीं।',
-  'Kept on this device for now. Log in to keep it when you change devices.': 'अभी इसी डिवाइस पर है। डिवाइस बदलने पर भी रखने के लिए लॉग इन करें।',
+  'Log in to keep it when you change devices.': 'डिवाइस बदलने पर भी रखने के लिए लॉग इन करें।',
   'Track spending and see what is left this month. Your own entries never show up in the family book by themselves.': 'खर्च लिखें और देखें इस महीने कितना बचा है। आपकी प्रविष्टियाँ परिवार की बही में अपने आप कभी नहीं दिखतीं।',
   'Only your family group can see this': 'इसे सिर्फ़ आपके परिवार का ग्रुप देख सकता है',
   'Friend groups & group funds': 'दोस्तों के ग्रुप और फ़ंड',
@@ -658,7 +658,7 @@ NGU.dich({
   'Within {n} km': '{n} किमी के अंदर',
   'Log in to give or receive. It takes a minute.': 'देने या पाने के लिए लॉग इन करें। बस एक मिनट।',
   'My style': 'मेरी शैली',
-  'Saved on this device. Log in so visitors can see it too.': 'इस डिवाइस पर सेव है। लॉग इन करें ताकि आने वाले भी देखें।',
+  'Log in so visitors can see it too.': 'लॉग इन करें ताकि आने वाले भी देखें।',
   'Cover': 'कवर',
   'Morning hills': 'सुबह की पहाड़ियाँ',
   'Sea': 'समुद्र',
@@ -1063,4 +1063,6 @@ NGU.dich({
   'Is this still available?': 'क्या यह अभी भी है?',
   'You have {n} Seeds': 'आपके पास {n} बीज हैं',
   'Your score on this device': 'इस डिवाइस पर आपका स्कोर',
+  '☁️ Your data is kept in your account, even if you change phones': '☁️ आपका डेटा आपके खाते में रहता है, फ़ोन बदलने पर भी',
+  'Log in to keep your data when you change phones': 'फ़ोन बदलने पर भी डेटा बना रहे, इसके लिए लॉग इन करें'
 });
