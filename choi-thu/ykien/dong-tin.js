@@ -6,6 +6,8 @@
   if (!A || !Y || !X || !C) return;
   var esc = Y.esc, toast = Y.toast;
   var EN = {
+    'Bạn tới đây để làm gì?': 'What brings you here?', 'Cho và nhận đồ': 'Give and get things', 'Chăm gia đình': 'Care for family', 'Đổi lựa chọn': 'Change my choice',
+    'Gia đình': 'Family', 'Nhật ký': 'Diary', 'Ước mơ': 'Dreams',
     'Đang cho': 'Giving', 'Đang cần': 'Needed', 'Cùng suy nghĩ': 'Like minds', 'Người thân': 'My people', 'Cho đi là còn mãi': 'What you give lives on', 'Tôi muốn cho': 'I want to give', 'Tôi cần': 'I need',
     'Thứ bạn không dùng nữa, có người đang cần.': 'What you no longer use, someone needs.', 'Tìm món gần bạn': 'Search things near you',
     'Đang tải…': 'Loading…', 'Máy chủ đang thức dậy, chờ khoảng 1 phút nhé…': 'The server is waking up, about 1 minute…', 'Chưa tải được dòng tin.': 'Could not load the feed.', 'Thử lại': 'Retry',
@@ -102,10 +104,26 @@
   function empty(t, b) { return '<div class="mx-empty">' + L(t) + (b || '') + '</div>'; }
   function listHtml() {
     var l = D[tab];
-    if (l && l.length) return l.map(row).join('');
+    if (l && l.length) { var g = C.split && C.split(l.filter(function (p) { return !p.mine; })), all = function (a) { return a.map(row).join(''); }; return g ? all(l.filter(function (p) { return p.mine; })) + C.parts(g, tab, all) : all(l); }
     if (l) return tab === 'give' ? empty('Chưa có món nào ở đây. Món đầu tiên có thể là của bạn.', '<br><button class="mx-btn sm" data-cn-new="give:item">' + L('Cho món đầu tiên') + '</button>')
       : empty('Chưa có ai đăng điều mình cần.', '<br><button class="mx-btn sm" data-cn-new="need:item">' + L('Đăng điều tôi cần') + '</button>');
     return st[tab] === 'err' ? empty('Chưa tải được dòng tin.', '<br><button class="mx-btn sm" data-dt-re>' + L('Thử lại') + '</button>') : empty(st[tab] === 'slow' ? 'Máy chủ đang thức dậy, chờ khoảng 1 phút nhé…' : 'Đang tải…');
+  }
+  /* Người mới chọn một lần: tới đây để làm gì. Mục đã chọn nằm đầu trang chủ, các mục khác vẫn ở chỗ cũ (người dùng chốt 29/12/2026). Nhớ trên máy: yk-vi = give | fam | game */
+  function why() { try { return localStorage.getItem('yk-vi') || ''; } catch (e) { return ''; } }
+  function whyHtml() {
+    var v = why(), redo = '<button class="dt-re" data-dt-why="" aria-label="' + esc(L('Đổi lựa chọn')) + '" title="' + esc(L('Đổi lựa chọn')) + '">⋯</button>';
+    if (!v && (asking || Y.isNew && Y.isNew())) return '<section class="dt-why" aria-labelledby="dtWhy"><h2 id="dtWhy">' + L('Bạn tới đây để làm gì?') + '</h2><div>' +
+      [['give', '🎁', 'Cho và nhận đồ'], ['fam', '🏡', 'Chăm gia đình']].concat(framed() ? [['game', '🎮', 'Chơi game']] : []).map(function (x) { return '<button data-dt-why="' + x[0] + '"><i>' + x[1] + '</i>' + L(x[2]) + '</button>'; }).join('') + '</div></section>';
+    if (v === 'fam') return '<div class="dt-first" role="group"><button data-fhome>🏡 ' + L('Gia đình') + '</button><button data-go="jr" data-arg="f">💌 ' + L('Nhật ký') + '</button><button data-go="uocmo">✨ ' + L('Ước mơ') + '</button>' + redo + '</div>';
+    if (v === 'game' && framed()) return '<div class="dt-first" role="group"><button data-dt-game>🎮 ' + L('Chơi game') + '</button>' + redo + '</div>';
+    return '';
+  }
+  var asking = false;
+  function pick(v) {
+    try { if (v) localStorage.setItem('yk-vi', v); else localStorage.removeItem('yk-vi'); } catch (e) { /* bỏ qua */ }
+    asking = !v; Y.render();
+    if (v === 'fam') { var b = $('.dt-first [data-fhome]'); if (b) b.click(); } else if (v === 'game') { var g = $('.dt-first [data-dt-game]'); if (g) g.click(); }
   }
   function paint() { var b = $('#dtBody'); if (b && onHome()) b.innerHTML = listHtml(); }
   function box(t, s, b) { return '<section class="dt-box"><h3>' + L(t) + '</h3><p>' + L(s) + '</p>' + b + '</section>'; }
@@ -122,6 +140,7 @@
     return '<div class="dt"><div class="dt-mid">' +
       /* Màn hẹp: thanh của khung ngoài không đủ chỗ cho tên app nên hiện ở đây (giao-dien.css) */
       (window.parent !== window ? '<p class="dt-ten"><img src="../app-icon/logo.svg" alt="">Zoyume</p>' : '') +
+      whyHtml() +
       /* Khung nổi viền vàng ấm, tách hẳn với ô cây ở dưới (người dùng muốn 29/12/2026) */
       '<section class="cn-top dt-top" aria-label="' + esc(L('Cho đi là còn mãi')) + '"><h2>' + L('Cho đi là còn mãi') + '</h2>' + (nw ? '<p class="cn-lead">' + L('Thứ bạn không dùng nữa, có người đang cần.') + '</p>' + CHONHAN.langLink() : '') +
       '<div class="cn-two"><button class="give" data-cn="give"><i>🎁</i><b>' + L('Tôi muốn cho') + '</b></button><button class="need" data-cn="need"><i>🙋</i><b>' + L('Tôi cần') + '</b></button></div></section>' + (window.CAYTOI ? CAYTOI.card() : '') + (window.HOMNAY ? HOMNAY.card() : '') + find() +
@@ -189,9 +208,10 @@
   X.backTo.dt = function (id) { openTalk(id, true); };
 
   document.addEventListener('click', function (e) {
-    var x = e.target.closest('[data-dt-tab],[data-dt-thank],[data-dt-talk],[data-dt-share],[data-dt-pass],[data-dt-find],[data-dt-re],[data-dt-game]');
+    var x = e.target.closest('[data-dt-tab],[data-dt-thank],[data-dt-talk],[data-dt-share],[data-dt-pass],[data-dt-find],[data-dt-re],[data-dt-game],[data-dt-why]');
     if (x) {
       var d = x.dataset;
+      if (d.dtWhy !== undefined) return void pick(d.dtWhy);
       if (d.dtTab) { if (tab === d.dtTab) load(tab, true); tab = d.dtTab; Y.render(); var n = $('[data-dt-tab="' + tab + '"]'); if (n) n.focus({ preventScroll: true }); return; }
       if (d.dtThank) return void thank(d.dtThank, x);
       if (d.dtTalk) return void openTalk(d.dtTalk);

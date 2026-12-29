@@ -904,11 +904,12 @@
         '<label>' + L('Đôi dòng về bạn') + '<textarea name="bio" maxlength="300" rows="2" placeholder="' + esc(L('Ví dụ: Thích nấu ăn, mê đố vui')) + '">' + esc(me.bio) + '</textarea></label>' +
         '<label>' + L('Sinh nhật (người thân sẽ được nhắc)') + '<span class="mx-bday"><select name="bd" aria-label="' + esc(L('Ngày')) + '">' + dOpt + '</select><select name="bm" aria-label="' + esc(L('Tháng')) + '">' + mOpt + '</select></span></label>' +
         '<button class="mx-btn">' + L('Lưu') + '</button></form>' +
-        '<div class="mx-row"><button class="mx-btn ghost" data-mx="people">' + L('👥 Người thân của tôi') + '</button><button class="mx-btn ghost" data-mx="notifs">' + L('🔔 Thông báo') + '</button></div><button class="mx-btn ghost" data-mx="refer" style="width:100%">🌱 ' + L('Mời bạn mới, nhận Hạt') + '</button>' +
+        '<div class="mx-row"><button class="mx-btn ghost" data-mx="people">' + L('👥 Người thân của tôi') + '</button><button class="mx-btn ghost" data-mx="notifs">' + L('🔔 Thông báo') + '</button></div><button class="mx-btn ghost" data-go="pf" id="mxPf" style="width:100%">🪪 ' + L('Sở thích, ước mơ, cách chăm sóc tôi') + '</button><button class="mx-btn ghost" data-mx="refer" style="width:100%">🌱 ' + L('Mời bạn mới, nhận Hạt') + '</button>' +
         '<h4 class="mx-h4">' + L('Bài của tôi (gần nhất)') + '</h4>' + (r.posts.length ? r.posts.map(postHtml).join('') : '<p class="mx-mut">' + L('Bạn chưa đăng bài nào.') + '</p>') +
         '<h4 class="mx-h4">' + L('Tài khoản') + '</h4><div class="mx-menu">' + A.oauthList().map(function (p) { var on = (me.signin || []).indexOf(p) >= 0; return '<button' + (on ? ' disabled' : ' data-oauth="' + p + '" data-oact="link"') + '>' + (on ? '✅ ' + L('Đã nối với {x}', { x: A.oauthName(p) }) : '🔗 ' + L('Nối với {x} để đăng nhập một chạm', { x: A.oauthName(p) })) + '</button>'; }).join('') + '<button data-a="rc">' + L('🔑 Tạo mã khôi phục mới') + '</button><button data-a="bl">' + L('🚫 Người đã chặn') + '</button>' +
         '<button data-a="out">↩️ ' + L('Đăng xuất') + '</button><button data-a="del" class="danger">⚠️ ' + L('Xóa tài khoản') + '</button></div>' + legal();
       A.get('/../wallet').then(function (w) { var h = $('#mxHat', b); if (h) h.textContent = L('Bạn có {n} Hạt', { n: soHat(w.gold) }); }).catch(function () {});
+      $('#mxPf', b).onclick = close;
       $('#mxMe', b).onsubmit = async function (e) {
         e.preventDefault(); var bt = $('button', this); busy(bt, true);
         var d = this.bd.value, m = this.bm.value, bday = d && m ? ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2) : '';
@@ -1630,9 +1631,10 @@
     '📹 Gọi cả nhà ngay': '📹 Call the family now', '💬 Mở nhóm chat Gia đình': '💬 Open family chat',
     'Lịch giỗ, sinh nhật, ngày lễ': 'Memorials, birthdays, holidays', 'Lấy từ người thân đã kết nối và gia phả của họ (ngày giỗ âm lịch). Nhóm chat cả nhà cũng tự nhắc trước vài ngày.': 'From connected family members and your family trees (lunar memorial days). The family chat also reminds a few days ahead.',
     'Chưa có ngày nào trong 90 ngày tới.': 'Nothing in the next 90 days.', '📷 Album chung của nhà': '📷 Family shared album', '📷 Thêm ảnh': '📷 Add photo',
-    'Ảnh gửi vào nhóm chat Gia đình tự vào đây, ai trong nhà cũng xem được.': 'Photos sent to the family chat appear here for everyone at home.', 'Album theo từng người (lưu trên máy này)': 'Albums by person (stored on this device)',
+    'Ảnh gửi vào nhóm chat Gia đình tự vào đây, ai trong nhà cũng xem được.': 'Photos sent to the family chat appear here for everyone at home.', 'Album theo từng người': 'Albums by person',
     'Đang làm lại để cả nhà cùng dùng thật': 'Being rebuilt so the whole family can use it for real', 'Tạm thời bạn bàn chuyện này trong nhóm chat Gia đình nhé.': 'For now, discuss this in the family chat.',
-    'Mời ít nhất 1 người vào vòng Gia đình trước nhé': 'Invite at least one person to your Family circle first', '💌 Gửi tương lai': '💌 Letters to the future'
+    'Chưa có ai trong vòng Gia đình để gọi. Mời một người, họ đồng ý là gọi được ngay.': 'No one in your Family circle to call yet. Invite someone, and once they accept you can call right away.', 'Sở thích, ước mơ, cách chăm sóc tôi': 'My likes, dreams and care notes',
+    'Ngày nhà mình tự ghi': 'Dates we added ourselves', 'Mời ít nhất 1 người vào vòng Gia đình trước nhé': 'Invite at least one person to your Family circle first', '💌 Gửi tương lai': '💌 Letters to the future'
   });
   var famGid = null, peaceD = null, peaceAt = 0, evD = null, evAt = 0, albD = null, albAt = 0;
   function famN() { return (me && me.familyLinked) || 0; }
@@ -1704,15 +1706,17 @@
   var _vcall = Y.V.vcall;
   Y.V.vcall = function () {
     if (Y.arg === 'f' && !A.token()) return '<h1>📹 ' + L('Gọi video cả nhà') + '</h1><p class="mut">' + L('Đăng nhập để kết nối với người thân.') + '</p><button class="mx-btn" data-mx="login">' + L('Tạo tài khoản / Đăng nhập') + '</button>';
-    if (Y.arg !== 'f' || !realOn()) return _vcall();
+    if (Y.arg !== 'f') return _vcall();
+    if (!realOn()) return '<h1>📹 ' + L('Gọi video cả nhà') + '</h1><p>' + L('Chưa có ai trong vòng Gia đình để gọi. Mời một người, họ đồng ý là gọi được ngay.') + '</p><div class="mx-row"><button class="mx-btn" data-obshare>' + L('🔗 Mời qua Zalo') + '</button><button class="mx-btn ghost" data-mx="people">' + L('👥 Người thân của tôi') + '</button></div>';
     return '<h1>📹 ' + L('Gọi video cả nhà') + '</h1><p class="mut">' + L('Cuộc gọi thật với những người trong vòng Gia đình. Ai đang mở app sẽ thấy lời mời tham gia.') + '</p>' +
       '<div class="mx-row"><button class="mx-btn" data-famcall>' + L('📹 Gọi cả nhà ngay') + '</button><button class="mx-btn ghost" data-daily>' + L('💬 Mở nhóm chat Gia đình') + '</button></div>';
   };
   var _famcal = Y.V.famcal;
   Y.V.famcal = function () {
-    if (!realOn()) return _famcal();
+    var own = _famcal();
+    if (!realOn()) return own;
     loadEvents();
-    return '<h1>🕯️ ' + L('Lịch giỗ, sinh nhật, ngày lễ') + '</h1><p class="mut">' + L('Lấy từ người thân đã kết nối và gia phả của họ (ngày giỗ âm lịch). Nhóm chat cả nhà cũng tự nhắc trước vài ngày.') + '</p><div id="mxEv">' + evHtml() + '</div>';
+    return '<h1>🕯️ ' + L('Lịch giỗ, sinh nhật, ngày lễ') + '</h1><p class="mut">' + L('Lấy từ người thân đã kết nối và gia phả của họ (ngày giỗ âm lịch). Nhóm chat cả nhà cũng tự nhắc trước vài ngày.') + '</p><div id="mxEv">' + evHtml() + '</div><h2>' + L('Ngày nhà mình tự ghi') + '</h2>' + own.slice(own.indexOf('</h1>') + 5);
   };
   var _famalb = Y.V.famalb;
   Y.V.famalb = function () {
@@ -1720,7 +1724,7 @@
     if (!realOn()) return h;
     loadAlb();
     return '<section class="mx-ralb"><div class="mx-row" style="align-items:center"><h2 style="flex:1;margin:0">' + L('📷 Album chung của nhà') + '</h2><label class="mx-btn sm">' + L('📷 Thêm ảnh') + '<input type="file" accept="image/*" hidden data-albup></label></div><div id="mxAlb">' + albHtml() + '</div></section>' +
-      '<h2 class="mx-small" style="opacity:.75">' + L('Album theo từng người (lưu trên máy này)') + '</h2>' + h;
+      '<h2 class="mx-small" style="opacity:.75">' + L('Album theo từng người') + '</h2>' + h;
   };
   function soon(title) {
     return function () { return '<h1>' + title + '</h1><div class="mx-note">🛠️ ' + L('Đang làm lại để cả nhà cùng dùng thật') + '<br>' + L('Tạm thời bạn bàn chuyện này trong nhóm chat Gia đình nhé.') + '<br><button class="mx-btn sm" data-daily>' + L('💬 Mở nhóm chat Gia đình') + '</button></div>'; };

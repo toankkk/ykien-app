@@ -7,6 +7,8 @@
   if (!A || !Y || !X || !M) return;
   var esc = Y.esc, toast = Y.toast, sheet = X.sheet;
   var EN = {
+    'Ở xa hơn, món đồ có thể nhờ ship': 'Further away, items can be shipped', 'Giúp qua mạng, ở đâu cũng được': 'Online help, from anywhere', 'Quanh bạn': 'Near you', 'Quanh bạn chưa có món nào. Món đầu tiên có thể là của bạn.': 'Nothing near you yet. The first item could be yours.',
+    'Quanh bạn chưa có ai cần gì.': 'No one near you needs anything yet.',
     'Giúp người đang cần': 'Help someone in need', 'Bấm vào một người, nhắn vài lời xem bạn giúp được gì.': 'Tap someone and write a few words about how you can help.',
     'Tôi muốn cho': 'I want to give', 'Tôi cần': 'I need', 'Đồ dùng': 'Things', 'Thời gian': 'Time', 'Kinh nghiệm sống': 'Life experience', 'Tất cả': 'All',
     'Cho đi là còn mãi': 'What you give lives on', 'Thứ bạn không dùng nữa, có người đang cần. Cho đi một món, bớt đi một túi rác.': 'What you no longer use, someone needs. One thing given, one less bag of rubbish.',
@@ -177,6 +179,22 @@
     return '<button class="cn-card" data-cho="' + p.id + '">' + (p.image ? '<img src="' + esc(X.src(p.image)) + '" alt="" loading="lazy">' : '<span class="cn-ph">' + KIND[p.kind].ic + '</span>') +
       '<span class="cn-ct"><b>' + esc(p.title) + '</b><small>' + where(p) + '</small>' + (gio(p) ? '<small>' + gio(p) + '</small>' : '') + '<small>' + KIND[p.kind].ic + ' ' + L(KIND[p.kind].n) + ' · ' + X.ago(p.createdAt) + (n ? ' · <u>' + L('{n} người nhắn', { n: n }) + '</u>' : '') + '</small>' + (p.homes > 1 ? '<em class="cn-st jr">🧭 ' + L('Đã qua {n} nhà', { n: p.homes }) + '</em> ' : '') + stat(p) + '</span></button>';
   }
+  /* Quanh bạn dưới 5 món thì chia ba phần: quanh bạn, ở xa có thể nhờ ship, giúp qua mạng (người dùng chốt 29/12/2026). Chưa biết người xem ở đâu hoặc quanh đây đủ món thì trả về null, danh sách giữ như cũ. */
+  var NEAR = 5, NEAR_KM = 30;
+  function split(list, km) {
+    if (!place() && !here()) return null;
+    var g = { near: [], far: [], net: [] };
+    list.forEach(function (p) {
+      var d = typeof p.km === 'number' ? p.km : null;
+      (d !== null ? d <= (km || NEAR_KM) ? g.near : g.far : !p.area && !p.spot ? g.net : !km && p.area === place() ? g.near : g.far).push(p);
+    });
+    return g.near.length >= NEAR || !(g.far.length + g.net.length) ? null : g;
+  }
+  function parts(g, side, draw) {
+    var h = function (t) { return '<h4 class="cn-part">' + L(t) + '</h4>'; };
+    return (g.near.length ? h('Quanh bạn') + draw(g.near) : '<p class="cn-none">' + L(side === 'need' ? 'Quanh bạn chưa có ai cần gì.' : 'Quanh bạn chưa có món nào. Món đầu tiên có thể là của bạn.') + '</p>') +
+      (g.far.length ? h('Ở xa hơn, món đồ có thể nhờ ship') + draw(g.far) : '') + (g.net.length ? h('Giúp qua mạng, ở đâu cũng được') + draw(g.net) : '');
+  }
   function cards(list) { return '<div class="cn-list">' + list.map(card).join('') + '</div>'; }
   function hero(a, b) { return '<div class="cn-hero"><b>' + L(a) + '</b><span>' + L(b) + '</span></div>'; }
 
@@ -213,11 +231,17 @@
     var slow = setTimeout(function () { if (my === seq && el.isConnected) el.innerHTML = '<p class="mx-mut">⏳ ' + L('Máy chủ đang thức dậy, chờ khoảng 1 phút nhé…') + '</p>'; }, 3500);
     try {
       var r = await A.get('/give' + (A.token() ? '' : '/open') + '?side=' + (side === 'give' ? 'need' : 'give') + '&kind=' + f.kind + '&area=' + encodeURIComponent(place()) + '&q=' + encodeURIComponent(f.q || '') + at() + (f.km ? '&km=' + f.km : ''));
-      var list = r.items.filter(function (p) { return !p.mine; });
+      var list = r.items.filter(function (p) { return !p.mine; }), g = null;
+      if (f.km && list.length < NEAR) {
+        /* Lọc theo km mà ít quá: lấy thêm món ở xa, đỡ thấy trống */
+        var far = (await A.get('/give' + (A.token() ? '' : '/open') + '?side=' + (side === 'give' ? 'need' : 'give') + '&kind=' + f.kind + '&area=' + encodeURIComponent(place()) + '&q=' + encodeURIComponent(f.q || '') + at())).items.filter(function (p) { return !p.mine; });
+        g = split(far, f.km);
+      } else g = split(list);
       var ask = side === 'need' && f.q ? '<div class="mx-empty">' + (list.length ? '' : L('Chưa có “{x}”.', { x: esc(f.q) }) + '<br>') + '<button class="mx-btn sm" data-cn-want="' + esc(f.q) + '">' + L('🔔 Báo tôi khi có “{x}”', { x: esc(f.q) }) + '</button></div>' : '';
       if (my !== seq || !el.isConnected) return clearTimeout(slow);
       var tip = list.length > 1 && here() ? '<p class="mx-mut mx-small">' + L('Gần bạn nhất hiện trước.') + '</p>' : '';
-      if (f.km && !list.length) {
+      if (g) el.innerHTML = parts(g, side === 'give' ? 'need' : 'give', cards) + ask;
+      else if (f.km && !list.length) {
         el.innerHTML = '<div class="mx-empty">' + L('Chưa có món nào trong {n} km quanh bạn.', { n: f.km }) + '<br><button class="mx-btn sm" data-far>' + L('Xem xa hơn') + '</button></div>' + ask;
         $('[data-far]', el).onclick = function () { f.km = KMS[KMS.indexOf(f.km) + 1] || 0; again(); };
       } else el.innerHTML = list.length || ask ? tip + cards(list) + ask : '<div class="mx-empty">' + L(side === 'give' ? 'Chưa có ai cần gì ở mục này. Bạn cứ đăng món muốn cho, có người cần là app báo.' : 'Chưa có món nào ở mục này. Bạn đăng điều mình cần, có người cho là app báo.') + '</div>';
@@ -589,7 +613,7 @@
     els.forEach(function (el) { seen.observe(el); });
   }
   new MutationObserver(watchTop).observe(document.body, { childList: true, subtree: true });
-  document.head.insertAdjacentHTML('beforeend', '<style>html.cn-attop #mxFab{display:none}' +
+  document.head.insertAdjacentHTML('beforeend', '<style>html.cn-attop #mxFab{display:none}.cn-part{margin:18px 0 6px;font-size:17px;font-weight:800}.cn-none{margin:12px 0 0;color:var(--mut);font-size:15.5px}' +
     '.cn-more{border:1px solid var(--line);border-radius:14px;padding:0 14px;margin:14px 0}.cn-more[open]{padding-bottom:12px}.cn-more summary{cursor:pointer;padding:13px 0;min-height:44px}.cn-more summary small{display:block;color:var(--mut);font-size:14px;margin:2px 0 0 18px}.cn-still,.cn-got2{background:var(--bg2);border-radius:14px;padding:12px 14px;margin:8px 0 16px}.cn-still p,.cn-got2 p{margin:0 0 8px}.cn-still .mx-btn,.cn-got2 .mx-btn{margin-bottom:0}' +
     '.cn-top{margin:4px 0 18px}.cn-top h2{margin:0 0 10px;text-align:center;font-size:22px;color:#2f7a4a}' +
     '.cn-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cn-two button{border:0;border-radius:18px;color:#fff;background:#2f7a4a;padding:14px 10px;min-height:116px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}.cn-two .need{background:#c2410c}' +
@@ -636,7 +660,7 @@
   function langLink() { return '<p class="cn-lg" style="justify-content:center">🌐 ' + NGU.pick() + '</p>'; }
   window.CHONHAN = { langLink: langLink, where: where, gio: gio, away: away, at: at, here: here, locate: locate, find: openFind, link: link, L: L, open: openSide, item: openItem, mine: openMine, form: openForm, help: function () { openSide('give', false, true); } };
   /* cho dòng tin (dong-tin.js) */
-  window.CHONHAN.stat = stat; window.CHONHAN.share = shareAny; window.CHONHAN.pass = function (p) { openForm('give', 'item', null, p); };
+  window.CHONHAN.split = split; window.CHONHAN.parts = parts; window.CHONHAN.stat = stat; window.CHONHAN.share = shareAny; window.CHONHAN.pass = function (p) { openForm('give', 'item', null, p); };
 
   /* Link ?cho=, ?hanhtrinh=, ?lo= từ Facebook, Zalo: trang ngoài (index.html) đọc rồi gọi MXH.open(tên, id). Mở thẳng trang Zoyume thì tự đọc. */
   if (window.top === window) {

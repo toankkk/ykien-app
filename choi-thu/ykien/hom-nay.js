@@ -43,7 +43,7 @@
       return '<button data-hn-m="' + i + '" aria-label="' + esc(L(x[1])) + '" title="' + esc(L(x[1])) + '" aria-pressed="' + (d.mood === i) + '"><span aria-hidden="true">' + x[0] + '</span></button>'; }).join('') + '</div>';
     if (!open) return h + '</section>';
     if (m) h += '<p class="hn-r" role="status"><b>' + L(m[1]) + '.</b> ' + L(m[2]) + (d.mood > 2 ? ' <button class="hn-l" data-hn="msg">' + L('Nhắn cho người thân') + '</button>' : '') + '</p>';
-    if (l.length) h += '<ul class="hn-d">' + l.map(function (x) { return '<li>' + esc(x.x) + '</li>'; }).join('') + '</ul>';
+    if (l.length) h += '<ul class="hn-d">' + l.map(function (x) { return '<li>' + esc(Y.deedX(x)) + '</li>'; }).join('') + '</ul>';
     h += '<form class="hn-f" id="hnForm"><label class="hn-q" for="hnX">' + L('Hôm nay bạn làm được gì ý nghĩa?') + '</label>' +
       '<div><input id="hnX" maxlength="140" autocomplete="off" placeholder="' + esc(L('Việc nhỏ cũng tính')) + '" value="' + esc(text) + '"><button class="mx-btn sm">' + L('Ghi lại') + '</button></div></form>' +
       '<div class="hn-c">' + QUICK.map(function (x) { return '<button data-hn-k="' + esc(L(x)) + '">' + L(x) + '</button>'; }).join('') + '</div>';
@@ -60,7 +60,7 @@
   function add(v) {
     v = v.trim().slice(0, 140); if (!v) return;
     var s = Y.SF(), d = K.fDay();
-    if (!deeds(d).some(function (x) { return x.x === v; })) { s.deeds.unshift({ id: 'k' + Y.uid(), x: v, d: d, hn: 1, at: Date.now() }); s.deeds = s.deeds.slice(0, 400); Y.save(); changed(); }
+    if (!deeds(d).some(function (x) { return Y.deedX(x) === v; })) { s.deeds.unshift({ id: 'k' + Y.uid(), x: v, c: Y.deedC(v).c, d: d, hn: 1, at: Date.now() }); s.deeds = s.deeds.slice(0, 400); Y.save(); changed(); }
     text = ''; open = false; paint();
     var n = $('#hnCard [data-hn=more],#hnX'); if (n && !X.sheetId()) n.focus({ preventScroll: true });
   }
@@ -78,7 +78,7 @@
     return (ks.length ? ks.map(function (k) {
       var d = s.days[k] || {}, m = d.mood != null ? MOOD[d.mood] : null;
       return '<div class="hn-day"><span class="hn-e">' + (m ? m[0] : '🌼') + '</span><div><b>' + esc(when(k)) + '</b>' + (m ? '<small>' + L(m[1]) + '</small>' : '') +
-        by[k].map(function (x) { return '<p><span>' + esc(x.x) + '</span><button class="mx-more" data-hn-x="' + esc(x.id) + '" aria-label="' + esc(L('Xóa') + ': ' + x.x) + '">✕</button></p>'; }).join('') +
+        by[k].map(function (x) { return '<p><span>' + esc(Y.deedX(x)) + '</span><button class="mx-more" data-hn-x="' + esc(x.id) + '" aria-label="' + esc(L('Xóa') + ': ' + Y.deedX(x)) + '">✕</button></p>'; }).join('') +
         (d.gr ? '<p><span>' + L('Biết ơn: {x}', { x: esc(d.gr) }) + '</span></p>' : '') + '</div></div>';
     }).join('') : '<div class="mx-empty">' + L('Chưa có ngày nào được ghi.') + '</div>') +
       '<p class="mx-mut mx-small">' + L(!A.token() ? 'Đăng nhập để đổi máy vẫn còn.' : waiting() ? 'Đang chờ gửi lên máy chủ. App sẽ tự gửi lại.' : 'Đã lưu trong tài khoản của bạn, đổi máy vẫn còn.') + '</p>' + (A.token() ? '' : '<button class="mx-btn" data-hn="login">' + L('Đăng nhập') + '</button>') + '<button class="mx-btn ghost" data-hn="self">' + L('Mở Bản thân') + '</button>';
@@ -86,8 +86,8 @@
   /* Cửa sổ khi bấm việc này từ Cây của tôi (cay-toi.js): chỉ có phần ghi việc ý nghĩa */
   function viec() {
     var l = deeds(K.fDay()), b = X.sheet('<form class="hn-f" id="hnvForm"><label class="hn-q" for="hnvX">' + L('Hôm nay bạn làm được gì ý nghĩa?') + '</label><p class="mx-mut">' + L('Bấm một việc bạn vừa làm, hoặc tự viết.') + '</p><div class="hn-c">' + QUICK.map(function (x) { return '<button type="button" data-hnv>' + L(x) + '</button>'; }).join('') + '</div>' +
-      '<div><input id="hnvX" maxlength="140" autocomplete="off" placeholder="' + esc(L('Việc nhỏ cũng tính')) + '"><button class="mx-btn sm">' + L('Ghi lại') + '</button></div></form>' + (l.length ? '<p class="mx-lbl">' + L('Hôm nay bạn đã ghi') + '</p><ul class="hn-d">' + l.map(function (x) { return '<li>' + esc(x.x) + '</li>'; }).join('') + '</ul>' : '') + '<p class="mx-mut mx-small">🔒 ' + L('Chỉ mình bạn thấy') + '</p>', { title: L('Ghi một việc ý nghĩa hôm nay'), id: 'hnviec' });
-    function put(v) { v = v.trim(); if (!v) return $('#hnvX', b).focus(); if (deeds(K.fDay()).some(function (x) { return x.x === v; })) return Y.toast(L('Bạn ghi việc này rồi, thử một việc khác nhé')); add(v); VIEC.wait(); }
+      '<div><input id="hnvX" maxlength="140" autocomplete="off" placeholder="' + esc(L('Việc nhỏ cũng tính')) + '"><button class="mx-btn sm">' + L('Ghi lại') + '</button></div></form>' + (l.length ? '<p class="mx-lbl">' + L('Hôm nay bạn đã ghi') + '</p><ul class="hn-d">' + l.map(function (x) { return '<li>' + esc(Y.deedX(x)) + '</li>'; }).join('') + '</ul>' : '') + '<p class="mx-mut mx-small">🔒 ' + L('Chỉ mình bạn thấy') + '</p>', { title: L('Ghi một việc ý nghĩa hôm nay'), id: 'hnviec' });
+    function put(v) { v = v.trim(); if (!v) return $('#hnvX', b).focus(); if (deeds(K.fDay()).some(function (x) { return Y.deedX(x) === v; })) return Y.toast(L('Bạn ghi việc này rồi, thử một việc khác nhé')); add(v); VIEC.wait(); }
     b.querySelectorAll('[data-hnv]').forEach(function (x) { x.onclick = function () { put(x.textContent); }; });
     $('form', b).onsubmit = function (e) { e.preventDefault(); put($('#hnvX', b).value); };
   }
@@ -116,7 +116,7 @@
     else if (d.hn === 'login') X.needLogin(L('Đăng nhập để cảm xúc và việc bạn ghi không mất khi đổi máy.'));
     else if (d.hn === 'self') { X.close(); Y.go('self'); }
     else if (d.hn === 'msg') { if (window.MXHAPI && MXHAPI.token()) X.open('msgs'); else Y.go('nguoithan'); }
-    else if (d.hn === 'tell') X.open('compose', { kind: 'moment', text: deeds(K.fDay()).map(function (x) { return x.x; }).reverse().join('\n') });
+    else if (d.hn === 'tell') X.open('compose', { kind: 'moment', text: deeds(K.fDay()).map(function (x) { return Y.deedX(x); }).reverse().join('\n') });
   });
   document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (day !== K.fDay()) paint(); if (Date.now() - syncAt > (waiting() ? 30000 : 300000)) sync(); });
 
