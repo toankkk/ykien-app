@@ -1047,4 +1047,10 @@ NGU.dich({
   'That is all the latest for this topic.': '這個分類的最新消息就這些了。',
   'opens the news site': '開啟新聞網站',
   'English': '英文',
+  'Turn your phone upright to keep playing': '請將手機轉直以繼續遊戲',
+  'Turn your phone upright to keep viewing': '請將手機轉直以繼續觀看',
+  'Turn your phone sideways': '請將手機轉橫',
+  'This game is played sideways. Tap to start now.': '這個遊戲以橫向畫面進行。點一下立即開始。',
+  'Your screen is kept as it was.': '您的畫面會保持原樣。',
+  'Your screen is kept as it was. In online games the clock keeps running.': '您的畫面會保持原樣。線上對局的時間仍會繼續。'
 });

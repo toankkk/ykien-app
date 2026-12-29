@@ -1047,4 +1047,10 @@ NGU.dich({
   'That is all the latest for this topic.': 'इस विषय में अभी इतना ही नया है।',
   'opens the news site': 'समाचार साइट खुलेगी',
   'English': 'अंग्रेज़ी',
+  'Turn your phone upright to keep playing': 'खेल जारी रखने के लिए फ़ोन सीधा करें',
+  'Turn your phone upright to keep viewing': 'देखना जारी रखने के लिए फ़ोन सीधा करें',
+  'Turn your phone sideways': 'फ़ोन को आड़ा घुमाएँ',
+  'This game is played sideways. Tap to start now.': 'यह गेम आड़ी स्क्रीन पर खेला जाता है। अभी शुरू करने के लिए टैप करें।',
+  'Your screen is kept as it was.': 'आपकी स्क्रीन वैसी ही रहेगी।',
+  'Your screen is kept as it was. In online games the clock keeps running.': 'आपकी स्क्रीन वैसी ही रहेगी। ऑनलाइन गेम में समय चलता रहता है।'
 });

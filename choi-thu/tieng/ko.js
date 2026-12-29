@@ -1047,4 +1047,10 @@ NGU.dich({
   'That is all the latest for this topic.': '이 주제의 새 소식은 여기까지입니다.',
   'opens the news site': '뉴스 사이트 열기',
   'English': '영어',
+  'Turn your phone upright to keep playing': '계속 플레이하려면 휴대폰을 세로로 돌려 주세요',
+  'Turn your phone upright to keep viewing': '계속 보려면 휴대폰을 세로로 돌려 주세요',
+  'Turn your phone sideways': '휴대폰을 가로로 돌려 주세요',
+  'This game is played sideways. Tap to start now.': '이 게임은 가로 화면으로 해요. 바로 시작하려면 탭하세요.',
+  'Your screen is kept as it was.': '보던 화면은 그대로 유지돼요.',
+  'Your screen is kept as it was. In online games the clock keeps running.': '보던 화면은 그대로 유지돼요. 온라인 게임은 시간이 계속 흘러요.'
 });

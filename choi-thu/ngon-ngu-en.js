@@ -2008,6 +2008,12 @@ NGU.add({
   'MUA': 'BUY',
   'Chúc mừng! Bạn là {0}, gói còn {1} ngày.': 'Congratulations! You\'re now {0}, with {1} days left.',
   'Giá gói {0} ngày': '{0}-day pass price',
-  '⬆ Mua gói ngay': '⬆ Get the pass'
+  '⬆ Mua gói ngay': '⬆ Get the pass',
+  'Xoay dọc điện thoại để chơi tiếp': 'Turn your phone upright to keep playing',
+  'Xoay dọc điện thoại để xem tiếp': 'Turn your phone upright to keep viewing',
+  'Xoay ngang điện thoại': 'Turn your phone sideways',
+  'Phòng Nhanh và Đúng chơi màn ngang. Chạm để vào ngay.': 'This game is played sideways. Tap to start now.',
+  'Màn đang mở vẫn được giữ nguyên.': 'Your screen is kept as it was.',
+  'Màn đang mở vẫn được giữ nguyên. Ván online thì đồng hồ vẫn chạy.': 'Your screen is kept as it was. In online games the clock keeps running.'
 });
 NGU.ready();

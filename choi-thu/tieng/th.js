@@ -1047,4 +1047,10 @@ NGU.dich({
   'That is all the latest for this topic.': 'หมดแล้วสำหรับข่าวใหม่ในหมวดนี้',
   'opens the news site': 'เปิดเว็บไซต์ข่าว',
   'English': 'ภาษาอังกฤษ',
+  'Turn your phone upright to keep playing': 'หมุนโทรศัพท์เป็นแนวตั้งเพื่อเล่นต่อ',
+  'Turn your phone upright to keep viewing': 'หมุนโทรศัพท์เป็นแนวตั้งเพื่อดูต่อ',
+  'Turn your phone sideways': 'หมุนโทรศัพท์เป็นแนวนอน',
+  'This game is played sideways. Tap to start now.': 'เกมนี้เล่นในแนวนอน แตะเพื่อเริ่มเลย',
+  'Your screen is kept as it was.': 'หน้าจอของคุณยังอยู่เหมือนเดิม',
+  'Your screen is kept as it was. In online games the clock keeps running.': 'หน้าจอของคุณยังอยู่เหมือนเดิม แต่เกมออนไลน์เวลายังเดินต่อ'
 });

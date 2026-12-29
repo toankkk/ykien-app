@@ -1017,4 +1017,10 @@ NGU.dich({
   'That is all the latest for this topic.': 'Iyan na ang lahat ng bago sa paksang ito.',
   'opens the news site': 'bubuksan ang site ng balita',
   'English': 'Ingles',
+  'Turn your phone upright to keep playing': 'Itayo ang telepono para magpatuloy sa laro',
+  'Turn your phone upright to keep viewing': 'Itayo ang telepono para magpatuloy sa panonood',
+  'Turn your phone sideways': 'Ihiga nang pahalang ang telepono',
+  'This game is played sideways. Tap to start now.': 'Pahalang nilalaro ang larong ito. Pindutin para magsimula na.',
+  'Your screen is kept as it was.': 'Nananatili ang screen mo kung ano ito.',
+  'Your screen is kept as it was. In online games the clock keeps running.': 'Nananatili ang screen mo kung ano ito. Sa online na laro, tuloy ang oras.'
 });

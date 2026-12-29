@@ -592,6 +592,7 @@ window.YKTRUOC=[...new URLSearchParams(location.search).keys()].every(k=>/^(cho|
 
 <script src="mxh-api.js"></script>
 <script src="socket.io.min.js"></script>
+<script src="chieu-man.js"></script>
 <script src="cua-hang-game.js"></script>
 <script src="nhom.js"></script>
 <script src="hoi-dap.js"></script>
@@ -605,10 +606,10 @@ const rnd=n=>Math.floor(Math.random()*n);
 const pick=a=>a[rnd(a.length)];
 
 // ===== khung thiết kế: cầm ngang 2341x1080 theo ảnh gốc, cầm dọc rộng 900 (bố cục ở man-hinh.css), co giãn vừa màn hình =====
-let fitW=0;
-function fit(){const w=innerWidth,h=innerHeight,ae=document.activeElement;if(!w||!h)return;
- if(w===fitW&&ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return; // bàn phím đang mở: giữ nguyên bố cục
- fitW=w;const doc=h>w,s=doc?Math.min(w/900,h/1240):Math.min(w/2341,h/1080),vw=w/s,vh=h/s,dw=doc?900:2341,dh=doc?vh:1080,z=doc?1:Math.max(1,Math.min(1.35,.42/s));
+let fitW='';
+function fit(){const xo=CHIEU.turned(),w=xo?innerHeight:innerWidth,h=xo?innerWidth:innerHeight,ae=document.activeElement,fk=innerWidth+(xo?'x':'');if(!w||!h)return;
+ if(fk===fitW&&ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return; // bàn phím đang mở: giữ nguyên bố cục
+ fitW=fk;$('khung').classList.toggle('xoay',xo);const doc=h>w,s=doc?Math.min(w/900,h/1240):Math.min(w/2341,h/1080),vw=w/s,vh=h/s,dw=doc?900:2341,dh=doc?vh:1080,z=doc?1:Math.max(1,Math.min(1.35,.42/s));
  document.body.classList.toggle('doc',doc);document.body.classList.toggle('thap',doc&&dh<1430);
  const st=document.documentElement.style;for(const [k,v] of Object.entries({s,z,vw,vh,dh,px:(dw-vw)/2+'px',py:(dh-vh)/2+'px'}))st.setProperty('--'+k,v);
  $('stage').style.width=dw+'px';$('stage').style.height=dh+'px'}
@@ -820,7 +821,7 @@ function startRoom(nb,bet){
  if(ST.mode==='TEAM')ps.forEach((p,i)=>p.team=i>>1); // ghế hàng 1 = Đội Xanh (bạn + 1 bot), hàng 2 = Đội Đỏ, hàng 3 = Đội Vàng
  G={mode:ST.mode,cats:ST.mode==='CHUYENSAU'?[...ST.cats]:[],players:ps,n:0,max:ST.mode==='RIENG'?ST.nq:-1,bet:bet||0,phase:'ask',used:new Set(),pot:0,q:null};
  $('gname').textContent=MODES[G.mode]+(G.mode==='VANG'?` · cược ${G.bet}`:'');
- show('s-game');nextQ();
+ show('s-game');vaoVan();
 }
 function alive(){return G.players.filter(p=>!p.out)}
 function drawQ(){
@@ -833,6 +834,7 @@ function drawQ(){
  else pool=G.cats.flatMap(i=>DB.byCat[i]);
  let q,t=0;do{q=pick(pool);t++}while(G.used.has(q)&&t<50);G.used.add(q);return q;
 }
+function vaoVan(){const g=G;CHIEU.start(()=>{if(G===g)nextQ()})}
 function nextQ(){
  if(!G)return;
  if(G.max>0&&G.n>=G.max)return endRoom('HẾT SỐ CÂU CỦA PHÒNG');
@@ -1658,8 +1660,6 @@ main{max-width:1180px;margin:0 auto;padding:16px 28px 96px!important}body.hasad 
 .tgglobe{max-width:min(420px,70vh)!important}
 }
 @media (orientation:landscape) and (max-height:500px){nav button{font-size:10px!important}nav button svg{width:20px!important;height:20px!important}main{padding:10px 20px 84px!important}body.hasad main{padding-bottom:140px!important}}`;
-/* App Android (APK): màn game khóa ngang; mở Zoyume thì mở khóa để xoay theo máy (plugin ScreenOrientation) */
-function nativeOri(free){try{const C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.isPluginAvailable&&C.isPluginAvailable('ScreenOrientation')&&C.Plugins.ScreenOrientation;if(!P)return;free?P.unlock():P.lock({orientation:'landscape'})}catch(e){}}
 let want,setNm=()=>{},atHome=false,ten='';
 /* Dựng khung Zoyume một lần duy nhất */
 function make(){const o=host=document.createElement('div');o.id='yk-nho';
@@ -1675,19 +1675,19 @@ function make(){const o=host=document.createElement('div');o.id='yk-nho';
   navGrab(f);const l=$('r-load');if(l)l.remove();
   if(fullEl)goTo(true);else{dress();ykNav(f,cur.k)}place()});
  o.addEventListener('click',e=>{if(fullEl&&(e.target.closest('[data-ykclose]')||e.target===o))history.state&&history.state.ykfull?history.back():fullClose()})}
-/* Khung to theo đúng phần màn hình đang thấy (điện thoại có thể đang thu nhỏ trang game) và theo chiều máy: cầm dọc như Zalo, cầm ngang là bố cục rộng */
+/* Khung to theo đúng phần màn hình đang thấy (điện thoại có thể đang thu nhỏ trang game) ; máy tính, máy tính bảng nằm ngang là bố cục rộng, điện thoại luôn dọc (chieu-man.js) */
 function fitFull(){if(!fullEl)return;const v=window.visualViewport;Object.assign(fullEl.style,{left:(v?v.offsetLeft:0)+'px',top:(v?v.offsetTop:0)+'px',width:(v?v.width:innerWidth)+'px',height:(v?v.height:innerHeight)+'px',right:'auto',bottom:'auto',transform:'none'})}
 if(window.visualViewport){visualViewport.addEventListener('resize',fitFull);visualViewport.addEventListener('scroll',fitFull)}addEventListener('orientationchange',()=>setTimeout(fitFull,300));
 /* Tới đúng chỗ cần mở: trang chủ, nút thứ mấy ở thanh dưới, hoặc vòng đang chọn */
 function goTo(first){if(!fullEl||!ready)return;const w=frame.contentWindow,nav=want;dress();
  try{if(nav==='home'){if(!first)w.go('home')}else{const b=nav!=null&&w.document.querySelectorAll('#nav button')[nav];b?b.click():ykNav(frame,cur.k)}}catch(e){}
  if(fullEl.mxOpen){const a=[].concat(fullEl.mxOpen);fullEl.mxOpen=null;setTimeout(()=>{try{w.MXH.open(...a)}catch(e){}},first?400:0)}}
-function full(nav){if(fullEl)return;nativeOri(true);want=nav;if(nav==='home'){atHome=true;ten=YKTEN.h}else atHome=false;
- if(!host)make();const o=fullEl=host;o.id='yk-full';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Zoyume');
+function full(nav){if(fullEl)return;want=nav;if(nav==='home'){atHome=true;ten=YKTEN.h}else atHome=false;
+ if(!host)make();const o=fullEl=host;o.id='yk-full';CHIEU.apply();o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Zoyume');
  o.style.display=o.style.visibility='';frame.style.cssText='';fitFull();setNm();
  if(ready)setTimeout(goTo,0);
  try{history.pushState({ykfull:1},'')}catch(e){}o.tabIndex=-1;o.style.outline='none';setTimeout(()=>o.focus({preventScroll:true}),50)}
-function fullClose(){const o=fullEl;if(!o)return;fullEl=null;o.mxOpen=null;nativeOri(false);o.id='yk-nho';['role','aria-modal','aria-label'].forEach(a=>o.removeAttribute(a));o.style.visibility='hidden';
+function fullClose(){const o=fullEl;if(!o)return;fullEl=null;o.mxOpen=null;o.id='yk-nho';CHIEU.apply();['role','aria-modal','aria-label'].forEach(a=>o.removeAttribute(a));o.style.visibility='hidden';
  if(ready){try{const w=frame.contentWindow;w.MXH&&w.MXH.rest();w.closeModal&&w.closeModal();w.vcLeave&&w.vcLeave(true)}catch(e){}dress();ykNav(frame,cur.k)}
  small();place()}
 /* Vào sảnh game mà khung to không mở thì đặt khung nhỏ (chưa có khung nào thì lúc này mới tải) */
@@ -1738,7 +1738,7 @@ function play(id){
  const ps=[mkPlayer('Bạn',false,0)];P.who.forEach(([n,s],i)=>{const p=mkPlayer(n,true,i+1);p.botStar=s;p.botCat=P.q?-1:-2;ps.push(p)});
  if(P.q)ps.forEach(p=>p.botCat=-1); // sở trường = gói câu hỏi riêng
  G={mode:'NHA',pack:qs,packName:P.name,packId:id,cats:[],players:ps,n:0,max:qs.length,bet:0,phase:'ask',used:new Set(),pot:0,q:null,};
- $('gname').textContent=P.name;show('s-game');nextQ();
+ $('gname').textContent=P.name;show('s-game');vaoVan();
 }
 const pick2=a=>a[Math.floor(Math.random()*a.length)];
 /* Thách đố 5 câu: cùng mã thì ra cùng 5 câu (người thách và người được thách làm cùng đề) */
@@ -1748,7 +1748,7 @@ function chal(seed,from,name){let h=1779033703;for(const ch of String(seed))h=Ma
  while(qs.length<5&&used.size<pool.length){const i=Math.floor(rnd()*pool.length);if(used.has(i))continue;used.add(i);const x=pool[i];qs.push([x[0],x[1],x[2],Math.max(2,x[3]),x[4],''])}
  closePops();last='self';ST.mode='NHA';const nm='Thử thách của '+name;
  G={mode:'NHA',pack:qs,packName:nm,packId:'chal',cats:[],players:[mkPlayer('Bạn',false,0)],n:0,max:qs.length,bet:0,phase:'ask',used:new Set(),pot:0,q:null,chal:{from,name}};
- $('gname').textContent=nm;show('s-game');nextQ()}
+ $('gname').textContent=nm;show('s-game');vaoVan()}
 /* Làm xong thử thách: gửi số câu đúng vào tin nhắn cho người thách (cần đăng nhập cùng tài khoản Zoyume) */
 window.chalDone=async(c,ok,n)=>{const A=window.MXHAPI;if(!c.from||!A)return;
  if(!A.token()){toast('Đăng nhập Zoyume để gửi kết quả cho '+c.name);return}
@@ -2181,7 +2181,7 @@ function start(){const r=room;if(!r)return;const me=meIn(r);if(!me.q&&r.mine)ret
  const pack=r.ps.filter(p=>p.q).map(p=>[-1,p.q.c,p.q.a,p.q.s,p.q.r,'',order.indexOf(p)]);
  G={mode:'SANGTAO',pack,packName:'Sáng tạo · '+r.name,cats:[],players:ps,n:0,max:pack.length,bet:0,phase:'ask',used:new Set(),pot:0,q:null,host:order.indexOf(r.ps[r.host]),reward:r.reward,sref:r.mine?r.sref:''};
  rooms=rooms.filter(x=>x!==r);room=null;view=null;
- $('gname').textContent='Sáng tạo';show('s-game');nextQ()}
+ $('gname').textContent='Sáng tạo';show('s-game');vaoVan()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const a=b.dataset.e,i=b.dataset.i,f=b.dataset.f;
  if(a==='open')open();
  else if(a==='home'){view=null;render()}

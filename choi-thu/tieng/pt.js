@@ -1042,4 +1042,10 @@ NGU.dich({
   'That is all the latest for this topic.': 'Isso é tudo de novo neste tema.',
   'opens the news site': 'abre o site de notícias',
   'English': 'Inglês',
+  'Turn your phone upright to keep playing': 'Vire o celular na vertical para continuar jogando',
+  'Turn your phone upright to keep viewing': 'Vire o celular na vertical para continuar vendo',
+  'Turn your phone sideways': 'Vire o celular na horizontal',
+  'This game is played sideways. Tap to start now.': 'Este jogo é na horizontal. Toque para começar já.',
+  'Your screen is kept as it was.': 'Sua tela continua como estava.',
+  'Your screen is kept as it was. In online games the clock keeps running.': 'Sua tela continua como estava. Nas partidas online, o relógio continua correndo.'
 });
