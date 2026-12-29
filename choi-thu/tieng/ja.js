@@ -294,7 +294,7 @@ NGU.dich({
   'Break your dream into small steps you can do this week.': '夢を、今週できる小さな一歩に分けましょう。',
   'A small step this week, e.g. save 200k': '今週の小さな一歩（例：少し貯金する）',
   'Just for me': '自分のためだけに',
-  '🔒 Only you can see this. When you are logged in, your mind map, mood, gratitude and good deeds are kept in your account. The rest stays on this device.': '🔒 見えるのはあなただけです。ログイン中は、心の地図、気分、感謝、よい行いがアカウントに保存されます。それ以外はこの端末に残ります。',
+  '🔒 Only you can see this. Log in and everything here stays in your account, even if you change phones.': '🔒 見られるのはあなただけです。ログインすると、ここの内容はすべてアカウントに保存され、機種変更しても残ります。',
   'Dreams & small steps': '夢と小さな一歩',
   'Big dreams on top, broken down into small steps you can do tomorrow. At most 3 per level: few but meaningful.': '上に大きな夢、下に明日できる小さな一歩。各段は3つまで、少なくても大切なものを。',
   'End of the year. How far did you come?': '一年の終わり。どこまで来ましたか？',
@@ -504,7 +504,7 @@ NGU.dich({
   'Nothing recorded for this month.': 'この月の記録はありません。',
   'Currency': '通貨',
   'Changing currency does not convert past entries.': '通貨を変えても、以前の記録は換算されません。',
-  'Kept on this device for now. Log in to keep it when you change devices.': '今はこの端末に保存されています。ログインすると、端末を変えても残ります。',
+  'Log in to keep it when you change devices.': 'ログインすると、端末を変えても残ります。',
   'Track spending and see what is left this month. Your own entries never show up in the family book by themselves.': '支出を記録して、今月の残りを確認。あなたの記録が勝手に家族の帳簿に出ることはありません。',
   'Only your family group can see this': '見えるのは家族グループだけです',
   'Friend groups & group funds': '友だちグループと会費',
@@ -658,7 +658,7 @@ NGU.dich({
   'Within {n} km': '{n} km以内',
   'Log in to give or receive. It takes a minute.': 'ログインして、あげる・もらうを始めましょう。1分で終わります。',
   'My style': 'わたしのスタイル',
-  'Saved on this device. Log in so visitors can see it too.': 'この端末に保存しました。ログインすると、訪れた人にも見えます。',
+  'Log in so visitors can see it too.': 'ログインすると、訪れた人にも見えます。',
   'Cover': 'カバー',
   'Morning hills': '朝の丘',
   'Sea': '海',
@@ -1063,4 +1063,6 @@ NGU.dich({
   'Is this still available?': 'まだありますか？',
   'You have {n} Seeds': 'タネを{n}個持っています',
   'Your score on this device': 'この端末でのスコア',
+  '☁️ Your data is kept in your account, even if you change phones': '☁️ データはアカウントに保存され、機種変更しても残ります',
+  'Log in to keep your data when you change phones': 'ログインすると、機種変更してもデータが残ります'
 });

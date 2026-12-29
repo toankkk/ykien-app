@@ -294,7 +294,7 @@ NGU.dich({
   'Break your dream into small steps you can do this week.': '把夢想拆成這週能做的小步驟。',
   'A small step this week, e.g. save 200k': '這週的一小步，例如：存一點錢',
   'Just for me': '只為自己',
-  '🔒 Only you can see this. When you are logged in, your mind map, mood, gratitude and good deeds are kept in your account. The rest stays on this device.': '🔒 只有你看得到。登入後，你的心智地圖、心情、感恩和好事會存在帳號裡。其餘留在這台裝置上。',
+  '🔒 Only you can see this. Log in and everything here stays in your account, even if you change phones.': '🔒 只有你看得到。登入後，這裡的一切都會存在你的帳號，換手機也還在。',
   'Dreams & small steps': '夢想與小步',
   'Big dreams on top, broken down into small steps you can do tomorrow. At most 3 per level: few but meaningful.': '上面是大夢想，拆成明天能做的小步。每層最多 3 個：少，但有意義。',
   'End of the year. How far did you come?': '年末了。你走了多遠？',
@@ -504,7 +504,7 @@ NGU.dich({
   'Nothing recorded for this month.': '這個月沒有記錄。',
   'Currency': '貨幣',
   'Changing currency does not convert past entries.': '更改貨幣不會換算舊記錄。',
-  'Kept on this device for now. Log in to keep it when you change devices.': '目前存在這台裝置上。登入後，換裝置也能保留。',
+  'Log in to keep it when you change devices.': '登入後，換裝置也能保留。',
   'Track spending and see what is left this month. Your own entries never show up in the family book by themselves.': '記錄支出，看看這個月還剩多少。你的記錄絕不會自動出現在家庭帳本。',
   'Only your family group can see this': '只有你的家庭群組看得到',
   'Friend groups & group funds': '朋友群組與公費',
@@ -658,7 +658,7 @@ NGU.dich({
   'Within {n} km': '{n} km 以內',
   'Log in to give or receive. It takes a minute.': '登入來給予或接收。只要一分鐘。',
   'My style': '我的風格',
-  'Saved on this device. Log in so visitors can see it too.': '已存在這台裝置。登入後訪客也看得到。',
+  'Log in so visitors can see it too.': '登入後訪客也看得到。',
   'Cover': '封面',
   'Morning hills': '清晨山丘',
   'Sea': '大海',
@@ -1063,4 +1063,6 @@ NGU.dich({
   'Is this still available?': '這個還在嗎？',
   'You have {n} Seeds': '你有 {n} 顆種子',
   'Your score on this device': '你在這台裝置的分數',
+  '☁️ Your data is kept in your account, even if you change phones': '☁️ 你的資料存在帳號裡，換手機也還在',
+  'Log in to keep your data when you change phones': '登入後，換手機資料也還在'
 });

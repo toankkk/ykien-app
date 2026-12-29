@@ -288,7 +288,7 @@ NGU.dich({
   'Break your dream into small steps you can do this week.': 'Découpez votre rêve en petits pas à faire cette semaine.',
   'A small step this week, e.g. save 200k': 'Un petit pas cette semaine, ex. mettre un peu de côté',
   'Just for me': 'Juste pour moi',
-  '🔒 Only you can see this. When you are logged in, your mind map, mood, gratitude and good deeds are kept in your account. The rest stays on this device.': '🔒 Vous seul pouvez voir ceci. Une fois connecté, votre carte mentale, humeur, gratitude et bonnes actions sont gardées dans votre compte. Le reste reste sur cet appareil.',
+  '🔒 Only you can see this. Log in and everything here stays in your account, even if you change phones.': '🔒 Vous seul pouvez voir ceci. Connectez-vous et tout reste dans votre compte, même si vous changez de téléphone.',
   'Dreams & small steps': 'Rêves et petits pas',
   'Big dreams on top, broken down into small steps you can do tomorrow. At most 3 per level: few but meaningful.': 'Les grands rêves en haut, découpés en petits pas à faire demain. 3 au plus par niveau : peu, mais qui comptent.',
   'End of the year. How far did you come?': 'Fin d’année. Jusqu’où êtes-vous allé ?',
@@ -497,7 +497,7 @@ NGU.dich({
   'Nothing recorded for this month.': 'Rien de noté pour ce mois.',
   'Currency': 'Devise',
   'Changing currency does not convert past entries.': 'Changer de devise ne convertit pas les anciennes entrées.',
-  'Kept on this device for now. Log in to keep it when you change devices.': 'Gardé sur cet appareil pour l’instant. Connectez-vous pour le garder en changeant d’appareil.',
+  'Log in to keep it when you change devices.': 'Connectez-vous pour le garder en changeant d’appareil.',
   'Track spending and see what is left this month. Your own entries never show up in the family book by themselves.': 'Suivez vos dépenses et voyez ce qu’il reste ce mois-ci. Vos entrées n’apparaissent jamais d’elles-mêmes dans le livre familial.',
   'Only your family group can see this': 'Seul votre groupe familial voit ceci',
   'Friend groups & group funds': 'Groupes d’amis et cagnottes',
@@ -649,7 +649,7 @@ NGU.dich({
   'Within {n} km': 'À moins de {n} km',
   'Log in to give or receive. It takes a minute.': 'Connectez-vous pour donner ou recevoir. Cela prend une minute.',
   'My style': 'Mon style',
-  'Saved on this device. Log in so visitors can see it too.': 'Enregistré sur cet appareil. Connectez-vous pour que les visiteurs le voient aussi.',
+  'Log in so visitors can see it too.': 'Connectez-vous pour que les visiteurs le voient aussi.',
   'Cover': 'Couverture',
   'Morning hills': 'Collines du matin',
   'Sea': 'Mer',
@@ -1044,4 +1044,6 @@ NGU.dich({
   'Is this still available?': 'Est-ce toujours disponible ?',
   'You have {n} Seeds': 'Vous avez {n} Graines',
   'Your score on this device': 'Votre score sur cet appareil',
+  '☁️ Your data is kept in your account, even if you change phones': '☁️ Vos données restent dans votre compte, même si vous changez de téléphone',
+  'Log in to keep your data when you change phones': 'Connectez-vous pour garder vos données en changeant de téléphone'
 });

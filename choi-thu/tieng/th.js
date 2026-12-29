@@ -294,7 +294,7 @@ NGU.dich({
   'Break your dream into small steps you can do this week.': 'แบ่งความฝันเป็นก้าวเล็กๆ ที่ทำได้ในสัปดาห์นี้',
   'A small step this week, e.g. save 200k': 'ก้าวเล็กๆ สัปดาห์นี้ เช่น เก็บเงินสักหน่อย',
   'Just for me': 'เพื่อตัวเองเท่านั้น',
-  '🔒 Only you can see this. When you are logged in, your mind map, mood, gratitude and good deeds are kept in your account. The rest stays on this device.': '🔒 มีแค่คุณที่เห็น เมื่อเข้าสู่ระบบ แผนที่ความคิด อารมณ์ ความขอบคุณ และความดีของคุณจะเก็บไว้ในบัญชี ที่เหลืออยู่ในเครื่องนี้',
+  '🔒 Only you can see this. Log in and everything here stays in your account, even if you change phones.': '🔒 มีแค่คุณที่เห็นหน้านี้ เข้าสู่ระบบแล้วทุกอย่างที่นี่จะอยู่ในบัญชีของคุณ แม้เปลี่ยนโทรศัพท์',
   'Dreams & small steps': 'ความฝันและก้าวเล็กๆ',
   'Big dreams on top, broken down into small steps you can do tomorrow. At most 3 per level: few but meaningful.': 'ความฝันใหญ่อยู่ด้านบน แบ่งเป็นก้าวเล็กๆ ที่ทำได้พรุ่งนี้ ชั้นละไม่เกิน 3: น้อยแต่มีความหมาย',
   'End of the year. How far did you come?': 'สิ้นปีแล้ว คุณมาไกลแค่ไหน',
@@ -504,7 +504,7 @@ NGU.dich({
   'Nothing recorded for this month.': 'เดือนนี้ไม่มีบันทึก',
   'Currency': 'สกุลเงิน',
   'Changing currency does not convert past entries.': 'การเปลี่ยนสกุลเงินไม่แปลงรายการเก่า',
-  'Kept on this device for now. Log in to keep it when you change devices.': 'ตอนนี้เก็บไว้ในเครื่องนี้ เข้าสู่ระบบเพื่อเก็บไว้เมื่อเปลี่ยนเครื่อง',
+  'Log in to keep it when you change devices.': 'เข้าสู่ระบบเพื่อเก็บไว้เมื่อเปลี่ยนเครื่อง',
   'Track spending and see what is left this month. Your own entries never show up in the family book by themselves.': 'จดรายจ่ายและดูว่าเดือนนี้เหลือเท่าไร รายการของคุณจะไม่ไปโผล่ในสมุดครอบครัวเอง',
   'Only your family group can see this': 'มีแค่กลุ่มครอบครัวของคุณที่เห็น',
   'Friend groups & group funds': 'กลุ่มเพื่อนและเงินกองกลาง',
@@ -658,7 +658,7 @@ NGU.dich({
   'Within {n} km': 'ภายใน {n} กม.',
   'Log in to give or receive. It takes a minute.': 'เข้าสู่ระบบเพื่อให้หรือรับ ใช้เวลาแค่นาทีเดียว',
   'My style': 'สไตล์ของฉัน',
-  'Saved on this device. Log in so visitors can see it too.': 'บันทึกในเครื่องนี้แล้ว เข้าสู่ระบบเพื่อให้ผู้มาเยี่ยมเห็นด้วย',
+  'Log in so visitors can see it too.': 'เข้าสู่ระบบเพื่อให้ผู้มาเยี่ยมเห็นด้วย',
   'Cover': 'ภาพปก',
   'Morning hills': 'เนินเขายามเช้า',
   'Sea': 'ทะเล',
@@ -1063,4 +1063,6 @@ NGU.dich({
   'Is this still available?': 'ของนี้ยังมีอยู่ไหม',
   'You have {n} Seeds': 'คุณมี {n} เมล็ด',
   'Your score on this device': 'คะแนนของคุณในเครื่องนี้',
+  '☁️ Your data is kept in your account, even if you change phones': '☁️ ข้อมูลของคุณอยู่ในบัญชี แม้เปลี่ยนโทรศัพท์',
+  'Log in to keep your data when you change phones': 'เข้าสู่ระบบเพื่อให้ข้อมูลยังอยู่เมื่อเปลี่ยนโทรศัพท์'
 });

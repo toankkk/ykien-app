@@ -418,7 +418,7 @@ sh_t:'Gửi cho hội bạn thân',sh_s:'Bạn bè mở link và bình chọn ng
 gu_banner:'Đây là trang bạn bè thấy khi mở link: chạy trên web, không cần cài app.',gu_from:'{x} nhờ bạn góp ý',gu_thanks:'Cảm ơn bạn đã bình chọn!',gu_cta:'Tải Zoyume để xem kết quả và nhận điểm thưởng',gu_store:'App Store',gu_play:'Google Play',to_rewards:'Đổi quà',pr_t:'AI dự đoán trước khi hỏi',pr_s:'Miễn phí, có ngay trong vài giây. Người thật sẽ xác nhận sau khi bạn đăng.',pr_btn:'Xem dự đoán của AI',pr_again:'Dự đoán lại',pr_conf:'Độ tin cậy {n}%',pr_base:'Dựa trên {n} câu trả lời tương tự của nhóm {x}',pr_mock:'Mô hình dự đoán bản mô phỏng. Bản thật sẽ học từ dữ liệu trả lời của app.',pr_need:'Hãy nhập câu hỏi và lựa chọn trước.',pr_vs:'AI dự đoán so với kết quả thật',pr_acc:'AI dự đoán đúng {n}%',pr_mark:'Vạch đen = AI dự đoán',pr_ai:'AI {n}%',
 filtered:'Đã loại {n} câu trả lời có điểm tin cậy thấp',weighted:'Kết quả đã tính theo điểm tin cậy của người trả lời',
 tr_t:'Điểm tin cậy',tr_s:'Trả lời cẩn thận và trung thực để tăng điểm. Điểm càng cao, mỗi khảo sát càng nhận nhiều điểm thưởng.',tr_lv_low:'Bị hạn chế',tr_lv_new:'Mới',tr_lv_silver:'Bạc',tr_lv_gold:'Vàng',tr_lv_dia:'Kim cương',tr_mult:'Hệ số điểm ×{n}',tr_pass:'Câu kiểm tra đúng',tr_fail:'Câu kiểm tra sai',tr_fast:'Trả lời quá nhanh',tr_agree:'Khớp với số đông',tr_up:'Điểm tin cậy {d} → {n}',tr_tooFast:'Bạn trả lời hơi nhanh. Hãy đọc kỹ để giữ điểm tin cậy.',
-welcome:'Quà chào mừng',h_survey:'Trả lời: {x}',h_vote:'Bình chọn hỏi gấp',h_redeem:'Đổi quà: {x}',demo:'Bản thử nghiệm · dữ liệu lưu trên máy bạn',saveFail:'Trình duyệt này không lưu được dữ liệu.'},
+welcome:'Quà chào mừng',h_survey:'Trả lời: {x}',h_vote:'Bình chọn hỏi gấp',h_redeem:'Đổi quà: {x}',demo:'Bản thử nghiệm',saveFail:'Trình duyệt này không lưu được dữ liệu.'},
 en:{nav_home:'Surveys',nav_quick:'Ask now',nav_create:'Create',nav_rewards:'Rewards',nav_me:'Me',pts:'pts',
 hero_t:'Answer surveys, earn points, get rewards',hero_s:'Every honest answer helps a brand, a small shop or a friend make a better call.',
 tools:'Extras',tool_quick:'Outfit check',tool_quick_s:'AI + real people',tool_picker:'Random picker',tool_picker_s:'Spin with friends',tool_rent:'Rent',tool_rent_s:'Dresses, suits, cameras…',
@@ -481,7 +481,7 @@ sh_t:'Send to your close friends',sh_s:'Friends open the link and vote on the we
 gu_banner:'This is what friends see when they open the link: on the web, no app needed.',gu_from:'{x} wants your opinion',gu_thanks:'Thanks for voting!',gu_cta:'Get Zoyume to see the results and earn points',gu_store:'App Store',gu_play:'Google Play',to_rewards:'Rewards',pr_t:'AI prediction before you ask',pr_s:'Free and instant. Real people confirm it after you publish.',pr_btn:'See AI prediction',pr_again:'Predict again',pr_conf:'Confidence {n}%',pr_base:'Based on {n} similar answers from {x}',pr_mock:'Simulated prediction model. The real one learns from the app\'s own answers.',pr_need:'Enter the questions and options first.',pr_vs:'AI prediction vs real results',pr_acc:'AI was {n}% accurate',pr_mark:'Black tick = AI prediction',pr_ai:'AI {n}%',
 filtered:'{n} low-trust responses removed',weighted:'Results are weighted by respondent trust score',
 tr_t:'Trust score',tr_s:'Answer carefully and honestly to raise it. A higher score earns more points per survey.',tr_lv_low:'Restricted',tr_lv_new:'New',tr_lv_silver:'Silver',tr_lv_gold:'Gold',tr_lv_dia:'Diamond',tr_mult:'Points ×{n}',tr_pass:'Check questions passed',tr_fail:'Check questions failed',tr_fast:'Answered too fast',tr_agree:'Agreed with majority',tr_up:'Trust score {d} → {n}',tr_tooFast:'That was very fast. Read carefully to keep your trust score.',
-welcome:'Welcome bonus',h_survey:'Answered: {x}',h_vote:'Quick-ask vote',h_redeem:'Redeemed: {x}',demo:'Prototype · data stays on your device',saveFail:'This browser cannot save data.'}
+welcome:'Welcome bonus',h_survey:'Answered: {x}',h_vote:'Quick-ask vote',h_redeem:'Redeemed: {x}',demo:'Test version',saveFail:'This browser cannot save data.'}
 };
 
 let S,view='home',arg=null;
@@ -2014,11 +2014,13 @@ let cRT=0;function cRefresh(){clearTimeout(cRT);cRT=setTimeout(()=>{save();
 /* Ảnh bình chọn của người khác chỉ giữ trong bộ nhớ, không lưu vào máy (localStorage chỉ ~5 MB) */
 {const _s=save;save=function(){if(!S||!S.polls)return _s();const all=S.polls;S.polls=all.filter(p=>!(p.cl&&p.owner!=='me'));try{_s()}finally{S.polls=all}}}
 
-Object.assign(I18N.vi,{cl_on:'☁️ Đã đăng nhập: dữ liệu nhóm Gia đình lưu trên máy chủ, các mục khác lưu trên máy này',cl_off:'📱 Chỉ lưu trên máy này (chưa nối máy chủ)',cl_wait:'⏳ Đang nối máy chủ…',cl_err:'⚠️ Không nối được máy chủ, đang lưu trên máy',
+Object.assign(I18N.vi,{cl_on:'☁️ Dữ liệu của bạn lưu trong tài khoản, đổi máy vẫn còn',cl_off:'Đăng nhập để đổi máy vẫn còn dữ liệu',cl_wait:'⏳ Đang nối máy chủ…',cl_err:'⚠️ Chưa nối được máy chủ, app sẽ tự thử lại',
 cl_auto:'✓ Bài đã tự gửi tới {x}. Không cần gửi lại qua Zalo.',cl_note_ok:'Đã gửi lời nhắn cho {x}',cl_new_sub:'📥 {x} vừa nộp bài',cl_join:'Đã vào nhóm {x}',cl_nogroup:'Không tìm thấy nhóm này'});
-Object.assign(I18N.en,{cl_on:'☁️ Signed in: Family group data is on the server, other items stay on this device',cl_off:'📱 Saved on this device only (no server yet)',cl_wait:'⏳ Connecting to server…',cl_err:'⚠️ Could not reach the server, saving on this device',
+Object.assign(I18N.en,{cl_on:'☁️ Your data is kept in your account, even if you change phones',cl_off:'Log in to keep your data when you change phones',cl_wait:'⏳ Connecting to server…',cl_err:'⚠️ Could not reach the server, the app will try again',
 cl_auto:'✓ Sent to {x} automatically. No need to resend via chat.',cl_note_ok:'Note sent to {x}',cl_new_sub:'📥 {x} just submitted',cl_join:'Joined {x}',cl_nogroup:'Group not found'});
-const cloudPill=()=>`<p class="pill ${CLOUD.on?'g':''}" style="display:inline-block;margin:0 0 8px">${t(CLOUD.on?'cl_on':CLOUD.st==='wait'?'cl_wait':CLOUD.st==='err'?'cl_err':'cl_off')}</p>`;
+/* Đã đăng nhập thì mọi mục theo tài khoản (luu.js), nên không báo "lưu trên máy này" nữa */
+const TKON=()=>!!(window.MXHAPI&&MXHAPI.token());
+const cloudPill=()=>`<p class="pill ${TKON()?'g':''}" style="display:inline-block;margin:0 0 8px">${t(TKON()?'cl_on':CLOUD.st==='wait'?'cl_wait':CLOUD.st==='err'?'cl_err':'cl_off')}</p>`;
 {const _r=V.res;V.res=()=>{const s=S.surveys.find(x=>x.id===arg);if(s)svWatch(s);return _r()}}
 {const _m=V.me;V.me=()=>_m().replace('</h1>','</h1>'+cloudPill())}
 
@@ -2139,7 +2141,7 @@ fm_mem:'👨‍👩‍👧 Người trong nhà',fm_role_p:'bố mẹ',fm_role_k:
 fm_set:'⚙️ Cài đặt',fm_pph:'Số điện thoại của bố mẹ (để gọi nhanh)',fm_myph:'Số điện thoại của bạn (tùy chọn)',fm_extra:'Anh chị em chưa dùng app (mỗi dòng một tên, vẫn có lượt gọi)',fm_save:'Lưu cài đặt',fm_saved:'Đã lưu, cả nhà đều thấy',fm_rm:'Xóa',fm_med_add:'+ Thêm thuốc',
 fm_med_n:'Tên thuốc',fm_med_n_ph:'VD: Thuốc huyết áp',fm_med_t:'Giờ uống',fm_med_w:'Của ai (tùy chọn)',fm_med_w_ph:'VD: Bố',fm_med_ok:'Thêm',fm_med_need:'Nhập tên thuốc nhé',
 fm_notif:'🔔 Bật thông báo trên máy này',fm_notif_on:'🔔 Đã bật thông báo',fm_notif_no:'Máy này chưa cho phép thông báo. Vào Cài đặt của trình duyệt để bật.',
-fm_note:'Lưu ý: hiện app chỉ báo khi đang mở. Muốn báo cả khi tắt app (như tin nhắn Zalo) cần thêm máy chủ gửi thông báo, sẽ làm ở bước sau.',fm_local:'📱 Đang lưu trên máy này. Khi nối máy chủ, cả nhà sẽ thấy cùng lúc trên máy của mình.',fm_sync:'☁️ Cả nhà đang thấy cùng dữ liệu',
+fm_note:'Lưu ý: hiện app chỉ báo khi đang mở. Muốn báo cả khi tắt app (như tin nhắn Zalo) cần thêm máy chủ gửi thông báo, sẽ làm ở bước sau.',fm_local:'Đăng nhập để đổi máy vẫn còn.',fm_sync:'☁️ Cả nhà đang thấy cùng dữ liệu',
 fm_inv_title:'Mời cả nhà vào “{x}”',fm_inv_par:'👵 Mời bố mẹ',fm_inv_par_s:'Gửi vào Zalo của bố mẹ. Bố mẹ bấm link, chọn “Bố” hoặc “Mẹ” là xong.',fm_inv_kid:'👨‍👩‍👧 Mời anh chị em',fm_inv_kid_s:'Cùng theo dõi bố mẹ và chia lịch gọi điện.',
 fm_msg_p:'{x} ơi, con cài giúp bố mẹ “Nhà mình bình an”. Bố mẹ bấm vào link này, chọn Bố hoặc Mẹ. Mỗi sáng chỉ cần bấm nút xanh “Bố mẹ khỏe” là các con yên tâm ạ: {u}',fm_msg_k:'Mình vừa lập “{x}” để anh chị em cùng theo dõi bố mẹ mỗi ngày, nhắc bố mẹ uống thuốc và chia lịch gọi điện. Vào đây nhé: {u}',
 fm_inv_local:'Chưa nối máy chủ nên người nhận chỉ xem được cài đặt, chưa thấy dữ liệu của nhau.',fm_copy:'Chép link',fm_copied:'Đã chép link',fm_inv_tip:'Mẹo: trên điện thoại của bố mẹ, bấm Chia sẻ → “Thêm vào MH chính” để lần sau bố mẹ mở nhanh như app.',
@@ -2162,7 +2164,7 @@ fm_mem:'👨‍👩‍👧 Family members',fm_role_p:'parent',fm_role_k:'child',
 fm_set:'⚙️ Settings',fm_pph:'Parents’ phone number (quick call)',fm_myph:'Your phone number (optional)',fm_extra:'Siblings not on the app yet (one per line, they still get turns)',fm_save:'Save settings',fm_saved:'Saved for the whole family',fm_rm:'Remove',fm_med_add:'+ Add medicine',
 fm_med_n:'Medicine',fm_med_n_ph:'e.g. Blood pressure pill',fm_med_t:'Time',fm_med_w:'For whom (optional)',fm_med_w_ph:'e.g. Dad',fm_med_ok:'Add',fm_med_need:'Enter the medicine name',
 fm_notif:'🔔 Turn on notifications here',fm_notif_on:'🔔 Notifications on',fm_notif_no:'This device has not allowed notifications. Turn them on in browser settings.',
-fm_note:'Note: alerts only show while the app is open. Alerts with the app closed need a push server, coming in a later step.',fm_local:'📱 Saved on this device. Once a server is connected, the whole family sees the same data on their phones.',fm_sync:'☁️ The whole family sees the same data',
+fm_note:'Note: alerts only show while the app is open. Alerts with the app closed need a push server, coming in a later step.',fm_local:'Log in to keep it when you change devices.',fm_sync:'☁️ The whole family sees the same data',
 fm_inv_title:'Invite family to “{x}”',fm_inv_par:'👵 Invite parents',fm_inv_par_s:'Send to their Zalo. They tap the link and pick “Dad” or “Mum”.',fm_inv_kid:'👨‍👩‍👧 Invite siblings',fm_inv_kid_s:'Check on parents together and share the call rota.',
 fm_msg_p:'{x}, I set up “Family safe” for you. Tap this link and pick Dad or Mum. Each morning just tap the green “We are fine” button so we know you are well: {u}',fm_msg_k:'I set up “{x}” so we can check on our parents every day, remind them about medicine and share who calls when. Join here: {u}',
 fm_inv_local:'No server yet, so people who join see the settings but not each other’s updates.',fm_copy:'Copy link',fm_copied:'Link copied',fm_inv_tip:'Tip: on the parents’ phone, tap Share → “Add to Home Screen” so it opens like an app next time.',
@@ -2261,7 +2263,7 @@ V.famc=()=>{const F=FM();if(!F.fid)return V.famstart();const d=fDay(),now=fHM(),
  const np=window.Notification?Notification.permission:'na';
  /* Nhà chưa có bố mẹ thì không báo "Bố mẹ chưa báo", chỉ mời (người dùng chốt 29/12/2026, MH-33) */
  const hasP=famPar(),care=hasP||F.meds.length||F.pph||Object.keys(F.rota).length;
- return `<h1>🏡 ${esc(F.name||t('fm_home_def'))}</h1><p class="pill ${F.cl===2?'g':''}" style="display:inline-block;margin:0 0 4px;white-space:normal">${t(F.cl===2?'fm_sync':'fm_local')}</p>
+ return `<h1>🏡 ${esc(F.name||t('fm_home_def'))}</h1>${F.cl!==2&&TKON()?'':`<p class="pill ${F.cl===2?'g':''}" style="display:inline-block;margin:0 0 4px;white-space:normal">${t(F.cl===2?'fm_sync':'fm_local')}</p>`}
  ${hasP?'':F.cl===2&&!F.members.length?'':`<div class="fmst fmask"><h2>👵 ${t('fm_nop')}</h2><p>${t('fm_nop_s')}</p><div class="row"><button class="btn" data-finv>${t('fm_nop_b')}</button><button class="btn sec" data-fiam>${t('fm_nop_me')}</button></div></div>`}
  ${hasP?`<div class="fmst ${st==='miss'?'late':st}"><h2>${esc(head)}</h2>${sub?`<p>${esc(sub)}</p>`:''}${callBtns}</div>
  <div class="box"><b>${t('fm_week')}</b><div style="margin-top:8px">${wk}</div></div>`:''}
@@ -2939,7 +2941,7 @@ cn_g1:'Đời 1 · gốc',cn_gx:'Đời {g} · {r}',cn_r:['','con','cháu','ch�
 cn_add_sp:'+ Vợ / chồng',cn_add_sp2:'+',cn_add_ch:'+ Thêm con',cn_add_up:'⬆️ Thêm đời trên (Kỵ)',cn_fold:'Thu gọn',cn_unfold:'Mở {n} người',
 cn_t_chat:'Nhóm chat họ',cn_t_chat_s:'Hỏi han, báo tin',cn_t_cal:'Giỗ & sinh nhật',cn_t_cal_s:'Âm lịch, nhắc cả họ',cn_t_xh:'Gọi sao cho đúng',cn_t_xh_s:'Tính xưng hô 2 người',
 cn_t_tet:'Tết này gặp ai',cn_t_tet_s:'Nhớ mặt, nhớ cách gọi',cn_t_inv:'Mời vào họ',cn_t_inv_s:'Gửi link qua Zalo',cn_t_img:'Ảnh sơ đồ',cn_t_img_s:'Chỉ gửi trong họ',
-cn_other:'+ Thêm họ khác',cn_local:'📱 Đang lưu trên máy này. Khi nối máy chủ, cả họ cùng xem và cùng sửa.',cn_sync:'☁️ Cả họ đang xem cùng một sơ đồ',
+cn_other:'+ Thêm họ khác',cn_local:'Đăng nhập để đổi máy vẫn còn.',cn_sync:'☁️ Cả họ đang xem cùng một sơ đồ',
 cn_f_add_ch:'Thêm con của {x}',cn_f_add_sp:'Thêm vợ / chồng của {x}',cn_f_add_up:'Thêm bố / mẹ của {x} (đời trên)',cn_f_edit:'Sửa thông tin',cn_f_n:'Họ và tên',cn_f_n_ph:'VD: Nguyễn Văn An',
 cn_m:'Nam',cn_f:'Nữ',cn_o:'Con thứ mấy (để tính vai vế)',cn_o1:'Con cả',cn_ox:'Thứ {n}',cn_mo:'Con của bà / ông nào',cn_wo:'Vợ / chồng thứ',cn_by:'Năm sinh',cn_bd:'Ngày sinh (để nhắc sinh nhật, tùy chọn)',
 cn_dead:'Đã mất',cn_gio:'Ngày giỗ (âm lịch)',cn_day:'Ngày',cn_month:'Tháng',cn_dy:'Năm mất',cn_ph:'Số điện thoại',cn_addr:'Đang sống ở',cn_addr_ph:'VD: Quế Võ, Bắc Ninh',
@@ -2975,7 +2977,7 @@ cn_g1:'Gen 1 · root',cn_gx:'Gen {g} · {r}',cn_r:['','children','grandchildren'
 cn_add_sp:'+ Spouse',cn_add_sp2:'+',cn_add_ch:'+ Add child',cn_add_up:'⬆️ Add generation above',cn_fold:'Collapse',cn_unfold:'Show {n} people',
 cn_t_chat:'Clan chat',cn_t_chat_s:'News & greetings',cn_t_cal:'Memorials & birthdays',cn_t_cal_s:'Lunar, remind everyone',cn_t_xh:'What to call',cn_t_xh_s:'Kinship between two',
 cn_t_tet:'Who at Tết',cn_t_tet_s:'Faces, names, titles',cn_t_inv:'Invite',cn_t_inv_s:'Send a link',cn_t_img:'Tree image',cn_t_img_s:'Family only',
-cn_other:'+ Another tree',cn_local:'📱 Saved on this device. Once a server is connected, the whole clan sees and edits it together.',cn_sync:'☁️ The whole clan sees the same tree',
+cn_other:'+ Another tree',cn_local:'Log in to keep it when you change devices.',cn_sync:'☁️ The whole clan sees the same tree',
 cn_f_add_ch:'Add a child of {x}',cn_f_add_sp:'Add a spouse of {x}',cn_f_add_up:'Add a parent of {x} (generation above)',cn_f_edit:'Edit details',cn_f_n:'Full name',cn_f_n_ph:'e.g. Nguyen Van An',
 cn_m:'Male',cn_f:'Female',cn_o:'Birth order (for seniority)',cn_o1:'Eldest',cn_ox:'No. {n}',cn_mo:'Child of which spouse',cn_wo:'Spouse no.',cn_by:'Birth year',cn_bd:'Birthday (for reminders, optional)',
 cn_dead:'Passed away',cn_gio:'Memorial day (lunar)',cn_day:'Day',cn_month:'Month',cn_dy:'Year of death',cn_ph:'Phone',cn_addr:'Lives in',cn_addr_ph:'e.g. Que Vo, Bac Ninh',
@@ -3193,7 +3195,7 @@ V.clan=()=>{const s=CLS(),c=CL();if(!c)return V.clanstart();const me=clP(c,c.myP
  ${clUi.tab==='list'?clList(c,me):`<div class="cltool"><button class="${clUi.arrow&&!ed?'on':''}" data-clarrow>${t('cn_arrow')}</button><button class="${ed?'on':''}" data-cledit>${ed?t('cn_edit_on'):t('cn_edit')}</button>${me?`<button data-clwhere>${t('cn_where')}</button>`:''}<span style="flex:1"></span><button data-clz="-">−</button><button data-clz="1">${t('cn_fit')}</button><button data-clz="+">+</button></div>
  ${ed&&clRoots(c)[0]?`<button class="cladd" style="width:100%;margin-bottom:6px" data-cladd="up:${clRoots(c)[0].id}">${t('cn_add_up')}</button>`:''}
  <p class="note" style="margin:2px 0 6px">${clArPick?t('cn_arrow_pick',{x:esc((clP(c,clArPick)||{}).n||'')}):t(clUi.arrow&&!ed?'cn_arrow_s':'cn_arrow_s2')}</p><div class="clwrap arrow" id="clwrap"><div class="cltree" style="zoom:${clUi.z}"><ul>${clRoots(c).map(r=>clUnit(c,r,1,me,path,ed)).join('')}</ul></div></div>`}
- <p class="note">${c.demo?'':t(c.cl===2?'cn_sync':'cn_local')}</p>
+ <p class="note">${c.demo||c.cl!==2&&TKON()?'':t(c.cl===2?'cn_sync':'cn_local')}</p>
  <button class="lnk" style="margin-top:16px;color:var(--ret)" data-clleave>${clLeave?t('cn_leave_q'):t('cn_leave')}</button>`};
 function clList(c,me){const q=fold(clLQ.trim());const fams=c.ps.filter(p=>!p.sp&&(clKids(c,p).length||clSps(c,p).length)).sort((a,b)=>clGen(c,a)-clGen(c,b)||clSenCmp(c,a,b));
  const hit=p=>!q||[p].concat(clSps(c,p),clKids(c,p)).some(x=>fold(x.n).includes(q));
@@ -3585,7 +3587,7 @@ jr_soft:'Câu này có thể làm người đọc buồn ({x}). Bạn thử vi�
 jr_ok:'Đã đăng. Cảm ơn bạn đã lan tỏa yêu thương 💖',jr_more:'⋯',jr_hide:'🙈 Ẩn bài này với tôi',jr_rep:'🚩 Báo cáo lời không hay',jr_del:'🗑️ Xóa bài của tôi',jr_del_q:'Bấm lần nữa để xóa',
 jr_hidden_ok:'Đã ẩn với bạn',jr_rep_ok:'Đã báo cáo. Đủ {n} lượt báo cáo bài sẽ tự ẩn với mọi người.',jr_rep_mine:'⚠️ Bài này đang bị ẩn vì có người báo cáo. Bạn có thể xóa hoặc viết lại.',
 jr_unhide:'Hiện lại các bài đã ẩn ({n})',jr_rule:'🛡️ Lời thô tục, xúc phạm bị chặn tự động. Thấy lời không hay, bấm ⋯ để ẩn hoặc báo cáo.',jr_ai_on:'AI xem lại từng lời trước khi đăng.',jr_ai_off:'Đang lọc bằng từ khóa trên máy. Bật AI xem lại: xem JR_AI_URL.',
-jr_local:'📱 Lưu trên máy này. Khi nối máy chủ, cả nhóm cùng đọc.',jr_open:'💌 Lời yêu thương của cả nhà',jr_open_s:'Các con, các cháu gửi bố mẹ',
+jr_local:'Đăng nhập để đổi máy vẫn còn.',jr_open:'💌 Lời yêu thương của cả nhà',jr_open_s:'Các con, các cháu gửi bố mẹ',
 pf:'Hồ sơ của tôi',pf_btn:'🪪 Hồ sơ của tôi',pf_btn_s:'Sinh nhật, sở thích, sở trường, ước mơ. Bạn chọn ai được xem.',
 pf_bd:'Sinh nhật',pf_so:'Sở thích',pf_st:'Sở trường',pf_sd:'Sở đoản',pf_mo:'Ước mơ',pf_bd_i:'🎂',pf_so_i:'🌿',pf_st_i:'⭐',pf_sd_i:'🌱',pf_mo_i:'✨',
 pf_so_ph:'VD: đá bóng, trồng cây, nghe Trịnh',pf_st_ph:'VD: nấu ăn ngon, sửa đồ điện',pf_sd_ph:'VD: hay quên, nói hơi thẳng (chỉ ghi nếu bạn muốn)',pf_mo_ph:'VD: đưa bố mẹ đi Nhật, mở quán cà phê nhỏ',
@@ -3610,7 +3612,7 @@ jr_soft:'This might make the reader sad ({x}). Try saying it in a more loving wa
 jr_ok:'Posted. Thanks for spreading love 💖',jr_more:'⋯',jr_hide:'🙈 Hide this for me',jr_rep:'🚩 Report unkind words',jr_del:'🗑️ Delete my post',jr_del_q:'Tap again to delete',
 jr_hidden_ok:'Hidden for you',jr_rep_ok:'Reported. After {n} reports the post is hidden for everyone.',jr_rep_mine:'⚠️ This post is hidden because someone reported it. You can delete or rewrite it.',
 jr_unhide:'Show hidden posts again ({n})',jr_rule:'🛡️ Rude or insulting words are blocked automatically. See something unkind? Tap ⋯ to hide or report.',jr_ai_on:'AI reviews each note before posting.',jr_ai_off:'Filtering with keywords on this device. To turn on AI review see JR_AI_URL.',
-jr_local:'📱 Saved on this device. Once a server is connected, the whole group reads it.',jr_open:'💌 Loving words from the family',jr_open_s:'From your children and grandchildren',
+jr_local:'Log in to keep it when you change devices.',jr_open:'💌 Loving words from the family',jr_open_s:'From your children and grandchildren',
 pf:'My profile',pf_btn:'🪪 My profile',pf_btn_s:'Birthday, interests, strengths, dreams. You choose who sees what.',
 pf_bd:'Birthday',pf_so:'Interests',pf_st:'Strengths',pf_sd:'Weak spots',pf_mo:'Dreams',pf_bd_i:'🎂',pf_so_i:'🌿',pf_st_i:'⭐',pf_sd_i:'🌱',pf_mo_i:'✨',
 pf_so_ph:'e.g. football, gardening, old songs',pf_st_ph:'e.g. great cook, fixes anything',pf_sd_ph:'e.g. forgetful, a bit blunt (only if you want)',pf_mo_ph:'e.g. take my parents to Japan, open a small café',
@@ -3850,7 +3852,7 @@ V.jr=()=>{const cx=jrCtx(arg);if(!cx&&String(arg||'f')[0]!=='c')return `<h1 clas
  <div class="jrcats">${['me'].concat(JRC).map(k=>`<button class="${cat===k?'on':''}" data-jrcat="${k}">${t('jr_c_'+k)}<small>${cnt(k)}</small></button>`).join('')}</div>
  ${list.length?list.map(card).join(''):`<p class="mut">${t(cat==='me'?'jr_none_me':'jr_none')}</p>`}
  ${hid?`<button class="lnk" style="font-size:13px" data-jrunhide>${t('jr_unhide',{n:hid})}</button>`:''}
- <p class="note">${t('jr_rule')} ${t(JR_AI_URL||sampleP?'jr_ai_on':'jr_ai_off')}</p>${cx.cloud?'':`<p class="note">${t('jr_local')}</p>`}`};
+ <p class="note">${t('jr_rule')} ${t(JR_AI_URL||sampleP?'jr_ai_on':'jr_ai_off')}</p>${cx.cloud||TKON()?'':`<p class="note">${t('jr_local')}</p>`}`};
 /* ---- PU-41 Viết ---- */
 let jw=null,jrDelQ=null;
 function jrWrite(){if(jrCtx('f'))return jwOpen('f');famHome().then(ok=>{if(ok){render();jwOpen('f')}},er=>toast(er.message))}
@@ -4073,7 +4075,7 @@ co_new:'Lập nhóm đồng nghiệp',co_name:'Tên nhóm',co_name_ph:'VD: Phòn
 co_other:'+ Nhóm khác',co_mem:'{n} người',co_inv:'📨 Mời đồng nghiệp',co_inv_msg:'Vào nhóm “{x}” trên Zoyume để cùng chọn món trưa, góp quỹ sinh nhật, đổi ca và gửi lời cảm ơn nhau: {u}',
 co_t_lunch:'Trưa nay ăn gì',co_t_lunch_s:'Bình chọn, chọn giúp',co_t_fund:'Góp quà sinh nhật',co_t_fund_s:'Ai đã góp, còn thiếu ai',co_t_swap:'Đổi ca / nghỉ phép',co_t_swap_s:'Nhờ người đổi giúp',
 co_t_kudo:'Lời cảm ơn',co_t_kudo_s:'Ghi nhận nhau theo mục',co_t_card:'Thiệp chung',co_t_card_s:'Chia tay, sinh nhật, chào mừng',
-co_bd_t:'🎂 Sinh nhật sắp tới',co_bd_row:'{x} · {w}',co_bd_fund:'Lập quỹ',co_leave:'Rời nhóm này trên máy này',co_leave_q:'Bấm lần nữa để rời',co_local:'📱 Lưu trên máy này. Khi nối máy chủ, cả nhóm thấy cùng lúc.',co_sync:'☁️ Cả nhóm thấy cùng lúc',
+co_bd_t:'🎂 Sinh nhật sắp tới',co_bd_row:'{x} · {w}',co_bd_fund:'Lập quỹ',co_leave:'Rời nhóm này trên máy này',co_leave_q:'Bấm lần nữa để rời',co_local:'Đăng nhập để đổi máy vẫn còn.',co_sync:'☁️ Cả nhóm thấy cùng lúc',
 co_l_new:'+ Hỏi trưa nay ăn gì',co_l_q:'Trưa nay ăn gì?',co_l_opts:['Cơm văn phòng','Bún chả','Phở','Bánh mì','Lẩu','Đồ chay','Gọi đồ về'],co_l_pick:'Chọn món (chạm để chọn, tối đa 6)',co_l_add:'Thêm món khác…',
 co_l_none:'Hôm nay chưa ai hỏi. Bấm để hỏi cả nhóm.',co_l_rand:'🎲 Chọn giúp',co_l_res:'Chốt: {x}',co_l_votes:'{n} phiếu',co_l_old:'Hôm trước',
 co_f_new:'+ Lập quỹ',co_f_n:'Tên quỹ',co_f_n_ph:'VD: Sinh nhật chị Lan',co_f_for:'Dành cho',co_f_amt:'Mỗi người góp',co_f_dl:'Hạn góp',co_f_paid:'{a}/{b} người đã góp · {x}',co_f_tap:'Chạm tên để đánh dấu đã góp / chưa góp.',co_f_none:'Chưa có quỹ nào.',co_f_bd:'Sinh nhật {x}',
@@ -4090,7 +4092,7 @@ co_new:'Create a colleagues group',co_name:'Group name',co_name_ph:'e.g. Account
 co_other:'+ Another group',co_mem:'{n} people',co_inv:'📨 Invite colleagues',co_inv_msg:'Join “{x}” on Zoyume to pick lunch together, chip in for birthdays, swap shifts and thank each other: {u}',
 co_t_lunch:'What’s for lunch',co_t_lunch_s:'Vote, or let it pick',co_t_fund:'Chip in for birthdays',co_t_fund_s:'Who chipped in',co_t_swap:'Shift swap / leave',co_t_swap_s:'Ask someone to cover',
 co_t_kudo:'Thank-yous',co_t_kudo_s:'Recognise each other',co_t_card:'Group card',co_t_card_s:'Farewell, birthday, welcome',
-co_bd_t:'🎂 Upcoming birthdays',co_bd_row:'{x} · {w}',co_bd_fund:'Start fund',co_leave:'Leave this group on this device',co_leave_q:'Tap again to leave',co_local:'📱 Saved on this device. Once a server is connected, the whole group sees it live.',co_sync:'☁️ The whole group sees it live',
+co_bd_t:'🎂 Upcoming birthdays',co_bd_row:'{x} · {w}',co_bd_fund:'Start fund',co_leave:'Leave this group on this device',co_leave_q:'Tap again to leave',co_local:'Log in to keep it when you change devices.',co_sync:'☁️ The whole group sees it live',
 co_l_new:'+ Ask what’s for lunch',co_l_q:'What’s for lunch today?',co_l_opts:['Office rice','Noodles','Pho','Sandwiches','Hotpot','Vegetarian','Order in'],co_l_pick:'Pick options (tap, up to 6)',co_l_add:'Add another…',
 co_l_none:'Nobody asked today. Tap to ask the group.',co_l_rand:'🎲 Pick for us',co_l_res:'Decided: {x}',co_l_votes:'{n} votes',co_l_old:'Earlier',
 co_f_new:'+ Start a fund',co_f_n:'Fund name',co_f_n_ph:'e.g. Lan’s birthday',co_f_for:'For',co_f_amt:'Each person gives',co_f_dl:'Due',co_f_paid:'{a}/{b} chipped in · {x}',co_f_tap:'Tap a name to mark paid / not paid.',co_f_none:'No funds yet.',co_f_bd:'{x}’s birthday',
@@ -4153,7 +4155,7 @@ V.co=()=>{const s=CO(),tm=coT();
  <div class="coch">${mem.map(m=>`<button data-pfopen="co:${esc(tm.id)}:${esc(m.n)}">${m.me?'🙂 ':''}${esc(m.n)}</button>`).join('')}</div>
  <div class="fxt" style="grid-template-columns:repeat(3,minmax(0,1fr))">${COT.filter(k=>k!=='lunch').map(k=>`<button data-go="cot" data-arg="${k}"><i>${COI[k]}</i><b>${t('co_t_'+k)}</b><span>${t('co_t_'+k+'_s')}</span></button>`).join('')}<button data-coinv><i>📨</i><b>${t('co_inv').replace('📨 ','')}</b><span>Zalo, Messenger</span></button></div>
  ${bds.length?`<h3>${t('co_bd_t')}</h3>${bds.map(({m,n})=>`<div class="bfcare"><span>${t('co_bd_row',{x:`<b>${esc(m.n)}</b>`,w:inDays(n)})}</span>${m.me?'':`<button class="btn sm sec" style="width:auto" data-cobdf="${esc(m.n)}">${t('co_bd_fund')}</button>`}</div>`).join('')}`:''}
- <p class="note">${tm.demo?'':t(tm.cl===2?'co_sync':'co_local')}</p><button class="lnk" style="margin-top:16px;color:var(--ret)" data-coleave>${coLeave?t('co_leave_q'):t('co_leave')}</button>`};
+ <p class="note">${tm.demo||tm.cl!==2&&TKON()?'':t(tm.cl===2?'co_sync':'co_local')}</p><button class="lnk" style="margin-top:16px;color:var(--ret)" data-coleave>${coLeave?t('co_leave_q'):t('co_leave')}</button>`};
 {const _g=go;go=function(v,a){if(v!=='co')coLeave=false;return _g(v,a)}}
 /* ---- MH-51 ---- */
 V.cot=()=>{const tm=coT(),k=COT.includes(arg)?arg:'fund';if(!tm)return V.co();const me=coMe(tm),mk=coKey(tm);let body='';
@@ -4662,7 +4664,7 @@ const rgStrip=k=>{const b=(go,ic,x)=>`<button ${go}><span>${ic}</span>${x}</butt
 /* ===== Bản thân (MH-57): vòng ở giữa. Mình khỏe, mình vui thì mới chăm lo được cho người khác.
  Sức khỏe (nước, ngủ, đi bộ, thuốc của tôi, báo khỏe 1 chạm), tâm trạng + 1 câu biết ơn mỗi tối, sống tử tế (chỉ mình xem, không xếp hạng),
  ước mơ (nối với "Ước mơ" trong Hồ sơ của tôi) và việc nhỏ mỗi tuần. Dữ liệu chỉ lưu trên máy. Không quảng cáo. */
-Object.assign(I18N.vi,{sf_quote:'Mình khỏe, mình vui, sống tử tế thì mới chăm lo được cho người thân.',sf_priv:'🔒 Chỉ mình bạn xem. Khi bạn đăng nhập, bản đồ suy nghĩ, cảm xúc, lời biết ơn và việc tốt lưu trong tài khoản. Phần còn lại lưu trên máy này.',
+Object.assign(I18N.vi,{sf_quote:'Mình khỏe, mình vui, sống tử tế thì mới chăm lo được cho người thân.',sf_priv:'🔒 Chỉ mình bạn xem. Đăng nhập thì mọi thứ ở đây lưu trong tài khoản, đổi máy vẫn còn.',
  sf_ck:'Hôm nay bạn thấy thế nào?',sf_ck_ok:'💚 Tôi khỏe',sf_ck_tired:'😮‍💨 Hơi mệt',sf_ck_help:'🆘 Cần người hỏi thăm',sf_ck_done:'Bạn đã báo: {x} lúc {y}',sf_ck_fam:'Cả nhà "{x}" cũng thấy báo này.',sf_ck_redo:'Báo lại',
  sf_health:'Sức khỏe hôm nay',sf_water:'Nước',sf_water_u:'{n}/{g} cốc',sf_sleep:'Giấc ngủ đêm qua',sf_sleep_u:'{n} giờ',sf_walk:'Đi bộ, vận động',sf_walk_u:'{n} phút',
  sf_meds:'Thuốc của tôi',sf_meds_none:'Chưa có. Thêm thuốc hoặc vitamin bạn uống hằng ngày để nhớ uống đúng giờ.',sf_med_add:'+ Thêm thuốc',sf_med_n:'Tên thuốc',sf_med_ph:'VD: Vitamin D, thuốc huyết áp',sf_med_t:'Giờ uống',sf_med_taken:'Đã uống',sf_med_due:'Chưa uống',
@@ -4672,7 +4674,7 @@ Object.assign(I18N.vi,{sf_quote:'Mình khỏe, mình vui, sống tử tế thì 
  sf_dream:'Ước mơ & việc nhỏ mỗi tuần',sf_dream_none:'Bạn chưa ghi ước mơ.',sf_dream_edit:'Ghi ước mơ trong Hồ sơ của tôi',sf_goal_ph:'Việc nhỏ tuần này, VD: để dành 200 nghìn',sf_goal_add:'Thêm việc',sf_goal_none:'Chia ước mơ thành việc nhỏ làm được trong tuần.',sf_goal_n:'Tuần này: {a}/{b} việc xong',
  sf_more:'Của riêng tôi',sf_sub:'💧 {w}/{g} cốc · {m}',sf_sub0:'Sức khỏe, tâm trạng, lòng biết ơn, ước mơ',
  rg_t_ck:'Hôm nay bạn thấy thế nào? Báo 1 chạm',rg_t_med:'Uống {x} lúc {y}',rg_t_gr:'Tối rồi, hôm nay bạn biết ơn điều gì?'});
-Object.assign(I18N.en,{sf_quote:'When you are healthy, happy and kind, you can care for the people you love.',sf_priv:'🔒 Only you can see this. When you are logged in, your mind map, mood, gratitude and good deeds are kept in your account. The rest stays on this device.',
+Object.assign(I18N.en,{sf_quote:'When you are healthy, happy and kind, you can care for the people you love.',sf_priv:'🔒 Only you can see this. Log in and everything here stays in your account, even if you change phones.',
  sf_ck:'How are you today?',sf_ck_ok:'💚 I’m fine',sf_ck_tired:'😮‍💨 A bit tired',sf_ck_help:'🆘 Please check on me',sf_ck_done:'You said: {x} at {y}',sf_ck_fam:'Your family "{x}" sees this too.',sf_ck_redo:'Change',
  sf_health:'Health today',sf_water:'Water',sf_water_u:'{n}/{g} glasses',sf_sleep:'Sleep last night',sf_sleep_u:'{n} h',sf_walk:'Walking, exercise',sf_walk_u:'{n} min',
  sf_meds:'My medicine',sf_meds_none:'None yet. Add the medicine or vitamins you take daily so you remember on time.',sf_med_add:'+ Add medicine',sf_med_n:'Name',sf_med_ph:'e.g. Vitamin D, blood pressure pill',sf_med_t:'Time',sf_med_taken:'Taken',sf_med_due:'Not yet',
@@ -4994,7 +4996,7 @@ Object.assign(I18N.vi,{
  ss_pause:'⏸',ss_play:'▶️',ss_close:'✕ Đóng',ss_hint:'◀ ▶ đổi ảnh · OK tạm dừng · Back để thoát',
  wi_t:'Lời chúc · {x}',wi_s:'Chọn dịp trước, rồi xem và gửi lời chúc của dịp đó. Mỗi dịp một trang riêng, không lẫn vào nhau.',wi_to:'Gửi đến',wi_all_f:'Cả nhà',wi_all_c:'Cả họ',wi_all_b:'Cả nhóm',wi_all_w:'Cả nhóm',
  wi_from:'Gửi từ',wi_hh:'Nhà {x}',wi_ph:'Viết lời chúc của bạn…',wi_tpl:'Gợi ý (chạm để dùng, sửa thêm cho thân mật)',wi_send:'💌 Gửi lời chúc',wi_sent:'Đã gửi lời chúc',wi_need:'Viết vài chữ nhé',wi_bad:'Lời chúc có từ chưa hay, bạn sửa lại nhé',
- wi_none:'Chưa có lời chúc nào cho dịp này. Bạn gửi lời chúc đầu tiên nhé!',wi_to_x:'gửi {x}',wi_hhs:'Nhà nào đã gửi lời chúc {x}',wi_hhs_n:'{a}/{b} nhà đã gửi',wi_zalo:'📨 Gửi qua Zalo',wi_rm:'Xóa',wi_local:'Lời chúc lưu trên máy này. Bấm “Gửi qua Zalo” để người nhận đọc được.',
+ wi_none:'Chưa có lời chúc nào cho dịp này. Bạn gửi lời chúc đầu tiên nhé!',wi_to_x:'gửi {x}',wi_hhs:'Nhà nào đã gửi lời chúc {x}',wi_hhs_n:'{a}/{b} nhà đã gửi',wi_zalo:'📨 Gửi qua Zalo',wi_rm:'Xóa',wi_local:'Bấm “Gửi qua Zalo” để người nhận đọc được.',
  wi_tv:'📺 Xem trên tivi',wi_o_tet:'🧧 Tết',wi_o_sn:'🎂 Sinh nhật',wi_o_tho:'🙏 Mừng thọ',wi_o_pn:'💐 8/3 · 20/10',wi_o_vui:'🎉 Tin vui',wi_demo:'lời chúc mẫu',
  wi_tpl_tet:['Chúc cả nhà năm mới an khang, mạnh khỏe, sum vầy đầm ấm.','Con cháu chúc ông bà sống lâu trăm tuổi, vui vẻ bên con cháu.','Chúc gia đình năm mới vạn sự như ý, làm ăn phát đạt.','Năm mới chúc các em, các cháu học hành tấn tới, ngoan ngoãn.','Ở xa không về được, con chúc cả nhà Tết ấm áp. Hẹn gặp mọi người sớm!'],
  wi_tpl_sn:['Chúc mừng sinh nhật! Tuổi mới thật nhiều sức khỏe và niềm vui.','Sinh nhật vui vẻ nhé, mong mọi điều tốt đẹp đến với bạn.','Chúc tuổi mới bình an, làm gì cũng thuận.'],
@@ -5024,7 +5026,7 @@ Object.assign(I18N.en,{
  ss_pause:'⏸',ss_play:'▶️',ss_close:'✕ Close',ss_hint:'◀ ▶ change photo · OK pause · Back to exit',
  wi_t:'Greetings · {x}',wi_s:'Pick an occasion first, then read and send greetings for it. Each occasion has its own page, never mixed.',wi_to:'To',wi_all_f:'The whole family',wi_all_c:'The whole clan',wi_all_b:'Everyone',wi_all_w:'The whole team',
  wi_from:'From',wi_hh:'{x}’s household',wi_ph:'Write your greeting…',wi_tpl:'Suggestions (tap to use, then make it personal)',wi_send:'💌 Send greeting',wi_sent:'Greeting sent',wi_need:'Write a few words',wi_bad:'Please reword your greeting',
- wi_none:'No greetings for this occasion yet. Be the first!',wi_to_x:'to {x}',wi_hhs:'Households that sent {x} greetings',wi_hhs_n:'{a}/{b} households sent',wi_zalo:'📨 Send via Zalo',wi_rm:'Remove',wi_local:'Greetings are saved on this device. Tap “Send via Zalo” so they can read it.',
+ wi_none:'No greetings for this occasion yet. Be the first!',wi_to_x:'to {x}',wi_hhs:'Households that sent {x} greetings',wi_hhs_n:'{a}/{b} households sent',wi_zalo:'📨 Send via Zalo',wi_rm:'Remove',wi_local:'Tap “Send via Zalo” so they can read it.',
  wi_tv:'📺 Show on TV',wi_o_tet:'🧧 Tết',wi_o_sn:'🎂 Birthday',wi_o_tho:'🙏 Longevity',wi_o_pn:'💐 Women’s days',wi_o_vui:'🎉 Good news',wi_demo:'sample greeting',
  wi_tpl_tet:['Wishing the whole family a healthy, peaceful and warm new year.','Wishing grandma and grandpa a long, happy life with all of us.','May the new year bring the family every success.','Wishing the little ones a great year at school.','I can’t be home this year, but I’m wishing you all a warm Tết. See you soon!'],
  wi_tpl_sn:['Happy birthday! Lots of health and joy this year.','Have a wonderful birthday!','Wishing you a peaceful, lucky year ahead.'],
@@ -5880,9 +5882,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 SCR.nr=['MH-73','Quy tắc nhà mình','Our family rules'];SCR.ck=['MH-74','Cùng chăm con','Raising kids together'];SCR.ckk=['MH-75','Cùng chăm con · Trang của một bé','Raising kids · One child'];SCR.meal=['MH-76','Bữa ăn nhà mình','Our family meals'];
 POP['PU-58']=['Quy tắc nhà mình · Thêm / sửa quy tắc','Family rules · Add / edit rule'];POP['PU-59']=['Cùng chăm con · Thêm / sửa thông tin bé','Raising kids · Add / edit child'];POP['PU-60']=['Bữa ăn nhà mình · Kiêng lâu dài / Ai đang ốm','Family meals · Avoid list / Who is sick'];
 SCR.angi=['MH-89','Bạn bè, Đồng nghiệp · Nay ăn gì?','Friends, colleagues · Where to eat'];SCR_NOARG.push('nr','ck','meal');Object.assign(RG_V,{nr:'f',ck:'f',ckk:'f',meal:'f'});
-Object.assign(I18N.vi,{hh_sec:'Chăm lo nhà mình',hh_sec_s:'Ai trong nhà cũng xem và ghi được, ghi rõ ai ghi lúc nào.',hh_local:'Đang lưu trên máy này. Tạo nhóm “Nhà mình bình an” để cả nhà cùng thấy.',
+Object.assign(I18N.vi,{hh_sec:'Chăm lo nhà mình',hh_sec_s:'Ai trong nhà cũng xem và ghi được, ghi rõ ai ghi lúc nào.',hh_local:'Tạo nhóm “Nhà mình bình an” để cả nhà cùng thấy.',
  nr:'Quy tắc nhà mình',nr_s:'Chung, chồng, vợ, bố, mẹ, từng con',ck:'Cùng chăm con',ck_s:'Giờ ăn, pha sữa, lịch học, ai đón',meal:'Bữa ăn nhà mình',meal_s:'Ai kiêng gì, ai đang ốm, nay ăn gì',
- hh_me:'Tôi',hh_by:'{x} ghi lúc {y}',hh_save:'Lưu',hh_saved:'Đã lưu, cả nhà đều thấy',hh_saved_lo:'Đã lưu trên máy này',hh_del:'Xóa',hh_del_q:'Bấm lần nữa để xóa',hh_cancel:'Đóng',hh_add:'+ Thêm',hh_who:'Ai',hh_other:'Người khác…',hh_send:'📤 Gửi qua Zalo / Messenger',
+ hh_me:'Tôi',hh_by:'{x} ghi lúc {y}',hh_save:'Lưu',hh_saved:'Đã lưu, cả nhà đều thấy',hh_saved_lo:'Đã lưu',hh_del:'Xóa',hh_del_q:'Bấm lần nữa để xóa',hh_cancel:'Đóng',hh_add:'+ Thêm',hh_who:'Ai',hh_other:'Người khác…',hh_send:'📤 Gửi qua Zalo / Messenger',
  nr_intro:'Quy tắc là lời hứa cả nhà cùng giữ, không phải để phạt. Viết ngắn, viết điều nên làm, và ai cũng bấm 👍 đồng ý thì mới thành quy tắc.',
  nr_c_all:'Chung cả nhà',nr_c_hus:'Chồng',nr_c_wife:'Vợ',nr_c_dad:'Bố',nr_c_mom:'Mẹ',nr_c_kid:'Con {x}',nr_c_kid0:'Các con',nr_kid0:'Thêm tên các con trong “Cùng chăm con” để mỗi con có một cột riêng.',nr_kid0_btn:'+ Thêm con',
  nr_empty:'Chưa có quy tắc nào.',nr_add:'+ Thêm quy tắc',nr_new:'Thêm quy tắc',nr_edit:'Sửa quy tắc',nr_col:'Quy tắc của',nr_x:'Quy tắc',nr_x_ph:'VD: Ăn cơm cùng nhau, cất điện thoại khi ngồi vào mâm',
@@ -5913,9 +5915,9 @@ Object.assign(I18N.vi,{hh_sec:'Chăm lo nhà mình',hh_sec_s:'Ai trong nhà cũn
  ml_r_allg:'Dị ứng',ml_r_no:'Không ăn được',ml_r_veg:'Ăn chay',ml_r_dis:'Theo bệnh (tiểu đường, gút…)',ml_r_dl:'Không thích',ml_r_sick:'đang ốm',
  ml_vote:'🗳️ Tối nay ăn gì?',ml_vote_s:'Ai cũng thêm món và bấm chọn. Chốt xong món tự vào thực đơn tối.',ml_vote_ph:'Thêm một món',ml_vote_n:'{n} phiếu',ml_vote_fin:'Chốt món này',ml_vote_done:'✓ Đã chốt: {x}',ml_vote_spin:'🎡 Quay ngẫu nhiên',ml_vote_ok:'Đã chốt “{x}” cho bữa tối',
  ml_shop:'🧺 Đi chợ',ml_shop_from:'Lấy nguyên liệu từ thực đơn hôm nay',ml_shop_ph:'Thêm thứ cần mua',ml_shop_clr:'Bỏ những thứ đã mua',ml_shop_none:'Danh sách trống.',ml_shop_added:'Đã thêm {n} thứ vào danh sách',ml_shop_same:'Danh sách đã có đủ rồi',ml_shop_for:'đồ nấu {x}',ml_shop_sh:'Đi chợ hôm nay ({d}):'});
-Object.assign(I18N.en,{hh_sec:'Caring for our home',hh_sec_s:'Everyone at home can read and write here. Each entry shows who wrote it and when.',hh_local:'Saved on this device. Create a “Family safe” home so everyone sees it.',
+Object.assign(I18N.en,{hh_sec:'Caring for our home',hh_sec_s:'Everyone at home can read and write here. Each entry shows who wrote it and when.',hh_local:'Create a “Family safe” home so everyone sees it.',
  nr:'Our family rules',nr_s:'Shared, husband, wife, dad, mum, each child',ck:'Raising kids together',ck_s:'Meals, formula, school, pick-up',meal:'Our family meals',meal_s:'Who avoids what, who is sick, today’s menu',
- hh_me:'Me',hh_by:'{x} at {y}',hh_save:'Save',hh_saved:'Saved, the whole family sees it',hh_saved_lo:'Saved on this device',hh_del:'Delete',hh_del_q:'Tap again to delete',hh_cancel:'Close',hh_add:'+ Add',hh_who:'Who',hh_other:'Someone else…',hh_send:'📤 Send via Zalo / Messenger',
+ hh_me:'Me',hh_by:'{x} at {y}',hh_save:'Save',hh_saved:'Saved, the whole family sees it',hh_saved_lo:'Saved',hh_del:'Delete',hh_del_q:'Tap again to delete',hh_cancel:'Close',hh_add:'+ Add',hh_who:'Who',hh_other:'Someone else…',hh_send:'📤 Send via Zalo / Messenger',
  nr_intro:'Rules are promises the family keeps together, not punishments. Keep them short, say what to do, and a rule counts once everyone taps 👍.',
  nr_c_all:'Whole family',nr_c_hus:'Husband',nr_c_wife:'Wife',nr_c_dad:'Dad',nr_c_mom:'Mum',nr_c_kid:'{x}',nr_c_kid0:'Kids',nr_kid0:'Add your children in “Raising kids together” and each one gets a column.',nr_kid0_btn:'+ Add child',
  nr_empty:'No rules yet.',nr_add:'+ Add rule',nr_new:'Add rule',nr_edit:'Edit rule',nr_col:'Rule for',nr_x:'Rule',nr_x_ph:'e.g. Eat together, phones away at the table',
@@ -6013,7 +6015,7 @@ const hhSel=(id,v,extra)=>{const ps=hhPeople();if(v&&!ps.includes(v))ps.push(v);
 const hhSelVal=id=>{const s=$('#'+id);return s&&s.value!=='__o'?s.value:''};
 const hhNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ').trim();
 const hhSaved=()=>toast(t(hhCloud()?'hh_saved':'hh_saved_lo'));
-const hhLo=()=>hhCloud()?'':`<p class="hhlo">📱 ${t('hh_local')}</p>`;
+const hhLo=()=>hhCloud()?'':`<p class="hhlo">🏡 ${t('hh_local')}</p>`;
 let hhDelQ=null;const hhConfirm=id=>{if(hhDelQ===id){hhDelQ=null;return true}hhDelQ=id;toast(t('hh_del_q'));setTimeout(()=>{if(hhDelQ===id)hhDelQ=null},4000);return false};
 /* Lối vào: ô trong màn hình Cả nhà và màn hình bắt đầu */
 const hhTiles=()=>`<div class="hhsec"><h2>${t('hh_sec')}</h2><p class="mut">${t('hh_sec_s')}</p><div class="fxt"><button data-go="nr"><i>📜</i><b>${t('nr')}</b><span>${t('nr_s')}</span></button><button data-go="ck"><i>👶</i><b>${t('ck')}</b><span>${t('ck_s')}</span></button><button data-go="meal"><i>🍲</i><b>${t('meal')}</b><span>${t('meal_s')}</span></button></div></div>`;
@@ -8017,6 +8019,6 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="nhiem-vu.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
 <script src="mon-an.js"></script><script src="noi-o.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
 <link rel="stylesheet" href="giao-dien.css"><script src="hom-nay.js"></script><link rel="stylesheet" href="tien.css"><script src="tien.js"></script><link rel="stylesheet" href="quy.css"><script src="quy.js"></script><script src="tin-tuc.js"></script><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
-<link rel="stylesheet" href="nha-dau-nha.css"><script src="vuon-ve.js"></script><script src="vuon.js"></script><script src="cay-ve.js"></script><script src="nha-dau-nha.js"></script><script src="uoc-mo.js"></script><script src="cay.js"></script><script src="cay-toi-ve.js"></script><script src="cay-toi.js"></script><script src="trai-dat.js"></script><script src="nut-trong.js"></script>
+<link rel="stylesheet" href="nha-dau-nha.css"><script src="vuon-ve.js"></script><script src="vuon.js"></script><script src="cay-ve.js"></script><script src="nha-dau-nha.js"></script><script src="uoc-mo.js"></script><script src="cay.js"></script><script src="cay-toi-ve.js"></script><script src="cay-toi.js"></script><script src="trai-dat.js"></script><script src="luu.js"></script><script src="nut-trong.js"></script>
 </body>
 </html>

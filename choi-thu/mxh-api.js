@@ -144,7 +144,7 @@
      Danh sách này phải khớp với batch.controller.ts của máy chủ. Máy chủ bản cũ chưa có /batch thì gọi từng cái như trước. */
   var BATCH = {}, line = [], lineT = 0, noBatch = false, ready = {};
   ['/me', '/today', '/peace', '/links', '/feed', '/events', '/notifications', '/messages', '/groups', '/give', '/trees', '/fam/mine', '/funds', '/think', '/my-tree', '/garden'].forEach(function (p) { BATCH['GET ' + p] = 1; });
-  ['/diary/sync', '/money/sync'].forEach(function (p) { BATCH['POST ' + p] = 1; });
+  ['/diary/sync', '/money/sync', '/keep/sync'].forEach(function (p) { BATCH['POST ' + p] = 1; });
   function pull(p) {
     var x = ready[p]; delete ready[p];
     return x && Date.now() - x.at < 15000 ? x.r : A.req('GET', p);

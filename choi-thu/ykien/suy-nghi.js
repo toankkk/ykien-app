@@ -21,8 +21,8 @@
     'Bạn là người đầu tiên trả lời câu này': 'You are the first to answer this', '{a} trong {n} người nghĩ giống bạn': '{a} of {n} people think like you', 'Chưa có ai khác chọn giống bạn, trong {n} người trả lời': 'No one else chose the same yet, out of {n} people', 'bạn chọn': 'your choice',
     'Câu trả lời của tôi ({n})': 'My answers ({n})', 'Bấm vào một câu để đổi ý.': 'Tap a question to change your mind.', 'Bạn đổi ý lúc nào cũng được.': 'You can change your mind any time.',
     '🔒 Câu trả lời lưu trong tài khoản của bạn. Bản đồ chỉ mình bạn xem.': '🔒 Answers are kept in your account. Only you can see the map.', 'Xóa hết câu trả lời': 'Delete all my answers', 'Xóa hết câu trả lời và bản đồ? Gợi ý người cùng suy nghĩ cũng tắt.': 'Delete all answers and the map? Suggestions are turned off too.', 'Đã xóa': 'Deleted',
-    'Đăng nhập để lưu câu trả lời và xem bản đồ của bạn.': 'Log in to keep your answers and see your map.', 'Đăng nhập để lưu và xem bản đồ': 'Log in to save and see my map', 'Bạn đã trả lời thử {n} câu, đang lưu ở máy này.': 'You have tried {n} questions, kept on this device.',
-    '⏳ Máy chủ đang thức dậy, chờ khoảng 1 phút. Xong là danh sách tự hiện, bạn cứ để màn này mở.': '⏳ The server is waking up, about 1 minute. The list appears by itself, just keep this open.', 'Đang xem có bao nhiêu người nghĩ giống bạn…': 'Checking how many people think like you…', 'Đã lưu ở máy này. Khi máy chủ thức dậy, số người nghĩ giống bạn sẽ hiện ở đây.': 'Saved on this device. When the server wakes up, you will see here how many think like you.',
+    'Đăng nhập để lưu câu trả lời và xem bản đồ của bạn.': 'Log in to keep your answers and see your map.', 'Đăng nhập để lưu và xem bản đồ': 'Log in to save and see my map', 'Bạn đã trả lời thử {n} câu.': 'You have tried {n} questions.',
+    '⏳ Máy chủ đang thức dậy, chờ khoảng 1 phút. Xong là danh sách tự hiện, bạn cứ để màn này mở.': '⏳ The server is waking up, about 1 minute. The list appears by itself, just keep this open.', 'Đang xem có bao nhiêu người nghĩ giống bạn…': 'Checking how many people think like you…', 'Đã lưu. Khi máy chủ thức dậy, số người nghĩ giống bạn sẽ hiện ở đây.': 'Saved. When the server wakes up, you will see here how many think like you.',
     'Còn {n} câu nữa là tìm được người nghĩ giống bạn': '{n} more answers to find people who think like you', 'Xem người nghĩ giống bạn': 'See people who think like you',
     'Đang tải…': 'Loading…', 'Thử lại': 'Retry', 'Có lỗi, bạn thử lại nhé': 'Something went wrong, please try again',
     'Trả lời thêm {n} câu nữa để tìm được người nghĩ giống bạn.': 'Answer {n} more to find people who think like you.',
@@ -185,7 +185,7 @@
     return open('snmap', 'Bản đồ suy nghĩ của tôi', keep, true, function paint(b, v) {
       var old = b.querySelector('.sn-my'), was = old && old.open;
       var n = D.answered, t = D.qs.length, l = left().length, h = '';
-      if (guest()) h = '<p>' + L('Bạn đã trả lời thử {n} câu, đang lưu ở máy này.', { n: n }) + '</p><button class="mx-btn sn-w" data-sn="login">' + L('Đăng nhập để lưu và xem bản đồ') + '</button>';
+      if (guest()) h = '<p>' + L('Bạn đã trả lời thử {n} câu.', { n: n }) + '</p><button class="mx-btn sn-w" data-sn="login">' + L('Đăng nhập để lưu và xem bản đồ') + '</button>';
       else if (n >= DRAW) h = radar(D.axes, 420) + '<p class="sn-c sn-big">' + ttl(D.axes) + '</p>' + top2(D.axes).map(function (k) { return '<p class="sn-say"><b>' + L(AX[k][0]) + '.</b> ' + L(AX[k][1]) + '</p>'; }).join('') + '<p class="mx-mut mx-small">' + L('Vẽ từ {n}/{t} câu bạn đã trả lời. Góc nào xa tâm hơn là bạn chọn nhiều hơn.', { n: n, t: t }) + '</p>';
       else h = '<p>' + L(n ? 'Còn {n} câu nữa là có bản đồ' : 'Trả lời vài câu về cách sống để thấy mình đang nghiêng về đâu, và bao nhiêu người nghĩ giống bạn.', { n: DRAW - n }) + '</p>';
       h += (l ? '<button class="mx-btn sn-w' + (guest() ? ' ghost' : '') + '" data-sn="q">' + L(n ? 'Trả lời tiếp' : 'Trả lời câu đầu tiên') + '</button>' : '<p class="mx-mut">' + L('Bạn đã trả lời hết {t} câu', { t: t }) + '</p>') + (guest() ? '' : '<button class="mx-btn ghost sn-w" data-sn="people">💭 ' + L('Người cùng suy nghĩ') + '</button>');
@@ -234,7 +234,7 @@
     return send().then(fresh, function () { quiet(); });
   }
   function say(q) {
-    var c = tally(q); if (!c) return L(view && view.slow ? 'Đã lưu ở máy này. Khi máy chủ thức dậy, số người nghĩ giống bạn sẽ hiện ở đây.' : 'Đang xem có bao nhiêu người nghĩ giống bạn…');
+    var c = tally(q); if (!c) return L(view && view.slow ? 'Đã lưu. Khi máy chủ thức dậy, số người nghĩ giống bạn sẽ hiện ở đây.' : 'Đang xem có bao nhiêu người nghĩ giống bạn…');
     var tot = c.reduce(function (a, n) { return a + n; }, 0), same = c[q.pick - 1] - 1;
     return tot <= 1 ? L('Bạn là người đầu tiên trả lời câu này') : same ? L('{a} trong {n} người nghĩ giống bạn', { a: same, n: tot - 1 }) : L('Chưa có ai khác chọn giống bạn, trong {n} người trả lời', { n: tot - 1 });
   }
