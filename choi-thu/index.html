@@ -1262,7 +1262,7 @@ async function remote(){
  const me=d.myInfo?conv(d.myInfo):null,all=d.leaderBoard.map(conv).filter(x=>x.score>0);
  if(all.length>=ENOUGH)return{list:all,me,total:all.length<50?all.length:d.totalPlayer,real:true,full:true};
  /* Chưa đủ người thật: chỉ bạn và người thân đã kết nối, xếp lại hạng trong nhóm nhỏ này */
- let ids=[];try{ids=(await MXHAPI.get('/links')).members.filter(l=>l.status==='accepted').map(l=>l.user.id)}catch(e){}
+ let ids=[];if(MXHAPI.token())try{ids=(await MXHAPI.get('/links')).members.filter(l=>l.status==='accepted').map(l=>l.user.id)}catch(e){}
  const near=all.filter(x=>(me&&x.id===me.id)||ids.includes(x.id));if(me&&!near.some(x=>x.id===me.id))near.push({...me,time:me.time||0});
  near.sort((a,b)=>b.score-a.score||a.time-b.time).forEach((x,i)=>x.rank=i+1);
  if(!me){const x=local().me;x.score=0;x.time=0;x.rank=near.length+1;near.push(x)}
