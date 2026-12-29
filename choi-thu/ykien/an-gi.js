@@ -291,8 +291,8 @@
   Y.V.angi = function () {
     /* một màn cho cả hai: chọn hỏi bạn bè hay đồng nghiệp, nhớ lần chọn trước */
     var a = Y.arg === 'w' || Y.arg === 'b' ? Y.arg : localStorage.getItem('ag-ai') === 'w' ? 'w' : 'b'; localStorage.setItem('ag-ai', a);
-    return '<h1>🍜 ' + Y.t('rt_eat') + '</h1><div class="ag-tabs" role="group">' + ['b', 'w'].map(function (k) { return '<button data-go="angi" data-arg="' + k + '" aria-pressed="' + (k === a) + '"' + (k === a ? ' class="on"' : '') + '>' + (k === 'b' ? '💛 ' + L('Bạn bè') : '👔 ' + L('Đồng nghiệp')) + '</button>'; }).join('') + '</div><p class="mut">' + L('Cả nhóm cùng chọn món, không cần hỏi từng người.') + '</p><section class="mlbox" id="agBox" data-c="' + (a === 'w' ? 'colleagues' : 'friends') + '"></section>' +
-      '<div class="ag-row"><button class="lnk" data-go="picker">' + L('🎡 Quay ngẫu nhiên') + '</button><button class="lnk" data-qkopen>' + L('⚡ Hỏi nhanh bằng link') + '</button></div>';
+    return '<h1>🍜 ' + Y.t('rt_eat') + '</h1><p class="mut">' + L('Cả nhóm cùng chọn món, không cần hỏi từng người.') + '</p><section class="mlbox" id="agBox" data-c="' + (a === 'w' ? 'colleagues' : 'friends') + '"></section>' +
+      '<div class="ag-row"><button class="lnk" data-go="picker">' + L('🎡 Quay ngẫu nhiên') + '</button></div>';
   };
 
   /* Màn vừa vẽ có ô trống #agBox thì điền vào; màn khác thì dừng */

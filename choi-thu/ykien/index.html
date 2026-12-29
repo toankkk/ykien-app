@@ -758,11 +758,7 @@ function trustHtml(){const tr=S.user.trust,lv=level(tr.s);return `<div class="ai
  <div class="price"><span>${t('tr_pass')}</span><b>${tr.pass}</b></div><div class="price"><span>${t('tr_fail')}</span><b>${tr.fail}</b></div><div class="price"><span>${t('tr_fast')}</span><b>${tr.fast}</b></div><div class="price"><span>${t('tr_agree')}</span><b>${tr.agree}/${tr.n}</b></div></div>`}
 V.me=()=>{const u=S.user,ms=S.surveys.filter(s=>s.owner==='me'),mp=S.polls.filter(p=>p.owner==='me');
 return `<h1>${t('me_t')||t('nav_me')}</h1><div class="box"><div class="mut">${t('wallet',{x:''}).replace(/[:：]\s*$/,'')}</div><div class="big" style="font-size:34px">${money(u.wallet)}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sec sm" data-topup>${t('topup',{x:money(200000)})}</button><button class="btn sm" data-go="rewards">${t('to_rewards')} · ${num(S.user.points)} ${t('pts')}</button></div></div>
-${trustHtml()}<h2>${t('profile')}</h2><div class="row"><div><label class="l" for="pn">${t('f_name')}</label><input type="text" id="pn" value="${esc(u.name)}" maxlength="30"></div><div><label class="l" for="pc">${t('city_lbl')}</label><select class="f" id="pc">${CITIES.map(c=>`<option value="${c.id}" ${c.id===u.city?'selected':''}>${esc(c.n)}</option>`).join('')}</select></div></div>
-<div class="row"><div><label class="l" for="pg">${t('f_gender2')}</label><select class="f" id="pg">${['f','m','o'].map(g=>`<option value="${g}" ${u.gender===g?'selected':''}>${t('g_'+g)}</option>`).join('')}</select></div><div><label class="l" for="pa">${t('f_age2')}</label><input type="number" id="pa" value="${u.age}" min="13" max="99"></div></div>
-<button class="btn" style="margin-top:12px" data-saveprof>${t('save')}</button>
-<h2>${t('my_surveys')}</h2>${ms.map(s=>`<div class="card" data-go="res" data-arg="${s.id}">${thumb(s)}<div><h3>${esc(L(s.title))}</h3><div class="meta"><span>${t('responses',{a:num(s.got),b:num(s.want)})}</span></div><div class="prog"><i style="width:${s.got/s.want*100}%"></i></div></div></div>`).join('')||`<p class="mut">${t('none_yet')}</p>`}
-<h2>${t('my_polls')}</h2>${mp.map(p=>`<div class="card" data-go="poll" data-arg="${p.id}"><div class="thumb"><img src="${esc(p.imgs[0])}" alt="" style="width:100%;height:100%;object-fit:cover"></div><div><h3>${esc(L(p.q))}</h3><div class="meta"><span>${t('occ_'+p.occ)}</span><span>${p.deadline>Date.now()?t('left',{x:cd(p.deadline-Date.now())}):t('ended')}</span></div></div></div>`).join('')||`<p class="mut">${t('none_yet')}</p>`}
+${trustHtml()}<button class="qkhero" style="background:#7048e8;color:#fff" data-mx="me"><span class="z" style="background:#fff">🪪</span><span><b>${t('pf')}</b><small>${t('me_pf_s')}</small></span></button>
 <h2>${t('rent_t')}</h2><button class="mode" data-go="rmine"><span class="ic" style="background:#9c6ade">👗</span><span><b>${t('r_mine')}</b><small>${t('r_tab_out')}: ${S.rent.bk.length} · ${t('r_tab_in')}: ${S.rent.items.filter(i=>i.mine).length}</small></span></button>
 <h2>${t('pts_hist')}</h2>${S.hist.slice(0,15).map(h=>`<div class="hist"><span>${esc(L(h.x))}<br><span class="mut">${new Date(h.t).toLocaleString((LOCALE[S.lang]||LOCALE.vi).loc,{dateStyle:'short',timeStyle:'short'})}</span></span><b class="${h.p>=0?'p':'n'}">${h.p>=0?'+':'−'}${num(Math.abs(h.p))}</b></div>`).join('')}
 ${sidList()}<button class="btn sec" style="margin-top:20px" data-reset>${t('reset')}</button><p class="note">${t('demo')}</p>`};
@@ -774,7 +770,7 @@ food:{vi:['Phở','Bún chả','Lẩu','Cơm tấm','Pizza','Sushi','Bánh mì',
 let pk={theme:'drink',players:4,items:null,turn:0,rot:0,spinning:false,res:''};
 const pkName=i=>(pk.names&&pk.names[i])||t('player',{n:i+1});
 const pkSuggest=()=>pk.theme==='who'?Array.from({length:pk.players},(_,i)=>pkName(i)):pk.theme==='custom'?(pk.items||[]):PK[pk.theme][S.lang]||PK[pk.theme].vi;
-V.picker=()=>{if(!pk.items)pk.items=pkSuggest().slice();return `<button class="back" data-go="${pk.group?'group':'friends'}" ${pk.group?`data-arg="${pk.group}"`:''}>${t('back')}</button><h1>${t('picker_t')}</h1>
+V.picker=()=>{if(!pk.items)pk.items=pkSuggest().slice();return `<button class="back" data-go="more">${t('back')}</button><h1>${t('picker_t')}</h1>
 <div class="row"><div><label class="l" for="pkt">${t('pk_theme')}</label><select class="f" id="pkt">${['drink','truth','food','who','custom'].map(k=>`<option value="${k}" ${pk.theme===k?'selected':''}>${t('th_'+k)}</option>`).join('')}</select></div><div><label class="l" for="pkp">${t('pk_players')}</label><input type="number" id="pkp" min="2" max="12" value="${pk.players}"></div></div>
 <div class="wheelw"><div class="pin"></div><canvas id="wheel" width="680" height="680"></canvas></div><div class="res" id="pkres" aria-live="polite">${esc(pk.res)}</div>
 <p class="mut" style="text-align:center">${esc(t('pk_turn',{x:pkName(pk.turn%pk.players)}))}</p><button class="btn" data-spin>${t('pk_spin')}</button>
@@ -2458,7 +2454,7 @@ const fxIcon={gio:'🕯️',sn:'🎂',le:'🏮'},careIc={kham:'🏥',tham:'🏠'
 const evSorted=()=>FX().evs.map(ev=>{const nx=evNext(ev);return {ev,...nx,n:dDiff(fDay(),nx.s)}}).sort((a,b)=>a.n-b.n);
 const fxSoon=()=>{const evs=evSorted().filter(x=>x.n<=Math.max(x.ev.rem||7,1)),d=fDay(),cs=[];FX().care.forEach(c=>careOcc(c,d,dAdd(d,1)).forEach(o=>{if(!(c.done||{})[o.s])cs.push(o)}));return {evs,cs}};
 /* MH-34 Lịch giỗ */
-V.famcal=()=>{const F=FX();if(!F.fid)return V.famstart();const l=lunarOf(fDay());
+V.famcal=()=>{const F=FX(),l=lunarOf(fDay());
  return `<h1>🕯️ ${t('fx_cal')}</h1><p class="mut">${t('fx_today_l',{d:l[0],m:l[1],y:canChi(l[2])})}</p>
  ${evSorted().map(({ev,s,key,n})=>{const oc=(ev.occ||{})[key]||{},tk=oc.tasks||[],cs=oc.costs||[];const x=pYmd(s);
   return `<button class="fxev" data-go="famev" data-arg="${ev.id}"><span class="dd"><b>${x[2]}/${x[1]}</b><small>${ev.cal==='am'?t('fx_al',{d:ev.d,m:ev.m}):x[0]}</small></span><span style="flex:1;min-width:0"><h3>${fxIcon[ev.ty]||'📅'} ${esc(ev.n)}</h3>
@@ -2682,7 +2678,7 @@ const alFileUrl=f=>new Promise(r=>{const u=URL.createObjectURL(f);r(u)});
 function alPutP(o){const F=AL(),i=F.albP.findIndex(x=>x.id===o.id);if(i<0)F.albP.push(o);else F.albP[i]=o;save();if(F.cl===2&&CLOUD.on)CLOUD.be.set('families/'+F.fid+'/items/'+o.id,{k:'albp',j:cJ(o),by:CLOUD.uid,at:Date.now()}).catch(e=>console.warn('cloud albp',e))}
 function alDelP(id){const F=AL();alPics(id).forEach(p=>alDelPic(p.id));F.albP=F.albP.filter(x=>x.id!==id);save();if(F.cl===2&&CLOUD.on)CLOUD.be.del('families/'+F.fid+'/items/'+id).catch(e=>console.warn('cloud albp del',e))}
 function alCloudPic(m,img){const F=AL();if(F.cl!==2||!CLOUD.on||m.lo)return;const {id,...x}=m;CLOUD.be.set('families/'+F.fid+'/pics/'+id,{...x,img:img||'',by:CLOUD.uid,at:m.at}).catch(e=>console.warn('cloud pic',e))}
-async function alAddPic(m,data){const F=AL();m.id=m.id||'p'+uid()+uid();m.at=m.at||Date.now();m.n=m.n||F.me;if(data){await PIX.put(m.id,data);pixC[m.id]=data instanceof Blob?URL.createObjectURL(data):data}
+async function alAddPic(m,data){if(!await famNeed())throw new Error('login');const F=AL();m.id=m.id||'p'+uid()+uid();m.at=m.at||Date.now();m.n=m.n||F.me;if(data){await PIX.put(m.id,data);pixC[m.id]=data instanceof Blob?URL.createObjectURL(data):data}
  F.albPics.push(m);save();alCloudPic(m,typeof data==='string'?data:'');return m}
 function alDelPic(id){const F=AL();F.albPics=F.albPics.filter(x=>x.id!==id);PIX.del(id);delete pixC[id];save();if(F.cl===2&&CLOUD.on)CLOUD.be.del('families/'+F.fid+'/pics/'+id).catch(()=>{})}
 async function alUpload(files,pid){let n=0,vid=0;for(const f of files){if(f.type.startsWith('image/')){if(f.size>25e6){toast(t('al_big',{x:25}));continue}const u=await alFileUrl(f);try{const d=await alShrink(u,1024,.72);await alAddPic({pid,ty:'img'},d);n++}catch(e){}URL.revokeObjectURL(u)}
@@ -2693,7 +2689,7 @@ let alTab='far',alDelQ=null,alPicQ=null,alShQ=false;
 const alAv=p=>{const c=alCover(p);return c?`<img class="av" data-pix="${c.id}" alt="">`:`<span class="av">${p.kind==='mem'?'🕯️':'🧓'}</span>`};
 const alGio=p=>{const ev=p.evId&&FX().evs.find(e=>e.id===p.evId);if(!ev)return null;const nx=evNext(ev);return {ev,n:dDiff(fDay(),nx.s),s:nx.s}};
 const alTile=m=>`<button data-alpic="${m.id}">${m.ty==='img'?`<img data-pix="${m.id}" alt="">`:m.ty==='vid'?`<video data-pix="${m.id}" muted playsinline preload="metadata"></video><span class="st">▶️</span>`:`<span class="lk">🔗 ${esc(m.cap||'Video')}</span>`}${m.comp?`<span class="ai">${t('al_ai_badge')}</span>`:''}</button>`;
-V.famalb=()=>{const F=AL();if(!F.fid)return V.famstart();const ps=F.albP.filter(p=>p.kind===alTab);
+V.famalb=()=>{const F=AL(),ps=F.albP.filter(p=>p.kind===alTab);
  return `<h1>🖼️ ${t('al')}</h1><p class="mut" style="margin-top:0">${t('al_priv')}</p>
  <div class="alcta"><button data-alnew="selfie"><b>${t('al_cta_selfie')}</b><small>${t('al_cta_selfie_s')}</small></button><button data-alnew="photo"><b>${t('al_cta_photo')}</b><small>${t('al_cta_photo_s')}</small></button></div>
  <div class="seg s3">${['far','mem','fam'].map(k=>`<button class="${alTab===k?'on':''}" data-altab="${k}">${t('al_t_'+k)}</button>`).join('')}</div>
@@ -3994,6 +3990,12 @@ function bfMap(){const L_=BF().list,W=340,C=170,R=[0,64,110,154],nodes=[];
   <text x="${x}" y="${y+(f.ring===1?34:31)}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${esc(f.n.length>10?f.n.slice(0,9)+'…':f.n)}</text>${f.mut===2?`<text x="${x+13}" y="${y-11}" font-size="13">💛</text>`:''}${dim?`<text x="${x-22}" y="${y-11}" font-size="11">⏳</text>`:''}</g>`};
  return `<svg class="bfmap" viewBox="0 0 ${W} ${W}" style="color:var(--ink)">${[3,2,1].map(ring).join('')}${nodes.map(nd).join('')}
  <g class="nd" data-go="pf"><circle cx="${C}" cy="${C}" r="30" fill="#c2255c"/><text x="${C}" y="${C+5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${esc(t('bf_you'))}</text></g></svg>`}
+/* Người đã ở vòng Bạn thân thì khỏi gõ lại tên */
+let bfLk=0;
+function bfSug(){if(!TKON()||!window.MXH)return '';if(!bfLk){bfLk=1;MXH.ensureLinks().then(()=>{if(view==='bf'&&!$('#modal').classList.contains('on'))render()},()=>{bfLk=0})}
+ const has=BF().list,l=MXH.accepted().filter(m=>m.circle==='friends'&&!has.some(f=>f.uid===m.user.id||f.n===m.user.name)).slice(0,6);
+ return l.length?`<h2>${t('bf_sug')}</h2>${l.map(m=>`<div class="bfcare"><span>${esc(m.user.name)}</span><button class="btn sm" style="width:auto" data-bfring0="${esc(m.user.id)}">${t('bf_sug_b')}</button></div>`).join('')}`:''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bfring0]');if(!b)return;const m=MXH.accepted().find(x=>x.user.id===b.dataset.bfring0);if(!m)return;BF().list.push({id:'f'+uid(),uid:m.user.id,n:String(m.user.name).slice(0,40),grp:'',ring:3,bd:'',ph:'',mut:0,last:0,pf:{},mem:[]});save();render()});
 V.bf=()=>{const B=BF(),L_=B.list,c=[1,2,3].map(r=>L_.filter(f=>f.ring===r).length),m=L_.filter(f=>f.mut===2).length;
  const care=[];L_.forEach(f=>{const bd=bfBd(f);if(bd&&/^\d{4}-\d\d-\d\d$/.test(bd)){const x=pYmd(bd),nx=evNext({cal:'duong',d:x[2],m:x[1]}),n=dDiff(fDay(),nx.s);if(n<=30)care.push({o:n,h:`<span>${t('bf_bd_soon',{x:`<b>${esc(f.n)}</b>`,w:inDays(n)})}</span><button class="btn sm" style="width:auto" data-bfwish="${f.id}">${t('bf_wish')}</button>`})}
   const d=bfDays(f);if(f.ring<3&&(d===null||d>30))care.push({o:100+(d||999),h:`<span>${d===null?t('bf_never',{x:`<b>${esc(f.n)}</b>`}):t('bf_long',{x:`<b>${esc(f.n)}</b>`,n:d})}</span><button class="btn sm sec" style="width:auto" data-bfhi="${f.id}">${t('bf_hi')}</button>`})});
@@ -4002,7 +4004,7 @@ V.bf=()=>{const B=BF(),L_=B.list,c=[1,2,3].map(r=>L_.filter(f=>f.ring===r).lengt
  ${L_.length?bfMap():`<p class="mut">${t('bf_none')}</p>`}${grps.length?`<div class="bfleg">${grps.map(g=>`<span><i style="background:${bfCol(g)}"></i>${esc(g)}</span>`).join('')}<span>⏳ &gt; 30 ${S.lang==='vi'?'ngày':NGU.x('days')}</span><span>💛 ${S.lang==='vi'?'hai chiều':NGU.x('mutual')}</span></div>`:''}
  <p class="note" style="font-size:13px">${t('bf_priv')} <button class="lnk" style="font-size:13px" data-bfwhy>${t('bf_why')}</button></p>
  <div class="row"><button class="btn" data-bfadd>${t('bf_add')}</button><button class="btn sec" data-bfinv="">${t('bf_inv')}</button></div>
- <h2>💗 ${t('bf_care')}</h2>${care.length?care.slice(0,8).map(x=>`<div class="bfcare">${x.h}</div>`).join(''):`<p class="mut">${t('bf_care_none')}</p>`}`};
+ ${bfSug()}<h2>💗 ${t('bf_care')}</h2>${care.length?care.slice(0,8).map(x=>`<div class="bfcare">${x.h}</div>`).join(''):`<p class="mut">${t('bf_care_none')}</p>`}`};
 V.bfp=()=>{const f=bfF(arg);if(!f)return V.bf();const d=bfDays(f),pf={...(f.pf||{})};if(f.bd&&!pf.bd)pf.bd=f.bd;const n=esc(f.n),tel=fTel(f.ph||'');
  pfReg['bf:'+f.id]=()=>({n:f.n,pf:{...f.pf,bd:pf.bd},uid:f.uid,demo:f.demo,onOk:c=>{f.pf=f.pf||{};f.pf.cons=(f.pf.cons||[]).concat({k:c.k,x:c.x,n:pfName()||t('bf_you')});S.pfMine=(S.pfMine||[]).filter(x=>x.id!==c.id);save();if(view==='bfp')render()}});
  const mut=f.mut===2?`<div class="bfmut"><b>${t('bf_mut2')}</b><button class="lnk" style="margin-top:6px" data-bfmut="${f.id}|0">${t('bf_mut_off')}</button></div>`
@@ -4113,11 +4115,15 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .cothiep{background:linear-gradient(160deg,#fff4e6,#ffe3e3);color:#3b1d2a;border-radius:20px;padding:18px;text-align:center}.cothiep h2{margin:4px 0 12px;font-size:24px}.cothiep .m{background:rgba(255,255,255,.75);border-radius:14px;padding:10px 12px;margin:8px 0;text-align:left}.cothiep .m small{color:#8a5a6b}
 </style>`);
 const CO=()=>S.co||(S.co={teams:[],cur:null});
-const coT=()=>{const s=CO();return s.teams.find(x=>x.id===s.cur)||s.teams[0]||null};
+/* Chưa có nhóm nào thì vẫn mở ra dùng được: đưa một nhóm nháp, ghi việc đầu tiên hoặc mời người là nhóm thành thật (người dùng chốt 29/12/2026) */
+let coDr=null;
+const coT=()=>{const s=CO(),r=s.teams.find(x=>x.id===s.cur)||s.teams[0];if(r)return r;const u=(window.MXHAPI&&MXHAPI.token()&&MXHAPI.user())||{},me=pfName()||u.name||S.user.name||'?',k=[S.lang,u.id,me].join('|');
+ if(!coDr||coDr.k!==k)coDr={k,tm:{id:'t'+uid()+uid(),name:t('co_def'),me,items:[],mem:[],cl:0,draft:1}};return coDr.tm};
+const coKeep=tm=>{if(!tm||!tm.draft)return;delete tm.draft;coDr=null;const s=CO();s.teams.push(tm);s.cur=tm.id;save();coUp(tm)};
 const coKey=tm=>tm.cl===2&&CLOUD.on?CLOUD.uid:'me';
 const coMe=tm=>tm.me||pfName()||S.user.name||'?';
 const coIt=(tm,k)=>(tm.items||[]).filter(x=>x.k===k);
-function coPut(tm,it){tm.items=tm.items||[];const i=tm.items.findIndex(x=>x.id===it.id);if(i<0)tm.items.push(it);else tm.items[i]=it;save();
+function coPut(tm,it){coKeep(tm);tm.items=tm.items||[];const i=tm.items.findIndex(x=>x.id===it.id);if(i<0)tm.items.push(it);else tm.items[i]=it;save();
  if(tm.cl===2&&CLOUD.on){const {id,k,...j}=it;CLOUD.be.set('teams/'+tm.id+'/items/'+id,{k,j:cJ(j),by:CLOUD.uid,at:Date.now()}).catch(e=>console.warn('cloud co put',e))}}
 function coDel(tm,id){tm.items=(tm.items||[]).filter(x=>x.id!==id);save();if(tm.cl===2&&CLOUD.on)CLOUD.be.del('teams/'+tm.id+'/items/'+id).catch(e=>console.warn('cloud co del',e))}
 async function coUp(tm){if(!CLOUD.on||tm.cl||tm.demo)return;tm.cl=1;
@@ -4151,11 +4157,11 @@ V.co=()=>{const s=CO(),tm=coT();
   <label>${t('co_me')}</label><input id="come" maxlength="40" value="${esc(pfName())}"></div><button class="btn" style="margin-top:12px" data-conew>${t('co_create')}</button><button class="btn sec" style="margin-top:8px" data-codemo>${t('co_demo')}</button>`;
  coWatch(tm);const mem=coMem(tm),bds=[];mem.forEach(m=>{pfReg['co:'+tm.id+':'+m.n]=()=>coWhoO(tm,m.n)});mem.forEach(m=>{const bd=m.me?(PF().bd):(m.bd||(m.pf&&m.pf.bd));if(bd&&/^\d{4}-\d\d-\d\d$/.test(bd)){const x=pYmd(bd),n=dDiff(fDay(),evNext({cal:'duong',d:x[2],m:x[1]}).s);if(n<=30)bds.push({m,n})}});bds.sort((a,b)=>a.n-b.n);
  return `<div class="clchips">${s.teams.map(x=>`<button class="${x.id===tm.id?'on':''}" data-cosw="${x.id}">👔 ${esc(x.name)}</button>`).join('')}<button data-conewf>${t('co_other')}</button></div>
- <h1 style="margin:6px 0 2px">👔 ${esc(tm.name)}</h1><p class="mut" style="margin:0">${t('co_mem',{n:mem.length})}</p>
+ <h1 style="margin:6px 0 2px">👔 ${esc(tm.name)}</h1><p class="mut" style="margin:0">${tm.draft?t('co_draft'):t('co_mem',{n:mem.length})}</p>
  <div class="coch">${mem.map(m=>`<button data-pfopen="co:${esc(tm.id)}:${esc(m.n)}">${m.me?'🙂 ':''}${esc(m.n)}</button>`).join('')}</div>
  <div class="fxt" style="grid-template-columns:repeat(3,minmax(0,1fr))">${COT.filter(k=>k!=='lunch').map(k=>`<button data-go="cot" data-arg="${k}"><i>${COI[k]}</i><b>${t('co_t_'+k)}</b><span>${t('co_t_'+k+'_s')}</span></button>`).join('')}<button data-coinv><i>📨</i><b>${t('co_inv').replace('📨 ','')}</b><span>Zalo, Messenger</span></button></div>
  ${bds.length?`<h3>${t('co_bd_t')}</h3>${bds.map(({m,n})=>`<div class="bfcare"><span>${t('co_bd_row',{x:`<b>${esc(m.n)}</b>`,w:inDays(n)})}</span>${m.me?'':`<button class="btn sm sec" style="width:auto" data-cobdf="${esc(m.n)}">${t('co_bd_fund')}</button>`}</div>`).join('')}`:''}
- <p class="note">${tm.demo||tm.cl!==2&&TKON()?'':t(tm.cl===2?'co_sync':'co_local')}</p><button class="lnk" style="margin-top:16px;color:var(--ret)" data-coleave>${coLeave?t('co_leave_q'):t('co_leave')}</button>`};
+ <p class="note">${tm.demo||tm.cl!==2&&TKON()?'':t(tm.cl===2?'co_sync':'co_local')}</p>${tm.draft?'':`<button class="lnk" style="margin-top:16px;color:var(--ret)" data-coleave>${coLeave?t('co_leave_q'):t('co_leave')}</button>`}`};
 {const _g=go;go=function(v,a){if(v!=='co')coLeave=false;return _g(v,a)}}
 /* ---- MH-51 ---- */
 V.cot=()=>{const tm=coT(),k=COT.includes(arg)?arg:'fund';if(!tm)return V.co();const me=coMe(tm),mk=coKey(tm);let body='';
@@ -4191,9 +4197,9 @@ function coForm(k,pre){const tm=coT();if(!tm)return;const mem=coMem(tm).filter(m
   <label>${t('co_f_amt')}</label><input id="coamt" type="number" min="0" step="10000" value="${pre.amt||50000}"><label>${t('co_f_dl')}</label><input id="codl" type="date">`;
  if(k==='swap')f=`<label>${t('co_s_d')}</label><input id="cosd" type="date" value="${fDay(Date.now()+864e5)}"><label>${t('co_s_from')}</label><input id="cosf" maxlength="60" placeholder="${esc(t('co_s_from_ph'))}">
   <label>${t('co_s_want')}</label><select id="cosw">${t('co_s_wants').map((w,i)=>`<option value="${i}">${esc(w)}</option>`).join('')}</select><label>${t('co_s_note')}</label><input id="cosn" maxlength="120">`;
- if(k==='kudo')f=`<label>${t('co_k_to')}</label>${sel('cokto',mem.map(m=>m.n))}<label>${t('co_k_cat')}</label><select id="cokc">${COKC.map(c=>`<option value="${c}" ${c===coKC?'selected':''}>${t('co_k_'+c)}</option>`).join('')}</select>
+ if(k==='kudo')f=`<label>${t('co_k_to')}</label>${mem.length?sel('cokto',mem.map(m=>m.n)):'<input id="cokto" maxlength="40">'}<label>${t('co_k_cat')}</label><select id="cokc">${COKC.map(c=>`<option value="${c}" ${c===coKC?'selected':''}>${t('co_k_'+c)}</option>`).join('')}</select>
   <label>${t('co_k_x')}</label><textarea id="cokx" rows="3" maxlength="300" placeholder="${esc(t('co_k_x_ph'))}"></textarea>`;
- if(k==='card')f=`<label>${t('co_c_for')}</label>${sel('cocf',mem.map(m=>m.n))}<label>${t('co_c_why')}</label><select id="cocw">${COWHY.map(w=>`<option value="${w}">${t('co_c_'+w)}</option>`).join('')}</select>`;
+ if(k==='card')f=`<label>${t('co_c_for')}</label>${mem.length?sel('cocf',mem.map(m=>m.n)):'<input id="cocf" maxlength="40">'}<label>${t('co_c_why')}</label><select id="cocw">${COWHY.map(w=>`<option value="${w}">${t('co_c_'+w)}</option>`).join('')}</select>`;
  modal(`<!--PU-46--><h2 style="margin-top:0">${k==='team'?t('co_new'):COI[k]+' '+t('co_t_'+k)}</h2><div class="fmf">${f}</div><div id="coerr"></div><button class="btn" style="margin-top:12px" data-cosave="${k}">${t('co_save')}</button><button class="btn sec" style="margin-top:8px" data-close>${t('close')}</button>`)}
 function coSave(k){const tm=coT(),v=id=>($('#'+id)?.value||'').trim(),err=h=>{const e=$('#coerr');if(e)e.innerHTML=`<div class="jrmsg bad">${h}</div>`};
  if(k==='team'){const n=v('coname'),me=v('come');if(!n||!me){err(esc(t('co_need')));return}const nt={id:'t'+uid()+uid(),name:n.slice(0,60),me:me.slice(0,40),items:[],mem:[],cl:0};CO().teams.push(nt);CO().cur=nt.id;save();coUp(nt);closeModal();go('co');return}
@@ -4202,7 +4208,7 @@ function coSave(k){const tm=coT(),v=id=>($('#'+id)?.value||'').trim(),err=h=>{co
  if(k==='fund'){const n=v('cofn');if(!n){err(esc(t('co_f_n_ph')));return}const fo=v('cofor');coPut(tm,{id:'f'+uid(),k:'fund',n:n.slice(0,60),for:fo==='—'?'':fo,amt:Math.max(0,+v('coamt')||0),dl:v('codl'),by:me})}
  if(k==='swap'){const f=v('cosf');if(!f){err(esc(t('co_s_from_ph')));return}const nt=v('cosn'),m=modCheck(nt);if(m.lvl==='hard'){err(t('co_bad',{x:esc(modStar(m.w))}));return}coPut(tm,{id:'s'+uid(),k:'swap',by:me,d:v('cosd')||fDay(),from:f.slice(0,60),want:+v('cosw')||0,note:nt.slice(0,120),taker:''})}
  if(k==='kudo'){const x=v('cokx'),to=v('cokto');if(!x||!to){err(esc(t('co_k_x_ph')));return}const m=modCheck(x);if(m.lvl==='hard'){err(t('co_bad',{x:esc(modStar(m.w))}));return}coKC=v('cokc')||'help';coPut(tm,{id:'k'+uid(),k:'kudo',by:me,to,cat:coKC,x:x.slice(0,300),at:Date.now()})}
- if(k==='card'){const fo=v('cocf');if(!fo)return;coPut(tm,{id:'c'+uid(),k:'card',for:fo,why:v('cocw')||'farewell',by:me})}
+ if(k==='card'){const fo=v('cocf');if(!fo){err(esc(t('co_need')));return}coPut(tm,{id:'c'+uid(),k:'card',for:fo,why:v('cocw')||'farewell',by:me})}
  closeModal();toast(t('co_saved'));render()}
 function coView(id){const tm=coT(),c=coIt(tm,'card').find(x=>x.id===id);if(!c)return;const ms=coIt(tm,'cm').filter(m=>m.c===id);
  modal(`<!--PU-47--><div class="cothiep"><div style="font-size:40px">${t('co_c_'+(c.why||'farewell')).split(' ')[0]}</div><h2>${t('co_c_t',{x:esc(c.for)})}</h2>${ms.map(m=>`<div class="m">${esc(m.x)}<br><small>— ${esc(m.n)}</small></div>`).join('')||`<p>${t('co_c_n',{n:0})}</p>`}<small>👔 ${esc(tm.name)}</small></div>
@@ -4213,7 +4219,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-cohome],[
  if('codemo' in d){let x=s.teams.find(z=>z.demo);if(!x){x=coSeed();s.teams.push(x)}s.cur=x.id;save();render();return}
  if('conewf' in d){coForm('team');return}
  if(d.cosw){s.cur=d.cosw;save();render();return}
- if('coinv' in d){if(!tm)return;const u=liveLink('w',tm.id,{n:tm.name,o:coMe(tm),m:tm.cl===2?[]:coMem(tm).map(m=>m.n).slice(0,30)}),tx=t('co_inv_msg',{x:tm.name,u});shTxt=tx;appShare('zalo',tx,u);return}
+ if('coinv' in d){if(!tm)return;const dr=tm.draft;coKeep(tm);if(dr)render();const u=liveLink('w',tm.id,{n:tm.name,o:coMe(tm),m:tm.cl===2?[]:coMem(tm).map(m=>m.n).slice(0,30)}),tx=t('co_inv_msg',{x:tm.name,u});shTxt=tx;appShare('zalo',tx,u);return}
  if('coleave' in d){if(!coLeave){coLeave=true;render();return}coLeave=false;s.teams=s.teams.filter(x=>x!==tm);s.cur=s.teams[0]?s.teams[0].id:null;save();render();return}
  if(d.coform){coLO=[];coForm(d.coform);return}
  if(d.cosave){coSave(d.cosave);return}
@@ -4652,7 +4658,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 V.more=()=>{const it=(go,ic,k,c)=>`<button class="motile" ${go}><span class="ic" style="background:${c}">${ic}</span><b>${t(k)}</b><small>${t(k+'_s')}</small></button>`;
  const tl=(go,ic,n,s,c)=>`<button class="motile" ${go}><span class="ic" style="background:${c}">${ic}</span><b>${n}</b><small>${s}</small></button>`;
  return `<h1>🧰 ${t('mo_t')}</h1><p class="mut">${t('mo_s')}</p>
- <h2>${t('mo_g1')}</h2><div class="motiles">${it('data-go="hoi"','❓','ho_t','#fff2cc')}${tl('data-go="picker"','🎡',t('tool_picker'),t('tool_picker_s'),'#e6f1ee')}${it('data-go="friends"','💬','mo_fr','#e5edf7')}</div>
+ <h2>${t('mo_g1')}</h2><div class="motiles">${it('data-go="hoi"','❓','ho_t','#fff2cc')}${tl('data-go="picker"','🎡',t('tool_picker'),t('tool_picker_s'),'#e6f1ee')}</div>
  <h2>${t('mo_g3')}</h2><div class="motiles">${it('data-go="shop"','🛍️','mo_shop','#fbe4ea')}</div>
  <h2>${t('mo_g4')}</h2><div class="motiles">${it('data-go="me"','🙂','mo_me','#f3ede4')}</div>`};
 /* Tiện ích chung mở ngay trong từng vòng (lối tắt, không trùng màn hình) */
@@ -4688,6 +4694,11 @@ const SF=()=>S.self||(S.self={days:{},meds:[],deeds:[],goals:[],wg:8});
 const sfD=(d=fDay())=>{const s=SF();return s.days[d]||(s.days[d]={w:0,sl:null,wk:0,mood:null,gr:'',ck:null,med:{}})};
 const sfWeek=()=>{const d=new Date(fDay()+'T12:00'),k=(d.getDay()+6)%7;return dAdd(fDay(),-k)};
 const SF_MOOD=['😄','🙂','😐','😔','😢'];
+/* Việc bấm sẵn lưu kèm mã c (câu tiếng Việt) để đổi ngôn ngữ thì chữ đổi theo; việc đã ghi trước đây nhận ra bằng câu tiếng Việt hoặc tiếng Anh */
+const DEEDS=[['Gọi bố mẹ','Called my parents'],['Giúp một người','Helped someone'],['Nhẫn nhịn, không nóng giận','Stayed patient'],['Chia sẻ, cho đi','Shared, gave'],['Bảo vệ môi trường','Cared for nature'],['Nói lời cảm ơn','Said thank you'],['Cho đi một món','Gave something away']];
+const deedT=k=>S.lang==='vi'?k[0]:NGU.x(k[1]);
+const deedX=x=>{const k=DEEDS.find(z=>z[0]===(x.c||x.x)||!x.c&&z[1]===x.x);return k?deedT(k):x.x};
+const deedC=v=>{const k=DEEDS.find(z=>z[0]===v||deedT(z)===v);return k?{c:k[0]}:{}};
 const SF_KIND=['parents','help','patient','share','green','thanks'];
 function slfSub(){const d=SF().days[fDay()];if(!d)return t('sf_sub0');return t('sf_sub',{w:d.w,g:SF().wg,m:d.mood!=null?SF_MOOD[d.mood]:'—'})}
 V.self=()=>{const s=SF(),d=sfD(),F=FM(),fd=fDay(),wk=sfWeek(),p=PF();
@@ -4697,23 +4708,22 @@ V.self=()=>{const s=SF(),d=sfD(),F=FM(),fd=fDay(),wk=sfWeek(),p=PF();
  const week=[];for(let i=6;i>=0;i--){const k=dAdd(fd,-i),x=s.days[k];week.push(`<span title="${esc(k)}${x&&x.gr?': '+esc(x.gr):''}">${x&&x.mood!=null?SF_MOOD[x.mood]:'·'}<small>${pYmd(k)[2]}</small></span>`)}
  const deeds=s.deeds.filter(x=>x.d>=wk),goals=s.goals.filter(g=>g.wk===wk);
  return `<h1>🌱 ${t('rg_s')}</h1><p class="sfq">${t('sf_quote')}</p>
- <section class="sfbox"><h2>${t('sf_ck')}</h2>${ck}<div class="sfsm">${['lo','hi'].map(k=>`<label class="${d.sm===k?'on':''}"><input type="checkbox" data-sfsm="${k}" ${d.sm===k?'checked':''}> 😊 ${t('sf_sm_'+k)}</label>`).join('')}</div></section>
+ ${F.fid&&F.role==='parent'?`<section class="sfbox"><h2>${t('sf_ck')}</h2>${ck}</section>`:''}
  <section class="sfbox"><h2>💪 ${t('sf_health')}</h2>
   <div class="sfwater" aria-label="${esc(t('sf_water'))}">${Array.from({length:s.wg},(_,i)=>`<button data-sfw="${i+1}" class="${i<d.w?'on':''}" aria-label="${i+1}">💧</button>`).join('')}</div><p class="mut" style="margin:2px 0 8px">${t('sf_water')}: ${t('sf_water_u',{n:d.w,g:s.wg})}</p>
   ${step('sf_sleep','sl',t('sf_sleep_u',{n:d.sl==null?'—':d.sl}),'sl|-0.5','sl|0.5')}${step('sf_walk','wk',t('sf_walk_u',{n:d.wk}),'wk|-10','wk|10')}
   <h3 class="sfh3">💊 ${t('sf_meds')}</h3>${s.meds.length?s.meds.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(m=>`<div class="sfmed ${d.med[m.id]?'dn':''}"><span><b>${esc(m.t)}</b> · ${esc(m.n)}</span><button class="btn sm ${d.med[m.id]?'sec':''}" style="width:auto" data-sfmed="${m.id}">${d.med[m.id]?'✓ '+t('sf_med_taken'):t('sf_med_due')}</button><button class="lnk" data-sfmedrm="${m.id}" aria-label="✕">✕</button></div>`).join(''):`<p class="mut">${t('sf_meds_none')}</p>`}
   <button class="btn sec sm" data-sfmedadd>${t('sf_med_add')}</button></section>
- <section class="sfbox"><h2>🌤️ ${t('sf_mood')}</h2><p class="mut" style="margin:0 0 6px">${t('sf_mood_q')}</p><div class="sfmood">${SF_MOOD.map((m,i)=>`<button data-sfmood="${i}" class="${d.mood===i?'on':''}">${m}</button>`).join('')}</div>
+ <section class="sfbox"><h2>🌤️ ${t('sf_mood')}</h2><p style="margin:0 0 6px">${d.mood!=null?`<span style="font-size:26px;vertical-align:middle">${SF_MOOD[d.mood]}</span> `:''}<button class="lnk" data-go="home">${t(d.mood!=null?'sf_mood_chg':'sf_mood_go')}</button></p>
   <label class="sfl" for="sfgr">🙏 ${t('sf_gr')}</label><textarea id="sfgr" rows="2" maxlength="200" placeholder="${esc(t('sf_gr_ph'))}">${esc(d.gr)}</textarea><button class="btn sm" style="margin-top:6px" data-sfgr>${t('sf_gr_save')}</button>
   <p class="mut" style="margin:12px 0 4px">${t('sf_week')}</p><div class="sfweek">${week.join('')}</div></section>
  <section class="sfbox"><h2>🤲 ${t('sf_kind')}</h2><p class="sfsmq">${t('sf_kind_smile')}</p><p class="mut">${t('sf_kind_s')}</p><div class="sfchips">${SF_KIND.map(k=>`<button data-sfkind="${k}">${t('sf_k_'+k)}</button>`).join('')}</div>
   <div class="row" style="margin-top:8px"><input id="sfkx" maxlength="140" placeholder="${esc(t('sf_kind_ph'))}"><button class="btn sm" style="width:auto" data-sfkind="">${t('sf_kind_add')}</button></div>
-  <p class="mut">${deeds.length?t('sf_kind_n',{n:deeds.length}):t('sf_kind_none')}</p>${deeds.slice(0,6).map(x=>`<div class="sfdeed">🌼 ${esc(x.x)} <small>${esc(dLabel(x.d))}</small></div>`).join('')}</section>
+  <p class="mut">${deeds.length?t('sf_kind_n',{n:deeds.length}):t('sf_kind_none')}</p>${deeds.slice(0,6).map(x=>`<div class="sfdeed">🌼 ${esc(deedX(x))} <small>${esc(dLabel(x.d))}</small></div>`).join('')}</section>
  <section class="sfbox"><h2>✨ ${t('sf_dream')}</h2>${p.mo?`<p class="sfdream">“${esc(p.mo)}”</p>`:`<p class="mut">${t('sf_dream_none')}</p>`}<button class="lnk" data-go="pf">${p.mo?'✏️ '+t('pf'):t('sf_dream_edit')}</button>
   ${goals.length?`<p class="mut" style="margin:8px 0 4px">${t('sf_goal_n',{a:goals.filter(g=>g.ok).length,b:goals.length})}</p>`+goals.map(g=>`<label class="sfgoal ${g.ok?'dn':''}"><input type="checkbox" data-sfgoal="${g.id}" ${g.ok?'checked':''}> ${esc(g.x)}</label>`).join(''):`<p class="mut">${t('sf_goal_none')}</p>`}
   <div class="row" style="margin-top:6px"><input id="sfgx" maxlength="100" placeholder="${esc(t('sf_goal_ph'))}"><button class="btn sm" style="width:auto" data-sfgadd>${t('sf_goal_add')}</button></div></section>
- <h2>${t('sf_more')}</h2><div class="rgtools"><button data-go="pf"><span>🪪</span>${t('pf')}</button>${FM().fid?`<button data-go="jr" data-arg="f"><span>💌</span>${t('jr')}</button>`:''}<button data-go="me"><span>🙂</span>${t('mo_me')}</button></div>
- <p class="note">${t('sf_priv')}</p>`};
+  <p class="note">${t('sf_priv')}</p>`};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-sfck],[data-sfw],[data-sfstep],[data-sfmed],[data-sfmedrm],[data-sfmedadd],[data-sfmedok],[data-sfmood],[data-sfgr],[data-sfkind],[data-sfgadd]');if(!el)return;const x=el.dataset,s=SF(),d=sfD();
  if('sfck' in x){if(!x.sfck){d.ck=null;save();render();return}const F=FM();let fam=0;
   /* Bố mẹ báo khỏe ở đây cũng là báo cho cả nhà (dùng đúng nút "Bố mẹ khỏe" của Nhà mình bình an). Con cháu báo thì chỉ lưu cho mình, để không che mất báo của bố mẹ. */
@@ -4728,7 +4738,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-sfck],[da
  if('sfmedok' in x){const n=($('#sfmn')?.value||'').trim(),tm=$('#sfmt')?.value||'08:00';if(!n)return;s.meds.push({id:'m'+uid(),n:n.slice(0,60),t:tm});save();closeModal();render();return}
  if('sfmood' in x){const i=+x.sfmood;d.mood=d.mood===i?null:i;d.mAt=Date.now();save();window.HOMNAY&&HOMNAY.changed();render();return}
  if('sfgr' in x){d.gr=($('#sfgr')?.value||'').trim().slice(0,200);d.gAt=Date.now();save();window.HOMNAY&&HOMNAY.changed();toast(t('sf_gr_ok'));return}
- if('sfkind' in x){const tx=x.sfkind?t('sf_k_'+x.sfkind):($('#sfkx')?.value||'').trim();if(!tx)return;s.deeds.unshift({id:'k'+uid(),x:tx.slice(0,140),d:fDay(),at:Date.now()});s.deeds=s.deeds.slice(0,400);save();window.HOMNAY&&HOMNAY.changed();render();toast('🌼');return}
+ if('sfkind' in x){const tx=x.sfkind?t('sf_k_'+x.sfkind):($('#sfkx')?.value||'').trim();if(!tx)return;s.deeds.unshift({id:'k'+uid(),x:tx.slice(0,140),...deedC(tx),d:fDay(),at:Date.now()});s.deeds=s.deeds.slice(0,400);save();window.HOMNAY&&HOMNAY.changed();render();toast('🌼');return}
  if('sfgadd' in x){const tx=($('#sfgx')?.value||'').trim();if(!tx)return;s.goals.push({id:'g'+uid(),x:tx.slice(0,100),wk:sfWeek(),ok:0});save();render();return}});
 document.addEventListener('change',e=>{const m=e.target.closest('[data-sfsm]');if(m){const d=sfD(),k=m.dataset.sfsm;d.sm=m.checked?k:null;save();render();if(d.sm)modal(`<!--PU-82--><div style="text-align:center"><div style="font-size:56px">${k==='hi'?'🎉':'😊'}</div><p style="font-size:19px;font-weight:700;line-height:1.45">${t('sf_sm_'+k+'_m')}</p><button class="btn" data-close>${t('close')}</button></div>`);return}
  const el=e.target.closest('[data-sfgoal]');if(!el)return;const g=SF().goals.find(z=>z.id===el.dataset.sfgoal);if(g){g.ok=el.checked?1:0;save();render()}});
@@ -7829,7 +7839,7 @@ V.nguoithan=()=>{const F=FM(),cl=CLS().list,cc=cl.find(x=>x.id===CLS().cur)||cl[
 V.banbe=()=>{const td=rgToday().filter(x=>x.r==='b'||x.r==='w').slice(0,4);
  return `<h1>💛 ${t('rg_bw')}</h1><p class="mut" style="margin-top:0">${t('bw_s')}</p>
  ${td.length?`<section class="rgtoday">${td.map(x=>`<button class="rgt${x.warn?' warn':''}" ${x.go} style="--rc:${RG[x.r].c}"><span class="ic">${x.ic}</span><span class="tx">${esc(x.x)}${x.w?`<small>${esc(x.w)}</small>`:''}</span></button>`).join('')}</section>`:''}
- <h2>${t('bw_g1')}</h2><div class="motiles">${gpTile('data-go="nhomban"','👥','rt_quy','#e6f1ee','bw_quy_s')}${gpTile('data-go="angi"','🍜','rt_eat','#fde8d7','bw_eat_s')}${gpTile('data-go="wish" data-arg="b"','✍️','rt_wish','#fbe4ea','bw_wish_s')}${gpTile('data-go="dream" data-arg="b"','✨','rt_dream','#fff2cc','bw_dream_s')}${gpTile('data-ht="c:friends"','💌','rt_ht','#fde8d7','bw_ht_s')}${gpTile('data-go="picker"','🎡','rt_pick','#e6f1ee','bw_pick_s')}${gpTile('data-qkopen','⚡','rt_qk','#fff2cc','bw_qk_s')}${gpTile('data-go="friends"','💬','rt_friends','#e5edf7','bw_fr_s')}</div>
+ <h2>${t('bw_g1')}</h2><div class="motiles">${gpTile('data-go="nhomban"','👥','rt_quy','#e6f1ee','bw_quy_s')}${gpTile('data-go="angi"','🍜','rt_eat','#fde8d7','bw_eat_s')}${gpTile('data-go="wish" data-arg="b"','✍️','rt_wish','#fbe4ea','bw_wish_s')}${gpTile('data-go="dream" data-arg="b"','✨','rt_dream','#fff2cc','bw_dream_s')}${gpTile('data-ht="c:friends"','💌','rt_ht','#fde8d7','bw_ht_s')}${gpTile('data-go="picker"','🎡','rt_pick','#e6f1ee','bw_pick_s')}</div>
  <h2>${t('bw_g2')}</h2><div class="motiles">${gpTile('data-bfhome','💞','rt_bfhome','#fbe4ea','bw_bf_s')}</div>
  <h2>${t('bw_g3')}</h2><div class="motiles">${gpTile('data-cohome','👔','rt_cohome','#e5edf7','bw_co_s')}${gpTile('data-go="wk"','📋','rt_wk','#e6f1ee','bw_wk_s')}${gpTile('data-go="cot" data-arg="fund"','🎂','co_t_fund','#fff2cc')}${gpTile('data-go="cot" data-arg="swap"','🔁','co_t_swap','#e6f1ee')}${gpTile('data-go="cot" data-arg="kudo"','👏','co_t_kudo','#fde8d7')}${gpTile('data-go="cot" data-arg="card"','💌','co_t_card','#fbe4ea')}</div>`};
 Object.assign(I18N.vi,{rg_bw:'Bạn bè & Đồng nghiệp',rg_g_s2:'Trái đất, việc tốt, ước mơ chung',rg_bw_s0:'Chat, quỹ nhóm, rủ ăn, lời chúc, việc chung',bw_s:'Bạn bè và đồng nghiệp ở chung một chỗ.',bw_g1:'Cùng nhau',bw_g2:'Bạn thân',bw_g3:'Công việc',
@@ -7849,7 +7859,7 @@ const nenBox=()=>{const g=NEN.get();return `<div class="nenc n3"><b>${t('nen_t')
 /* Ngôn ngữ (ngon-ngu.js): chọn là đổi cả app */
 const lgBox=()=>`<div class="nenc"><b>🌐 ${S.lang==='vi'?'Ngôn ngữ':NGU.x('Language')}</b>${NGU.pick()}</div>`;
 {const _m=V.me;V.me=()=>_m().replace(/<\/h1>/,m=>m+nenBox())}
-V.hoi=()=>`<h1>❓ ${t('ho_t')}</h1><p class="mut">${t('ho_t_s')}</p><div class="motiles">${gpTile('data-qkopen','⚡','qk','#fde8d7','ho_qk_s')}${gpTile('data-go="quick"','👗','ho_out','#fbe4ea')}${gpTile('data-go="create"','➕','mo_create','#e6f1ee')}</div>`;
+V.hoi=()=>`<h1>❓ ${t('ho_t')}</h1><p class="mut">${t('ho_t_s')}</p><div class="motiles">${gpTile('data-sn="q"','🧭','ho_map','#e6f1ee')}${gpTile('data-sn="people"','🤝','ho_ppl','#e5edf7')}${gpTile('data-go="nhomban"','👥','ho_gr','#fff2cc')}</div>`;
 /* Thanh dưới */
 const NV={h:['data-go="home"','#4a3b32','nv_h','<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'],cn:['data-go="chonhan"','#2f7a4a','nv_cn','<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>'],s:['data-go="self"',RG.s.c,'rg_s',RG_ICON.s]/* ngay sau Cho & nhận: người dùng chốt 29/12/2026 */,p:['data-go="nguoithan"','#b23a2c','nv_p',RG_ICON.b],m:['data-go="more"',RG.m.c,'nav_more',RG_ICON.m]};
 const NVI={h:'home',cn:'gift',p:'people',s:'self',m:'more'}; /* mục đang mở dùng icon màu (icon.js) */
@@ -7902,6 +7912,37 @@ Object.assign(I18N.vi,{fa_made:'Đã lập nhóm Nhà mình với {n} người t
  fm_nop:'Mời bố mẹ vào nhà',fm_nop_s:'Mỗi sáng bố mẹ bấm một nút báo khỏe là các con yên tâm.',fm_nop_b:'Mời bố mẹ',fm_nop_me:'Tôi là bố / mẹ'});
 Object.assign(I18N.en,{fa_made:'Your home group is ready with {n} from your Family circle',fa_wait:'Opening your home group…',fa_near:'{x} already has a home group on Zoyume',fa_near_s:'Ask to join. Once someone in the group agrees, you will all see each other.',fa_ask:'Ask to join {x}’s group',fa_sent:'Request sent. You are in once someone in the group agrees.',fa_no:'This group has not accepted your request. Try messaging your family.',fa_own:'Or start a separate group',fa_off:'This device has left your home group',fa_off_s:'You can come back any time.',fa_off_b:'Rejoin my home group',
  fm_nop:'Invite your parents home',fm_nop_s:'Each morning they tap one button to say they are fine, and you can relax.',fm_nop_b:'Invite parents',fm_nop_me:'I am the parent'});
+/* ===== Trang "việc chung" người dùng chốt làm 29/12/2026 =====
+ 1) SHUT: màn dữ liệu mẫu đang ẩn, không xóa. Link cũ dẫn sang màn chạy thật. Mở lại một màn: xóa tên nó khỏi SHUT rồi thêm lại ô ở V.banbe, V.more hoặc V.hoi (xem lịch sử tệp này).
+    MH-11 (qguest, bạn bè trả lời qua link) vẫn mở được vì link có câu hỏi thật. */
+const SHUT={friends:'nhomban',ask:'nhomban',group:'nhomban',gguest:'nhomban',quiz:'nhomban',quick:'hoi',qnew:'hoi',poll:'hoi',guest:'hoi',qask:'hoi',qa:'hoi',create:'hoi',survey:'hoi',res:'hoi',tgmap:'thegioi',tgchain:'thegioi',tgday:'thegioi',ctt:'thegioi',ctnew:'thegioi',ctme:'thegioi',wdh:'thegioi'};
+for(const k in SHUT){V[k]=()=>{view=SHUT[k];arg=null;return V[view]()};const i=SCR_NOARG.indexOf(k);if(i>=0)SCR_NOARG.splice(i,1)}
+qkChooser=()=>go('hoi');RT_HIDE.push('rt_friends','rt_qk');
+/* 2) Ước mơ: của cả nhà ở MH-103, của riêng tôi ở MH-57. Ước mơ theo Họ hàng, Bạn bè, Thế giới chỉ còn hiện với người đã ghi ở đó. */
+const drHas=k=>DRA().some(x=>drScOf(x)===k);
+{const _p=rtPrep;rtPrep=function(){const n=RT_HIDE.length;for(const k of ['c','b','g'])RTF[k].forEach(x=>{if(/^data-go="dream"/.test(x[0]))x[2]=drHas(k)?x[2].replace(/^-/,''):x[2].replace(/^-?/,'-')});RT_HIDE.push('-rt_dream','-cn_dream');_p();RT_HIDE.length=n}}
+/* 3) Màn cùng một việc thì chuyển qua lại bằng một hàng nút: ăn với ai, sổ tiền của ai, lịch nào */
+const XSW=[[['meal','','🏡','xs_f'],['angi','b','💛','xs_b'],['angi','w','👔','xs_w']],[['tien','','👤','xs_me'],['tiennha','','🏡','xs_f'],['nhomban','','💛','xs_grp']],[['flich','','🏡','xs_day'],['famcal','','🕯️','xs_gio']]];
+document.head.insertAdjacentHTML('beforeend','<style>.xsw{display:flex;gap:6px;margin:6px 0 12px}.xsw button{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;font:inherit;font-size:14.5px;font-weight:700;padding:4px 6px;line-height:1.2;cursor:pointer}.xsw button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}</style>');
+{const _r=render;render=function(){_r();const m=$('#main');if(!m)return;
+ m.querySelectorAll('[data-go="dream"]').forEach(b=>{const k=b.dataset.arg||'g';if('cbg'.includes(k)&&!drHas(k))b.remove()});
+ m.querySelectorAll('[data-qkopen],[data-drto]').forEach(b=>b.remove());
+ m.querySelectorAll('[data-go]').forEach(b=>{if(SHUT[b.dataset.go])b.remove()});
+ const eat=view==='angi'?(arg==='w'||arg==='b'?arg:localStorage.getItem('ag-ai')==='w'?'w':'b'):'',g=XSW.find(g=>g.some(x=>x[0]===view)),h=m.querySelector('h1');
+ if(g&&h&&!m.querySelector('.xsw'))h.insertAdjacentHTML('afterend',`<div class="xsw" role="group">${g.map(x=>{const on=x[0]===view&&(!eat||x[1]===eat);return `<button data-go="${x[0]}"${x[1]?` data-arg="${x[1]}"`:''} class="${on?'on':''}" aria-pressed="${on}">${x[2]} ${t(x[3])}</button>`}).join('')}</div>`)}}
+/* 4) Lịch giỗ và Album mở ra là ghi được; lúc lưu mà chưa có nhóm nhà thì app tự lập (famHome), chưa đăng nhập thì mời đăng nhập, chữ đang gõ vẫn còn */
+async function famNeed(){return !!FM().fid||await famHome()}
+let famRe=0;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fxevsave],[data-alpsave]');if(!b||famRe||FM().fid)return;e.preventDefault();e.stopImmediatePropagation();if(b.disabled)return;b.disabled=true;
+ famHome().then(ok=>{b.disabled=false;if(!ok||!FM().fid)return;famRe=1;try{b.click()}finally{famRe=0}},er=>{b.disabled=false;toast(er.message)})},true);
+/* 5) Tên mặc định "Bố mẹ", "Nhà mình" đi theo ngôn ngữ, tên người nhà tự đặt thì giữ nguyên */
+{const D={par:['fm_par_def'],name:['fm_home_def']},_r=render;render=function(){const F=S.fam;if(F&&F.fid)for(const k in D){const a=D[k][0],v=F[k];if(v&&(v===I18N.vi[a]||v===I18N.en[a]||v===(S.defN||{})[k])&&v!==t(a))F[k]=t(a);if(F[k]===t(a))(S.defN=S.defN||{})[k]=F[k]}return _r()}}
+Object.assign(I18N.vi,{xs_f:'Nhà mình',xs_b:'Bạn bè',xs_w:'Đồng nghiệp',xs_me:'Của tôi',xs_grp:'Nhóm bạn',xs_day:'Việc nhà',xs_gio:'Giỗ và lễ',co_def:'Đồng nghiệp của tôi',co_draft:'Dùng được ngay. Ghi việc đầu tiên hoặc mời một người là nhóm tự có.',
+ bf_sug:'Từ vòng Bạn thân của bạn',bf_sug_b:'Thêm vào sơ đồ',me_pf_s:'Tên, ảnh, sinh nhật, vài dòng về bạn',sf_mood_go:'Chọn cảm xúc hôm nay ở Trang chủ',sf_mood_chg:'Đổi ở Trang chủ',
+ ho_map:'Bản đồ suy nghĩ của tôi',ho_map_s:'Trả lời vài câu, xem mình nghĩ thế nào',ho_ppl:'Người cùng suy nghĩ',ho_ppl_s:'Gặp người chọn giống bạn',ho_gr:'Hỏi nhóm bạn',ho_gr_s:'Hỏi thẳng trong nhóm chat của mình'});
+Object.assign(I18N.en,{xs_f:'My home',xs_b:'Friends',xs_w:'Co-workers',xs_me:'Mine',xs_grp:'Friend groups',xs_day:'Family plans',xs_gio:'Memorials, holidays',co_def:'My co-workers',co_draft:'Ready to use. Add the first task or invite someone and the team is made for you.',
+ bf_sug:'From your Close friends circle',bf_sug_b:'Add to the map',me_pf_s:'Name, photo, birthday, a few words about you',sf_mood_go:'Choose today’s mood on Home',sf_mood_chg:'Change it on Home',
+ ho_map:'My thought map',ho_map_s:'Answer a few questions and see how you think',ho_ppl:'People who think alike',ho_ppl_s:'Meet people who chose the same',ho_gr:'Ask your friend group',ho_gr_s:'Ask right in your group chat'});
 /* cầu nối cho gia-dinh-chung.js (dữ liệu nhóm gia đình trên máy chủ) */
 /* cầu nối cho an-gi.js (Trưa nay / Tối nay ăn gì?) */
 function mlSlot(sl,fn){const F=HH(),d=hhToday(),o=mlMenu(d),m={...(o||{}),id:o?o.id:'mn'+d.replace(/-/g,''),d};m[sl]=fn(String(m[sl]||'').split(/\s*,\s*/).filter(Boolean)).join(', ').slice(0,200);m.by=hhMe();m.at=Date.now();hhPut('menu',m)}
@@ -8011,7 +8052,7 @@ const SHPU={'login':['PU-83','Tham gia Zoyume, đăng nhập','Join or log in'],
 Object.values(SHPU).forEach(x=>{POP[x[0]]=[x[1],x[2]]});
 /* Chỉ in số, vì tên bảng đã nằm trên tiêu đề; bấm vào thì chép cả số và tên */
 function shTag(id){id=String(id||'');const x=SHPU[id]||SHPU[id.split(':')[0]];if(!x||S.ids===false)return '';const n=x[S.lang==='vi'?1:2];return `<button class="sid" data-sid="${esc(x[0]+' · '+n)}" title="${esc(t('sid_tip'))}">${x[0]}</button>`}
-window.YK={SF:()=>SF(),sfD:()=>sfD(),shTag,isNew:ykNew,V,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),goBack:v=>{go.back=true;go(v)},render:()=>render(),get view(){return view},get arg(){return arg}};
+window.YK={SF:()=>SF(),sfD:()=>sfD(),shTag,isNew:ykNew,V,deedX,deedC,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),goBack:v=>{go.back=true;go(v)},render:()=>render(),get view(){return view},get arg(){return arg}};
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
 </script>

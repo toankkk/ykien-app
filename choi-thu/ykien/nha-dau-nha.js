@@ -14,7 +14,7 @@
   function outer() { try { var N = window.parent !== window && window.parent.NHOM; return N && N.fromYk ? N : null; } catch (e) { return null; } }
   function fam() { var F = K.FM(); return F && F.fid ? F : null; }
   /* Tên ghi trong ngôi nhà: bỏ chữ "Gia đình" cho vừa, "Gia đình nhà Tôm" thành "Nhà Tôm" */
-  function brief(n) { var s = String(n || '').trim().replace(/^gia đình\s+/i, '').replace(/(\S)\s+family$/i, '$1'); return s ? s.charAt(0).toUpperCase() + s.slice(1) : L('Nhà mình'); }
+  function brief(n) { var s = String(n || '').trim().replace(/^gia đình\s+/i, '').replace(/(\S)\s+family$/i, '$1'); return s && s !== 'Nhà mình' && s !== 'Our home' ? s.charAt(0).toUpperCase() + s.slice(1) : L('Nhà mình'); }
   function html() {
     var F = fam(), h = F && stat && stat.fid === F.fid ? stat : null;
     return '<span class="ndn-h" aria-hidden="true"><b translate="no">' + esc(brief(h ? h.name : F && F.name)) + '</b><i></i><i></i></span>' +
