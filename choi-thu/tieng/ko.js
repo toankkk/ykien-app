@@ -1007,5 +1007,8 @@ NGU.dich({
   'Wallet: {0}': '지갑: {0}',
   'wallet': '지갑',
   'Rainbow': '무지개',
-  'Please fill in this box first': '이 칸을 먼저 채워 주세요'
+  'Please fill in this box first': '이 칸을 먼저 채워 주세요',
+  'This is shared within {x}, so set up {x} first (below) and invite your family.': '{x} 안에서 함께 보는 내용이에요. 먼저 아래에서 {x}부터 만들고 가족을 초대하세요.',
+  'a family group': '가족 모임',
+  'a team': '팀'
 });

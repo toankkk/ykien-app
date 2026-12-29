@@ -1007,5 +1007,8 @@ NGU.dich({
   'Wallet: {0}': 'वॉलेट: {0}',
   'wallet': 'वॉलेट',
   'Rainbow': 'इंद्रधनुष',
-  'Please fill in this box first': 'पहले यह खाना भरें'
+  'Please fill in this box first': 'पहले यह खाना भरें',
+  'This is shared within {x}, so set up {x} first (below) and invite your family.': 'यह {x} के अंदर साझा होता है, इसलिए पहले (नीचे) {x} बनाएँ और परिवार को बुलाएँ।',
+  'a family group': 'परिवार का ग्रुप',
+  'a team': 'टीम'
 });

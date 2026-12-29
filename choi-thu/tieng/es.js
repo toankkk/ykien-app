@@ -1000,5 +1000,8 @@ NGU.dich({
   'Wallet: {0}': 'Monedero: {0}',
   'wallet': 'monedero',
   'Rainbow': 'Arcoíris',
-  'Please fill in this box first': 'Completa primero esta casilla'
+  'Please fill in this box first': 'Completa primero esta casilla',
+  'This is shared within {x}, so set up {x} first (below) and invite your family.': 'Esto se comparte en {x}, así que primero crea {x} (abajo) e invita a tu familia.',
+  'a family group': 'un grupo familiar',
+  'a team': 'un equipo'
 });

@@ -188,7 +188,7 @@ NGU.dich({
   'Clan events': 'Mga okasyon ng angkan',
   'How to address': 'Tawag sa isa\'t isa',
   'Clan video meeting': 'Video meeting ng angkan',
-  'a clan tree': 'isang family tree',
+  'a clan tree': 'family tree',
   '👀 Try with a sample': '👀 Subukan gamit ang halimbawa',
   'Draw the clan tree: who is who, which generation. Only clan members can see it.': 'Iguhit ang puno ng angkan: sino ang sino, anong henerasyon. Mga miyembro lang ng angkan ang makakakita.',
   'Clan memorials, birthdays and events with early reminders.': 'Mga anibersaryo, kaarawan at okasyon ng angkan na may maagang paalala.',
@@ -977,5 +977,8 @@ NGU.dich({
   'Room type': 'Uri ng room',
   'Bet': 'Taya',
   'Rainbow': 'Bahaghari',
-  'Please fill in this box first': 'Punan muna ang kahong ito'
+  'Please fill in this box first': 'Punan muna ang kahong ito',
+  'This is shared within {x}, so set up {x} first (below) and invite your family.': 'Ibinabahagi ito sa loob ng {x}, kaya gumawa muna ng {x} (sa ibaba) at imbitahan ang pamilya mo.',
+  'a family group': 'grupo ng pamilya',
+  'a team': 'team'
 });

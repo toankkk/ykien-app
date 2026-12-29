@@ -1007,5 +1007,8 @@ NGU.dich({
   'Wallet: {0}': '錢包：{0}',
   'wallet': '錢包',
   'Rainbow': '彩虹',
-  'Please fill in this box first': '請先填寫這一格'
+  'Please fill in this box first': '請先填寫這一格',
+  'This is shared within {x}, so set up {x} first (below) and invite your family.': '這些內容在{x}內共享，請先在下方建立{x}，再邀請家人。',
+  'a family group': '家庭群組',
+  'a team': '團隊'
 });

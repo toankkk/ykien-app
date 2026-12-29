@@ -1006,5 +1006,8 @@ NGU.dich({
   'Wallet: {0}': 'Dompet: {0}',
   'wallet': 'dompet',
   'Rainbow': 'Pelangi',
-  'Please fill in this box first': 'Isi kotak ini dulu'
+  'Please fill in this box first': 'Isi kotak ini dulu',
+  'This is shared within {x}, so set up {x} first (below) and invite your family.': 'Ini dibagikan di {x}, jadi buat {x} dulu (di bawah) dan undang keluargamu.',
+  'a family group': 'grup keluarga',
+  'a team': 'tim'
 });
