@@ -18,6 +18,8 @@
     'Xoay trái đất, rồi chạm vào vùng đất bạn muốn trồng cây.': 'Spin the Earth, then tap the land where you want your tree.', 'Dùng nơi ở: {x}': 'Use my place: {x}', 'Chỗ đó là biển. Bạn chạm vào đất liền nhé.': 'That is the sea. Please tap on land.',
     'Người khác chỉ thấy có một cái cây trong vùng rộng khoảng 100 km, không thấy tên bạn.': 'Others only see a tree in an area about 100 km wide, never your name.',
     'Cây của bạn đã mọc trên trái đất 🌍': 'Your tree now grows on the Earth 🌍', 'Đã gỡ cây khỏi trái đất.': 'Your tree is off the Earth.', 'Chưa làm được: {x}': 'That did not work: {x}', 'Đăng nhập để trồng cây của bạn lên trái đất.': 'Log in to plant your tree on the Earth.',
+    'Cây của bạn đã mọc ở đây!': 'Your tree grows here now!', 'Mời bạn bè trồng cây cạnh cây bạn nhé.': 'Invite friends to plant theirs next to it.', 'Gửi link mời': 'Send invite link', 'Mời bạn': 'Invite', 'Mời bạn trồng cạnh cây tôi': 'Invite a friend to plant next to mine', 'Để sau': 'Later', 'Người nhận link thấy vùng cây bạn mọc, rộng khoảng 100 km, không thấy chỗ ở của bạn.': 'People with the link see the area where your tree grows, about 100 km wide, not where you live.',
+    'Bạn của bạn trồng cây ở đây.': 'Your friend’s tree grows here.', 'Trồng cây của bạn ngay bên cạnh nhé?': 'Plant yours right next to it?', 'Dời cây của bạn tới bên cạnh nhé?': 'Move your tree next to it?', 'Trồng cạnh cây bạn ấy': 'Plant next to it', 'Dời cây tới đây': 'Move my tree here', 'Trồng cây cạnh cây mình nhé': 'Plant a tree next to mine', 'Mình vừa trồng một cái cây trên trái đất của Zoyume. Bạn trồng cây cạnh cây mình nhé: ': 'I planted a tree on the Zoyume Earth. Come and plant yours next to it: ', 'Đã chép link. Bạn dán vào Zalo, Facebook gửi bạn bè nhé.': 'Link copied. Paste it into a chat with your friends.', 'Chép link này:': 'Copy this link:',
     'Vùng này có {n} cây.': '{n} trees around here.', 'Vùng này có 1 cây.': '1 tree around here.', '{n} cây đang tỏa sáng.': '{n} of them are shining.', 'Cây đang tỏa sáng.': 'It is shining.', '{a}, {b}.': '{a}, {b}.',
     'Cây trên trái đất': 'Your tree on the Earth', 'Chọn một vùng đất, cây của bạn sẽ mọc lên ở đó cho cả thế giới thấy.': 'Pick a piece of land and your tree will grow there for the world to see.', 'Cây của bạn đang mọc trên trái đất.': 'Your tree is growing on the Earth.', 'Chọn vùng đất': 'Pick a place', 'Xem trên trái đất': 'See it on the Earth'
   };
@@ -57,12 +59,12 @@
   }
 
   /* ------------------------------------------------------------ một quả cầu duy nhất, dời giữa các màn */
-  var node = null, stage = null, bar = null, E = null, wait = null, dead = false, full = false, pick = null, say = null, lang = '';
+  var node = null, stage = null, bar = null, E = null, wait = null, dead = false, full = false, pick = null, say = null, lang = '', khoe = false /* vừa trồng xong: mời bạn bè */, ban = null /* mở từ link: ô đất có cây của người gửi */;
   function script() { return wait || (wait = new Promise(function (ok, no) { if (window.TRAIDATVE) return ok(); var s = document.createElement('script'); s.src = 'trai-dat-ve.js'; s.onload = ok; s.onerror = function () { wait = null; s.remove(); no(new Error('trai-dat-ve')); }; document.head.append(s); })); }
   function names() { return CHAU.map(function (x) { return L(x); }); }
   async function start() {
     if (E || dead) return;
-    try { await script(); if (home) await rest(); if (E || dead) return; E = window.TRAIDATVE(stage, { names: names(), sprite: window.CAYTOIVE.mini, onTap: tap, eco: home, lift: function (w, h) { return home ? (plot ? 0 : h * .07) : !full ? 0 : pick ? h * .15 : h * .03; } }); if (!E) dead = true; else { E.eco(home); E.free(full); if (home) await rest(); feed(); if (plot) { E.S.lo = plot.lo + .5; E.S.la = Math.max(-40, Math.min(40, plot.la)); } } } catch (e) { console.warn('trai-dat', e); if (window.TRAIDATVE) dead = true; else err = true; }
+    try { await script(); if (home) await rest(); if (E || dead) return; E = window.TRAIDATVE(stage, { names: names(), sprite: window.CAYTOIVE.mini, onTap: tap, eco: home, lift: function (w, h) { return home ? (plot ? 0 : h * .07) : !full ? 0 : pick || khoe && plot || ban ? h * .15 : h * .03; } }); if (!E) dead = true; else { E.eco(home); E.free(full); if (home) await rest(); feed(); if (plot) { E.S.lo = plot.lo + .5; E.S.la = Math.max(-40, Math.min(40, plot.la)); } } } catch (e) { console.warn('trai-dat', e); if (window.TRAIDATVE) dead = true; else err = true; }
     ui();
   }
   function feed() { if (!E) return; E.mine(plot && !pick ? { la: plot.la, lo: plot.lo, k: tree.k, s: tree.s, n: L('Cây của bạn') } : null); if (D) E.data(rows()); }
@@ -73,7 +75,7 @@
     var h = document.querySelector('[data-tdhost]'); if (!h) return; if (none) return h.dataset.tdhost === 'nha' ? h.remove() : undefined;
     if (!node) make(); if (h.firstChild === node && lang === Y.S.lang) return;
     var f = h.dataset.tdhost === 'full'; home = h.dataset.tdhost === 'nha'; node.classList.toggle('nha', home); if (h.firstChild !== node) h.replaceChildren(node);
-    if (f !== full) { full = f; say = null; if (!f) stopPick(true); } node.classList.toggle('full', f);
+    if (f !== full) { full = f; say = null; if (!f) { khoe = false; stopPick(true); } } node.classList.toggle('full', f);
     if (f) h.style.height = Math.max(400, innerHeight - h.getBoundingClientRect().top - scrollY - 84) + 'px'; /* vừa khít từ đây tới thanh dưới */
     if (E) { E.eco(home); E.free(f); if (!f && E.S.z > 1.3) E.S.z = 1; if (lang !== Y.S.lang) E.names(names()); feedPin(); E.wake(); }
     lang = Y.S.lang; stage.setAttribute('aria-label', L('Quả địa cầu với cây của mọi người. Kéo để xoay.'));
@@ -100,9 +102,13 @@
       if (pick) {
         var p = place();
         h += '<div class="td-card"><p>' + (pick.la === undefined ? L('Xoay trái đất, rồi chạm vào vùng đất bạn muốn trồng cây.') : '<b>' + L('Ở đây nhé?') + '</b>') + '</p><div class="td-r">' + (pick.la === undefined ? '' : btn('plant', '🌱 ' + L('Trồng ở đây'), 'y')) + (p && pick.la === undefined ? btn('home', '📍 ' + L('Dùng nơi ở: {x}', { x: '<span translate="no">' + esc(p.s || p.n) + '</span>' }), 'y') : '') + btn('stop', L('Thôi')) + '</div><small>🔒 ' + L('Người khác chỉ thấy có một cái cây trong vùng rộng khoảng 100 km, không thấy tên bạn.') + '</small>' + (plot ? '<button class="td-l" data-td="off">' + L('Gỡ cây khỏi trái đất') + '</button>' : '') + '</div>';
+      } else if (full && khoe && plot) {
+        h += '<div class="td-card" role="status"><p><b>' + L('Cây của bạn đã mọc ở đây!') + '</b> ' + L('Mời bạn bè trồng cây cạnh cây bạn nhé.') + '</p><div class="td-r">' + btn('moi', '💌 ' + L('Gửi link mời'), 'y') + btn('sau', L('Để sau')) + '</div><small>🔒 ' + L('Người nhận link thấy vùng cây bạn mọc, rộng khoảng 100 km, không thấy chỗ ở của bạn.') + '</small></div>';
+      } else if (full && ban) {
+        h += '<div class="td-card" role="status"><p><b>' + L('Bạn của bạn trồng cây ở đây.') + '</b> ' + L(plot ? 'Dời cây của bạn tới bên cạnh nhé?' : 'Trồng cây của bạn ngay bên cạnh nhé?') + '</p><div class="td-r">' + btn('canh', '🌱 ' + L(plot ? 'Dời cây tới đây' : 'Trồng cạnh cây bạn ấy'), 'y') + btn('sau', L('Để sau')) + '</div></div>';
       } else {
         if (say) h += '<div class="td-say" role="status">' + say + '<button data-td="hush" aria-label="' + L('Đóng') + '">✕</button></div>';
-        h += '<div class="td-r td-f">' + (plot ? btn('me', '🌳 ' + L('Cây của tôi'), 'y') + (full ? btn('pick', L('Đổi vùng đất')) : '') : btn('pick', '🌱 ' + L('Trồng cây của tôi'), 'y')) + '</div>';
+        h += '<div class="td-r td-f">' + (plot ? btn('me', '🌳 ' + L('Cây của tôi'), 'y') + (full ? btn('moi', '💌 ' + L('Mời bạn')) + btn('pick', L('Đổi vùng đất')) : '') : btn('pick', '🌱 ' + L('Trồng cây của tôi'), 'y')) + '</div>';
       }
     }
     if (bar._h !== h) { bar._h = h; bar.innerHTML = h; }
@@ -119,25 +125,69 @@
     else if (t.hit) say = (t.hit.n > 1 ? L('Vùng này có {n} cây.', { n: num(t.hit.n) }) : L('Vùng này có 1 cây.')) + (t.hit.s ? ' ' + (t.hit.n > 1 ? L('{n} cây đang tỏa sáng.', { n: num(t.hit.s) }) : L('Cây đang tỏa sáng.')) : '');
     else say = null; ui();
   }
+  /* Kéo trang để cả quả cầu và bảng chữ ở dưới đều nằm trên thanh dưới */
+  function show() { var h = node && node.parentNode; if (h && full) window.scrollBy({ top: h.getBoundingClientRect().bottom + 84 - innerHeight }); }
   /* cy, cx: ô đất đang ngắm */
   function aim(la, lo) { pick = { la: la, lo: lo }; E.ghost({ la: la, lo: lo, k: tree.k, s: tree.s, n: L('Ở đây nhé?') }); E.go(la + .5, lo + .5, Math.max(3.2, E.S.z)); ui(); }
   function stopPick(q) { if (!pick) return; pick = null; if (E) { E.ghost(null); feed(); } if (!q) ui(); }
   async function begin() {
     if (!uid()) return X.needLogin(L('Đăng nhập để trồng cây của bạn lên trái đất.'));
-    say = null; pick = {}; if (Y.view !== 'traidat') Y.go('traidat'); await start(); if (!E || !pick) return; feed(); E.go(E.S.la, E.S.lo, 1.25, 600); ui();
+    say = null; khoe = false; pick = {}; if (Y.view !== 'traidat') Y.go('traidat'); await start(); if (!E || !pick) return; feed(); E.go(E.S.la, E.S.lo, 1.25, 600); ui(); show();
   }
-  async function send(fn, ok) {
+  async function send(fn, ok, moi) {
     if (send.on) return; send.on = true;
-    try { var r = await fn(); keep(r.plot); pick = null; E.ghost(null); await reload(); Y.toast(L(ok)); if (plot) E.home(3); } catch (e) { Y.toast(L('Chưa làm được: {x}', { x: (e && e.message) || '?' })); }
+    try { var r = await fn(); keep(r.plot); pick = null; E.ghost(null); if (moi) { khoe = true; forget(); } await reload(); if (!moi) Y.toast(L(ok)); /* trồng xong thì bảng mời đã nói rồi */ if (plot) E.home(3); } catch (e) { Y.toast(L('Chưa làm được: {x}', { x: (e && e.message) || '?' })); }
     send.on = false; ui();
   }
   async function reload() { try { D = await A.req('GET', '/globe?t=' + Date.now()); at = Date.now(); } catch (e) { at = 0; } feed(); }
+
+  /* ------------------------------------------------------------ mời bạn bè trồng cây cạnh cây tôi (người dùng muốn 29/12/2026)
+     Link moi/trong-cay.html?o=<vĩ độ>_<kinh độ> chuyển vào app với ?trongcay=, chỉ có ô đất 1 độ, không có tên. gt= là mã mời nhận Hạt (mxh-api.js). */
+  async function share(b) {
+    if (!plot || share.on) return; share.on = true;
+    var u = X.publicUrl(); u.pathname = u.pathname.replace(/(ykien\/)?(moi\/en\/)?[^/]*$/, '') + (Y.S.lang === 'vi' ? 'moi/' : 'moi/en/') + 'trong-cay.html'; u.searchParams.set('o', plot.la + '_' + plot.lo);
+    var url = A.gt(u.href, 'cay'), text = L('Mình vừa trồng một cái cây trên trái đất của Zoyume. Bạn trồng cây cạnh cây mình nhé: ');
+    try {
+      if (navigator.share) try { await navigator.share({ title: L('Trồng cây cạnh cây mình nhé'), text: text, url: url }); khoe = false; return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(text + url); khoe = false; Y.toast(L('Đã chép link. Bạn dán vào Zalo, Facebook gửi bạn bè nhé.')); } catch (e) { prompt(L('Chép link này:'), url); }
+    } finally { share.on = false; ui(); }
+  }
+  /* Người nhận mở link: xoay tới cây của bạn mình rồi mời trồng cạnh. want: đã bấm trồng mà phải đăng nhập trước (có thể tải lại trang), đăng nhập xong thì làm tiếp */
+  var BAN = 'yk-tcay';
+  function forget() { ban = null; localStorage.removeItem(BAN); }
+  function readLink() {
+    var fe = null, w = X.topWin(), c = null, v = null; try { fe = window.frameElement; } catch (e) { /* khung khác tên miền */ }
+    if (fe && !fe.closest('#yk-full')) return; /* khung nhỏ nằm khuất trong màn game */
+    try { var u = new URL(w.location.href); c = u.searchParams.get('trongcay'); if (c !== null) { u.searchParams.delete('trongcay'); w.history.replaceState(w.history.state, '', u.href); } } catch (e) { /* như trên */ }
+    var m = /^(-?\d{1,2})_(-?\d{1,3})$/.exec(c || '');
+    if (m && +m[1] >= -90 && +m[1] < 90 && +m[2] >= -180 && +m[2] < 180) { ban = { la: +m[1], lo: +m[2], at: Date.now() }; localStorage.setItem(BAN, JSON.stringify(ban)); return visit(); }
+    try { v = JSON.parse(localStorage.getItem(BAN) || 'null'); } catch (e) { /* hỏng thì bỏ */ }
+    if (!v || !v.want || Date.now() - v.at > 864e5) return localStorage.removeItem(BAN);
+    ban = v; later();
+  }
+  async function visit() {
+    Y.go('traidat'); await start(); await load(); if (!ban) return;
+    if (plot && plot.la === ban.la && plot.lo === ban.lo) { forget(); return ui(); } /* mở link của chính mình, hoặc đã trồng cùng ô */
+    if (E) { E.S.lo = ban.lo + .5; E.go(ban.la + .5, ban.lo + .5, 3.4); } ui(); show(); setTimeout(function () { if (ban && Y.view === 'traidat') show(); }, 700); /* phần trên trang hiện xong muộn hơn thì kéo lại cho đúng */
+  }
+  /* Chờ đăng nhập xong và các bảng khác (mã khôi phục...) đóng lại */
+  function later() { clearInterval(later.t); later.t = setInterval(function () { if (!ban) return clearInterval(later.t); if (uid() && X.sheetId() === '') { clearInterval(later.t); beside(); } }, 700); }
+  async function beside() {
+    if (!ban) return; if (!uid()) { ban.want = 1; localStorage.setItem(BAN, JSON.stringify(ban)); X.needLogin(L('Đăng nhập để trồng cây của bạn lên trái đất.')); return later(); }
+    var p = ban; delete ban.want; localStorage.setItem(BAN, JSON.stringify(ban)); await begin(); if (!E || !pick) return;
+    /* Ô đất liền kề còn trống, không có thì ô liền kề bất kỳ, đảo nhỏ quá thì cùng ô */
+    var near = window.TRAIDATVE.near, all = [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, -1], [1, -1], [-1, 1]].map(function (d) { return near(p.la + d[0] + .5, (p.lo + d[1] + 540.5) % 360 - 180, .3); }).filter(function (c) { return c && (c[0] !== p.la || c[1] !== p.lo); });
+    var c = all.filter(function (c) { return !(D ? D.rows : []).some(function (r) { return r[0] === c[0] && r[1] === c[1]; }); })[0] || all[0] || [p.la, p.lo]; aim(c[0], c[1]);
+  }
 
   document.addEventListener('click', async function (e) {
     var b = e.target.closest && e.target.closest('[data-td]'); if (!b) return; var k = b.dataset.td;
     if (k === 'open') return Y.go('traidat');
     if (k === 're') { err = false; ui(); start(); return load(true); }
     if (k === 'pick') return begin();
+    if (k === 'moi') return share(b);
+    if (k === 'sau') { khoe = false; forget(); return ui(); }
+    if (k === 'canh') return beside();
     if (k === 'me') { say = null; if (Y.view !== 'traidat' && !(node && node.isConnected)) Y.go('traidat'); await start(); if (E && plot) { E.home(full ? 3.4 : 1.8); ui(); } return; }
     if (k === 'see') { Y.go('traidat'); await start(); if (E && plot) { feedPin(); E.home(3.4); } return; }
     if (!E) return;
@@ -146,7 +196,7 @@
     if (k === 'hush') { say = null; return ui(); }
     if (k === 'stop') return stopPick();
     if (k === 'home') { var p = place(), c = p && window.TRAIDATVE.near(p.la, p.lo, 2); if (c) aim(c[0], c[1]); return; }
-    if (k === 'plant' && pick && pick.la !== undefined) { var q = pick; return send(function () { return A.req('POST', '/globe/me', { la: q.la, lo: q.lo }); }, 'Cây của bạn đã mọc trên trái đất 🌍'); }
+    if (k === 'plant' && pick && pick.la !== undefined) { var q = pick; return send(function () { return A.req('POST', '/globe/me', { la: q.la, lo: q.lo }); }, 'Cây của bạn đã mọc trên trái đất 🌍', true); }
     if (k === 'off') return send(function () { return A.del('/globe/me'); }, 'Đã gỡ cây khỏi trái đất.');
   });
   window.addEventListener('cay-toi', function (e) { owner(); if (!own) return; tree = { k: e.detail.k, s: e.detail.s }; feed(); });
@@ -161,9 +211,10 @@
   /* Hàng ở màn Cây của tôi (cay-toi.js gọi) */
   function row() {
     owner(); if (none) return ''; if (own && !asked) mine().then(function () { if (Y.view === 'caytoi' && row.was !== !!plot) Y.render(); }); row.was = !!plot;
-    return '<div class="td-row"><span aria-hidden="true">🌍</span><p><b>' + L('Cây trên trái đất') + '</b>' + L(plot ? 'Cây của bạn đang mọc trên trái đất.' : 'Chọn một vùng đất, cây của bạn sẽ mọc lên ở đó cho cả thế giới thấy.') + '</p>' + btn(plot ? 'see' : 'pick', L(plot ? 'Xem trên trái đất' : 'Chọn vùng đất'), 'y') + '</div>';
+    return '<div class="td-row"><span aria-hidden="true">🌍</span><p><b>' + L('Cây trên trái đất') + '</b>' + L(plot ? 'Cây của bạn đang mọc trên trái đất.' : 'Chọn một vùng đất, cây của bạn sẽ mọc lên ở đó cho cả thế giới thấy.') + '</p>' + btn(plot ? 'see' : 'pick', L(plot ? 'Xem trên trái đất' : 'Chọn vùng đất'), 'y') + (plot ? btn('moi', '💌 ' + L('Mời bạn trồng cạnh cây tôi')) : '') + '</div>';
   }
   window.TRAIDAT = { row: row, open: function () { Y.go('traidat'); } };
   document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="trai-dat.css">');
   if (['traidat', 'dream', 'thegioi', 'caytoi'].indexOf(Y.view) >= 0) Y.render(); else put();
+  readLink();
 })();

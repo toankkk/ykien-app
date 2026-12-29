@@ -25,3 +25,4 @@ body:has(.td-h.full) #mxFab{display:none}
 @media(min-width:760px){.td-h{height:500px}}
 /* Ô trái đất ở trang chủ thấp lại (29/12/2026): nút nhỏ hơn để còn thấy quả cầu, vùng bấm vẫn cao 44 */
 .ct .td.nha .td-ui{padding:4px}.ct .td.nha .td-b.s{position:relative;min-height:30px;padding:5px 11px;font-size:13px}.ct .td.nha .td-b.s::after{content:"";position:absolute;inset:-9px 0 -5px}
+.td-card .td-b{padding:9px 13px}
