@@ -97,3 +97,10 @@ html.cv:not(.tvm) .app{background:none;box-shadow:none}
 html.cv #nav{border-image:var(--cvg) 1}
 html.cv .dt-tabs{border-radius:14px 14px 0 0}
 html.cv :is(.nenc,.mx-empty,.dt-box){background:var(--bg)}html.cv .motiles{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg)}html.cv .motiles>.motile.motile.motile{padding-left:10px;padding-right:14px}html.cv .motiles .motile:last-child{border-bottom:0}
+/* Thứ tiếng khác (tieng/*.js): câu dài hơn thì xuống dòng trong nút, tiếng Việt và tiếng Anh giữ nguyên */
+html:not([lang=vi]):not([lang=en]) :is(.cn-two b,.clsx button,.nenc button,.ndn-b){white-space:normal;overflow-wrap:break-word;line-height:1.2}
+html:not([lang=vi]):not([lang=en]) .cn-two button{flex:1 1 0;min-width:0;padding:10px 8px;gap:8px}
+html:not([lang=vi]):not([lang=en]) .cn-two b{font-size:15px;min-width:0}
+html:not([lang=vi]):not([lang=en]) .nenc button{padding:0 9px;font-size:14px}
+html:not([lang=vi]):not([lang=en]) .clsx button{min-width:0}
+html:not([lang=vi]):not([lang=en]) #nav>button{white-space:normal;min-width:0;overflow-wrap:break-word}

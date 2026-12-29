@@ -32,7 +32,7 @@
     'Gia phả riêng tư · {x} đang xem · {d}': 'Private tree · viewed by {x} · {d}', 'vừa xong': 'just now', '{x} phút trước': '{x} min ago'
   };
   function L(s, p) {
-    var r = ((Y.S && Y.S.lang) || 'vi') === 'vi' ? s : (EN[s] || s);
+    var r = ((Y.S && Y.S.lang) || 'vi') === 'vi' ? s : NGU.x(EN[s] || s);
     if (p) for (var k in p) r = r.split('{' + k + '}').join(p[k]);
     return r;
   }

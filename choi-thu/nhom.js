@@ -180,11 +180,11 @@
     for (var i = 0; i < a.length; i++) if (a[i].slice(0, 2) === l && (m = /-([A-Z]{2})$/i.exec(a[i]))) return m[1].toUpperCase();
     return l === 'vi' ? 'VN' : '';
   }
-  function ccName(c) { try { return new Intl.DisplayNames([NGU.get()], { type: 'region' }).of(c); } catch (e) { return c; } }
+  function ccName(c) { try { return new Intl.DisplayNames([NGU.loc], { type: 'region' }).of(c); } catch (e) { return c; } }
   function flag(c) { return /^[A-Z]{2}$/.test(c || '') ? '<span class="nh-fl" translate="no" role="img" aria-label="' + esc(ccName(c)) + '">' + c.replace(/./g, function (x) { return String.fromCodePoint(127397 + x.charCodeAt(0)); }) + '</span>' : ''; }
   var ccO = '';
   function ccHtml() {
-    if (!ccO) ccO = CC.map(function (c) { return [c, ccName(c)]; }).sort(function (a, b) { return a[1].localeCompare(b[1], NGU.get()); });
+    if (!ccO) ccO = CC.map(function (c) { return [c, ccName(c)]; }).sort(function (a, b) { return a[1].localeCompare(b[1], NGU.loc); });
     var me = myCc();
     return '<label class="nh-cc"><span>Lá cờ của nhà mình</span><select data-cc translate="no"><option value="-">' + (NGU.get() === 'en' ? 'No flag' : 'Không hiện cờ') + '</option>' + ccO.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === me ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></label>';
   }

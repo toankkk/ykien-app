@@ -22,7 +22,7 @@
     'Từ {a} tới {b}': 'From {a} to {b}', 'Sửa chỗ giao': 'Edit delivery address', 'Sửa chỗ lấy hàng': 'Edit pickup address', 'Bỏ nhờ ship': 'Cancel delivery', 'Bỏ nhờ ship món này? Địa chỉ đã ghi cũng xóa.': 'Cancel delivery? The addresses will be deleted.', 'Đã bỏ nhờ ship': 'Delivery cancelled', '{x} chưa nhờ ship.': '{x} has not asked for delivery.', 'Bạn chưa được chọn để nhận món này.': 'You have not been chosen for this item.',
     '📦 Gói kỹ trước khi giao. Hãng ship không nhận hàng cấm, đồ dễ cháy nổ.': '📦 Pack it well. Couriers refuse banned or flammable goods.', 'Đang tải…': 'Loading…', 'Có lỗi, bạn thử lại nhé': 'Something went wrong, please try again', 'người cho': 'the giver', 'người nhận': 'the recipient', 'Xem phí và đặt ship': 'See the fee and book', 'Ghi chỗ lấy hàng': 'Enter the pickup address', 'Xem việc nhờ ship': 'See the delivery'
   };
-  function L(s, p) { var r = Y.S && Y.S.lang && Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = Y.S && Y.S.lang && Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
   function err(e) { toast((e && e.message) || L('Có lỗi, bạn thử lại nhé')); }
   function vnd(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, '.') + 'đ'; }

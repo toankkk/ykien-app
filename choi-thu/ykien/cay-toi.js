@@ -33,7 +33,7 @@
     'Kể một chuyện': 'Tell a story', 'Vài dòng hoặc một tấm ảnh cho cả nhà': 'A few lines or a photo for the family', 'Viết một ước mơ': 'Write a dream', 'Gửi điều bạn mong cho người thân': 'Send a wish to someone you love', 'Gửi cho người thân': 'Send to family',
     'Bạn vừa làm: {x}': 'You just did: {x}', 'Có {n} giọt thưởng vì hôm nay bạn đã làm {k} loại việc.': 'This includes {n} bonus drops for {k} kinds of deeds today.', 'Cây của bạn đã lớn thành: {x}': 'Your tree has grown into: {x}', 'Bài chỉ mình bạn xem nên không tính cho cây.': 'Private stories do not count for the tree.', 'Món đã đăng. Có ảnh thì cây mới được giọt nước.': 'Posted. The tree only gets water when there is a photo.', 'Việc này đã được tính cho cây rồi. Bạn thử một việc khác nhé.': 'This was already counted for the tree. Try another deed.', 'Chưa làm được: {x}': 'That did not work: {x}', 'Chưa tải được cây của bạn.': 'Could not load your tree.', 'Thử lại': 'Retry', 'Đang tải…': 'Loading…', 'Chỉ mình bạn thấy bạn đã làm những việc gì.': 'Only you can see which deeds you did.'
   };
-  function L(s, p) { var r = Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s) { return document.querySelector(s); }
 
   /* ------------------------------------------------------------ dữ liệu */

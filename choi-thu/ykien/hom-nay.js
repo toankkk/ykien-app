@@ -19,7 +19,7 @@
     'Đã lưu trong tài khoản của bạn, đổi máy vẫn còn.': 'Saved in your account. It stays when you change devices.', 'Đang chờ gửi lên máy chủ. App sẽ tự gửi lại.': 'Waiting to be sent to the server. The app will retry by itself.', 'Đăng nhập để cảm xúc và việc bạn ghi không mất khi đổi máy.': 'Log in so your moods and notes stay when you change devices.',
     'Mở Bản thân': 'Open Myself', 'Ghi một việc ý nghĩa hôm nay': 'Note one good thing you did today', 'Bấm một việc bạn vừa làm, hoặc tự viết.': 'Tap something you did, or write your own.', 'Hôm nay bạn đã ghi': 'Written today', 'Bạn ghi việc này rồi, thử một việc khác nhé': 'You already wrote this one. Try another.'
   };
-  function L(s, p) { var r = Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
   /* Cùng thứ tự với SF_MOOD trong index.html */
   var MOOD = [['😄', 'Rất vui', 'Thật vui khi bạn có một ngày như vậy.'], ['🙂', 'Vui', 'Một ngày vui, đáng nhớ lắm.'], ['😐', 'Bình thường', 'Ngày bình thường cũng là một ngày quý.'],
@@ -66,7 +66,7 @@
   /* ------------------------------------------------------------ những ngày qua */
   function when(k) {
     var p = k.split('-');
-    return new Date(Date.UTC(+p[0], p[1] - 1, +p[2])).toLocaleDateString(Y.S.lang === 'vi' ? 'vi-VN' : Y.S.lang || 'en', { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'UTC' });
+    return new Date(Date.UTC(+p[0], p[1] - 1, +p[2])).toLocaleDateString(Y.S.lang === 'vi' ? 'vi-VN' : NGU.l('en'), { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'UTC' });
   }
   function pastHtml() {
     var s = Y.SF(), by = {};

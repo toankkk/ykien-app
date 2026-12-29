@@ -1907,6 +1907,7 @@ NGU.add({
   'Mèo xám': 'Grey cat',
   'Trâu con': 'Baby buffalo',
   'Pháo hoa': 'Fireworks',
+  'Ngôn ngữ': 'Language',
   'Bút cầu vồng': 'Rainbow pen',
   'Bút neon': 'Neon pen',
   'Bàn gỗ': 'Wooden board',

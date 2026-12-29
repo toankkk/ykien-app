@@ -20,7 +20,7 @@
     'Nhanh và Đúng': 'Fast & Right', 'Đố vui nhanh cùng bạn bè, người thân.': 'Quick quizzes with friends and family.', 'Chơi game': 'Play', 'Hỏi ý kiến mọi người': 'Ask for opinions', 'Đang phân vân chuyện gì, hỏi thử xem người khác nghĩ sao.': 'Torn about something? See what others think.', 'Đặt câu hỏi': 'Ask', 'Có lỗi, bạn thử lại nhé': 'Something went wrong, please try again',
     'Cảm ơn một người cho': 'Thank someone who gives', 'Những người này đang cho đi thứ họ có. Một lời cảm ơn làm họ vui cả ngày.': 'These people are giving what they have. A thank-you makes their day.', 'Bạn đã cảm ơn hết mọi người rồi. Khi có món mới, bạn quay lại nhé.': 'You have thanked everyone. Come back when there are new gifts.'
   };
-  function L(s, p) { var r = Y.S && Y.S.lang && Y.S.lang !== 'vi' ? EN[s] || s : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
+  function L(s, p) { var r = Y.S && Y.S.lang && Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
   function err(e) { toast((e && e.message) || L('Có lỗi, bạn thử lại nhé')); }
   var ic = function (d) { return '<svg class="l" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };

@@ -26,16 +26,16 @@
   var OLD = { Tokyo: 'JP', Osaka: 'JP', Seoul: 'KR', 'Đài Bắc': 'TW', Singapore: 'SG', Sydney: 'AU', Melbourne: 'AU', Berlin: 'DE', Praha: 'CZ', Warsaw: 'PL', Paris: 'FR', London: 'GB', Moscow: 'RU', 'California (Little Saigon)': 'US', Houston: 'US', 'Washington DC': 'US', Toronto: 'CA' };
   var EXO = { 'Đài Bắc': 'Taipei', Praha: 'Prague' };
   function names(l) { try { var d = new Intl.DisplayNames([l], { type: 'region' }); return function (c) { return d.of(c) || c; }; } catch (e) { return function (c) { return c; }; } }
-  var en = names('en'), my = names(NG.get()), BY = {}, NAT = {};
+  var en = names('en'), my = names(NG.loc), BY = {}, NAT = {};
   M.places.forEach(function (p) { p.c = p.r === 'x' ? OLD[p.n] || '' : 'VN'; p.s = p.n; });
   T.split('/').forEach(function (g) {
     var c = g.slice(0, 2); g.slice(3).split(';').forEach(function (s) { var a = s.split('|'), city = a[0] === en(c); M.places.push({ n: city || c === 'HK' || c === 'MO' ? a[0] : a[0] + ', ' + en(c), s: a[0], la: +a[1], lo: +a[2], r: 'x', c: c }); });
   });
   M.places.forEach(function (p) { (BY[p.c] = BY[p.c] || []).push(p); });
   ALL.forEach(function (c) { NAT[en(c)] = c; });
-  var LIST = ALL.slice().sort(function (a, b) { return my(a).localeCompare(my(b), NG.get()); });
+  var LIST = ALL.slice().sort(function (a, b) { return my(a).localeCompare(my(b), NG.loc); });
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function L(v, e) { return NG.get() === 'en' ? e : v; }
+  function L(v, e) { return NG.get() === 'en' ? NG.x(e) : v; }
   function find(n) { return M.places.filter(function (p) { return p.n === n; })[0]; }
   function of(n) { var p = find(n); return p ? p.c : NAT[n] || ''; }
   /* Đoán nước đang ở theo múi giờ của máy, rồi tới vùng trong ngôn ngữ máy */
