@@ -28,6 +28,7 @@ const EN = {
   'Bạn trả lời đúng được mấy câu?': 'How many can you get right?', 'Chơi ngay, miễn phí': 'Play now, free', 'Cho đi là còn&nbsp;mãi': 'What you give lives&nbsp;on',
   'Cho món đồ bạn không dùng, nhận thứ bạn đang cần, vui chơi cùng người thân.': 'Give what you no longer use, find what you need, have fun with the people you love.', 'Vào xem': 'Take a look',
   'CÂU ĐỐ': 'QUIZ', 'Bạn trả lời được câu này không?': 'Do you know the answer?', 'Trả lời đúng có thưởng vàng.': 'Win gold for the right answer.', 'Trả lời ngay': 'Answer now',
+  'TRÁI ĐẤT CỦA CHÚNG TA': 'OUR LIVING EARTH', 'Trồng cây cạnh cây mình nhé': 'Plant a tree next to mine', 'Mỗi việc tốt nuôi lớn một cái cây trên trái đất.': 'Every good deed grows a tree on the Earth.', 'Trồng cây': 'Plant a tree',
   'KHẢO SÁT': 'SURVEY', 'Còn bạn, bạn nghĩ sao?': 'What do you think?', 'Chọn ý của bạn rồi xem mọi người nghĩ gì.': 'Pick your answer and see what others think.', 'Nói ý của bạn': 'Have your say',
   'CỜ HAI NGƯỜI': 'TWO-PLAYER GAME', 'GAME NHÓM': 'GROUP GAME', 'Vào phòng chơi': 'Join the room', 'vào chơi cùng mình nhé!': 'come and play with me!', 'Vào chơi': 'Play',
   'Nhanh và Đúng: bạn trả lời đúng được mấy câu?': 'Fast and Correct: how many can you get right?', 'Đố vui kiến thức, chơi ngay trên điện thoại, không cần cài đặt.': 'A quick knowledge quiz on your phone, nothing to install.',
@@ -43,12 +44,16 @@ const BG = { nha: '#e0483e,#7a1a3a', ve: '#1f7ae0,#0b2f7a', tamsao: '#0fa588,#07
 const icon = k => `<svg viewBox="0 0 100 100">${G[k].i}</svg>`;
 const card = (bg, tag, h, p, btn, art, cls = '') => `<div class="c ${cls}" style="background:linear-gradient(135deg,${bg})"><div class="l"><span class="tag">${tag}</span><h1>${h}</h1><p>${p}</p><span class="btn">${btn}</span></div><div class="r">${art}</div><b class="yk">Zoyume</b></div>`;
 const HEART = '<svg viewBox="0 0 100 100"><path d="M50 88 14 52a23 23 0 0 1 36-28 23 23 0 0 1 36 28Z" fill="#ffd6e3"/><path d="m50 34 5 13 13 5-13 5-5 13-5-13-13-5 13-5Z" fill="#ffd23f"/></svg>';
+/* Trái đất có hai cây mọc cạnh nhau, không vẽ hình châu lục hay ranh giới nào */
+const TREE = (x, h, r, c) => `<path d="M${x} 40V${40 - h}" stroke="#7a4a25" stroke-width="3" stroke-linecap="round"/><circle cx="${x}" cy="${36 - h}" r="${r}" fill="${c}"/><circle cx="${x - r * .35}" cy="${33 - h}" r="${r * .3}" fill="#fff" opacity=".35"/>`;
+const EARTH = `<svg viewBox="0 0 100 100"><circle cx="50" cy="64" r="34" fill="#2b86cf"/><path d="M22 45a34 34 0 0 1 56 0c-6 9-15 6-22 10s-6 12-14 11-13-9-20-21Z" fill="#43a35c"/><path d="M60 78c6-5 14-4 19 0a34 34 0 0 1-17 18c-4-5-6-13-2-18Z" fill="#43a35c"/>${TREE(39, 13, 10, '#7bd66a')}${TREE(61, 10, 8, '#ffd23f')}</svg>`;
 const makeCards = (lang, t) => {
   const cards = {
   'nhanh-va-dung': `<div class="c game" style="background:#140c40 url(${img('bg-home.webp')}) center/cover"><img class="logo" src="${img(lang === 'en' ? 'logo-en.webp' : 'logo.webp')}"><h2>${t('Bạn trả lời đúng được mấy câu?')}</h2><span class="btn">${t('Chơi ngay, miễn phí')}</span></div>`,
   ykien: card('#2f8f5b,#12452c', `<img src="${uri(path.join(APP, 'app-icon/logo.svg'), 'image/svg+xml')}">Zoyume`, t('Cho đi là còn&nbsp;mãi'), t('Cho món đồ bạn không dùng, nhận thứ bạn đang cần, vui chơi cùng người thân.'), t('Vào xem'), '<svg viewBox="0 0 100 100"><path d="M14 44h72v42a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#fff"/><rect x="8" y="30" width="84" height="18" rx="5" fill="#ffd23f"/><path d="M43 30h14v62H43z" fill="#ff7a59"/><path d="M50 30C38 30 24 24 28 13s20-4 22 17c2-21 18-28 22-17s-10 17-22 17z" fill="none" stroke="#ff7a59" stroke-width="7" stroke-linejoin="round"/></svg>', 'no'),
   'cau-do': card('#2b1a86,#140c40', t('CÂU ĐỐ'), t('Bạn trả lời được câu này không?'), t('Trả lời đúng có thưởng vàng.'), t('Trả lời ngay'), '<b class="q">?</b>'),
   'uoc-mo': card('#d6336c,#5c1238', t('GIA ĐÌNH'), t('Có một ước mơ gửi cho người thân'), t('Nội dung chỉ người trong nhóm gia đình đọc được.'), t('Mở xem'), HEART, 'dai w'),
+  'trong-cay': card('#1f4f8a,#0c2f2a', t('TRÁI ĐẤT CỦA CHÚNG TA'), t('Trồng cây cạnh cây mình nhé'), t('Mỗi việc tốt nuôi lớn một cái cây trên trái đất.'), t('Trồng cây'), EARTH, 'dai'),
   'khao-sat': card('#ff7a59,#d6336c', t('KHẢO SÁT'), t('Còn bạn, bạn nghĩ sao?'), t('Chọn ý của bạn rồi xem mọi người nghĩ gì.'), t('Nói ý của bạn'), '<b class="q">?</b>', 'w'),
 };
   for (const k of keys(lang)) cards[k] = card(BG[k] || '#2b1a86,#140c40', G[k].co ? t('CỜ HAI NGƯỜI') : t('GAME NHÓM'), t(G[k].n).replace('gia đình', 'gia&nbsp;đình'), t(CALL[k] || G[k].d), t('Vào phòng chơi'), icon(k), G[k].n.length > 20 ? 'dai' : '');
@@ -89,6 +94,8 @@ location.replace(to);</script>
     /* Link lời mời vào app: bản tiếng Việt là thẻ og trong choi-thu/index.html, bản tiếng Anh đi qua trang này */
     /* Link ước mơ của gia đình (ykien/uoc-mo.js): không ghi tên ai, không kèm nội dung */
     fs.writeFileSync(path.join(OUT, 'uoc-mo.html'), page(lang, 'uoc-mo', '✨ ' + t('Có một ước mơ gửi cho người thân'), t('Nội dung chỉ người trong nhóm gia đình đọc được.'), `'${u}?uocmo=' + encodeURIComponent(q.get('k') || '')`).replace(t('Vào chơi') + '</a>', t('Mở xem') + '</a>'));
+    /* Link mời trồng cây cạnh cây của mình (ykien/trai-dat.js): o là ô đất 1 độ, không ghi tên ai */
+    fs.writeFileSync(path.join(OUT, 'trong-cay.html'), page(lang, 'trong-cay', '🌱 ' + t('Trồng cây cạnh cây mình nhé'), t('Mỗi việc tốt nuôi lớn một cái cây trên trái đất.'), `'${u}?trongcay=' + encodeURIComponent(q.get('o') || '')`).replace(t('Vào chơi') + '</a>', t('Trồng cây') + '</a>'));
     if (lang === 'en') fs.writeFileSync(path.join(OUT, 'zoyume.html'), page(lang, 'ykien', t('Zoyume: Cho đi là còn mãi'), t('Cho món đồ bạn không dùng, nhận thứ bạn đang cần, vui chơi cùng người thân.'), `'${u}' + location.search + location.hash`).replace(t('Vào chơi') + '</a>', t('Vào xem') + '</a>'));
     for (const k in cards) {
       await p.setContent(`<style>${CSS}</style>${cards[k]}`); await p.evaluate(() => document.fonts.ready);
