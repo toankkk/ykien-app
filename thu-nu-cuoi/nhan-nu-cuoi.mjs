@@ -31,7 +31,8 @@ export function gop(R, moi) {
   for (const f of moi) {
     const cx = f.x + f.w / 2, cy = f.y + f.h / 2;
     const e = R.find(q => Math.abs(cx - q.x - q.w / 2) < Math.min(q.w, f.w) * .55 && Math.abs(cy - q.y - q.h / 2) < Math.min(q.h, f.h) * .55);
-    if (!e) R.push(f); else if (f.px > e.px * 1.3) Object.assign(e, f);
+    if (!e) { R.push(f); continue; }
+    const cao = Math.max(e.s, f.s); if (f.px > e.px * 1.3) Object.assign(e, f); e.s = cao; // cùng một mặt soi nhiều lần: lần nào thấy cười là tính
   }
   return R;
 }
