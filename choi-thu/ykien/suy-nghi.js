@@ -37,7 +37,7 @@
     'Chào bạn, mình cũng chọn “{x}” ở câu “{q}”. Bạn kể thêm được không?': 'Hi, I also chose “{x}” for “{q}”. Would you tell me more?', 'Đã gửi. Người ấy đồng ý thì app báo bạn.': 'Sent. We will tell you if they agree.', 'Đồng ý thì hai bên thấy tên nhau.': 'If you agree, you will see each other’s names.', 'Báo cáo người này? Hai bạn sẽ không thấy nhau nữa.': 'Report this person? You will not see each other again.', 'Đã báo cáo': 'Reported',
     '🛡️ Đừng gửi tiền hay giấy tờ cho người mới quen. Nếu hẹn gặp, chọn nơi đông người và nói cho người nhà biết.': '🛡️ Never send money or documents to someone you just met. If you meet, choose a public place and tell your family.',
     'Lời giới thiệu và cài đặt': 'My line and settings', 'Lưu': 'Save', 'Đã lưu': 'Saved', 'Tắt, đừng giới thiệu tôi nữa': 'Turn off, stop introducing me', 'Đã tắt. Không ai được giới thiệu với bạn nữa.': 'Turned off. No one will be introduced to you.', 'Mục này đang tạm khóa vì nhiều người đã báo cáo.': 'This is locked because several people reported you.',
-    '{n} người muốn trò chuyện': '{n} want to talk', 'Mọi người nghĩ gì?': 'What do people think?', 'Câu hỏi thật, người thật trả lời. Xem bao nhiêu người nghĩ giống bạn': 'Real questions, real people. See how many think like you',
+    '{n} người muốn trò chuyện': '{n} want to talk', 'Đang chờ ý kiến của bạn': 'Waiting for your opinion', '{n} người đã trả lời': '{n} people answered', 'Chưa ai trả lời': 'No answers yet', 'Mọi người nghĩ gì?': 'What do people think?', 'Câu hỏi thật, người thật trả lời. Xem bao nhiêu người nghĩ giống bạn': 'Real questions, real people. See how many think like you',
     'Mình đang vẽ bản đồ suy nghĩ trên Zoyume. Bạn trả lời thử xem hai đứa mình nghĩ giống nhau tới đâu nhé:': 'I am drawing my mind map on Zoyume. Try it and see how alike we think:', 'Đã chép link, bạn dán vào Zalo nhé': 'Link copied, paste it anywhere'
   };
   var AX = {
@@ -161,8 +161,20 @@
   Y.V.self = function () { setTimeout(paintCard, 0); return _self().replace(/(<p class="sfq">[\s\S]*?<\/p>)/, function (m) { return m + '<section class="sfbox sn-card" id="snCard"></section>'; }); };
   /* Khảo sát thật nằm ở trang ngoài (hoi-dap.js) */
   function outer() { try { return window.parent !== window && window.parent.HOIDAP && window.parent.HOIDAP.fromYk ? window.parent.HOIDAP : null; } catch (e) { return null; } }
+  /* to: '' danh sách, 'tao' đặt câu hỏi, hoặc id một câu. Mở Zoyume riêng (không có trang ngoài) thì sang trang ngoài */
+  function poll(to) { var o = outer(); if (o) o.fromYk(to); else location.href = '../index.html?cau=' + (to || 'ds'); }
+  /* Màn Khảo sát (MH-97): ba câu mới nhất chưa trả lời, chỉ có khi đã đăng nhập */
+  var ks = null, ksAt = 0;
+  function ksDraw() {
+    var el = $('#ksCho'); if (!el || !A.token()) return;
+    el.innerHTML = ks && ks.length ? '<h2>' + L('Đang chờ ý kiến của bạn') + '</h2><div class="ks-ds">' + ks.map(function (x) { return '<button data-sn="poll" data-v="' + esc(x.id) + '"><b translate="no">' + esc(x.q) + '</b><small><span translate="no">' + esc(x.by) + '</span> · ' + (x.tries ? L('{n} người đã trả lời', { n: x.tries }) : L('Chưa ai trả lời')) + '</small></button>'; }).join('') + '</div>' : '';
+  }
+  function ksLoad() {
+    ksDraw(); if (!A.token() || Date.now() - ksAt < 20000) return; ksAt = Date.now();
+    A.req('GET', '/../ask?kind=hoi&tab=new&level=0&page=0').then(function (r) { ks = (r.items || []).filter(function (x) { return x.open && !x.own && !(x.me && x.me.pick); }).slice(0, 3); ksDraw(); }, function () { ksAt = 0; });
+  }
   var _hoi = Y.V.hoi;
-  if (_hoi) Y.V.hoi = function () { return outer() ? _hoi().replace('<div class="motiles">', function (m) { return '<button class="rgcard wide sn-poll" data-sn="poll" style="--rc:#2f7a4a"><span class="ic">📊</span><span><b>' + L('Mọi người nghĩ gì?') + '</b><small>' + L('Câu hỏi thật, người thật trả lời. Xem bao nhiêu người nghĩ giống bạn') + '</small></span></button>' + m; }) : _hoi(); };
+  if (_hoi) Y.V.hoi = function () { setTimeout(ksLoad, 0); return _hoi(); };
 
   /* Thế giới rộng lớn (MH-109): hai mục có người thật */
   var _tg = Y.V.thegioi;
@@ -370,7 +382,7 @@
     if (d.snHi) return hello(d.snHi);
     if (d.snChat) return void X.openGroup(d.snChat);
     if (d.snAct) return void act(x);
-    if (d.sn === 'map') openMap(); else if (d.sn === 'q') { if (X.sheetId() !== 'snq') goal = X.sheetId() === 'snpeople'; openQ(); } else if (d.sn === 'people') openPeople(); else if (d.sn === 'login') login(function () { openMap(); }); else if (d.sn === 'reset') reset(); else if (d.sn === 'invite') invite(); else if (d.sn === 'poll' && outer()) outer().fromYk();
+    if (d.sn === 'map') openMap(); else if (d.sn === 'q') { if (X.sheetId() !== 'snq') goal = X.sheetId() === 'snpeople'; openQ(); } else if (d.sn === 'people') openPeople(); else if (d.sn === 'login') login(function () { openMap(); }); else if (d.sn === 'reset') reset(); else if (d.sn === 'invite') invite(); else if (d.sn === 'poll') poll(d.v || ''); else if (d.sn === 'pollnew') poll('tao');
   });
   fromCache();
   window.SUYNGHI = { card: paintCard, open: function () { return openMap(); }, ask: function () { goal = false; return openQ(); }, people: function () { return openPeople(); } };
@@ -384,7 +396,9 @@
     '.sn-my{margin:16px 0 6px;border:1px solid var(--line);border-radius:14px;padding:4px 14px}.sn-my summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}.sn-row{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit;padding:10px 0;cursor:pointer}.sn-row small,.sn-ul small{display:block;color:var(--mut);font-size:13.5px}' +
     '.sn-ul{padding-left:20px;margin:6px 0 10px;line-height:1.5}.sn-ul li{margin:5px 0}.sn-in{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:var(--bg2);color:var(--ink)}' +
     '.sn-p{border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}.sn-p header{position:static;background:none;color:var(--ink);padding:0;display:block}.sn-p header b{display:block;font-size:18px}.sn-p header small{color:var(--mut);font-size:14px}.sn-it{font-size:16.5px;margin:10px 0}.sn-lb{color:var(--mut);font-size:13.5px;font-weight:700;margin:10px 0 0}.sn-df{margin:4px 0}.sn-act{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:6px}.sn-act label,.sn-act textarea,.sn-act>small{flex:1 1 100%}' +
-    '.sn-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.sn-f b{flex:1}.sn-f .mx-btn{margin:0}.sn-poll{width:100%;margin-bottom:12px}</style>');
+    '.sn-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.sn-f b{flex:1}.sn-f .mx-btn{margin:0}.ks-loi{background:light-dark(#eefaf1,#12301e);color:light-dark(#14532d,#c6f3d5);border-radius:18px;padding:16px;margin:12px 0}.ks-loi b{display:block;font-size:20px;line-height:1.3;text-wrap:balance}.ks-loi p{margin:6px 0 0;line-height:1.5}' +
+    '.ks-hai{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ks-hai button{border:0;border-radius:16px;padding:14px 12px;font:inherit;text-align:left;cursor:pointer;min-height:92px;overflow-wrap:anywhere}.ks-hai b{display:block;font-size:17px;line-height:1.25}.ks-hai small{display:block;font-size:14px;line-height:1.35;margin-top:4px}.ks-hai .tl{background:var(--can);color:var(--cant)}.ks-hai .tao{background:var(--pri);color:var(--prit)}@media (max-width:330px){.ks-hai{grid-template-columns:1fr}}' +
+    '.ks-ds{display:grid;gap:10px}.ks-ds button{border:1px solid var(--line);border-radius:16px;background:none;color:var(--ink);font:inherit;text-align:left;padding:13px 14px;cursor:pointer;overflow-wrap:anywhere}.ks-ds b{display:block;line-height:1.3}.ks-ds small{color:var(--mut);font-size:14px}</style>');
   if (Y.view === 'self' || Y.view === 'hoi') Y.render();
   /* Mở thẳng trang Zoyume bằng link rủ bạn (bình thường trang ngoài đọc link này) */
   if (window.top === window && new URLSearchParams(location.search).get('suynghi')) setTimeout(function () { openQ(); }, 300);

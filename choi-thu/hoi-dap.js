@@ -28,7 +28,7 @@
     u = window.NHOM.screen({
       act: act, submit: submit,
       back: function () {
-        if (view === 'list' || view === 'login' && !after) return false;
+        if (view === 'list' || view === 'login' && (!after || after === 'tao')) return false;
         if (view === 'item' && opened && !leaving) { u.ask('Đồng hồ đang chạy, thoát ra là mất lượt trả lời câu này. Bạn vẫn muốn thoát?', 'Thoát ra', function () { leaving = true; list(); leaving = false; }); return true; }
         list(); return true;
       },
@@ -41,9 +41,15 @@
     u.el.setAttribute('aria-label', 'Sáng tạo và Khảo sát');
   }
   var leaving = false, ret = false;
-  /* Mở từ mục Hỏi ý kiến trong Zoyume: khép khung Zoyume, xem xong thì trở lại đó */
-  function fromYk() { var x = document.querySelector('#yk-full [data-ykclose]'); if (x) x.click(); setTimeout(function () { open('hoi'); ret = !!x; }, 350); }
-  function screen(v, html, sub) { stop(); view = v; u.title(NAME[kind], sub); u.body.dataset.k = ''; u.mount('hd-' + v, '<div class="nh-scroll"><div class="nh-wrap hd">' + html + '</div></div>'); }
+  /* Mở từ màn Khảo sát (MH-97) trong Zoyume: khép khung Zoyume, xem xong thì trở lại đó. to: '' danh sách, 'tao' đặt câu hỏi, hoặc id của một câu */
+  function fromYk(to) { var x = document.querySelector('#yk-full [data-ykclose]'); if (x) x.click(); setTimeout(function () { go2(to); ret = !!x; }, 350); }
+  function go2(to) {
+    if (!to || to === 'ds') return open('hoi');
+    start('hoi'); tab = 'new'; after = null; peeked = '';
+    if (to !== 'tao') return A.token() ? item(to) : peek(to);
+    if (A.token()) { gen++; create(); } else { after = 'tao'; login(); }
+  }
+  function screen(v, html, sub) { stop(); view = v; u.el.classList.toggle('hd-sang', kind === 'hoi'); /* Khảo sát: nền sáng như Zoyume. Sáng tạo: nền tím của game */ u.title(NAME[kind], sub); u.body.dataset.k = ''; u.mount('hd-' + v, '<div class="nh-scroll"><div class="nh-wrap hd">' + html + '</div></div>'); }
   function busy(t) { screen('wait', '<p class="hd-mid">' + (t || 'Đang tải…') + '</p>'); }
   function oops(e, again) { screen('list', '<div class="nh-card hd-mid"><p>' + esc(e.message) + '</p><div class="nh-row" style="justify-content:center;margin-top:12px"><button class="nh-btn g" data-nh="' + (again || 'tab') + '" data-v="' + (again ? '' : tab) + '">Thử lại</button></div></div>'); }
 
@@ -75,7 +81,7 @@
       (d && (tab === 'new' || tab === 'hot') ? '<div class="nh-row">' + ['Mọi độ khó', 'Dễ', 'Vừa', 'Khó'].map(function (n, i) { return chip('lv', i, n, lv === i); }).join('') + '</div>' : '') +
       (items.length ? '<div class="hd-list">' + items.map(card).join('') + '</div>' + (more ? '<div class="nh-row" style="justify-content:center"><button class="nh-btn" data-nh="more">Xem thêm</button></div>' : '')
         : '<p class="hd-mid">' + (loading ? 'Đang tải…' : tab === 'mine' ? (d ? 'Bạn chưa ra câu đố nào. Thử một câu về quê hương hay gia đình bạn nhé.' : 'Bạn chưa hỏi câu nào. Hỏi điều bạn thật sự tò mò nhé.') : tab === 'done' ? 'Bạn chưa trả lời câu nào.' : 'Bạn đã trả lời hết các câu ở đây. Giờ đến lượt bạn hỏi mọi người!') + '</p>') +
-      '<div class="nh-card"><h3>' + (d ? 'Cách chơi khác' : 'Nhận thêm Hạt') + '</h3><div class="nh-row">' + (d ? chip('old', 'ev', 'Sự kiện hẹn giờ', 0) + chip('old', 'sang', 'Đội sáng tạo', 0) + chip('old', 'quiz', 'HolaQuiz: làm cả bộ câu', 0) : chip('old', 'ci', 'Điểm danh hôm nay', 0) + chip('old', 'mj', 'Đa số chọn gì?', 0) + chip('old', 'sv', 'Khảo sát của nhãn hàng', 0)) + '</div></div>');
+      (d ? '<div class="nh-card"><h3>Cách chơi khác</h3><div class="nh-row">' + chip('old', 'ev', 'Sự kiện hẹn giờ', 0) + chip('old', 'sang', 'Đội sáng tạo', 0) + chip('old', 'quiz', 'HolaQuiz: làm cả bộ câu', 0) + '</div></div>' : ''));
     purse(); u.$('.nh-scroll').scrollTop = y;
   }
   function chip(a, v, t, on) { return '<button class="nh-chip' + (on ? ' on' : '') + '" data-nh="' + a + '" data-v="' + v + '"' + (a === 'old' ? '' : ' aria-pressed="' + !!on + '"') + '>' + t + '</button>'; }
@@ -197,7 +203,7 @@
       else enter();
     } catch (e) { if (u) { u.toast(e.message); b.disabled = false; } }
   }
-  function enter() { var id = after; after = null; peeked = ''; if (id) item(id); else list(); }
+  function enter() { var id = after; after = null; peeked = ''; if (id === 'tao') { gen++; create(); } else if (id) item(id); else list(); }
 
   // ---------------------------------------------------------------- bấm nút
   function submit(f) { if (f === 'login') auth(); else if (f === 'new') post(); else if (f === 'hoi' && sel) answer(sel, u.$('#hd-why').value.trim()); }
@@ -231,5 +237,6 @@
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-hoidap]'); if (b) open(b.dataset.hoidap); });
   /* Mở bằng link chia sẻ */
   var id = ''; try { id = new URLSearchParams(location.search).get('cau') || ''; } catch (e) {}
+  if ((id === 'ds' || id === 'tao') && !window.NHOM.active) go2(id);
   if (/^[0-9a-f-]{36}$/i.test(id) && !window.NHOM.active) { start(); if (A.token()) item(id); else peek(id); }
 })();
