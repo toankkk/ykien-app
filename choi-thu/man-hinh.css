@@ -23,7 +23,7 @@
 #p-room .ibtn.y{left:auto;right:20px}#p-room .ibtn.g{left:20px}
 #p-search{right:397px;width:auto;border:3px solid #4c6fe0;color:#fff;font-family:inherit;font-style:normal}
 #p-search::placeholder{color:#9fdcff;font-style:italic}
-#p-room .rhd{position:absolute;left:35px;right:49px;top:166px;height:56px;font-size:30px;font-weight:800;text-align:center}
+#p-room .rhd{height:56px;font-size:30px;font-weight:800;text-align:center}
 #p-room .rhd,.room{display:grid;grid-template-columns:120px minmax(0,1.3fr) minmax(0,1fr) 180px 200px;gap:20px;align-items:center}
 .rhd>*{display:flex;align-items:center;justify-content:center;gap:8px}.rhd img{width:34px}
 #p-list{left:20px;right:20px;width:auto;top:228px;height:auto;bottom:18px}
@@ -79,7 +79,7 @@
 .doc #s-load .pbar{left:40px;top:auto;bottom:24%;width:820px;height:70px}
 .doc #loadtxt{top:auto;bottom:19%}
 /* sảnh: cuộn dọc */
-.doc #s-lobby.on{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 14px;align-content:start;overflow-y:auto;overflow-x:hidden;padding:0 18px 40px;scrollbar-width:none;overscroll-behavior:contain}
+.doc #s-lobby.on{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px 14px;align-content:start;overflow-y:auto;overflow-x:hidden;padding:0 18px 40px;scrollbar-width:none;overscroll-behavior:contain}
 .doc #h-top{height:254px;width:900px;object-fit:fill}
 .doc #h-av{left:36px;top:18px;width:112px;height:112px}.doc #h-avring{left:12px;top:-8px;width:162px}
 .doc .namepill{left:150px;top:34px;width:270px;height:76px;padding:0 16px;overflow:hidden;white-space:nowrap;font-size:32px}
@@ -90,8 +90,8 @@
 .doc #c-gold{left:26px}.doc #c-h50{left:320px}.doc #c-save{left:614px}
 .doc .sq{position:relative;left:auto!important;top:auto!important;margin:0;width:100%;height:170px;padding-top:20px!important}
 .doc .sq span{font-size:27px;bottom:22px}
-.doc #b-shop{margin-top:262px}.doc #b-vote,.doc #b-event,.doc #b-quiz{margin-top:262px}
-.doc #shop-badge{left:170px!important;top:254px!important}.doc #v-badge{left:390px;top:254px}
+.doc #b-shop,.doc #b-vote,.doc #b-event{margin-top:246px;grid-column:span 4}
+.doc #shop-badge{left:244px!important;top:254px!important}.doc #v-badge{left:537px;top:254px}
 .doc #gz{position:relative;left:0;top:0;width:100%;grid-column:1/-1;order:2}
 .doc #gz .nd{height:220px}.doc #gz .nd span{font-size:46px;width:200px}
 .doc #gz h2{font-size:32px;margin:12px 0 0}
@@ -99,8 +99,8 @@
 .doc #gz:has(.g-nha) .g-ve svg,.doc #gz:has(.g-nha) .g-tamsao svg,.doc #gz:has(.g-nha) .g-matma svg,.doc #gz:has(.g-nha) .g-giamao svg{height:78px;width:78px}.doc #gz:has(.g-nha) .g-ve b,.doc #gz:has(.g-nha) .g-tamsao b,.doc #gz:has(.g-nha) .g-matma b,.doc #gz:has(.g-nha) .g-giamao b{font-size:30px}.doc #gz:has(.g-nha) .g-ve i,.doc #gz:has(.g-nha) .g-tamsao i,.doc #gz:has(.g-nha) .g-matma i,.doc #gz:has(.g-nha) .g-giamao i{font-size:23px}
 .doc #gz .g-nha svg{height:136px;width:136px}.doc #gz .g-nha b{font-size:46px}
 .doc #h-rankbar2{display:none}
-.doc #h-cup{position:relative;left:0;top:0;order:3;width:120px;justify-self:center}
-.doc #h-rankbar{position:relative;left:0;top:0;order:3;grid-column:2/-1;width:100%;height:92px;align-self:center;font-size:40px}
+.doc #h-cup{position:relative;left:0;top:0;order:3;grid-column:1/4;width:120px;justify-self:center}
+.doc #h-rankbar{position:relative;left:0;top:0;order:3;grid-column:4/-1;width:100%;height:92px;align-self:center;font-size:40px}
 .doc #h-rec{position:relative;left:0;top:0;order:4;grid-column:1/-1;width:100%;font-size:28px}
 .doc #h-rbox{position:relative;left:0;top:0;order:5;grid-column:1/-1;width:100%;height:auto;margin-top:62px;grid-template-columns:minmax(0,1fr);grid-template-rows:560px 900px}
 .doc #h-rbox h2{font-size:32px}
@@ -114,7 +114,7 @@
 .doc #p-small .cnt2{padding:26px 26px 12px}
 .doc .nd-modes{grid-auto-flow:row;grid-template-columns:1fr 1fr}.doc .nd-modes button{height:min(100%,520px)}.doc .nd-modes .nd-nha{grid-column:1/-1;height:min(100%,380px)}
 .doc #p-search{left:20px;right:20px;top:166px}
-.doc #p-room .rhd{top:252px;left:30px;right:30px;font-size:27px}.doc #p-list{top:312px;left:14px;right:14px}
+.doc #p-room .rhd{font-size:27px}.doc #p-list{top:252px;left:14px;right:14px}
 .doc #p-room .rhd,.doc .room{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 130px 110px;gap:12px}
 .doc .rhd>:first-child,.doc .room .id{display:none}.doc .room{border-width:0 24px;font-size:31px}
 .doc .room .ty{border-width:0 26px;font-size:27px;gap:4px}.doc .room .ty img{width:50px}.doc .room .n{padding-left:20px}.doc .room .n img{width:46px}.doc .room .gd img{width:40px}
@@ -202,3 +202,18 @@
 .cm svg{width:96px;height:96px;fill:#2f2a86;stroke:#18e4ff;stroke-width:5;stroke-linecap:round}
 .cm-ngang svg{animation:cmn 1.2s ease-in-out both}.cm-doc svg{animation:cmd 1.2s ease-in-out both}
 @keyframes cmn{0%,25%{transform:none}to{transform:rotate(-90deg)}}@keyframes cmd{0%,25%{transform:rotate(-90deg)}to{transform:none}}
+/* Về Zoyume (người dùng 29/12): cầm dọc là thanh trắng dính trên đầu sảnh như đầu trang Zoyume, cầm ngang là ô đầu tiên ở cột trái */
+#b-zoyume{left:46px;top:246px;width:153px;height:153px;border-radius:24px;background:#fff;color:#1d1a2b;display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:10px;box-shadow:0 5px 0 #b9c2ff;text-shadow:none;font-weight:800}
+#b-zoyume svg,#b-zoyume .vl b{display:none}#b-zoyume img{width:78px;height:78px;border-radius:20px;display:block}#b-zoyume .vz b{font-size:25px;white-space:nowrap}
+#b-shop{top:417px}#b-vote{top:594px}#b-event{top:774px}
+.doc #b-zoyume{position:sticky;left:0;top:0;z-index:8;order:-1;grid-column:1/-1;width:900px;margin:0 -18px;height:96px;border-radius:0;box-shadow:0 1px 0 #d9dbe6;flex-direction:row;justify-content:flex-start;padding:0 24px}
+.doc #b-zoyume .vz{display:flex;align-items:center;gap:6px;background:#eef0f6;border-radius:40px;height:68px;padding:0 26px 0 14px}.doc #b-zoyume .vz b{font-size:30px}.doc #b-zoyume svg{display:block;width:36px;height:36px}
+.doc #b-zoyume .vl{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px}.doc #b-zoyume .vl b{display:block;font-size:42px}.doc #b-zoyume img{width:60px;height:60px;border-radius:15px}
+.doc #s-lobby :is(#h-top,#h-av,#h-avring,.namepill,#b-prof,.rbtn,.dot,.cnt,#shop-badge,#v-badge){margin-top:96px}
+/* Bảng xếp hạng còn hai thẻ */
+#p-board .tabx{width:calc((100% - 60px)/2)}#p-board #b2{left:calc((100% - 60px)/2 + 40px)}
+.doc .rlive{gap:18px;padding:20px 24px}.doc .rlive img{width:80px}.doc .rlive b{font-size:40px;white-space:nowrap}.doc .rlive small{font-size:26px}.doc .rlive i{font-size:29px;padding:14px 20px}
+.room .nm small{display:block;font-size:24px;color:#c9d2ff}.rhd>*{white-space:nowrap}.doc .rhd>*{font-size:25px}#b-me[hidden]{display:none}
+.room .nm{flex-wrap:wrap;align-content:center}.room .nm small{flex-basis:100%}
+/* cầm ngang: ba ô dưới lùi xuống một nấc nên chấm số lùi theo; tiêu đề cột nay nằm trong danh sách phòng */
+body:not(.doc) #shop-badge{margin-top:177px}body:not(.doc) #v-badge{margin-top:177px}#p-list{top:172px}.doc #p-list{top:252px}

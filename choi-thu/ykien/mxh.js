@@ -56,6 +56,14 @@
     '{x} mời bạn vào vòng {c} của họ.': '{x} invites you to their {c} circle.', 'Bạn xếp {x} vào vòng nào của mình?': 'Which of your circles should {x} be in?',
     'Đồng ý kết nối': 'Connect', 'Để sau': 'Later', 'Lời mời': 'Invitation', 'Đã kết nối với {x}': 'Connected with {x}',
     '{x} mời bạn vào vòng {c} trên Zoyume, nơi cả nhà chia sẻ điều tốt và chơi đố vui cùng nhau: ': '{x} invites you to their {c} circle on Zoyume, where families share good things and play quizzes together: ',
+    '{x} mời bạn vào vòng Gia đình trên Zoyume, để cả nhà báo bình an, giữ ảnh và nhớ ngày của nhau: ': '{x} invites you to their Family circle on Zoyume, to say you are well, keep photos and remember each other’s days: ',
+    '{x} mời bạn vào vòng Họ hàng trên Zoyume, để cả họ có chung gia phả, nhớ ngày giỗ và gọi nhau cho đúng: ': '{x} invites you to their Relatives circle on Zoyume, to share one family tree and the days that matter: ',
+    '{x} mời bạn vào vòng Bạn thân trên Zoyume, để rủ nhau ăn gì, chơi game và chia tiền cho gọn: ': '{x} invites you to their Close friends circle on Zoyume, to pick where to eat, play games and split bills: ',
+    '{x} mời bạn vào vòng Đồng nghiệp trên Zoyume, để chọn chỗ ăn trưa, chia tiền và giải lao vài phút: ': '{x} invites you to their Colleagues circle on Zoyume, to pick a lunch spot, split bills and take a short break: ',
+    'Đã chép link mời. Bạn dán vào Zalo gửi đi nhé.': 'Invite link copied. Paste it in a chat.',
+    'Bạn có {n} Hạt': 'You have {n} Seeds', 'Xem nhận từ đâu, tiêu vào đâu': 'See where they came from and where they went', 'Hạt của tôi': 'My Seeds', 'Nhận từ đâu': 'Where they came from', 'Tiêu vào đâu': 'Where they went', 'Gần đây': 'Recently', 'Bạn chưa tiêu Hạt nào.': 'You have not spent any Seeds.',
+    'Quà chào mừng': 'Welcome gift', 'Cho đồ': 'Giving things', 'Viết ước mơ': 'Writing a dream', 'Nhiệm vụ': 'Tasks', 'Điểm danh': 'Check-in', 'Chơi Nhanh và Đúng': 'Playing Fast and Correct', 'Phòng Thách Hạt': 'Seed challenge room', 'Game nhóm': 'Group games', 'Chơi với người thật': 'Playing with real people', 'Khảo sát, câu hỏi nhanh': 'Surveys and quick questions', 'Câu đố, câu hỏi, sự kiện': 'Quizzes, questions, events', 'Xem quảng cáo': 'Watching ads', 'Mua Hạt': 'Buying Seeds', 'Trợ giúp trong game': 'Game lifelines', 'Đồ trong game': 'Game items', 'Gói Sứ giả': 'Ambassador pack', 'Trang trí vườn': 'Garden decorations', 'Khoản khác': 'Other',
+    'Có thêm Hạt khi bạn cho đồ, viết ước mơ, mời bạn mới, chơi game. Hạt dùng để trang trí vườn, mua đồ và trợ giúp trong game. Cây chỉ lớn nhờ việc bạn làm, không mua được bằng Hạt.': 'You get Seeds by giving things, writing dreams, inviting friends and playing. Use them for garden decorations, game items and lifelines. Your tree only grows from what you do; Seeds cannot buy that.',
     'Lời mời Zoyume': 'Zoyume invitation', 'Đã chép link mời. Bạn dán vào Zalo gửi người thân nhé.': 'Invite link copied. Paste it in a chat to your family.', 'Chép link này gửi qua Zalo:': 'Copy this link and send it:',
     'Đăng nhập để thấy bạn bè, đồng nghiệp của bạn ở đây.': 'Log in to see your friends and co-workers here.', 'Chưa có ai ở đây. Mời một người để bắt đầu nhé.': 'Nobody here yet. Invite someone to get started.', 'Mời bạn bè': 'Invite friends', 'Mời đồng nghiệp': 'Invite co-workers',
     'Người thân': 'Family & friends', 'Thông báo': 'Notifications', 'Tin nhắn': 'Messages', 'Hồ sơ của tôi': 'My profile', 'Đăng bài': 'Post', 'Đăng': 'Post',
@@ -399,13 +407,20 @@
   /* App đang dùng tiếng Anh: link đi qua moi/en/zoyume.html để Facebook, Zalo hiện ảnh và chữ tiếng Anh, rồi chuyển vào app */
   function outUrl(u) { if (lang() === 'en') u.pathname = u.pathname.replace(/[^/]*$/, 'moi/en/zoyume.html'); return u; }
   function inviteUrl(code) { var u = publicUrl(); u.searchParams.set('moi', code); return u.href; }
+  /* Mỗi vòng một lời mời riêng, nói đúng việc hai người sẽ làm cùng nhau ở vòng đó */
+  var MOI = {
+    family: '{x} mời bạn vào vòng Gia đình trên Zoyume, để cả nhà báo bình an, giữ ảnh và nhớ ngày của nhau: ',
+    clan: '{x} mời bạn vào vòng Họ hàng trên Zoyume, để cả họ có chung gia phả, nhớ ngày giỗ và gọi nhau cho đúng: ',
+    friends: '{x} mời bạn vào vòng Bạn thân trên Zoyume, để rủ nhau ăn gì, chơi game và chia tiền cho gọn: ',
+    colleagues: '{x} mời bạn vào vòng Đồng nghiệp trên Zoyume, để chọn chỗ ăn trưa, chia tiền và giải lao vài phút: '
+  };
   async function shareInvite(circle, btn) {
     busy(btn, true);
     try {
       var r = await A.get('/links/code?circle=' + circle), url = A.gt(inviteUrl(r.code), 'vong');
-      var text = L('{x} mời bạn vào vòng {c} trên Zoyume, nơi cả nhà chia sẻ điều tốt và chơi đố vui cùng nhau: ', { x: r.user.name, c: cn(circle) });
+      var text = L(MOI[circle] || '{x} mời bạn vào vòng {c} trên Zoyume, nơi cả nhà chia sẻ điều tốt và chơi đố vui cùng nhau: ', { x: r.user.name, c: cn(circle) });
       if (navigator.share) { try { await navigator.share({ title: L('Lời mời Zoyume'), text: text, url: url }); busy(btn, false); return; } catch (e) { if (e && e.name === 'AbortError') { busy(btn, false); return; } } }
-      try { await navigator.clipboard.writeText(text + url); toast(L('Đã chép link mời. Bạn dán vào Zalo gửi người thân nhé.')); }
+      try { await navigator.clipboard.writeText(text + url); toast(L(circle === 'friends' || circle === 'colleagues' ? 'Đã chép link mời. Bạn dán vào Zalo gửi đi nhé.' : 'Đã chép link mời. Bạn dán vào Zalo gửi người thân nhé.')); }
       catch (e) { prompt(L('Chép link này gửi qua Zalo:'), url); }
     } catch (x) { err(x); }
     busy(btn, false);
@@ -798,7 +813,7 @@
     var rc = e.target.closest('[data-mxringchat]');
     if (rc) { busy(rc, true); try { var g = await A.post('/groups/ring', { circle: rc.dataset.mxringchat, name: cn(rc.dataset.mxringchat) }); openGroup(g.id); } catch (x) { err(x); } busy(rc, false); return; }
     var rf = e.target.closest('[data-mxringfeed]');
-    if (rf) { feedF = rf.dataset.mxringfeed; Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 80); return; }
+    if (rf) { feedF = rf.dataset.mxringfeed; Y.go('home'); if (window.DONGTIN) window.DONGTIN.tab('nha'); setTimeout(function () { var f = $('.mx-filt') || $('.mx-feed'); if (f) f.scrollIntoView({ block: 'start' }); var on = $('.mx-filt .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.offsetLeft - 20; }, 120); return; }
     var sh = e.target.closest('[data-mxmoi]'); if (sh) { shareInvite(sh.dataset.mxmoi, sh); return; }
     var f = e.target.closest('[data-mxf]');
     if (f) { feedF = f.dataset.mxf; document.querySelectorAll('[data-mxf]').forEach(function (x) { x.classList.toggle('on', x === f); }); var el = $('#mxPosts'); if (el) { el.innerHTML = cache[feedF] || '<p class="mx-mut">' + L('Đang tải…') + '</p>'; loadFeed(false); } return; }
@@ -884,6 +899,7 @@
       for (i = 1; i <= 12; i++) mOpt += '<option' + (i === bm ? ' selected' : '') + '>' + i + '</option>';
       b.innerHTML = '<div class="mx-center"><label class="mx-avedit">' + av(window.PHONGCACH ? Object.assign({}, me.user, { frame: window.PHONGCACH.mine().frame }) : me.user, 96) + '<span>📷 ' + L('Đổi ảnh') + '</span><input type="file" accept="image/*" id="mxAv" hidden></label>' +
         '<p class="mx-mut mx-small">' + L('Tên đăng nhập: {x}', { x: esc(me.user.username || '') }) + '</p>' + (window.PHONGCACH ? '<button class="mx-btn ghost sm" data-pc-open>🎨 ' + L('Trang trí theo ý tôi') + '</button>' : '') + '</div>' +
+        '<button class="mx-hat" data-mx="hat"><i>🌱</i><span><b id="mxHat">' + L('Hạt của tôi') + '</b><small>' + L('Xem nhận từ đâu, tiêu vào đâu') + '</small></span><em>›</em></button>' +
         '<form class="mx-form" id="mxMe"><label>' + L('Tên hiển thị') + '<input name="name" maxlength="40" value="' + esc(me.user.name) + '"></label>' +
         '<label>' + L('Đôi dòng về bạn') + '<textarea name="bio" maxlength="300" rows="2" placeholder="' + esc(L('Ví dụ: Thích nấu ăn, mê đố vui')) + '">' + esc(me.bio) + '</textarea></label>' +
         '<label>' + L('Sinh nhật (người thân sẽ được nhắc)') + '<span class="mx-bday"><select name="bd" aria-label="' + esc(L('Ngày')) + '">' + dOpt + '</select><select name="bm" aria-label="' + esc(L('Tháng')) + '">' + mOpt + '</select></span></label>' +
@@ -892,6 +908,7 @@
         '<h4 class="mx-h4">' + L('Bài của tôi (gần nhất)') + '</h4>' + (r.posts.length ? r.posts.map(postHtml).join('') : '<p class="mx-mut">' + L('Bạn chưa đăng bài nào.') + '</p>') +
         '<h4 class="mx-h4">' + L('Tài khoản') + '</h4><div class="mx-menu">' + A.oauthList().map(function (p) { var on = (me.signin || []).indexOf(p) >= 0; return '<button' + (on ? ' disabled' : ' data-oauth="' + p + '" data-oact="link"') + '>' + (on ? '✅ ' + L('Đã nối với {x}', { x: A.oauthName(p) }) : '🔗 ' + L('Nối với {x} để đăng nhập một chạm', { x: A.oauthName(p) })) + '</button>'; }).join('') + '<button data-a="rc">' + L('🔑 Tạo mã khôi phục mới') + '</button><button data-a="bl">' + L('🚫 Người đã chặn') + '</button>' +
         '<button data-a="out">↩️ ' + L('Đăng xuất') + '</button><button data-a="del" class="danger">⚠️ ' + L('Xóa tài khoản') + '</button></div>' + legal();
+      A.get('/../wallet').then(function (w) { var h = $('#mxHat', b); if (h) h.textContent = L('Bạn có {n} Hạt', { n: soHat(w.gold) }); }).catch(function () {});
       $('#mxMe', b).onsubmit = async function (e) {
         e.preventDefault(); var bt = $('button', this); busy(bt, true);
         var d = this.bd.value, m = this.bm.value, bday = d && m ? ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2) : '';
@@ -909,6 +926,28 @@
       });
     } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
   }
+  /* ------------------------------------------------------------ Hạt của tôi: nhận từ đâu, tiêu vào đâu (GET /v1/wallet/log) */
+  function soHat(n) { return Number(n).toLocaleString(lang() === 'vi' ? 'vi-VN' : 'en-GB'); }
+  var HATN = { give: 'Cho đồ', wish: 'Viết ước mơ', invite: 'Mời bạn mới', first: 'Nhiệm vụ', quest: 'Nhiệm vụ', ci: 'Điểm danh', match: 'Chơi Nhanh và Đúng', vang: 'Phòng Thách Hạt', bet: 'Phòng Thách Hạt', party: 'Game nhóm', online: 'Chơi với người thật', sv: 'Khảo sát, câu hỏi nhanh', qk: 'Khảo sát, câu hỏi nhanh', mj: 'Khảo sát, câu hỏi nhanh',
+    ask: 'Câu đố, câu hỏi, sự kiện', bonus: 'Câu đố, câu hỏi, sự kiện', prize: 'Câu đố, câu hỏi, sự kiện', lock: 'Câu đố, câu hỏi, sự kiện', unlock: 'Câu đố, câu hỏi, sự kiện', fee: 'Câu đố, câu hỏi, sự kiện', like: 'Câu đố, câu hỏi, sự kiện', ad: 'Xem quảng cáo', topup: 'Mua Hạt', buy: 'Trợ giúp trong game', help: 'Trợ giúp trong game', gear: 'Đồ trong game', amb: 'Gói Sứ giả', garden: 'Trang trí vườn' };
+  function hatName(k) { return L(HATN[k] || 'Khoản khác'); }
+  async function openHat(keep) {
+    if (needLogin()) return;
+    backTo.hatcuatoi = function () { openHat(true); };
+    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Hạt của tôi'), id: 'hatcuatoi', keep: keep });
+    try {
+      var r = await A.get('/../wallet/log'); if (sheetId() !== 'hatcuatoi') return;
+      var sum = function (f) { var o = {}, net = 0; r.sums.forEach(function (x) { net += x.plus - x.minus; if (x[f]) { var n = hatName(x.kind); o[n] = (o[n] || 0) + x[f]; } }); if (f === 'plus' && r.gold - net > 0) o[L('Quà chào mừng')] = r.gold - net; return Object.keys(o).map(function (n) { return [n, o[n]]; }).sort(function (x, y) { return y[1] - x[1]; }); };
+      var row = function (n, v, s) { return '<div class="mx-hr"><span>' + esc(n) + (s ? '<small>' + s + '</small>' : '') + '</span><b class="' + (v < 0 ? 'tru' : '') + '">' + (v < 0 ? '−' : '+') + soHat(Math.abs(v)) + '</b></div>'; };
+      var out = sum('minus');
+      b.innerHTML = '<div class="mx-center mx-hatto"><i>🌱</i><b>' + L('Bạn có {n} Hạt', { n: soHat(r.gold) }) + '</b></div><h4 class="mx-h4">' + L('Nhận từ đâu') + '</h4>' + sum('plus').map(function (x) { return row(x[0], x[1]); }).join('') +
+        '<h4 class="mx-h4">' + L('Tiêu vào đâu') + '</h4>' + (out.length ? out.map(function (x) { return row(x[0], -x[1]); }).join('') : '<p class="mx-mut">' + L('Bạn chưa tiêu Hạt nào.') + '</p>') +
+        (r.last.length ? '<h4 class="mx-h4">' + L('Gần đây') + '</h4>' + r.last.slice(0, 15).map(function (o) { return row(hatName(o.kind), o.gold, ago(o.at)); }).join('') : '') +
+        '<p class="mx-mut">' + L('Có thêm Hạt khi bạn cho đồ, viết ước mơ, mời bạn mới, chơi game. Hạt dùng để trang trí vườn, mua đồ và trợ giúp trong game. Cây chỉ lớn nhờ việc bạn làm, không mua được bằng Hạt.') + '</p>' +
+        '<button class="mx-btn ghost" data-mx="refer" style="width:100%">🌱 ' + L('Mời bạn mới, nhận Hạt') + '</button>';
+    } catch (x) { if (sheetId() === 'hatcuatoi') b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
+  }
+  document.head.insertAdjacentHTML('beforeend', '<style>.mx-hat{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--bg2);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.mx-hat i,.mx-hat em{font-style:normal;font-size:26px}.mx-hat span{flex:1}.mx-hat b{font-size:17px}.mx-hat small{display:block;color:var(--mut);font-size:14px}.mx-hr{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.mx-hr small{display:block;color:var(--mut);font-size:13px}.mx-hr b{white-space:nowrap}.mx-hr .tru{color:var(--mut)}.mx-hatto i{font-style:normal;font-size:44px;display:block}.mx-hatto b{font-size:24px}</style>');
   function logoutLocal() { A.logout(); me = null; links = null; todayD = null; if (sock) { sock.disconnect(); sock = null; } close(); refreshMe(); rerenderFeed(true); Y.render(); }
   async function openBlocks(keep) {
     backTo.blocks = function () { openBlocks(true); };
@@ -1819,6 +1858,7 @@
     if (k === 'compose') return openCompose(arg || {});
     if (k === 'people') return openPeople(sheetId() === 'people');
     if (k === 'refer') return openRefer();
+    if (k === 'hat') return openHat();
     if (k === 'push') return goPush(arg);
     if (k === 'notifs') return openNotifs();
     if (k === 'msgs') return openMsgs();
