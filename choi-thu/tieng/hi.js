@@ -1029,4 +1029,6 @@ NGU.dich({
   'Confirm with Google': 'Google से पुष्टि करें',
   'Continue with Apple': 'Apple से जारी रखें',
   'Confirm with Apple': 'Apple से पुष्टि करें',
+  'Privacy policy': 'गोपनीयता नीति',
+  'Terms of use': 'उपयोग की शर्तें',
 });

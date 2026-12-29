@@ -1028,4 +1028,6 @@ NGU.dich({
   'Confirm with Google': 'Konfirmasi dengan Google',
   'Continue with Apple': 'Lanjutkan dengan Apple',
   'Confirm with Apple': 'Konfirmasi dengan Apple',
+  'Privacy policy': 'Kebijakan privasi',
+  'Terms of use': 'Ketentuan penggunaan',
 });

@@ -87,7 +87,7 @@
     'Sinh nhật (người thân sẽ được nhắc)': 'Birthday (your family gets a reminder)', 'Ngày': 'Day', 'Tháng': 'Month',
     '👥 Người thân của tôi': '👥 My people', '🔔 Thông báo': '🔔 Notifications', 'Bài của tôi (gần nhất)': 'My recent posts', 'Bạn chưa đăng bài nào.': 'You have not posted yet.',
     'Tôi muốn cho': 'I want to give', 'Tôi cần': 'I need', '📋 Xem tin này': '📋 See the post',
-    'Trang trí theo ý tôi': 'Decorate it my way', 'Tài khoản': 'Account', '🔑 Tạo mã khôi phục mới': '🔑 New recovery code', '🚫 Người đã chặn': '🚫 Blocked people', 'Đăng xuất': 'Log out', 'Xóa tài khoản': 'Delete account',
+    'Trang trí theo ý tôi': 'Decorate it my way', 'Tài khoản': 'Account', '🔑 Tạo mã khôi phục mới': '🔑 New recovery code', '🚫 Người đã chặn': '🚫 Blocked people', 'Đăng xuất': 'Log out', 'Xóa tài khoản': 'Delete account', 'Quyền riêng tư': 'Privacy policy', 'Điều khoản sử dụng': 'Terms of use',
     'Đăng xuất khỏi Zoyume trên máy này?': 'Log out of Zoyume on this device?', 'Đã đổi ảnh đại diện': 'Profile photo updated',
     'Chưa chặn ai.': 'You have not blocked anyone.', 'Bỏ chặn': 'Unblock', 'Đã bỏ chặn': 'Unblocked',
     'Xóa vĩnh viễn tài khoản cùng mọi bài đăng, bình luận, tin nhắn, kết nối và ảnh của bạn. Không lấy lại được.': 'Permanently delete your account with all your posts, comments, messages, connections and photos. This cannot be undone.',
@@ -239,6 +239,11 @@
     if (ma && !(/^[A-Z0-9]{4,12}$/.test(ma) && (await A.get('/refer/check/' + ma)).ok)) throw new Error(L('Mã mời chưa đúng. Bạn xem lại, hoặc để trống ô này.'));
     A.setInvited(ma);
   }
+  /* Hai trang công khai ở gốc repo; Google bắt buộc có và phải mở được khi chưa đăng nhập. */
+  function legal() {
+    var one = function (dir, t) { return '<a href="https://toankkk.github.io/ykien-app/' + dir + '/?lang=' + lang() + '" target="_blank" rel="noopener">' + L(t) + '</a>'; };
+    return '<p class="mx-mut mx-small" style="text-align:center">' + one('quyen-rieng-tu', 'Quyền riêng tư') + ' · ' + one('dieu-khoan', 'Điều khoản sử dụng') + '</p>';
+  }
   function openLogin(why, tab) {
     tab = tab || (localStorage.getItem('mxh-had') ? 'in' : 'up');
     var inv = pendingInvite;
@@ -254,7 +259,7 @@
       (tab === 'up' ? codeField() : '') +
       '<button class="mx-btn" type="submit">' + L(tab === 'up' ? 'Tạo tài khoản' : 'Đăng nhập') + '</button></form>' +
       (tab === 'in' ? '<button class="mx-lnk" id="mxForgot" style="display:block;margin:6px auto 0">' + L('Quên mật khẩu?') + '</button>' : '') +
-      '<p class="mx-mut mx-small">' + L('Số điện thoại chỉ dùng làm tên đăng nhập để người thân tìm thấy bạn. Zoyume không gửi tin nhắn quảng cáo.') + '</p>',
+      '<p class="mx-mut mx-small">' + L('Số điện thoại chỉ dùng làm tên đăng nhập để người thân tìm thấy bạn. Zoyume không gửi tin nhắn quảng cáo.') + '</p>' + legal(),
       { title: L(tab === 'up' ? 'Tham gia Zoyume' : 'Đăng nhập'), id: 'login', keep: sheetId() === 'login', focus: A.oauthList().length && !pendingOauth ? '' : 'input' });
     $('#mxLogin', b).onsubmit = async function (e) {
       e.preventDefault();
@@ -885,7 +890,7 @@
         '<div class="mx-row"><button class="mx-btn ghost" data-mx="people">' + L('👥 Người thân của tôi') + '</button><button class="mx-btn ghost" data-mx="notifs">' + L('🔔 Thông báo') + '</button></div><button class="mx-btn ghost" data-mx="refer" style="width:100%">🌱 ' + L('Mời bạn mới, nhận Hạt') + '</button>' +
         '<h4 class="mx-h4">' + L('Bài của tôi (gần nhất)') + '</h4>' + (r.posts.length ? r.posts.map(postHtml).join('') : '<p class="mx-mut">' + L('Bạn chưa đăng bài nào.') + '</p>') +
         '<h4 class="mx-h4">' + L('Tài khoản') + '</h4><div class="mx-menu">' + A.oauthList().map(function (p) { var on = (me.signin || []).indexOf(p) >= 0; return '<button' + (on ? ' disabled' : ' data-oauth="' + p + '" data-oact="link"') + '>' + (on ? '✅ ' + L('Đã nối với {x}', { x: A.oauthName(p) }) : '🔗 ' + L('Nối với {x} để đăng nhập một chạm', { x: A.oauthName(p) })) + '</button>'; }).join('') + '<button data-a="rc">' + L('🔑 Tạo mã khôi phục mới') + '</button><button data-a="bl">' + L('🚫 Người đã chặn') + '</button>' +
-        '<button data-a="out">↩️ ' + L('Đăng xuất') + '</button><button data-a="del" class="danger">⚠️ ' + L('Xóa tài khoản') + '</button></div>';
+        '<button data-a="out">↩️ ' + L('Đăng xuất') + '</button><button data-a="del" class="danger">⚠️ ' + L('Xóa tài khoản') + '</button></div>' + legal();
       $('#mxMe', b).onsubmit = async function (e) {
         e.preventDefault(); var bt = $('button', this); busy(bt, true);
         var d = this.bd.value, m = this.bm.value, bday = d && m ? ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2) : '';

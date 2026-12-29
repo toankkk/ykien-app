@@ -1029,4 +1029,6 @@ NGU.dich({
   'Confirm with Google': 'Google로 확인',
   'Continue with Apple': 'Apple로 계속하기',
   'Confirm with Apple': 'Apple로 확인',
+  'Privacy policy': '개인정보 처리방침',
+  'Terms of use': '이용약관',
 });

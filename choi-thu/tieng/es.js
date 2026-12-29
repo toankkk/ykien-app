@@ -1022,4 +1022,6 @@ NGU.dich({
   'Confirm with Google': 'Confirmar con Google',
   'Continue with Apple': 'Continuar con Apple',
   'Confirm with Apple': 'Confirmar con Apple',
+  'Privacy policy': 'Política de privacidad',
+  'Terms of use': 'Términos de uso',
 });

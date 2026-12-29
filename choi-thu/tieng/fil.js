@@ -999,4 +999,6 @@ NGU.dich({
   'Confirm with Google': 'Kumpirmahin gamit ang Google',
   'Continue with Apple': 'Magpatuloy gamit ang Apple',
   'Confirm with Apple': 'Kumpirmahin gamit ang Apple',
+  'Privacy policy': 'Patakaran sa privacy',
+  'Terms of use': 'Mga tuntunin ng paggamit',
 });
