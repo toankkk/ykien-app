@@ -2037,6 +2037,7 @@ NGU.add({
   'Bạn đóng app rồi mở lại để tạo khảo sát nhé': 'Close the app and open it again to create a survey.',
   'Số người trả lời chưa hợp lệ': 'Please choose the number of people again.',
   'Khảo sát này vừa đủ người trả lời rồi': 'This survey just got enough answers.',
+  'Mỗi ngày bạn tạo được một khảo sát. Ngày mai bạn tạo tiếp nhé': 'You can create one survey a day. Come back tomorrow.',
   'Bạn đang để đúng nghề này rồi': 'This is already your job.',
   'Bạn chọn nghề nghiệp lần đầu trước đã': 'Please choose a job',
   'Chưa lấy được vị trí của bạn': 'Could not find your location. Turn on location on your phone, move to an open spot, then tap again.',
