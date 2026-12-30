@@ -277,9 +277,21 @@
   /* Vị trí chỉ có giá trị 30 phút: để lâu quá thì hiện lại phần xác nhận */
   async function recheck() { var my = gen; try { var r = await api('GET', '/' + cur.id); if (my !== gen || !u) return; if (Object.keys(r.fit || {}).some(function (k) { return r.fit[k] !== 'ok'; })) { cur = r; sel = 0; show(); } } catch (e) {} }
   function dem(it) { return it.kind === 'hoi' && it.slots ? esc(L('{n} trong {k} người đã trả lời', '{n} of {k} people have answered', { n: num(it.tries), k: num(it.slots) })) : num(it.tries) + ' người trả lời'; }
+  /* Khảo sát của tôi trả bằng Hạt Vàng: đã dùng bao nhiêu, gia hạn, thêm người */
+  function them(it) {
+    if (!it.own || it.coin !== 'vang') return '';
+    var m = it.more, b = function (a, n, t) { return '<button class="nh-chip" data-nh="' + a + '" data-v="' + n + '">' + esc(t) + '</button>'; };
+    return '<p class="nh-mut" style="margin-top:14px!important">' + esc(L('Đã dùng {a} Hạt Vàng. Mỗi người trả lời là {p} Hạt Vàng.', '{a} Gold Seeds used so far. Each answer costs {p} Gold Seeds.', { a: num(it.pay * (it.slots - it.left)), p: num(it.pay) })) + '</p>' + (!m ? '' :
+      (m.days.length ? '<div class="hd-l">' + esc(L('Gia hạn, không mất thêm Hạt Vàng', 'Extend the time, no extra Gold Seeds')) + '</div><div class="nh-row">' + m.days.map(function (n) { return b('giahan', n, L('Thêm {n} ngày', '{n} more days', { n: n })); }).join('') + '</div>' : '') +
+      (m.add.length ? '<div class="hd-l">' + esc(L('Hỏi thêm người', 'Ask more people')) + '</div><div class="nh-row">' + m.add.map(function (n) { return b('themnguoi', n, L('Thêm {n} người, {t} Hạt Vàng', '{n} more people, {t} Gold Seeds', { n: n, t: num(n * it.pay) })); }).join('') + '</div>' : ''));
+  }
+  async function giaHan(body) {
+    var my = gen; u.el.querySelectorAll('[data-nh=giahan],[data-nh=themnguoi]').forEach(function (x) { x.disabled = true; });
+    try { var r = await api('POST', '/' + cur.id + '/more', body); if (my !== gen || !u) return; cur = r; result(); u.toast(body.days ? L('Đã gia hạn khảo sát.', 'Survey extended.') : L('Đã thêm người trả lời.', 'More people added.')); } catch (e) { if (my !== gen || !u) return; u.toast(e.message); u.el.querySelectorAll('[data-nh=giahan],[data-nh=themnguoi]').forEach(function (x) { x.disabled = false; }); }
+  }
   function tail(it, m) {
     var d = it.kind === 'do';
-    return '<div class="nh-row" style="margin-top:12px">' + (it.own ? '' : '<button class="nh-btn g" data-nh="next">' + (d ? 'Câu tiếp theo' : esc(L('Xem khảo sát khác', 'See another survey'))) + '</button>') + (it.think && m ? '<button class="nh-btn" data-nh="map">🧭 Bản đồ suy nghĩ của tôi</button>' : '') + (it.open ? '<button class="nh-btn" data-nh="share">Gửi link</button>' : '') + (m && !it.own ? '<button class="nh-btn" data-nh="like"' + (m.liked ? ' disabled' : '') + '>👍 ' + (m.liked ? 'Đã thích' : 'Câu hay') + '</button><button class="nh-btn" data-nh="report"' + (m.reported ? ' disabled' : '') + '>' + (m.reported ? 'Đã báo' : d ? 'Báo câu sai' : 'Báo không phù hợp') + '</button>' : '') + (it.own && it.open ? '<button class="nh-btn r" data-nh="close">Kết thúc sớm</button>' : '') + '</div>' +
+    return '<div class="nh-row" style="margin-top:12px">' + (it.own ? '' : '<button class="nh-btn g" data-nh="next">' + (d ? 'Câu tiếp theo' : esc(L('Xem khảo sát khác', 'See another survey'))) + '</button>') + (it.think && m ? '<button class="nh-btn" data-nh="map">🧭 Bản đồ suy nghĩ của tôi</button>' : '') + (it.open ? '<button class="nh-btn" data-nh="share">Gửi link</button>' : '') + (m && !it.own ? '<button class="nh-btn" data-nh="like"' + (m.liked ? ' disabled' : '') + '>👍 ' + (m.liked ? 'Đã thích' : 'Câu hay') + '</button><button class="nh-btn" data-nh="report"' + (m.reported ? ' disabled' : '') + '>' + (m.reported ? 'Đã báo' : d ? 'Báo câu sai' : 'Báo không phù hợp') + '</button>' : '') + (it.own && it.open ? '<button class="nh-btn r" data-nh="close">Kết thúc sớm</button>' : '') + '</div>' + them(it) +
       (it.open && it.own ? '<h3 style="margin-top:16px!important">Gửi thẳng vào nhóm chat Zoyume</h3><div class="nh-row">' + A.CIRCLES.filter(function (c) { return c.k !== 'self' && c.k !== 'world'; }).map(function (c) { return chip('ring', c.k, c.ic + ' ' + c.n, 0); }).join('') + '</div>' : '');
   }
   function result(fresh) {
@@ -316,7 +328,7 @@
   // ---------------------------------------------------------------- tạo câu
   function create() {
     var d = kind === 'do'; form = { level: 1, pay: 10, slots: 5, days: 3, answer: 0, cat: '', area: '', ages: [], jobs: [], secret: false, title: '', qs: [blank()] };
-    if (!d) { form.slots = 10; moTao(); return; }
+    if (!d) { moTao(); return; }
     var o = ''; for (var i = 0; i < (d ? 4 : 6); i++) o += '<div class="hd-in"' + (i > 3 ? ' hidden' : '') + '>' + (d ? '<button type="button" class="hd-ok" data-nh="ok" data-v="' + (i + 1) + '" aria-pressed="false" aria-label="Phương án ' + AB[i] + ' là đáp án đúng">✓</button>' : '') + '<input data-o maxlength="80" autocomplete="off" aria-label="Phương án ' + AB[i] + '" placeholder="Phương án ' + AB[i] + (i > 1 ? ' (có thể bỏ trống)' : '') + '"></div>';
     var row = function (l, a, vs) { return '<div class="hd-l">' + l + '</div><div class="nh-row">' + vs.map(function (v) { return chip('set', a + ':' + v[0], v[1], form[a] === v[0]); }).join('') + '</div>'; };
     screen('new', '<form data-f="new" class="nh-card"><label class="hd-l" for="hd-q">' + (d ? 'Câu đố của bạn' : 'Bạn muốn hỏi mọi người điều gì?') + '</label><textarea id="hd-q" maxlength="300" rows="3"></textarea><div class="nh-row" style="margin-top:8px"><span class="nh-mut">Gợi ý:</span>' + IDEAS[kind].map(function (t) { return '<button type="button" class="hd-idea" data-nh="idea">' + esc(t) + '</button>'; }).join('') + '</div>' +
@@ -332,14 +344,34 @@
   function createHoi() {
     screen('new', '<form data-f="new"><div class="nh-card" id="hd-ten"></div><div id="hd-qs"></div><div class="nh-row" style="margin:14px 0"><button type="button" class="nh-btn" data-nh="qadd">+ ' + esc(L('Thêm câu hỏi', 'Add a question')) + '</button></div>' +
       '<div class="nh-card"><div class="hd-l">' + esc(L('Ai xem được kết quả?', 'Who can see the results?')) + '</div><div class="nh-row">' + chip('kin', '0', esc(L('Ai trả lời cũng xem được', 'Everyone who answers')), true) + chip('kin', '1', esc(L('Chỉ mình tôi', 'Only me')), false) + '</div><div class="nh-row" style="margin-top:12px"><button type="button" class="nh-chip" data-nh="anon" aria-pressed="false">Giấu tên tôi</button></div></div>' +
-      '<div class="nh-card" style="margin-top:14px">' + pickHtml() + '</div><div class="nh-card" style="margin-top:14px"><h3>' + esc(L('Bạn cần bao nhiêu người trả lời?', 'How many answers do you need?')) + '</h3><div class="nh-row">' + luat.slots.map(function (n) { return chip('songuoi', n, esc(L('{n} người', '{n} people', { n: n })), form.slots === n); }).join('') + '</div><p class="hd-sum" id="hd-tra" role="status"></p><div class="nh-row" style="margin-top:12px"><button class="nh-btn g big" id="hd-post">' + esc(L('Đăng khảo sát', 'Post survey')) + '</button></div></div></form>', L('Tạo khảo sát mới', 'New survey'));
-    qdraw(); needDraw(); tra();
+      '<div class="nh-card" style="margin-top:14px">' + pickHtml() + '</div><div class="nh-card" style="margin-top:14px"><div id="hd-tt"></div><p class="hd-sum" id="hd-tra" role="status"></p><div id="hd-thu"></div><div class="nh-row" style="margin-top:12px"><button class="nh-btn g big" id="hd-post">' + esc(L('Đăng khảo sát', 'Post survey')) + '</button></div></div></form>', L('Tạo khảo sát mới', 'New survey'));
+    payDraw(); qdraw(); needDraw();
   }
-  /* Hạt giữ lại lúc đăng, đủ cho số người đã chọn */
+  /* Trả bằng Hạt Bạc (Hạt thường đang có trong ví) hay Hạt Vàng. Máy chủ bản cũ chưa có luat.vang thì chỉ có Hạt Bạc. */
+  function bacOk() { return !luat.full && !luat.left; }
+  function vang() { return form.coin === 'vang'; }
+  function setCoin(c) { var l = c === 'vang' ? luat.vang.slots : luat.slots; form.coin = c; form.slots = l[1] || l[0]; form.days = c === 'vang' ? luat.vang.days[1] : 1; }
+  function payDraw() {
+    var v = luat.vang, g = vang(), hd = function (t) { return '<div class="hd-l">' + esc(t) + '</div>'; }, top = function (l) { return num(l[l.length - 1]); };
+    u.$('#hd-tt').innerHTML = (v ? '<h3>' + esc(L('Bạn trả bằng gì?', 'How do you want to pay?')) + '</h3><div class="nh-row">' + (bacOk() ? chip('coin', 'bac', esc(L('Hạt Bạc', 'Silver Seeds')), !g) : '') + (v.full ? '' : chip('coin', 'vang', esc(L('Hạt Vàng', 'Gold Seeds')), g)) + '</div><p class="nh-mut" style="margin-top:8px">' +
+      esc(g ? L('Hỏi được tới {n} người, mở tới {d} ngày, gia hạn được tới {m} ngày. Không cần trả lời khảo sát khác trước.', 'Ask up to {n} people, open for up to {d} days, and extend up to {m} days. No need to answer other surveys first.', { n: top(v.slots), d: top(v.days), m: v.max }) : L('Hạt Bạc là Hạt bạn đang có trong ví. Tối đa {n} người, mở {h} giờ, mỗi ngày một khảo sát, không gia hạn.', 'Silver Seeds are the Seeds already in your wallet. Up to {n} people, open for {h} hours, one survey a day, no extension.', { n: top(luat.slots), h: luat.hours })) + '</p>' : '') +
+      hd(L('Bạn cần bao nhiêu người trả lời?', 'How many answers do you need?')) + '<div class="nh-row">' + (g ? v.slots : luat.slots).map(function (n) { return chip('songuoi', n, esc(L('{n} người', '{n} people', { n: num(n) })), form.slots === n); }).join('') + '</div>' +
+      (g ? hd(L('Mở trong bao lâu?', 'How long should it stay open?')) + '<div class="nh-row">' + v.days.map(function (n) { return chip('songay', n, esc(L('{n} ngày', '{n} days', { n: n })), form.days === n); }).join('') + '</div>' : '');
+    gia();
+  }
+  function perOne() { return rules ? K.price(rules.price, need(), K.len(form.qs.length), form.qs.filter(function (x) { return x.t === 'text'; }).length) : 0; }
+  /* Số Hạt giữ lại lúc đăng, đủ cho số người đã chọn */
   function tra() {
-    var x = u.$('#hd-tra'); if (!x) return; var t = luat.pay * form.slots, g = luat.gold, it = g < t;
-    x.innerHTML = esc(L('{a} Hạt x {n} người = {t} Hạt. Bạn đang có {g} Hạt thưởng.', '{a} Seeds x {n} people = {t} Seeds. You have {g} earned Seeds.', { a: luat.pay, n: num(form.slots), t: num(t), g: num(g) })) + ' ' + (it ? '<span class="hd-bad">' + esc(L('Còn thiếu {k} Hạt. Bạn chọn ít người hơn, hoặc chơi game, chăm cây, trả lời khảo sát để có thêm Hạt nhé.', 'You need {k} more Seeds. Choose fewer people, or play games, care for your tree and answer surveys to earn more.', { k: num(t - g) })) + '</span>' : esc(L('Khảo sát hiện trong {h} giờ, hoặc tới khi đủ người. Hạt chưa dùng tới sẽ được trả lại bạn.', 'The survey stays open for {h} hours, or until enough people answer. Unused Seeds come back to you.', { h: luat.hours })));
+    var x = u.$('#hd-tra'); if (!x) return; var g = vang(), a = g ? perOne() : luat.pay, t = a * form.slots, have = g ? luat.vang.have : luat.gold, it = have < t, p = { a: a, n: num(form.slots), t: num(t), g: num(have) }, bad = function (s) { return '<span class="hd-bad">' + esc(s) + '</span>'; }, w = u.$('#hd-thu');
+    w.innerHTML = g && luat.vang.free ? '<div class="nh-row" style="margin-top:12px"><button type="button" class="nh-btn" data-nh="thuvang">' + esc(L('Nhận {n} Hạt Vàng dùng thử', 'Get {n} trial Gold Seeds', { n: num(luat.vang.free) })) + '</button></div>' : '';
+    if (g && !a) { x.innerHTML = bad(L('Chưa tải được bảng giá. Bạn thoát ra rồi mở lại nhé.', 'The price list did not load. Please go back and open this again.')); u.$('#hd-post').disabled = true; return; }
+    x.innerHTML = g ? esc(L('{a} Hạt Vàng x {n} người = {t} Hạt Vàng. Bạn đang có {g} Hạt Vàng.', '{a} Gold Seeds x {n} people = {t} Gold Seeds. You have {g} Gold Seeds.', p)) + ' ' + (it ? bad(luat.vang.free ? L('Còn thiếu {k} Hạt Vàng. Bạn nhận Hạt Vàng dùng thử ở dưới nhé.', 'You need {k} more Gold Seeds. Get your trial Gold Seeds below.', { k: num(t - have) }) : L('Còn thiếu {k} Hạt Vàng. Hạt Vàng chưa mở bán, bạn chọn ít người hơn hoặc bớt yêu cầu nhé.', 'You need {k} more Gold Seeds. They are not on sale yet, so choose fewer people or fewer requirements.', { k: num(t - have) })) : esc(L('Bạn chỉ mất Hạt Vàng cho người đã trả lời, phần còn lại được trả về cho bạn.', 'You only pay for people who answer. The rest comes back to you.')))
+      : esc(L('{a} Hạt x {n} người = {t} Hạt. Bạn đang có {g} Hạt thưởng.', '{a} Seeds x {n} people = {t} Seeds. You have {g} earned Seeds.', p)) + ' ' + (it ? bad(L('Còn thiếu {k} Hạt. Bạn chọn ít người hơn, hoặc chơi game, chăm cây, trả lời khảo sát để có thêm Hạt nhé.', 'You need {k} more Seeds. Choose fewer people, or play games, care for your tree and answer surveys to earn more.', { k: num(t - have) })) : esc(L('Khảo sát hiện trong {h} giờ, hoặc tới khi đủ người. Hạt chưa dùng tới sẽ được trả lại bạn.', 'The survey stays open for {h} hours, or until enough people answer. Unused Seeds come back to you.', { h: luat.hours })));
     u.$('#hd-post').disabled = it;
+  }
+  async function thuVang(b) {
+    var my = gen; b.disabled = true;
+    try { var r = await api('POST', '/try-gold'); if (my !== gen || !u) return; luat = r; tra(); u.toast(L('Bạn đã nhận Hạt Vàng dùng thử.', 'You got your trial Gold Seeds.')); } catch (e) { if (my !== gen || !u) return; u.toast(e.message); b.disabled = false; }
   }
   /* Trước khi tạo: mỗi lần tạo khảo sát thì trả lời 5 khảo sát của người khác. Máy chủ mới là nơi quyết định. */
   var luat = null;
@@ -347,10 +379,12 @@
     var my = gen; busy();
     try { luat = await api('GET', '/start'); } catch (e) { if (my === gen && u) { if (!A.token()) { after = 'tao'; login(); } else oops(e); } return; }
     if (my !== gen || !u) return;
-    if (luat.full) { screen('truoc', '<div class="nh-card"><h2 class="hd-q">' + esc(L('Hôm nay bạn đã tạo khảo sát rồi', 'You already created a survey today')) + '</h2><p>' + esc(L('Mỗi ngày bạn tạo được một khảo sát, để khảo sát nào cũng được mọi người trả lời kỹ. Ngày mai bạn tạo tiếp nhé.', 'You can create one survey a day, so every survey gets careful answers. Come back tomorrow.')) + '</p><div class="nh-row" style="margin-top:14px"><button class="nh-btn g big" data-nh="cuatoi">' + esc(L('Xem khảo sát của tôi', 'See my surveys')) + '</button></div></div>', L('Tạo khảo sát mới', 'New survey')); return; }
-    if (!luat.left) return createHoi();
+    if (luat.vang && form.coin === 'vang') { setCoin('vang'); return createHoi(); }
+    var gv = luat.vang && !luat.vang.full ? '<button class="nh-btn big" data-nh="taovang">' + esc(L('Tạo bằng Hạt Vàng', 'Create with Gold Seeds')) + '</button>' : '';
+    if (luat.full) { screen('truoc', '<div class="nh-card"><h2 class="hd-q">' + esc(L('Hôm nay bạn đã tạo khảo sát rồi', 'You already created a survey today')) + '</h2><p>' + esc(L('Mỗi ngày bạn tạo được một khảo sát bằng Hạt Bạc, để khảo sát nào cũng được mọi người trả lời kỹ. Ngày mai bạn tạo tiếp nhé.', 'You can create one survey a day with Silver Seeds, so every survey gets careful answers. Come back tomorrow.')) + '</p><div class="nh-row" style="margin-top:14px"><button class="nh-btn g big" data-nh="cuatoi">' + esc(L('Xem khảo sát của tôi', 'See my surveys')) + '</button>' + gv + '</div></div>', L('Tạo khảo sát mới', 'New survey')); return; }
+    if (!luat.left) { setCoin('bac'); return createHoi(); }
     var c = luat.first - luat.left;
-    screen('truoc', '<div class="nh-card"><h2 class="hd-q">' + esc(L('Trả lời thêm {n} khảo sát rồi tạo nhé', 'Answer {n} more surveys first', { n: luat.left })) + '</h2><div class="hd-tien" role="progressbar" aria-valuemin="0" aria-valuemax="' + luat.first + '" aria-valuenow="' + c + '"><i style="width:' + c / luat.first * 100 + '%"></i></div><p>' + esc(L('Bạn đã trả lời {c} trong {f}. Mỗi lần tạo khảo sát, bạn trả lời {f} khảo sát của người khác để ai cũng có người trả lời.', 'You have answered {c} of {f}. Each time you create a survey, you answer {f} from other people, so everyone gets answers.', { c: c, f: luat.first })) + '</p><div class="nh-row" style="margin-top:14px"><button class="nh-btn g big" data-nh="next">' + esc(L('Trả lời khảo sát', 'Answer surveys')) + '</button></div></div>', L('Tạo khảo sát mới', 'New survey'));
+    screen('truoc', '<div class="nh-card"><h2 class="hd-q">' + esc(L('Trả lời thêm {n} khảo sát rồi tạo nhé', 'Answer {n} more surveys first', { n: luat.left })) + '</h2><div class="hd-tien" role="progressbar" aria-valuemin="0" aria-valuemax="' + luat.first + '" aria-valuenow="' + c + '"><i style="width:' + c / luat.first * 100 + '%"></i></div><p>' + esc(L('Bạn đã trả lời {c} trong {f}. Mỗi lần tạo khảo sát, bạn trả lời {f} khảo sát của người khác để ai cũng có người trả lời.', 'You have answered {c} of {f}. Each time you create a survey, you answer {f} from other people, so everyone gets answers.', { c: c, f: luat.first })) + '</p><div class="nh-row" style="margin-top:14px"><button class="nh-btn g big" data-nh="next">' + esc(L('Trả lời khảo sát', 'Answer surveys')) + '</button>' + gv + '</div></div>', L('Tạo khảo sát mới', 'New survey'));
   }
   function qread() { if (u.$('#hd-t')) form.title = u.$('#hd-t').value.trim(); form.qs.forEach(function (x, i) { var c = u.$('[data-qi="' + i + '"]'); if (!c) return; x.q = c.querySelector('[data-q]').value.trim(); var o = c.querySelectorAll('[data-o]'); if (o.length) x.opts = Array.from(o).map(function (y) { return y.value.trim(); }); }); }
   function qdraw() {
@@ -388,11 +422,12 @@
     if (!form.cat) { u.toast(L('Bạn chọn loại khảo sát nhé.', 'Please choose a type of survey.')); u.$('[data-nh=cat]').scrollIntoView({ block: 'center' }); return; }
     var b = u.$('#hd-post'), my = gen, one = l.length === 1 && l[0].t === 'one' && !l[0].img; if (b.disabled) return; b.disabled = true;
     var send = { kind: 'hoi', q: l.length > 1 ? form.title : l[0].q, anon: !!form.anon, secret: form.secret, cat: form.cat, need: need(), slots: form.slots }, op = function (x) { return x.opts.filter(Boolean); };
+    if (vang()) Object.assign(send, { coin: 'vang', days: form.days, pay: perOne() });
     if (one) send.opts = op(l[0]); else send.qs = l.map(function (x) { return { q: x.q, t: x.t, opts: x.t === 'text' ? [] : op(x), img: x.img || undefined }; });
     try { var r = await api('POST', '', send); if (!u || my !== gen) return; cur = r; by = ''; tab = 'mine'; show(); u.toast(L('Đã đăng khảo sát.', 'Survey posted.')); gold(); }
     catch (e) { if (!u || my !== gen) return; u.toast(e.message); b.disabled = false; }
   }
-  /* Người tạo chọn loại và người trả lời. Càng nhiều yêu cầu thì giá mỗi người trả lời càng cao (Hạt Vàng, chưa mở). */
+  /* Người tạo chọn loại và người trả lời. Càng nhiều yêu cầu thì giá mỗi người trả lời càng cao khi trả bằng Hạt Vàng. */
   function pickHtml() {
     var c = function (a, l, f) { return '<div class="nh-row">' + l.map(function (k) { return '<button type="button" class="nh-chip" data-nh="' + a + '" data-v="' + k + '" aria-pressed="false">' + esc(f(k)) + '</button>'; }).join('') + '</div>'; };
     return '<div class="hd-l">' + esc(L('Loại khảo sát', 'Type of survey')) + '</div>' + c('cat', K.CATS, K.cat) +
@@ -408,7 +443,11 @@
     gia();
   }
   function need() { return { area: form.area || undefined, ages: form.ages, jobs: form.jobs }; }
-  function gia() { var x = u.$('#hd-gia'); if (x && rules) x.innerHTML = esc(L('Sau này trả bằng Hạt Vàng thì hỏi được nhiều người hơn và được gia hạn thêm giờ. Dự kiến {n} Hạt Vàng cho mỗi người trả lời, càng nhiều yêu cầu thì càng cao. Hiện chưa mở.', 'Later, paying with Gold Seeds will let you ask more people and extend the time. About {n} per answer, and more requirements cost more. This is not open yet.', { n: '#' })).replace('#', '<b>' + num(K.price(rules.price, need(), K.len(form.qs.length), form.qs.filter(function (x) { return x.t === 'text'; }).length)) + '</b>'); }
+  function gia() {
+    var x = u.$('#hd-gia'); if (!x) return;
+    x.innerHTML = !luat.vang ? '' : vang() ? (rules ? esc(L('Giá đang là {n} Hạt Vàng cho mỗi người trả lời. Càng nhiều yêu cầu, càng nhiều câu hỏi thì giá càng cao.', 'The price is now {n} Gold Seeds per answer. More requirements and more questions cost more.', { n: '#' })).replace('#', '<b>' + num(perOne()) + '</b>') : '') : esc(L('Cần nhiều hơn {n} người hoặc lâu hơn {h} giờ thì bạn chọn Hạt Vàng ở cuối màn này.', 'To ask more than {n} people or stay open longer than {h} hours, choose Gold Seeds at the bottom of this screen.', { n: luat.slots[luat.slots.length - 1], h: luat.hours }));
+    tra();
+  }
   function multi(l, v, all) { var i = l.indexOf(v); if (i < 0) l.push(v); else l.splice(i, 1); l.sort(function (a, b) { return all.indexOf(a) - all.indexOf(b); }); }
   function press(b, on) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
   function sum() {
@@ -453,7 +492,7 @@
 
   // ---------------------------------------------------------------- bấm nút
   function submit(f) { if (f === 'login') auth(); else if (f === 'new') post(); else if (f === 'hoi' && sel) { var w = u.$('#hd-why').value.trim(); honest(function () { answer(sel, w); }); } }
-  function it2() { return cur.slots ? L('Kết thúc khảo sát này? Hạt chưa dùng tới sẽ được trả lại bạn.', 'End this survey? Unused Seeds come back to you.') : L('Kết thúc khảo sát này?', 'End this survey?'); }
+  function it2() { return cur.coin === 'vang' ? L('Kết thúc khảo sát này? Hạt Vàng chưa dùng tới sẽ được trả lại bạn.', 'End this survey? Unused Gold Seeds come back to you.') : cur.slots ? L('Kết thúc khảo sát này? Hạt chưa dùng tới sẽ được trả lại bạn.', 'End this survey? Unused Seeds come back to you.') : L('Kết thúc khảo sát này?', 'End this survey?'); }
   function act(a, v, b) {
     if (a === 'tab') { tab = v || tab; list(); }
     else if (a === 'lv') { lv = +v; list(); }
@@ -483,6 +522,12 @@
     else if (a === 'dung' || a === 'khong') fact('vouch', { id: v, yes: a === 'dung' }, L('Cảm ơn bạn đã trả lời.', 'Thank you for answering.'));
     else if (a === 'wipe') u.ask(L('Xóa khu vực, năm sinh và nghề nghiệp đã xác nhận? Sau 180 ngày bạn mới xác nhận lại được, và nghề thì cần người quen xác nhận.', 'Delete your confirmed area, year of birth and job? You can confirm them again only after 180 days, and your job will need people you know to confirm it.'), L('Xóa', 'Delete'), function () { fact('wipe'); }, L('Giữ lại', 'Keep them'));
     else if (a === 'cuatoi') { tab = 'mine'; list(); }
+    else if (a === 'coin') { if (form.coin !== v) { qread(); setCoin(v); payDraw(); u.$('[data-nh=coin][data-v=' + v + ']').focus(); } }
+    else if (a === 'songay') { form.days = +v; u.el.querySelectorAll('[data-nh=songay]').forEach(function (x) { press(x, x === b); }); }
+    else if (a === 'thuvang') thuVang(b);
+    else if (a === 'taovang') { setCoin('vang'); createHoi(); }
+    else if (a === 'giahan') u.ask(L('Mở khảo sát thêm {n} ngày? Bạn không mất thêm Hạt Vàng, chỉ trả cho người trả lời.', 'Keep the survey open {n} more days? It costs no extra Gold Seeds, you only pay for answers.', { n: v }), L('Gia hạn', 'Extend'), function () { giaHan({ days: +v }); });
+    else if (a === 'themnguoi') u.ask(L('Hỏi thêm {n} người với {t} Hạt Vàng? Phần chưa dùng tới sẽ được trả lại bạn.', 'Ask {n} more people for {t} Gold Seeds? Unused ones come back to you.', { n: v, t: num(v * cur.pay) }), L('Thêm người', 'Add people'), function () { giaHan({ add: +v, was: cur.slots }); });
     else if (a === 'songuoi') { form.slots = +v; u.el.querySelectorAll('[data-nh=songuoi]').forEach(function (x) { press(x, x === b); }); tra(); }
     else if (a === 'cat') { form.cat = v; u.el.querySelectorAll('[data-nh=cat]').forEach(function (x) { press(x, x === b); }); }
     else if (a === 'age') { multi(form.ages, +v, K.AGES); press(b, form.ages.indexOf(+v) >= 0); gia(); }
