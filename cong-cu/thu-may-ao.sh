@@ -10,6 +10,9 @@ vi_sao() { # app biến mất hoặc sập: in đúng các dòng nói lý do
 }
 trap '[ $? -eq 0 ] || vi_sao' EXIT
 adb logcat -c; adb logcat > "$OUT/logcat-song.txt" 2>/dev/null &
+# Máy ảo vừa bật thì Dịch vụ Google Play tự cập nhật rồi khởi động lại, Android đóng theo mọi app đang mở WebView
+# (nhật ký: "depends on provider com.google.android.gms/.fonts.provider.FontsProvider"). Tắt nó đi để chỉ còn lỗi của app.
+adb shell pm disable-user --user 0 com.google.android.gms
 adb install -r "$1"
 adb shell am start -W -n "$APP/.MainActivity"
 for i in 1 2 3 4 5 6 7; do sleep 5; adb shell cat /proc/meminfo | grep MemAvailable || { echo "Máy ảo tắt ở giây $((i*5))"; exit 1; }; done
