@@ -247,6 +247,8 @@
   /* Bấm Quay lại từ trang Google: trang cũ hiện lại, mở khóa nút */
   addEventListener('pageshow', function (e) { if (e.persisted) document.querySelectorAll('[data-oauth]').forEach(function (b) { b.disabled = false; }); });
   window.MXHAPI = A;
+  /* Mã màn (MH-xx, PU-xx) chỉ để báo sửa trên bản web */
+  if (cap()) document.head.insertAdjacentHTML('beforeend', '<style>.sid{display:none!important}</style>');
   /* Trang dang-nhap/ gọi app mở lại: cất kết quả rồi mở tiếp chỗ đang dở. Chỉ khung ngoài cùng nghe. */
   if (window.top === window && plug('App')) {
     var back = function (r) {
