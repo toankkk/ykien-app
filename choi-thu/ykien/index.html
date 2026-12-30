@@ -3486,8 +3486,9 @@ ad_rw_t:'🎬 Watch a video, get a gift',ad_rw_s:'Your choice: watch one {s}-sec
 ad_rw_play:'Sample ad video playing…',ad_rw_left:'{s}s left to get your gift',ad_rw_close:'Close (no gift)',ad_rw_get:'🎁 Get gift',ad_rw_got_pts:'{n} points added',ad_rw_got_ai:'1 more free AI photo (you have {n})',ad_ai_n:'Free AI photos: {n}',ad_h_rw:'Rewarded video',
 ad_in_t:'Short video',ad_in_skip:'Skip ›',ad_in_wait:'Skip in {s}s',ad_in_s:'Sample video ad. At most {n} times a day.',ad_in_noads:'Rather not? Ad-free plan'});
 const AD=()=>{const a=S.ads||(S.ads={premium:false,day:'',inter:0,lastInter:0,rw:0,aiFree:0});const d=new Date().toDateString();if(a.day!==d){a.day=d;a.inter=0;a.rw=0}return a};
-const adApp=()=>{try{const C=window.top.Capacitor||window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform())}catch(e){return false}};
-const adMob=()=>adApp()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob;
+const adCap=()=>{try{return window.top.Capacitor||window.Capacitor}catch(e){return window.Capacitor}}; // trang này nằm trong khung của trang game, Capacitor ở khung ngoài
+const adApp=()=>{const C=adCap();return !!(C&&C.isNativePlatform&&C.isNativePlatform())};
+const adMob=()=>adApp()&&adCap().Plugins&&adCap().Plugins.AdMob;
 const adT0=Date.now();
 const adGroup=v=>({survey:'home',res:'home',create:'home',qnew:'quick',poll:'quick',qask:'quick',qa:'quick',shopres:'shop',ritem:'rent',rmine:'rent',group:'friends',quiz:'friends'})[v]||v;
 const adOn=v=>!AD().premium&&ADS.free.includes(v);
@@ -3507,7 +3508,7 @@ const adIns=(slot,fmt)=>`<ins class="adsbygoogle" style="display:block;width:100
 const adPush=el=>{try{el.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(()=>(window.adsbygoogle=window.adsbygoogle||[]).push({}))}catch(e){}};
 /* Dải banner nhỏ phía trên thanh điều hướng: giữ nguyên khi chuyển màn trong cùng tiện ích, đổi nội dung tối đa mỗi 60 giây */
 function adBar(){let b=$('#adbar');if(!b){b=document.createElement('div');b.id='adbar';document.body.appendChild(b)}const on=adOn(view)&&adHas('bottom','banner');document.body.classList.toggle('hasad',on);
- if(adMob()&&ADS.app.banner){b.style.display='none';const P=window.Capacitor.Plugins.AdMob;if(on&&!adMobBanner){adMobBanner=true;P.showBanner({adId:ADS.app.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:64}).catch(()=>{})}else if(!on&&adMobBanner){adMobBanner=false;P.hideBanner().catch(()=>{})}return}
+ if(adMob()&&ADS.app.banner){b.style.display='none';const P=adCap().Plugins.AdMob;if(on&&!adMobBanner){adMobBanner=true;P.showBanner({adId:ADS.app.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:64}).catch(()=>{})}else if(!on&&adMobBanner){adMobBanner=false;P.hideBanner().catch(()=>{})}return}
  b.style.display=on?'':'none';if(!on)return;
  if(ADS.web.client&&ADS.web.bottom&&!adApp()){if(adBarK!=='gs'){adBarK='gs';adGs();b.innerHTML=adTag()+`<div class="adgs">${adIns(ADS.web.bottom,'horizontal')}</div>`;adPush(b)}return}
  const k=adPick(view);if(k!==adBarK&&(Date.now()-adBarT>6e4||adBarK==null)||!b.firstChild){adBarK=k;adBarT=Date.now();b.innerHTML=adTag()+adCard(k)}}
@@ -3523,7 +3524,7 @@ function adSide(){let L=$('#adsideL'),R=$('#adsideR');if(!L){L=document.createEl
 function adInter(){const a=AD(),g=adGroup(view),p=adPrev;adPrev=g;if(!p||p===g||a.premium||!adOn(view)||!adHas(null,'interstitial')||ADS.noInter.includes(view)||!ADS.free.includes(p))return;
  if(a.inter>=ADS.interPerDay||Date.now()-a.lastInter<ADS.interGapMin*6e4||Date.now()-adT0<ADS.interFirstMin*6e4||$('#modal').classList.contains('on'))return;
  a.inter++;a.lastInter=Date.now();save();
- if(adMob()&&ADS.app.interstitial){const P=window.Capacitor.Plugins.AdMob;P.prepareInterstitial({adId:ADS.app.interstitial}).then(()=>P.showInterstitial()).catch(()=>{});return}
+ if(adMob()&&ADS.app.interstitial){const P=adCap().Plugins.AdMob;P.prepareInterstitial({adId:ADS.app.interstitial}).then(()=>P.showInterstitial()).catch(()=>{});return}
  let o=$('#adin');if(!o){o=document.createElement('div');o.id='adin';document.body.appendChild(o)}let s=ADS.interSkipSec;const k=adPick(view);
  const draw=()=>{o.innerHTML=`<div class="in">${popTag('PU-74')}<div class="adtop"><span class="adtag"><span>${t('ad_in_t')} · ${t('ad_tag')}</span></span><button class="btn sm ${s>0?'sec':'ink'}" ${s>0?'disabled':'data-adinx'}>${s>0?t('ad_in_wait',{s}):t('ad_in_skip')}</button></div>
   <div class="advid"><div class="adbarp" style="width:${Math.round((1-Math.max(s,0)/ADS.interSkipSec)*100)}%"></div>${adCard(k,'tall')}</div><p class="mut" style="font-size:13px;margin:8px 0 0">${t('ad_in_s',{n:ADS.interPerDay})} <button class="lnk" data-adwhy>${t('ad_in_noads')}</button></p></div>`};
@@ -3536,7 +3537,7 @@ const adRwCard=()=>{const a=AD();if(a.premium||!adHas(null,'rewarded'))return ''
  ${n?`<div class="row" style="gap:8px"><button class="btn sm" data-adrw="pts">${t('ad_rw_pts',{n:ADS.rewardPts})}</button><button class="btn sm sec" data-adrw="ai">${t('ad_rw_ai')}</button></div>`:''}${a.aiFree?`<p class="mut" style="font-size:13px;margin:6px 0 0">${t('ad_ai_n',{n:a.aiFree})}</p>`:''}</div>`};
 function adGive(kind){const a=AD();a.rw++;if(kind==='ai'){a.aiFree++;toast(t('ad_rw_got_ai',{n:a.aiFree}))}else{addPts(ADS.rewardPts,{vi:I18N.vi.ad_h_rw,en:I18N.en.ad_h_rw});toast(t('ad_rw_got_pts',{n:ADS.rewardPts}))}save();render()}
 function adReward(kind){const a=AD();if(a.rw>=ADS.rewardPerDay){toast(t('ad_rw_none'));return}
- if(adMob()&&ADS.app.rewarded){const P=window.Capacitor.Plugins.AdMob;P.prepareRewardVideoAd({adId:ADS.app.rewarded}).then(()=>P.showRewardVideoAd()).then(r=>{if(r)adGive(kind)}).catch(()=>{});return}
+ if(adMob()&&ADS.app.rewarded){const P=adCap().Plugins.AdMob;P.prepareRewardVideoAd({adId:ADS.app.rewarded}).then(()=>P.showRewardVideoAd()).then(r=>{if(r)adGive(kind)}).catch(()=>{});return}
  let s=ADS.rewardSec;const k=adPick(view);
  const draw=()=>{if(!$('#modal').classList.contains('on')&&s<ADS.rewardSec){clearInterval(adReward.h);return}
   modal(`<!--PU-73--><div class="adtop"><span class="adtag"><span>${t('ad_tag')}</span></span><b style="font-size:14px">${s>0?t('ad_rw_left',{s}):'✓'}</b></div><p class="mut" style="font-size:13px;margin:4px 0 8px">${t('ad_rw_play')}</p>
@@ -3553,7 +3554,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-adclick],
  else if(d.adplan){AD().premium=d.adplan==='1';save();$('#modal').classList.remove('on');if(AD().premium)toast(t('ad_plan_done'));render()}},true);
 {const _m=V.me;V.me=()=>{const h=_m(),c=adRwCard();const i=h.indexOf('<h2');return c?(i>0?h.slice(0,i)+c+h.slice(i):h+c):h}}
 {const _r=V.rewards;V.rewards=()=>_r().replace('</h1>','</h1>'+adRwCard())}
-if(adMob())window.Capacitor.Plugins.AdMob.initialize({initializeForTesting:false}).catch(()=>{});
+if(adMob())adCap().Plugins.AdMob.initialize({initializeForTesting:false}).catch(()=>{});
 /* ===== Nhật ký yêu thương (MH-49, PU-41, PU-42, PU-48) · Hồ sơ một người (MH-54, PU-43, PU-44) =====
  Nhật ký yêu thương: trong Gói Gia đình (cả nhà) và trong Họ hàng đoàn kết (cả họ). Viết lời yêu thương, động viên, cảm ơn, chúc mừng, kỷ niệm;
  bắt buộc chọn mục, người đọc xem theo mục (không có dòng tin trộn lẫn vô tận). Hiện tên hoặc ẩn danh, kèm tối đa 3 ảnh.
