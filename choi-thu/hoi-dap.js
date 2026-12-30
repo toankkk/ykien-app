@@ -119,13 +119,13 @@
   }
   // ---------------------------------------------------------------- xác nhận vị trí, tuổi, nghề
   /* Khảo sát chọn người (GM-126): chỉ hỏi đúng điều khảo sát này cần. Máy chủ quyết định, app chỉ hiện. Đã có một điều không hợp thì thôi, không hỏi tiếp. */
-  var geoBad = '', mine = null;
+  var geoBad = '', mine = null, nho = null; /* nho: đang chọn người nhờ xác nhận nghề mới {job, l: danh sách, on: [id], max, days} */
   function jobSel() { return '<select id="hd-job" aria-label="' + esc(L('Nghề nghiệp', 'Job')) + '"><option value="">' + esc(L('Chọn nghề của bạn', 'Choose your job')) + '</option>' + K.JOBS.map(function (k) { return '<option value="' + k + '">' + esc(K.job(k)) + '</option>'; }).join('') + '</select>'; }
   function ask3(k) {
     var b = function (a, t) { return '<button class="nh-btn g" data-nh="' + a + '">' + esc(t) + '</button>'; };
     if (k === 'area') return (geoBad ? '<p class="hd-bad" role="alert">' + esc(geoBad) + '</p>' : '') + '<div class="nh-row">' + b('geo', mine && mine.area ? L('Xác nhận lại vị trí', 'Check my location again') : L('Xác nhận vị trí', 'Confirm my location')) + '</div><small>' + esc(L('App chỉ lưu tên khu vực, không lưu tọa độ. Vị trí có giá trị trong 30 phút.', 'The app keeps only the name of the area, never your coordinates. It is valid for 30 minutes.')) + '</small>';
     if (k === 'ages') return '<div class="nh-row"><input id="hd-born" type="number" inputmode="numeric" min="1920" max="' + new Date().getFullYear() + '" placeholder="' + esc(L('Năm sinh', 'Year of birth')) + '" aria-label="' + esc(L('Năm sinh', 'Year of birth')) + '">' + b('born', L('Xác nhận', 'Confirm')) + '</div><small>' + esc(L('Bạn điền năm sinh thật nhé. Sau này chỉ sửa được một lần.', 'Please enter your real year of birth. You can correct it only once.')) + '</small>';
-    return '<div class="nh-row">' + jobSel() + b('job', L('Xác nhận', 'Confirm')) + '</div><small>' + esc(L('Bạn chọn đúng nghề đang làm nhé. Sau 180 ngày mới đổi được.', 'Please choose your real job. You can change it only after 180 days.')) + '</small>';
+    return '<div class="nh-row">' + jobSel() + b('job', L('Xác nhận', 'Confirm')) + '</div><small>' + esc(L('Bạn chọn đúng nghề đang làm nhé. Nghề chỉ tự chọn được một lần, sau này muốn đổi thì cần người quen xác nhận.', 'Please choose your real job. You can choose it yourself only once. To change it later, people you know must confirm it.')) + '</small>';
   }
   function row3(ic, t, s, c, x) { return '<div class="hd-dk ' + c + '"><b>' + ic + ' ' + esc(t) + '</b>' + (s ? '<p>' + esc(s) + '</p>' : '') + (x || '') + '</div>'; }
   async function gate() {
@@ -140,26 +140,51 @@
       ['area', 'ages', 'jobs'].filter(function (k) { return f[k]; }).map(function (k) { var w = W[k]; return row3(w[0], w[1], w[2][f[k]], f[k], f[k] === 'need' && !no || k === 'area' && f[k] === 'no' ? ask3(k) : ''); }).join('') +
       '<div class="nh-row" style="margin-top:14px"><button class="nh-btn' + (no ? ' g' : '') + '" data-nh="next">' + esc(L('Xem khảo sát khác', 'See another survey')) + '</button></div></div>');
   }
+  /* Nghề chỉ tự chọn một lần. Lần sau: chọn nghề mới, nhờ người quen, đủ người xác nhận thì đổi. */
+  function doi() {
+    var m = mine, b = function (a, t, c) { return '<button class="nh-btn ' + (c === undefined ? 'g' : c) + '" data-nh="' + a + '">' + esc(t) + '</button>'; };
+    if (m.jobNew) return '<p><b>' + esc(L('Đang chờ đổi sang: {j}', 'Waiting to change to: {j}', { j: K.job(m.jobNew.job) })) + '</b></p><p>' + esc(L('Đã có {n} trong {k} người xác nhận. Lời nhờ có giá trị tới ngày {d}.', '{n} of {k} people have confirmed. The request is open until {d}.', { n: m.jobNew.yes, k: m.need, d: day(m.jobNew.to) })) + '</p><div class="nh-row">' + b('doithoi', L('Thôi đổi nghề', 'Cancel the change'), '') + '</div>';
+    if (m.jobFrom) return '<small>' + esc(L('Đổi được từ ngày {d}.', 'You can change it from {d}.', { d: day(m.jobFrom) })) + '</small>';
+    var why = '<small>' + esc(L('Bạn đã dùng lượt tự chọn. Lần này cần {k} người quen xác nhận, sau đó 7 ngày mới vào được khảo sát cần nghề.', 'You have used your one free choice. This time {k} people you know must confirm. Surveys that need a job open for you 7 days after that.', { k: m.need })) + '</small>';
+    if (!nho) return '<details' + (m.job ? '' : ' open') + '><summary>' + esc(m.job ? L('Tôi đã đổi nghề', 'I have a new job') : L('Khai lại nghề nghiệp', 'Add my job again')) + '</summary>' + why + '<div class="nh-row">' + jobSel() + b('doi', L('Chọn người xác nhận', 'Choose who confirms')) + '</div></details>';
+    if (nho.l.length < m.need) return '<p class="hd-bad" role="alert">' + esc(L('Bạn cần ít nhất {k} người trong mục Bạn bè hoặc Đồng nghiệp, đã kết nối từ {d} ngày trở lên. Hiện có {n} người.', 'You need at least {k} people in Friends or Colleagues, connected for {d} days or more. You have {n} now.', { k: m.need, d: nho.days, n: nho.l.length })) + '</p><div class="nh-row">' + b('doilui', L('Đóng', 'Close'), '') + '</div>';
+    return '<p><b>' + esc(L('Nghề mới: {j}', 'New job: {j}', { j: K.job(nho.job) })) + '</b></p><p>' + esc(L('Chọn từ {k} tới {m} người biết rõ công việc của bạn. Họ sẽ thấy tên bạn và nghề mới.', 'Choose {k} to {m} people who know your work. They will see your name and your new job.', { k: m.need, m: nho.max })) + '</p><div class="nh-row hd-ai">' +
+      nho.l.map(function (p) { var o = nho.on.indexOf(p.id) >= 0; return '<button class="nh-chip' + (o ? ' on' : '') + '" data-nh="ai" data-v="' + p.id + '" aria-pressed="' + o + '" translate="no">' + esc(p.name) + '</button>'; }).join('') +
+      '</div><div class="nh-row"><button class="nh-btn g" data-nh="nhogui"' + (nho.on.length < m.need ? ' disabled' : '') + '>' + esc(L('Gửi lời nhờ', 'Send the request')) + '</button>' + b('doilui', L('Đóng', 'Close'), '') + '</div>';
+  }
+  async function doiAsk() {
+    var k = u.$('#hd-job').value, my = gen; if (!k) { u.toast(L('Bạn chưa chọn nghề nghiệp', 'Please choose a job')); return; }
+    if (k === mine.job) { u.toast(L('Bạn đang để đúng nghề này rồi.', 'This is already your job.')); return; }
+    try { var r = await api('GET', '/facts/people'); if (my !== gen || !u) return; nho = { job: k, l: r.items, on: [], max: r.max, days: r.days }; factsDraw(true); } catch (e) { if (my === gen && u) u.toast(e.message); }
+  }
+  /* Người quen nhờ mình xác nhận nghề của họ */
+  function giup() {
+    return (mine.asks || []).map(function (a) {
+      return '<div class="nh-card"><h3><span translate="no">' + esc(a.user.name) + '</span></h3><p>' + esc(L('Nhờ bạn xác nhận nghề nghiệp mới:', 'Asks you to confirm their new job:')) + ' <b>' + esc(K.job(a.job)) + '</b></p><p class="nh-mut">' + esc(L('Bạn biết chắc thì mới bấm đúng nhé. Nếu bạn chọn không, app không báo cho người nhờ.', 'Tap “yes” only if you are sure. If you say no, the app does not tell them.')) + '</p><div class="nh-row" style="margin-top:12px"><button class="nh-btn" data-nh="dung" data-v="' + a.id + '">' + esc(L('Đúng, người này làm nghề đó', 'Yes, that is their job')) + '</button><button class="nh-btn" data-nh="khong" data-v="' + a.id + '">' + esc(L('Không đúng hoặc tôi không rõ', 'No, or I am not sure')) + '</button></div></div>';
+    }).join('');
+  }
   /* Màn Thông tin của tôi (GM-127) */
   async function facts() {
-    var my = ++gen; geoBad = ''; busy();
+    var my = ++gen; geoBad = ''; nho = null; busy();
     try { mine = await api('GET', '/facts'); if (my === gen && u) factsDraw(); } catch (e) { if (my === gen && u) { if (!A.token()) { after = 'toi'; login(); } else oops(e); } }
   }
   function day(t) { return new Date(t).toLocaleDateString(NGU.loc); }
-  function factsDraw() {
+  function factsDraw(keep) {
     var m = mine, lock = m.wipedTo ? L('Bạn đã xóa thông tin này. Từ ngày {d} bạn xác nhận lại được.', 'You deleted this. You can confirm it again from {d}.', { d: day(m.wipedTo) }) : '';
-    screen('facts', '<div class="nh-card"><h3>' + esc(L('Thông tin của tôi', 'My details')) + '</h3><p class="nh-mut">' + esc(L('Dùng để biết bạn hợp với khảo sát nào. Chỉ bạn thấy. Người đặt khảo sát chỉ thấy kết quả chung và theo nhóm từ 10 người, không thấy tên bạn.', 'Used to find the surveys that fit you. Only you can see this. People who ask see overall results and groups of 10 or more, never your name.')) + '</p>' +
+    var y = keep && u.$('.nh-scroll') ? u.$('.nh-scroll').scrollTop : 0;
+    screen('facts', giup() + '<div class="nh-card"><h3>' + esc(L('Thông tin của tôi', 'My details')) + '</h3><p class="nh-mut">' + esc(L('Dùng để biết bạn hợp với khảo sát nào. Chỉ bạn thấy. Người đặt khảo sát chỉ thấy kết quả chung và theo nhóm từ 10 người, không thấy tên bạn.', 'Used to find the surveys that fit you. Only you can see this. People who ask see overall results and groups of 10 or more, never your name.')) + '</p>' +
       row3('📍', L('Khu vực đang ở', 'Where I am'), m.area ? K.area(m.area) : L('Chưa xác nhận', 'Not confirmed'), m.area ? 'ok' : '', ask3('area')) +
       row3('🎂', L('Năm sinh', 'Year of birth'), m.born ? String(m.born) : lock || L('Chưa xác nhận', 'Not confirmed'), m.born ? 'ok' : '', m.born ? m.bornLeft ? '<details><summary>' + esc(L('Tôi điền nhầm', 'I made a mistake')) + '</summary>' + ask3('ages') + '</details>' : '<small>' + esc(L('Đã sửa một lần nên không sửa được nữa.', 'Already corrected once, so it cannot be changed.')) + '</small>' : lock ? '' : ask3('ages')) +
-      row3('💼', L('Nghề nghiệp', 'Job'), m.job ? K.job(m.job) : lock || L('Chưa xác nhận', 'Not confirmed'), m.job ? 'ok' : '', m.jobFrom ? '<small>' + esc(L('Đổi được từ ngày {d}.', 'You can change it from {d}.', { d: day(m.jobFrom) })) + '</small>' : !m.job && lock ? '' : ask3('jobs')) +
+      row3('💼', L('Nghề nghiệp', 'Job'), m.job ? K.job(m.job) : lock || L('Chưa xác nhận', 'Not confirmed'), m.job ? 'ok' : '', !m.job && lock ? '' : m.jobUsed ? doi() : ask3('jobs')) +
       (m.born || m.job || m.area ? '<div class="nh-row" style="margin-top:14px"><button class="nh-btn r" data-nh="wipe">' + esc(L('Xóa thông tin này', 'Delete these details')) + '</button></div>' : '') + '</div><p class="nh-mut hd-ng">' + esc(L('Ranh giới khu vực:', 'Area boundaries:')) + ' <span translate="no">© OpenStreetMap contributors (ODbL), VNSDI, FAO, UN OCHA (CC BY 3.0 IGO), Natural Earth</span></p>', L('Thông tin của tôi', 'My details'));
+    if (y) u.$('.nh-scroll').scrollTop = y;
   }
   /* Gửi một điều đã xác nhận, xong thì vẽ lại màn đang mở */
-  async function fact(p, body) {
-    var my = gen, v = view, b = u.el.querySelectorAll('.hd-dk button'); b.forEach(function (x) { x.disabled = true; });
+  async function fact(p, body, say) {
+    var my = gen, v = view, b = u.el.querySelectorAll('.hd-dk button,[data-nh=dung],[data-nh=khong]'); b.forEach(function (x) { x.disabled = true; });
     try {
-      mine = await api('POST', '/facts/' + p, body || {}); if (my !== gen || !u) return; geoBad = '';
-      if (v === 'facts') { factsDraw(); if (p !== 'wipe') u.toast(L('Đã xác nhận.', 'Confirmed.')); return; }
+      mine = await api('POST', '/facts/' + p, body || {}); if (my !== gen || !u) return; geoBad = ''; nho = null;
+      if (v === 'facts') { factsDraw(true); if (p !== 'wipe') u.toast(say || L('Đã xác nhận.', 'Confirmed.')); return; }
       var r = await api('GET', '/' + cur.id); if (my !== gen || !u) return; cur = r; sel = 0; show();
     } catch (e) { if (my !== gen || !u) return; if (p === 'area') { geoBad = e.message; redraw(); } else { u.toast(e.message); b.forEach(function (x) { x.disabled = false; }); } }
   }
@@ -180,7 +205,7 @@
   }
   function jobAsk() {
     var k = u.$('#hd-job').value; if (!k) { u.toast(L('Bạn chưa chọn nghề nghiệp', 'Please choose a job')); return; }
-    u.ask(L('Nghề của bạn là “{j}”, đúng không? Sau 180 ngày mới đổi được.', 'Your job is “{j}”, right? You can change it only after 180 days.', { j: K.job(k) }), L('Đúng rồi', 'That is right'), function () { fact('job', { job: k }); }, L('Sửa lại', 'Change it'));
+    u.ask(L('Nghề của bạn là “{j}”, đúng không? Bạn chỉ được tự chọn một lần, sau này muốn đổi thì cần người quen xác nhận.', 'Your job is “{j}”, right? You can choose it yourself only once. To change it later, people you know must confirm it.', { j: K.job(k) }), L('Đúng rồi', 'That is right'), function () { fact('job', { job: k }); }, L('Sửa lại', 'Change it'));
   }
 
   async function go() {
@@ -431,7 +456,13 @@
     else if (a === 'geo') geo(b);
     else if (a === 'born') bornAsk();
     else if (a === 'job') jobAsk();
-    else if (a === 'wipe') u.ask(L('Xóa khu vực, năm sinh và nghề nghiệp đã xác nhận? Năm sinh và nghề chỉ xác nhận lại được sau 180 ngày.', 'Delete your confirmed area, year of birth and job? You can confirm year of birth and job again only after 180 days.'), L('Xóa', 'Delete'), function () { fact('wipe'); }, L('Giữ lại', 'Keep them'));
+    else if (a === 'doi') doiAsk();
+    else if (a === 'doilui') { nho = null; factsDraw(true); }
+    else if (a === 'ai') { if (nho.on.length >= nho.max && nho.on.indexOf(v) < 0) { u.toast(L('Bạn chọn tối đa {m} người nhé.', 'You can choose up to {m} people.', { m: nho.max })); return; } multi(nho.on, v, nho.l.map(function (p) { return p.id; })); press(b, nho.on.indexOf(v) >= 0); u.$('[data-nh=nhogui]').disabled = nho.on.length < mine.need; }
+    else if (a === 'nhogui') fact('job-ask', { job: nho.job, to: nho.on }, L('Đã gửi lời nhờ.', 'Request sent.'));
+    else if (a === 'doithoi') u.ask(L('Thôi đổi nghề? Ngày mai bạn mới gửi lời nhờ khác được.', 'Cancel the change? You can send another request tomorrow.'), L('Thôi đổi', 'Cancel it'), function () { fact('job-stop', {}, L('Đã thôi đổi nghề.', 'Change cancelled.')); }, L('Chờ tiếp', 'Keep waiting'));
+    else if (a === 'dung' || a === 'khong') fact('vouch', { id: v, yes: a === 'dung' }, L('Cảm ơn bạn đã trả lời.', 'Thank you for answering.'));
+    else if (a === 'wipe') u.ask(L('Xóa khu vực, năm sinh và nghề nghiệp đã xác nhận? Sau 180 ngày bạn mới xác nhận lại được, và nghề thì cần người quen xác nhận.', 'Delete your confirmed area, year of birth and job? You can confirm them again only after 180 days, and your job will need people you know to confirm it.'), L('Xóa', 'Delete'), function () { fact('wipe'); }, L('Giữ lại', 'Keep them'));
     else if (a === 'cat') { form.cat = v; u.el.querySelectorAll('[data-nh=cat]').forEach(function (x) { press(x, x === b); }); }
     else if (a === 'age') { multi(form.ages, +v, K.AGES); press(b, form.ages.indexOf(+v) >= 0); gia(); }
     else if (a === 'jobs') { if (form.jobs.length >= 5 && form.jobs.indexOf(v) < 0) { u.toast(L('Bạn chọn tối đa 5 nghề nhé.', 'You can choose up to 5 jobs.')); return; } multi(form.jobs, v, K.JOBS); press(b, form.jobs.indexOf(v) >= 0); gia(); }
