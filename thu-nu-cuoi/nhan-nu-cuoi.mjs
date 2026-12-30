@@ -1,7 +1,7 @@
 /* Đếm khuôn mặt và nụ cười trong một ảnh, chạy ngay trên máy người dùng.
    Chỉ biết "có mấy khuôn mặt, ai đang cười", không nhận ra ai là ai, không gửi ảnh đi đâu.
    Máy nhận mặt (MediaPipe) bỏ sót mặt nhỏ, nên ảnh đông người được soi thêm từng ô chồng lên nhau. */
-export const CUOI = 0.08; // mặt nghiêm thường 0 tới 0,04; cười mím 0,1 tới 0,5; cười hở răng trên 0,5
+export const CUOI = 0.45; // mặt nghiêm thường dưới 0,3; cười mím khoảng 0,5 tới 0,7; cười hở răng trên 0,8
 
 export async function mo(goc) {
   const V = await import(goc + 'vision_bundle.mjs');
@@ -32,9 +32,33 @@ export function gop(R, moi) {
     const cx = f.x + f.w / 2, cy = f.y + f.h / 2;
     const e = R.find(q => Math.abs(cx - q.x - q.w / 2) < Math.min(q.w, f.w) * .55 && Math.abs(cy - q.y - q.h / 2) < Math.min(q.h, f.h) * .55);
     if (!e) { R.push(f); continue; }
-    const cao = Math.max(e.s, f.s); if (f.px > e.px * 1.3) Object.assign(e, f); e.s = cao; // cùng một mặt soi nhiều lần: lần nào thấy cười là tính
+    if (f.px > e.px * 1.3) Object.assign(e, f);
   }
   return R;
+}
+/* Soi riêng một khuôn mặt cho chắc: đặt mặt giữa khung, soi cả bản lật gương rồi lấy trung bình.
+   Điểm cười 0 tới 1 gộp bốn thứ: máy thấy cười, khóe miệng nhếch lên, miệng rộng ra, môi hé.
+   Hệ số tính từ 1.000 ảnh mặt có nhãn của bộ mở SMILEsmileD. */
+const HS = { k: [2.5042, 9.4283, 13.5306, 5.7903], b: -10.3462 };
+export function cham(may, anh, f, lan) { // lan: soi 4, 2 hay 1 lượt
+  const X = f.x + f.w / 2, Y = f.y + f.h / 2, T = [0, 0, 0, 0]; let n = 0;
+  cv.width = cv.height = 384;
+  for (const le of lan > 2 ? [1.5, 1.9] : [1.7]) for (const lat of lan > 1 ? [0, 1] : [0]) {
+    const a = Math.max(f.w, f.h) * le;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#777'; g.fillRect(0, 0, 384, 384);
+    if (lat) g.setTransform(-1, 0, 0, 1, 384, 0);
+    g.drawImage(anh, X - a / 2, Y - a / 2, a, a, 0, 0, 384, 384); g.setTransform(1, 0, 0, 1, 0, 0);
+    const r = may.detect(cv);
+    let j = -1, gan = 1; r.faceLandmarks.forEach((p, i) => { const d = Math.hypot(p[1].x - .5, p[1].y - .5); if (d < gan) { gan = d; j = i; } });
+    if (j < 0) continue;
+    const q = r.faceLandmarks[j], m = q[33], e = q[263], E = Math.hypot(m.x - e.x, m.y - e.y), ux = (e.x - m.x) / E, uy = (e.y - m.y) / E;
+    const v = z => ((z.y - m.y) * ux - (z.x - m.x) * uy) / E;
+    let s = 0; r.faceBlendshapes[j].categories.forEach(z => { if (/^mouthSmile/.test(z.categoryName)) s += z.score / 2; });
+    [s, (v(q[13]) + v(q[14]) - v(q[61]) - v(q[291])) / 2, Math.hypot(q[61].x - q[291].x, q[61].y - q[291].y) / E, v(q[14]) - v(q[13])].forEach((z, i) => T[i] += z); n++;
+  }
+  if (!n) return 0;
+  T[0] = Math.sqrt(T[0] / n); for (const i of [1, 2, 3]) T[i] /= n;
+  return 1 / (1 + Math.exp(-(HS.b + T.reduce((a, z, i) => a + z * HS.k[i], 0))));
 }
 /* Soi kỹ một ảnh đã chụp */
 export async function demAnh(may, anh, w, h, bao) {
@@ -48,7 +72,20 @@ export async function demAnh(may, anh, w, h, bao) {
     for (const o of cacO(w, h, n)) { await nghi(); gop(R, soi(may, anh, o, 768)); if (bao) bao(R.length); }
     them = R.length - truoc; truoc = R.length;
   }
-  return R.map(f => ({ ...f, cuoi: f.s >= CUOI }));
+  const lan = R.length < 9 ? 4 : R.length < 21 ? 2 : 1;
+  for (const f of R) { await nghi(); f.s = cham(may, anh, f, lan); f.cuoi = f.s >= CUOI; }
+  return R;
 }
-/* n người cùng cười trong ảnh, đã tính một người là chủ máy: 1 cho mình; mỗi người khác: 9 người đầu 2, người thứ 10 tới 20 là 3, từ người thứ 21 là 1; nhiều nhất 100 người */
-export function diem(n) { if (n < 1) return 0; const k = Math.min(100, n - 1); return 1 + Math.min(9, k) * 2 + Math.min(11, Math.max(0, k - 9)) * 3 + Math.max(0, k - 20); }
+/* Nụ cười của k người khác trong một ngày: 9 người đầu 2, người thứ 10 tới 20 là 3, từ người thứ 21 là 1; nhiều nhất 100 người */
+export function diemNguoi(k) { k = Math.min(100, Math.max(0, k)); return Math.min(9, k) * 2 + Math.min(11, Math.max(0, k - 9)) * 3 + Math.max(0, k - 20); }
+
+/* Sổ một ngày: {minh: đã tính nụ cười của mình chưa, dot: [{t, k}]}.
+   Của mình tính 1 lần một ngày. Các ảnh trong vòng 2 phút là một đợt, chỉ tính tấm đông nhất. Trả về số được thêm và lý do. */
+export const HAI_PHUT = 120000;
+export function tong(so) { return (so.minh ? 1 : 0) + diemNguoi(so.dot.reduce((a, d) => a + d.k, 0)); }
+export function ghi(so, n, t) {
+  const truoc = tong(so), k = Math.max(0, n - 1), daMinh = so.minh, cuoi = so.dot[so.dot.length - 1], cungDot = !!(k && cuoi && t - cuoi.t < HAI_PHUT);
+  if (n > 0) so.minh = true;
+  if (cungDot) cuoi.k = Math.max(cuoi.k, k); else if (k) so.dot.push({ t, k });
+  return { them: tong(so) - truoc, daMinh, cungDot, k };
+}
