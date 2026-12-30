@@ -187,17 +187,11 @@ jobs:
     timeout-minutes: 25
     permissions:
       contents: read
-    # Đang tìm vì sao máy ảo tự tắt khi mở app: so các cách vẽ, và một bản đối chứng không có Zoyume.
+    # Cách vẽ mặc định của máy ảo (swiftshader_indirect) làm chính máy ảo tự tắt khi WebView mở app, swangle thì chạy được.
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { ten: doi-chung, api: 36, gpu: swiftshader_indirect, che_do: doi-chung }
-          - { ten: ve-cpu, api: 36, gpu: swiftshader_indirect, che_do: ve-cpu }
-          - { ten: swangle, api: 36, gpu: swangle_indirect, che_do: app }
-          - { ten: may-khach-ve, api: 36, gpu: guest, che_do: app }
-    env:
-      CHE_DO: ${{ matrix.che_do }}
+        api: [34, 36]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
@@ -219,16 +213,21 @@ jobs:
           ram-size: 4096M
           heap-size: 512M
           disk-size: 6000M
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash cong-cu/thu-may-ao.sh ra/nhanh-va-dung-2026.apk
-      - name: Vì sao máy ảo tắt
-        if: failure()
+      - name: Ảnh thu nhỏ trong nhật ký
+        if: always()
         run: |
-          free -m; df -h / | tail -1
-          sudo dmesg | grep -iE "segfault|qemu|oom|killed|trap" | tail -20 || true
-          tail -60 anh-may-ao/logcat-song.txt || true
+          pip install -q --break-system-packages pillow
+          python3 - <<'E'
+          import glob, base64, io
+          from PIL import Image
+          for f in sorted(glob.glob('anh-may-ao/*.png')):
+              i = Image.open(f).convert('RGB'); i.thumbnail((400, 900)); b = io.BytesIO(); i.save(b, 'JPEG', quality=60)
+              print('ANH', f.split('/')[-1], base64.b64encode(b.getvalue()).decode())
+          E
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: may-ao-${{ matrix.ten }}
+          name: may-ao-${{ matrix.api }}
           path: anh-may-ao/
