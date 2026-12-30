@@ -15,6 +15,11 @@
     google: '<svg viewBox="0 0 18 18" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>',
     apple: '<svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>'
   };
+  /* App đóng gói (Android, iPhone) chạy ở địa chỉ nội bộ nên Google, Apple không trả người dùng về được. Ở đó: mở trang đăng nhập bằng trình duyệt
+     của máy, trang dang-nhap/ trên web nhận kết quả rồi gọi app mở lại qua APPLINK. Chuỗi gốc (nonce) không rời máy, nên app khác nhặt được link cũng không vào được. */
+  var LIVE = 'https://toankkk.github.io/ykien-app/choi-thu/', APPLINK = 'com.zoyume.app://dang-nhap';
+  function cap() { var C; try { C = window.top.Capacitor || window.Capacitor; } catch (e) { C = window.Capacitor; } return C && C.isNativePlatform && C.isNativePlatform() ? C : null; }
+  function plug(n) { var C = cap(); return C && C.isPluginAvailable(n) ? C.Plugins[n] : null; }
   function hex(b) { return Array.from(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
   function rnd() { return hex(crypto.getRandomValues(new Uint8Array(24))); }
   var A = {
@@ -93,9 +98,11 @@
     post: function (p, b) { return A.req('POST', p, b || {}); },
     patch: function (p, b) { return A.req('PATCH', p, b || {}); },
     del: function (p) { return A.req('DELETE', p); },
-    /* Google, Apple đang bật. App Android (APK) chạy ở địa chỉ nội bộ nên hai hãng không trả người dùng về được, chưa bật ở đó. */
+    /* App đóng gói để đưa lên store: ẩn quảng cáo mẫu, thanh toán thử (hai store không cho) */
+    native: function () { return !!cap(); },
+    /* Google, Apple đang bật */
     oauthList: function () {
-      var C = window.Capacitor; if (C && C.isNativePlatform && C.isNativePlatform()) return [];
+      if (cap() && !(plug('App') && plug('Browser'))) return [];
       return Object.keys(OAUTH).filter(function (p) { return OAUTH[p]; });
     },
     oauthName: function (p) { return ONAME[p]; },
@@ -107,13 +114,14 @@
       }).join('');
     },
     oauthGo: async function (p, act, next) {
-      var nonce = rnd(), state = rnd();
+      var inApp = plug('Browser'), nonce = rnd(), state = (inApp ? 'app.' : '') + rnd();
       var hash = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce)));
       localStorage.setItem('mxh-oauth', JSON.stringify({ p: p, act: act, next: next || '', nonce: nonce, state: state, at: Date.now() }));
-      var q = { client_id: OAUTH[p], redirect_uri: new URL('dang-nhap/', HERE).href, state: state, nonce: hash };
+      var q = { client_id: OAUTH[p], redirect_uri: new URL('dang-nhap/', inApp ? LIVE : HERE).href, state: state, nonce: hash };
       if (p === 'google') Object.assign(q, { response_type: 'id_token', scope: 'openid profile', prompt: 'select_account' });
       else Object.assign(q, { response_type: 'code id_token', response_mode: 'fragment' });
-      window.top.location.href = (p === 'google' ? 'https://accounts.google.com/o/oauth2/v2/auth?' : 'https://appleid.apple.com/auth/authorize?') + new URLSearchParams(q).toString().replace(/\+/g, '%20');
+      var to = (p === 'google' ? 'https://accounts.google.com/o/oauth2/v2/auth?' : 'https://appleid.apple.com/auth/authorize?') + new URLSearchParams(q).toString().replace(/\+/g, '%20');
+      if (inApp) await inApp.open({ url: to }); else window.top.location.href = to;
     },
     /* Kết quả vừa mang về từ trang dang-nhap/, lấy ra đúng một lần. Trả null nếu không phải lần bấm nút của chính máy này. */
     oauthTake: function () {
@@ -232,11 +240,26 @@
     var b = e.target.closest && e.target.closest('[data-oauth]'); if (!b || b.disabled) return;
     var say = (window.YK && YK.toast) || window.toast || alert;
     /* Google chặn đăng nhập trong trình duyệt gắn sẵn của Zalo, Facebook... */
-    if (b.dataset.oauth === 'google' && /FBAN|FBAV|Instagram|Zalo|Line\/|; wv\)/i.test(navigator.userAgent)) return say(T('Google không cho đăng nhập ngay trong Zalo, Facebook. Bạn bấm nút ⋯ ở góc rồi chọn mở bằng trình duyệt nhé.'));
+    if (b.dataset.oauth === 'google' && !cap() && /FBAN|FBAV|Instagram|Zalo|Line\/|; wv\)/i.test(navigator.userAgent)) return say(T('Google không cho đăng nhập ngay trong Zalo, Facebook. Bạn bấm nút ⋯ ở góc rồi chọn mở bằng trình duyệt nhé.'));
     b.disabled = true;
-    A.oauthGo(b.dataset.oauth, b.dataset.oact, b.dataset.next).catch(function () { b.disabled = false; say(T('Có lỗi, bạn thử lại nhé')); });
+    A.oauthGo(b.dataset.oauth, b.dataset.oact, b.dataset.next).then(function () { if (cap()) b.disabled = false; }).catch(function () { b.disabled = false; say(T('Có lỗi, bạn thử lại nhé')); });
   });
   /* Bấm Quay lại từ trang Google: trang cũ hiện lại, mở khóa nút */
   addEventListener('pageshow', function (e) { if (e.persisted) document.querySelectorAll('[data-oauth]').forEach(function (b) { b.disabled = false; }); });
   window.MXHAPI = A;
+  /* Mã màn (MH-xx, PU-xx) chỉ để báo sửa trên bản web */
+  if (cap()) document.head.insertAdjacentHTML('beforeend', '<style>.sid{display:none!important}</style>');
+  /* Trang dang-nhap/ gọi app mở lại: cất kết quả rồi mở tiếp chỗ đang dở. Chỉ khung ngoài cùng nghe. */
+  if (window.top === window && plug('App')) {
+    var back = function (r) {
+      var u = String((r && r.url) || ''); if (u.indexOf(APPLINK) !== 0) return;
+      var h = new URLSearchParams(u.split('#')[1] || '');
+      localStorage.setItem('mxh-oauth-r', JSON.stringify({ state: h.get('state') || '', token: h.get('id_token') || '', error: h.get('error') || '' }));
+      if (plug('Browser')) plug('Browser').close().catch(function () {});
+      (function go(n) { if (window.mxOpen) window.mxOpen('oauth'); else if (n) setTimeout(function () { go(n - 1); }, 300); })(40);
+    };
+    plug('App').addListener('appUrlOpen', back);
+    /* Máy thiếu bộ nhớ có thể tắt app lúc đang ở trang Google; link cũ đọc lại cũng vô hại vì oauthTake chỉ nhận đúng một lần */
+    plug('App').getLaunchUrl().then(function (r) { if (r && localStorage.getItem('mxh-oauth')) back(r); }).catch(function () {});
+  }
 })();
