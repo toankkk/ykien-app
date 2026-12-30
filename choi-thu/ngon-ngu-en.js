@@ -2039,6 +2039,16 @@ NGU.add({
   'Vị trí của bạn vừa đổi quá xa trong thời gian ngắn. Bạn thử lại sau nhé': 'Your location changed too far in a short time. Please try again later.',
   'Khảo sát này cần người khác với thông tin bạn đã xác nhận': 'This survey needs someone else',
   'Bạn xác nhận thông tin khảo sát cần trước đã nhé': 'Please confirm what this survey needs first.',
-  'Yêu cầu người trả lời chưa hợp lệ, bạn chọn lại nhé': 'These requirements are not valid. Please choose again.'
+  'Yêu cầu người trả lời chưa hợp lệ, bạn chọn lại nhé': 'These requirements are not valid. Please choose again.',
+  'Khảo sát cần ít nhất một câu hỏi': 'A survey needs at least one question',
+  'Mỗi khảo sát tối đa 20 câu': 'Up to 20 questions per survey',
+  'Có câu chưa viết nội dung': 'A question is still empty',
+  'Mỗi câu cần từ 2 đến 6 phương án': 'Each question needs 2 to 6 options',
+  'Mỗi khảo sát tối đa 3 câu viết tay': 'Up to 3 written questions per survey.',
+  'Mỗi khảo sát tối đa 10 ảnh': 'Up to 10 photos per survey.',
+  'Bạn trả lời hết các câu nhé': 'Please answer every question',
+  'Câu này chỉ chọn một phương án': 'Choose only one option here',
+  'Tên khảo sát ngắn quá, bạn viết rõ hơn nhé': 'The survey title is too short',
+  'Chưa chọn cách chia nhóm': 'Choose how to group the results'
 });
 NGU.ready();
