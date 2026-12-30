@@ -12,15 +12,22 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}button:focus-visible{o
 .trang{position:fixed;inset:0;overflow:auto;background:#fff;color:#14142b;padding:calc(20px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}.trang>div{max-width:440px;margin:auto}
 h1{font-size:24px;line-height:1.25;margin:0 0 10px}p{margin:0 0 12px}.nho{font-size:14px;color:#555b70}.to{display:block;width:100%;min-height:52px;border-radius:16px;background:#5b3df5;color:#fff;font-weight:700;padding:12px;margin-top:10px}.vien{background:#eeecfd;color:#4326d8}
 #anh{width:100%;border-radius:18px;display:block;margin:0 0 14px}.so{background:#e5f8ee;border-radius:18px;padding:14px 16px;margin-bottom:12px}.so b{font-size:22px;display:block}.la{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px}.la i{height:9px;border-radius:5px;background:#c3e6d2}.la i.x{background:#0ea45f}
+h2{font-size:19px;margin:26px 0 6px}.hai{display:grid;grid-template-columns:1fr 1fr;gap:10px}#ong{background:#f5f4ff;border-radius:18px;padding:2px 16px 16px;margin-top:12px}#ong label{display:flex;gap:10px;align-items:flex-start;padding:9px 0}#ong input{width:22px;height:22px;margin:0;flex:none;accent-color:#5b3df5}#luu:disabled{opacity:.45}.tam{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;margin-top:12px}.tam img{width:96px;height:96px;object-fit:cover;border-radius:14px}.tam button,#xoa{background:none;color:#4326d8;text-decoration:underline;font-size:14px;padding:8px 0;min-height:40px}#xoa{display:block;margin:22px auto 0;color:#555b70}
 </style></head><body>
 <div id="may" hidden><video id="v" playsinline muted autoplay></video><canvas id="ve"></canvas><div id="tren"><span id="noi" role="status">Đang mở máy ảnh</span></div><div id="dem" hidden></div>
 <div id="duoi"><button class="phu" id="tu" aria-pressed="false">Tự chụp khi cùng cười</button><button id="chup" aria-label="Chụp ảnh" disabled></button><button class="phu" id="doi">Đổi máy ảnh trước, sau</button></div></div>
 <div class="trang" id="dau"><div><h1>Trao nhau nụ cười thì thế giới tốt đẹp hơn</h1><p>Chụp một mình, cùng bạn bè, cả lớp, hoặc nhờ người khác cầm máy chụp giúp. Cười mím hay cười hở răng đều tính.</p><p class="nho">Đây là bản thử. Ảnh ở lại trong máy bạn, không gửi đi đâu. Máy chỉ đếm khuôn mặt và nụ cười, không nhận ra ai là ai. Lần đầu tải khoảng 8 MB.</p><button class="to" id="mo">Mở máy ảnh</button><p id="loi" role="alert" style="margin-top:14px"></p></div></div>
 <div class="trang" id="kq" hidden><div><img id="anh" alt="Ảnh vừa chụp"><div class="so"><b id="k1"></b><span id="k2"></span><div class="la" id="la" aria-hidden="true"></div><p class="nho" id="k3" style="margin:8px 0 0"></p></div>
-<button class="to vien" id="them" hidden></button><button class="to" id="gui">Gửi ảnh cho mọi người</button><button class="to vien" id="lai">Chụp tiếp</button><p class="nho" style="margin-top:14px" id="tb"></p></div></div>
+<button class="to vien" id="them" hidden></button>
+<div class="hai"><button class="to" id="nk">Đăng lên nhật ký</button><button class="to" id="gui">Gửi cho mọi người</button></div><p class="nho" id="tb" role="status" style="margin:10px 0 0"></p>
+<div id="ong" hidden><p style="margin:14px 0 8px;font-weight:700">Ai xem được ảnh này?</p><label><input type="radio" name="ai" value="rieng" checked> Chỉ mình tôi</label><label><input type="radio" name="ai" value="chung"> Mọi người</label><label id="dy" hidden><input type="checkbox" id="dyo"> Mọi người trong ảnh đồng ý cho đăng công khai, và trong ảnh không có trẻ em</label><button class="to" id="luu">Lưu vào nhật ký</button></div>
+<button class="to vien" id="lai">Chụp tiếp</button>
+<div id="nhk" hidden><h2>Nhật ký nụ cười</h2><p class="nho">Bản thử: ảnh chỉ nằm trong máy bạn, kể cả khi chọn "Mọi người". Khi làm vào app, ảnh sẽ vào Nhật ký của bạn.</p><div id="ds"></div></div>
+<button id="xoa">Đếm lại từ đầu (chỉ có ở bản thử)</button></div></div>
 <script type="module">
 import * as N from './nhan-nu-cuoi.mjs';
 const $=i=>document.getElementById(i),v=$('v'),ve=$('ve'),G=ve.getContext('2d');
+const KHOA='zy-nu-cuoi-thu';
 let may,luong,mat='user',chay=0,ds=[],luot=0,tu=false,duTu=0,ban=false,kq=null,blob=null;
 const nghi=ms=>new Promise(r=>setTimeout(r,ms));
 async function camera(){
@@ -39,9 +46,9 @@ async function vong(id){
   while(id===chay){
     if(!ban&&v.videoWidth&&!document.hidden){
       const w=v.videoWidth,h=v.videoHeight,t=performance.now(),o=[[0,0,w,h],...N.cacO(w,h,2),...(ds.length>2||ds.some(f=>f.w<w*.13)?N.cacO(w,h,3):[])],vung=o[luot++%o.length];
-      try{const m=N.soi(may,v,vung,640).map(f=>({...f,t}));
-        for(const f of m){const cx=f.x+f.w/2,cy=f.y+f.h/2,e=ds.find(q=>Math.hypot(cx-q.x-q.w/2,cy-q.y-q.h/2)<Math.min(q.w,f.w)*.7);if(e)Object.assign(e,f,{s:e.s*.4+f.s*.6});else ds.push(f)}
+      try{for(const f of N.soi(may,v,vung,640)){const cx=f.x+f.w/2,cy=f.y+f.h/2,e=ds.find(q=>Math.hypot(cx-q.x-q.w/2,cy-q.y-q.h/2)<Math.min(q.w,f.w)*.7),o={x:f.x,y:f.y,w:f.w,h:f.h,t};if(e)Object.assign(e,o);else ds.push({...o,s:0,lan:0})}
         ds=ds.filter(f=>t-f.t<(ds.length>2?3200:1100));
+        const f=ds.slice().sort((a,b)=>a.lan-b.lan)[0];if(f){const p=N.cham(may,v,f,2);f.s=f.lan?f.s*.35+p*.65:p;f.lan=t}
       }catch(e){console.error(e)}
       ve0(w,h);
     }
@@ -67,18 +74,40 @@ async function chup(ngay){
   c.getContext('2d').drawImage(v,0,0,c.width,c.height);await nghi(30);
   let R=[];try{R=await N.demAnh(may,c,c.width,c.height,n=>{$('noi').textContent='Đang đếm: '+n+' khuôn mặt'})}catch(e){console.error(e)}
   blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));
-  kq={mat:R.length,cuoi:R.filter(f=>f.cuoi).length};chay++;luong.getTracks().forEach(t=>t.stop());
-  if($('anh').src)URL.revokeObjectURL($('anh').src);$('anh').src=URL.createObjectURL(blob);hien();$('may').hidden=true;$('kq').hidden=false;$('kq').scrollTop=0;$('tb').textContent='';ban=false;
+  const c2=R.filter(f=>f.cuoi).length;hut=c2?0:hut+1;kq={mat:R.length,cuoi:c2,t:Date.now(),luc:doc()};kq.r=ap(c2);chay++;luong.getTracks().forEach(t=>t.stop());
+  if($('anh').src)URL.revokeObjectURL($('anh').src);$('anh').src=URL.createObjectURL(blob);hien();$('may').hidden=true;$('kq').hidden=false;$('kq').scrollTop=0;$('tb').textContent='';$('ong').hidden=true;$('nk').disabled=false;$('nk').textContent='Đăng lên nhật ký';ban=false;
 }
+let hut=0;
+const ngay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const trong=()=>({ngay:ngay(),minh:false,dot:[]});
+function doc(){try{const s=JSON.parse(localStorage.getItem(KHOA)||'');if(s.ngay===ngay())return s}catch(e){}return trong()}
+/* tính lại từ sổ trước tấm này, để bấm "Tính thêm" không bị cộng hai lần */
+function ap(n){const so=JSON.parse(JSON.stringify(kq.luc)),r=N.ghi(so,n,kq.t);try{localStorage.setItem(KHOA,JSON.stringify(so))}catch(e){}return{...r,tong:N.tong(so)}}
 function hien(){
-  const {mat:m,cuoi:c}=kq,d=N.diem(c),l=Math.floor(d/10);
-  $('k1').textContent=c?(c===1?'1 người đang cười':c+' người cùng cười'):m?'Chưa thấy nụ cười':'Chưa thấy khuôn mặt nào';
-  $('k2').textContent=c?'Ảnh này được '+d+' nụ cười cho cây'+(c>1?': 1 của bạn và '+(d-1)+' của mọi người.':'.'):m?'Cười mím thôi cũng được, bạn thử lại nhé.':'Bạn đứng gần hơn hoặc ra chỗ sáng hơn rồi thử lại.';
-  $('la').innerHTML=Array.from({length:10},(_,i)=>'<i class="'+(i<(l?10:d%10)?'x':'')+'"></i>').join('');$('la').hidden=!c;
-  $('k3').textContent=c?(l?'Cây thêm '+l+' lá xanh.':'Đủ 10 nụ cười thì cây thêm một lá xanh.'):'';
-  $('them').hidden=c>=m;$('them').textContent='Máy đếm thiếu? Tính thêm '+(m-c)+' người đang cười';$('gui').hidden=!blob;
+  const {mat:m,cuoi:c,r}=kq,l=Math.floor(r.tong/10)-Math.floor((r.tong-r.them)/10),du=r.tong%10;
+  $('k1').textContent=r.them?'Thêm '+r.them+' nụ cười':c?'Ảnh đẹp, nhưng chưa cộng thêm':m?'Chưa thấy nụ cười':'Chưa thấy khuôn mặt nào';
+  $('k2').textContent=!c?(m?'Bạn nhếch khóe miệng lên một chút nhé. Cười mím cũng được tính.':'Bạn đứng gần hơn hoặc ra chỗ sáng hơn rồi thử lại.')
+    :r.them?(c===1?'Nụ cười của bạn hôm nay đã được tính.':'Máy thấy '+c+' người cùng cười.'+(r.cungDot?' Tấm này đông hơn tấm vừa rồi nên được tính bù phần chênh.':''))
+    :c===1?'Nụ cười của riêng bạn tính 1 lần mỗi ngày, hôm nay đã tính rồi. Rủ thêm một người cùng cười là được cộng thêm 2.'
+    :r.cungDot?'Các ảnh chụp trong vòng 2 phút chỉ tính tấm đông nhất. Bạn chụp nhóm khác, hoặc chờ thêm chút nữa.':'Hôm nay đã đủ 100 người, mức nhiều nhất trong ngày.';
+  $('la').innerHTML=Array.from({length:10},(_,i)=>'<i class="'+(i<(l&&!du?10:du)?'x':'')+'"></i>').join('');
+  $('k3').textContent='Hôm nay: '+r.tong+' nụ cười. '+(l?'Cây thêm '+l+' lá xanh.':'Còn '+(10-du)+' nụ cười nữa là cây thêm một lá xanh.');
+  $('them').hidden=c>=m||(m===1&&hut<2);$('them').textContent=m===1?'Tôi đang cười mà, tính giúp tôi':'Còn '+(m-c)+' người cười mà máy chưa nhận ra? Tính thêm';
+  $('lai').textContent=!c?'Chụp lại':'Rủ thêm người, chụp tiếp';
 }
-$('them').onclick=()=>{kq.cuoi=kq.mat;hien()};
+$('them').onclick=()=>{kq.cuoi=kq.mat;hut=0;kq.r=ap(kq.cuoi);hien()};
+/* nhật ký thử, chỉ trong máy */
+const kho=()=>new Promise((ok,no)=>{const q=indexedDB.open(KHOA,1);q.onupgradeneeded=()=>q.result.createObjectStore('a',{keyPath:'t'});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const lam=async(che,f)=>{const d=await kho();return new Promise((ok,no)=>{const x=d.transaction('a',che),q=f(x.objectStore('a'));x.oncomplete=()=>{d.close();ok(q&&q.result)};x.onerror=()=>no(x.error)})};
+async function veNhk(){let L=[];try{L=await lam('readonly',o=>o.getAll())}catch(e){}$('nhk').hidden=!L.length;$('ds').textContent='';
+  for(const a of L.reverse()){const h=document.createElement('div');h.className='tam';const i=new Image();i.alt='Ảnh nụ cười';i.src=a.anh;const p=document.createElement('div'),d=new Date(a.t);p.textContent=d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+', '+d.toLocaleDateString('vi-VN')+'. '+a.cuoi+' người cười. '+(a.ai==='chung'?'Mọi người':'Chỉ mình tôi');const x=document.createElement('button');x.textContent='Xóa ảnh này';x.onclick=async()=>{await lam('readwrite',o=>o.delete(a.t));veNhk()};p.append(document.createElement('br'),x);h.append(i,p);$('ds').append(h)}}
+const xet=()=>{const ch=document.querySelector('[name=ai]:checked').value==='chung';$('dy').hidden=!ch;$('luu').disabled=ch&&!$('dyo').checked};
+$('ong').onchange=xet;
+$('nk').onclick=()=>{$('ong').hidden=!$('ong').hidden;document.querySelector('[name=ai][value=rieng]').checked=true;$('dyo').checked=false;xet()};
+$('luu').onclick=async()=>{const i=new Image();i.src=$('anh').src;await i.decode();const k=Math.min(1,900/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=i.naturalWidth*k;c.height=i.naturalHeight*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+  try{await lam('readwrite',o=>o.put({t:kq.t,cuoi:kq.cuoi,ai:document.querySelector('[name=ai]:checked').value,anh:c.toDataURL('image/jpeg',.8)}));$('ong').hidden=true;$('nk').disabled=true;$('nk').textContent='Đã lưu nhật ký';$('tb').textContent='Ảnh đã vào nhật ký ở bên dưới.';veNhk()}catch(e){$('tb').textContent='Máy không lưu được ảnh. Có thể bạn đang mở trang ở chế độ riêng tư.'}};
+$('xoa').onclick=()=>{localStorage.removeItem(KHOA);hut=0;$('tb').textContent='';$('lai').click()};
+veNhk();
 $('gui').onclick=async()=>{const f=new File([blob],'nu-cuoi.jpg',{type:'image/jpeg'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'Trao nhau nụ cười thì thế giới tốt đẹp hơn. Zoyume'});return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=$('anh').src;a.download='nu-cuoi.jpg';a.click();$('tb').textContent='Đã lưu ảnh về máy.'};
