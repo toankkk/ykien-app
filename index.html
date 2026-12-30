@@ -2,6 +2,8 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script>/* zoyume.com mở thẳng vào app; link khảo sát cũ (có dấu #) vẫn ở lại trang này */
+if(/(^|\.)zoyume\.com$/.test(location.hostname)&&!location.hash)location.replace('choi-thu/'+location.search)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zoyume</title>
 <link rel="icon" type="image/svg+xml" href="choi-thu/app-icon/logo.svg">
@@ -891,7 +893,7 @@ const fold=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').repla
 function fresHtml(){const f=S.social.friends;const q=fold(fq.replace(/^@/,'').trim());const list=q?DIR.filter(d=>fold(d[0]).includes(q)||d[1].includes(q)):DIR.filter(d=>d[2]===S.user.city&&!f.includes(d[0])).concat(DIR.filter(d=>d[2]!==S.user.city&&!f.includes(d[0]))).slice(0,4);
  return (q?'':`<p class="mut">${t('fs_sug')}</p>`)+(list.map(d=>`<div class="frow"><div style="display:flex;gap:10px;align-items:center"><span class="av" style="background:${WC[hsh(d[1])%WC.length]}">${esc(d[0].slice(0,1))}</span><div><b>${esc(d[0])}</b><div class="mut" style="font-size:12px">@${esc(d[1])} · ${esc(cityOf(d[2]).n)} · ${t('fs_mut',{n:hsh(d[1])%9+1})}</div></div></div>${f.includes(d[0])?`<span class="pill g">${t('fs_is')}</span>`:`<button class="btn sm" data-fadd="${esc(d[0])}">${t('fs_add')}</button>`}</div>`).join('')||`<p class="mut">${t('fs_none')}</p>`)}
 V.gguest=()=>{const [gid,vid]=String(arg).split('|');const g=S.social.groups.find(x=>x.id===gid);const v=g&&g.votes.find(x=>x.id===vid);if(!v)return V.friends();const st=(S.gg||{})[arg]||{};
- return `<p class="note" style="background:var(--ye);color:#1d1a2b;padding:8px 12px;border-radius:10px">${t('gu_banner')}</p><p class="mut" style="margin-top:12px">toankkk.github.io/ykien-app</p><h1 style="font-size:21px">${esc(t('gg_from',{x:S.user.name,g:L(g.name)}))}</h1><h2>${esc(L(v.q))}</h2>
+ return `<p class="note" style="background:var(--ye);color:#1d1a2b;padding:8px 12px;border-radius:10px">${t('gu_banner')}</p><p class="mut" style="margin-top:12px">${esc(LINK_SHORT)}</p><h1 style="font-size:21px">${esc(t('gg_from',{x:S.user.name,g:L(g.name)}))}</h1><h2>${esc(L(v.q))}</h2>
  ${st.v==null?L(v.opts).map((o,j)=>`<button class="opt" style="width:100%;background:var(--bg)" data-ggv="${j}">${esc(o)}</button>`).join(''):`<p><span class="pill g">${esc(t('gg_voted',{x:L(v.opts)[st.v]}))}</span></p>`}
  ${st.v!=null&&st.c==null?`<label class="l" for="ggc">${t('gg_one')}</label><div style="display:flex;gap:8px"><input type="text" id="ggc" maxlength="140" placeholder="${esc(t('comment_ph'))}"><button class="btn sm" data-ggc>${t('send')}</button></div>`:''}
  ${st.c!=null?`<div class="cm">“${esc(st.c)}”</div><p class="mut">${t('gg_used')}</p>`:''}
@@ -902,7 +904,7 @@ V.quiz=()=>{if(!qz)return V.friends();const i=qz.ans.length;
   return `<button class="back" data-go="friends">${t('back')}</button><div style="text-align:center;padding:20px 0"><div class="big">${n}%</div><h1>${esc(t('qz_res',{x:qz.f,n}))}</h1><div class="code" id="code" style="font:600 15px/1.4 inherit">${esc(txt)}</div><div class="row"><a class="btn" style="background:#25d366;text-decoration:none;display:grid;place-items:center" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn ink" data-copy>${t('copy')}</button></div><button class="btn sec" style="margin-top:8px" data-qzf="${esc(qz.f)}">${t('qz_again')}</button></div>`}
  return `<button class="back" data-go="friends">${t('back')}</button><p class="mut">${i+1}/${QZ.length}</p><h1>${esc(t('qz_q',{x:qz.f}))}</h1><div class="row" style="margin-top:16px">${L(QZ[i]).map((o,j)=>`<button class="btn ${j?'ink':''}" style="min-height:120px;font-size:20px" data-qza="${j}">${esc(o)}</button>`).join('')}</div>`};
 V.guest=()=>{const p=S.polls.find(x=>x.id===arg);if(!p)return V.quick();const gv=(S.gv||{})[p.id];
- return `<p class="note" style="background:var(--ye);color:#1d1a2b;padding:8px 12px;border-radius:10px">${t('gu_banner')}</p><p class="mut" style="margin-top:12px">toankkk.github.io/ykien-app</p><h1 style="font-size:21px">${esc(t('gu_from',{x:S.user.name}))}</h1><p>${esc(L(p.q))}</p>
+ return `<p class="note" style="background:var(--ye);color:#1d1a2b;padding:8px 12px;border-radius:10px">${t('gu_banner')}</p><p class="mut" style="margin-top:12px">${esc(LINK_SHORT)}</p><h1 style="font-size:21px">${esc(t('gu_from',{x:S.user.name}))}</h1><p>${esc(L(p.q))}</p>
  <div class="poll" style="--n:${p.imgs.length}">${p.imgs.map((im,i)=>`<div class="pi"><img src="${esc(im)}" alt="${'ABC'[i]}">${gv==null?`<div class="vb">${['good','ok','change'].map((k,j)=>`<button data-gvote="${i}|${j}">${t('v_'+k)}</button>`).join('')}</div>`:''}</div>`).join('')}</div>
  ${gv!=null&&!(S.gvc||{})[p.id]?`<label class="l" for="ggc">${t('gg_one')}</label><div style="display:flex;gap:8px"><input type="text" id="ggc" maxlength="140" placeholder="${esc(t('comment_ph'))}"><button class="btn sm" data-gpc="${p.id}">${t('send')}</button></div>`:''}${(S.gvc||{})[p.id]?`<div class="cm">“${esc(S.gvc[p.id])}”</div><p class="mut">${t('gg_used')}</p>`:''}${gv!=null?`<div class="up" style="text-align:center"><h2 style="margin-top:0">${t('gu_thanks')}</h2><p class="mut">${t('gu_cta')}</p><div class="row"><button class="btn" style="background:var(--bg);color:var(--ink)">${t('gu_store')}</button><button class="btn" style="background:var(--bg);color:var(--ink)">${t('gu_play')}</button></div></div>`:''}
  <button class="btn sec" style="margin-top:12px" data-go="poll" data-arg="${p.id}">${t('back')}</button>`};
@@ -962,7 +964,7 @@ qk_txt:'{q} 👉 Help me decide, no app needed: {u}',
 qg_ask:'{x} asks you',qg_gift:'{x} gives you {n} pts when you get Zoyume',qg_also:'Zoyume also helps you:',qg_f:['Outfit polls: AI score plus real votes','"What to eat / who pays" wheel for your group','Answer surveys, earn points for gift cards','Group chats with built-in votes'],qg_turn:'Your turn: ask your friends something',qg_fwd:'Send this question to someone else',qg_install_t:'Get Zoyume to ask your own',qg_install:'Without the app you can answer and comment once. Get the free app to ask your friends and receive {n} welcome points.',
 qk_ended:'Closed',qk_hero_s:'Ask everyone, or send to friends via chat apps and Facebook. Answers in minutes.',qk_cm:'Comments'});
 
-const LINK_BASE='https://toankkk.github.io/ykien-app/',LINK_SHORT='toankkk.github.io/ykien-app';
+const LINK_BASE=(/(^|\.)zoyume\.com$/.test(location.hostname)?'https://zoyume.com/':'https://toankkk.github.io/ykien-app/'),LINK_SHORT=LINK_BASE.slice(8,-1);
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=x=>JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g,'+').replace(/_/g,'/')))));
 const liveLink=(k,id,p)=>LINK_BASE+'#'+k+'-'+id+(p?'.'+b64e(p):'');
@@ -1079,7 +1081,7 @@ async function qkChannel(k,id){const q=S.qa.find(x=>x.id===id);if(!q)return;cons
 
 /* Chia sẻ sang Zalo/Messenger: bảng chia sẻ của máy nếu có; nếu không (bản demo trong khung Claude) thì chép lời nhắn + nút mở app + hướng dẫn dán */
 let shTxt='';const isMob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-const LIVE_URL='https://toankkk.github.io/ykien-app/';const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
+const LIVE_URL=LINK_BASE;const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
 const APPURL={zalo:isMob?'https://zalo.me/':'https://chat.zalo.me/',messenger:isMob?'https://m.me/':'https://www.messenger.com/'};
 async function appShare(k,txt,u,file,extra){
  try{if(navigator.share){const data={title:'Zoyume',text:txt};if(u)data.url=u;if(file&&navigator.canShare&&navigator.canShare({files:[file]}))data.files=[file];await navigator.share(data);return true}}catch(e){if(e&&e.name==='AbortError')return false}

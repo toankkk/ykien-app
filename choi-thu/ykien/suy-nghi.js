@@ -363,7 +363,7 @@
     } catch (e) { err(e); x.disabled = false; }
   }
   async function invite() {
-    var url = 'https://toankkk.github.io/ykien-app/choi-thu/?suynghi=1', t = L('Mình đang vẽ bản đồ suy nghĩ trên Zoyume. Bạn trả lời thử xem hai đứa mình nghĩ giống nhau tới đâu nhé:');
+    var url = (/(^|\.)zoyume\.com$/.test(location.hostname)?'https://zoyume.com/':'https://toankkk.github.io/ykien-app/') + 'choi-thu/?suynghi=1', t = L('Mình đang vẽ bản đồ suy nghĩ trên Zoyume. Bạn trả lời thử xem hai đứa mình nghĩ giống nhau tới đâu nhé:');
     if (navigator.share) { try { await navigator.share({ text: t, url: url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(t + ' ' + url); toast(L('Đã chép link, bạn dán vào Zalo nhé')); } catch (e) { prompt('', url); }
   }
