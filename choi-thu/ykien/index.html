@@ -8065,6 +8065,19 @@ const SHPU={'login':['PU-83','Tham gia Zoyume, đăng nhập','Join or log in'],
 Object.values(SHPU).forEach(x=>{POP[x[0]]=[x[1],x[2]]});
 /* Chỉ in số, vì tên bảng đã nằm trên tiêu đề; bấm vào thì chép cả số và tên */
 function shTag(id){id=String(id||'');const x=SHPU[id]||SHPU[id.split(':')[0]];if(!x||S.ids===false)return '';const n=x[S.lang==='vi'?1:2];return `<button class="sid" data-sid="${esc(x[0]+' · '+n)}" title="${esc(t('sid_tip'))}">${x[0]}</button>`}
+/* Đầu màn trên web (người dùng chốt 31/12/2026): góc trái là biểu tượng và tên tab đang mở (bấm là về màn chính của tab), góc phải là Quay lại, mã màn nằm cạnh đó.
+   Áp dụng cho mọi màn có nút Quay lại; điện thoại giữ như cũ. Khối này phải bọc render sau cùng. */
+const WTAB={f:'family',c:'clan',b:'friends',g:'globe'};
+{const _r=render;render=function(){_r();const H=document.documentElement,m=$('#main');if(!m||!H.classList.contains('ykwide')||H.classList.contains('tvm')||!matchMedia('(min-width:700px) and (min-height:501px)').matches)return;
+ let bk=m.querySelector(':scope>button.back,:scope>.fhtop>.back');
+ if(!bk){if(!['shop','shopres'].includes(view))return;bk=document.createElement('button');bk.className='back';bk.setAttribute('data-goback','');bk.textContent=t('back')}/* hai màn này vốn thiếu nút */
+ const sid=m.querySelector(':scope>.sid,:scope>.fhtop>.sid'),r=ringOf(),k=WTAB[r]?r:navOf(),name=t(WTAB[k]?rgKey(k):NV[k][2]);
+ const d=document.createElement('div');d.className='wtop';d.innerHTML=`<button class="wtab" ${WTAB[k]?rgGo[k]:NV[k][0]}>${window.YKICON?YKICON(WTAB[k]||NVI[k],32):''}<b>${name}</b></button>`;
+ /* Màn mở từ Thêm hoặc Trang chủ (Tin tức, Tài khoản…): lấy luôn biểu tượng và tên của màn đó */
+ const own=(k==='m'||k==='h')&&m.querySelector(':scope>h1');if(own)d.replaceChildren(own);
+ if(sid)d.append(sid);d.append(bk);m.querySelector(':scope>.fhtop')?.remove();m.prepend(d);
+ /* Tên màn trùng tên tab thì không viết lại lần nữa */
+ const h=m.querySelector(':scope>h1');if(h&&h.textContent.replace(/^[^\p{L}\p{N}]+/u,'').trim()===name)h.hidden=true}}
 window.YK={SF:()=>SF(),sfD:()=>sfD(),shTag,isNew:ykNew,V,deedX,deedC,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),goBack:v=>{go.back=true;go(v)},render:()=>render(),get view(){return view},get arg(){return arg}};
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }

@@ -138,3 +138,11 @@ html.ykwide:not(.tvm) main.nt-co{position:relative;padding-right:344px!important
 html.ykwide:not(.tvm) .nt-side{display:grid;gap:12px;position:absolute;top:16px;right:28px;width:288px}
 .nt-side .nt-h{font-size:17px;margin-bottom:4px}.nt-side .nt-t{grid-template-columns:1fr 1fr}.nt-side .nt-t button{min-height:72px;font-size:13px}
 }
+
+/* Đầu màn trên web: tab đang mở ở góc trái, mã màn và Quay lại ở góc phải */
+.wtop{display:flex;align-items:center;gap:12px;margin:-4px 0 12px;min-height:48px}
+.wtab{display:flex;align-items:center;gap:10px;flex:none;min-height:44px;border:0;background:none;padding:0;color:var(--ink);font:inherit;font-size:24px;cursor:pointer}.wtab b{font-weight:800}
+.wtop .sid{margin:0 0 0 auto;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wtop .back{flex:none;min-height:44px;padding:0 18px;border-radius:99px;background:var(--co2);white-space:nowrap;margin:0}.wtop .back:first-of-type,.wtop .wtab+.back{margin-left:auto}
+#main>h1[hidden]{display:none}
+.wtop>h1{margin:0;font-size:24px;min-width:0}
