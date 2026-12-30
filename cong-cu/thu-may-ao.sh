@@ -8,7 +8,8 @@ front() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivit
 adb install -r "$1"
 adb logcat -c
 adb shell am start -W -n "$APP/.MainActivity"
-sleep 35; shot 1-mo-app; front | grep -q "$APP" || { echo "App không ở trên cùng"; adb logcat -d | tail -80; exit 1; }
+for i in 1 2 3 4 5 6 7; do sleep 5; adb shell cat /proc/meminfo | grep MemAvailable || { echo "Máy ảo tắt ở giây $((i*5))"; exit 1; }; done
+shot 1-mo-app; front | grep -q "$APP" || { echo "App không ở trên cùng"; adb logcat -d | tail -80; exit 1; }
 # Trang dang-nhap/ gọi app như thế này sau khi đăng nhập Google. Mã giả nên app phải bỏ qua, không sập.
 adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "'com.zoyume.app://dang-nhap#state=app.gia&id_token=gia'" | tee "$OUT/link.txt"
 grep -q "$APP" "$OUT/link.txt"
