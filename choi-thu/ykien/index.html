@@ -3486,13 +3486,14 @@ ad_rw_t:'🎬 Watch a video, get a gift',ad_rw_s:'Your choice: watch one {s}-sec
 ad_rw_play:'Sample ad video playing…',ad_rw_left:'{s}s left to get your gift',ad_rw_close:'Close (no gift)',ad_rw_get:'🎁 Get gift',ad_rw_got_pts:'{n} points added',ad_rw_got_ai:'1 more free AI photo (you have {n})',ad_ai_n:'Free AI photos: {n}',ad_h_rw:'Rewarded video',
 ad_in_t:'Short video',ad_in_skip:'Skip ›',ad_in_wait:'Skip in {s}s',ad_in_s:'Sample video ad. At most {n} times a day.',ad_in_noads:'Rather not? Ad-free plan'});
 const AD=()=>{const a=S.ads||(S.ads={premium:false,day:'',inter:0,lastInter:0,rw:0,aiFree:0});const d=new Date().toDateString();if(a.day!==d){a.day=d;a.inter=0;a.rw=0}return a};
-const adApp=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const adApp=()=>{try{const C=window.top.Capacitor||window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform())}catch(e){return false}};
 const adMob=()=>adApp()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob;
 const adT0=Date.now();
 const adGroup=v=>({survey:'home',res:'home',create:'home',qnew:'quick',poll:'quick',qask:'quick',qa:'quick',shopres:'shop',ritem:'rent',rmine:'rent',group:'friends',quiz:'friends'})[v]||v;
 const adOn=v=>!AD().premium&&ADS.free.includes(v);
 /* Chỗ này có quảng cáo để hiện không: có mã thật (web / app), hoặc đang bật quảng cáo mẫu */
-const adHas=(web,app)=>ADS.mau||!!(adApp()?adMob()&&ADS.app[app]:web&&ADS.web.client&&ADS.web[web]);
+/* App đóng gói để lên store thì không hiện quảng cáo mẫu */
+const adHas=(web,app)=>(ADS.mau&&!adApp())||!!(adApp()?adMob()&&ADS.app[app]:web&&ADS.web.client&&ADS.web[web]);
 /* Chọn nội dung theo dịp: gần Tết, gần ngày giỗ trong lịch gia đình, có lịch chăm bố mẹ, ở nước ngoài; còn lại theo tiện ích đang dùng */
 function adPick(v){try{const td=fDay(),ly=lunarOf(td)[2],tet=[ly,ly+1].map(y=>LN.l2s(1,1,y)).filter(a=>a[0]).map(a=>dDiff(td,ymd(a))).find(n=>n>=0);
  if(tet!=null&&tet<=45)return 'tet';const F=S.fam;if(F&&F.fid){if(evSorted().some(x=>x.ev.ty==='gio'&&x.n<=10))return 'gio';if((F.care||[]).length&&Math.random()<.5)return 'care'}}catch(e){}

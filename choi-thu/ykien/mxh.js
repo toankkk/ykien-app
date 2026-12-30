@@ -29,6 +29,8 @@
     '💌 <b>{x}</b> mời bạn vào vòng {c} trên Zoyume. Đăng nhập hoặc tạo tài khoản để nhận lời mời.': '💌 <b>{x}</b> invites you to their {c} circle on Zoyume. Log in or sign up to accept.',
     'Một tài khoản dùng cho cả game Nhanh và Đúng lẫn Zoyume. Người thân thấy bài của bạn, bạn thấy bài của người thân.': 'One account for both the Nhanh và Đúng game and Zoyume. Your family sees your posts, you see theirs.',
     'Đã nối với {x}. Lần sau bạn bấm nút {x} là vào.': 'Linked to {x}. Next time, just tap the {x} button.', 'Đây là lần đầu bạn vào Zoyume bằng {x}.': 'This is your first time on Zoyume with {x}.',
+    'An toàn cho trẻ em': 'Child safety',
+    'Bấm “{x}” là bạn đồng ý với Điều khoản sử dụng và Quyền riêng tư của Zoyume (link ở cuối bảng này). Zoyume không chấp nhận nội dung khiêu dâm, quấy rối, lừa đảo.': 'By tapping “{x}” you agree to the Zoyume Terms of use and Privacy policy (links at the bottom). Zoyume does not allow sexual content, harassment or scams.',
     'Tạo tài khoản mới': 'Create a new account', 'Bạn đã có tài khoản Zoyume?': 'Already have a Zoyume account?', 'Tôi đã có tài khoản': 'I already have an account', 'Vào bằng {x}': 'Continue with {x}',
     'Đăng nhập bằng mật khẩu một lần để nối với {x}. Bài đăng, người thân và Hạt của bạn giữ nguyên.': 'Log in with your password once to link {x}. Your posts, family and Seeds stay as they are.',
     'Đã nối với {x}': 'Linked to {x}', 'Nối với {x} để đăng nhập một chạm': 'Link {x} for one-tap login',
@@ -250,8 +252,10 @@
   /* Hai trang công khai ở gốc repo; Google bắt buộc có và phải mở được khi chưa đăng nhập. */
   function legal() {
     var one = function (dir, t) { return '<a href="https://toankkk.github.io/ykien-app/' + dir + '/?lang=' + lang() + '" target="_blank" rel="noopener">' + L(t) + '</a>'; };
-    return '<p class="mx-mut mx-small" style="text-align:center">' + one('quyen-rieng-tu', 'Quyền riêng tư') + ' · ' + one('dieu-khoan', 'Điều khoản sử dụng') + '</p>';
+    return '<p class="mx-mut mx-small" style="text-align:center">' + one('quyen-rieng-tu', 'Quyền riêng tư') + ' · ' + one('dieu-khoan', 'Điều khoản sử dụng') + ' · ' + one('an-toan-tre-em', 'An toàn cho trẻ em') + '</p>';
   }
+  /* Hai store bắt buộc: người dùng đồng ý điều khoản trước khi đăng bài đầu tiên */
+  function agree(bt) { return '<p class="mx-mut mx-small">' + L('Bấm “{x}” là bạn đồng ý với Điều khoản sử dụng và Quyền riêng tư của Zoyume (link ở cuối bảng này). Zoyume không chấp nhận nội dung khiêu dâm, quấy rối, lừa đảo.', { x: L(bt) }) + '</p>'; }
   function openLogin(why, tab) {
     tab = tab || (localStorage.getItem('mxh-had') ? 'in' : 'up');
     var inv = pendingInvite;
@@ -264,7 +268,7 @@
       (tab === 'up' ? '<label>' + L('Tên hiển thị') + '<input name="name" maxlength="40" autocomplete="name" placeholder="' + esc(L('Ví dụ: Mẹ Lan, Toàn')) + '" required></label>' : '') +
       '<label>' + L('Số điện thoại hoặc tên đăng nhập') + '<input name="username" maxlength="30" autocomplete="username" inputmode="text" placeholder="0901234567" required></label>' +
       '<label>' + L('Mật khẩu') + '<input name="password" type="password" minlength="6" autocomplete="' + (tab === 'up' ? 'new-password' : 'current-password') + '" placeholder="' + esc(L('Ít nhất 6 ký tự')) + '" required></label>' +
-      (tab === 'up' ? codeField() : '') +
+      (tab === 'up' ? codeField() + agree('Tạo tài khoản') : '') +
       '<button class="mx-btn" type="submit">' + L(tab === 'up' ? 'Tạo tài khoản' : 'Đăng nhập') + '</button></form>' +
       (tab === 'in' ? '<button class="mx-lnk" id="mxForgot" style="display:block;margin:6px auto 0">' + L('Quên mật khẩu?') + '</button>' : '') +
       '<p class="mx-mut mx-small">' + L('Số điện thoại chỉ dùng làm tên đăng nhập để người thân tìm thấy bạn. Zoyume không gửi tin nhắn quảng cáo.') + '</p>' + legal(),
@@ -314,9 +318,9 @@
     var p = A.oauthName(o.id.provider);
     var b = sheet('<p>' + L('Đây là lần đầu bạn vào Zoyume bằng {x}.', { x: p }) + '</p>' +
       '<form class="mx-form" id="mxFresh"><label>' + L('Tên hiển thị') + '<input name="name" maxlength="40" autocomplete="name" placeholder="' + esc(L('Ví dụ: Mẹ Lan, Toàn')) + '" value="' + esc(name || '') + '" required></label>' +
-      codeField() + '<button class="mx-btn" type="submit">' + L('Tạo tài khoản mới') + '</button></form>' +
+      codeField() + agree('Tạo tài khoản mới') + '<button class="mx-btn" type="submit">' + L('Tạo tài khoản mới') + '</button></form>' +
       '<h4 class="mx-h4">' + L('Bạn đã có tài khoản Zoyume?') + '</h4><p class="mx-mut">' + L('Đăng nhập bằng mật khẩu một lần để nối với {x}. Bài đăng, người thân và Hạt của bạn giữ nguyên.', { x: p }) + '</p>' +
-      '<button class="mx-btn ghost" id="mxHave" style="width:100%">' + L('Tôi đã có tài khoản') + '</button>', { title: L('Vào bằng {x}', { x: p }), id: 'fresh', keep: true });
+      '<button class="mx-btn ghost" id="mxHave" style="width:100%">' + L('Tôi đã có tài khoản') + '</button>' + legal(), { title: L('Vào bằng {x}', { x: p }), id: 'fresh', keep: true });
     $('#mxFresh', b).onsubmit = async function (e) {
       e.preventDefault(); var bt = $('button', this); busy(bt, true);
       try { await codeSave(this); await oauthIn(await A.post('/oauth', Object.assign({ create: true, name: this.name.value.trim() }, o.id)), o.next); } catch (x) { err(x); busy(bt, false); }
@@ -1158,6 +1162,7 @@
     if (id && p[0] === 'nguoi') return openThread(id);
     if (id && p[0] === 'bai') return openComments(id);
     if (id && p[0] === 'quy' && window.QUY) return window.QUY.open(id);
+    if (p[0] === 'me') return open('me'); /* trang xoa-tai-khoan/ */
     if (p[0] === 'nhatky') { close(); return Y.go('jr', 'f'); }
     if (p[0] === 'uocmo') { close(); return Y.go('uocmo', A.user() ? A.user().id : null); }
     if (p[0] === 'vaonha') return window.UOCMO && window.UOCMO.joined();

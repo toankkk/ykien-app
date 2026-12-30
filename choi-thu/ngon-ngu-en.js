@@ -765,6 +765,7 @@ NGU.add({
   'SỨ GIẢ': 'ENVOY',
   'Quà mỗi ngày': 'Daily gift',
   'Mỗi ngày nhận miễn phí 1 lượt 50/50.': 'Get 1 free 50/50 every day.',
+  'Mỗi phòng chỉ dùng được số lượt trợ giúp theo cấp Sứ giả (Học Việc 1 lượt, mỗi cấp thêm 1).': 'Helps per room depend on your Envoy level (Apprentice 1, plus 1 per level).',
   'Mỗi phòng chỉ dùng được số lượt trợ giúp theo cấp Sứ giả (Học Việc 1 lượt, mỗi cấp thêm 1). Thiếu Hạt? Sang mục Nạp Hạt.': 'Helps per room depend on your Envoy level (Apprentice 1, plus 1 per level). Need Seeds? Go to Add Seeds.',
   'ĐÃ NHẬN': 'CLAIMED',
   '{0} Hạt': '{0} Seeds',

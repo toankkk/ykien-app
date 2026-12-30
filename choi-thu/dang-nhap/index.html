@@ -8,12 +8,19 @@
 <title>Zoyume</title>
 </head>
 <body style="font:16px system-ui;text-align:center;padding:40vh 16px 0;margin:0">
-Zoyume…
+<p id="m">Zoyume…</p>
+<a id="o" style="display:none;background:#1d7a50;color:#fff;text-decoration:none;font-weight:600;padding:14px 26px;border-radius:99px">Mở Zoyume · Open Zoyume</a>
 <script>
 /* Google, Apple trả người dùng về đây sau khi đăng nhập (địa chỉ này khai báo ở Google Cloud và Apple Developer, đừng đổi).
-   Cất kết quả rồi vào app; máy chủ mới là nơi kiểm tra mã thật hay giả (mxh-api.js: oauthTake). */
+   Mã bắt đầu bằng app. là bấm từ app đóng gói: gọi app mở lại (mxh-api.js: APPLINK). Trình duyệt có thể đòi chạm tay nên có thêm nút.
+   Còn lại: cất kết quả rồi vào app; máy chủ mới là nơi kiểm tra mã thật hay giả (mxh-api.js: oauthTake). */
 (function () {
   var h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search), g = function (k) { return h.get(k) || q.get(k) || ''; };
+  if (/^app\./.test(g('state'))) {
+    var to = 'com.zoyume.app://dang-nhap#' + new URLSearchParams({ state: g('state'), id_token: g('id_token'), error: g('error') });
+    var o = document.getElementById('o'); o.href = to; o.style.display = 'inline-block'; document.getElementById('m').textContent = g('error') ? 'Zoyume' : 'Đăng nhập xong rồi. You are signed in.';
+    history.replaceState(null, '', location.pathname); location.href = to; return;
+  }
   if (g('state')) localStorage.setItem('mxh-oauth-r', JSON.stringify({ state: g('state'), token: g('id_token'), error: g('error') }));
   location.replace('../?oauth=1');
 })();

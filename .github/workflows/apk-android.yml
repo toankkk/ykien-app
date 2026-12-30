@@ -1,4 +1,6 @@
-# Đóng gói game (thư mục choi-thu/) thành file APK Android bằng Capacitor.
+# Đóng gói app (thư mục choi-thu/) cho Android bằng Capacitor:
+#  - APK để cài thử thẳng vào điện thoại
+#  - AAB để nộp Google Play (chỉ có khi đã đặt khóa ký, xem bước "Khóa ký")
 # Chạy mỗi khi choi-thu/ thay đổi. Trên nhánh main, APK được đưa lên mục Releases
 # với tên "app-android-moi-nhat" để tải thẳng về điện thoại.
 name: APK Android
@@ -12,6 +14,11 @@ on:
 
 permissions:
   contents: write
+
+env:
+  # Mã app trên Google Play. Nộp lên store rồi thì KHÔNG đổi được nữa. Đường gọi app mở lại sau khi đăng nhập cũng dùng mã này
+  # (choi-thu/mxh-api.js: APPLINK, choi-thu/dang-nhap/index.html).
+  APP_ID: com.zoyume.app
 
 jobs:
   build:
@@ -32,16 +39,16 @@ jobs:
         run: |
           mkdir apk && cd apk
           npm init -y > /dev/null
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/screen-orientation@7
+          npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/screen-orientation@8 @capacitor/app@8 @capacitor/browser@8
           mkdir www
           cp -r ../choi-thu/. www/
           rm -rf www/sw.js www/app-icon/android
-          npx cap init "Zoyume" vn.ykien.nhanhvadung --web-dir www
+          npx cap init "Zoyume" "$APP_ID" --web-dir www
           npx cap add android
 
       # Thông báo cho app Android: WebView không có Web Push, nên dùng Firebase Cloud Messaging.
       # Bật bằng cách thêm secret GOOGLE_SERVICES_JSON (nội dung file google-services.json của app
-      # vn.ykien.nhanhvadung trong Firebase Console) ở Settings > Secrets and variables > Actions.
+      # com.zoyume.app trong Firebase Console) ở Settings > Secrets and variables > Actions.
       # Chưa có secret thì APK vẫn build như cũ, chỉ chưa có thông báo.
       - name: Thông báo đẩy (Firebase, nếu có secret)
         working-directory: apk
@@ -49,7 +56,7 @@ jobs:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           if [ -z "$GOOGLE_SERVICES_JSON" ]; then echo "Chưa có secret GOOGLE_SERVICES_JSON: bỏ qua thông báo đẩy"; exit 0; fi
-          npm install @capacitor/push-notifications@7
+          npm install @capacitor/push-notifications@8
           printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
           npx cap sync android
           # Icon nhỏ trên thanh trạng thái phải là hình trắng nền trong, dùng icon app sẽ ra ô vuông trắng
@@ -65,6 +72,13 @@ jobs:
         working-directory: apk/android/app/src/main
         run: |
           sed -i 's/<activity/<activity android:screenOrientation="portrait"/' AndroidManifest.xml
+          # Không để Google tự sao lưu thông tin đăng nhập sang máy khác
+          sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' AndroidManifest.xml
+          # Trang đăng nhập Google gọi app mở lại bằng com.zoyume.app://dang-nhap
+          sed -i "s#</activity>#    <intent-filter>\n                <action android:name=\"android.intent.action.VIEW\" />\n                <category android:name=\"android.intent.category.DEFAULT\" />\n                <category android:name=\"android.intent.category.BROWSABLE\" />\n                <data android:scheme=\"$APP_ID\" android:host=\"dang-nhap\" />\n            </intent-filter>\n        </activity>#" AndroidManifest.xml
+          # Máy không có camera, GPS vẫn cài được
+          sed -i 's#</manifest>#    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n    <uses-feature android:name="android.hardware.location" android:required="false" />\n    <uses-feature android:name="android.hardware.location.gps" android:required="false" />\n</manifest>#' AndroidManifest.xml
+          cat AndroidManifest.xml
           # Tin nhắn thoại và gọi video cả nhà cần micro + camera; "cách bạn khoảng ... km" cần vị trí
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n</manifest>#' AndroidManifest.xml
           grep -n "uses-permission" AndroidManifest.xml
@@ -79,10 +93,10 @@ jobs:
           cat res/values/styles.xml
 
       - name: Chặn chụp màn hình khi mở gia phả (plugin Secure, bật/tắt từ JS)
-        working-directory: apk/android/app/src/main/java/vn/ykien/nhanhvadung
+        working-directory: apk/android/app/src/main/java/com/zoyume/app
         run: |
           cat > SecurePlugin.java <<'JAVA'
-          package vn.ykien.nhanhvadung;
+          package com.zoyume.app;
 
           import android.view.WindowManager;
           import com.getcapacitor.Plugin;
@@ -108,7 +122,7 @@ jobs:
           JAVA
           sed -i 's/^          //' SecurePlugin.java
           cat > MainActivity.java <<'JAVA'
-          package vn.ykien.nhanhvadung;
+          package com.zoyume.app;
 
           import android.os.Bundle;
           import com.getcapacitor.BridgeActivity;
@@ -124,16 +138,37 @@ jobs:
           sed -i 's/^          //' MainActivity.java
           cat MainActivity.java SecurePlugin.java
 
-      - name: Build APK
+      # Khóa ký: secret ANDROID_KEYSTORE_BASE64 (file khóa dạng base64) và ANDROID_KEYSTORE_PASSWORD, tên khóa trong file là "zoyume".
+      # Có khóa thì APK ký cố định (cài đè bản mới không mất dữ liệu) và có thêm AAB để nộp Google Play.
+      # Chưa có khóa thì build bản debug như cũ, và vẫn build thử bản phát hành để biết nó không hỏng.
+      - name: Build
         working-directory: apk/android
+        env:
+          KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../../nhanh-va-dung-2026.apk
+          sed -i "s/versionCode 1$/versionCode $GITHUB_RUN_NUMBER/; s/versionName \"1.0\"/versionName \"1.0.$GITHUB_RUN_NUMBER\"/" app/build.gradle
+          grep -n "versionCode\|versionName\|applicationId" app/build.gradle
+          grep -n "Sdk" variables.gradle
+          mkdir -p ../../ra
+          if [ -n "$KEY" ]; then
+            printf '%s' "$KEY" | base64 -d > "$RUNNER_TEMP/zoyume.jks"
+            ./gradlew assembleRelease bundleRelease --no-daemon \
+              -Pandroid.injected.signing.store.file="$RUNNER_TEMP/zoyume.jks" -Pandroid.injected.signing.store.password="$KEY_PASS" \
+              -Pandroid.injected.signing.key.alias=zoyume -Pandroid.injected.signing.key.password="$KEY_PASS"
+            rm -f "$RUNNER_TEMP/zoyume.jks"
+            cp app/build/outputs/apk/release/app-release.apk ../../ra/nhanh-va-dung-2026.apk
+            cp app/build/outputs/bundle/release/app-release.aab ../../ra/zoyume.aab
+          else
+            ./gradlew assembleDebug bundleRelease --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../../ra/nhanh-va-dung-2026.apk
+          fi
+          ls -la ../../ra app/build/outputs/bundle/release
 
       - uses: actions/upload-artifact@v4
         with:
-          name: nhanh-va-dung-2026.apk
-          path: nhanh-va-dung-2026.apk
+          name: app-android
+          path: ra/
 
       - name: Đưa lên Releases (chỉ nhánh main)
         if: github.ref == 'refs/heads/main'
@@ -141,6 +176,37 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete app-android-moi-nhat --yes --cleanup-tag || true
-          gh release create app-android-moi-nhat nhanh-va-dung-2026.apk \
+          gh release create app-android-moi-nhat ra/nhanh-va-dung-2026.apk \
             --title "App Android Zoyume (bản mới nhất)" \
             --notes "Tải file nhanh-va-dung-2026.apk về điện thoại Android rồi mở để cài. Bản build từ commit ${GITHUB_SHA::7}."
+
+  # Mở app trên máy ảo Android 16: app phải chạy lên, thấy trang chủ, và link đăng nhập gọi đúng app.
+  may-ao:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-android
+          path: ra
+      - name: Bật KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash cong-cu/thu-may-ao.sh ra/nhanh-va-dung-2026.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: may-ao
+          path: anh-may-ao/
