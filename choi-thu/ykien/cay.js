@@ -7,25 +7,25 @@
   var esc = Y.esc, DAY = 864e5, NAP = 7 * DAY, HOME = { famstart: 1, famp: 1, famc: 1 };
   var STEP = [1, 15, 60, 180, 700], NAME = ['Hạt giống', 'Mầm', 'Cây non', 'Cây lớn', 'Ra hoa rộ', 'Cổ thụ']; /* giống TREE_STEPS ở máy chủ */
   var EN = {
-    'Làm xong, cây được 1 giọt nước.': 'When done, the tree gets 1 drop of water.', 'Cả nhà cùng đố vui với nhà khác, khoảng 4 phút một trận.': 'Quiz against other families, about 4 minutes a game.', 'Chơi ngay': 'Play now',
+    'Làm xong, cây được 1 giọt nước.': 'When done, the tree gets 1 drop of water.', 'Cả gia đình cùng đố vui với gia đình khác, khoảng 4 phút một trận.': 'Quiz against other families, about 4 minutes a game.', 'Chơi ngay': 'Play now',
     'Hạt giống': 'Seed', 'Mầm': 'Sprout', 'Cây non': 'Sapling', 'Cây lớn': 'Big tree', 'Ra hoa rộ': 'In full bloom', 'Cổ thụ': 'Ancient tree',
-    'Cây Gia Đình': 'Our Family Garden', 'Nhà mình': 'Our house', 'Gieo hạt': 'Plant the seed', 'Gieo hạt để cả nhà cùng chăm cây.': 'Plant a seed for the family to care for.', 'Đang gieo…': 'Planting…',
-    'Cây khát rồi. Kể chuyện vui nhé!': 'The tree is thirsty. Tell a happy story!', 'Viết một ước mơ, cây nở một bông hoa.': 'Write a dream and a flower opens.', 'Đồ không dùng? Cho đi là có quả.': 'Unused things? Give one away, get a fruit.', 'Cây cần nắng. Báo bình an nhé!': 'It needs sun. Say you are well!', 'Đố vui không? Đom đóm đang chờ.': 'Quiz time? The fireflies are waiting.', 'Cây ngủ rồi. Báo bình an để gọi cây.': 'The tree is asleep. Say hello to wake it.', 'Hôm nay bạn đã chăm cây. Cảm ơn bạn!': 'You cared for the tree today. Thank you!', 'Hôm nay cả nhà đã chăm đủ rồi!': 'Everyone cared today!',
+    'Cây Gia Đình': 'Our Family Garden', 'Gia đình mình': 'Our house', 'Gieo hạt': 'Plant the seed', 'Gieo hạt để cả gia đình cùng chăm cây.': 'Plant a seed for the family to care for.', 'Đang gieo…': 'Planting…',
+    'Cây khát rồi. Kể chuyện vui nhé!': 'The tree is thirsty. Tell a happy story!', 'Viết một ước mơ, cây nở một bông hoa.': 'Write a dream and a flower opens.', 'Đồ không dùng? Cho đi là có quả.': 'Unused things? Give one away, get a fruit.', 'Cây cần nắng. Báo bình an nhé!': 'It needs sun. Say you are well!', 'Đố vui không? Đom đóm đang chờ.': 'Quiz time? The fireflies are waiting.', 'Cây ngủ rồi. Báo bình an để gọi cây.': 'The tree is asleep. Say hello to wake it.', 'Hôm nay bạn đã chăm cây. Cảm ơn bạn!': 'You cared for the tree today. Thank you!', 'Hôm nay cả gia đình đã chăm đủ rồi!': 'Everyone cared today!',
     '{x} vừa kể chuyện': '{x} told a story', '{x} vừa ước': '{x} made a wish', '{x} vừa cho đồ': '{x} gave something', '{x} vừa báo bình an': '{x} is doing well', '{x} vừa thắng câu đố': '{x} did well in the quiz',
-    'Cả nhà chăm {n} ngày': 'Cared for on {n} days', 'Vừa gieo hạt': 'Just planted', 'Khoe cây': 'Show it off', 'Đặt tên cho cây': 'Name your tree', 'Đổi tên': 'Rename', 'Tên cây': 'Tree name', 'Ví dụ: Cây Sum Vầy': 'For example: Happy Home Tree', 'Lưu tên': 'Save name', 'Để sau': 'Later', 'Bạn ghi tên cây trước nhé': 'Please write a name first',
+    'Cả gia đình chăm {n} ngày': 'Cared for on {n} days', 'Vừa gieo hạt': 'Just planted', 'Khoe cây': 'Show it off', 'Đặt tên cho cây': 'Name your tree', 'Đổi tên': 'Rename', 'Tên cây': 'Tree name', 'Ví dụ: Cây Sum Vầy': 'For example: Happy Home Tree', 'Lưu tên': 'Save name', 'Để sau': 'Later', 'Bạn ghi tên cây trước nhé': 'Please write a name first',
     '{n} hoa': '{n} flowers', '{n} quả': '{n} fruits', '{n} đom đóm': '{n} fireflies', 'Bấm vào một bông hoa để đọc ước mơ.': 'Tap a flower to read a dream.',
-    'Còn {x} nữa là đủ!': 'Only {x} to go!', 'Cần thêm {n} người nữa là đủ!': '{n} more people to go!', 'Cả nhà cùng chăm hôm nay, cây nở hoa bảy màu.': 'If everyone cares today, a rainbow flower opens.', 'Cây vừa nở một bông hoa bảy màu.': 'A rainbow flower just opened.', 'Có thêm người nhà cùng chăm, cây mới nở được hoa bảy màu.': 'Rainbow flowers need at least two family members.', 'Mời người nhà': 'Invite family', 'đã chăm hôm nay': 'cared today', 'chưa chăm hôm nay': 'not yet today',
-    'Làm gì để cây lớn?': 'What makes the tree grow?', 'Mỗi người góp 1 giọt nước một ngày, cả nhà nhiều nhất 4 giọt. Bấm vào một việc để làm ngay.': 'Each person adds 1 drop of water a day, up to 4 for the family. Tap a deed to do it now.', 'Mỗi ngày, mỗi người làm một việc trong danh sách này là góp 1 giọt nước cho cây.': 'Anyone who does one of these adds 1 drop of water for that day.',
-    'Hôm nay bạn chưa góp giọt nào. Làm một việc bất kỳ là cây có thêm 1 giọt.': 'You have not added a drop today. Any one deed adds 1.', 'Hôm nay bạn đã góp 1 giọt. Làm thêm việc khác, cây có thêm hoa, quả, nắng.': 'You added 1 drop today. More deeds bring flowers, fruit and sun.', 'Hôm nay cả nhà đã góp đủ 4 giọt. Việc bạn làm vẫn cho cây thêm hoa, quả, nắng.': 'Your family reached 4 drops today. Your deeds still bring flowers, fruit and sun.',
-    'Cây này lớn nhờ cả nhà cùng chăm.': 'This tree grows when the whole family cares for it.', 'Cây của tôi': 'My tree', 'Cần có người thân trong Gia đình': 'Needs someone in your Family circle', 'Kể một chuyện cho cả nhà': 'Tell your family a story', 'Cây được tưới nước': 'The tree gets water', 'Viết một ước mơ': 'Write a dream', 'Nở thêm 1 bông hoa': '1 more flower opens', 'Báo cả nhà: tôi bình an': 'Tell everyone you are well', 'Cây có thêm nắng': 'The tree gets sunshine', 'Cho đi một món đồ': 'Give something away', 'Người nhận lấy rồi thì cây ra 1 quả': '1 fruit grows once it is picked up', 'Chơi Game gia đình': 'Play the Family game', 'Đúng 5 câu một trận là có 1 đom đóm': '5 right in one game brings 1 firefly', 'Đã làm': 'Done', '+1 giọt': '+1 drop',
-    'Bạn vừa kể một chuyện cho cả nhà': 'You told your family a story', 'Bạn vừa viết một bài riêng': 'You wrote a private story', 'Cây vừa được tưới nước.': 'The tree just got some water.', 'Bạn vừa viết một ước mơ': 'You wrote a dream', 'Cây vừa nở thêm bông hoa thứ {n}.': 'Flower number {n} just opened.', 'Bạn vừa báo cả nhà bạn bình an': 'You told everyone you are well', 'Cây vừa có thêm nắng.': 'The tree just got some sunshine.', 'Bạn vừa đăng cho một món đồ': 'You offered something to give', 'Khi người nhận lấy rồi, bạn bấm “Đã trao xong”, cây sẽ ra 1 quả và có giọt nước.': 'Once it is picked up, tap “Handed over” and the tree gets 1 fruit and a drop of water.', 'Bạn vừa thắp thêm một con đom đóm': 'You brought one more firefly', 'Đúng từ 5 câu trong một trận, giỏi quá!': '5 or more right in one game. Well done!', 'Lần này cây chưa có thêm đom đóm': 'No new firefly this time', 'Cần đúng 5 câu trong một trận. Cả nhà thử lại nhé!': 'You need 5 right answers in one game. Try again together!',
+    'Còn {x} nữa là đủ!': 'Only {x} to go!', 'Cần thêm {n} người nữa là đủ!': '{n} more people to go!', 'Cả gia đình cùng chăm hôm nay, cây nở hoa bảy màu.': 'If everyone cares today, a rainbow flower opens.', 'Cây vừa nở một bông hoa bảy màu.': 'A rainbow flower just opened.', 'Có thêm người trong gia đình cùng chăm, cây mới nở được hoa bảy màu.': 'Rainbow flowers need at least two family members.', 'Mời gia đình': 'Invite family', 'đã chăm hôm nay': 'cared today', 'chưa chăm hôm nay': 'not yet today',
+    'Làm gì để cây lớn?': 'What makes the tree grow?', 'Mỗi người góp 1 giọt nước một ngày, cả gia đình nhiều nhất 4 giọt. Bấm vào một việc để làm ngay.': 'Each person adds 1 drop of water a day, up to 4 for the family. Tap a deed to do it now.', 'Mỗi ngày, mỗi người làm một việc trong danh sách này là góp 1 giọt nước cho cây.': 'Anyone who does one of these adds 1 drop of water for that day.',
+    'Hôm nay bạn chưa góp giọt nào. Làm một việc bất kỳ là cây có thêm 1 giọt.': 'You have not added a drop today. Any one deed adds 1.', 'Hôm nay bạn đã góp 1 giọt. Làm thêm việc khác, cây có thêm hoa, quả, nắng.': 'You added 1 drop today. More deeds bring flowers, fruit and sun.', 'Hôm nay cả gia đình đã góp đủ 4 giọt. Việc bạn làm vẫn cho cây thêm hoa, quả, nắng.': 'Your family reached 4 drops today. Your deeds still bring flowers, fruit and sun.',
+    'Cây này lớn nhờ cả gia đình cùng chăm.': 'This tree grows when the whole family cares for it.', 'Cây của tôi': 'My tree', 'Cần có người thân trong Gia đình': 'Needs someone in your Family circle', 'Kể một chuyện cho cả gia đình': 'Tell your family a story', 'Cây được tưới nước': 'The tree gets water', 'Viết một ước mơ': 'Write a dream', 'Nở thêm 1 bông hoa': '1 more flower opens', 'Báo cả gia đình: tôi bình an': 'Tell everyone you are well', 'Cây có thêm nắng': 'The tree gets sunshine', 'Cho đi một món đồ': 'Give something away', 'Người nhận lấy rồi thì cây ra 1 quả': '1 fruit grows once it is picked up', 'Chơi Game gia đình': 'Play the Family game', 'Đúng 5 câu một trận là có 1 đom đóm': '5 right in one game brings 1 firefly', 'Đã làm': 'Done', '+1 giọt': '+1 drop',
+    'Bạn vừa kể một chuyện cho cả gia đình': 'You told your family a story', 'Bạn vừa viết một bài riêng': 'You wrote a private story', 'Cây vừa được tưới nước.': 'The tree just got some water.', 'Bạn vừa viết một ước mơ': 'You wrote a dream', 'Cây vừa nở thêm bông hoa thứ {n}.': 'Flower number {n} just opened.', 'Bạn vừa báo cả gia đình bạn bình an': 'You told everyone you are well', 'Cây vừa có thêm nắng.': 'The tree just got some sunshine.', 'Bạn vừa đăng cho một món đồ': 'You offered something to give', 'Khi người nhận lấy rồi, bạn bấm “Đã trao xong”, cây sẽ ra 1 quả và có giọt nước.': 'Once it is picked up, tap “Handed over” and the tree gets 1 fruit and a drop of water.', 'Bạn vừa thắp thêm một con đom đóm': 'You brought one more firefly', 'Đúng từ 5 câu trong một trận, giỏi quá!': '5 or more right in one game. Well done!', 'Lần này cây chưa có thêm đom đóm': 'No new firefly this time', 'Cần đúng 5 câu trong một trận. Cả gia đình thử lại nhé!': 'You need 5 right answers in one game. Try again together!',
     'Bài chỉ mình bạn xem nên không tính cho cây.': 'Private stories do not count for the tree.', '+1 giọt nước từ bạn.': '+1 drop of water from you.', 'Giọt nước hôm nay của bạn đã góp rồi, mai góp tiếp nhé.': 'You already added today’s drop. Come back tomorrow for the next one.', 'Còn {n} giọt nữa thành {x}': 'Drops to go until {x}: {n}', '+{n} Hạt cho bạn': '+{n} Seeds for you', 'Gửi cho người thân': 'Send to family', 'Đọc bông hoa mới': 'Read the new flower', 'Chia sẻ, xem ai đang cần': 'Share, see who needs it', 'Đóng': 'Close', 'Đã có {n} giọt nước': 'Drops of water so far: {n}',
-    'Cây đã thành cổ thụ. Cả nhà giữ gìn nhé!': 'Your tree is ancient now. Look after it together!',
-    'Không mua được giọt nước bằng Hạt. Nhà bận lâu thì cây ngủ, hoa quả vẫn còn, một việc nhỏ là cây thức dậy.': 'Drops of water cannot be bought with Seeds. If the family is away the tree sleeps, keeps its flowers and fruit, and one small deed wakes it.', '{n} giọt': '{n} drops', '1 giọt': '1 drop', 'cây ra hoa rộ': 'full bloom',
-    'Đã gieo hạt. Cả nhà cùng chăm nhé 🌱': 'Seed planted. Care for it together 🌱', 'Đã gieo. Việc tốt nhà mình từng làm đã được tính cho cây 🌱': 'Planted. The good things your family already did now count 🌱', 'Chưa làm được: {x}': 'That did not work: {x}',
-    'Một ước mơ': 'A dream', 'Bông hoa thứ {i} trong {n}': 'Flower {i} of {n}', '{x} gửi {y}': 'From {x} to {y}', 'cả nhà': 'the whole family', 'bản thân': 'themselves', 'Nở ngày {x}': 'Opened on {x}', 'Còn là nụ, mở ngày {x}. Đến ngày đó cả nhà sẽ đọc được.': 'Still a bud until {x}. Your family can read it then.', 'Có video lời chúc, xem ở mục Ước mơ.': 'It has a video wish. Watch it in Dreams.', 'Bông trước': 'Previous', 'Bông sau': 'Next', 'Mở mục Ước mơ': 'Open Dreams', 'Chỉ người trong nhóm gia đình đọc được.': 'Only people in your family group can read this.',
-    'Ảnh chỉ có tên nhà, số ngày và số bông hoa. Không ai đọc được ước mơ hay nhật ký của nhà bạn.': 'The picture only shows your family name, days and flowers. Nobody can read your dreams or journal.', 'Hiện tên nhà trên ảnh': 'Show our family name', 'Gửi ảnh: Zalo, Facebook, X…': 'Share the picture…', 'Lưu ảnh về máy': 'Save the picture', 'Đang vẽ ảnh…': 'Drawing…', 'Đã lưu ảnh. Bạn mở Facebook, Zalo hay X rồi chọn ảnh này để đăng nhé.': 'Picture saved. Open any app and choose it to post.', 'Chưa vẽ được ảnh trên máy này. Bạn chụp màn hình giúp nhé.': 'This device could not draw the picture. Please take a screenshot.',
-    'Cây n{x}': '{x} tree', 'Cây của {x}': 'The {x} tree', 'Cây nhà mình': 'Our tree', '{a} ngày, {b} bông hoa': '{a} days, {b} flowers', 'Cả nhà cùng trồng một cái cây': 'A family growing a tree together', 'Nhà mình đang cùng trồng một cái cây trên Zoyume 🌳': 'Our family is growing a tree together on Zoyume 🌳'
+    'Cây đã thành cổ thụ. Cả gia đình giữ gìn nhé!': 'Your tree is ancient now. Look after it together!',
+    'Không mua được giọt nước bằng Hạt. Gia đình bận lâu thì cây ngủ, hoa quả vẫn còn, một việc nhỏ là cây thức dậy.': 'Drops of water cannot be bought with Seeds. If the family is away the tree sleeps, keeps its flowers and fruit, and one small deed wakes it.', '{n} giọt': '{n} drops', '1 giọt': '1 drop', 'cây ra hoa rộ': 'full bloom',
+    'Đã gieo hạt. Cả gia đình cùng chăm nhé 🌱': 'Seed planted. Care for it together 🌱', 'Đã gieo. Việc tốt gia đình mình từng làm đã được tính cho cây 🌱': 'Planted. The good things your family already did now count 🌱', 'Chưa làm được: {x}': 'That did not work: {x}',
+    'Một ước mơ': 'A dream', 'Bông hoa thứ {i} trong {n}': 'Flower {i} of {n}', '{x} gửi {y}': 'From {x} to {y}', 'cả gia đình': 'the whole family', 'bản thân': 'themselves', 'Nở ngày {x}': 'Opened on {x}', 'Còn là nụ, mở ngày {x}. Đến ngày đó cả gia đình sẽ đọc được.': 'Still a bud until {x}. Your family can read it then.', 'Có video lời chúc, xem ở mục Ước mơ.': 'It has a video wish. Watch it in Dreams.', 'Bông trước': 'Previous', 'Bông sau': 'Next', 'Mở mục Ước mơ': 'Open Dreams', 'Chỉ người trong nhóm gia đình đọc được.': 'Only people in your family group can read this.',
+    'Ảnh chỉ có tên gia đình, số ngày và số bông hoa. Không ai đọc được ước mơ hay nhật ký của gia đình bạn.': 'The picture only shows your family name, days and flowers. Nobody can read your dreams or journal.', 'Hiện tên gia đình trên ảnh': 'Show our family name', 'Gửi ảnh: Zalo, Facebook, X…': 'Share the picture…', 'Lưu ảnh về máy': 'Save the picture', 'Đang vẽ ảnh…': 'Drawing…', 'Đã lưu ảnh. Bạn mở Facebook, Zalo hay X rồi chọn ảnh này để đăng nhé.': 'Picture saved. Open any app and choose it to post.', 'Chưa vẽ được ảnh trên máy này. Bạn chụp màn hình giúp nhé.': 'This device could not draw the picture. Please take a screenshot.',
+    'Cây n{x}': '{x} tree', 'Cây của {x}': 'The {x} tree', 'Cây gia đình': 'Our tree', '{a} ngày, {b} bông hoa': '{a} days, {b} flowers', 'Cả gia đình cùng trồng một cái cây': 'A family growing a tree together', 'Gia đình mình đang cùng trồng một cái cây trên Zoyume 🌳': 'Our family is growing a tree together on Zoyume 🌳'
   };
   function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
 
@@ -54,7 +54,7 @@
   function who(id) { var m = people().filter(function (x) { return x.id === id; })[0]; return m ? m.n : ''; }
   function sleeps() { return !!T && Date.now() - ((T.l && T.l.at) || T.t) > NAP; }
   function outer() { return !!(window.NDN && window.NDN.on()); }
-  function brief() { var s = String(K.FM().name || '').trim().replace(/^gia đình\s+/i, '').replace(/(\S)\s+family$/i, '$1'); return s ? s.charAt(0).toUpperCase() + s.slice(1) : L('Nhà mình'); }
+  function brief() { var s = String(K.FM().name || '').trim().replace(/^gia đình\s+(?!mình$)/i, '').replace(/^nhà mình$/i, 'Gia đình mình').replace(/(\S)\s+family$/i, '$1'); return s ? s.charAt(0).toUpperCase() + s.slice(1) : L('Gia đình mình'); }
 
   /* ------------------------------------------------------------ vẽ */
   function pic(o, spot) {
@@ -67,27 +67,27 @@
   function wide(d, spot, o) { var w = VUONVE.wide(d); return pic(Object.assign({ w: w ? 1400 : 900, h: 500, g: 330, tree: [-74, [1.1, 1.1, .94, .82, .72, .57][lv()]], drop: 30, home: [98, .78], sun: [176, 96, 18], clouds: [[-40, 110, .6], [-260, 60, .9], [250, 70, .8]], sign: [36, 20], deco: d, pos: POS, air: [[-206, 170], [96, 96]], wide: w }, o), spot); }
   function tilePic(pop) { var d = T && window.VUON && fidT && VUON.of(fidT); return pic({ dz: .52, pos: POS2, air: [[-170, 116], [40, 84]], h: 300, g: d ? 200 : T ? 232 : 206, tree: [-38, SZ[lv()]], drop: 14, home: [54, .5], sun: [84, 96, 13], clouds: [[-150, 40, .6], [150, 60, .7]], pop: pop }); }
   /* Mỗi việc: tên, cây được gì, nút mở đúng chỗ làm việc đó, màu nền hình */
-  var KIND = { jr: ['Kể một chuyện cho cả nhà', 'Cây được tưới nước', 'data-cyv="jr"', '#e3efff'], wm: ['Viết một ước mơ', 'Nở thêm 1 bông hoa', 'data-cyv="wm"', '#ffe6ee'], ok: ['Báo cả nhà: tôi bình an', 'Cây có thêm nắng', 'data-cyv="ok"', '#fff5cf'], nha: ['Chơi Game gia đình', 'Đúng 5 câu một trận là có 1 đom đóm', 'data-cyv="nha"', '#efeaff'], give: ['Cho đi một món đồ', 'Người nhận lấy rồi thì cây ra 1 quả', 'data-cyv="give"', '#ffeadb'] };
+  var KIND = { jr: ['Kể một chuyện cho cả gia đình', 'Cây được tưới nước', 'data-cyv="jr"', '#e3efff'], wm: ['Viết một ước mơ', 'Nở thêm 1 bông hoa', 'data-cyv="wm"', '#ffe6ee'], ok: ['Báo cả gia đình: tôi bình an', 'Cây có thêm nắng', 'data-cyv="ok"', '#fff5cf'], nha: ['Chơi Game gia đình', 'Đúng 5 câu một trận là có 1 đom đóm', 'data-cyv="nha"', '#efeaff'], give: ['Cho đi một món đồ', 'Người nhận lấy rồi thì cây ra 1 quả', 'data-cyv="give"', '#ffeadb'] };
   var ASK = { jr: 'Cây khát rồi. Kể chuyện vui nhé!', wm: 'Viết một ước mơ, cây nở một bông hoa.', give: 'Đồ không dùng? Cho đi là có quả.', ok: 'Cây cần nắng. Báo bình an nhé!', nha: 'Đố vui không? Đom đóm đang chờ.' };
   /* Lời nhắc: việc nào lâu nhất chưa ai làm thì nhắc việc đó; mình chăm rồi thì cảm ơn */
   function tip() {
-    if (!T) return { i: 'seed', t: 'Gieo hạt để cả nhà cùng chăm cây.', a: 'data-cysow' };
+    if (!T) return { i: 'seed', t: 'Gieo hạt để cả gia đình cùng chăm cây.', a: 'data-cysow' };
     if (sleeps() && !VIEC.alone()) return { i: 'ok', t: 'Cây ngủ rồi. Báo bình an để gọi cây.', a: KIND.ok[2] };
-    if (cared().indexOf(mine()) >= 0) return { i: 'rain', t: full() ? 'Hôm nay cả nhà đã chăm đủ rồi!' : 'Hôm nay bạn đã chăm cây. Cảm ơn bạn!', a: 'data-go="cay"' };
+    if (cared().indexOf(mine()) >= 0) return { i: 'rain', t: full() ? 'Hôm nay cả gia đình đã chăm đủ rồi!' : 'Hôm nay bạn đã chăm cây. Cảm ơn bạn!', a: 'data-go="cay"' };
     var k = ['jr', 'wm', 'ok', 'nha', 'give'].filter(function (x) { return x === 'ok' ? !VIEC.alone() : x !== 'nha' || outer(); }).sort(function (a, b) { return ((T.k || {})[a] || 0) - ((T.k || {})[b] || 0); })[0];
     return { i: k, t: ASK[k], a: KIND[k][2], n: cared().length < 4 };
   }
   function need() { return Math.min(4, people().length); }
   function full() { var p = people().map(function (m) { return m.id; }); return need() > 1 && cared().filter(function (x) { return p.indexOf(x) >= 0; }).length >= need(); }
   /* Còn bao nhiêu giọt tới bậc sau */
-  function left() { var k = lv(), b = STEP[k]; return b ? L('Còn {n} giọt nữa thành {x}', { n: b - T.g, x: k === 3 ? L('cây ra hoa rộ') : L(NAME[k + 1]).toLowerCase() }) : L('Cây đã thành cổ thụ. Cả nhà giữ gìn nhé!'); }
+  function left() { var k = lv(), b = STEP[k]; return b ? L('Còn {n} giọt nữa thành {x}', { n: b - T.g, x: k === 3 ? L('cây ra hoa rộ') : L(NAME[k + 1]).toLowerCase() }) : L('Cây đã thành cổ thụ. Cả gia đình giữ gìn nhé!'); }
   function bar() { var k = lv(), a = k ? STEP[k - 1] : 0, b = STEP[k]; return b ? '<i class="cy-bar"><u style="width:' + Math.max(4, Math.round((T.g - a) / (b - a) * 100)) + '%"></u></i>' : ''; }
   function plus(p) { return p.n ? '<em>' + L('+1 giọt') + '</em>' : ''; }
   function news() {
     var l = T && T.l, n = l && Date.now() - l.at < DAY && l.by !== mine() ? who(l.by) : ''; if (!n) return '';
     return L({ jr: '{x} vừa kể chuyện', wm: '{x} vừa ước', give: '{x} vừa cho đồ', ok: '{x} vừa báo bình an', nha: '{x} vừa thắng câu đố' }[l.k] || '', { x: n });
   }
-  function title() { return T && T.n ? T.n === 'Nhà mình' || T.n === 'Our home' ? Y.t('fm_home_def') : T.n : L('Cây Gia Đình'); }
+  function title() { return T && T.n ? T.n === 'Gia đình mình' || T.n === 'Nhà mình' || T.n === 'Our home' ? Y.t('fm_home_def') : T.n : L('Cây Gia Đình'); }
 
   /* ------------------------------------------------------------ ô cây ở đầu tab Gia đình, nằm cùng hàng với thẻ game (nha-dau-nha.js) */
   var row = null, tile = null, seen = '', gAt = null;
@@ -123,25 +123,25 @@
   /* ------------------------------------------------------------ màn Cây Gia Đình */
   function team() {
     var p = people(), c = cared(), n = need(), miss = p.filter(function (m) { return c.indexOf(m.id) < 0; }), left = n - (p.length - miss.length), t, s;
-    if (p.length < 2) { t = ''; s = 'Có thêm người nhà cùng chăm, cây mới nở được hoa bảy màu.'; }
-    else if (full()) { t = L('Hôm nay cả nhà đã chăm đủ rồi!'); s = 'Cây vừa nở một bông hoa bảy màu.'; }
-    else { t = left === miss.length && left < 4 ? L('Còn {x} nữa là đủ!', { x: miss.map(function (m) { return m.n; }).join(', ') }) : L('Cần thêm {n} người nữa là đủ!', { n: left }); s = 'Cả nhà cùng chăm hôm nay, cây nở hoa bảy màu.'; }
-    return '<div class="cy-team">' + V.icon('rain', 44) + '<div><p>' + (t ? '<b>' + esc(t) + '</b> ' : '') + L(s) + '</p><div class="cy-av">' + p.slice(0, 8).map(function (m) { var ok = c.indexOf(m.id) >= 0; return '<span class="' + (ok ? 'ok' : '') + '" translate="no">' + K.pfAv(m.n, 1) + '<i>' + esc(m.n) + '</i><em role="img" aria-label="' + L(ok ? 'đã chăm hôm nay' : 'chưa chăm hôm nay') + '">' + (ok ? '✓' : '') + '</em></span>'; }).join('') + (p.length < 2 ? '<button class="btn sm" data-finv>' + L('Mời người nhà') + '</button>' : '') + '</div></div></div>';
+    if (p.length < 2) { t = ''; s = 'Có thêm người trong gia đình cùng chăm, cây mới nở được hoa bảy màu.'; }
+    else if (full()) { t = L('Hôm nay cả gia đình đã chăm đủ rồi!'); s = 'Cây vừa nở một bông hoa bảy màu.'; }
+    else { t = left === miss.length && left < 4 ? L('Còn {x} nữa là đủ!', { x: miss.map(function (m) { return m.n; }).join(', ') }) : L('Cần thêm {n} người nữa là đủ!', { n: left }); s = 'Cả gia đình cùng chăm hôm nay, cây nở hoa bảy màu.'; }
+    return '<div class="cy-team">' + V.icon('rain', 44) + '<div><p>' + (t ? '<b>' + esc(t) + '</b> ' : '') + L(s) + '</p><div class="cy-av">' + p.slice(0, 8).map(function (m) { var ok = c.indexOf(m.id) >= 0; return '<span class="' + (ok ? 'ok' : '') + '" translate="no">' + K.pfAv(m.n, 1) + '<i>' + esc(m.n) + '</i><em role="img" aria-label="' + L(ok ? 'đã chăm hôm nay' : 'chưa chăm hôm nay') + '">' + (ok ? '✓' : '') + '</em></span>'; }).join('') + (p.length < 2 ? '<button class="btn sm" data-finv>' + L('Mời gia đình') + '</button>' : '') + '</div></div></div>';
   }
   /* Danh sách việc làm cho cây lớn: luôn hiện, bấm là tới chỗ làm */
   function todo() {
     var me = cared().indexOf(mine()) >= 0, max = cared().length >= 4, d = did();
-    return '<section class="cy-do"><h2>' + L('Làm gì để cây lớn?') + '</h2>' + (T ? '<p class="cy-me' + (me ? ' ok' : '') + '">' + (me ? '<b aria-hidden="true">✓</b> ' : '') + L(me ? 'Hôm nay bạn đã góp 1 giọt. Làm thêm việc khác, cây có thêm hoa, quả, nắng.' : max ? 'Hôm nay cả nhà đã góp đủ 4 giọt. Việc bạn làm vẫn cho cây thêm hoa, quả, nắng.' : 'Hôm nay bạn chưa góp giọt nào. Làm một việc bất kỳ là cây có thêm 1 giọt.') + '</p>' : '') +
+    return '<section class="cy-do"><h2>' + L('Làm gì để cây lớn?') + '</h2>' + (T ? '<p class="cy-me' + (me ? ' ok' : '') + '">' + (me ? '<b aria-hidden="true">✓</b> ' : '') + L(me ? 'Hôm nay bạn đã góp 1 giọt. Làm thêm việc khác, cây có thêm hoa, quả, nắng.' : max ? 'Hôm nay cả gia đình đã góp đủ 4 giọt. Việc bạn làm vẫn cho cây thêm hoa, quả, nắng.' : 'Hôm nay bạn chưa góp giọt nào. Làm một việc bất kỳ là cây có thêm 1 giọt.') + '</p>' : '') +
       '<ul>' + Object.keys(KIND).filter(function (k) { return k !== 'nha' || outer(); }).map(function (k) {
         var x = KIND[k], tag = T ? 'button' : 'div', ok = d.indexOf(k) >= 0;
         return '<li><' + tag + (T ? ' ' + x[2] : '') + '><i style="background:' + x[3] + '">' + V.icon(k, 32) + '</i><span><b>' + L(x[0]) + '</b><small>' + L(T && k === 'ok' && !ok && VIEC.alone() ? 'Cần có người thân trong Gia đình' : x[1]) + '</small></span>' + (ok ? '<em class="ok">✓ ' + L('Đã làm') + '</em>' : !me && !max ? '<em>' + L('+1 giọt') + '</em>' : T ? '<s aria-hidden="true">›</s>' : '') + '</' + tag + '></li>';
-      }).join('') + '</ul><p class="cy-m">' + L(T ? 'Mỗi người góp 1 giọt nước một ngày, cả nhà nhiều nhất 4 giọt. Bấm vào một việc để làm ngay.' : 'Mỗi ngày, mỗi người làm một việc trong danh sách này là góp 1 giọt nước cho cây.') + '</p></section>';
+      }).join('') + '</ul><p class="cy-m">' + L(T ? 'Mỗi người góp 1 giọt nước một ngày, cả gia đình nhiều nhất 4 giọt. Bấm vào một việc để làm ngay.' : 'Mỗi ngày, mỗi người làm một việc trong danh sách này là góp 1 giọt nước cho cây.') + '</p></section>';
   }
   function steps() {
     var k = lv();
     return '<ol class="cy-st">' + STEP.map(function (n, i) { return '<li class="' + (T && k === i + 1 ? 'on' : T && k > i ? 'ok' : '') + '"' + (T && k === i + 1 ? ' aria-current="step"' : '') + '><b>' + L(NAME[i + 1]) + '</b><small>' + L(n === 1 ? '1 giọt' : '{n} giọt', { n: n }) + '</small></li>'; }).join('') + '</ol>';
   }
-  function note() { return '<p class="cy-m">' + L('Không mua được giọt nước bằng Hạt. Nhà bận lâu thì cây ngủ, hoa quả vẫn còn, một việc nhỏ là cây thức dậy.') + '</p>'; }
+  function note() { return '<p class="cy-m">' + L('Không mua được giọt nước bằng Hạt. Gia đình bận lâu thì cây ngủ, hoa quả vẫn còn, một việc nhỏ là cây thức dậy.') + '</p>'; }
 
   /* ------------------------------------------------------------ vừa làm xong một việc: về lại cây, nói rõ cây được gì.
      Người dùng góp ý 28/12/2026: gửi ước mơ xong phải về màn cây và thấy việc vừa làm, không đứng lại ở mục Ước mơ. */
@@ -150,7 +150,7 @@
   /* Bấm vào một việc: mở cửa sổ của việc đó, góc trái có nút về cây (nhiem-vu.js) */
   var OPEN = {
     jr: function () { K.jrWrite(); }, wm: function () { UOCMO.write(); }, ok: function () { VIEC.peace('data-cyok'); }, give: function () { CHONHAN.open('give'); },
-    nha: function () { VIEC.ask({ ic: '🎮', h: L('Chơi Game gia đình'), p: L('Cả nhà cùng đố vui với nhà khác, khoảng 4 phút một trận.'), b: '▶ ' + L('Chơi ngay'), a: 'data-cynha', id: 'viecnha' }); }
+    nha: function () { VIEC.ask({ ic: '🎮', h: L('Chơi Game gia đình'), p: L('Cả gia đình cùng đố vui với gia đình khác, khoảng 4 phút một trận.'), b: '▶ ' + L('Chơi ngay'), a: 'data-cynha', id: 'viecnha' }); }
   };
   function work(k) {
     var me = cared().indexOf(mine()) >= 0, drop = !me && cared().length < 4 && k !== 'give' && k !== 'nha';
@@ -184,12 +184,12 @@
   /* Cây được gì từ việc vừa làm. n: số giọt nước của bạn (0 hoặc 1), h: bạn vừa làm gì, s: cây được gì, why: vì sao không có giọt */
   function result(r) {
     var k = r.k, fly = k === 'nha' && T.f > r.b.f, me = cared().indexOf(mine()), h, s, x = { n: 0, why: '', gift: !r.priv && k !== 'give' && (k !== 'nha' || fly) };
-    if (k === 'nha') { h = fly ? 'Bạn vừa thắp thêm một con đom đóm' : 'Lần này cây chưa có thêm đom đóm'; s = L(fly ? 'Đúng từ 5 câu trong một trận, giỏi quá!' : 'Cần đúng 5 câu trong một trận. Cả nhà thử lại nhé!'); if (fly) tick(k); }
+    if (k === 'nha') { h = fly ? 'Bạn vừa thắp thêm một con đom đóm' : 'Lần này cây chưa có thêm đom đóm'; s = L(fly ? 'Đúng từ 5 câu trong một trận, giỏi quá!' : 'Cần đúng 5 câu trong một trận. Cả gia đình thử lại nhé!'); if (fly) tick(k); }
     else if (k === 'give') { h = 'Bạn vừa đăng cho một món đồ'; s = L('Khi người nhận lấy rồi, bạn bấm “Đã trao xong”, cây sẽ ra 1 quả và có giọt nước.'); }
     else if (k === 'wm') { h = 'Bạn vừa viết một ước mơ'; s = L('Cây vừa nở thêm bông hoa thứ {n}.', { n: W.length }); }
-    else if (k === 'ok') { h = 'Bạn vừa báo cả nhà bạn bình an'; s = L('Cây vừa có thêm nắng.'); }
-    else { h = r.priv ? 'Bạn vừa viết một bài riêng' : 'Bạn vừa kể một chuyện cho cả nhà'; s = L(r.priv ? 'Bài chỉ mình bạn xem nên không tính cho cây.' : 'Cây vừa được tưới nước.'); }
-    if (x.gift && me >= 0) { if (r.b.me) x.why = L('Giọt nước hôm nay của bạn đã góp rồi, mai góp tiếp nhé.'); else if (me < 4) x.n = 1; else x.why = L('Hôm nay cả nhà đã góp đủ 4 giọt. Việc bạn làm vẫn cho cây thêm hoa, quả, nắng.'); }
+    else if (k === 'ok') { h = 'Bạn vừa báo cả gia đình bạn bình an'; s = L('Cây vừa có thêm nắng.'); }
+    else { h = r.priv ? 'Bạn vừa viết một bài riêng' : 'Bạn vừa kể một chuyện cho cả gia đình'; s = L(r.priv ? 'Bài chỉ mình bạn xem nên không tính cho cây.' : 'Cây vừa được tưới nước.'); }
+    if (x.gift && me >= 0) { if (r.b.me) x.why = L('Giọt nước hôm nay của bạn đã góp rồi, mai góp tiếp nhé.'); else if (me < 4) x.n = 1; else x.why = L('Hôm nay cả gia đình đã góp đủ 4 giọt. Việc bạn làm vẫn cho cây thêm hoa, quả, nắng.'); }
     x.h = L(h); x.s = s; return x;
   }
   function settle(r) {
@@ -215,7 +215,7 @@
     var gd = T && window.VUON && fidT ? VUON.of(fidT) : null, k = lv(), p = tip(), big = [1.1, 1.1, .96, .84, .72, .57][k], c = T ? card() : '', pop = T && bounce(), scene = gd ? wide(gd, spots, { pop: pop }) : pic({ h: 390, g: 306, tree: [-52, big], drop: 30, home: [78, .72], sun: [140, 104, 18], clouds: [[-40, 110, .6], [-260, 60, .9], [250, 70, .8]], sign: [54, 22], pop: pop }, spots);
     /* Khoanh sáng bông hoa vừa nở */
     var w = c && last.k === 'wm' && spots[W.length - 1]; if (w) scene = scene.replace('</svg>', '<circle class="cy-new" cx="' + w[0] + '" cy="' + w[1] + '" r="15"/></svg>');
-    var h = '<div class="cy-top"><div><h1' + (T && T.n ? ' translate="no"' : '') + '>' + esc(title()) + '</h1><p>' + (T ? L(T.dc ? 'Cả nhà chăm {n} ngày' : 'Vừa gieo hạt', { n: T.dc }) + ' <button class="lnk" data-cyname>' + L(T.n ? 'Đổi tên' : 'Đặt tên cho cây') + '</button>' : '') + '</p></div>' + (T ? '<button class="btn sm" data-cykhoe>📷 ' + L('Khoe cây') + '</button>' : '') + '</div><div class="ct-vs"><p>' + L('Cây này lớn nhờ cả nhà cùng chăm.') + '</p><button data-go="caytoi">🌱 ' + L('Cây của tôi') + ' ›</button></div>';
+    var h = '<div class="cy-top"><div><h1' + (T && T.n ? ' translate="no"' : '') + '>' + esc(title()) + '</h1><p>' + (T ? L(T.dc ? 'Cả gia đình chăm {n} ngày' : 'Vừa gieo hạt', { n: T.dc }) + ' <button class="lnk" data-cyname>' + L(T.n ? 'Đổi tên' : 'Đặt tên cho cây') + '</button>' : '') + '</p></div>' + (T ? '<button class="btn sm" data-cykhoe>📷 ' + L('Khoe cây') + '</button>' : '') + '</div><div class="ct-vs"><p>' + L('Cây này lớn nhờ cả gia đình cùng chăm.') + '</p><button data-go="caytoi">🌱 ' + L('Cây của tôi') + ' ›</button></div>';
     h += c + '<div class="cy-big' + (c ? ' lo' : '') + (gd ? ' vg-on' : '') + '"><div class="cy-pic" data-cyscene>' + (gd ? VUON.stage(fidT, scene, gd) : scene) + '</div>' + (c ? '' : '<button class="cy-say" ' + p.a + '>' + V.icon(p.i, 34) + '<span>' + L(p.t) + '</span>' + plus(p) + '</button>') + (gd ? '</div>' : '') +
       (T ? '<div class="cy-num"><button data-cyfl="0"' + (W.length ? '' : ' disabled') + '>' + V.icon('wm', 24) + L('{n} hoa', { n: W.length }) + '</button><span>' + V.icon('give', 24) + L('{n} quả', { n: T.q }) + '</span><span>' + V.icon('nha', 24) + L('{n} đom đóm', { n: T.f }) + '</span></div>' : '') + (gd ? '' : '</div>') + (T && window.VUON && fidT ? VUON.bar(fidT) : '');
     if (!T) return h + (known ? '<button class="btn" data-cysow' + (busy ? ' disabled' : '') + '>🌱 ' + L(busy ? 'Đang gieo…' : 'Gieo hạt') + '</button>' : '') + todo() + steps() + note();
@@ -232,7 +232,7 @@
       if (await K.famHome()) {
         var f = K.FM().fid; load(); await A.post('/fam/tree/sow', { fid: f });
         var d = (await A.post('/fam/get', { p: 'families/' + f + '/cay/main' })).d; if (d) { T = d; known = true; } YKFAM.sync(f);
-        busy = false; Y.toast(L(T && T.g ? 'Đã gieo. Việc tốt nhà mình từng làm đã được tính cho cây 🌱' : 'Đã gieo hạt. Cả nhà cùng chăm nhé 🌱')); Y.go('cay'); if (T && !T.n) naming();
+        busy = false; Y.toast(L(T && T.g ? 'Đã gieo. Việc tốt gia đình mình từng làm đã được tính cho cây 🌱' : 'Đã gieo hạt. Cả gia đình cùng chăm nhé 🌱')); Y.go('cay'); if (T && !T.n) naming();
       }
     } catch (e) { err(e); }
     busy = false; redraw();
@@ -250,8 +250,8 @@
   function day(ms) { return new Date(ms).toLocaleDateString(Y.S.lang === 'vi' ? 'vi-VN' : NGU.l('en-GB'), { day: '2-digit', month: '2-digit', year: 'numeric' }); }
   function read(i, keep) {
     var n = W.length, d = W[at = (i + n) % n]; if (!d) return;
-    var from = who(d.by) || d.n || '?', to = d.to === 'all' ? L('cả nhà') : d.to && d.to === d.by ? L('bản thân') : who(d.to) || d.toN || '?';
-    MXH.sheet('<div class="cy-rd"><div>' + V.big(64) + '<p><b>' + esc(L('{x} gửi {y}', { x: from, y: to })) + '</b><small>' + (d.lock ? '' : L('Nở ngày {x}', { x: day(+d.at || 0) })) + '</small></p></div>' + (d.lock ? '<p class="t">🔒 ' + L('Còn là nụ, mở ngày {x}. Đến ngày đó cả nhà sẽ đọc được.', { x: day(+d.o) }) + '</p>' : (d.x ? '<p class="t" translate="no">' + esc(d.x) + '</p>' : '') + (d.v ? '<p>🎥 ' + L('Có video lời chúc, xem ở mục Ước mơ.') + '</p>' : '')) +
+    var from = who(d.by) || d.n || '?', to = d.to === 'all' ? L('cả gia đình') : d.to && d.to === d.by ? L('bản thân') : who(d.to) || d.toN || '?';
+    MXH.sheet('<div class="cy-rd"><div>' + V.big(64) + '<p><b>' + esc(L('{x} gửi {y}', { x: from, y: to })) + '</b><small>' + (d.lock ? '' : L('Nở ngày {x}', { x: day(+d.at || 0) })) + '</small></p></div>' + (d.lock ? '<p class="t">🔒 ' + L('Còn là nụ, mở ngày {x}. Đến ngày đó cả gia đình sẽ đọc được.', { x: day(+d.o) }) + '</p>' : (d.x ? '<p class="t" translate="no">' + esc(d.x) + '</p>' : '') + (d.v ? '<p>🎥 ' + L('Có video lời chúc, xem ở mục Ước mơ.') + '</p>' : '')) +
       (n > 1 ? '<div class="b"><button class="btn sec" data-cyfl="' + (at - 1) + '">' + L('Bông trước') + '</button><button class="btn sec" data-cyfl="' + (at + 1) + '">' + L('Bông sau') + '</button></div>' : '') + '<button class="lnk" data-mxclose data-go="uocmo">' + L('Mở mục Ước mơ') + '</button><small>🔒 ' + L('Chỉ người trong nhóm gia đình đọc được.') + '</small></div>', { title: L('Bông hoa thứ {i} trong {n}', { i: at + 1, n: n }), id: 'cayhoa', keep: keep });
   }
   function touch(e, box) {
@@ -264,20 +264,20 @@
   /* ------------------------------------------------------------ khoe cây: ảnh vuông 1080, không kèm ước mơ hay nhật ký */
   function photo(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
   async function draw(named) {
-    var hn = named ? brief() : L('Nhà mình'), g = 806, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 1080;
+    var hn = named ? brief() : L('Gia đình mình'), g = 806, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 1080;
     var s = pic({ dz: 1.5, pos: { xa: [[-300, 26], [290, 28], [-210, 44], [90, 44]], con: [[30, 38], [-95, 46]] }, air: [[-290, 330], [60, 310]], w: 1080, h: 1080, g: g, tree: [-200, [2.6, 2.6, 2.3, 2, 1.72, 1.36][lv()]], drop: 24, home: [256, 1.6], sun: [400, 150, 58], clouds: [[-420, 330, 1.7], [240, 320, 1.3]], house: hn, attr: 'width="1080" height="1080"' });
     x.drawImage(await photo('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s)), 0, 0, 1080, 1080);
     x.fillStyle = '#23683a'; x.beginPath(); x.moveTo(0, 890); x.bezierCurveTo(320, 868, 760, 872, 1080, 894); x.lineTo(1080, 1080); x.lineTo(0, 1080); x.fill();
-    var head = !named ? L('Cây nhà mình') : Y.S.lang === 'vi' && /^Nhà /.test(hn) ? L('Cây n{x}', { x: hn.slice(1) }) : L('Cây của {x}', { x: hn });
+    var head = !named ? L('Cây gia đình') : Y.S.lang === 'vi' && /^Nhà /.test(hn) ? L('Cây n{x}', { x: hn.slice(1) }) : L('Cây của {x}', { x: hn });
     var text = function (t, px, py, z, w, max) { do { x.font = w + ' ' + z + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; z -= 4; } while (x.measureText(t).width > max && z > 24); x.fillText(t, px, py); };
     x.fillStyle = sleeps() ? '#fff' : '#0b2f4a'; text(head, 64, 134, 92, 800, 952); text(L('{a} ngày, {b} bông hoa', { a: T.dc, b: W.length }), 64, 204, 46, 700, 800);
     try { x.save(); x.beginPath(); if (x.roundRect) { x.roundRect(64, 938, 100, 100, 22); x.clip(); } x.drawImage(await photo('../app-icon/logo.svg'), 64, 938, 100, 100); x.restore(); } catch (e) { x.restore(); }
-    x.fillStyle = '#fff'; text('Zoyume', 188, 984, 46, 800, 800); text(L('Cả nhà cùng trồng một cái cây'), 188, 1028, 34, 500, 830);
+    x.fillStyle = '#fff'; text('Zoyume', 188, 984, 46, 800, 800); text(L('Cả gia đình cùng trồng một cái cây'), 188, 1028, 34, 500, 830);
     return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(new Error('toBlob')); }, 'image/png'); });
   }
   function boast() {
     if (!T) return;
-    var named = true, file = null, url = '', turn = 0, b = MXH.sheet('<div class="cy-kh"><div class="im"><span>' + L('Đang vẽ ảnh…') + '</span></div><p class="mx-note">🔒 ' + L('Ảnh chỉ có tên nhà, số ngày và số bông hoa. Không ai đọc được ước mơ hay nhật ký của nhà bạn.') + '</p><label><input type="checkbox" checked> ' + L('Hiện tên nhà trên ảnh') + '</label><button class="btn" data-k="send" hidden>' + L('Gửi ảnh: Zalo, Facebook, X…') + '</button><button class="btn sec" data-k="save" disabled>' + L('Lưu ảnh về máy') + '</button></div>', { title: L('Khoe cây'), id: 'caykhoe' });
+    var named = true, file = null, url = '', turn = 0, b = MXH.sheet('<div class="cy-kh"><div class="im"><span>' + L('Đang vẽ ảnh…') + '</span></div><p class="mx-note">🔒 ' + L('Ảnh chỉ có tên gia đình, số ngày và số bông hoa. Không ai đọc được ước mơ hay nhật ký của gia đình bạn.') + '</p><label><input type="checkbox" checked> ' + L('Hiện tên gia đình trên ảnh') + '</label><button class="btn" data-k="send" hidden>' + L('Gửi ảnh: Zalo, Facebook, X…') + '</button><button class="btn sec" data-k="save" disabled>' + L('Lưu ảnh về máy') + '</button></div>', { title: L('Khoe cây'), id: 'caykhoe' });
     var send = b.querySelector('[data-k=send]'), save = b.querySelector('[data-k=save]'), im = b.querySelector('.im');
     async function make() {
       var my = ++turn; send.disabled = save.disabled = true;
@@ -285,7 +285,7 @@
       send.hidden = !(navigator.canShare && navigator.canShare({ files: [file] })); send.disabled = save.disabled = false;
     }
     b.querySelector('input').onchange = function () { named = this.checked; make(); };
-    send.onclick = async function () { try { await navigator.share({ files: [file], text: L('Nhà mình đang cùng trồng một cái cây trên Zoyume 🌳') + ' ' + A.gt(MXH.publicUrl().href, 'cay') }); } catch (e) { if (!e || e.name !== 'AbortError') down(); } };
+    send.onclick = async function () { try { await navigator.share({ files: [file], text: L('Gia đình mình đang cùng trồng một cái cây trên Zoyume 🌳') + ' ' + A.gt(MXH.publicUrl().href, 'cay') }); } catch (e) { if (!e || e.name !== 'AbortError') down(); } };
     function down() { var a = document.createElement('a'); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); Y.toast(L('Đã lưu ảnh. Bạn mở Facebook, Zalo hay X rồi chọn ảnh này để đăng nhé.')); }
     save.onclick = down; make();
   }
