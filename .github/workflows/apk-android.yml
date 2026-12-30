@@ -187,11 +187,17 @@ jobs:
     timeout-minutes: 25
     permissions:
       contents: read
-    # Trình giả lập đồ họa trên máy không có card hay tự sập khi WebView gọi Vulkan, nên tắt Vulkan.
+    # Đang tìm vì sao máy ảo tự tắt khi mở app: so các cách vẽ, và một bản đối chứng không có Zoyume.
     strategy:
       fail-fast: false
       matrix:
-        api: [34, 36]
+        include:
+          - { ten: doi-chung, api: 36, gpu: swiftshader_indirect, che_do: doi-chung }
+          - { ten: ve-cpu, api: 36, gpu: swiftshader_indirect, che_do: ve-cpu }
+          - { ten: swangle, api: 36, gpu: swangle_indirect, che_do: app }
+          - { ten: may-khach-ve, api: 36, gpu: guest, che_do: app }
+    env:
+      CHE_DO: ${{ matrix.che_do }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
@@ -213,10 +219,16 @@ jobs:
           ram-size: 4096M
           heap-size: 512M
           disk-size: 6000M
-          emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
           script: bash cong-cu/thu-may-ao.sh ra/nhanh-va-dung-2026.apk
+      - name: Vì sao máy ảo tắt
+        if: failure()
+        run: |
+          free -m; df -h / | tail -1
+          sudo dmesg | grep -iE "segfault|qemu|oom|killed|trap" | tail -20 || true
+          tail -60 anh-may-ao/logcat-song.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: may-ao-${{ matrix.api }}
+          name: may-ao-${{ matrix.ten }}
           path: anh-may-ao/
