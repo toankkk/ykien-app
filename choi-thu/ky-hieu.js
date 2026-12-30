@@ -10,7 +10,7 @@
   /* Game nhóm và cờ: chục là game, đơn vị là màn. 1 giới thiệu, 2 đang ghép người, 3 phòng chờ, 4 đang chơi, 5 kết quả, 6 xem lại */
   var GAME = { ve: 40, tamsao: 50, matma: 60, giamao: 70, caro: 80, tuong: 90, vua: 100, nha: 140 }, STEP = { intro: 1, find: 2, lobby: 3, het: 5, al: 6 };
   /* Sáng tạo 11x, Khảo sát 12x */
-  var ASK = { list: 1, item: 2, 'new': 3, login: 4, code: 5 };
+  var ASK = { list: 1, item: 2, 'new': 3, login: 4, code: 5, need: 6, facts: 7 };
   var $ = function (id) { return document.getElementById(id); }, txt = function (id) { return (($(id) || {}).textContent || '').trim(); };
   function base() {
     var l = document.querySelector('.layer.on'); l = l && l.id;
@@ -23,7 +23,7 @@
     if (b) {
       var k = String(b.dataset.k || ''), hd = /^hd-(\w+)/.exec(k);
       if (/^wait/.test(k) || (hd && hd[1] === 'wait')) return 39;
-      if (hd) return (/^Khảo sát/.test(txt('nh-ttl')) ? 120 : 110) + (ASK[hd[1]] || 9);
+      if (hd) return (b.closest('.hd-sang') ? 120 : 110) + (ASK[hd[1]] || 9);
       return (GAME[window.NHOM && NHOM.game] || 130) + (STEP[k.split(':')[0]] || 4);
     }
     var p = document.querySelector('.pop.on'); if (!p) return 0;

@@ -2027,6 +2027,18 @@ NGU.add({
   'Xoay ngang điện thoại': 'Turn your phone sideways',
   'Phòng Nhanh và Đúng chơi màn ngang. Chạm để vào ngay.': 'This game is played sideways. Tap to start now.',
   'Màn đang mở vẫn được giữ nguyên.': 'Your screen is kept as it was.',
-  'Màn đang mở vẫn được giữ nguyên. Ván online thì đồng hồ vẫn chạy.': 'Your screen is kept as it was. In online games the clock keeps running.'
+  'Màn đang mở vẫn được giữ nguyên. Ván online thì đồng hồ vẫn chạy.': 'Your screen is kept as it was. In online games the clock keeps running.',
+  'Bạn đã xóa thông tin xác nhận. Từ ngày {0} bạn xác nhận lại được': 'You deleted this. You can confirm it again from {0}.',
+  'Năm sinh chưa đúng': 'That year of birth is not right',
+  'Năm sinh chỉ sửa được một lần, và bạn đã sửa rồi': 'Already corrected once, so it cannot be changed.',
+  'Bạn chưa chọn nghề nghiệp': 'Please choose a job',
+  'Nghề nghiệp đổi được sau ngày {0}': 'You can change it from {0}.',
+  'Chưa lấy được vị trí của bạn': 'Could not find your location. Turn on location on your phone, move to an open spot, then tap again.',
+  'Chưa nhận ra khu vực bạn đang ở, bạn thử lại nhé': 'Could not find your location. Turn on location on your phone, move to an open spot, then tap again.',
+  'Vị trí chưa đủ rõ. Bạn dùng điện thoại, bật định vị chính xác rồi thử lại nhé': 'Your location is not precise enough. Use a phone, turn on precise location, then try again.',
+  'Vị trí của bạn vừa đổi quá xa trong thời gian ngắn. Bạn thử lại sau nhé': 'Your location changed too far in a short time. Please try again later.',
+  'Khảo sát này cần người khác với thông tin bạn đã xác nhận': 'This survey needs someone else',
+  'Bạn xác nhận thông tin khảo sát cần trước đã nhé': 'Please confirm what this survey needs first.',
+  'Yêu cầu người trả lời chưa hợp lệ, bạn chọn lại nhé': 'These requirements are not valid. Please choose again.'
 });
 NGU.ready();

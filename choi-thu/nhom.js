@@ -107,9 +107,9 @@
   }
   var tt;
   function toast(m) { if (!el) return; var t = $('#nh-toast') || el.appendChild(Object.assign(document.createElement('div'), { id: 'nh-toast' })); t.setAttribute('role', 'status'); t.textContent = m; clearTimeout(tt); tt = setTimeout(function () { t.remove(); }, 3200); }
-  function ask(msg, yes, fn) {
-    var o = document.createElement('div'); o.className = 'nh-ask2'; o.innerHTML = '<div><p>' + esc(msg) + '</p><div class="nh-row" style="justify-content:center"><button class="nh-btn r">' + esc(yes) + '</button><button class="nh-btn">Ở lại</button></div></div>';
-    o.addEventListener('click', function (e) { var b = e.target.closest('button'); e.stopPropagation(); if (!b && e.target !== o) return; o.remove(); if (b && b.classList.contains('r')) fn(); });
+  function ask(msg, yes, fn, no) { /* no: chữ nút không đồng ý; có thì nút đồng ý không tô đỏ */
+    var o = document.createElement('div'); o.className = 'nh-ask2'; o.innerHTML = '<div><p>' + esc(msg) + '</p><div class="nh-row" style="justify-content:center"><button class="nh-btn ' + (no ? 'g' : 'r') + '" data-y="1">' + esc(yes) + '</button><button class="nh-btn">' + esc(no || 'Ở lại') + '</button></div></div>';
+    o.addEventListener('click', function (e) { var b = e.target.closest('button'); e.stopPropagation(); if (!b && e.target !== o) return; o.remove(); if (b && b.dataset.y) fn(); });
     el.appendChild(o); $('button', o).focus();
   }
   function back() { if ($('.nh-ask2')) return; if (CHG.closeShop()) return; if (ext && ext.back()) return; if (code && st && st.phase !== 'cho' && st.phase !== 'het') ask(st.nha ? (st.nha.seats.indexOf(st.me) < 0 ? 'Nhà bạn thôi xem trận này?' : (st.nha.seats.length > 2 ? 'Rời trận là nhà bạn bỏ cuộc, các nhà khác chơi tiếp. Nhà bạn vẫn muốn rời?' : 'Rời trận là nhà kia thắng. Nhà bạn vẫn muốn rời?')) : !st.bd ? 'Bạn muốn rời ván đang chơi? Máy sẽ chơi thay bạn.' : st.bd.seats.indexOf(st.me) < 0 ? 'Bạn thôi xem ván này?' : 'Rời ván cờ đang đánh là thua. Bạn vẫn muốn rời?', 'Rời phòng', close); else close(); }
