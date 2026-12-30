@@ -24,6 +24,21 @@
     'Đăng nhập để lưu câu trả lời và xem bản đồ của bạn.': 'Log in to keep your answers and see your map.', 'Đăng nhập để lưu và xem bản đồ': 'Log in to save and see my map', 'Bạn đã trả lời thử {n} câu.': 'You have tried {n} questions.',
     '⏳ Máy chủ đang thức dậy, chờ khoảng 1 phút. Xong là danh sách tự hiện, bạn cứ để màn này mở.': '⏳ The server is waking up, about 1 minute. The list appears by itself, just keep this open.', 'Đang xem có bao nhiêu người nghĩ giống bạn…': 'Checking how many people think like you…', 'Đã lưu. Khi máy chủ thức dậy, số người nghĩ giống bạn sẽ hiện ở đây.': 'Saved. When the server wakes up, you will see here how many think like you.',
     'Còn {n} câu nữa là tìm được người nghĩ giống bạn': '{n} more answers to find people who think like you', 'Xem người nghĩ giống bạn': 'See people who think like you',
+    'Khảo sát đang mở': 'Open surveys',
+    'Thông tin của tôi': 'My details',
+    'Loại khảo sát': 'Type of survey',
+    'Tất cả': 'All',
+    'STT': 'No.',
+    'Loại': 'Type',
+    'Khu vực': 'Area',
+    'Tuổi': 'Age',
+    'Nghề nghiệp': 'Job',
+    'Mọi nơi': 'Anywhere',
+    'Mọi tuổi': 'Any age',
+    'Mọi nghề': 'Any job',
+    '✓ hợp với bạn, ✕ không hợp. Ô chưa có dấu: bấm vào để xác nhận.': '✓ fits you, ✕ does not fit. No mark yet: tap to confirm.',
+    'Chưa có khảo sát loại này.': 'No surveys of this type yet.',
+    'Bạn đã trả lời hết khảo sát đang mở. Bạn tạo một khảo sát nhé.': 'You have answered every open survey. Why not create one?',
     'Đang tải…': 'Loading…', 'Thử lại': 'Retry', 'Có lỗi, bạn thử lại nhé': 'Something went wrong, please try again',
     'Trả lời thêm {n} câu nữa để tìm được người nghĩ giống bạn.': 'Answer {n} more to find people who think like you.',
     'Gặp người có cách sống giống bạn, ở bất cứ đâu': 'Meet people who see life the way you do, anywhere', 'Bật lên thì bạn và người nghĩ giống bạn được giới thiệu cho nhau, chưa hiện tên.': 'Turn this on and you are introduced to each other, without names.',
@@ -162,19 +177,36 @@
   /* Khảo sát thật nằm ở trang ngoài (hoi-dap.js) */
   function outer() { try { return window.parent !== window && window.parent.HOIDAP && window.parent.HOIDAP.fromYk ? window.parent.HOIDAP : null; } catch (e) { return null; } }
   /* to: '' danh sách, 'tao' đặt câu hỏi, hoặc id một câu. Mở Zoyume riêng (không có trang ngoài) thì sang trang ngoài */
-  function poll(to) { var o = outer(); if (o) o.fromYk(to); else location.href = '../index.html?cau=' + (to || 'ds'); }
-  /* Màn Khảo sát (MH-97): ba câu mới nhất chưa trả lời, chỉ có khi đã đăng nhập */
-  var ks = null, ksAt = 0;
-  function ksDraw() {
-    var el = $('#ksCho'); if (!el || !A.token()) return;
-    el.innerHTML = ks && ks.length ? '<h2>' + L('Đang chờ ý kiến của bạn') + '</h2><div class="ks-ds">' + ks.map(function (x) { return '<button data-sn="poll" data-v="' + esc(x.id) + '"><b translate="no">' + esc(x.q) + '</b><small><span translate="no">' + esc(x.by) + '</span> · ' + (x.tries ? L('{n} người đã trả lời', { n: x.tries }) : L('Chưa ai trả lời')) + '</small></button>'; }).join('') + '</div>' : '';
+  function poll(to) { var o = outer(); ks.at = 0; if (o) o.fromYk(to); else location.href = '../index.html?cau=' + (to || 'ds'); }
+  /* Màn Khảo sát (MH-97): bảng khảo sát đang mở. Năm cột do người dùng chốt 30/12/2026: số thứ tự, loại, khu vực, lứa tuổi, nghề nghiệp.
+     Chưa đăng nhập cũng xem được bảng (ask/board). Đăng nhập rồi thì mỗi ô có dấu hợp hay không với thông tin đã xác nhận. */
+  var K = window.KSAT, ks = { l: null, cat: '', page: 0, more: false, at: 0, who: '', n: 0, bad: '' };
+  function ksRow(x, i) {
+    var n = x.need || {}, f = x.fit || {}, c = function (k, v, any) { var w = f[k]; return '<td class="' + (v ? w || 'co' : 'moi') + '">' + (v ? (w === 'ok' ? '✓ ' : w === 'no' ? '✕ ' : '') + esc(v) : any) + '</td>'; };
+    return '<tbody data-sn="poll" data-v="' + esc(x.id) + '"><tr><th scope="rowgroup" rowspan="2">' + (i + 1) + '</th><td colspan="4" class="q"><button data-sn="poll" data-v="' + esc(x.id) + '" translate="no">' + esc(x.q) + '</button><small><span translate="no">' + esc(x.by) + '</span> · ' + (x.tries ? L('{n} người đã trả lời', { n: x.tries }) : L('Chưa ai trả lời')) + '</small></td></tr>' +
+      '<tr class="m"><td>' + esc(K.cat(x.cat)) + '</td>' + c('area', n.area && K.area(n.area), L('Mọi nơi')) + c('ages', n.ages && K.ages(n.ages).replace(/-/g, '\u2011'), L('Mọi tuổi')) + c('jobs', n.jobs && K.jobs(n.jobs), L('Mọi nghề')) + '</tr></tbody>';
   }
-  function ksLoad() {
-    ksDraw(); if (!A.token() || Date.now() - ksAt < 20000) return; ksAt = Date.now();
-    A.req('GET', '/../ask?kind=hoi&tab=new&level=0&page=0').then(function (r) { ks = (r.items || []).filter(function (x) { return x.open && !x.own && !(x.me && x.me.pick); }).slice(0, 3); ksDraw(); }, function () { ksAt = 0; });
+  function ksDraw() {
+    var el = $('#ksBang'); if (!el || !K) return;
+    var l = ks.l, sc = $('.ks-loc', el), sx = sc ? sc.scrollLeft : 0;
+    el.innerHTML = '<div class="ks-dau"><h2>' + L('Khảo sát đang mở') + '</h2>' + (A.token() ? '<button class="mx-lnk" data-sn="ksme">' + L('Thông tin của tôi') + '</button>' : '') + '</div>' +
+      '<div class="ks-loc" role="group" aria-label="' + esc(L('Loại khảo sát')) + '">' + [''].concat(K.CATS).map(function (k) { return '<button data-sn="kscat" data-v="' + k + '" aria-pressed="' + (ks.cat === k) + '">' + esc(k ? K.cat(k) : L('Tất cả')) + '</button>'; }).join('') + '</div>' +
+      (l && l.length ? '<table><thead><tr><th scope="col">' + L('STT') + '</th><th scope="col">' + L('Loại') + '</th><th scope="col">' + L('Khu vực') + '</th><th scope="col">' + L('Tuổi') + '</th><th scope="col">' + L('Nghề nghiệp') + '</th></tr></thead>' + l.map(ksRow).join('') + '</table>' +
+        (l.some(function (x) { return x.fit; }) ? '<p class="mut">' + L('✓ hợp với bạn, ✕ không hợp. Ô chưa có dấu: bấm vào để xác nhận.') + '</p>' : '') + (ks.more ? '<button class="mx-btn ghost" data-sn="ksmore">' + L('Xem thêm') + '</button>' : '')
+        : '<p class="mut">' + (ks.bad ? esc(ks.bad) + ' <button class="mx-lnk" data-sn="kscat" data-v="' + ks.cat + '">' + L('Thử lại') + '</button>' : !l ? L('Đang tải…') : L(ks.cat ? 'Chưa có khảo sát loại này.' : 'Bạn đã trả lời hết khảo sát đang mở. Bạn tạo một khảo sát nhé.')) + '</p>');
+    sc = $('.ks-loc', el); if (sc) sc.scrollLeft = sx;
+  }
+  function ksLoad(add) {
+    var who = A.token() ? 'u' : ''; if (who !== ks.who) { ks.l = null; ks.at = 0; ks.who = who; }
+    ksDraw(); if (!add && ks.l && Date.now() - ks.at < 15000) return;
+    var my = ++ks.n, page = add ? ks.page + 1 : 0, q = 'page=' + page + (ks.cat ? '&cat=' + ks.cat : '');
+    A.req('GET', '/../ask' + (who ? '?kind=hoi&tab=new&level=0&' + q : '/board?l=' + NGU.get() + '&' + q)).then(function (r) {
+      if (my !== ks.n) return; var has = {}; (add && ks.l || []).forEach(function (x) { has[x.id] = 1; });
+      ks.l = (add && ks.l || []).concat((r.items || []).filter(function (x) { return !has[x.id]; })); ks.more = r.more; ks.page = page; ks.at = Date.now(); ks.bad = ''; ksDraw();
+    }, function (e) { if (my !== ks.n) return; ks.at = 0; if (!ks.l) ks.bad = e.message; ksDraw(); });
   }
   var _hoi = Y.V.hoi;
-  if (_hoi) Y.V.hoi = function () { setTimeout(ksLoad, 0); return _hoi(); };
+  if (_hoi) Y.V.hoi = function () { setTimeout(function () { ksLoad(); }, 0); return _hoi(); };
 
   /* Thế giới rộng lớn (MH-109): hai mục có người thật */
   var _tg = Y.V.thegioi;
@@ -382,7 +414,7 @@
     if (d.snHi) return hello(d.snHi);
     if (d.snChat) return void X.openGroup(d.snChat);
     if (d.snAct) return void act(x);
-    if (d.sn === 'map') openMap(); else if (d.sn === 'q') { if (X.sheetId() !== 'snq') goal = X.sheetId() === 'snpeople'; openQ(); } else if (d.sn === 'people') openPeople(); else if (d.sn === 'login') login(function () { openMap(); }); else if (d.sn === 'reset') reset(); else if (d.sn === 'invite') invite(); else if (d.sn === 'poll') poll(d.v || ''); else if (d.sn === 'pollnew') poll('tao');
+    if (d.sn === 'ksme') poll('toi'); else if (d.sn === 'kscat') { if (d.v !== ks.cat) { ks.cat = d.v; ks.l = null; } ks.at = 0; ks.bad = ''; ksLoad(); } else if (d.sn === 'ksmore') { x.disabled = true; ksLoad(true); } else if (d.sn === 'map') openMap(); else if (d.sn === 'q') { if (X.sheetId() !== 'snq') goal = X.sheetId() === 'snpeople'; openQ(); } else if (d.sn === 'people') openPeople(); else if (d.sn === 'login') login(function () { openMap(); }); else if (d.sn === 'reset') reset(); else if (d.sn === 'invite') invite(); else if (d.sn === 'poll') poll(d.v || ''); else if (d.sn === 'pollnew') poll('tao');
   });
   fromCache();
   window.SUYNGHI = { card: paintCard, open: function () { return openMap(); }, ask: function () { goal = false; return openQ(); }, people: function () { return openPeople(); } };
@@ -398,7 +430,8 @@
     '.sn-p{border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}.sn-p header{position:static;background:none;color:var(--ink);padding:0;display:block}.sn-p header b{display:block;font-size:18px}.sn-p header small{color:var(--mut);font-size:14px}.sn-it{font-size:16.5px;margin:10px 0}.sn-lb{color:var(--mut);font-size:13.5px;font-weight:700;margin:10px 0 0}.sn-df{margin:4px 0}.sn-act{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:6px}.sn-act label,.sn-act textarea,.sn-act>small{flex:1 1 100%}' +
     '.sn-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.sn-f b{flex:1}.sn-f .mx-btn{margin:0}.ks-loi{background:light-dark(#eefaf1,#12301e);color:light-dark(#14532d,#c6f3d5);border-radius:18px;padding:16px;margin:12px 0}.ks-loi b{display:block;font-size:20px;line-height:1.3;text-wrap:balance}.ks-loi p{margin:6px 0 0;line-height:1.5}' +
     '.ks-hai{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ks-hai button{border:0;border-radius:16px;padding:14px 12px;font:inherit;text-align:left;cursor:pointer;min-height:92px;overflow-wrap:anywhere}.ks-hai b{display:block;font-size:17px;line-height:1.25}.ks-hai small{display:block;font-size:14px;line-height:1.35;margin-top:4px}.ks-hai .tl{background:var(--can);color:var(--cant)}.ks-hai .tao{background:var(--pri);color:var(--prit)}@media (max-width:330px){.ks-hai{grid-template-columns:1fr}}' +
-    '.ks-ds{display:grid;gap:10px}.ks-ds button{border:1px solid var(--line);border-radius:16px;background:none;color:var(--ink);font:inherit;text-align:left;padding:13px 14px;cursor:pointer;overflow-wrap:anywhere}.ks-ds b{display:block;line-height:1.3}.ks-ds small{color:var(--mut);font-size:14px}</style>');
+    '.ks-b{margin-top:16px}.ks-dau{display:flex;align-items:center;justify-content:space-between;gap:8px}.ks-dau h2{margin:0}.ks-loc{display:flex;gap:8px;overflow-x:auto;padding:8px 0 10px;scrollbar-width:none}.ks-loc button{flex:none;min-height:44px;border:1px solid var(--line);border-radius:22px;background:none;color:var(--ink);font:inherit;font-size:15px;padding:6px 14px;cursor:pointer}.ks-loc [aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--prit)}' +
+    '.ks-b table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px;line-height:1.3}.ks-b th,.ks-b td{border:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.ks-b thead th{font-size:13px;background:light-dark(#f2f3f7,#191a21)}.ks-b thead th:nth-child(4){width:18%}.ks-b thead th:nth-child(2){width:23%}.ks-b thead th:nth-child(3){width:22%}@media (max-width:350px){.ks-b table{font-size:13px}.ks-b th,.ks-b td{padding:7px 4px}}.ks-b tr>th:first-child{width:34px;text-align:center;padding:8px 2px}.ks-b tbody{cursor:pointer}.ks-b .q button{display:block;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:700;text-align:left;padding:4px 0;cursor:pointer;min-height:32px}.ks-b .q small,.ks-b td.moi{color:var(--mut)}.ks-b td.co{font-weight:700}.ks-b td.ok{color:light-dark(#14693a,#a9f5c2);font-weight:700}.ks-b td.no,.ks-b td.wait{color:light-dark(#b3202f,#ffb3bd)}'+ '</style>');
   if (Y.view === 'self' || Y.view === 'hoi') Y.render();
   /* Mở thẳng trang Zoyume bằng link rủ bạn (bình thường trang ngoài đọc link này) */
   if (window.top === window && new URLSearchParams(location.search).get('suynghi')) setTimeout(function () { openQ(); }, 300);

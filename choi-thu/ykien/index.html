@@ -7861,7 +7861,7 @@ const nenBox=()=>{const g=NEN.get();return `<div class="nenc n3"><b>${t('nen_t')
 /* Ngôn ngữ (ngon-ngu.js): chọn là đổi cả app */
 const lgBox=()=>`<div class="nenc"><b>🌐 ${S.lang==='vi'?'Ngôn ngữ':NGU.x('Language')}</b>${NGU.pick()}</div>`;
 {const _m=V.me;V.me=()=>_m().replace(/<\/h1>/,m=>m+nenBox())}
-V.hoi=()=>`<h1>📋 ${t('ho_t')}</h1><section class="ks-loi"><b>${t('ho_loi')}</b><p>${t('ho_loi_s')}</p></section><div class="ks-hai"><button class="tl" data-sn="poll"><b>${t('ho_tl')}</b><small>${t('ho_tl_s')}</small></button><button class="tao" data-sn="pollnew"><b>${t('ho_tao')}</b><small>${t('ho_tao_s')}</small></button></div><div id="ksCho"></div>`; /* Người dùng chốt 30/12/2026: Khảo sát chỉ ở đây, không còn trong game. Danh sách đang chờ (#ksCho) và hai nút: suy-nghi.js */
+V.hoi=()=>`<h1>📋 ${t('ho_t')}</h1><section class="ks-loi"><b>${t('ho_loi')}</b><p>${t('ho_loi_s')}</p></section><div class="ks-hai"><button class="tl" data-sn="poll"><b>${t('ho_tl')}</b><small>${t('ho_tl_s')}</small></button><button class="tao" data-sn="pollnew"><b>${t('ho_tao')}</b><small>${t('ho_tao_s')}</small></button></div><section class="ks-b" id="ksBang"></section>`; /* Người dùng chốt 30/12/2026: Khảo sát chỉ ở đây, không còn trong game. Bảng khảo sát (#ksBang) và hai nút: suy-nghi.js */
 /* Thanh dưới */
 const NV={h:['data-go="home"','#4a3b32','nv_h','<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'],cn:['data-go="chonhan"','#2f7a4a','nv_cn','<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>'],s:['data-go="self"',RG.s.c,'rg_s',RG_ICON.s]/* ngay sau Cho & nhận: người dùng chốt 29/12/2026 */,p:['data-go="nguoithan"','#b23a2c','nv_p',RG_ICON.b],m:['data-go="more"',RG.m.c,'nav_more',RG_ICON.m]};
 const NVI={h:'home',cn:'gift',p:'people',s:'self',m:'more'}; /* mục đang mở dùng icon màu (icon.js) */
@@ -8060,7 +8060,7 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 </script>
 <script src="../mxh-api.js"></script>
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="nhiem-vu.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
-<script src="mon-an.js"></script><script src="noi-o.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
+<script src="mon-an.js"></script><script src="noi-o.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="../khao-sat.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
 <link rel="stylesheet" href="giao-dien.css"><script src="hom-nay.js"></script><link rel="stylesheet" href="tien.css"><script src="tien.js"></script><link rel="stylesheet" href="quy.css"><script src="quy.js"></script><script src="tin-tuc.js"></script><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
 <link rel="stylesheet" href="nha-dau-nha.css"><script src="vuon-ve.js"></script><script src="vuon.js"></script><script src="cay-ve.js"></script><script src="nha-dau-nha.js"></script><script src="uoc-mo.js"></script><script src="cay.js"></script><script src="cay-toi-ve.js"></script><script src="cay-toi.js"></script><script src="trai-dat.js"></script><script src="luu.js"></script><script src="nut-trong.js"></script>
 </body>
