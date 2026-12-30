@@ -666,9 +666,9 @@ function op(k,d,o){d=[d[0]||0,d[1]||0,d[2]||0,0];const want=d[0];
 const soon=ms=>{clearTimeout(t);t=setTimeout(sync,ms)};
 function show(r){const l=load(),s=i=>l.reduce((a,o)=>a+(o.d[i]||0),0);
  W.gold=Math.max(0,r.gold+s(0));W.bought=Math.max(0,(r.bought||0)+s(3));if(r.free>=0){W.fd={d:r.day,o:r.free,v:r.duel};l.forEach(o=>tally(o.k,o.d[0]||0))}W.h50=Math.max(0,r.h50+s(1));W.save=Math.max(0,r.save+s(2));if(!l.some(o=>o.k==='amb')){W.amb=r.amb;W.ambEnd=r.ambEnd||0}
- if(!l.some(o=>o.k==='gift'))W.gift=r.giftDay===r.day?new Date().toLocaleDateString('sv'):'';
- if(!l.some(o=>o.k==='ci'))window.nvdCI&&nvdCI(r.ciDay,r.ciStreak);saveW()}
-function guest(){let b=null;try{b=JSON.parse(localStorage.getItem(BK))}catch(e){}Object.assign(W,FRESH,b||{});delete W.acc;saveW()}
+ if(!l.some(o=>o.k==='gift'))W.gift=r.giftDay===r.day?r.day:'';
+ window.nvdQS&&nvdQS(r.got);if(!l.some(o=>o.k==='ci'))window.nvdCI&&nvdCI(r.ciDay,r.ciStreak);saveW()}
+function guest(){let b=null;try{b=JSON.parse(localStorage.getItem(BK))}catch(e){}Object.assign(W,FRESH,b||{});delete W.acc;saveW();window.nvdQS&&nvdQS();window.nvdCI&&nvdCI('',0)}
 async function sync(){clearTimeout(t);if(!W)return;if(busy){again=true;return}
  if(W.acc&&!linked())guest();
  if(!on())return;busy=true;const me=uid();let wait=0;
@@ -682,19 +682,22 @@ async function sync(){clearTimeout(t);if(!W)return;if(busy){again=true;return}
  finally{busy=false;if(again){again=false;wait=wait||300}if(wait)soon(wait)}}
 addEventListener('online',()=>soon(300));document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W&&(!okAt||load().length||Date.now()-okAt>6e4))soon(300)});
 A()&&A().on(()=>soon(50));
-return{op,sync,on,linked,own,can,cap,room,FREE,got:()=>FREE-room('')};
+return{op,sync,on,linked,own,can,cap,room,FREE,vnDay,got:()=>FREE-room('')};
 })();
 window.nvdWallet=()=>WAL.sync();
 function myFace(){return W.photo?`<img src="${W.photo}" alt="">`:face(W.color||COLORS[0],false)}
-function renderMe(){const n=document.querySelector('#s-lobby .namepill');if(n)n.textContent=W.name;if(DB){$('h-av').innerHTML=myFace();$('g-av').innerHTML=myFace()}$('h-avring').src=`img/${AMBC[W.amb].img}.webp`;$('g-avring').src=`img/${AMBC[W.amb].img}.webp`;const b=$('shop-badge');if(b){const g=W.gift!==new Date().toLocaleDateString('sv');b.textContent=g?'1':'';b.style.display=g?'':'none'}}
+function renderMe(){const n=document.querySelector('#s-lobby .namepill');if(n)n.textContent=W.name;if(DB){$('h-av').innerHTML=myFace();$('g-av').innerHTML=myFace()}$('h-avring').src=`img/${AMBC[W.amb].img}.webp`;$('g-avring').src=`img/${AMBC[W.amb].img}.webp`;const b=$('shop-badge');if(b){const g=W.gift!==WAL.vnDay();b.textContent=g?'1':'';b.style.display=g?'':'none'}}
 function renderW(){renderMe();NVDX.dot();$('wgold').textContent=W.gold.toLocaleString(NGU.loc);$('wh50').textContent=W.h50;$('wsave').textContent=W.save;$('wbest').textContent=W.best;$('wgames').textContent=W.games}
 function show(id){
  for(const s of document.querySelectorAll('.layer'))s.classList.toggle('on',s.id===id);
- document.body.classList.remove('home','game','load');document.body.classList.add(id==='s-game'?'game':id==='s-load'?'load':'home');
+ duoi='';document.body.classList.remove('home','game','load');document.body.classList.add(id==='s-game'?'game':id==='s-load'?'load':'home');
  closePops();
 }
 function closePops(){for(const p of document.querySelectorAll('.pop'))p.classList.remove('on');$('veil').classList.remove('on')}
-function openPopEl(id){closePops();$(id).classList.add('on');$('veil').classList.add('on');const x=$(id).querySelector('.x');x&&x.focus({preventScroll:true})}
+/* Lời báo hiện đè lên một cửa sổ đang mở thì đóng lời báo là trở lại đúng cửa sổ đó, không văng ra sảnh */
+let duoi='';const dangMo=id=>duoi===id||$(id).classList.contains('on');
+function dongPop(){const k=$('p-small').classList.contains('on')?duoi:'';duoi='';closePops();if(k){$(k).classList.add('on');$('veil').classList.add('on')}}
+function openPopEl(id){duoi='';closePops();$(id).classList.add('on');$('veil').classList.add('on');const x=$(id).querySelector('.x');x&&x.focus({preventScroll:true})}
 function face(color,isBot){
  const g='g'+color.slice(1);
  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="${g}" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#5a4fd6"/><stop offset="1" stop-color="#22186a"/></radialGradient></defs><rect width="100" height="100" fill="url(#${g})"/><circle cx="50" cy="40" r="17" fill="${color}"/><path d="M16 100c4-22 18-32 34-32s30 10 34 32" fill="${color}"/>${isBot?'<rect x="38" y="35" width="24" height="8" rx="4" fill="#1d1550"/>':'<circle cx="44" cy="38" r="3" fill="#1d1550"/><circle cx="56" cy="38" r="3" fill="#1d1550"/><path d="M43 46q7 6 14 0" stroke="#1d1550" stroke-width="3" fill="none" stroke-linecap="round"/>'}</svg>`;
@@ -734,7 +737,7 @@ function small(title,html,acts){
  $('ps-acts').innerHTML=acts.map(([id,cls,t])=>`<button class="ibtn ${cls}" data-act="${id}"><span>${t}</span></button>`).join('');
  openPopEl('p-small');
 }
-function toast(t){smallKind='';small('THÔNG BÁO',`<div class="ptext t">${esc(t)}</div>`,[['close','y','ĐÃ HIỂU']]);$('p-small').classList.add('mini')}
+function toast(t){const k=duoi||document.querySelector('.pop.on:not(#p-small)')?.id||'';smallKind='';small('THÔNG BÁO',`<div class="ptext t">${esc(t)}</div>`,[['close','y','ĐÃ HIỂU']]);$('p-small').classList.add('mini');duoi=k}
 function chips(label,key,list,cur){return `<div class="orow"><label class="t">${label}</label>${list.map(([v,t])=>`<button class="chip t${cur===v?' on':''}" data-k="${key}" data-v="${v}">${t}</button>`).join('')}</div>`}
 function catsPop(){
  smallKind='cats';
@@ -784,7 +787,7 @@ document.addEventListener('click',e=>{
  else if(b.dataset.bt)BXH.open(+b.dataset.bt,null);
  else if(b.dataset.bp)BXH.open(null,+b.dataset.bp);
  else if(b.dataset.open)openMode(b.dataset.open);
- else if(b.dataset.close!==undefined||b.dataset.act==='close')closePops();
+ else if(b.dataset.close!==undefined||b.dataset.act==='close')dongPop();
  else if(b.dataset.act==='back'){closePops();$('p-rank').classList.add('on');$('veil').classList.add('on')}
  else if(b.dataset.c){const i=+b.dataset.c;ST.cats=ST.cats.includes(i)?ST.cats.filter(x=>x!==i):ST.cats.length<3?[...ST.cats,i]:ST.cats;catsPop()}
  else if(b.dataset.k){ST[b.dataset.k]=+b.dataset.v;rerenderSmall()}
@@ -796,8 +799,8 @@ document.addEventListener('click',e=>{
  else if(b.dataset.room){const r=ST.rooms[+b.dataset.room];startRoom(ST.mode==='TEAM'?5:r.bots,r.bet)}
  else if(b.dataset.a&&G&&G.phase==='ask')G.online?ON.answer(+b.dataset.a):answer(+b.dataset.a);
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('p-rank').classList.contains('on'))closePops()});
-$('s1').onclick=()=>{if(G.online)return ON.start();if(G.mode==='NHA')return R.again();if(G.mode==='SANGTAO')return SANG.open();const n=G.players.length-1,bet=G.bet;startRoom(n,bet)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('p-rank').classList.contains('on'))dongPop()});
+$('s1').onclick=()=>{if(G.online)return ON.start();if(G.mode==='NHA')return R.again();if(G.mode==='SANGTAO')return SANG.open();const n=G.players.length-1,bet=G.bet;if(WAL.own()<bet){lobby();return openMode('VANG')}startRoom(n,bet)}; // hết Hạt thì chọn phòng góp ít hơn
 $('s2').onclick=$('r-x').onclick=()=>lobby();
 $('s3').onclick=()=>{smallKind='';small('KHÁC MÁY CHỦ THẬT Ở ĐÂU?',`<div class="ptext t"><ul>
 <li>Chạy hoàn toàn trong trình duyệt, bạn chơi với bot. Máy chủ thật cho nhiều người chơi thật cùng phòng.</li>
@@ -839,7 +842,7 @@ function nextQ(){
  const q=drawQ();G.q=q;G.n++;G.phase='ask';G.t0=performance.now();G.limit=q[3]*10*1000;G.hidden=[];G.picked=-1;
  // VANG: trước mỗi câu, ai đủ Hạt thì đặt cược vào pot
  G.pot=0;
- if(G.mode==='VANG')for(const p of alive()){if(p.wallet>=G.bet){p.wallet-=G.bet;G.pot+=G.bet;if(!p.isBot){p.wl??=p.wallet+G.bet;setVang(p)}}}
+ if(G.mode==='VANG')for(const p of alive()){p.paid=p.wallet>=G.bet;if(p.paid){p.wallet-=G.bet;G.pot+=G.bet;if(!p.isBot){p.wl??=p.wallet+G.bet;setVang(p)}}}
  for(const p of alive()){p.answer='';p.timeAnswer=10000;p.isSaved=false;p.done=false;p.res=null;if(p.isBot)botPlan(p,q)}
  for(const p of G.players)if(p.out)p.res=null;
  $('msg').textContent='';$('msg').classList.remove('long');
@@ -931,7 +934,7 @@ function result(){
  }else if(G.mode==='VANG'){ // processResultRoomBet
   const order=[...ps].sort((a,b)=>a.timeAnswer-b.timeAnswer);let win=null;
   for(const p of order){
-   if(!win&&p.answer===R){win=p;p.wallet+=G.pot;p.currentCorrect++;p.totalTime+=p.timeAnswer;p.res=['ok','+'+G.pot+' Hạt']}
+   if(!win&&p.paid&&p.answer===R){win=p;p.wallet+=G.pot;p.currentCorrect++;p.totalTime+=p.timeAnswer;p.res=['ok','+'+G.pot+' Hạt']}
    else{p.res=p.answer===R?['y','Đúng, chậm hơn']:['no',p.answer?'Sai':'Hết giờ'];if(p.wallet<G.bet){p.out=true;p.res=['no','Hết Hạt']}}
   }
   $('msg').textContent=!win?`Không ai đúng. Pot ${G.pot} Hạt mất luôn.`:`${win.isBot?win.name:'Bạn'} đúng nhanh nhất, ăn ${G.pot} Hạt!`;
@@ -973,7 +976,7 @@ function result(){
  AUTO=setTimeout(()=>end?endRoom(why):nextQ(),end?3000:3200);
 }
 // Thách Hạt: ghi vào ví phần lãi hoặc lỗ từ lần ghi trước
-function setVang(p){const d=p.wallet-(p.wl??p.wallet);if(d>0)p.wallet-=d-WAL.op('vang',[d],{n:d});p.wl=p.wallet;if(d<0) if(d<0)WAL.op('bet',[d],{n:-d})}
+function setVang(p){const d=p.wallet-(p.wl??p.wallet);if(d>0)p.wallet-=d-WAL.op('vang',[d],{n:d});p.wl=p.wallet;if(d<0)WAL.op('bet',[d],{n:-d})}
 const toHat=g=>g>0?Math.ceil(g/10):0; // 10 điểm trong ván thành 1 Hạt, có điểm thì được ít nhất 1; khớp toHat ở máy chủ
 function credit(p,g){ // addScore: đổi điểm ra Hạt rồi cộng vào ví, lưu chuỗi dài nhất
  if(p.credited)return;p.credited=true;const h=toHat(g);p.hat=h?WAL.op('match',[h],{n:h}):0;W.earned=(W.earned||0)+g;W.best=Math.max(W.best,p.oldStreak);W.games++;BXH.add(g,p.oldStreak,p.totalTime);saveW();
@@ -988,7 +991,9 @@ function leaveRoom(){ // leftRoom: rời phòng giữ đủ điểm (trừ phòn
 const mmss=ms=>{const s=Math.round(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function endRoom(why){
  clearTimeout(AUTO);G.phase='end';const me=G.players[0];
- if(G.mode==='SANGTAO'&&G.reward&&!G.paid){G.paid=1;const w=[...G.players].sort((a,b)=>(b.currentCorrect-a.currentCorrect)||(a.totalTime-b.totalTime))[0];G.winner=w;if(w===me){G.sref?WAL.op('unlock',[G.reward],{n:G.reward,ref:G.sref}):WAL.op('prize',[G.reward],{n:G.reward,ref:'r:'+Date.now()})}}
+ if(G.mode==='SANGTAO'&&G.reward&&!G.paid){G.paid=1;/* Người rời phòng giữa chừng, người không đúng câu nào thì không nhận quỹ. Không ai nhận thì quỹ về chủ phòng. */
+  const w=G.players.filter(p=>p.currentCorrect>0&&!(p===me&&G.left)).sort((a,b)=>(b.currentCorrect-a.currentCorrect)||(a.totalTime-b.totalTime))[0];G.winner=w;G.won=0;
+  if(G.sref&&(w===me||!w))WAL.op('unlock',[G.reward],{n:G.reward,ref:G.sref});if(w===me)G.won=G.sref?G.reward:WAL.op('prize',[G.reward],{n:G.reward,ref:'r:'+Date.now()})}
  // Đấu đội: điểm cả đội cộng lại rồi chia đều cho 2 người
  const share=t=>Math.floor(teamGold(t)/2);
  if(G.mode==='TEAM'){if(!G.left)credit(me,share(0))}
@@ -1001,7 +1006,7 @@ function endRoom(why){
  $('r-sub').innerHTML=`${esc((x=>/^phòng/i.test(x)?x:'Phòng '+x)(G.pack?G.packName:MODES[G.mode]))} · Số người: <b>${G.players.length}</b>`;
  $('t1s').textContent=`Bạn đang xếp thứ: ${myRank}`;$('t2s').textContent=`Của bạn: ${me.oldStreak} câu`;
  if(G.mode==='TEAM')$('t1s').textContent=`Đội bạn: ${teamGold(0)} điểm`;
- $('t3s').textContent=G.mode==='VANG'?`Ví của bạn: ${me.wallet}`:`Bạn được: ${val(me)} điểm, +${me.hat||0} Hạt`+(G.winner===me?` + thưởng ${G.reward}`:'');
+ $('t3s').textContent=G.mode==='VANG'?`Ví của bạn: ${me.wallet}`:`Bạn được: ${val(me)} điểm, +${me.hat||0} Hạt`+(G.won?` + thưởng ${G.won}`:'');
  if(G.mode==='SANGTAO'&&G.winner)$('r-sub').innerHTML+=` · Quỹ thưởng ${G.reward} Hạt: <b>${esc(G.winner===me?'Bạn':G.winner.name)}</b>`;
  const row=(p,i)=>`<div class="er t${i<3?' top':''}"><span class="rk" style="background-image:url(img/${i<3?'r'+(i+1):'rn'}.webp)">${i<3?'':i+1}</span><span class="av">${p.id==='me'?myFace():face(p.color,p.isBot)}</span><span class="nm">${esc(p.name)}</span><span class="hrt"><img src="img/ok.webp" alt=""></span><span class="pt"${G.mode==='TEAM'?` style="color:${TEAMS[p.team].c}"`:''}>${G.mode==='TEAM'?TEAMS[p.team].n+' · ':''}${p.currentCorrect} câu đúng</span><span class="sc">${val(p)}</span><span class="tm"><img src="img/time.webp" alt="Tổng thời gian">${mmss(p.totalTime)}</span></div>`;
  $('r-rows').innerHTML=ps.map(row).join('');
@@ -1051,17 +1056,22 @@ function connect(){
  return new Promise((ok,bad)=>{
   if(sock&&sock.connected)return ok();
   if(typeof io!=='function')return bad(new Error('Thiếu thư viện socket.io'));
+  if(sock){sock.removeAllListeners();sock.disconnect()} // bỏ đường nối cũ, nếu không mỗi tin sẽ tới hai lần
+  let lost=null;
   sock=io(SERVER,{transports:['websocket'],query:{token:acc.token}});
   const to=setTimeout(()=>bad(new Error('Không kết nối được máy chủ')),70000);
-  sock.on('connect',()=>{clearTimeout(to);ok()});
+  sock.on('connect',()=>{clearTimeout(to);ok();
+   // Mất mạng là máy chủ đã cho rời phòng: nối lại được thì báo và về sảnh, không để người chơi đứng chờ mãi
+   if(lost&&lost===room&&G&&G.online&&!ended)roi();lost=null});
   sock.on('room-data',onRoom);
   sock.on('listen-event',onEvent);
   sock.on('count-down-seconds',({timeCountDown})=>onCount(timeCountDown));
   sock.on('change-host-evt',()=>{});
   sock.on('timeout-kick',()=>{if(G&&G.online){toast('Bạn bị mời ra vì mất kết nối quá lâu.');stop()}});
-  sock.on('disconnect',()=>{if(G&&G.online&&!ended)$('msg').textContent='Mất kết nối máy chủ, đang thử nối lại…'});
+  sock.on('disconnect',()=>{lost=room;if(G&&G.online&&!ended)$('msg').textContent='Mất kết nối máy chủ, đang thử nối lại…'});
  });
 }
+const roi=()=>{if(ended)return;stop();toast('Bạn bị mất kết nối nên đã rời phòng. Bạn vào phòng mới chơi tiếp nhé.')};
 const emit=(ev,p)=>sock.emit(ev,typeof p==='string'?p:JSON.stringify(p));
 const bcast=(key,data)=>emit('custom-event',{key,roomId:room,data});
 const isHost=()=>hostId===acc.id;
@@ -1175,7 +1185,7 @@ async function answer(a){
  if(!me||me.out||me.done||G.phase!=='ask')return;
  me.done=true;G.picked=a;renderQ();renderSeats();wait('Đã chốt đáp án, chờ mọi người…');
  try{await api('POST','rooms/answer-question',{roomId:room,answer:String(a)});emit('answer-question',{roomId:room,isAnswering:String(a)})}
- catch(e){wait('Gửi đáp án lỗi: '+e.message)}
+ catch(e){if(/USER_NOT_EXISTED_IN_ROOM/.test(e.message))return roi();wait('Gửi đáp án lỗi: '+e.message)}
 }
 // 50/50 và Cứu mạng: máy chủ kiểm tra lượt, trừ lượt trong tài khoản (helpUser50 / saveUserLife)
 async function help(){
@@ -1316,12 +1326,14 @@ let V,tab='ci',mj=null,mjT=null,flash='';
 function load(){try{V=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(!V||V.v!==1)V={v:1,off:0,trust:72,done:{},agg:{},qk:{},ci:{last:'',streak:0},day:'',cnt:{}};daily()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}badge()}
-const dayStr=(o=0)=>new Date(Date.now()+(V.off+o)*864e5).toLocaleDateString('sv');
-const dayNum=()=>Math.floor((Date.now()+V.off*864e5)/864e5);
+/* Ngày tính theo giờ VN như máy chủ. Trước đây câu hỏi hôm nay đổi lúc 7 giờ sáng còn lượt trả lời đổi lúc 0 giờ, và người ở nước ngoài điểm danh bị lệch ngày */
+const dayNum=()=>Math.floor((Date.now()+7*36e5)/864e5)+V.off;
+const dayStr=(o=0)=>new Date((dayNum()+o)*864e5).toISOString().slice(0,10);
 function daily(){if(V.day!==dayStr()){V.day=dayStr();V.cnt={sv:0,quick:0,mj:0,dq:null}}}
 const QKagg=k=>V.qk[k.id]?.agg||k.agg;
 function give(k,ref,g,h=0,s=0){WAL.op(k,[g,h,s],{n:g,ref,h,s})}
-window.nvdCI=(d,n)=>{if(V&&(V.ci.last!==d||V.ci.streak!==n||V.off)){V.off=0;V.ci={last:d,streak:n};save()}}; // điểm danh theo máy chủ
+window.nvdCI=(d,n)=>{const u=W.acc||'';if(V&&V.u!==u){if(V.u!=null){V.cnt={sv:0,quick:0,mj:0,dq:null};V.qk={}}V.u=u;save()} // đổi tài khoản trên cùng máy: lượt trong ngày tính lại
+ if(V&&(V.ci.last!==d||V.ci.streak!==n||V.off)){V.off=0;V.ci={last:d,streak:n};save()}}; // điểm danh theo máy chủ
 const rewardTxt=(g,h,s)=>[g?`+${g} Hạt`:'',h?`+${h} lượt 50/50`:'',s?`+${s} Cứu mạng`:''].filter(Boolean).join(', ');
 
 function bars(labels,counts,mine){const tot=counts.reduce((a,b)=>a+b,0)||1,mx=Math.max(...counts);
@@ -1448,8 +1460,10 @@ ban2:[['f1','MH-54','Điền hồ sơ của tôi (bạn bè sẽ đố nhau về
 tg:[['t1','MH-109','Trả lời 1 câu ở Người cùng suy nghĩ',20,0,0],['t2','MH-106','Xem Trái đất của chúng ta',10,0,0],['t3','PU-123','Cảm ơn một người cho',20,0,0]]};
 /* Bấm Làm ngay thì mở đúng màn của việc đó; việc không có ở đây thì mở vòng của nó */
 const QGO={d1:'nhomban',d2:'angi',t2:'traidat',t3:'home'};
-let QS={};try{QS=JSON.parse(localStorage.getItem('nvd-quest'))||{}}catch(e){}
-const qsave=()=>{try{localStorage.setItem('nvd-quest',JSON.stringify(QS))}catch(e){}qbadge()};
+/* Đã nhận gì thì nhớ riêng từng tài khoản; đăng nhập rồi thì theo danh sách của máy chủ (r.got), để đổi tài khoản hay đổi máy không mất phần thưởng */
+const QK0='nvd-quest';let QS={},qwho='';const qload=()=>{qwho=W&&W.acc||'';try{QS=JSON.parse(localStorage.getItem(QK0+(qwho&&'-'+qwho)))||{}}catch(e){QS={}}};
+const qsave=()=>{try{localStorage.setItem(QK0+(qwho&&'-'+qwho),JSON.stringify(QS))}catch(e){}qbadge()};
+window.nvdQS=got=>{if(qwho!==(W.acc||''))qload();if(Array.isArray(got)){let ch=0;for(const id of got)if(!QS[id]?.got){QS[id]={...QS[id],got:1};ch=1}if(ch)qsave()}qbadge();paint()};
 /* Nhiệm vụ mỗi ngày (đánh giá lần 6): việc có người thân thật, máy chủ xác nhận. Không tính chuỗi ngày, bỏ một ngày không mất gì. */
 const QDAY=[['dq1','MH-31','Báo bình an hôm nay cho cả nhà',5,0,0],['dq2','MH-31','Trả lời Đố vui 8 giờ tối cùng cả nhà',5,0,0],['dq3','MH-31','Nhắn 1 tin cho người thân',5,0,0]];
 const qday=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
@@ -1729,7 +1743,7 @@ const refund=(q,n)=>WAL.op('unlock',[n],{n,ref:'q:'+q.id}); // hoàn quỹ thư�
 function settle(q){q.settled=true;const all=ranked(q),rk=all.slice(0,TOP),me=myPlay(q);
  if(!rk.length){if(q.mine){refund(q,q.reward);mail(`Hoàn trả quỹ thưởng: quiz "${q.name}" chưa có ai chơi, +${num(q.reward)} Hạt.`)}return}
  const share=Math.floor(q.reward/rk.length),left=q.reward-share*rk.length;
- if(me){const i=rk.indexOf(me);if(i>=0){WAL.op('prize',[share],{n:share,ref:'q:'+q.id});mail(`Phần thưởng tham gia quiz "${q.name}": bạn hạng ${i+1}/${all.length}, +${num(share)} Hạt.`)}
+ if(me){const i=rk.indexOf(me);if(i>=0){const got=WAL.op('prize',[share],{n:share,ref:'q:'+q.id});mail(`Phần thưởng tham gia quiz "${q.name}": bạn hạng ${i+1}/${all.length}, +${num(got)} Hạt.`)}
   else mail(`Quiz "${q.name}" đã kết thúc: bạn hạng ${all.indexOf(me)+1}/${all.length}, chưa vào top ${TOP} nên chưa có thưởng.`)}
  if(q.mine){mail(`Quiz "${q.name}" của bạn đã kết thúc: ${all.length} lượt chơi, ${rk.length} lượt đứng đầu nhận ${num(share)} Hạt mỗi người.`+(left?` Hạt thừa +${num(left)} trả về ví bạn.`:''));if(left)refund(q,left)}}
 function tick(){daily();seed();const t=now();
@@ -1772,9 +1786,10 @@ function preView(){const q=byId(view.id);if(!q)return back('Danh sách');const s
  <div class="vbtns">${p?`<button class="ibtn g" data-h="res" data-i="${q.id}"><span>KẾT QUẢ</span></button>`:s==='live'?`<button class="ibtn g" data-h="go" data-i="${q.id}"><span>BẮT ĐẦU</span></button>`:`<span class="vpill c">Quiz chưa bắt đầu</span>`}<button class="ibtn y" data-h="board" data-i="${q.id}"><span>XEM BXH</span></button></div></div>`}
 
 // ---------- Thực hiện Quiz ----------
-function go(id){const q=byId(id);if(!q||myPlay(q)||st(q)!=='live'||!q.qs.length)return;play={id,i:0,ans:[],tm:[]};view={k:'play'};ask()}
-function ask(){play.t0=performance.now();play.lock=false;render();stopT();
- tmr=setInterval(()=>{const q=byId(play.id),lim=q.qs[play.i].s*10000,left=lim-(performance.now()-play.t0);const e=$('h-tm');
+/* Bài đang làm giữ ở S.run: thoát ra rồi vào lại thì làm tiếp đúng câu đó và giờ vẫn chạy, không được làm lại từ câu 1 sau khi đã xem đề */
+function go(id){const q=byId(id);if(!q||myPlay(q)||st(q)!=='live'||!q.qs.length)return;play=S.run&&S.run.id===id?S.run:{id,i:0,ans:[],tm:[],at:0};S.run=play;view={k:'play'};if(play.i>=q.qs.length)submit();else ask()}
+function ask(){play.at=play.at||Date.now();play.lock=false;save();render();stopT();
+ tmr=setInterval(()=>{const q=byId(play.id),lim=q.qs[play.i].s*10000,left=lim-(Date.now()-play.at);const e=$('h-tm');
   if(e){e.textContent=Math.max(0,Math.ceil(left/1000));e.classList.toggle('low',left<=3000)}if(left<=0)choose(0)},200)}
 function playView(){const q=byId(play.id),x=q.qs[play.i],n=q.qs.length;
  return `<div class="vstep"><span>${esc(q.name)}</span></div>
@@ -1783,12 +1798,12 @@ function playView(){const q=byId(play.id),x=q.qs[play.i],n=q.qs.length;
  <div class="vq t" style="margin-top:0">${esc(x.c)}</div>
  <div class="vopts">${x.a.map((o,j)=>`<button class="vopt t" data-h="ans" data-i="${j+1}">${LT[j]}. ${esc(o)}</button>`).join('')}</div>`}
 function choose(a,el){if(!play||play.lock)return;play.lock=true;stopT();const q=byId(play.id);
- play.ans[play.i]=a;play.tm[play.i]=Math.min(q.qs[play.i].s*10000,Math.round(performance.now()-play.t0));el&&el.classList.add('on');
- setTimeout(()=>{play.i++;if(play.i>=q.qs.length)submit();else ask()},a?260:0)}
+ play.ans[play.i]=a;play.tm[play.i]=Math.min(q.qs[play.i].s*10000,Math.max(0,Date.now()-play.at));el&&el.classList.add('on');
+ const p=play;p.i++;p.at=0;save();setTimeout(()=>{if(play!==p)return;if(p.i>=q.qs.length)submit();else ask()},a?260:0)}
 function submit(){const q=byId(play.id);if(!q)return;tick();
  if(myPlay(q)){view={k:'res',id:q.id};render();return}
  const ok=q.qs.reduce((s,x,i)=>s+(play.ans[i]===x.r?1:0),0),t=play.tm.reduce((a,b)=>a+b,0);
- q.plays.push({name:'Bạn',me:true,color:COLORS[0],ok,t,ans:[...play.ans]});play=null;save();view={k:'res',id:q.id};render()}
+ q.plays.push({name:'Bạn',me:true,color:COLORS[0],ok,t,ans:[...play.ans]});play=S.run=null;save();view={k:'res',id:q.id};render()}
 function rows(q,limit){const all=ranked(q),top=all.slice(0,limit||TOP),me=myPlay(q),mi=me?all.indexOf(me):-1;
  const row=(p,i)=>`<div class="hrow t${p.me?' me':''}"><span class="rk" style="background-image:url(img/${i<3?'r'+(i+1):'rn'}.webp)">${i<3?'':i+1}</span><span class="av">${face(p.color,!!p.bot)}</span><span class="nm">${esc(p.name)}</span><span class="ok">${p.ok}/${q.qs.length} đúng</span><span class="tm"><img src="img/time.webp" alt="Tổng thời gian">${mmss(p.t)}</span></div>`;
  return (top.length?top.map(row).join(''):'<div class="ptext t">Chưa có ai tham gia.</div>')+(mi>=TOP?`<div class="ptext" style="text-align:center;font-size:26px">…</div>`+row(me,mi):'')}
@@ -1904,7 +1919,7 @@ const PACKS=[[10000,200],[20000,450],[50000,1200],[100000,2600],[200000,5500],[5
 const PAYS=['Ví MoMo','ZaloPay','VNPay (QR ngân hàng)','Thẻ ATM / Visa'];
 const num=n=>n.toLocaleString(NGU.loc),gimg='<img src="img/gold.webp" alt="Hạt">';
 let tab='item',view=null,flash='';
-const today=()=>new Date().toLocaleDateString('sv');
+const today=()=>WAL.vnDay();
 function open(t){if(t)tab=t;view=null;render();openPopEl('p-shop')}
 function head(){return `<div class="vhd"><span class="vpill">${gimg}${num(W.gold)}</span><span class="vpill"><img src="img/i5050.webp" alt="">50/50: ${W.h50}</span><span class="vpill"><img src="img/isave.webp" alt="">Cứu mạng: ${W.save}</span><span class="vpill c"><img src="img/${AMBC[W.amb].img}.webp" alt="">${AMBC[W.amb].n}</span></div>`}
 function render(){
@@ -1969,7 +1984,7 @@ function render(){const a=AMBC[W.amb],n=W.amb<4?AMBC[W.amb+1]:null;
  <div><h4>NHIỆM VỤ${n?' · LÊN '+n.n.replace('Sứ giả ','').toUpperCase():''}</h4>${n?rows([[`Giá gói ${AMB_DAY} ngày`,num(n.value)],['Hạt bạn đang có',num(W.gold)],['50/50 mỗi phòng sau khi lên',n.help],['Cứu mạng mỗi phòng sau khi lên',n.save]])+`<div style="text-align:center;margin-top:8px"><button class="hsm" data-sh="open" data-i="vip">${W.gold>=n.value?'⬆ Mua gói ngay':'Xem các cấp Sứ giả'}</button></div>`:'<div class="ptext t">Bạn đã đạt cấp cao nhất.</div>'}</div></div>
  <div class="pfamb">${AMBC.slice(1).map((x,i)=>`<div class="${W.amb>i?'ok':''}"><img src="img/${x.img}.webp" alt=""><span class="t">${x.n.toUpperCase()}</span></div>`).join('')}<i style="width:${W.amb/4*100}%"></i></div>
  <div class="vsec" style="margin-top:16px"><h4>Ảnh đại diện</h4><div class="hchips" style="align-items:center"><button class="hsm" data-pf="photo">📷 Chọn ảnh từ máy</button>${W.photo?'<button class="hsm r" data-pf="nophoto">Bỏ ảnh</button>':''}<span class="ptext" style="font-size:24px;color:#a9b4ff">hoặc chọn màu:</span>${COLORS.map(c=>`<button class="pfc${!W.photo&&W.color===c?' on':''}" data-pf="color" data-i="${c}" style="background:${c}" aria-label="Màu ${c}"></button>`).join('')}</div>
- <div class="ptext" style="font-size:23px;color:#a9b4ff;margin-top:8px">Ảnh, tên và số liệu chỉ lưu trên máy này (bản thử). Khi nối máy chủ, ảnh sẽ lưu vào tài khoản (uploadAvatar).</div></div>`;
+ <div class="ptext" style="font-size:23px;color:#a9b4ff;margin-top:8px">Ảnh, tên và số trận ở đây lưu trên máy này. Hạt và lượt trợ giúp lưu theo tài khoản khi bạn đăng nhập.</div></div>`;
  $('f-cnt').scrollTop=0}
 const short=n=>n>=1000?(n/1000).toLocaleString(NGU.loc,{maximumFractionDigits:1})+'K':String(n);
 const rows=l=>l.map(([k,v])=>`<div class="pfrow"><span>+ ${k}:</span><b>${v}</b></div>`).join('');
@@ -2014,7 +2029,7 @@ function open(){if(!DB)return;fill();if(!room)view=null;render();openPopEl('p-ev
 function loop(){clearInterval(tmr);tmr=setInterval(step,1100)}
 function stop(){clearInterval(tmr);tmr=null}
 // người khác trong phòng: vào phòng, góp câu, bấm sẵn sàng (giả lập vì bản thử chưa có người thật)
-function step(){if(!$('p-event').classList.contains('on')){stop();return}
+function step(){if(!dangMo('p-event')){stop();return}
  if(!room){if(!view&&Math.random()<.2){const r=pick(rooms.filter(r=>!r.mine));if(r&&r.ps.length<r.max&&Math.random()<.5){const p=bot(new Set(r.ps.map(p=>p.name)));r.ps.push(p)}else if(r){const p=r.ps.find(p=>!p.q);if(p)p.q=bankQ()}render()}return}
  let ch=false;const r=room,used=new Set(r.ps.map(p=>p.name));
  if(r.ps.length<Math.min(r.max,r.want)&&Math.random()<.45){r.ps.push(bot(used));ch=true}
@@ -2162,11 +2177,11 @@ function tick(){const t=now();
  while(S.evs.filter(e=>!e.mine&&st(e)!=='end').length<6)S.evs.push(mkBotEv());
  save();saveW()}
 function settle(e){e.settled=true;const rk=ranked(e),w=rk.slice(0,e.win),sh=w.length?Math.floor(e.reward/w.length):0,left=e.reward-sh*w.length;
- if(e.me){const i=w.findIndex(x=>x.me);if(i>=0){if(sh)WAL.op('prize',[sh],{n:sh,ref:'e:'+e.id});e.me.prize=sh;mail(`Trúng thưởng sự kiện "${e.name}": bạn đúng nhanh thứ ${i+1}, +${num(sh)} Hạt.`)}else{e.me.prize=0;mail(`Sự kiện "${e.name}" đã kết thúc. ${e.me.ok?'Bạn trả lời đúng nhưng chưa đủ nhanh để vào '+e.win+' người nhận thưởng.':'Rất tiếc, bạn chưa trúng thưởng.'}`)}}
+ if(e.me){const i=w.findIndex(x=>x.me);if(i>=0){const got=sh?WAL.op('prize',[sh],{n:sh,ref:'e:'+e.id}):0;e.me.prize=got;mail(`Trúng thưởng sự kiện "${e.name}": bạn đúng nhanh thứ ${i+1}, +${num(got)} Hạt.`)}else{e.me.prize=0;mail(`Sự kiện "${e.name}" đã kết thúc. ${e.me.ok?'Bạn trả lời đúng nhưng chưa đủ nhanh để vào '+e.win+' người nhận thưởng.':'Rất tiếc, bạn chưa trúng thưởng.'}`)}}
  if(e.mine){if(left)WAL.op('unlock',[left],{n:left,ref:'e:'+e.id});mail(`Sự kiện "${e.name}" của bạn đã kết thúc: ${regs(e)} người tham gia, ${rk.length} người đúng, ${w.length} người nhận ${num(sh)} Hạt mỗi người.`+(left?` Hoàn lại ${num(left)} Hạt vào ví.`:''))}}
 
 // ---------- khung chung ----------
-function open(t){if(!DB)return;load();tick();if(t)tab=t;view=null;render();openPopEl('p-ev');clearInterval(tmr);tmr=setInterval(()=>{if(!$('p-ev').classList.contains('on')){clearInterval(tmr);return}
+function open(t){if(!DB)return;load();tick();if(t)tab=t;view=null;render();openPopEl('p-ev');clearInterval(tmr);tmr=setInterval(()=>{if(!dangMo('p-ev')){clearInterval(tmr);return}
  if(view?.k==='play'){const e=byId(view.id),left=e&&e.me&&!e.me.done?Math.min(e.me.open+e.period,e.end)-now():0;const el=$('ev-tm');if(el){el.textContent=mmss(left);el.classList.toggle('low',left<=15000)}if(e&&e.me&&!e.me.done&&left<=0)answer(null)}
  else if((!view||view.k==='mine'||view.k==='stat')&&!(document.activeElement&&document.activeElement.closest('#ev-cnt')&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))){const y=$('ev-cnt').scrollTop;tick();render();$('ev-cnt').scrollTop=y}},2000)}
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};

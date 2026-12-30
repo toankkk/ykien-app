@@ -67,7 +67,7 @@
 
   /* ---------- HỘP THƯ ---------- */
   function letters() {
-    var W = X.W(), out = [], today = new Date().toLocaleDateString('sv');
+    var W = X.W(), out = [], today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
     var c = window.MXHCOUNTS || {}, n = (c.n || 0) + (c.m || 0) + (c.i || 0);
     if (n) out.push({ id: 'yk' + today + n, t: 'Zoyume có ' + n + ' tin mới', s: 'Thông báo, tin nhắn hoặc lời mời từ người thân.', b: ['mx', 'Xem'] });
     if (W.gift !== today) out.push({ id: 'gift' + today, t: 'Quà hôm nay: 1 lượt 50/50', s: 'Nhận miễn phí mỗi ngày trong Cửa hàng.', b: ['qua', 'Nhận'] });
