@@ -1396,7 +1396,7 @@ load();badge();
 return {open,afterMatch,ciLeft,ciNext};
 })();
 $('s2').onclick=$('r-x').onclick=()=>{lobby();Y.afterMatch()};
-const INAPP=/\/game\/?/.test(location.pathname);const YKURL=INAPP?'../':'https://toankkk.github.io/ykien-app/';const YKT=INAPP?'_top':'_blank';
+const INAPP=/\/game\/?/.test(location.pathname);const SITEURL=(/(^|\.)zoyume\.com$/.test(location.hostname)?'https://zoyume.com/':'https://toankkk.github.io/ykien-app/');const YKURL=INAPP?'../':SITEURL;const YKT=INAPP?'_top':'_blank';
 // ===== CHƠI VỚI NGƯỜI THÂN: các vòng quan hệ của Zoyume (MH-01) =====
 // Người dùng chọn (16/12): giữ luật game ở mọi vòng: có Hạt, bảng kết quả xếp hạng, 50/50. Mỗi vòng chỉ khác người chơi cùng và bộ câu hỏi.
 const R=(()=>{
@@ -2280,7 +2280,7 @@ function joinedView(){const es=S.evs.filter(e=>e.me&&!e.me.hidden).sort((a,b)=>b
  (ml?`<div class="vsec" style="margin-top:16px"><h4>Thông báo</h4>${ml}</div>`:'')+
  `<div class="vsec"><h4>Kho câu hỏi đã lưu (${S.saved.length})</h4>${S.saved.length?S.saved.map(x=>`<div class="hmail t"><span>${esc(x.ev)}</span>${esc(x.c)}${x.mix?' · '+esc(x.mix):''}</div>`).join(''):'<div class="ptext" style="font-size:26px">Bấm “Lưu vào kho câu hỏi” sau khi trả lời để giữ lại câu hay.</div>'}</div>`+clock}
 function shareTxt(e){return NGU.tr(`Mời bạn tham gia sự kiện “${e.name}” trên Nhanh và Đúng 2026, thưởng ${num(e.reward)} Hạt cho ${e.win} người nhanh nhất, lúc ${when(e.start)}.`)}
-function doShare(e,where){const url='https://toankkk.github.io/ykien-app/choi-thu/moi/'+(NGU.get()==='en'?'en/':'')+'nhanh-va-dung.html',txt=shareTxt(e);
+function doShare(e,where){const url=SITEURL+'choi-thu/moi/'+(NGU.get()==='en'?'en/':'')+'nhanh-va-dung.html',txt=shareTxt(e);
  if(where==='fb'){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)+'&quote='+encodeURIComponent(txt),'_blank','noopener');return}
  if(navigator.share){navigator.share({title:e.name,text:txt,url}).catch(()=>{});return}
  navigator.clipboard?.writeText(txt+' '+url).then(()=>{flash='Đã chép lời mời, dán vào Zalo để gửi bạn bè.';render()},()=>{flash='Hãy chép link trang này để gửi qua Zalo.';render()})}
