@@ -24,7 +24,7 @@
     'Đăng nhập để lưu câu trả lời và xem bản đồ của bạn.': 'Log in to keep your answers and see your map.', 'Đăng nhập để lưu và xem bản đồ': 'Log in to save and see my map', 'Bạn đã trả lời thử {n} câu.': 'You have tried {n} questions.',
     '⏳ Máy chủ đang thức dậy, chờ khoảng 1 phút. Xong là danh sách tự hiện, bạn cứ để màn này mở.': '⏳ The server is waking up, about 1 minute. The list appears by itself, just keep this open.', 'Đang xem có bao nhiêu người nghĩ giống bạn…': 'Checking how many people think like you…', 'Đã lưu. Khi máy chủ thức dậy, số người nghĩ giống bạn sẽ hiện ở đây.': 'Saved. When the server wakes up, you will see here how many think like you.',
     'Còn {n} câu nữa là tìm được người nghĩ giống bạn': '{n} more answers to find people who think like you', 'Xem người nghĩ giống bạn': 'See people who think like you',
-    'Khảo sát đang mở': 'Open surveys',
+    '{n} câu': '{n} questions', 'Khảo sát đang mở': 'Open surveys',
     'Thông tin của tôi': 'My details',
     'Loại khảo sát': 'Type of survey',
     'Tất cả': 'All',
@@ -183,7 +183,7 @@
   var K = window.KSAT, ks = { l: null, cat: '', page: 0, more: false, at: 0, who: '', n: 0, bad: '' };
   function ksRow(x, i) {
     var n = x.need || {}, f = x.fit || {}, c = function (k, v, any) { var w = f[k]; return '<td class="' + (v ? w || 'co' : 'moi') + '">' + (v ? (w === 'ok' ? '✓ ' : w === 'no' ? '✕ ' : '') + esc(v) : any) + '</td>'; };
-    return '<tbody data-sn="poll" data-v="' + esc(x.id) + '"><tr><th scope="rowgroup" rowspan="2">' + (i + 1) + '</th><td colspan="4" class="q"><button data-sn="poll" data-v="' + esc(x.id) + '" translate="no">' + esc(x.q) + '</button><small><span translate="no">' + esc(x.by) + '</span> · ' + (x.tries ? L('{n} người đã trả lời', { n: x.tries }) : L('Chưa ai trả lời')) + '</small></td></tr>' +
+    return '<tbody data-sn="poll" data-v="' + esc(x.id) + '"><tr><th scope="rowgroup" rowspan="2">' + (i + 1) + '</th><td colspan="4" class="q"><button data-sn="poll" data-v="' + esc(x.id) + '" translate="no">' + esc(x.q) + '</button><small><span translate="no">' + esc(x.by) + '</span> · ' + (x.n > 1 ? L('{n} câu', { n: x.n }) + ' · ' : '') + (x.tries ? L('{n} người đã trả lời', { n: x.tries }) : L('Chưa ai trả lời')) + '</small></td></tr>' +
       '<tr class="m"><td>' + esc(K.cat(x.cat)) + '</td>' + c('area', n.area && K.area(n.area), L('Mọi nơi')) + c('ages', n.ages && K.ages(n.ages).replace(/-/g, '\u2011'), L('Mọi tuổi')) + c('jobs', n.jobs && K.jobs(n.jobs), L('Mọi nghề')) + '</tr></tbody>';
   }
   function ksDraw() {
