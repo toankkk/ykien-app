@@ -7788,8 +7788,8 @@ RTF.b.splice(1,0,['data-go="nhomban"','👥','rt_quy','nhomban']);RT_CORE.b.spli
 document.head.insertAdjacentHTML('beforeend',`<style>
 nav{grid-template-columns:repeat(5,minmax(0,1fr))}nav button{font-size:12.5px;letter-spacing:0}
 :root[data-ring=cn]{--co:#2f7a4a;--co2:light-dark(#e6f3ea,#1d3125)}
-.rsw{display:grid;grid-template-columns:1fr 1fr 1.25fr 1.1fr;gap:6px;margin:-4px 0 12px}.rsw button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;min-height:54px;padding:5px 2px;font-family:inherit;font-weight:700;font-size:12.5px;line-height:1.15;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.rsw button span{font-size:19px;line-height:1}.rsw button.on{background:color-mix(in srgb,var(--rc) 14%,var(--bg));border-color:var(--rc);color:light-dark(var(--rc),#fff)}.rsw~.rband,html.tvm .rsw{display:none!important}
+/* Đang ở một vòng của Người thân thì tên vòng nằm trên thanh trên cùng (choi-thu/index.html), không lặp lại dải tên */
+html.ykwide[data-nav=p] .rband{display:none!important}
 .smp{background:#fff4cf;color:#5a4200;border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:14px;line-height:1.4}
 .durs label span{display:none}
 /* Hai nút nổi không đè lên thanh quảng cáo */
@@ -7836,7 +7836,7 @@ wdPanel=()=>{const mine=[...new Set(wdMine().map(x=>x.wd))],row=k=>`<div class="
 /* Ba màn mới */
 V.nguoithan=()=>{const F=FM(),cl=CLS().list,cc=cl.find(x=>x.id===CLS().cur)||cl[0],B=BF().list,T=CO().teams;
  const sub={f:F.fid?(F.name||t('fm_home_def')):t('rg_f_s0'),c:cc?t('rg_c_s',{x:cc.name,n:cc.ps.length}):t('rg_c_s0'),b:[B.length&&t('rg_b_s',{n:B.length}),T.length&&t('rg_w_s',{n:T.length,x:T.map(x=>x.name).join(', ')})].filter(Boolean).join(' · ')||t('rg_bw_s0'),g:t('rg_g_s2')};
- return `<h1>👥 ${t('nv_p')}</h1><p class="mut">${t('nv_p_s')}</p><div class="rgcards">${['f','c','b','g'].map(k=>`<button class="rgcard" ${rgGo[k]} style="--rc:${RG[k].c}"><span class="ic">${RG[k].ic}</span><b>${t(rgKey(k))}</b><small>${esc(sub[k])}</small></button>`).join('')}<button class="rgcard wide" data-mx="people" style="--rc:#5b3df5"><span class="ic">👥</span><span><b>${t('nv_people')}</b><small>${t('nv_people_s')}</small></span></button></div>`}; /* hình tròn các vòng đã bỏ vì lặp lại đúng 4 ô (29/12/2026) */
+ return `<h1>👥 ${t('nv_p')}</h1><p class="mut">${t('nv_p_s')}</p><div class="rgcards">${['f','c','b','g'].map(k=>`<button class="rgcard" ${rgGo[k]} style="--rc:${RG[k].c}"><span class="ic">${RG[k].ic}</span><b>${t(rgKey(k))}</b><small>${esc(sub[k])}</small></button>`).join('')}${ntWeb()}<button class="rgcard wide" data-mx="people" style="--rc:#5b3df5"><span class="ic">👥</span><span><b>${t('nv_people')}</b><small>${t('nv_people_s')}</small></span></button></div>`}; /* hình tròn các vòng đã bỏ vì lặp lại đúng 4 ô (29/12/2026) */
 /* Bạn bè & Đồng nghiệp (MH-108): gộp hai vòng, mục trùng chỉ còn một ô; dưới nút là sinh nhật và việc sắp tới của cả hai */
 V.banbe=()=>{const td=rgToday().filter(x=>x.r==='b'||x.r==='w').slice(0,4);
  return `<h1>💛 ${t('rg_bw')}</h1><p class="mut" style="margin-top:0">${t('bw_s')}</p>
@@ -7856,6 +7856,18 @@ V.chonhan=()=>`<div class="motiles">${gpTile('data-cn-mine','📋','cn_mine','#e
    Bốn ô dữ liệu mẫu đang ẩn (Bản đồ nụ cười, Chuyền tay điều tốt, Khoảnh khắc đẹp, Chủ đề sáng tạo): màn vẫn còn, khi có dữ liệu thật thì thêm lại ô và bỏ khỏi RT_HIDE. */
 V.thegioi=()=>`<h1>🌏 ${t('rg_g')}</h1><section class="tgent"><h2>✨ ${t('cn_world')}</h2><p class="mut" style="margin-top:0">${t('cn_world_s')}</p><!--td--><!--sn--></section>
  <div class="motiles">${gpTile('data-go="dream" data-arg="g"','🌏','cn_dream','#e5edf7')}${gpTile('data-ht="c:world"','💌','cn_fut','#fde8d7')}</div>`;
+/* Web màn rộng (người dùng chốt 31/12/2026): điện thoại thì gọn, web thì bày nhiều tiện ích cho khỏi trống.
+   Màn Người thân: mỗi vòng một khung có đủ tiện ích. Trong từng vòng: cột phải có tiện ích hay dùng của ba vòng kia và ô chơi game. */
+Object.assign(I18N.vi,{nt_sn:'Người cùng suy nghĩ',nt_poll:'Mọi người nghĩ gì?',nt_game:'Nhanh và Đúng',nt_game_s:'Đố vui nhanh cùng bạn bè, người thân.',nt_play:'Chơi game',nt_side:'Tiện ích ở các vòng khác'});
+Object.assign(I18N.en,{nt_sn:'Like minds',nt_poll:'What do people think?',nt_game:'Fast & Right',nt_game_s:'Quick quizzes with friends and family.',nt_play:'Play',nt_side:'Tools in other circles'});
+const ntTools=k=>{const own={f:'rt_fhome',c:'',b:'rt_bw',g:'rg_g'}[k],all=RTF[k].filter(x=>x[2]!==own&&!RT_HIDE.includes(x[2])&&!(/^data-go="dream"/.test(x[0])&&!drHas(k))),core=RT_CORE[k],at=x=>{const i=core.indexOf(x[2]);return i<0?99:i};
+ if(k==='g')all.push(['data-sn="people"','💭','nt_sn'],['data-sn="poll"','📋','nt_poll']);
+ return all.sort((a,b)=>at(a)-at(b))};
+const ntBox=(k,n)=>`<section class="nt-b" style="--rc:${RG[k].c}"><button class="nt-h" ${rgGo[k]}><span class="ic">${RG[k].ic}</span><b>${t(rgKey(k))}</b><i aria-hidden="true">›</i></button><div class="nt-t">${ntTools(k).slice(0,n).map(x=>`<button ${x[0]}><span class="ic">${x[1]}</span>${esc(t(x[2]))}</button>`).join('')}</div></section>`;
+const ntWeb=()=>`<div class="nt-web">${['f','c','b','g'].map(k=>ntBox(k)).join('')}</div>`;
+const NT_HOME={famstart:'f',famc:'f',clanstart:'c',banbe:'b',thegioi:'g'};
+{const _r=render;render=function(){_r();const m=$('#main'),k=NT_HOME[view],on=!!k&&!!m&&document.documentElement.classList.contains('ykwide');if(!m)return;m.classList.toggle('nt-co',on);
+ if(on)m.insertAdjacentHTML('beforeend',`<aside class="nt-side" aria-label="${esc(t('nt_side'))}">${['f','c','b','g'].filter(x=>x!==k).map(x=>ntBox(x,4)).join('')}<section class="nt-b nt-g"><b>${t('nt_game')}</b><p>${t('nt_game_s')}</p><button class="btn" data-dt-game>${t('nt_play')}</button></section></aside>`)}}
 /* Màu nền Sáng, Tối, Cầu vồng (nen.js). Cùng ô ngôn ngữ, chỉ nằm ở màn Tài khoản (người dùng yêu cầu 29/12/2026) */
 const nenBox=()=>{const g=NEN.get();return `<div class="nenc n3"><b>${t('nen_t')}</b><span role="group" aria-label="${t('nen_t')}">${[['sang','☀️'],['toi','🌙'],['vong','🌈']].map(([k,i])=>`<button data-nen="${k}" class="${g===k?'on':''}" aria-pressed="${g===k}">${i} ${t('nen_'+k)}</button>`).join('')}</span></div>${lgBox()}`};
 /* Ngôn ngữ (ngon-ngu.js): chọn là đổi cả app */
@@ -7869,10 +7881,9 @@ const navOf=()=>{const r=ringOf();return view==='nguoithan'||view==='thegioi'||[
 {const _n=renderNav;renderNav=function(){_n();const on=navOf();document.documentElement.dataset.nav=on;if(view==='nguoithan')document.documentElement.dataset.ring='p';if(view==='chonhan')document.documentElement.dataset.ring='cn';
  $('#nav').innerHTML=Object.keys(NV).map(k=>`<button ${NV[k][0]} class="${k===on?'on':''}" style="--rc:${NV[k][1]}" ${k===on?'aria-current="page"':''}>${k===on&&window.YKICON?YKICON(NVI[k],28):`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NV[k][3]}</svg>`}${t(NV[k][2])}</button>`).join('');
  document.querySelectorAll('#hdr .chip.y,#hdr>span>[data-go="home"],#hdr>span>[data-go="self"]').forEach(x=>x.remove())}}
-/* Đầu mỗi vòng: chuyển nhanh giữa 4 vòng; màn còn dữ liệu mẫu thì nói rõ */
+/* Màn còn dữ liệu mẫu thì nói rõ. Bốn ô chuyển vòng ở đầu màn đã bỏ (người dùng chốt 31/12/2026): muốn sang vòng khác thì bấm Người thân ở thanh dưới */
 const SAMPLE=['ask','quiz','tpar','sv','survey','res','quick','poll','qa','rent','ritem','tgmap','tgchain','tgday','wdh','ctt','friends','group'];
-{const _r=render;render=function(){_r();const m=$('#main'),r=ringOf();if(!m)return;
- if(['f','c','b'].includes(r)||view==='thegioi')m.insertAdjacentHTML('afterbegin',`<div class="rsw" role="navigation" aria-label="${esc(t('nv_p'))}">${['f','c','b','g'].map(k=>`<button ${rgGo[k]} class="${k===r?'on':''}" style="--rc:${RG[k].c}" ${k===r?'aria-current="page"':''}><span>${RG[k].ic}</span>${t(rgKey(k))}</button>`).join('')}</div>`);
+{const _r=render;render=function(){_r();const m=$('#main');if(!m)return;
  if(SAMPLE.includes(view)){const h1=m.querySelector('h1'),h=h1&&h1.closest('.hero')||h1;if(h)h.insertAdjacentHTML(h===h1?'afterend':'beforebegin',`<p class="smp" role="note">${t('sample')}</p>`)}
  $('#fab')?.classList.remove('on'); /* Hỏi nhanh đã nằm trong Hỏi ý kiến, nút nổi này từng đè lên Tôi cần */
  if(S.user.wallet<1e8)S.user.wallet=1e9}}
@@ -7904,11 +7915,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-faas
  if('fiam' in b.dataset){F.role='parent';F.par=F.me||F.par;F.tz=myTZ();F.members=F.members.map(m=>m.id==='me'||m.id===CLOUD.uid?{...m,role:'parent'}:m);if(F.cl===2)cMy('families/'+F.fid+'/mem',{n:F.me,role:'parent',ph:F.ph||''});fSet();go('famp');return}
  b.disabled=true;try{const r=await MXHAPI.post('/fam/home/ask',{user:b.dataset.faask});fa.near.forEach(x=>{if(x.id===b.dataset.faask)x.st=r.st});if(r.st==='ok')fa.at=0;toast(t('fa_sent'));render()}catch(x){b.disabled=false;toast(x.message)}});
 {const _r=render;render=function(){_r();const m=$('#main');if(!m||!FAMH.includes(view)||document.documentElement.classList.contains('tvm'))return;
- const sw=m.querySelector('.rsw'),st=m.querySelector('.rtstrip'),sid=m.querySelector(':scope>.sid'),bk=m.querySelector(':scope>.back');
- if(sw&&(sid||bk)){const d=document.createElement('div');d.className='fhtop';if(bk)d.append(bk);if(sid)d.append(sid);sw.after(d)}
+ const sw=m.querySelector('.rband'),st=m.querySelector('.rtstrip'),sid=m.querySelector(':scope>.sid'),bk=m.querySelector(':scope>.back');
+ if(sw&&(sid||bk)){const d=document.createElement('div');d.className='fhtop';if(bk)d.append(bk);if(sid)d.append(sid);sw.before(d)}
  /* Mục đã có ô trong lưới thì bỏ chỗ bấm thứ hai ở dưới (Nhật ký, Ước mơ, Chi tiêu, Album, Lịch giỗ, Gọi video) */
  if(st){const has='[data-jrgo="f"],[data-go="jr"],[data-go="uocmo"],[data-go="tiennha"],[data-go="famalb"],[data-go="famcal"],[data-go="vcall"]';
-  m.querySelectorAll(has).forEach(b=>{if(b.closest('.rtstrip,.mx-ring,.vcbox,#cyr,.rgt'))return;const p=b.parentElement;b.remove();if(p&&p!==m&&!p.children.length)p.remove()})}
+  m.querySelectorAll(has).forEach(b=>{if(b.closest('.rtstrip,.nt-side,.mx-ring,.vcbox,#cyr,.rgt'))return;const p=b.parentElement;b.remove();if(p&&p!==m&&!p.children.length)p.remove()})}
  if(st){st.classList.add('grid');const n=YKC.jrNew(),j=st.querySelector('[data-rtk=rt_jr]');if(n&&j)j.insertAdjacentHTML('beforeend',`<em class="fhn">${n}</em>`)}}}
 Object.assign(I18N.vi,{fa_made:'Đã lập nhóm Gia đình mình với {n} người trong vòng Gia đình',fa_wait:'Đang mở nhóm Gia đình mình…',fa_near:'{x} đã có nhóm gia đình trên Zoyume',fa_near_s:'Bạn xin vào, người trong gia đình đồng ý là cả gia đình thấy nhau ngay.',fa_ask:'Xin vào nhóm của {x}',fa_sent:'Đã gửi lời xin vào. Người trong gia đình đồng ý là bạn vào được.',fa_no:'Nhóm này chưa nhận lời xin vào của bạn. Bạn nhắn người trong gia đình hỏi thêm nhé.',fa_own:'Hoặc lập một nhóm riêng',fa_off:'Máy này đã rời nhóm Gia đình mình',fa_off_s:'Bạn vào lại được bất cứ lúc nào.',fa_off_b:'Vào lại nhóm Gia đình mình',
  fm_nop:'Mời bố mẹ vào nhóm',fm_nop_s:'Mỗi sáng bố mẹ bấm một nút báo khỏe là các con yên tâm.',fm_nop_b:'Mời bố mẹ',fm_nop_me:'Tôi là bố / mẹ'});

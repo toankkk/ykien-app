@@ -55,7 +55,7 @@
     '🏡': 'family', '🌳': 'clan', '💛': 'friends', '👔': 'work', '⚡': 'quick', '👗': 'outfit', '📝': 'survey', '➕': 'create', '☀': 'sun', '🌙': 'moon', '🌈': 'rainbow', '🍜': 'food', '🍚': 'food', '🍽': 'food',
     '📅': 'calendar', '📍': 'pin', '💭': 'mind', '⏰': 'calendar', '🙏': 'heart', '💚': 'heart', '💰': 'money', '📰': 'news', '🔭': 'science', '💡': 'mind'
   };
-  var BOX = '.motile .ic,.rgcard .ic,.rgt .ic,.cn-tile i,.cn-two i,.cn-how li i,.cn-ph,.cn-an,.rsw button span,.rgtools button span,.rtstrip button span,.mx-hb,.mx-comp i,.tn-in>i';
+  var BOX = '.motile .ic,.nt-b .ic,.rgcard .ic,.rgt .ic,.cn-tile i,.cn-two i,.cn-how li i,.cn-ph,.cn-an,.rgtools button span,.rtstrip button span,.mx-hb,.mx-comp i,.tn-in>i';
   var LEAD = 'h1,h2,h3,h4,.cn-th2 b,.mx-ttl,.mx-btn,.mx-lnk,.nenc button,#mxFab button,.cn-tag,.rband span';
   var RE = new RegExp('^\\s*(' + Object.keys(MAP).join('|') + ')\\uFE0F?\\s*', 'u');
   function swap(el) {

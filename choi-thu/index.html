@@ -407,6 +407,7 @@ img{display:block}
 #yk-full .ykbar .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 #yk-full .ykbar .dot.lg{width:26px;height:26px;border-radius:7px;background:url(app-icon/logo.svg) center/cover;vertical-align:-7px}
 #yk-full .ykbar button{min-height:44px;border-radius:22px;border:0;background:light-dark(#f2f3f7,#191a21);color:inherit;font:700 15px system-ui;cursor:pointer;padding:0 14px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#yk-full .ykbar.vong>[data-ykclose],#yk-full .ykbar>button[hidden]{display:none}#yk-full .ykbar.vong>b{visibility:hidden}#yk-full .ykbar>button.vg{flex:0 1 auto;min-width:0}#yk-full .ykbar .mxb{flex:none}#yk-full .ykbar>.vg span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #yk-full .ykbar .yki{width:26px;height:26px;flex:none}
 #yk-full .mxb{display:flex;gap:6px}#yk-full .mxb button{position:relative;width:44px;padding:0;background:none}#yk-full .mxb button:hover{background:light-dark(#f2f3f7,#191a21)}
 #yk-full .mxb button i{position:absolute;top:-4px;right:-4px;background:#e8384f;color:#fff;border-radius:9px;font:800 11px/18px system-ui;min-width:18px;height:18px;padding:0 4px;font-style:normal}#yk-full .mxb button i:empty{display:none}
@@ -1502,6 +1503,7 @@ const YKSRC=INAPP?'../index.html':'ykien/index.html';
 const YKMAP={ban:'data-go="self"',nha:'data-fhome',ho:'data-clhome',ban2:'data-bfhome',tg:'data-go="thegioi"'};
 const YKBACK={s:'ban',f:'nha',c:'ho',b:'ban2',w:'ban2',g:'tg',cn:'tg'};
 const YKTEN={h:'Zoyume · Trang chủ',cn:'Zoyume · Cho & nhận',p:'Zoyume · Người thân',b:'Zoyume · Bạn bè & Đồng nghiệp',m:'Zoyume · Thêm'};
+const YKVONG={f:['family','Gia đình'],c:['clan','Họ hàng'],b:['friends','Bạn bè & Đồng nghiệp'],g:['globe','Thế giới rộng lớn']};
 function ykNav(fr,k){try{const w=fr.contentWindow,d=w.document;if(!d||!d.body||typeof w.go!=='function')return false;
  const x=d.createElement('button');x.style.display='none';YKMAP[k].split(' ').forEach(t=>{const i=t.indexOf('=');i<0?x.setAttribute(t,''):x.setAttribute(t.slice(0,i),t.slice(i+2,-1))});
  d.body.appendChild(x);x.click();x.remove();return true}catch(e){return false}}
@@ -1564,10 +1566,16 @@ main{max-width:1180px;margin:0 auto;padding:16px 28px 96px!important}body.hasad 
 let want,setNm=()=>{},atHome=false,ten='';
 /* Dựng khung Zoyume một lần duy nhất */
 function make(){const o=host=document.createElement('div');o.id='yk-nho';
- o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Chơi game Nhanh và Đúng">${YKICON('game')}<span>Chơi game</span></button><b><span class="dot"></span><span class="nm"></span></b><span class="mxb"><button data-mxo="people" aria-label="Người thân">${YKICON('people')}<i></i></button><button data-mxo="notifs" aria-label="Thông báo">${YKICON('bell')}<i></i></button><button data-mxo="msgs" aria-label="Tin nhắn">${YKICON('chat')}<i></i></button><button data-nendoi class="nen"></button><button data-mxo="me" class="mxme" aria-label="Tài khoản">🙂</button></span></div><iframe title="Zoyume" allow="camera; microphone; geolocation; autoplay; fullscreen" src="${YKSRC+esc(ykHash)}"></iframe></div>`;ykHash='';
+ o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Chơi game Nhanh và Đúng">${YKICON('game')}<span>Chơi game</span></button><button data-ykvong class="vg" hidden></button><b><span class="dot"></span><span class="nm"></span></b><span class="mxb"><button data-mxo="people" aria-label="Người thân">${YKICON('people')}<i></i></button><button data-mxo="notifs" aria-label="Thông báo">${YKICON('bell')}<i></i></button><button data-mxo="msgs" aria-label="Tin nhắn">${YKICON('chat')}<i></i></button><button data-nendoi class="nen"></button><button data-mxo="me" class="mxme" aria-label="Tài khoản">🙂</button></span></div><iframe title="Zoyume" allow="camera; microphone; geolocation; autoplay; fullscreen" src="${YKSRC+esc(ykHash)}"></iframe></div>`;ykHash='';
  document.body.appendChild(o);NEN.put();
  const f=frame=o.querySelector('iframe');
- setNm=()=>{const dt=o.querySelector('.dot');dt.classList.toggle('lg',atHome);dt.style.background=atHome?'':cur.c;o.querySelector('.nm').textContent=atHome?ten:cur.n};
+ setNm=()=>{const dt=o.querySelector('.dot');dt.classList.toggle('lg',atHome);dt.style.background=atHome?'':cur.c;o.querySelector('.nm').textContent=atHome?ten:cur.n;
+  /* Đang ở một vòng của Người thân: chỗ nút Chơi game hiện biểu tượng và tên vòng (người dùng chốt 31/12/2026). Bấm vào thì về màn Người thân để chọn vòng khác.
+     Nút data-ykclose chỉ ẩn, không gỡ: các màn bên trong vẫn gọi nó để sang game. */
+  let r='';try{r=f.contentDocument.documentElement.dataset.ring}catch(e){}
+  const v=YKVONG[r],bar=o.querySelector('.ykbar'),b=o.querySelector('[data-ykvong]');bar.classList.toggle('vong',!!v);b.hidden=!v;
+  if(v&&b.dataset.r!==r){b.dataset.r=r;b.innerHTML=YKICON(v[0])+`<span>${v[1]}</span>`}};
+ o.querySelector('[data-ykvong]').addEventListener('click',()=>ykGo('nguoithan'));
  o.addEventListener('click',e=>{const b=e.target.closest('[data-mxo]');if(!b)return;e.stopPropagation();try{f.contentWindow.MXH.open(b.dataset.mxo)}catch(x){}});
  mxBar(o,window.MXHCOUNTS);
  f.addEventListener('load',()=>{ready=true;css=null;
