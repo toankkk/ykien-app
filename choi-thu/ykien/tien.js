@@ -10,27 +10,27 @@
   var esc = Y.esc;
   var EN = {
     'Tài chính của bạn': 'Your money', 'Chi tiêu gia đình': 'Family spending', 'Của bạn': 'Yours', 'Gia đình': 'Family', 'Tài chính': 'Money',
-    'Chỉ mình bạn thấy': 'Only you can see this', 'Chỉ người trong nhóm nhà thấy': 'Only your family group can see this',
+    'Chỉ mình bạn thấy': 'Only you can see this', 'Chỉ người trong nhóm gia đình thấy': 'Only your family group can see this',
     'Tháng này còn tiêu được': 'Left to spend this month', 'Tháng này đã vượt': 'Over your limit this month', 'Đã chi {a} trong {b}.': 'Spent {a} of {b}.', 'Đã chi {a}, thu {b}.': 'Spent {a}, received {b}.',
     'Còn {n} ngày, khoảng {x} mỗi ngày.': '{n} days left, about {x} a day.', 'Hôm nay là ngày cuối tháng.': 'Today is the last day of the month.', 'Mức này là do bạn đặt, đổi lúc nào cũng được.': 'You set this limit and can change it any time.',
     'Đặt mức chi mỗi tháng': 'Set a monthly limit', 'Đổi mức chi': 'Change limit', 'Mức chi mỗi tháng': 'Monthly limit', 'Mỗi tháng bạn định tiêu khoảng bao nhiêu?': 'About how much do you plan to spend each month?',
     'Đặt một mức chi, app sẽ cho biết tháng này bạn còn tiêu được bao nhiêu.': 'Set a limit and the app shows how much you can still spend this month.', 'Tháng này đã chi': 'Spent this month', 'Đã chi trong {m}': 'Spent in {m}', 'Mức này dùng từ tháng này trở đi. Bỏ trống nếu không muốn đặt.': 'Used from this month on. Leave empty for no limit.',
-    'Ghi nhanh': 'Quick entry', 'Ví dụ: ăn trưa 45k': 'For example: lunch 12.50', 'Ghi lại': 'Save', 'Cả nhà vừa chi gì?': 'What did the family spend on?', 'Ví dụ: đi chợ 200k': 'For example: groceries 48',
+    'Ghi nhanh': 'Quick entry', 'Ví dụ: ăn trưa 45k': 'For example: lunch 12.50', 'Ghi lại': 'Save', 'Cả gia đình vừa chi gì?': 'What did the family spend on?', 'Ví dụ: đi chợ 200k': 'For example: groceries 48',
     'Viết thêm số tiền, ví dụ {x}.': 'Add an amount, for example {x}.', 'Chi': 'Spent', 'Thu': 'Received', 'Nhóm': 'Category', 'cộng {n} số': '{n} amounts added up', 'Ghi cả vào sổ của tôi': 'Also save in my own book',
     'Ăn uống': 'Food', 'Đi lại': 'Transport', 'Nhà cửa': 'Home & bills', 'Mua sắm': 'Shopping', 'Sức khỏe': 'Health', 'Học hành': 'Education', 'Con cái': 'Children', 'Vui chơi': 'Fun', 'Biếu tặng, hiếu hỉ': 'Gifts & occasions', 'Khác': 'Other', 'Lương': 'Salary', 'Bán hàng, làm thêm': 'Sales & side work', 'Thu khác': 'Other income',
     'Tháng trước': 'Previous month', 'Tháng sau': 'Next month', 'Chi vào việc gì': 'Where it went', 'Hôm nay': 'Today', 'Hôm qua': 'Yesterday',
     'Chưa ghi khoản nào trong tháng này.': 'Nothing recorded for this month.', 'Có {n} khoản bằng tiền khác, không cộng vào đây.': '{n} entries in another currency are not counted here.',
-    'Loại tiền': 'Currency', 'Đổi loại tiền không quy đổi các khoản đã ghi.': 'Changing currency does not convert past entries.', 'Đã chia sẻ với nhà': 'Shared with family',
-    'Đăng nhập để đổi máy vẫn còn.': 'Log in to keep it when you change devices.', 'Đăng nhập': 'Log in', 'Đăng nhập để sổ của bạn không mất khi đổi máy.': 'Log in so your book stays when you change devices.', 'Đăng nhập để cả nhà cùng ghi một sổ.': 'Log in so the whole family can share one book.',
+    'Loại tiền': 'Currency', 'Đổi loại tiền không quy đổi các khoản đã ghi.': 'Changing currency does not convert past entries.', 'Đã chia sẻ với gia đình': 'Shared with family',
+    'Đăng nhập để đổi máy vẫn còn.': 'Log in to keep it when you change devices.', 'Đăng nhập': 'Log in', 'Đăng nhập để sổ của bạn không mất khi đổi máy.': 'Log in so your book stays when you change devices.', 'Đăng nhập để cả gia đình cùng ghi một sổ.': 'Log in so the whole family can share one book.',
     'Đã lưu trong tài khoản của bạn, đổi máy vẫn còn.': 'Saved in your account. It stays when you change devices.', 'Đang chờ gửi lên máy chủ. App sẽ tự gửi lại.': 'Waiting to be sent to the server. The app will retry by itself.',
-    'Sửa khoản này': 'Edit entry', 'Số tiền': 'Amount', 'Ghi chú': 'Note', 'Ngày': 'Date', 'Lưu': 'Save changes', 'Xóa': 'Delete', 'Xóa khoản này?': 'Delete this entry?', 'Cho nhà cùng thấy khoản này': 'Let my family see this entry', 'Khoản này sẽ hiện trong Sổ chung của nhà.': 'It will appear in the family book.', 'Số tiền chưa đúng. Ví dụ: {x}.': 'That amount does not look right. For example: {x}.',
-    'Tháng này cả nhà đã chi': 'The family spent this month', 'Hóa đơn chung': 'Shared bills', 'Thêm hóa đơn': 'Add a bill', 'Chưa có hóa đơn nào. Thêm tiền điện, tiền nước, tiền nhà để cả nhà biết khoản nào đã trả.': 'No bills yet. Add electricity, water or rent so everyone knows what has been paid.',
-    'Sổ chung của nhà': 'Family book', 'Ngày chi': 'Date', 'Lý do chi': 'What for', 'Ai chi': 'Who', 'Năm trước': 'Previous year', 'Năm sau': 'Next year', 'Bảng chi năm {y}': 'Spending in {y}', 'Cả năm đã chi': 'Spent this year', '{n} khoản': 'Entries: {n}', 'Chưa ghi': 'Nothing yet', 'Viết thêm lý do chi để cả nhà cùng hiểu.': 'Add what it was for, so the family knows.', 'Đã trả': 'Paid', 'Ghi đã trả': 'Mark paid', 'Hôm nay đến hạn': 'Due today', 'Còn {n} ngày': 'Due in {n} days', 'Quá hạn {n} ngày': '{n} days late', '{x} đã trả ngày {d}': '{x} paid on {d}', 'Ngày {d} hằng tháng': 'Day {d} of every month', 'chưa trả của {m}': 'unpaid for {m}',
-    'App nhắc cả nhà trước hạn 1 ngày và đúng ngày đến hạn.': 'The app reminds the family one day before and on the due date.',
+    'Sửa khoản này': 'Edit entry', 'Số tiền': 'Amount', 'Ghi chú': 'Note', 'Ngày': 'Date', 'Lưu': 'Save changes', 'Xóa': 'Delete', 'Xóa khoản này?': 'Delete this entry?', 'Cho gia đình cùng thấy khoản này': 'Let my family see this entry', 'Khoản này sẽ hiện trong Sổ chung của gia đình.': 'It will appear in the family book.', 'Số tiền chưa đúng. Ví dụ: {x}.': 'That amount does not look right. For example: {x}.',
+    'Tháng này cả gia đình đã chi': 'The family spent this month', 'Hóa đơn chung': 'Shared bills', 'Thêm hóa đơn': 'Add a bill', 'Chưa có hóa đơn nào. Thêm tiền điện, tiền nước, tiền nhà để cả gia đình biết khoản nào đã trả.': 'No bills yet. Add electricity, water or rent so everyone knows what has been paid.',
+    'Sổ chung của gia đình': 'Family book', 'Ngày chi': 'Date', 'Lý do chi': 'What for', 'Ai chi': 'Who', 'Năm trước': 'Previous year', 'Năm sau': 'Next year', 'Bảng chi năm {y}': 'Spending in {y}', 'Cả năm đã chi': 'Spent this year', '{n} khoản': 'Entries: {n}', 'Chưa ghi': 'Nothing yet', 'Viết thêm lý do chi để cả gia đình cùng hiểu.': 'Add what it was for, so the family knows.', 'Đã trả': 'Paid', 'Ghi đã trả': 'Mark paid', 'Hôm nay đến hạn': 'Due today', 'Còn {n} ngày': 'Due in {n} days', 'Quá hạn {n} ngày': '{n} days late', '{x} đã trả ngày {d}': '{x} paid on {d}', 'Ngày {d} hằng tháng': 'Day {d} of every month', 'chưa trả của {m}': 'unpaid for {m}',
+    'App nhắc cả gia đình trước hạn 1 ngày và đúng ngày đến hạn.': 'The app reminds the family one day before and on the due date.',
     'Tên hóa đơn': 'Bill name', 'Ví dụ: Tiền điện': 'For example: Electricity', 'Số tiền (bỏ trống nếu mỗi tháng một khác)': 'Amount (leave empty if it changes each month)', 'Hạn trả ngày mấy trong tháng': 'Due on which day of the month', 'Tháng nào cũng có': 'Repeats every month', 'Sửa hóa đơn': 'Edit bill', 'Bạn điền tên hóa đơn nhé.': 'Please enter the bill name.', 'Xóa hóa đơn này? Các lần đã trả vẫn còn trong sổ.': 'Delete this bill? Past payments stay in the book.',
     'Ai trả?': 'Who paid?', '{x} (bạn)': '{x} (you)', 'Bỏ ghi đã trả': 'Undo payment', 'Hóa đơn': 'Bill', 'Khoản này do {x} ghi, chỉ người đó sửa được.': '{x} recorded this, and only they can edit it.',
-    'Sổ chung nằm trong nhóm Gia đình. Tạo nhóm, mời người nhà vào, rồi cả nhà cùng ghi.': 'The family book lives in your Family group. Create the group, invite your family, then record together.', 'Tạo nhóm Gia đình': 'Create a Family group', 'Đang nối với máy chủ…': 'Connecting to the server…', 'Chưa tải được sổ của nhà. App sẽ tự thử lại.': 'Could not load the family book yet. The app will retry by itself.', 'Mời người nhà': 'Invite family',
-    'Chưa lưu được vào sổ của nhà. Bạn thử lại nhé.': 'Could not save to the family book. Please try again.', 'Đã ghi.': 'Saved.', 'Đã xóa.': 'Deleted.', 'Ghi thu chi, xem tháng này còn tiêu được bao nhiêu': 'Track spending and see what is left this month', 'Sổ chung của nhà, hóa đơn chung': 'Family book and shared bills', 'Mở': 'Open'
+    'Sổ chung nằm trong nhóm Gia đình. Tạo nhóm, mời gia đình vào, rồi cả gia đình cùng ghi.': 'The family book lives in your Family group. Create the group, invite your family, then record together.', 'Tạo nhóm Gia đình': 'Create a Family group', 'Đang nối với máy chủ…': 'Connecting to the server…', 'Chưa tải được sổ của gia đình. App sẽ tự thử lại.': 'Could not load the family book yet. The app will retry by itself.', 'Mời gia đình': 'Invite family',
+    'Chưa lưu được vào sổ của gia đình. Bạn thử lại nhé.': 'Could not save to the family book. Please try again.', 'Đã ghi.': 'Saved.', 'Đã xóa.': 'Deleted.', 'Ghi thu chi, xem tháng này còn tiêu được bao nhiêu': 'Track spending and see what is left this month', 'Sổ chung của gia đình, hóa đơn chung': 'Family book and shared bills', 'Mở': 'Open'
   };
   function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
@@ -259,7 +259,7 @@
   function dShort(d) { return new Date(d + 'T00:00:00Z').toLocaleDateString(loc(), { day: 'numeric', month: 'numeric', timeZone: 'UTC' }); }
   function lock() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'; }
   function head(f) {
-    return '<h1>💰 ' + L(f ? 'Chi tiêu gia đình' : 'Tài chính của bạn') + '</h1><p class="tn-lock">' + lock() + L(f ? 'Chỉ người trong nhóm nhà thấy' : 'Chỉ mình bạn thấy') + '</p>';
+    return '<h1>💰 ' + L(f ? 'Chi tiêu gia đình' : 'Tài chính của bạn') + '</h1><p class="tn-lock">' + lock() + L(f ? 'Chỉ người trong nhóm gia đình thấy' : 'Chỉ mình bạn thấy') + '</p>';
   }
   /* Số chính của tháng */
   function left(r, m) {
@@ -298,7 +298,7 @@
     return sums(l, c) +
       (ds.length ? ds.map(function (d) {
         return '<h3 class="tn-d">' + esc(dName(d)) + '</h3>' + by[d].map(function (x) {
-          var z = cat(x.k, x.g), sub = [x.n && x.n !== L(z[2]) ? L(z[2]) : '', x.f ? L('Đã chia sẻ với nhà') : ''].filter(Boolean).join(' · ');
+          var z = cat(x.k, x.g), sub = [x.n && x.n !== L(z[2]) ? L(z[2]) : '', x.f ? L('Đã chia sẻ với gia đình') : ''].filter(Boolean).join(' · ');
           return '<button class="tn-r" data-tn-e="' + esc(x.id) + '" data-w="me"><i>' + z[1] + '</i><span>' + (x.n ? esc(x.n) : L(z[2])) + (sub ? '<small>' + sub + '</small>' : '') + '</span><b' + (x.k === 'i' ? ' class="in">+' : '>') + fmt(x.a, x.c) + '</b></button>';
         }).join(''); }).join('') : '<div class="mx-empty">' + L('Chưa ghi khoản nào trong tháng này.') + '</div>');
   }
@@ -335,7 +335,7 @@
   }
   function form(w) {
     var c = w === 'me' ? myCur() : famCur();
-    return '<form class="tn-f" data-tn-f="' + w + '"><label for="tnX">' + L(w === 'me' ? 'Ghi nhanh' : 'Cả nhà vừa chi gì?') + '</label><div><input id="tnX" maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="' + esc(c === 'VND' && Y.S.lang === 'vi' ? L(w === 'me' ? 'Ví dụ: ăn trưa 45k' : 'Ví dụ: đi chợ 200k') : EN[w === 'me' ? 'Ví dụ: ăn trưa 45k' : 'Ví dụ: đi chợ 200k']) + '" value="' + esc(text[w]) + '"><button class="mx-btn">' + L('Ghi lại') + '</button></div><div id="tnP" aria-live="polite">' + preview(w) + '</div></form>';
+    return '<form class="tn-f" data-tn-f="' + w + '"><label for="tnX">' + L(w === 'me' ? 'Ghi nhanh' : 'Cả gia đình vừa chi gì?') + '</label><div><input id="tnX" maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="' + esc(c === 'VND' && Y.S.lang === 'vi' ? L(w === 'me' ? 'Ví dụ: ăn trưa 45k' : 'Ví dụ: đi chợ 200k') : EN[w === 'me' ? 'Ví dụ: ăn trưa 45k' : 'Ví dụ: đi chợ 200k']) + '" value="' + esc(text[w]) + '"><button class="mx-btn">' + L('Ghi lại') + '</button></div><div id="tnP" aria-live="polite">' + preview(w) + '</div></form>';
   }
   function draft(w) { var p = parse(text[w], w === 'me' ? myCur() : famCur()); if (w === 'nha' && p.k === 'i') { p.k = 'o'; p.g = guess('o', p.n); } if (ov.k && w === 'me' && ov.k !== p.k) { p.k = ov.k; p.g = guess(p.k, p.n); } if (ov.g) p.g = cat(p.k, ov.g)[0]; if (ov.d) p.d = ov.d; return p; }
   function gSel(k, g, attr) { return '<select ' + attr + ' aria-label="' + esc(L('Nhóm')) + '">' + cats(k).map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === g ? ' selected' : '') + '>' + x[1] + ' ' + L(x[2]) + '</option>'; }).join('') + '</select>'; }
@@ -344,31 +344,31 @@
     if (!text[w].trim()) return '';
     var p = draft(w); if (!p.a) return '<p class="mx-mut">' + L('Viết thêm số tiền, ví dụ {x}.', { x: eg(p.c) }) + '</p>';
     var nha = w === 'nha';
-    return '<div class="tn-p"><b>' + fmt(p.a, p.c) + '</b>' + (p.many > 1 ? '<small>' + L('cộng {n} số', { n: p.many }) + '</small>' : '') + (nha ? '<small>' + (p.n ? L('Lý do chi') + ': <strong>' + esc(p.n) + '</strong>' : L('Viết thêm lý do chi để cả nhà cùng hiểu.')) + '</small>' : '') + '</div><div class="tn-p">' + (w === 'me' ? seg(p.k) : '') + gSel(p.k, p.g, 'data-tn-g') + '<label class="tn-dd"><span>' + L(nha ? 'Ngày chi' : 'Ngày') + '</span><input type="date" data-tn-d required max="' + K.fDay() + '" value="' + p.d + '"></label></div>' +
+    return '<div class="tn-p"><b>' + fmt(p.a, p.c) + '</b>' + (p.many > 1 ? '<small>' + L('cộng {n} số', { n: p.many }) + '</small>' : '') + (nha ? '<small>' + (p.n ? L('Lý do chi') + ': <strong>' + esc(p.n) + '</strong>' : L('Viết thêm lý do chi để cả gia đình cùng hiểu.')) + '</small>' : '') + '</div><div class="tn-p">' + (w === 'me' ? seg(p.k) : '') + gSel(p.k, p.g, 'data-tn-g') + '<label class="tn-dd"><span>' + L(nha ? 'Ngày chi' : 'Ngày') + '</span><input type="date" data-tn-d required max="' + K.fDay() + '" value="' + p.d + '"></label></div>' +
       (w === 'nha' ? '<label class="tn-ck"><input type="checkbox" data-tn-ca' + (both ? ' checked' : '') + '> ' + L('Ghi cả vào sổ của tôi') + '</label>' : '');
   }
   function bills() {
     var t = K.fDay(), l = dueList();
-    return '<div class="tn-bh"><h2>🧾 ' + L('Hóa đơn chung') + '</h2><button class="mx-lnk" data-tn="hd">＋ ' + L('Thêm hóa đơn') + '</button></div>' + (l.length ? X.pushNote(L('App nhắc cả nhà trước hạn 1 ngày và đúng ngày đến hạn.')) : '') + (l.length ? l.map(function (z) {
+    return '<div class="tn-bh"><h2>🧾 ' + L('Hóa đơn chung') + '</h2><button class="mx-lnk" data-tn="hd">＋ ' + L('Thêm hóa đơn') + '</button></div>' + (l.length ? X.pushNote(L('App nhắc cả gia đình trước hạn 1 ngày và đúng ngày đến hạn.')) : '') + (l.length ? l.map(function (z) {
       var n = between(t, z.due), late = !z.pay && n < 0;
       var s = z.pay ? '✓ ' + L('{x} đã trả ngày {d}', { x: esc(z.pay.w || '?'), d: dShort(z.pay.d) }) : n === 0 ? L('Hôm nay đến hạn') : n > 0 ? L('Còn {n} ngày', { n: n }) : L('Quá hạn {n} ngày', { n: -n });
       if (z.h.r && z.m !== t.slice(0, 7)) s = L('chưa trả của {m}', { m: esc(moName(z.m)) }) + ' · ' + s;
       return '<div class="tn-b' + (z.pay ? ' ok' : late ? ' late' : '') + '"><button class="tn-bn" data-tn-h="' + esc(z.h._id) + '"><b>' + esc(z.h.n) + '</b><span>' + (z.pay ? fmt(z.pay.a, z.pay.c) : z.h.a ? fmt(z.h.a, z.h.c) : '') + '</span><small>' + s + '</small></button><button class="mx-btn sm' + (z.pay ? ' ghost' : '') + '" data-tn-t="' + esc(z.h._id + '_' + z.m) + '">' + L(z.pay ? 'Đã trả' : 'Ghi đã trả') + '</button></div>';
-    }).join('') : '<p class="mx-mut">' + L('Chưa có hóa đơn nào. Thêm tiền điện, tiền nước, tiền nhà để cả nhà biết khoản nào đã trả.') + '</p>');
+    }).join('') : '<p class="mx-mut">' + L('Chưa có hóa đơn nào. Thêm tiền điện, tiền nước, tiền nhà để cả gia đình biết khoản nào đã trả.') + '</p>');
   }
   function famHero() {
     var l = famRows(K.fDay().slice(0, 7)), f = (window.YKFAM && YKFAM.fams()[K.FM().fid]) || {};
-    return '<small>' + L('Tháng này cả nhà đã chi') + '</small><b>' + fmt(total(l, 'o', famCur()), famCur()) + '</b>' + (f.err ? '<p>' + L('Chưa tải được sổ của nhà. App sẽ tự thử lại.') + '</p>' : '');
+    return '<small>' + L('Tháng này cả gia đình đã chi') + '</small><b>' + fmt(total(l, 'o', famCur()), famCur()) + '</b>' + (f.err ? '<p>' + L('Chưa tải được sổ của gia đình. App sẽ tự thử lại.') + '</p>' : '');
   }
-  function famList() { return '<h2>📒 ' + L('Sổ chung của nhà') + '</h2>' + yearTable(); }
+  function famList() { return '<h2>📒 ' + L('Sổ chung của gia đình') + '</h2>' + yearTable(); }
 
   Y.V.tien = function () {
     return head() + '<section class="tn-hero" id="tnHero">' + hero() + '</section>' + form('me') + '<section id="tnList">' + list() + '</section><section id="tnFoot">' + foot() + '</section>';
   };
   Y.V.tiennha = function () {
     var F = K.FM(), h = head(1);
-    if (!A.token()) return h + '<div class="tn-hero"><p>' + L('Sổ chung nằm trong nhóm Gia đình. Tạo nhóm, mời người nhà vào, rồi cả nhà cùng ghi.') + '</p><button class="mx-btn" data-tn="login">' + L('Đăng nhập') + '</button></div>';
-    if (!F.fid) return h + '<div class="tn-hero"><p>' + L('Sổ chung nằm trong nhóm Gia đình. Tạo nhóm, mời người nhà vào, rồi cả nhà cùng ghi.') + '</p><button class="mx-btn" data-go="famstart">' + L('Tạo nhóm Gia đình') + '</button></div>';
+    if (!A.token()) return h + '<div class="tn-hero"><p>' + L('Sổ chung nằm trong nhóm Gia đình. Tạo nhóm, mời gia đình vào, rồi cả gia đình cùng ghi.') + '</p><button class="mx-btn" data-tn="login">' + L('Đăng nhập') + '</button></div>';
+    if (!F.fid) return h + '<div class="tn-hero"><p>' + L('Sổ chung nằm trong nhóm Gia đình. Tạo nhóm, mời gia đình vào, rồi cả gia đình cùng ghi.') + '</p><button class="mx-btn" data-go="famstart">' + L('Tạo nhóm Gia đình') + '</button></div>';
     if (!watch()) return h + '<div class="mx-empty">' + L('Đang nối với máy chủ…') + '</div>';
     return h + '<section class="tn-hero" id="tnHero">' + famHero() + '</section>' + form('nha') + '<section id="tnBill">' + bills() + '</section><section id="tnList">' + famList() + '</section><section id="tnFoot">' + curBox(famCur()) + '</section>';
   };
@@ -386,7 +386,7 @@
     var x = left(read(who()), K.fDay().slice(0, 7)), any = x.base || x.l.length;
     return '<button class="tn-in" id="tnSelf" data-go="tien"><i>💰</i><span><b>' + L('Tài chính của bạn') + '</b><small>' + (any ? L(x.base ? x.rest < 0 ? 'Tháng này đã vượt' : 'Tháng này còn tiêu được' : 'Tháng này đã chi') + ' <strong>' + fmt(Math.abs(x.base ? x.rest : x.out), x.c) + '</strong>' : L('Ghi thu chi, xem tháng này còn tiêu được bao nhiêu')) + '</small></span><em aria-hidden="true">›</em></button>';
   }
-  function famCard() { return '<button class="tn-in" data-go="tiennha"><i>💰</i><span><b>' + L('Chi tiêu gia đình') + '</b><small>' + L('Sổ chung của nhà, hóa đơn chung') + '</small></span><em aria-hidden="true">›</em></button>'; }
+  function famCard() { return '<button class="tn-in" data-go="tiennha"><i>💰</i><span><b>' + L('Chi tiêu gia đình') + '</b><small>' + L('Sổ chung của gia đình, hóa đơn chung') + '</small></span><em aria-hidden="true">›</em></button>'; }
   (function () {
     var s = Y.V.self, c = Y.V.famc, p = Y.V.famp;
     Y.V.self = function () { var h = s(); return h.indexOf('<section class="sfbox">') < 0 ? h : h.replace('<section class="sfbox">', function (m) { return selfCard() + m; }); };
@@ -404,7 +404,7 @@
     ed = { t: 'e', id: id, w: w, c: x.c, k: w === 'me' ? x.k : 'o', f: x.f || '' };
     var bill = /^xh_/.test(id);
     X.sheet('<form class="mx-form" data-tn-s>' + (w === 'me' ? seg(ed.k) : '') + fld(L('Số tiền') + ' (' + ed.c + ')', amt(x.a, x.c, 1)) + fld(L(w === 'me' ? 'Ghi chú' : 'Lý do chi'), '<input name="n" maxlength="120" autocomplete="off" value="' + esc(x.n || '') + '">') + fld(L('Nhóm'), gSel(ed.k, cat(ed.k, x.g)[0], 'name="g"')) + fld(L('Ngày'), '<input name="d" type="date" required max="' + K.fDay() + '" value="' + x.d + '">') +
-      (w === 'me' && !bill && (F || x.f) ? '<label class="tn-ck"' + (ed.k === 'i' ? ' hidden' : '') + '><input type="checkbox" name="f"' + (x.f ? ' checked' : '') + '><span>' + L('Cho nhà cùng thấy khoản này') + '<small>' + L('Khoản này sẽ hiện trong Sổ chung của nhà.') + '</small></span></label>' : '') + done() + '</form><button class="mx-lnk danger" data-tn="del">' + L('Xóa') + '</button>', { title: L('Sửa khoản này'), id: 'tiensua' });
+      (w === 'me' && !bill && (F || x.f) ? '<label class="tn-ck"' + (ed.k === 'i' ? ' hidden' : '') + '><input type="checkbox" name="f"' + (x.f ? ' checked' : '') + '><span>' + L('Cho gia đình cùng thấy khoản này') + '<small>' + L('Khoản này sẽ hiện trong Sổ chung của gia đình.') + '</small></span></label>' : '') + done() + '</form><button class="mx-lnk danger" data-tn="del">' + L('Xóa') + '</button>', { title: L('Sửa khoản này'), id: 'tiensua' });
   }
   function openLimit() {
     var c = myCur(), a = limit(read(who()), K.fDay().slice(0, 7), c); ed = { t: 'l', c: c };
@@ -432,14 +432,14 @@
     if (ed.t === 'l') put('b' + K.fDay().slice(0, 7), { a: a, c: ed.c });
     else if (ed.t === 'e') {
       var x = { k: ed.k, a: a, c: ed.c, g: v('g'), n: v('n'), d: v('d') }, s = { a: a, c: x.c, g: x.g, n: x.n, d: x.d, w: myName(), at: at };
-      if (ed.w !== 'me') { if (!F) bad(L('Chưa lưu được vào sổ của nhà. Bạn thử lại nhé.')); await fset(F, 'tcs/' + ed.id, s); if (get(ed.id)) put(ed.id, Object.assign({ f: F.fid }, x)); return; }
+      if (ed.w !== 'me') { if (!F) bad(L('Chưa lưu được vào sổ của gia đình. Bạn thử lại nhé.')); await fset(F, 'tcs/' + ed.id, s); if (get(ed.id)) put(ed.id, Object.assign({ f: F.fid }, x)); return; }
       var bill = /^xh_/.test(ed.id), want = bill ? false : ed.k === 'o' && (f.elements.f ? v('f') : false);
-      if (want) { if (!F) bad(L('Chưa lưu được vào sổ của nhà. Bạn thử lại nhé.')); await fset(F, 'tcs/' + ed.id, s); await setFamCur(F, x.c); x.f = F.fid; if (ed.f && ed.f !== F.fid) await fdel(ed.f, 'tcs/' + ed.id); }
+      if (want) { if (!F) bad(L('Chưa lưu được vào sổ của gia đình. Bạn thử lại nhé.')); await fset(F, 'tcs/' + ed.id, s); await setFamCur(F, x.c); x.f = F.fid; if (ed.f && ed.f !== F.fid) await fdel(ed.f, 'tcs/' + ed.id); }
       else if (ed.f && !bill) await fdel(ed.f, 'tcs/' + ed.id);
       else if (bill && ed.f) x.f = ed.f;
       put(ed.id, x);
     } else {
-      if (!F) bad(L('Chưa lưu được vào sổ của nhà. Bạn thử lại nhé.'));
+      if (!F) bad(L('Chưa lưu được vào sổ của gia đình. Bạn thử lại nhé.'));
       if (ed.t === 'h') {
         if (!v('n')) bad(L('Bạn điền tên hóa đơn nhé.'));
         var g = guess('o', v('n')); await fset(F, 'tch/' + (ed.id || 'h' + newId()), { n: v('n'), a: a, c: ed.c, day: +v('day'), r: v('r') ? 1 : 0, m: ed.m || K.fDay().slice(0, 7), g: g === 'khac' ? 'nha' : g, at: at });
@@ -458,7 +458,7 @@
     } else if (t === 'hdel') await fdel(F.fid, 'tch/' + ed.id);
     else { await fdel(F.fid, 'tct/' + ed.id); if (get('xh_' + ed.id)) put('xh_' + ed.id, null); }
   }
-  function why(e) { return e.mine || e.net || e.status ? e.message : L('Chưa lưu được vào sổ của nhà. Bạn thử lại nhé.'); }
+  function why(e) { return e.mine || e.net || e.status ? e.message : L('Chưa lưu được vào sổ của gia đình. Bạn thử lại nhé.'); }
 
   document.addEventListener('input', function (e) {
     if (e.target.id === 'tnX') { var w = e.target.form.dataset.tnF; text[w] = e.target.value; if (!e.target.value.trim()) ov = {}; $('#tnP').innerHTML = preview(w); }
@@ -512,7 +512,7 @@
     else if (d.tn === 'ypre' || d.tn === 'ynxt') { yr = String(+year() + (d.tn === 'ypre' ? -1 : 1)); famMo = yr === K.fDay().slice(0, 4) ? null : ''; paint(); var v = $('[data-tn=' + d.tn + ']'); if (v) v.focus({ preventScroll: true }); }
     else if (d.tn === 'lim') openLimit();
     else if (d.tn === 'hd') openBill('');
-    else if (d.tn === 'login') X.needLogin(L(Y.view === 'tiennha' ? 'Đăng nhập để cả nhà cùng ghi một sổ.' : 'Đăng nhập để sổ của bạn không mất khi đổi máy.'));
+    else if (d.tn === 'login') X.needLogin(L(Y.view === 'tiennha' ? 'Đăng nhập để cả gia đình cùng ghi một sổ.' : 'Đăng nhập để sổ của bạn không mất khi đổi máy.'));
     else if (/^[ht]?del$/.test(d.tn)) {
       if (!confirm(L(d.tn === 'hdel' ? 'Xóa hóa đơn này? Các lần đã trả vẫn còn trong sổ.' : 'Xóa khoản này?')) || b.disabled) return;
       b.disabled = true; try { await remove(d.tn); X.close(); paint(); Y.toast(L('Đã xóa.')); } catch (x) { b.disabled = false; Y.toast(why(x)); }

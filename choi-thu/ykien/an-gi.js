@@ -14,12 +14,12 @@
     'Vị trí chỉ dùng trên máy này để tìm nơi gần nhất, không gửi đi.': 'Your location is only used on this device to find the nearest place.', 
     'Đang xem thời tiết…': 'Checking the weather…', 'có mưa': 'rain', 'ước theo mùa': 'seasonal estimate', 'Dự báo: MET Norway': 'Forecast: MET Norway',
     'Trời lạnh, hợp món nóng, kho, hầm': 'Cold: hot, braised and stewed dishes', 'Trời mát, món nào cũng hợp': 'Mild: anything goes', 'Trời nóng, hợp món mát, canh chua, luộc': 'Hot: light, sour and boiled dishes', 'Mưa thì thêm món nước, món cay ấm': 'Rainy: soups and warming dishes',
-    '🗳️ Hỏi cả nhà {n} món này': '🗳️ Ask the family about these {n}', '🗳️ Hỏi cả nhóm {n} món này': '🗳️ Ask the group about these {n}', '🔄 Món khác': '🔄 Other ideas', 'Bấm vào món để bỏ ra hoặc chọn lại.': 'Tap a dish to leave it out or put it back.',
-    'Đã bỏ qua món có thứ người nhà đang kiêng.': 'Dishes someone must avoid are left out.', '＋ Thêm món này': '＋ Add', '＋ Vào thực đơn': '＋ Add to menu', 'Đã đưa vào thực đơn': 'Added to the menu', 'Thêm món từ gợi ý': 'Add from ideas',
+    '🗳️ Hỏi cả gia đình {n} món này': '🗳️ Ask the family about these {n}', '🗳️ Hỏi cả nhóm {n} món này': '🗳️ Ask the group about these {n}', '🔄 Món khác': '🔄 Other ideas', 'Bấm vào món để bỏ ra hoặc chọn lại.': 'Tap a dish to leave it out or put it back.',
+    'Đã bỏ qua món có thứ người trong gia đình đang kiêng.': 'Dishes someone must avoid are left out.', '＋ Thêm món này': '＋ Add', '＋ Vào thực đơn': '＋ Add to menu', 'Đã đưa vào thực đơn': 'Added to the menu', 'Thêm món từ gợi ý': 'Add from ideas',
     'Bạn giữ lại ít nhất một món nhé': 'Keep at least one dish', 'Đã gửi, mọi người sẽ thấy ngay': 'Sent, everyone can see it now', 'Thêm món khác': 'Another dish', 'Thêm': 'Add', 'Chốt': 'Pick', 'Chọn': 'Vote', '✓ Đã chọn': '✓ Voted', 'Chưa ai chọn': 'No votes yet',
     '✅ Đã chốt: {x}': '✅ Decided: {x}', '{x} chốt': 'Decided by {x}', 'Chọn lại': 'Choose again', '🧺 Tôi đi chợ': '🧺 I’ll shop', '🧺 {x} đi chợ': '🧺 {x} is shopping', '🧺 Bạn đi chợ · Thôi': '🧺 You are shopping · Cancel', 'Cần mua: {x}': 'To buy: {x}', '＋ Vào danh sách đi chợ': '＋ Add to shopping list', 'Đã thêm vào danh sách đi chợ': 'Added to the shopping list', 'Danh sách đi chợ đã có đủ rồi': 'Already on the shopping list',
     '⚠️ {w} kiêng {i}': '⚠️ {w} avoids {i}', '💬 Bàn nhau ở đây': '💬 Talk it over here', 'Nhắn cho cả nhóm…': 'Message the group…', 'Gửi': 'Send', 'Mở khung chat đầy đủ': 'Open full chat', 'Chưa có tin nào. Bạn mở lời trước nhé.': 'No messages yet. Say something first.',
-    'Đăng nhập để cả nhà cùng chọn món và chat ở đây.': 'Log in so the family can vote and chat here.', 'Đăng nhập để cả nhóm cùng chọn món và chat ở đây.': 'Log in so the group can vote and chat here.', 'Tạo tài khoản / Đăng nhập': 'Sign up / Log in', 'Hỏi nhóm nào': 'Which group', '{n} người': '{n} people',
+    'Đăng nhập để cả gia đình cùng chọn món và chat ở đây.': 'Log in so the family can vote and chat here.', 'Đăng nhập để cả nhóm cùng chọn món và chat ở đây.': 'Log in so the group can vote and chat here.', 'Tạo tài khoản / Đăng nhập': 'Sign up / Log in', 'Hỏi nhóm nào': 'Which group', '{n} người': '{n} people',
     'Chưa có ai để hỏi. Bạn mời người thân vào vòng này trước nhé.': 'Nobody to ask yet. Invite people to this circle first.', '🔗 Mời người thân': '🔗 Invite people', 'Đang tải…': 'Loading…', 'Có lỗi, bạn thử lại nhé': 'Something went wrong, please try again',
     'Cả nhóm cùng chọn món, không cần hỏi từng người.': 'Decide together without asking everyone.', '🎡 Quay ngẫu nhiên': '🎡 Spin for it', '⚡ Hỏi nhanh bằng link': '⚡ Quick poll by link', 'Tin nhắn thoại': 'Voice message', 'Ảnh': 'Photo',
     'Chọn quán': 'Pick a place', 'Rủ nhau đi ăn ở đâu?': 'Where shall we eat?', 'Đóng': 'Close', 'Tên quán hoặc món': 'Place or dish', 'Gợi ý món, bấm để thêm:': 'Ideas, tap to add:', 'Bỏ {x}': 'Remove {x}', 'Hỏi cả nhóm': 'Ask the group', 'Thêm vào bình chọn': 'Add to the vote', '＋ Thêm quán khác': '＋ Another place', 'Bạn thêm ít nhất một quán hoặc món nhé': 'Add at least one place or dish', 'Đã thêm vào bình chọn': 'Added to the vote'
@@ -191,8 +191,8 @@
         (log ? '<button class="mx-btn sm ghost" data-ag="sadd" data-i="' + i + '">' + L('＋ Thêm món này') + '</button>' : home() ? '<button class="mx-btn sm ghost" data-ag="menu" data-i="' + i + '">' + L('＋ Vào thực đơn') + '</button>' : '')) + '</div>';
     });
     var av = home() && C.mealAvoids();
-    return h + (log && !pl ? '<p class="mut ag-tip">' + L('Bấm vào món để bỏ ra hoặc chọn lại.') + (av ? ' ' + L('Đã bỏ qua món có thứ người nhà đang kiêng.') : '') + '</p>' : '') +
-      '<div class="ag-row">' + (log && !pl ? '<button class="mx-btn" data-ag="ask"' + (on ? '' : ' disabled') + '>' + L(home() ? '🗳️ Hỏi cả nhà {n} món này' : '🗳️ Hỏi cả nhóm {n} món này', { n: on }) + '</button>' : '') + '<button class="mx-btn ghost" data-ag="more">' + L('🔄 Món khác') + '</button></div>';
+    return h + (log && !pl ? '<p class="mut ag-tip">' + L('Bấm vào món để bỏ ra hoặc chọn lại.') + (av ? ' ' + L('Đã bỏ qua món có thứ người trong gia đình đang kiêng.') : '') + '</p>' : '') +
+      '<div class="ag-row">' + (log && !pl ? '<button class="mx-btn" data-ag="ask"' + (on ? '' : ' disabled') + '>' + L(home() ? '🗳️ Hỏi cả gia đình {n} món này' : '🗳️ Hỏi cả nhóm {n} món này', { n: on }) + '</button>' : '') + '<button class="mx-btn ghost" data-ag="more">' + L('🔄 Món khác') + '</button></div>';
   }
   function shortOf(m) { return m.kind === 'voice' ? '🎤 ' + L('Tin nhắn thoại') : X.shortOf(m) || (m.image ? '📷 ' + L('Ảnh') : ''); }
   function chatHtml() {
@@ -219,7 +219,7 @@
     put($('.ag-g', b), log && gs.length > 1 ? '<label class="ag-gl">' + L('Hỏi nhóm nào') + ' <select id="agGr">' + (g ? '' : '<option value=""></option>') + gs.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === g ? ' selected' : '') + '>' + esc(x.name) + ' (' + L('{n} người', { n: x.members }) + ')</option>'; }).join('') + '</select></label>' : '');
     var add = $('.ag-add', b); add.hidden = !pl || !!pl.meal.fin; $('#agNew', b).placeholder = L('Thêm món khác'); $('[data-ag=add]', add).textContent = L('Thêm');
     var ph = '';
-    if (!log) ph = '<div class="ag-login"><p>' + L(home() ? 'Đăng nhập để cả nhà cùng chọn món và chat ở đây.' : 'Đăng nhập để cả nhóm cùng chọn món và chat ở đây.') + '</p><button class="mx-btn sm" data-mx="login">' + L('Tạo tài khoản / Đăng nhập') + '</button></div>';
+    if (!log) ph = '<div class="ag-login"><p>' + L(home() ? 'Đăng nhập để cả gia đình cùng chọn món và chat ở đây.' : 'Đăng nhập để cả nhóm cùng chọn món và chat ở đây.') + '</p><button class="mx-btn sm" data-mx="login">' + L('Tạo tài khoản / Đăng nhập') + '</button></div>';
     else if (st.alone) ph = '<div class="ag-login"><p>' + L('Chưa có ai để hỏi. Bạn mời người thân vào vòng này trước nhé.') + '</p><button class="mx-btn sm" data-mx="people">' + L('🔗 Mời người thân') + '</button></div>';
     else if (!st.data) ph = '<p class="mut">' + (st.err ? esc(st.err) : L('Đang tải…')) + '</p>';
     if (pl) ph = pollHtml(pl, home());
