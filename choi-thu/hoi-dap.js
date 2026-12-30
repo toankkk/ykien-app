@@ -346,7 +346,9 @@
   async function moTao() {
     var my = gen; busy();
     try { luat = await api('GET', '/start'); } catch (e) { if (my === gen && u) { if (!A.token()) { after = 'tao'; login(); } else oops(e); } return; }
-    if (my !== gen || !u) return; if (!luat.left) return createHoi();
+    if (my !== gen || !u) return;
+    if (luat.full) { screen('truoc', '<div class="nh-card"><h2 class="hd-q">' + esc(L('Hôm nay bạn đã tạo khảo sát rồi', 'You already created a survey today')) + '</h2><p>' + esc(L('Mỗi ngày bạn tạo được một khảo sát, để khảo sát nào cũng được mọi người trả lời kỹ. Ngày mai bạn tạo tiếp nhé.', 'You can create one survey a day, so every survey gets careful answers. Come back tomorrow.')) + '</p><div class="nh-row" style="margin-top:14px"><button class="nh-btn g big" data-nh="cuatoi">' + esc(L('Xem khảo sát của tôi', 'See my surveys')) + '</button></div></div>', L('Tạo khảo sát mới', 'New survey')); return; }
+    if (!luat.left) return createHoi();
     var c = luat.first - luat.left;
     screen('truoc', '<div class="nh-card"><h2 class="hd-q">' + esc(L('Trả lời thêm {n} khảo sát rồi tạo nhé', 'Answer {n} more surveys first', { n: luat.left })) + '</h2><div class="hd-tien" role="progressbar" aria-valuemin="0" aria-valuemax="' + luat.first + '" aria-valuenow="' + c + '"><i style="width:' + c / luat.first * 100 + '%"></i></div><p>' + esc(L('Bạn đã trả lời {c} trong {f}. Mỗi lần tạo khảo sát, bạn trả lời {f} khảo sát của người khác để ai cũng có người trả lời.', 'You have answered {c} of {f}. Each time you create a survey, you answer {f} from other people, so everyone gets answers.', { c: c, f: luat.first })) + '</p><div class="nh-row" style="margin-top:14px"><button class="nh-btn g big" data-nh="next">' + esc(L('Trả lời khảo sát', 'Answer surveys')) + '</button></div></div>', L('Tạo khảo sát mới', 'New survey'));
   }
@@ -406,7 +408,7 @@
     gia();
   }
   function need() { return { area: form.area || undefined, ages: form.ages, jobs: form.jobs }; }
-  function gia() { var x = u.$('#hd-gia'); if (x && rules) x.innerHTML = esc(L('Sau này có thêm cách trả bằng Hạt Vàng, dự kiến {n} Hạt Vàng cho mỗi người trả lời. Càng nhiều yêu cầu thì càng cao. Hiện chưa mở.', 'Later you can also pay with Gold Seeds, about {n} per answer. More requirements cost more. This is not open yet.', { n: '#' })).replace('#', '<b>' + num(K.price(rules.price, need(), K.len(form.qs.length), form.qs.filter(function (x) { return x.t === 'text'; }).length)) + '</b>'); }
+  function gia() { var x = u.$('#hd-gia'); if (x && rules) x.innerHTML = esc(L('Sau này trả bằng Hạt Vàng thì hỏi được nhiều người hơn và được gia hạn thêm giờ. Dự kiến {n} Hạt Vàng cho mỗi người trả lời, càng nhiều yêu cầu thì càng cao. Hiện chưa mở.', 'Later, paying with Gold Seeds will let you ask more people and extend the time. About {n} per answer, and more requirements cost more. This is not open yet.', { n: '#' })).replace('#', '<b>' + num(K.price(rules.price, need(), K.len(form.qs.length), form.qs.filter(function (x) { return x.t === 'text'; }).length)) + '</b>'); }
   function multi(l, v, all) { var i = l.indexOf(v); if (i < 0) l.push(v); else l.splice(i, 1); l.sort(function (a, b) { return all.indexOf(a) - all.indexOf(b); }); }
   function press(b, on) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
   function sum() {
@@ -480,6 +482,7 @@
     else if (a === 'doithoi') u.ask(L('Thôi đổi nghề? Ngày mai bạn mới gửi lời nhờ khác được.', 'Cancel the change? You can send another request tomorrow.'), L('Thôi đổi', 'Cancel it'), function () { fact('job-stop', {}, L('Đã thôi đổi nghề.', 'Change cancelled.')); }, L('Chờ tiếp', 'Keep waiting'));
     else if (a === 'dung' || a === 'khong') fact('vouch', { id: v, yes: a === 'dung' }, L('Cảm ơn bạn đã trả lời.', 'Thank you for answering.'));
     else if (a === 'wipe') u.ask(L('Xóa khu vực, năm sinh và nghề nghiệp đã xác nhận? Sau 180 ngày bạn mới xác nhận lại được, và nghề thì cần người quen xác nhận.', 'Delete your confirmed area, year of birth and job? You can confirm them again only after 180 days, and your job will need people you know to confirm it.'), L('Xóa', 'Delete'), function () { fact('wipe'); }, L('Giữ lại', 'Keep them'));
+    else if (a === 'cuatoi') { tab = 'mine'; list(); }
     else if (a === 'songuoi') { form.slots = +v; u.el.querySelectorAll('[data-nh=songuoi]').forEach(function (x) { press(x, x === b); }); tra(); }
     else if (a === 'cat') { form.cat = v; u.el.querySelectorAll('[data-nh=cat]').forEach(function (x) { press(x, x === b); }); }
     else if (a === 'age') { multi(form.ages, +v, K.AGES); press(b, form.ages.indexOf(+v) >= 0); gia(); }
