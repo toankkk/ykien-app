@@ -187,6 +187,11 @@ jobs:
     timeout-minutes: 25
     permissions:
       contents: read
+    # Trình giả lập đồ họa trên máy không có card hay tự sập khi WebView gọi Vulkan, nên tắt Vulkan.
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 36]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
@@ -199,7 +204,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 36
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           profile: pixel_6
@@ -208,9 +213,10 @@ jobs:
           ram-size: 4096M
           heap-size: 512M
           disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim
           script: bash cong-cu/thu-may-ao.sh ra/nhanh-va-dung-2026.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: may-ao
+          name: may-ao-${{ matrix.api }}
           path: anh-may-ao/
