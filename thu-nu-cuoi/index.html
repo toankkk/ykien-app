@@ -1,0 +1,86 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Chụp nụ cười, bản thử</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0f1230;color:#fff;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;border:0;cursor:pointer;color:inherit}button:focus-visible{outline:3px solid #ffd451;outline-offset:2px}[hidden]{display:none!important}
+#may{position:fixed;inset:0;height:100dvh}video,#ve{position:absolute;inset:0;width:100%;height:100%}video{object-fit:cover;background:#0f1230}#ve{pointer-events:none}.guong{transform:scaleX(-1)}
+#tren{position:absolute;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));text-align:center;pointer-events:none}
+#noi{display:inline-block;background:rgba(15,18,48,.78);border-radius:20px;padding:9px 18px;font-weight:700;font-size:17px;max-width:100%}#noi small{display:block;font-weight:400;font-size:14px;color:#d5d9f2}
+#duoi{position:absolute;left:0;right:0;bottom:0;padding:44px 16px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(15,18,48,.88));display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;gap:14px}
+#chup{width:84px;height:84px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.35)}#chup.du{background:#45db8c}#chup:disabled{opacity:.45}
+.phu{background:rgba(255,255,255,.17);border-radius:16px;padding:10px 12px;min-height:48px;font-size:14px;line-height:1.25}.phu[aria-pressed=true]{background:#5b3df5}
+#dem{position:absolute;inset:0;display:grid;place-items:center;font-size:130px;font-weight:800;text-shadow:0 4px 24px #0009;pointer-events:none}
+.trang{position:fixed;inset:0;overflow:auto;background:#fff;color:#14142b;padding:calc(20px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}.trang>div{max-width:440px;margin:auto}
+h1{font-size:24px;line-height:1.25;margin:0 0 10px}p{margin:0 0 12px}.nho{font-size:14px;color:#555b70}.to{display:block;width:100%;min-height:52px;border-radius:16px;background:#5b3df5;color:#fff;font-weight:700;padding:12px;margin-top:10px}.vien{background:#eeecfd;color:#4326d8}
+#anh{width:100%;border-radius:18px;display:block;margin:0 0 14px}.so{background:#e5f8ee;border-radius:18px;padding:14px 16px;margin-bottom:12px}.so b{font-size:22px;display:block}.la{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px}.la i{height:9px;border-radius:5px;background:#c3e6d2}.la i.x{background:#0ea45f}
+</style></head><body>
+<div id="may" hidden><video id="v" playsinline muted autoplay></video><canvas id="ve"></canvas><div id="tren"><span id="noi" role="status">Đang mở máy ảnh</span></div><div id="dem" hidden></div>
+<div id="duoi"><button class="phu" id="tu" aria-pressed="false">Tự chụp khi cùng cười</button><button id="chup" aria-label="Chụp ảnh" disabled></button><button class="phu" id="doi">Đổi máy ảnh trước, sau</button></div></div>
+<div class="trang" id="dau"><div><h1>Trao nhau nụ cười thì thế giới tốt đẹp hơn</h1><p>Chụp một mình, cùng bạn bè, cả lớp, hoặc nhờ người khác cầm máy chụp giúp. Cười mím hay cười hở răng đều tính.</p><p class="nho">Đây là bản thử. Ảnh ở lại trong máy bạn, không gửi đi đâu. Máy chỉ đếm khuôn mặt và nụ cười, không nhận ra ai là ai. Lần đầu tải khoảng 8 MB.</p><button class="to" id="mo">Mở máy ảnh</button><p id="loi" role="alert" style="margin-top:14px"></p></div></div>
+<div class="trang" id="kq" hidden><div><img id="anh" alt="Ảnh vừa chụp"><div class="so"><b id="k1"></b><span id="k2"></span><div class="la" id="la" aria-hidden="true"></div><p class="nho" id="k3" style="margin:8px 0 0"></p></div>
+<button class="to vien" id="them" hidden></button><button class="to" id="gui">Gửi ảnh cho mọi người</button><button class="to vien" id="lai">Chụp tiếp</button><p class="nho" style="margin-top:14px" id="tb"></p></div></div>
+<script type="module">
+import * as N from './nhan-nu-cuoi.mjs';
+const $=i=>document.getElementById(i),v=$('v'),ve=$('ve'),G=ve.getContext('2d');
+let may,luong,mat='user',chay=0,ds=[],luot=0,tu=false,duTu=0,ban=false,kq=null,blob=null;
+const nghi=ms=>new Promise(r=>setTimeout(r,ms));
+async function camera(){
+  if(luong)luong.getTracks().forEach(t=>t.stop());
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Object.assign(new Error(),{name:'KhongCo'});
+  luong=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:mat,width:{ideal:1920},height:{ideal:1080}}});
+  v.srcObject=luong;const that=luong.getVideoTracks()[0].getSettings().facingMode;v.classList.toggle('guong',(that||mat)==='user');await v.play();ds=[];
+}
+function loi(e){
+  const n=e&&e.name;console.error(e);chay++;if(luong)luong.getTracks().forEach(t=>t.stop());$('may').hidden=true;$('dau').hidden=false;$('mo').disabled=false;$('mo').textContent='Thử lại';
+  $('loi').textContent=n==='NotAllowedError'?'Máy ảnh đang bị chặn. Bạn vào cài đặt của trình duyệt, cho phép trang này dùng Máy ảnh rồi thử lại.':n==='NotFoundError'?'Máy này không có máy ảnh.':n==='KhongCo'?'Trình duyệt này không mở được máy ảnh. Bạn mở link bằng Safari hoặc Chrome.':'Chưa mở được: '+(e&&e.message||'lỗi lạ')+'. Bạn chụp màn hình câu này gửi lại giúp mình.';
+}
+$('mo').onclick=async()=>{$('mo').disabled=true;$('mo').textContent='Đang mở';$('loi').textContent='';
+  try{await camera();$('dau').hidden=true;$('may').hidden=false;if(!may){$('noi').innerHTML='Đang tải máy nhận nụ cười<small>Chỉ lần đầu mới lâu</small>';may=await N.mo(new URL('may/',location.href).href)}$('chup').disabled=false;vong(++chay)}catch(e){loi(e)}};
+async function vong(id){
+  while(id===chay){
+    if(!ban&&v.videoWidth&&!document.hidden){
+      const w=v.videoWidth,h=v.videoHeight,t=performance.now(),o=[[0,0,w,h],...N.cacO(w,h,2),...(ds.length>2||ds.some(f=>f.w<w*.13)?N.cacO(w,h,3):[])],vung=o[luot++%o.length];
+      try{const m=N.soi(may,v,vung,640).map(f=>({...f,t}));
+        for(const f of m){const cx=f.x+f.w/2,cy=f.y+f.h/2,e=ds.find(q=>Math.hypot(cx-q.x-q.w/2,cy-q.y-q.h/2)<Math.min(q.w,f.w)*.7);if(e)Object.assign(e,f,{s:e.s*.4+f.s*.6});else ds.push(f)}
+        ds=ds.filter(f=>t-f.t<(ds.length>2?3200:1100));
+      }catch(e){console.error(e)}
+      ve0(w,h);
+    }
+    await nghi(60);
+  }
+}
+function ve0(w,h){
+  const W=ve.clientWidth,H=ve.clientHeight,d=Math.min(2,devicePixelRatio||1);if(ve.width!==Math.round(W*d)){ve.width=Math.round(W*d)}if(ve.height!==Math.round(H*d))ve.height=Math.round(H*d);
+  G.setTransform(d,0,0,d,0,0);G.clearRect(0,0,W,H);const k=Math.max(W/w,H/h),ox=(W-w*k)/2,oy=(H-h*k)/2,gu=v.classList.contains('guong');let c=0;
+  for(const f of ds){const cu=f.s>=N.CUOI;if(cu)c++;let x=ox+(f.x+f.w/2)*k;if(gu)x=W-x;const y=oy+(f.y+f.h/2)*k;G.lineWidth=4;G.strokeStyle=cu?'#45db8c':'#ffffffb0';G.setLineDash(cu?[]:[7,7]);G.beginPath();G.ellipse(x,y,f.w*k*.68,f.h*k*.66,0,0,7);G.stroke()}
+  const n=ds.length,du=n&&c===n;$('chup').classList.toggle('du',!!du);
+  $('noi').innerHTML=!n?'Đưa khuôn mặt vào khung hình':du?(n===1?'Nụ cười đẹp lắm':'Thấy '+n+' người đang cười')+(tu?'<small>Giữ nụ cười nhé</small>':''):c+'/'+n+' người đang cười<small>Cười lên một chút nào</small>';
+  if(tu&&du){if(!duTu)duTu=performance.now();else if(performance.now()-duTu>900){duTu=0;chup(true)}}else duTu=0;
+}
+$('tu').onclick=()=>{tu=!tu;duTu=0;$('tu').setAttribute('aria-pressed',tu)};
+$('doi').onclick=async()=>{mat=mat==='user'?'environment':'user';try{await camera()}catch(e){loi(e)}};
+$('chup').onclick=()=>chup();
+async function chup(ngay){
+  if(ban||!may)return;ban=true;$('chup').disabled=true;
+  if(!ngay)for(const s of [3,2,1]){$('dem').hidden=false;$('dem').textContent=s;await nghi(700)}
+  $('dem').hidden=true;$('noi').textContent='Đang đếm nụ cười';
+  const c=document.createElement('canvas'),k=Math.min(1,1920/Math.max(v.videoWidth,v.videoHeight));c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);await nghi(30);
+  let R=[];try{R=await N.demAnh(may,c,c.width,c.height,n=>{$('noi').textContent='Đang đếm: '+n+' khuôn mặt'})}catch(e){console.error(e)}
+  blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));
+  kq={mat:R.length,cuoi:R.filter(f=>f.cuoi).length};chay++;luong.getTracks().forEach(t=>t.stop());
+  if($('anh').src)URL.revokeObjectURL($('anh').src);$('anh').src=URL.createObjectURL(blob);hien();$('may').hidden=true;$('kq').hidden=false;$('kq').scrollTop=0;$('tb').textContent='';ban=false;
+}
+function hien(){
+  const {mat:m,cuoi:c}=kq,d=N.diem(c),l=Math.floor(d/10);
+  $('k1').textContent=c?(c===1?'1 người đang cười':c+' người cùng cười'):m?'Chưa thấy nụ cười':'Chưa thấy khuôn mặt nào';
+  $('k2').textContent=c?'Ảnh này được '+d+' nụ cười cho cây'+(c>1?': 1 của bạn và '+(d-1)+' của mọi người.':'.'):m?'Cười mím thôi cũng được, bạn thử lại nhé.':'Bạn đứng gần hơn hoặc ra chỗ sáng hơn rồi thử lại.';
+  $('la').innerHTML=Array.from({length:10},(_,i)=>'<i class="'+(i<(l?10:d%10)?'x':'')+'"></i>').join('');$('la').hidden=!c;
+  $('k3').textContent=c?(l?'Cây thêm '+l+' lá xanh.':'Đủ 10 nụ cười thì cây thêm một lá xanh.'):'';
+  $('them').hidden=c>=m;$('them').textContent='Máy đếm thiếu? Tính thêm '+(m-c)+' người đang cười';$('gui').hidden=!blob;
+}
+$('them').onclick=()=>{kq.cuoi=kq.mat;hien()};
+$('gui').onclick=async()=>{const f=new File([blob],'nu-cuoi.jpg',{type:'image/jpeg'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'Trao nhau nụ cười thì thế giới tốt đẹp hơn. Zoyume'});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=$('anh').src;a.download='nu-cuoi.jpg';a.click();$('tb').textContent='Đã lưu ảnh về máy.'};
+$('lai').onclick=async()=>{$('kq').hidden=true;$('may').hidden=false;$('chup').disabled=false;try{await camera();vong(++chay)}catch(e){$('kq').hidden=true;loi(e)}};
+</script></body></html>
