@@ -76,6 +76,9 @@ jobs:
           sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' AndroidManifest.xml
           # Trang đăng nhập Google gọi app mở lại bằng com.zoyume.app://dang-nhap
           sed -i "s#</activity>#    <intent-filter>\n                <action android:name=\"android.intent.action.VIEW\" />\n                <category android:name=\"android.intent.category.DEFAULT\" />\n                <category android:name=\"android.intent.category.BROWSABLE\" />\n                <data android:scheme=\"$APP_ID\" android:host=\"dang-nhap\" />\n            </intent-filter>\n        </activity>#" AndroidManifest.xml
+          # App vẽ chữ bằng WebView nên không cần bộ emoji của Google. Để lại thì mỗi lần Dịch vụ Google Play tự cập nhật, Android đóng luôn cả app.
+          sed -i 's#<manifest #<manifest xmlns:tools="http://schemas.android.com/tools" #' AndroidManifest.xml
+          sed -i 's#</application>#    <provider android:name="androidx.startup.InitializationProvider" android:authorities="${applicationId}.androidx-startup" android:exported="false" tools:node="merge">\n            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" tools:node="remove" />\n        </provider>\n    </application>#' AndroidManifest.xml
           # Máy không có camera, GPS vẫn cài được
           sed -i 's#</manifest>#    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n    <uses-feature android:name="android.hardware.location" android:required="false" />\n    <uses-feature android:name="android.hardware.location.gps" android:required="false" />\n</manifest>#' AndroidManifest.xml
           cat AndroidManifest.xml
