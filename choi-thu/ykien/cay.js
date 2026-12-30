@@ -112,7 +112,7 @@
     if (last && Y.view !== 'cay') last = null;
     if (!HOME[Y.view]) { if (row && row.isConnected) row.remove(); return null; }
     if (!row) { row = document.createElement('div'); row.id = 'cyr'; tile = document.createElement('section'); tile.id = 'cyt'; row.append(tile); }
-    var band = m.querySelector('.rband') || m.querySelector('.rsw');
+    var band = m.querySelector('.rband');
     if (band ? band.nextElementSibling !== row : m.firstElementChild !== row) { if (band) band.after(row); else m.prepend(row); }
     if (tile.hidden !== inv) tile.hidden = inv;
     var one = inv || !outer(); if (row.classList.contains('one') !== one) row.classList.toggle('one', one);
