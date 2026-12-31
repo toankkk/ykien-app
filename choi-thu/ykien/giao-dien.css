@@ -129,12 +129,11 @@ html:not([lang=vi]):not([lang=en]) #nav>button{white-space:normal;min-width:0;ov
 .nt-t{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
 .nt-t button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:86px;padding:8px 6px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;line-height:1.2;text-align:center;overflow-wrap:break-word;cursor:pointer}
 :is(.nt-t button,.nt-h):hover{background:color-mix(in srgb,var(--rc) 12%,var(--bg))}.nt-h{border-radius:12px}
-.nt-g b{font-size:18px}.nt-g p{margin:2px 0 8px;color:var(--mut);font-size:14.5px}.nt-g .btn{margin:0;width:100%}
 @media (min-width:700px) and (min-height:501px){
 html.ykwide .nt-web{display:grid;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px}html.ykwide .rgcards:has(.nt-web)>.rgcard:not(.wide){display:none}
 }
 @media (min-width:1240px) and (min-height:501px){
-html.ykwide:not(.tvm) main.nt-co{position:relative;padding-right:344px!important;min-height:860px;box-sizing:border-box}
+html.ykwide:not(.tvm) main.nt-co{position:relative;padding-right:344px!important;min-height:1370px;box-sizing:border-box}
 html.ykwide:not(.tvm) .nt-side{display:grid;gap:12px;position:absolute;top:16px;right:28px;width:288px}
 .nt-side .nt-h{font-size:17px;margin-bottom:4px}.nt-side .nt-t{grid-template-columns:1fr 1fr}.nt-side .nt-t button{min-height:72px;font-size:13px}
 }
