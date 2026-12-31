@@ -1632,7 +1632,9 @@ function mxOpen(...a){if(fullEl){try{fullEl.querySelector('iframe').contentWindo
 function shareResult(){const ttl=($('r-ttl').textContent||'').trim(),m=$('r-me'),pt=(m&&m.querySelector('.pt')||{}).textContent||'',sc=(m&&m.querySelector('.sc')||{}).textContent||'0',duel=G&&G.mode==='VANG';
  const t1=ttl.toLowerCase().replace(/^bạn /,'mình ').replace(/^phòng kết thúc$/,'');closePops();
  mxOpen('compose',{kind:'game',circle:'family',text:NGU.tr(`🎮 Mình vừa chơi Nhanh và Đúng${t1?': '+t1:''}${pt?', '+pt:''}${duel?'':NGU.tr(`, được ${sc} điểm`)}. Cả gia đình vào đố vui cùng mình nhé!`)})}
-$('s3').textContent='📣 Khoe lên bảng tin';$('s3').onclick=shareResult;document.querySelector('[data-zoyume]').onclick=()=>full('home');window.socialStart=socialStart;window.mxOpen=mxOpen;
+$('s3').textContent='📣 Khoe lên bảng tin';$('s3').onclick=shareResult;document.querySelector('[data-zoyume]').onclick=()=>full('home');window.socialStart=socialStart;
+/* Chơi xong game mở từ khung game trên web (NHOM.fromWeb): về đúng màn đang xem lúc bấm */
+window.nvdVe=(v,a)=>{full('home');if(v!=='home')setTimeout(()=>{try{frame.contentWindow.go(v,a)}catch(e){}},30)};window.mxOpen=mxOpen;
 /* Bấm thông báo đẩy khi app đang mở (sw.js gửi sang) */
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.mxhGo)mxOpen('push',String(e.data.mxhGo))});
 addEventListener('popstate',()=>{if(fullEl)fullClose()});

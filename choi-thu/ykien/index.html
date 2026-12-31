@@ -7858,8 +7858,8 @@ V.thegioi=()=>`<h1>🌏 ${t('rg_g')}</h1><section class="tgent"><h2>✨ ${t('cn_
  <div class="motiles">${gpTile('data-go="dream" data-arg="g"','🌏','cn_dream','#e5edf7')}${gpTile('data-ht="c:world"','💌','cn_fut','#fde8d7')}</div>`;
 /* Web màn rộng (người dùng chốt 31/12/2026): điện thoại thì gọn, web thì bày nhiều tiện ích cho khỏi trống.
    Màn Người thân: mỗi vòng một khung có đủ tiện ích. Trong từng vòng: cột phải có tiện ích hay dùng của ba vòng kia và ô chơi game. */
-Object.assign(I18N.vi,{nt_sn:'Người cùng suy nghĩ',nt_poll:'Mọi người nghĩ gì?',nt_game:'Nhanh và Đúng',nt_game_s:'Đố vui nhanh cùng bạn bè, người thân.',nt_play:'Chơi game',nt_side:'Tiện ích ở các vòng khác'});
-Object.assign(I18N.en,{nt_sn:'Like minds',nt_poll:'What do people think?',nt_game:'Fast & Right',nt_game_s:'Quick quizzes with friends and family.',nt_play:'Play',nt_side:'Tools in other circles'});
+Object.assign(I18N.vi,{nt_sn:'Người cùng suy nghĩ',nt_poll:'Mọi người nghĩ gì?',nt_side:'Tiện ích ở các vòng khác'});
+Object.assign(I18N.en,{nt_sn:'Like minds',nt_poll:'What do people think?',nt_side:'Tools in other circles'});
 const ntTools=k=>{const own={f:'rt_fhome',c:'',b:'rt_bw',g:'rg_g'}[k],all=RTF[k].filter(x=>x[2]!==own&&!RT_HIDE.includes(x[2])&&!(/^data-go="dream"/.test(x[0])&&!drHas(k))),core=RT_CORE[k],at=x=>{const i=core.indexOf(x[2]);return i<0?99:i};
  if(k==='g')all.push(['data-sn="people"','💭','nt_sn'],['data-sn="poll"','📋','nt_poll']);
  return all.sort((a,b)=>at(a)-at(b))};
@@ -7867,7 +7867,7 @@ const ntBox=(k,n)=>`<section class="nt-b" style="--rc:${RG[k].c}"><button class=
 const ntWeb=()=>`<div class="nt-web">${['f','c','b','g'].map(k=>ntBox(k)).join('')}</div>`;
 const NT_HOME={famstart:'f',famc:'f',clanstart:'c',banbe:'b',thegioi:'g'};
 {const _r=render;render=function(){_r();const m=$('#main'),k=NT_HOME[view],on=!!k&&!!m&&document.documentElement.classList.contains('ykwide');if(!m)return;m.classList.toggle('nt-co',on);
- if(on)m.insertAdjacentHTML('beforeend',`<aside class="nt-side" aria-label="${esc(t('nt_side'))}">${['f','c','b','g'].filter(x=>x!==k).map(x=>ntBox(x,4)).join('')}<section class="nt-b nt-g"><b>${t('nt_game')}</b><p>${t('nt_game_s')}</p><button class="btn" data-dt-game>${t('nt_play')}</button></section></aside>`)}}
+ if(on)m.insertAdjacentHTML('beforeend',`<aside class="nt-side" aria-label="${esc(t('nt_side'))}">${['f','c','b','g'].filter(x=>x!==k).map(x=>ntBox(x,4)).join('')}${window.KHUNGGAME?KHUNGGAME.html():''}</aside>`)}}
 /* Màu nền Sáng, Tối, Cầu vồng (nen.js). Cùng ô ngôn ngữ, chỉ nằm ở màn Tài khoản (người dùng yêu cầu 29/12/2026) */
 const nenBox=()=>{const g=NEN.get();return `<div class="nenc n3"><b>${t('nen_t')}</b><span role="group" aria-label="${t('nen_t')}">${[['sang','☀️'],['toi','🌙'],['vong','🌈']].map(([k,i])=>`<button data-nen="${k}" class="${g===k?'on':''}" aria-pressed="${g===k}">${i} ${t('nen_'+k)}</button>`).join('')}</span></div>${lgBox()}`};
 /* Ngôn ngữ (ngon-ngu.js): chọn là đổi cả app */
@@ -8097,6 +8097,6 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="nhiem-vu.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
 <script src="mon-an.js"></script><script src="noi-o.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="../khao-sat.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
 <link rel="stylesheet" href="giao-dien.css"><script src="hom-nay.js"></script><link rel="stylesheet" href="tien.css"><script src="tien.js"></script><link rel="stylesheet" href="quy.css"><script src="quy.js"></script><script src="tin-tuc.js"></script><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
-<link rel="stylesheet" href="nha-dau-nha.css"><script src="vuon-ve.js"></script><script src="vuon.js"></script><script src="cay-ve.js"></script><script src="nha-dau-nha.js"></script><script src="uoc-mo.js"></script><script src="cay.js"></script><script src="cay-toi-ve.js"></script><script src="cay-toi.js"></script><script src="trai-dat.js"></script><script src="luu.js"></script><script src="nut-trong.js"></script>
+<link rel="stylesheet" href="nha-dau-nha.css"><script src="vuon-ve.js"></script><script src="vuon.js"></script><script src="cay-ve.js"></script><script src="nha-dau-nha.js"></script><script src="uoc-mo.js"></script><script src="cay.js"></script><script src="cay-toi-ve.js"></script><script src="cay-toi.js"></script><script src="trai-dat.js"></script><script src="luu.js"></script><link rel="stylesheet" href="khung-game.css"><script src="khung-game.js"></script><script src="nut-trong.js"></script>
 </body>
 </html>
