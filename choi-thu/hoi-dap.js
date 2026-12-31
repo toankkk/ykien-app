@@ -355,16 +355,25 @@
     var v = luat.vang, g = vang(), hd = function (t) { return '<div class="hd-l">' + esc(t) + '</div>'; }, top = function (l) { return num(l[l.length - 1]); };
     u.$('#hd-tt').innerHTML = (v ? '<h3>' + esc(L('Bạn trả bằng gì?', 'How do you want to pay?')) + '</h3><div class="nh-row">' + (bacOk() ? chip('coin', 'bac', esc(L('Hạt Bạc', 'Silver Seeds')), !g) : '') + (v.full ? '' : chip('coin', 'vang', esc(L('Hạt Vàng', 'Gold Seeds')), g)) + '</div><p class="nh-mut" style="margin-top:8px">' +
       esc(g ? L('Hỏi được tới {n} người, mở tới {d} ngày, gia hạn được tới {m} ngày. Không cần trả lời khảo sát khác trước.', 'Ask up to {n} people, open for up to {d} days, and extend up to {m} days. No need to answer other surveys first.', { n: top(v.slots), d: top(v.days), m: v.max }) : L('Hạt Bạc là Hạt bạn đang có trong ví. Tối đa {n} người, mở {h} giờ, mỗi ngày một khảo sát, không gia hạn.', 'Silver Seeds are the Seeds already in your wallet. Up to {n} people, open for {h} hours, one survey a day, no extension.', { n: top(luat.slots), h: luat.hours })) + '</p>' : '') +
-      hd(L('Bạn cần bao nhiêu người trả lời?', 'How many answers do you need?')) + '<div class="nh-row">' + (g ? v.slots : luat.slots).map(function (n) { return chip('songuoi', n, esc(L('{n} người', '{n} people', { n: num(n) })), form.slots === n); }).join('') + '</div>' + (g && v.vol && v.vol.length === 4 ? '<p class="nh-mut" style="margin-top:8px">' + esc(L('Hỏi càng nhiều càng rẻ: từ người thứ {a} giảm {x}%, từ người thứ {b} giảm {y}%, từ người thứ {c} giảm {z}%.', 'The more people, the cheaper: {x}% off from person {a}, {y}% off from person {b}, {z}% off from person {c}.', { a: num(v.vol[0][0] + 1), x: 100 - v.vol[1][1], b: num(v.vol[1][0] + 1), y: 100 - v.vol[2][1], c: num(v.vol[2][0] + 1), z: 100 - v.vol[3][1] })) + '</p>' : '') +
+      hd(L('Bạn cần bao nhiêu người trả lời?', 'How many answers do you need?')) + '<div class="nh-row">' + (g ? v.slots : luat.slots).map(function (n) { return chip('songuoi', n, esc(L('{n} người', '{n} people', { n: num(n) })), form.slots === n); }).join('') + '</div>' + '<div id="hd-bac"></div>' +
       (g ? hd(L('Mở trong bao lâu?', 'How long should it stay open?')) + '<div class="nh-row">' + v.days.map(function (n) { return chip('songay', n, esc(L('{n} ngày', '{n} days', { n: n })), form.days === n); }).join('') + '</div>' : '');
     gia();
   }
   function perOne() { return rules ? K.price(rules.price, need(), K.len(form.qs.length), form.qs.filter(function (x) { return x.t === 'text'; }).length) : 0; }
-  /* Hỏi càng nhiều càng rẻ, tính từng bậc như tiền điện. Cùng cách tính với volCost() ở máy chủ. */
-  function volCost(p, n) { var s = 0, from = 0; (luat.vang.vol || [[1e9, 100]]).forEach(function (v) { if (n > from) { s += p * (Math.min(n, v[0]) - from) * v[1]; from = v[0]; } }); return Math.ceil(s / 100); }
+  /* Hỏi càng nhiều càng rẻ, mỗi khoảng người tính riêng rồi cộng lại. Cùng cách tính với volCost() ở máy chủ. */
+  function volRows(p, n) { var from = 0; return (luat.vang.vol || [[1e9, 6]]).map(function (v) { var r = { a: from + 1, b: v[0], p: Math.round(p * Math.round(v[1] * 10) / 6), n: Math.max(0, Math.min(n, v[0]) - from) }; from = v[0]; return r; }); }
+  function volCost(p, n) { return Math.ceil(volRows(p, n).reduce(function (s, r) { return s + r.p * r.n; }, 0) / 10); }
+  function volTable(p, n) {
+    var x = u.$('#hd-bac'); if (!x) return; if (!vang() || !p || !luat.vang.vol) { x.innerHTML = ''; return; }
+    var d = function (t) { return (t / 10).toLocaleString(NGU.loc, { maximumFractionDigits: 1 }); };
+    x.innerHTML = '<div class="hd-l">' + esc(L('Hỏi càng nhiều, giá mỗi người càng rẻ', 'The more people, the cheaper each one')) + '</div><table class="hd-gb"><thead><tr><th scope="col">' + esc(L('Người thứ', 'Person')) + '</th><th scope="col">' + esc(L('Giá mỗi người', 'Price each')) + '</th><th scope="col">' + esc(L('Thành tiền', 'Subtotal')) + '</th></tr></thead><tbody>' +
+      volRows(p, n).map(function (r) { return '<tr' + (r.n ? ' class="on"' : '') + '><td>' + esc(L('{a} đến {b}', '{a} to {b}', { a: num(r.a), b: num(r.b) })) + '</td><td>' + d(r.p) + '</td><td>' + (r.n ? d(r.p * r.n) : '') + '</td></tr>'; }).join('') +
+      '</tbody><tfoot><tr><td colspan="2">' + esc(L('Tổng cho {n} người', 'Total for {n} people', { n: num(n) })) + '</td><td>' + num(volCost(p, n)) + '</td></tr></tfoot></table><p class="nh-mut">' + esc(L('Mỗi dòng tính riêng rồi cộng lại. Đơn vị là Hạt Vàng.', 'Each row is counted on its own, then added up. All prices are in Gold Seeds.')) + '</p>';
+  }
   /* Số Hạt giữ lại lúc đăng, đủ cho số người đã chọn */
   function tra() {
     var x = u.$('#hd-tra'); if (!x) return; var g = vang(), a = g ? perOne() : luat.pay, t = g ? volCost(a, form.slots) : a * form.slots, off = a ? Math.round((1 - t / (a * form.slots)) * 100) : 0, have = g ? luat.vang.have : luat.gold, it = have < t, p = { a: a, n: num(form.slots), t: num(t), g: num(have) }, bad = function (s) { return '<span class="hd-bad">' + esc(s) + '</span>'; }, w = u.$('#hd-thu');
+    volTable(a, form.slots);
     w.innerHTML = g && luat.vang.free ? '<div class="nh-row" style="margin-top:12px"><button type="button" class="nh-btn" data-nh="thuvang">' + esc(L('Nhận {n} Hạt Vàng dùng thử', 'Get {n} trial Gold Seeds', { n: num(luat.vang.free) })) + '</button></div>' : '';
     if (g && !a) { x.innerHTML = bad(L('Chưa tải được bảng giá. Bạn thoát ra rồi mở lại nhé.', 'The price list did not load. Please go back and open this again.')); u.$('#hd-post').disabled = true; return; }
     if (off) p.a = (t / form.slots).toLocaleString(NGU.loc, { maximumFractionDigits: 1 });
