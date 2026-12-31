@@ -407,7 +407,7 @@ img{display:block}
 #yk-full .ykbar .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 #yk-full .ykbar .dot.lg{width:26px;height:26px;border-radius:7px;background:url(app-icon/logo.svg) center/cover;vertical-align:-7px}
 #yk-full .ykbar button{min-height:44px;border-radius:22px;border:0;background:light-dark(#f2f3f7,#191a21);color:inherit;font:700 15px system-ui;cursor:pointer;padding:0 14px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-#yk-full .ykbar.vong>[data-ykclose],#yk-full .ykbar>button[hidden]{display:none}#yk-full .ykbar.vong>b{visibility:hidden}#yk-full .ykbar>button.vg{flex:0 1 auto;min-width:0}#yk-full .ykbar .mxb{flex:none}#yk-full .ykbar>.vg span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#yk-full.gon .ykbar{display:none}#yk-full .ykbar.vong>[data-ykclose],#yk-full .ykbar>button[hidden]{display:none}#yk-full .ykbar.vong>b{visibility:hidden}#yk-full .ykbar>button.vg{flex:0 1 auto;min-width:0}#yk-full .ykbar .mxb{flex:none}#yk-full .ykbar>.vg span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #yk-full .ykbar .yki{width:26px;height:26px;flex:none}
 #yk-full .mxb{display:flex;gap:6px}#yk-full .mxb button{position:relative;width:44px;padding:0;background:none}#yk-full .mxb button:hover{background:light-dark(#f2f3f7,#191a21)}
 #yk-full .mxb button i{position:absolute;top:-4px;right:-4px;background:#e8384f;color:#fff;border-radius:9px;font:800 11px/18px system-ui;min-width:18px;height:18px;padding:0 4px;font-style:normal}#yk-full .mxb button i:empty{display:none}
@@ -1573,6 +1573,7 @@ function make(){const o=host=document.createElement('div');o.id='yk-nho';
   /* Đang ở một vòng của Người thân: chỗ nút Chơi game hiện biểu tượng và tên vòng (người dùng chốt 31/12/2026). Bấm vào thì về màn Người thân để chọn vòng khác.
      Nút data-ykclose chỉ ẩn, không gỡ: các màn bên trong vẫn gọi nó để sang game. */
   let r='';try{r=f.contentDocument.documentElement.dataset.ring}catch(e){}
+  try{o.classList.toggle('gon',f.contentDocument.documentElement.dataset.gon==='1')}catch(e){}
   const v=YKVONG[r],bar=o.querySelector('.ykbar'),b=o.querySelector('[data-ykvong]');bar.classList.toggle('vong',!!v);b.hidden=!v;
   if(v&&b.dataset.r!==r){b.dataset.r=r;b.innerHTML=YKICON(v[0])+`<span>${v[1]}</span>`}};
  o.querySelector('[data-ykvong]').addEventListener('click',()=>ykGo('nguoithan'));
@@ -1580,7 +1581,7 @@ function make(){const o=host=document.createElement('div');o.id='yk-nho';
  mxBar(o,window.MXHCOUNTS);
  f.addEventListener('load',()=>{ready=true;css=null;
   try{const d=f.contentWindow.document;css=d.createElement('style');d.head.appendChild(css);
-   new MutationObserver(()=>{const r=d.documentElement.dataset.ring,rk=YKBACK[r];ten=YKTEN[r]||'';atHome=!!ten;if(rk&&rk!==cur.k){cur=RINGS.find(g=>g.k===rk)||cur;if(!fullEl)paint()}setNm()}).observe(d.documentElement,{attributes:true,attributeFilter:['data-ring']})}catch(e){css=css||{}}
+   new MutationObserver(()=>{const r=d.documentElement.dataset.ring,rk=YKBACK[r];ten=YKTEN[r]||'';atHome=!!ten;if(rk&&rk!==cur.k){cur=RINGS.find(g=>g.k===rk)||cur;if(!fullEl)paint()}setNm()}).observe(d.documentElement,{attributes:true,attributeFilter:['data-ring','data-gon']})}catch(e){css=css||{}}
   navGrab(f);const l=$('r-load');if(l)l.remove();
   if(fullEl)goTo(true);else{dress();ykNav(f,cur.k)}place()});
  o.addEventListener('click',e=>{if(fullEl&&(e.target.closest('[data-ykclose]')||e.target===o))history.state&&history.state.ykfull?history.back():fullClose()})}
@@ -1605,7 +1606,9 @@ function small(){if(!fullEl&&$('s-lobby').classList.contains('on'))open()}window
 function mxBar(o,c){if(!o)return;c=c||{};const set=(k,n)=>{const i=o.querySelector(`[data-mxo="${k}"] i`);if(i)i.textContent=n?(n>9?'9+':n):''};set('people',c.i);set('notifs',c.n);set('msgs',c.m);
  const b=o.querySelector('.mxme');if(b){const u=c.user||(window.MXHAPI&&MXHAPI.user());b.classList.toggle('mxlogin',!u);b.innerHTML=u?(u.avatar?`<img src="${esc((/^\/v1\//.test(u.avatar)&&window.MXHAPI?MXHAPI.base:'')+u.avatar)}" alt="">`:`<span style="background:#ff7a59">${esc((u.name||'?').slice(0,1).toUpperCase())}</span>`):'Đăng nhập';b.setAttribute('aria-label',u?'Hồ sơ của tôi':'Đăng nhập')}}
 addEventListener('hashchange',()=>{if(YKHASH.test(location.hash))location.reload()});
-addEventListener('mxh-counts',e=>{window.MXHCOUNTS=e.detail;mxBar(host,e.detail)});
+addEventListener('mxh-counts',e=>{window.MXHCOUNTS=e.detail;mxBar(host,e.detail);try{mxBar(frame.contentDocument.querySelector('.wico'),e.detail)}catch(x){}});
+/* Web rộng: hàng nút nằm trong màn Zoyume (.wico), khung ngoài chỉ điền số và ảnh đại diện */
+window.mxFill=el=>mxBar(el,window.MXHCOUNTS);
 /* Mở app là vào Zoyume (bảng tin người thân) trước; game là nút "Chơi game". Link có ?choi thì vào thẳng game. */
 function socialStart(){if(window.NHOM&&NHOM.active)return;
  if(YKHASH.test(location.hash)){ykHash=location.hash;try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}full('home');return}

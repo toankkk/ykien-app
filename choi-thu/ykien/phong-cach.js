@@ -122,7 +122,7 @@
   A.on(function () { if (my.uid && my.uid !== uid()) { my = { uid: uid(), s: {}, d: 0 }; try { localStorage.removeItem(K); } catch (e) {} } bio = uid() ? bio : ''; apply(); });
 
   /* ------------------------------------------------------------ cột trái trên web */
-  var TOOLS = [['data-fhome', 'family', 'Gia đình'], ['data-clhome', 'clan', 'Họ hàng'], ['data-go="tien"', 'money', 'Tài chính'], ['data-cn-mine', 'mine', 'Tin của tôi'], ['data-sn="people"', 'mind', 'Người cùng suy nghĩ'], ['data-go="angi" data-arg="b"', 'food', 'Trưa nay ăn gì?'], ['data-ht="c:self"', 'letter', 'Gửi tương lai'], ['data-go="hoi"', 'ask', 'Khảo sát'], ['data-cn-bulk', 'bulk', 'Dọn nhà cuối năm']].concat(window.TINTUC ? [['data-go="tintuc"', 'news', 'Tin tức']] : []);
+  var TOOLS = [['data-dt-game', 'game', 'Chơi game'], ['data-fhome', 'family', 'Gia đình'], ['data-clhome', 'clan', 'Họ hàng'], ['data-go="tien"', 'money', 'Tài chính'], ['data-cn-mine', 'mine', 'Tin của tôi'], ['data-sn="people"', 'mind', 'Người cùng suy nghĩ'], ['data-go="angi" data-arg="b"', 'food', 'Trưa nay ăn gì?'], ['data-ht="c:self"', 'letter', 'Gửi tương lai'], ['data-go="hoi"', 'ask', 'Khảo sát'], ['data-cn-bulk', 'bulk', 'Dọn nhà cuối năm']].concat(window.TINTUC ? [['data-go="tintuc"', 'news', 'Tin tức']] : []);
   function face(n) { var u = user(); return u ? X.av(u, n) : '<span class="pc-kh" style="width:' + n + 'px;height:' + n + 'px">' + YKICON('me') + '</span>'; }
   function label() { var u = user(); return u ? u.name : L('Khách'); }
   function edit() { return '<button class="pc-edit" data-pc-open>' + YKICON('palette') + '<span>' + L('Trang trí') + '</span></button>'; }

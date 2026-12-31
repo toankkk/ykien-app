@@ -8065,6 +8065,30 @@ const SHPU={'login':['PU-83','Tham gia Zoyume, đăng nhập','Join or log in'],
 Object.values(SHPU).forEach(x=>{POP[x[0]]=[x[1],x[2]]});
 /* Chỉ in số, vì tên bảng đã nằm trên tiêu đề; bấm vào thì chép cả số và tên */
 function shTag(id){id=String(id||'');const x=SHPU[id]||SHPU[id.split(':')[0]];if(!x||S.ids===false)return '';const n=x[S.lang==='vi'?1:2];return `<button class="sid" data-sid="${esc(x[0]+' · '+n)}" title="${esc(t('sid_tip'))}">${x[0]}</button>`}
+/* Đầu màn trên web (người dùng chốt 31/12/2026): góc trái là biểu tượng và tên tab đang mở (bấm là về màn chính của tab), góc phải là Quay lại, mã màn nằm cạnh đó.
+   Áp dụng cho mọi màn có nút Quay lại; điện thoại giữ như cũ. Khối này phải bọc render sau cùng. */
+/* Web rộng (từ 1080px, người dùng chốt 31/12/2026): không còn thanh trên cùng của khung ngoài. Các nút người thân, thông báo, tin nhắn, đổi nền, tài khoản
+   nằm cùng hàng với tên tab và Quay lại (.wico, khung ngoài điền số qua parent.mxFill); Chơi game nằm đầu mục Tiện ích ở cột trái (phong-cach.js). Màn nào cũng có hàng này. */
+const WEB=matchMedia('(min-width:1080px) and (min-height:501px)');
+const wFill=()=>{try{return window.parent!==window&&window.parent.mxFill||null}catch(e){return null}};
+const wIco=()=>`<span class="wico">${[['people','people',t('nv_people')],['notifs','bell',S.lang==='vi'?'Thông báo':NGU.x('Notifications')],['msgs','chat',S.lang==='vi'?'Tin nhắn':NGU.x('Messages')]].map(([k,i,n])=>`<button data-mxo="${k}" aria-label="${esc(n)}" title="${esc(n)}">${YKICON(i)}<i></i></button>`).join('')}<button data-nendoi></button><button data-mxo="me" class="mxme"></button></span>`;
+document.addEventListener('click',e=>{const b=e.target.closest('.wico [data-mxo]');if(b&&window.MXH){e.stopPropagation();MXH.open(b.dataset.mxo)}});
+WEB.addEventListener('change',()=>{const a=document.activeElement;if(!a||!a.matches('input,textarea,select'))render()});
+const WTAB={f:'family',c:'clan',b:'friends',g:'globe'};
+{const _r=render;render=function(){_r();const H=document.documentElement,m=$('#main');gon=!!m&&H.classList.contains('ykwide')&&!H.classList.contains('tvm')&&WEB.matches&&!!window.YKICON&&!!wFill();
+ H.dataset.gon=gon?'1':'';/* khung ngoài nghe thuộc tính này để ẩn thanh trên cùng */
+ if(!m||!H.classList.contains('ykwide')||H.classList.contains('tvm')||!matchMedia('(min-width:700px) and (min-height:501px)').matches)return;
+ let bk=m.querySelector(':scope>button.back,:scope>.fhtop>.back');
+ if(!bk&&['shop','shopres'].includes(view)){bk=document.createElement('button');bk.className='back';bk.setAttribute('data-goback','');bk.textContent=t('back')}/* hai màn này vốn thiếu nút */
+ if(!bk&&!gon)return;
+ const sid=m.querySelector(':scope>.sid,:scope>.fhtop>.sid'),r=ringOf(),k=WTAB[r]?r:navOf(),name=t(WTAB[k]?rgKey(k):NV[k][2]);
+ const d=document.createElement('div');d.className='wtop';d.innerHTML=`<button class="wtab" ${WTAB[k]?rgGo[k]:NV[k][0]}>${window.YKICON?YKICON(WTAB[k]||NVI[k],32):''}<b>${name}</b></button>`;
+ /* Màn mở từ Thêm hoặc Trang chủ (Tin tức, Tài khoản…): lấy luôn biểu tượng và tên của màn đó */
+ if(view==='home')d.innerHTML='<b class="wlogo"><img src="../app-icon/logo.svg" alt="">Zoyume</b>';
+ const own=(k==='m'||k==='h')&&view!=='home'&&m.querySelector(':scope>h1');if(own)d.replaceChildren(own);
+ if(sid)d.append(sid);if(bk)d.append(bk);if(gon){d.insertAdjacentHTML('beforeend',wIco());wFill()(d.querySelector('.wico'))}d.classList.toggle('gon',gon);m.querySelector(':scope>.fhtop')?.remove();m.prepend(d);if(gon)NEN.put();
+ /* Tên màn trùng tên tab thì không viết lại lần nữa */
+ const h=m.querySelector(':scope>h1');if(h&&h.textContent.replace(/^[^\p{L}\p{N}]+/u,'').trim()===name)h.hidden=true}}
 window.YK={SF:()=>SF(),sfD:()=>sfD(),shTag,isNew:ykNew,V,deedX,deedC,get S(){return S},CLS:()=>CLS(),clClean:o=>clClean(o),save:()=>save(),uid:()=>uid(),t,esc,toast,RG,go:(v,a)=>go(v,a),goBack:v=>{go.back=true;go(v)},render:()=>render(),get view(){return view},get arg(){return arg}};
 load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('hashchange',openHash);
 }
