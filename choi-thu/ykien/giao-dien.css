@@ -146,3 +146,17 @@ html.ykwide:not(.tvm) .nt-side{display:grid;gap:12px;position:absolute;top:16px;
 .wtop .back{flex:none;min-height:44px;padding:0 18px;border-radius:99px;background:var(--co2);white-space:nowrap;margin:0}.wtop .back:first-of-type,.wtop .wtab+.back{margin-left:auto}
 #main>h1[hidden]{display:none}
 .wtop>h1{margin:0;font-size:24px;min-width:0}
+/* Web rộng: nút người thân, thông báo, tin nhắn, đổi nền, tài khoản cùng hàng với Quay lại */
+.wico{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:none}
+.wico button{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:22px;background:none;padding:0;cursor:pointer;color:var(--ink);font:700 15px "Be Vietnam Pro",system-ui,sans-serif}.wico button:hover{background:var(--bg2)}.wico .yki{width:26px;height:26px}
+.wico i{position:absolute;top:-2px;right:-2px;background:#e8384f;color:#fff;border-radius:9px;font:800 11px/18px system-ui;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;font-style:normal}.wico i:empty{display:none}
+.wico .mxme :is(img,span){width:36px;height:36px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#1d1a2b}
+.wico button.mxlogin{width:auto;padding:0 14px;white-space:nowrap;background:light-dark(#5b3df5,#a797ff);color:light-dark(#fff,#160a4d)}
+.wtop.gon{margin-top:0}.wtop.gon>.wico{margin-left:auto}.wtop.gon>:is(.sid,.back)~.wico{margin-left:0}
+.wlogo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800}.wlogo img{width:36px;height:36px;border-radius:10px}
+.wtop.gon:has(.wlogo){max-width:976px;margin-left:auto;margin-right:auto}
+@media (max-width:1239px){.wtop.gon .sid{max-width:150px;min-width:62px}.wtop.gon :is(.wtab,h1){font-size:20px}}
+@media (min-width:1240px) and (min-height:501px){
+html.ykwide:not(.tvm) main.nt-co>.wtop.gon{margin-right:-316px}main.nt-co>.wtop.gon>.wico{width:288px;margin-left:16px!important}
+html.ykwide:not(.tvm) main.nt-co:has(>.wtop.gon)>.nt-side{top:76px}
+}
