@@ -100,7 +100,7 @@
     var g = document.getElementById('stage'), r = document.getElementById('rot'); if (g) g.style.display = ''; if (r) r.style.display = '';
     dispatchEvent(new Event('resize'));
     N.active = false;
-    if (ret) { var then = ret; ret = false; setTimeout(function () { if (!el && window.nvdNha) window.nvdNha(then); }, 60); }
+    if (ret) { var then = ret; ret = false; setTimeout(function () { if (el) return; if (then.ve !== undefined) window.nvdVe(then.ve, then.arg); else if (window.nvdNha) window.nvdNha(then); }, 60); }
   }
   function setUrl(c) {
     try { var q = new URLSearchParams(location.search); ['nhom', 'tro', 'dau', 'ten'].forEach(function (k) { q.delete(k); }); if (c) { q.set('nhom', c); q.set('choi', '1'); if (st) q.set('tro', st.game); } history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '')); } catch (e) {}
@@ -234,6 +234,14 @@
     var x = document.querySelector('#yk-full [data-ykclose]'); if (x) x.click();
     if (fid) H.fid = fid; if (name && !H.n) H.n = name.slice(0, 28); saveH();
     setTimeout(function () { intro(k); ret = !!x && (then || true); }, 350);
+  }
+  /* Mở từ khung game ở cột phải trên web (ykien/khung-game.js). k: mã game; 'nd' là bảng chọn kiểu chơi Nhanh và Đúng; 'sanh' là sảnh game.
+     view, arg: màn Zoyume đang xem, đóng game thì về lại đó */
+  function fromWeb(k, view, arg) {
+    var x = document.querySelector('#yk-full [data-ykclose]'); if (!x) return; x.click();
+    if (G[k]) return void setTimeout(function () { intro(k); ret = { ve: view, arg: arg }; }, 350);
+    /* Mở app xong bấm ngay thì sảnh có thể chưa tải xong: chờ sảnh hiện rồi mới mở bảng chọn */
+    if (k === 'nd') { var n = 0, w = setInterval(function () { var on = document.querySelector('#s-lobby.on [data-nd]'), z = document.getElementById('yk-full'); if (on && !z && n) { clearInterval(w); on.click(); } else if (++n > 100) clearInterval(w); }, 100); }
   }
   async function house(fid) { await loadHomes(1); return (homes || []).find(function (x) { return x.fid === fid; }) || null; }
 
@@ -732,7 +740,7 @@
   }
   function mark(a, v) { el.querySelectorAll('[data-nh=' + a + ']').forEach(function (x) { x.classList.toggle('on', x.dataset.v === v); }); }
 
-  var N = window.NHOM = { shop: function (k) { intro(k); CHG.shop(k); }, active: false, get game() { return st ? st.game : lastG; }, open: intro, fromYk: fromYk, house: house, G: G, shown: shown, icon: icon,
+  var N = window.NHOM = { shop: function (k) { intro(k); CHG.shop(k); }, active: false, get game() { return st ? st.game : lastG; }, open: intro, fromYk: fromYk, fromWeb: fromWeb, house: house, G: G, shown: shown, icon: icon,
     /* Mở khung cho màn khác: x = {act(a, v, nút), back() trả true nếu đã tự xử lý, closed(), submit(form)} */
     screen: function (x) {
       ret = false; if (el) close(); ext = x; N.active = true; frame();

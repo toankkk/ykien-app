@@ -64,7 +64,7 @@
     '{x} mời bạn vào vòng Đồng nghiệp trên Zoyume, để chọn chỗ ăn trưa, chia tiền và giải lao vài phút: ': '{x} invites you to their Colleagues circle on Zoyume, to pick a lunch spot, split bills and take a short break: ',
     'Đã chép link mời. Bạn dán vào Zalo gửi đi nhé.': 'Invite link copied. Paste it in a chat.',
     'Bạn có {n} Hạt': 'You have {n} Seeds', 'Xem nhận từ đâu, tiêu vào đâu': 'See where they came from and where they went', 'Hạt của tôi': 'My Seeds', 'Nhận từ đâu': 'Where they came from', 'Tiêu vào đâu': 'Where they went', 'Gần đây': 'Recently', 'Bạn chưa tiêu Hạt nào.': 'You have not spent any Seeds.',
-    'Quà chào mừng': 'Welcome gift', 'Cho đồ': 'Giving things', 'Viết ước mơ': 'Writing a dream', 'Nhiệm vụ': 'Tasks', 'Điểm danh': 'Check-in', 'Chơi Nhanh và Đúng': 'Playing Fast and Correct', 'Phòng Thách Hạt': 'Seed challenge room', 'Game nhóm': 'Group games', 'Chơi với người thật': 'Playing with real people', 'Khảo sát, câu hỏi nhanh': 'Surveys and quick questions', 'Câu đố, câu hỏi, sự kiện': 'Quizzes, questions, events', 'Xem quảng cáo': 'Watching ads', 'Mua Hạt': 'Buying Seeds', 'Trợ giúp trong game': 'Game lifelines', 'Đồ trong game': 'Game items', 'Gói Sứ giả': 'Ambassador pack', 'Trang trí vườn': 'Garden decorations', 'Khoản khác': 'Other',
+    'Quà chào mừng': 'Welcome gift', 'Cho đồ': 'Giving things', 'Viết ước mơ': 'Writing a dream', 'Nhiệm vụ': 'Tasks', 'Điểm danh': 'Check-in', 'Chơi Nhanh và Đúng': 'Playing Fast and Correct', 'Phòng Thách Hạt': 'Seed challenge room', 'Game nhóm': 'Group games', 'Chơi với người thật': 'Playing with real people', 'Khảo sát, câu hỏi nhanh': 'Surveys and quick questions', 'Câu đố, câu hỏi, sự kiện': 'Quizzes, questions, events', 'Xem quảng cáo': 'Watching ads', 'Mua Hạt': 'Buying Seeds', 'Hạt dùng thử': 'Trial Seeds', 'Hạt Bạc': 'Silver Seeds', 'Hạt Vàng': 'Gold Seeds', 'Hạt Xanh': 'Green Seeds', 'Đăng nhập để nhận Hạt nhé.': 'Log in to get your Seeds.', 'Bạn đã nhận Hạt dùng thử.': 'You got your trial Seeds.', 'Hạt Bạc là Hạt thường. Hạt Vàng dùng để tạo khảo sát. Hạt Xanh chưa dùng được.': 'Silver Seeds are your usual Seeds. Gold Seeds are for creating surveys. Green Seeds cannot be used yet.', 'Mã này không dùng được': 'This code does not work', 'Bạn đã nhận Hạt của mã này rồi': 'You already used this code', 'Mã này đã hết lượt nhận': 'This code has been fully used', 'Trợ giúp trong game': 'Game lifelines', 'Đồ trong game': 'Game items', 'Gói Sứ giả': 'Ambassador pack', 'Trang trí vườn': 'Garden decorations', 'Khoản khác': 'Other',
     'Có thêm Hạt khi bạn cho đồ, viết ước mơ, mời bạn mới, chơi game. Hạt dùng để trang trí vườn, mua đồ và trợ giúp trong game. Cây chỉ lớn nhờ việc bạn làm, không mua được bằng Hạt.': 'You get Seeds by giving things, writing dreams, inviting friends and playing. Use them for garden decorations, game items and lifelines. Your tree only grows from what you do; Seeds cannot buy that.',
     'Lời mời Zoyume': 'Zoyume invitation', 'Đã chép link mời. Bạn dán vào Zalo gửi người thân nhé.': 'Invite link copied. Paste it in a chat to your family.', 'Chép link này gửi qua Zalo:': 'Copy this link and send it:',
     'Đăng nhập để thấy bạn bè, đồng nghiệp của bạn ở đây.': 'Log in to see your friends and co-workers here.', 'Chưa có ai ở đây. Mời một người để bắt đầu nhé.': 'Nobody here yet. Invite someone to get started.', 'Mời bạn bè': 'Invite friends', 'Mời đồng nghiệp': 'Invite co-workers',
@@ -366,6 +366,7 @@
     await refreshMe();
     connectLive();
     if (pendingInvite) openJoin();
+    else if (localStorage.getItem('mxh-ma-hat')) nhanHat();
     rerenderFeed(true);
   }
 
@@ -935,8 +936,16 @@
   /* ------------------------------------------------------------ Hạt của tôi: nhận từ đâu, tiêu vào đâu (GET /v1/wallet/log) */
   function soHat(n) { return Number(n).toLocaleString(lang() === 'vi' ? 'vi-VN' : 'en-GB'); }
   var HATN = { give: 'Cho đồ', wish: 'Viết ước mơ', invite: 'Mời bạn mới', first: 'Nhiệm vụ', quest: 'Nhiệm vụ', ci: 'Điểm danh', match: 'Chơi Nhanh và Đúng', vang: 'Phòng Thách Hạt', bet: 'Phòng Thách Hạt', party: 'Game nhóm', online: 'Chơi với người thật', sv: 'Khảo sát, câu hỏi nhanh', qk: 'Khảo sát, câu hỏi nhanh', mj: 'Khảo sát, câu hỏi nhanh',
-    ask: 'Câu đố, câu hỏi, sự kiện', bonus: 'Câu đố, câu hỏi, sự kiện', prize: 'Câu đố, câu hỏi, sự kiện', lock: 'Câu đố, câu hỏi, sự kiện', unlock: 'Câu đố, câu hỏi, sự kiện', fee: 'Câu đố, câu hỏi, sự kiện', like: 'Câu đố, câu hỏi, sự kiện', ad: 'Xem quảng cáo', topup: 'Mua Hạt', buy: 'Trợ giúp trong game', help: 'Trợ giúp trong game', gear: 'Đồ trong game', amb: 'Gói Sứ giả', garden: 'Trang trí vườn' };
+    ask: 'Câu đố, câu hỏi, sự kiện', bonus: 'Câu đố, câu hỏi, sự kiện', prize: 'Câu đố, câu hỏi, sự kiện', lock: 'Câu đố, câu hỏi, sự kiện', unlock: 'Câu đố, câu hỏi, sự kiện', fee: 'Câu đố, câu hỏi, sự kiện', like: 'Câu đố, câu hỏi, sự kiện', ad: 'Xem quảng cáo', topup: 'Mua Hạt', buy: 'Trợ giúp trong game', help: 'Trợ giúp trong game', gear: 'Đồ trong game', amb: 'Gói Sứ giả', cap: 'Hạt dùng thử', garden: 'Trang trí vườn' };
   function hatName(k) { return L(HATN[k] || 'Khoản khác'); }
+  /* Link có mã nhận Hạt thử (?mxh=hat-<mã>): chưa đăng nhập thì giữ mã, đăng nhập xong nhận tiếp */
+  async function nhanHat() {
+    if (needLogin(L('Đăng nhập để nhận Hạt nhé.'))) return;
+    var c = localStorage.getItem('mxh-ma-hat');
+    try { await A.post('/../wallet/claim', { code: c }); localStorage.removeItem('mxh-ma-hat'); toast(L('Bạn đã nhận Hạt dùng thử.')); try { if (topWin().nvdWallet) topWin().nvdWallet(); } catch (e) {} }
+    catch (x) { if (x.status && x.status < 500) localStorage.removeItem('mxh-ma-hat'); err(x); }
+    openHat();
+  }
   async function openHat(keep) {
     if (needLogin()) return;
     backTo.hatcuatoi = function () { openHat(true); };
@@ -946,14 +955,14 @@
       var sum = function (f) { var o = {}, net = 0; r.sums.forEach(function (x) { net += x.plus - x.minus; if (x[f]) { var n = hatName(x.kind); o[n] = (o[n] || 0) + x[f]; } }); if (f === 'plus' && r.gold - net > 0) o[L('Quà chào mừng')] = r.gold - net; return Object.keys(o).map(function (n) { return [n, o[n]]; }).sort(function (x, y) { return y[1] - x[1]; }); };
       var row = function (n, v, s) { return '<div class="mx-hr"><span>' + esc(n) + (s ? '<small>' + s + '</small>' : '') + '</span><b class="' + (v < 0 ? 'tru' : '') + '">' + (v < 0 ? '−' : '+') + soHat(Math.abs(v)) + '</b></div>'; };
       var out = sum('minus');
-      b.innerHTML = '<div class="mx-center mx-hatto"><i>🌱</i><b>' + L('Bạn có {n} Hạt', { n: soHat(r.gold) }) + '</b></div><h4 class="mx-h4">' + L('Nhận từ đâu') + '</h4>' + sum('plus').map(function (x) { return row(x[0], x[1]); }).join('') +
+      b.innerHTML = '<div class="mx-center mx-hatto"><i>🌱</i><b>' + L('Bạn có {n} Hạt', { n: soHat(r.gold) }) + '</b></div>' + (r.vang || r.xanh ? '<div class="mx-ba">' + [['bac', 'Hạt Bạc', r.gold], ['vang', 'Hạt Vàng', r.vang], ['xanh', 'Hạt Xanh', r.xanh]].map(function (x) { return '<div class="' + x[0] + '"><b>' + soHat(x[2] || 0) + '</b><span>' + L(x[1]) + '</span></div>'; }).join('') + '</div><p class="mx-mut">' + L('Hạt Bạc là Hạt thường. Hạt Vàng dùng để tạo khảo sát. Hạt Xanh chưa dùng được.') + '</p>' : '') + '<h4 class="mx-h4">' + L('Nhận từ đâu') + '</h4>' + sum('plus').map(function (x) { return row(x[0], x[1]); }).join('') +
         '<h4 class="mx-h4">' + L('Tiêu vào đâu') + '</h4>' + (out.length ? out.map(function (x) { return row(x[0], -x[1]); }).join('') : '<p class="mx-mut">' + L('Bạn chưa tiêu Hạt nào.') + '</p>') +
         (r.last.length ? '<h4 class="mx-h4">' + L('Gần đây') + '</h4>' + r.last.slice(0, 15).map(function (o) { return row(hatName(o.kind), o.gold, ago(o.at)); }).join('') : '') +
         '<p class="mx-mut">' + L('Có thêm Hạt khi bạn cho đồ, viết ước mơ, mời bạn mới, chơi game. Hạt dùng để trang trí vườn, mua đồ và trợ giúp trong game. Cây chỉ lớn nhờ việc bạn làm, không mua được bằng Hạt.') + '</p>' +
         '<button class="mx-btn ghost" data-mx="refer" style="width:100%">🌱 ' + L('Mời bạn mới, nhận Hạt') + '</button>';
     } catch (x) { if (sheetId() === 'hatcuatoi') b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
   }
-  document.head.insertAdjacentHTML('beforeend', '<style>.mx-hat{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--bg2);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.mx-hat i,.mx-hat em{font-style:normal;font-size:26px}.mx-hat span{flex:1}.mx-hat b{font-size:17px}.mx-hat small{display:block;color:var(--mut);font-size:14px}.mx-hr{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.mx-hr small{display:block;color:var(--mut);font-size:13px}.mx-hr b{white-space:nowrap}.mx-hr .tru{color:var(--mut)}.mx-hatto i{font-style:normal;font-size:44px;display:block}.mx-hatto b{font-size:24px}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>.mx-hat{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--bg2);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.mx-hat i,.mx-hat em{font-style:normal;font-size:26px}.mx-hat span{flex:1}.mx-hat b{font-size:17px}.mx-hat small{display:block;color:var(--mut);font-size:14px}.mx-hr{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.mx-hr small{display:block;color:var(--mut);font-size:13px}.mx-hr b{white-space:nowrap}.mx-hr .tru{color:var(--mut)}.mx-hatto i{font-style:normal;font-size:44px;display:block}.mx-hatto b{font-size:24px}.mx-ba{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 8px}.mx-ba div{border:1px solid var(--line);border-top:4px solid #9aa3b2;border-radius:14px;padding:10px 6px;text-align:center}.mx-ba .vang{border-top-color:#e0a100}.mx-ba .xanh{border-top-color:#2f9e44}.mx-ba b{display:block;font-size:19px}.mx-ba span{font-size:13px;color:var(--mut)}</style>');
   function logoutLocal() { A.logout(); me = null; links = null; todayD = null; if (sock) { sock.disconnect(); sock = null; } close(); refreshMe(); rerenderFeed(true); Y.render(); }
   async function openBlocks(keep) {
     backTo.blocks = function () { openBlocks(true); };
@@ -1164,6 +1173,7 @@
     if (id && p[0] === 'nguoi') return openThread(id);
     if (id && p[0] === 'bai') return openComments(id);
     if (id && p[0] === 'quy' && window.QUY) return window.QUY.open(id);
+    if (/^hat-[a-z0-9]{8,40}$/i.test(p[0])) { localStorage.setItem('mxh-ma-hat', p[0].slice(4)); return nhanHat(); }
     if (p[0] === 'me') return open('me'); /* trang xoa-tai-khoan/ */
     if (p[0] === 'nhatky') { close(); return Y.go('jr', 'f'); }
     if (p[0] === 'uocmo') { close(); return Y.go('uocmo', A.user() ? A.user().id : null); }
