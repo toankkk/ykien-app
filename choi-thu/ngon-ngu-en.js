@@ -2046,7 +2046,7 @@ NGU.add({
   'Bạn đã nhận Hạt Vàng dùng thử rồi': 'You already got your trial Gold Seeds',
   'Giá Hạt Vàng vừa thay đổi, bạn mở lại màn tạo khảo sát nhé': 'The Gold Seeds price just changed. Please open this screen again.',
   'Chỉ khảo sát trả bằng Hạt Vàng mới gia hạn hoặc thêm người được': 'Only surveys paid with Gold Seeds can be extended',
-  'Mỗi khảo sát mở được tối đa 30 ngày': 'Each survey can stay open for 30 days at most',
+  'Mỗi khảo sát mở được tối đa 90 ngày': 'Each survey can stay open for 90 days at most',
   'Khảo sát vừa thay đổi, bạn mở lại rồi thử nhé': 'This survey just changed. Please open it again.',
   'Hôm nay bạn đã tạo 5 khảo sát bằng Hạt Vàng, mai bạn tạo tiếp nhé': 'You created 5 surveys with Gold Seeds today. Come back tomorrow.',
   'Mỗi ngày bạn tạo được một khảo sát. Ngày mai bạn tạo tiếp nhé': 'You can create one survey a day. Come back tomorrow.',
