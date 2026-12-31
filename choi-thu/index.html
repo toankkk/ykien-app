@@ -883,7 +883,8 @@ function myGold(){const me=G.players[0];return G.mode==='VANG'?`Ví: ${me.wallet
 function seatHTML(p,i){
  if(!p)return `<img class="empty" src="img/avatar-empty.webp" alt=""><div class="nb t"><span>Đang chờ...</span></div>`;
  let pill='';
- if(p.out&&G.phase!=='result')pill='<div class="pill no t">Đã bị loại</div>';
+ if(p.away&&!p.out)pill='<div class="pill t">Đang nối lại…</div>';
+ else if(p.out&&G.phase!=='result')pill='<div class="pill no t">Đã bị loại</div>';
  else if(G.phase==='ask'&&p.own)pill='<div class="pill t">Câu của mình</div>';
  else if(G.phase==='ask'&&p.done)pill='<div class="pill y t">Đã trả lời</div>';
  else if(G.phase==='result'&&p.res)pill=`<div class="pill ${p.res[0]} t">${esc(p.res[1])}</div>`;
@@ -934,11 +935,12 @@ function result(){
   $('msg').textContent=`Đáp án ${'ABCD'[q[4]-1]}. ${ps.length>1?ok+'/'+ps.length+' người đúng. ':''}${q[5]||''}`;$('msg').classList.toggle('long',!!q[5]);
  }else if(G.mode==='VANG'){ // processResultRoomBet
   const order=[...ps].sort((a,b)=>a.timeAnswer-b.timeAnswer);let win=null;
+  const none=!ps.some(p=>p.paid&&p.answer===R);if(none)for(const p of ps)if(p.paid)p.wallet+=G.bet; // không ai đúng: trả lại cho từng người (người dùng chốt 31/12/2026)
   for(const p of order){
    if(!win&&p.paid&&p.answer===R){win=p;p.wallet+=G.pot;p.currentCorrect++;p.totalTime+=p.timeAnswer;p.res=['ok','+'+G.pot+' Hạt']}
    else{p.res=p.answer===R?['y','Đúng, chậm hơn']:['no',p.answer?'Sai':'Hết giờ'];if(p.wallet<G.bet){p.out=true;p.res=['no','Hết Hạt']}}
   }
-  $('msg').textContent=!win?`Không ai đúng. Pot ${G.pot} Hạt mất luôn.`:`${win.isBot?win.name:'Bạn'} đúng nhanh nhất, ăn ${G.pot} Hạt!`;
+  $('msg').textContent=!win?`Không ai đúng. Mỗi người được trả lại ${G.bet} Hạt.`:`${win.isBot?win.name:'Bạn'} đúng nhanh nhất, ăn ${G.pot} Hạt!`;
   setVang(G.players[0]);
  }else{ // processResultRoomNormal
   const order=[...ps].filter(p=>!p.own).sort((a,b)=>a.timeAnswer-b.timeAnswer);
@@ -960,14 +962,15 @@ function result(){
   }
   const me=G.players[0];
   if(G.mode==='TEAM'&&me.out&&!me.res)$('msg').textContent=teamAlive(0)?'Bạn đã bị loại, đang xem đồng đội chơi tiếp…':'';
-  else $('msg').textContent=me.res?.[0]==='ok'?`Chính xác! ${me.res[1]}`:me.out?`Đáp án đúng là ${'ABCD'[q[4]-1]}. Bạn bị loại${G.mode==='LIENTIEP'?', giữ một nửa số điểm':''}.`:`Đáp án đúng là ${'ABCD'[q[4]-1]}.`;
+  else $('msg').textContent=me.res?.[0]==='ok'?`Chính xác! ${me.res[1]}`:me.out?`Đáp án đúng là ${'ABCD'[q[4]-1]}. Bạn bị loại${G.mode==='LIENTIEP'?', giữ một nửa số điểm, chuỗi này không lên bảng Kỷ lục':''}.`:`Đáp án đúng là ${'ABCD'[q[4]-1]}.`;
  }
+ if((G.mode==='LIENTIEP'||G.mode==='CHUYENSAU')&&!G.players[0].out&&!G.vic&&G.players.length>1&&alive().length===1){G.vic=1;$('msg').textContent=G.mode==='LIENTIEP'?'Bạn đã thắng! Chơi tiếp để phá kỷ lục, hoặc rời phòng để giữ đủ điểm.':'Bạn đã thắng! Chơi tiếp để lấy thêm điểm.'}
  renderQ();
  for(let i=1;i<=4;i++){const b=$('a'+i);if(i===q[4])b.classList.add('right');else if(i===G.picked)b.classList.add('wrong')}
  renderSeats();
  const me=G.players[0],left=alive();if(me.res)NVDX.sfx(me.answer===R?'ok':'no');
  let end=(G.max>0&&G.n>=G.max)||((G.mode==='RIENG'||G.mode==='VANG')&&left.length<2)||left.length===0||me.out;
- let why=me.out?'BẠN ĐÃ BỊ LOẠI':'PHÒNG KẾT THÚC';
+ let why=G.vic?'BẠN ĐÃ THẮNG':me.out?'BẠN ĐÃ BỊ LOẠI':'PHÒNG KẾT THÚC';
  if(G.mode==='TEAM'){ // Đấu đội: đội còn người là còn chơi; còn 1 đội thì đội đó thắng
   const alive=[0,1,2].filter(teamAlive);
   end=alive.length<=1||!teamAlive(0);
@@ -980,21 +983,21 @@ function result(){
 function setVang(p){const d=p.wallet-(p.wl??p.wallet);if(d>0)p.wallet-=d-WAL.op('vang',[d],{n:d});p.wl=p.wallet;if(d<0)WAL.op('bet',[d],{n:-d})}
 const toHat=g=>g>0?Math.ceil(g/10):0; // 10 điểm trong ván thành 1 Hạt, có điểm thì được ít nhất 1; khớp toHat ở máy chủ
 function credit(p,g){ // addScore: đổi điểm ra Hạt rồi cộng vào ví, lưu chuỗi dài nhất
- if(p.credited)return;p.credited=true;const h=toHat(g);p.hat=h?WAL.op('match',[h],{n:h}):0;W.earned=(W.earned||0)+g;W.best=Math.max(W.best,p.oldStreak);W.games++;BXH.add(g,p.oldStreak,p.totalTime);saveW();
+ if(p.credited)return;p.credited=true;const h=toHat(g);p.hat=h?WAL.op('match',[h],{n:h}):0;W.earned=(W.earned||0)+g;W.best=Math.max(W.best,p.oldStreak);W.games++;BXH.add(g,G.mode==='LIENTIEP'&&p.out?0:p.oldStreak,p.totalTime);saveW(); // kịch bản: trả lời sai thì chuỗi không lên bảng Kỷ lục, muốn lên thì rời phòng trước khi sai
 }
 function leaveRoom(){ // leftRoom: rời phòng giữ đủ điểm (trừ phòng Thách Hạt: Hạt đã ở trong ví)
  if(!G)return lobby();
  if(G.online)return ON.leave();clearTimeout(AUTO);const me=G.players[0];
  if(G.mode==='TEAM')credit(me,me.currentGold); // rời trận: điểm của mình không bị chia 2 (kịch bản)
  else if(!me.out&&G.mode!=='VANG')credit(me,me.currentGold);
- me.out=true;G.left=true;endRoom('BẠN ĐÃ RỜI PHÒNG');
+ me.out=true;G.left=true;endRoom(G.vic?'BẠN ĐÃ THẮNG':'BẠN ĐÃ RỜI PHÒNG');
 }
 const mmss=ms=>{const s=Math.round(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function endRoom(why){
  clearTimeout(AUTO);G.phase='end';const me=G.players[0];
  if(G.mode==='SANGTAO'&&G.reward&&!G.paid){G.paid=1;/* Người rời phòng giữa chừng, người không đúng câu nào thì không nhận quỹ. Không ai nhận thì quỹ về chủ phòng. */
   const w=G.players.filter(p=>p.currentCorrect>0&&!(p===me&&G.left)).sort((a,b)=>(b.currentCorrect-a.currentCorrect)||(a.totalTime-b.totalTime))[0];G.winner=w;G.won=0;
-  if(G.sref&&(w===me||!w))WAL.op('unlock',[G.reward],{n:G.reward,ref:G.sref});if(w===me)G.won=G.sref?G.reward:WAL.op('prize',[G.reward],{n:G.reward,ref:'r:'+Date.now()})}
+  if(G.sref&&(w===me||!w||w.isBot))WAL.op('unlock',[G.reward],{n:G.reward,ref:G.sref});if(w===me)G.won=G.sref?G.reward:WAL.op('prize',[G.reward],{n:G.reward,ref:'r:'+Date.now()})}
  // Đấu đội: điểm cả đội cộng lại rồi chia đều cho 2 người
  const share=t=>Math.floor(teamGold(t)/2);
  if(G.mode==='TEAM'){if(!G.left)credit(me,share(0))}
@@ -1059,20 +1062,32 @@ function connect(){
   if(typeof io!=='function')return bad(new Error('Thiếu thư viện socket.io'));
   if(sock){sock.removeAllListeners();sock.disconnect()} // bỏ đường nối cũ, nếu không mỗi tin sẽ tới hai lần
   let lost=null;
-  sock=io(SERVER,{transports:['websocket'],query:{token:acc.token}});
+  sock=io(SERVER,{transports:['websocket'],query:{token:acc.token},timeout:6000,reconnectionDelay:500,reconnectionDelayMax:2000}); // chỗ chỉ giữ 20 giây nên thử lại dày hơn mặc định
   const to=setTimeout(()=>bad(new Error('Không kết nối được máy chủ')),70000);
   sock.on('connect',()=>{clearTimeout(to);ok();
    // Mất mạng là máy chủ đã cho rời phòng: nối lại được thì báo và về sảnh, không để người chơi đứng chờ mãi
-   if(lost&&lost===room&&G&&G.online&&!ended)roi();lost=null});
+   if(lost&&lost===room&&G&&G.online&&!ended)back(room);lost=null});
   sock.on('room-data',onRoom);
   sock.on('listen-event',onEvent);
   sock.on('count-down-seconds',({timeCountDown})=>onCount(timeCountDown));
   sock.on('change-host-evt',()=>{});
   sock.on('timeout-kick',()=>{if(G&&G.online){toast('Bạn bị mời ra vì mất kết nối quá lâu.');stop()}});
-  sock.on('disconnect',()=>{lost=room;if(G&&G.online&&!ended)$('msg').textContent='Mất kết nối máy chủ, đang thử nối lại…'});
+  sock.on('disconnect',()=>{lost=room;if(G&&G.online&&!ended)$('msg').textContent='Mất mạng, đang nối lại… Chỗ của bạn được giữ 20 giây.'});
  });
 }
-const roi=()=>{if(ended)return;stop();toast('Bạn bị mất kết nối nên đã rời phòng. Bạn vào phòng mới chơi tiếp nhé.')};
+// Nối lại được: xin về chỗ cũ. Quá 20 giây thì máy chủ đã cho rời phòng và cộng một nửa số điểm.
+function back(r){
+ let done=false;const no=()=>{if(!done){done=true;if(room===r)roi()}};setTimeout(no,8000);
+ sock.emit('back-room',r,x=>{if(done||room!==r||ended)return;if(!x||!x.ok)return no();done=true;
+  if(G.phase==='wait'&&!x.last)return wait('Đã nối lại.');
+  const l=x.last,n=l&&(l.data.currentQuestionIndex||l.data.currentQuestion);
+  if(!l)return;
+  if(l.key==='q'&&!(G.n===n&&G.phase==='ask'))showQ(l.data);
+  else if(l.key==='r'&&G.phase==='ask'&&G.n===n)showR(l.data);
+  else if(!me?.out)wait('Đã nối lại, bạn chơi tiếp nhé.');
+ });
+}
+const roi=()=>{if(ended)return;if(G.phase!=='wait'&&me&&!me.out){me.out=true;me.kept=Math.round(me.currentGold/2);return finish('BẠN MẤT MẠNG QUÁ LÂU')}stop();toast('Bạn bị mất kết nối nên đã rời phòng. Bạn vào phòng mới chơi tiếp nhé.')};
 const emit=(ev,p)=>sock.emit(ev,typeof p==='string'?p:JSON.stringify(p));
 const bcast=(key,data)=>emit('custom-event',{key,roomId:room,data});
 const isHost=()=>hostId===acc.id;
@@ -1114,7 +1129,7 @@ function onRoom(d){
  const wasHost=isHost();
  hostId=d.room.host?.userId||'';G.hostId=hostId;users=d.room.users||[];
  if(G.phase==='wait'||G.phase==='end')seats();
- else{for(const p of G.players){const u=users.find(x=>x.userId===p.id);p.done=!!(u&&u.isAnswering);p.gone=!u}renderSeats()}
+ else{for(const p of G.players){const u=users.find(x=>x.userId===p.id);p.done=!!(u&&u.isAnswering);p.gone=!u;p.away=!!u?.away}renderSeats()}
  if(G.phase==='wait')planStart();
  if(isHost()&&!wasHost&&G.phase==='result')setTimeout(next,3000); // vừa thành chủ phòng: chạy tiếp
  if(isHost()&&G.phase==='ask'&&live().length&&live().every(p=>p.done))resolve();
@@ -1127,12 +1142,12 @@ function seats(){ // phòng chờ: ghế theo người đang kết nối, bạn 
  renderSeats();
 }
 function mk(id,name,i){return{id,name:id===acc.id?(acc.name||'Bạn'):name||'Người chơi',isBot:false,color:COLORS[i%6],currentGold:0,currentCorrect:0,currentStreak:0,oldStreak:0,totalTime:0,timeAnswer:0,currentHelp:0,currentSave:0,out:false,done:false,res:null,wallet:0}}
-const live=()=>G.players.filter(p=>!p.out&&!p.gone);
+const live=()=>G.players.filter(p=>!p.out&&!p.gone&&!p.away),here=()=>users.filter(u=>!u.away);
 function planStart(){ // chủ phòng bắt đầu khi có từ 2 người, chờ 10 giây cho người khác vào thêm
  clearInterval(startT);startT=null;
- if(users.length<2){wait(isHost()?'Đang chờ người chơi khác vào phòng… Gửi link cho người thân để vào cùng.':'Đang chờ chủ phòng…');return}
- let s=10;wait(`Có ${users.length} người. Bắt đầu sau ${s} giây…`);
- startT=setInterval(()=>{s--;if(s>0)return wait(`Có ${users.length} người. Bắt đầu sau ${s} giây…`);clearInterval(startT);startT=null;if(isHost())next()},1000);
+ if(here().length<2){wait(isHost()?'Đang chờ người chơi khác vào phòng… Gửi link cho người thân để vào cùng.':'Đang chờ chủ phòng…');return}
+ let s=10;wait(`Có ${here().length} người. Bắt đầu sau ${s} giây…`);
+ startT=setInterval(()=>{s--;if(s>0)return wait(`Có ${here().length} người. Bắt đầu sau ${s} giây…`);clearInterval(startT);startT=null;if(isHost())next()},1000);
 }
 // ---- chủ phòng điều khiển ----
 async function next(){
@@ -1209,13 +1224,13 @@ function showR(r){
  for(const p of G.players){
   if(p.out)continue;
   const u=keep.find(x=>x.userId===p.id);
-  if(u){const g=u.currentGold-p.currentGold,ok=u.answer===String(R)||g>0;Object.assign(p,{currentGold:u.currentGold,currentCorrect:u.currentCorrect,currentStreak:u.currentStreak,oldStreak:u.oldStreak,totalTime:u.totalTime||p.totalTime,currentHelp:u.currentHelp??p.currentHelp,currentSave:u.currentSave??p.currentSave});p.res=ok?['ok',g>0?'+'+g+' điểm':'Đúng']:['y','Được Cứu mạng']}
+  if(u){const g=u.currentGold-p.currentGold,ok=u.answer===String(R)||g>0;Object.assign(p,{currentGold:u.currentGold,currentCorrect:u.currentCorrect,currentStreak:u.currentStreak,oldStreak:u.oldStreak,totalTime:u.totalTime||p.totalTime,currentHelp:u.currentHelp??p.currentHelp,currentSave:u.currentSave??p.currentSave});p.res=ok?['ok',g>0?'+'+g+' điểm':'Đúng']:['y',u.isSaved?'Được Cứu mạng':'Mất mạng, giữ chỗ']}
   else{p.out=true;p.outAt=qid;p.kept=Math.round(p.currentGold/2);p.res=['no','Bị loại, giữ '+p.kept+' điểm']}
  }
  renderQ();
  for(let i=1;i<=4;i++){const b=$('a'+i);b.disabled=true;if(i===R)b.classList.add('right');else if(i===G.picked)b.classList.add('wrong')}
  renderSeats();
- wait(me&&!me.out&&me.res?.[0]==='y'?`Đáp án đúng là ${'ABCD'[R-1]}. Bạn sai nhưng được Cứu mạng, vẫn ở lại.`:me&&!me.out?`Chính xác! Đáp án ${'ABCD'[R-1]}.`:me&&me.outAt===qid?`Đáp án đúng là ${'ABCD'[R-1]}. Bạn bị loại, giữ một nửa số điểm. Bạn vẫn xem được đến hết phòng.`:`Đáp án đúng là ${'ABCD'[R-1]}.`);
+ wait(me&&!me.out&&me.res?.[0]==='y'?`Đáp án đúng là ${'ABCD'[R-1]}. ${me.res[1]==='Được Cứu mạng'?'Bạn sai nhưng được Cứu mạng, vẫn ở lại.':'Câu này bạn mất mạng nên được bỏ qua.'}`:me&&!me.out?`Chính xác! Đáp án ${'ABCD'[R-1]}.`:me&&me.outAt===qid?`Đáp án đúng là ${'ABCD'[R-1]}. Bạn bị loại, giữ một nửa số điểm. Bạn vẫn xem được đến hết phòng.`:`Đáp án đúng là ${'ABCD'[R-1]}.`);
 }
 const why=()=>me&&!me.out?'BẠN TRỤ LẠI ĐẾN CUỐI':'PHÒNG KẾT THÚC';
 function finish(t){
@@ -1309,19 +1324,20 @@ const Y=(()=>{
 const KEY='nvd-ykien';
 // Câu hỏi nhanh (sau trận) và câu hỏi hôm nay
 const QK=[
-{id:'k1',q:'Trưa nay bạn ăn gì?',opts:['Cơm văn phòng','Bún, phở','Bánh mì','Nhịn 😅'],agg:[420,380,260,90]},
-{id:'k2',q:'Bạn thích uống gì nhất?',opts:['Cà phê','Trà sữa','Nước ép','Trà đá'],agg:[510,430,150,300]},
-{id:'k3',q:'Trợ giúp nào hữu ích hơn?',opts:['50/50','Cứu mạng'],agg:[640,720]},
-{id:'k4',q:'Bạn thích chơi với ai?',opts:['Người lạ','Bạn bè','Đồng nghiệp','Người yêu'],agg:[300,820,150,260]},
-{id:'k5',q:'Bạn hay mua sắm ở đâu?',opts:['Shopee','TikTok Shop','Lazada','Cửa hàng'],agg:[700,520,180,240]},
-{id:'k6',q:'Cuối tuần bạn thường làm gì?',opts:['Đi cà phê','Ở nhà xem phim','Về quê','Đi phượt'],agg:[480,560,200,170]},
-{id:'k7',q:'Bạn dùng điện thoại gì?',opts:['iPhone','Samsung','Xiaomi, Oppo','Khác'],agg:[690,410,350,90]},
-{id:'k8',q:'Tết này bạn muốn đi đâu?',opts:['Ở nhà','Đà Lạt','Phú Quốc','Nước ngoài'],agg:[520,330,280,210]},
-{id:'k9',q:'Câu hỏi khó nhất trong game thường là?',opts:['Lịch sử','Địa lý','Khoa học','Thời sự'],agg:[610,330,420,280]},
-{id:'k10',q:'Bạn xem phim trên đâu?',opts:['Netflix','YouTube','FPT Play','TV'],agg:[380,760,210,150]}];
+{id:'k1',q:'Trưa nay bạn ăn gì?',opts:['Cơm văn phòng','Bún, phở','Bánh mì','Nhịn 😅']},
+{id:'k2',q:'Bạn thích uống gì nhất?',opts:['Cà phê','Trà sữa','Nước ép','Trà đá']},
+{id:'k3',q:'Trợ giúp nào hữu ích hơn?',opts:['50/50','Cứu mạng']},
+{id:'k4',q:'Bạn thích chơi với ai?',opts:['Người lạ','Bạn bè','Đồng nghiệp','Người yêu']},
+{id:'k5',q:'Bạn hay mua sắm ở đâu?',opts:['Shopee','TikTok Shop','Lazada','Cửa hàng']},
+{id:'k6',q:'Cuối tuần bạn thường làm gì?',opts:['Đi cà phê','Ở nhà xem phim','Về quê','Đi phượt']},
+{id:'k7',q:'Bạn dùng điện thoại gì?',opts:['iPhone','Samsung','Xiaomi, Oppo','Khác']},
+{id:'k8',q:'Tết này bạn muốn đi đâu?',opts:['Ở nhà','Đà Lạt','Phú Quốc','Nước ngoài']},
+{id:'k9',q:'Câu hỏi khó nhất trong game thường là?',opts:['Lịch sử','Địa lý','Khoa học','Thời sự']},
+{id:'k10',q:'Bạn xem phim trên đâu?',opts:['Netflix','YouTube','FPT Play','TV']}];
 const CI=[5,5,5,8,8,10,15]; // thưởng điểm danh ngày 1..7 (ngày 7 kèm 1 Cứu mạng)
 const num=n=>n.toLocaleString(NGU.loc);
 const gimg='<img src="img/gold.webp" alt="Hạt">';
+const MIN=20; // đủ chừng này người thật trả lời thì mới hiện phần trăm
 let V,tab='ci',mj=null,mjT=null,flash='';
 
 function load(){try{V=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -1331,14 +1347,20 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}badge(
 const dayNum=()=>Math.floor((Date.now()+7*36e5)/864e5)+V.off;
 const dayStr=(o=0)=>new Date((dayNum()+o)*864e5).toISOString().slice(0,10);
 function daily(){if(V.day!==dayStr()){V.day=dayStr();V.cnt={sv:0,quick:0,mj:0,dq:null}}}
-const QKagg=k=>V.qk[k.id]?.agg||k.agg;
+/* Số người thật chọn từng đáp án, lấy từ máy chủ (/v1/party/polls) và nhớ lại lần gần nhất */
+const QKagg=k=>{const a=(V.pl||{})[k.id];return a&&a.length===k.opts.length?a:k.opts.map(()=>0)};
+const tot=a=>a.reduce((x,y)=>x+y,0),du=a=>tot(a)>=MIN;
+const MAY=(()=>{try{let m=localStorage.getItem('nvd-may');if(!m){m=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('nvd-may',m)}return m}catch(e){return 'x'.repeat(12)+Date.now()}})();
+async function pl(b){const a=window.MXHAPI,tk=a&&a.token();try{const r=await fetch(SERVER+'/v1/party/polls',b?{method:'POST',headers:{'Content-Type':'application/json',...(tk?{Authorization:'Bearer '+tk}:{})},body:JSON.stringify({...b,who:MAY})}:{});if(!r.ok)return;let j=await r.json();j=j&&j.data&&j.statusCode?j.data:j;V.pl=b?{...V.pl,[j.q]:j.n}:j;save();return 1}catch(e){}}
 function give(k,ref,g,h=0,s=0){WAL.op(k,[g,h,s],{n:g,ref,h,s})}
 window.nvdCI=(d,n)=>{const u=W.acc||'';if(V&&V.u!==u){if(V.u!=null){V.cnt={sv:0,quick:0,mj:0,dq:null};V.qk={}}V.u=u;save()} // đổi tài khoản trên cùng máy: lượt trong ngày tính lại
  if(V&&(V.ci.last!==d||V.ci.streak!==n||V.off)){V.off=0;V.ci={last:d,streak:n};save()}}; // điểm danh theo máy chủ
 const rewardTxt=(g,h,s)=>[g?`+${g} Hạt`:'',h?`+${h} lượt 50/50`:'',s?`+${s} Cứu mạng`:''].filter(Boolean).join(', ');
 
-function bars(labels,counts,mine){const tot=counts.reduce((a,b)=>a+b,0)||1,mx=Math.max(...counts);
- return labels.map((l,j)=>`<div class="vbar${j===mine?' me':''}${counts[j]===mx?' top':''}"><div class="tt"><span>${esc(l)}</span><b>${Math.round(counts[j]/tot*100)}% · ${num(counts[j])}</b></div><div class="k"><i style="width:${counts[j]/tot*100}%"></i></div></div>`).join('')}
+function bars(labels,counts,mine){
+ if(!du(counts))return labels.map((l,j)=>`<div class="vbar${j===mine?' me':''}"><div class="tt"><span>${esc(l)}</span><b>${j===mine?'✓ Bạn chọn':''}</b></div></div>`).join('')+`<div class="ptext t" style="text-align:center">Đã có ${tot(counts)} người trả lời. Đủ ${MIN} người thì hiện tỉ lệ.</div>`;
+ const tot2=counts.reduce((a,b)=>a+b,0)||1,mx=Math.max(...counts);
+ return labels.map((l,j)=>`<div class="vbar${j===mine?' me':''}${counts[j]===mx?' top':''}"><div class="tt"><span>${esc(l)}</span><b>${Math.round(counts[j]/tot2*100)}% · ${num(counts[j])}</b></div><div class="k"><i style="width:${counts[j]/tot2*100}%"></i></div></div>`).join('')}
 const pctSame=(counts,j)=>Math.round(counts[j]/(counts.reduce((a,b)=>a+b,0)||1)*100);
 
 const ciLeft=()=>{daily();return V.ci.last!==dayStr()?1:0};
@@ -1347,9 +1369,9 @@ const ciNext=()=>CI[(V.ci.last===dayStr(-1)?V.ci.streak:0)%7];
 function badge(){window.nvdQB&&window.nvdQB()}
 
 // ---------- mở bảng ----------
-function open(t){daily();if(t)tab=t;stopMj();render();openPopEl('p-vote')}
+function open(t){daily();if(t)tab=t;stopMj();render();openPopEl('p-vote');pl().then(ok=>{if(ok&&!mj&&$('p-vote').classList.contains('on'))render()})}
 function render(){
- $('v-tabs').innerHTML=[['ci','ĐIỂM DANH · HÔM NAY',V.ci.last!==dayStr()?1:0],['mj','ĐA SỐ CHỌN GÌ?',V.cnt.mj?0:1]].map(([k,l,n])=>`<button class="vtab t${tab===k?' on':''}" data-y="tab" data-i="${k}">${l}${n?`<em>${n}</em>`:''}</button>`).join('');
+ $('v-tabs').innerHTML=[['ci','ĐIỂM DANH · HÔM NAY',V.ci.last!==dayStr()?1:0],['mj','ĐA SỐ CHỌN GÌ?',V.cnt.mj||mjN()<5?0:1]].map(([k,l,n])=>`<button class="vtab t${tab===k?' on':''}" data-y="tab" data-i="${k}">${l}${n?`<em>${n}</em>`:''}</button>`).join('');
  const c=$('v-cnt');const fl=flash?`<div class="vsec" style="text-align:center;border-color:#45e06a"><div class="vwin t" style="font-size:38px">${esc(flash)}</div></div>`:'';flash='';c.innerHTML=fl+(tab==='ci'?ciView():mjView());c.scrollTop=0;
 }
 
@@ -1360,17 +1382,19 @@ function ciView(){const today=V.ci.last===dayStr();const run=V.ci.last===dayStr(
  <div class="v7">${CI.map((g,i)=>`<div class="t${i<pos||(today&&i===pos)?' ok':''}${i===pos&&!today?' now':''}"><span>Ngày ${i+1}</span><img src="img/${i===6?'isave':'gold'}.webp" alt=""><b>+${g}</b>${i===6?'<span style="font-size:22px">+Cứu mạng</span>':''}</div>`).join('')}</div>
  <div class="vbtns" style="margin-top:6px">${today?`<span class="vpill g">✓ Hôm nay đã điểm danh</span>`:`<button class="ibtn g" data-y="ci"><span>ĐIỂM DANH</span></button>`}</div></div>
  <div class="vsec"><h4>Câu hỏi hôm nay · +1 Hạt</h4><div class="vq t" style="margin:6px 0 20px;min-height:0">${esc(dq.q)}</div>
- ${my==null?`<div class="vopts">${dq.opts.map((o,j)=>`<button class="vopt t" data-y="dq" data-i="${j}">${esc(o)}</button>`).join('')}</div>`:bars(dq.opts,QKagg(dq),my)+`<div class="ptext t" style="text-align:center">Bạn chọn giống ${pctSame(QKagg(dq),my)}% người chơi. Mai quay lại có câu mới nhé!</div>`}</div>
+ ${my==null?`<div class="vopts">${dq.opts.map((o,j)=>`<button class="vopt t" data-y="dq" data-i="${j}">${esc(o)}</button>`).join('')}</div>`:bars(dq.opts,QKagg(dq),my)+`<div class="ptext t" style="text-align:center">${du(QKagg(dq))?`Bạn chọn giống ${pctSame(QKagg(dq),my)}% người chơi. `:''}Mai quay lại có câu mới nhé!</div>`}</div>
  ${WAL.on()||APK?'':'<div style="text-align:center"><button class="lnk" data-y="nextday">⏭ Sang ngày mới (chỉ có ở bản thử, để xem chuỗi điểm danh)</button></div>'}`}
 function checkin(){if(V.ci.last===dayStr())return;V.ci.streak=V.ci.last===dayStr(-1)?V.ci.streak+1:1;V.ci.last=dayStr();
  const i=(V.ci.streak-1)%7;give('ci','',CI[i],0,i===6?1:0);flash=`Điểm danh ngày ${i+1}: ${rewardTxt(CI[i],0,i===6?1:0)}`;save();render()}
-function answerQk(k,j){const a=[...QKagg(k)];a[j]++;V.qk[k.id]={agg:a,my:j};give('qk',k.id,1);return a}
+function answerQk(k,j){const o=V.qk[k.id]?.my,a=[...QKagg(k)];if(o!==j){if(o>=0&&a[o])a[o]--;a[j]++}V.pl={...V.pl,[k.id]:a};V.qk[k.id]={my:j};give('qk',k.id,1);pl({q:k.id,opt:j});return a}
 
 // ---------- Đa số chọn gì? (kết quả câu hỏi nhanh thành câu đố) ----------
-function mjPool(){const p=QK.map(k=>({q:k.q,opts:k.opts,agg:QKagg(k),src:'Câu hỏi nhanh'}));
+const mjN=()=>QK.filter(k=>du(QKagg(k))).length;
+function mjPool(){const p=QK.filter(k=>du(QKagg(k))).map(k=>({q:k.q,opts:k.opts,agg:QKagg(k),src:'Câu hỏi nhanh'}));
  return p.sort(()=>Math.random()-.5).slice(0,5)}
 function stopMj(){clearInterval(mjT);mjT=null}
 function mjView(){
+ if(!mj&&mjN()<5)return `<div class="vsec" style="text-align:center"><h4>Đa số chọn gì?</h4><div class="ptext t">Trò này dùng câu trả lời của người chơi thật. Cần 5 câu, mỗi câu đủ ${MIN} người trả lời, hiện mới có ${mjN()} câu.<br>Bạn trả lời Câu hỏi hôm nay và câu hỏi nhanh sau mỗi trận để mở trò này sớm hơn nhé.</div></div>`;
  if(!mj)return `<div class="vsec" style="text-align:center"><h4>Đa số chọn gì?</h4><div class="ptext">5 câu lấy từ các câu hỏi nhanh của game. Mỗi câu có 10 giây để đoán lựa chọn được nhiều người chọn nhất.<br>Đoán đúng: <b style="color:var(--hi)">+1 Hạt</b> mỗi câu. Đúng cả 5: <b style="color:var(--hi)">+1 lượt 50/50</b>.<br>${V.cnt.mj?'Hôm nay bạn đã nhận thưởng, các lượt sau chỉ để luyện tay.':'Thưởng tính cho lượt chơi đầu tiên trong ngày.'}</div><div class="vbtns"><button class="ibtn g" data-y="mjgo"><span>CHƠI</span></button></div></div>`;
  const r=mj.rounds[mj.i];
  if(mj.i>=mj.rounds.length)return `<div class="vsec" style="text-align:center"><h4>Kết quả</h4><div class="vwin t">${mj.ok}/5 câu đúng</div><div class="ptext t">${mj.paid?rewardTxt(mj.ok,mj.ok===5?1:0,0)||'Chưa có thưởng lần này.':'Lượt luyện tay, không tính thưởng.'}</div><div class="vbtns"><button class="ibtn g" data-y="mjgo"><span>CHƠI LẠI</span></button></div></div>`;
@@ -1390,7 +1414,7 @@ let qkCur=null;
 function afterMatch(){daily();if(V.cnt.quick>=3)return;const k=QK.find(k=>!V.qk[k.id]&&k!==QK[dayNum()%QK.length]);if(!k)return;
  qkCur=k;smallKind='';small('Ý KIẾN NHANH · +1 HẠT',`<div class="ptext t" style="text-align:center;font-size:40px">${esc(k.q)}</div><div class="vopts" style="margin:0">${k.opts.map((o,j)=>`<button class="vopt t" data-y="qk" data-i="${j}">${esc(o)}</button>`).join('')}</div>`,[['close','y','BỎ QUA']])}
 function qkAns(j){const k=qkCur;if(!k||V.qk[k.id])return;const a=answerQk(k,j);V.cnt.quick++;save();
- $('ps-body').innerHTML=`<div class="vsm"><div class="ptext t" style="text-align:center;color:var(--hi)">+1 Hạt · Bạn chọn giống ${pctSame(a,j)}% người chơi</div>${bars(k.opts,a,j)}</div>`;
+ $('ps-body').innerHTML=`<div class="vsm"><div class="ptext t" style="text-align:center;color:var(--hi)">+1 Hạt${du(a)?` · Bạn chọn giống ${pctSame(a,j)}% người chơi`:' · Cảm ơn bạn đã trả lời'}</div>${bars(k.opts,a,j)}</div>`;
  $('ps-acts').innerHTML=`<button class="ibtn y" data-act="close"><span>ĐÓNG</span></button>`}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b)return;const a=b.dataset.y,i=b.dataset.i;
@@ -1720,7 +1744,8 @@ let S,tab='list',view=null,play=null,tmr=null,flash='';
 const now=()=>Date.now()+S.off;
 const dayStr=()=>new Date(now()).toLocaleDateString('sv');
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
- if(!S||S.v!==1)S={v:1,off:0,amb:0,day:'',free:0,seq:0,quizzes:[],mail:[]};if(W&&S.amb!==W.amb){S.amb=W.amb;S.free=Math.min(S.free,S.amb)}}
+ if(!S||S.v!==1)S={v:1,off:0,amb:0,day:'',free:0,seq:0,quizzes:[],mail:[]};if(W&&S.amb!==W.amb){S.amb=W.amb;S.free=Math.min(S.free,S.amb)}
+ if(S.off&&WAL.on()){S.off=0;S.quizzes=S.quizzes.filter(q=>q.mine)}} // có tài khoản thì theo giờ thật, bỏ phần đã tua lúc còn là khách
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function daily(){if(S.day!==dayStr()){S.day=dayStr();S.free=S.amb}} // lượt tạo miễn phí mỗi ngày = cấp sứ giả
 const byId=id=>S.quizzes.find(q=>q.id===id);
@@ -1755,10 +1780,10 @@ function seed(){
 const refund=(q,n)=>WAL.op('unlock',[n],{n,ref:'q:'+q.id}); // hoàn quỹ thưởng về ví
 function settle(q){q.settled=true;const all=ranked(q),rk=all.slice(0,TOP),me=myPlay(q);
  if(!rk.length){if(q.mine){refund(q,q.reward);mail(`Hoàn trả quỹ thưởng: quiz "${q.name}" chưa có ai chơi, +${num(q.reward)} Hạt.`)}return}
- const share=Math.floor(q.reward/rk.length),left=q.reward-share*rk.length;
+ const share=Math.floor(q.reward/rk.length),bots=q.mine?rk.filter(p=>p.bot).length:0,left=q.reward-share*(rk.length-bots); // quỹ do người chơi nạp chỉ trả cho người thật
  if(me){const i=rk.indexOf(me);if(i>=0){const got=WAL.op('prize',[share],{n:share,ref:'q:'+q.id});mail(`Phần thưởng tham gia quiz "${q.name}": bạn hạng ${i+1}/${all.length}, +${num(got)} Hạt.`)}
   else mail(`Quiz "${q.name}" đã kết thúc: bạn hạng ${all.indexOf(me)+1}/${all.length}, chưa vào top ${TOP} nên chưa có thưởng.`)}
- if(q.mine){mail(`Quiz "${q.name}" của bạn đã kết thúc: ${all.length} lượt chơi, ${rk.length} lượt đứng đầu nhận ${num(share)} Hạt mỗi người.`+(left?` Hạt thừa +${num(left)} trả về ví bạn.`:''));if(left)refund(q,left)}}
+ if(q.mine){mail(`Quiz "${q.name}" của bạn đã kết thúc: ${all.length} lượt chơi, có máy.`+(left?` Quỹ chỉ trả cho người thật, +${num(left)} Hạt về lại ví bạn.`:''));if(left)refund(q,left)}}
 function tick(){daily();seed();const t=now();
  for(const q of S.quizzes){
   if(!q.settled&&t>=q.end){
@@ -1784,14 +1809,14 @@ function render(){tick();
  const b=$('q-badge');if(b){b.textContent=n1;b.style.display=n1?'':'none'}
 }
 const back=(lbl,to)=>`<div class="vstep"><button class="lnk" data-h="${to||'home'}">‹ ${lbl}</button></div>`;
-const clock=APK?'':`<div style="text-align:center;margin-top:18px"><button class="lnk" data-h="ff" data-i="1">⏭ Tua nhanh 1 giờ</button>&nbsp;&nbsp;&nbsp;<button class="lnk" data-h="ff" data-i="24">⏭ Tua nhanh 1 ngày</button><div class="ptext" style="font-size:22px;color:#a9b4ff">(chỉ có ở bản thử, để xem quiz bắt đầu, kết thúc và chia thưởng)</div></div>`;
+const clock=()=>APK||WAL.on()?'':`<div style="text-align:center;margin-top:18px"><button class="lnk" data-h="ff" data-i="1">⏭ Tua nhanh 1 giờ</button>&nbsp;&nbsp;&nbsp;<button class="lnk" data-h="ff" data-i="24">⏭ Tua nhanh 1 ngày</button><div class="ptext" style="font-size:22px;color:#a9b4ff">(chỉ có ở bản thử, để xem quiz bắt đầu, kết thúc và chia thưởng)</div></div>`;
 function stTxt(q){const s=st(q);return s==='soon'?`<span class="vpill c">Bắt đầu sau ${dur(q.start-now())}</span>`:s==='live'?`<span class="vpill g">Còn ${dur(q.end-now())}</span>`:`<span class="vpill r">Đã kết thúc</span>`}
 
 // ---------- Danh sách Quiz ----------
 function listView(){
  const qs=S.quizzes.filter(q=>!q.mine&&st(q)!=='end'&&q.qs.length).sort((a,b)=>a.end-b.end);
- return `<div class="vhd"><span class="vpill">${gimg}${num(W.gold)}</span><span>Quiz soạn sẵn từ kho câu hỏi, các tên khác trong bảng là máy chơi cùng bạn. Mỗi quiz làm 1 lần, đứng top ${TOP} khi quiz kết thúc sẽ được chia quỹ thưởng.</span></div>`+
- (qs.length?qs.map(q=>{const p=myPlay(q),r=p?ranked(q).indexOf(p)+1:0;return `<button class="vcard t${p?' done':''}" data-h="pre" data-i="${q.id}"><span class="vthumb" style="background:#2a1f6d">${THUMB(q.color)}</span><span><h3>${esc(q.name)}</h3><span class="vmeta"><span>Quiz soạn sẵn</span><span>${q.qs.length} câu</span><span>${q.plays.length} lượt chơi, có máy</span></span><span style="display:flex;gap:10px;margin-top:8px">${stTxt(q)}</span></span>${p?`<span class="vpill g">Đã làm · hạng ${r}</span>`:`<span class="vpill">${gimg}Quỹ ${num(q.reward)}</span>`}</button>`}).join(''):'<div class="ptext t">Chưa có quiz nào đang mở.</div>')+clock}
+ return `<div class="vhd"><span class="vpill">${gimg}${num(W.gold)}</span><span>Quiz soạn sẵn từ kho câu hỏi, các tên khác trong bảng là máy chơi cùng bạn. Mỗi quiz làm 1 lần, đứng top ${TOP} khi quiz kết thúc sẽ được chia quỹ thưởng. Quỹ của quiz soạn sẵn là Hạt miễn phí, mỗi ngày nhận tối đa ${WAL.FREE} Hạt.</span></div>`+
+ (qs.length?qs.map(q=>{const p=myPlay(q),r=p?ranked(q).indexOf(p)+1:0;return `<button class="vcard t${p?' done':''}" data-h="pre" data-i="${q.id}"><span class="vthumb" style="background:#2a1f6d">${THUMB(q.color)}</span><span><h3>${esc(q.name)}</h3><span class="vmeta"><span>Quiz soạn sẵn</span><span>${q.qs.length} câu</span><span>${q.plays.length} lượt chơi, có máy</span></span><span style="display:flex;gap:10px;margin-top:8px">${stTxt(q)}</span></span>${p?`<span class="vpill g">Đã làm · hạng ${r}</span>`:`<span class="vpill">${gimg}Quỹ ${num(q.reward)}</span>`}</button>`}).join(''):'<div class="ptext t">Chưa có quiz nào đang mở.</div>')+clock()}
 function preView(){const q=byId(view.id);if(!q)return back('Danh sách');const s=st(q),p=myPlay(q);
  return back('Danh sách')+`<div class="vsec" style="margin-top:14px"><h4>${esc(q.name)}</h4>
  <div class="vhd" style="margin:6px 0"><span class="vpill">${gimg}Quỹ thưởng ${num(q.reward)}</span><span class="vpill c">${q.qs.length} câu · tối đa ${mmss(secs(q)*1000)}</span>${stTxt(q)}<span class="vpill">${q.plays.length} lượt chơi, có máy</span></div>
@@ -1838,7 +1863,7 @@ function mineView(){const mine=S.quizzes.filter(q=>q.mine).sort((a,b)=>b.created
  <div class="vbtns" style="margin:0 0 22px"><button class="ibtn g" data-h="new"><span>TẠO QUIZ</span></button></div>`+
  (mine.length?mine.map(q=>`<div class="vcard t${st(q)==='end'?' done':''}"><span class="vthumb" style="background:#2a1f6d">${THUMB(q.color)}</span><span><h3>${esc(q.name)}</h3><span class="vmeta"><span>${q.qs.length} câu</span><span>${q.plays.length} lượt chơi, có máy</span><span>Quỹ ${num(q.reward)} Hạt</span></span><span style="display:flex;gap:10px;margin-top:8px">${stTxt(q)}${!q.qs.length&&st(q)!=='end'?'<span class="vpill r">Chưa có câu hỏi</span>':''}</span></span><span class="hact"><button class="hsm" data-h="info" data-i="${q.id}">ⓘ Thông tin</button><button class="hsm" data-h="board" data-i="${q.id}" data-f="mine">🏆 BXH</button><button class="hsm r" data-h="del" data-i="${q.id}">🗑 Xóa</button></span></div>`).join(''):'<div class="ptext t" style="text-align:center">Bạn chưa tạo quiz nào. Bấm TẠO QUIZ để bắt đầu.</div>')+
  `<div class="vsec" style="margin-top:20px"><h4>Phí tạo quiz theo Sứ giả</h4><div class="ptext" style="font-size:26px">Học Việc: 0 lượt miễn phí mỗi ngày · Trái Đất: 1 · Mặt Trời: 2 · Ngân Hà: 3 · Vũ Trụ: 4. Hết lượt miễn phí thì ${FEE} Hạt mỗi lần tạo. Quỹ thưởng do người tạo tự nạp, chia đều cho top ${TOP} khi quiz kết thúc.</div>
- ${WAL.on()||APK?'':`<div class="orow" style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span class="ptext" style="font-size:24px;color:#a9b4ff">Đổi cấp để thử (bản thật theo cấp VIP):</span>${AMB.map((a,i)=>`<button class="chip t${S.amb===i?' on':''}" data-h="amb" data-i="${i}">${a.replace('Sứ giả ','')}</button>`).join('')}</div>`}</div>`+clock}
+ ${WAL.on()||APK?'':`<div class="orow" style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span class="ptext" style="font-size:24px;color:#a9b4ff">Đổi cấp để thử (bản thật theo cấp VIP):</span>${AMB.map((a,i)=>`<button class="chip t${S.amb===i?' on':''}" data-h="amb" data-i="${i}">${a.replace('Sứ giả ','')}</button>`).join('')}</div>`}</div>`+clock()}
 const STARTS=[[10*MIN,'10 phút'],[30*MIN,'30 phút'],[HR,'1 giờ'],[3*HR,'3 giờ'],[864e5,'1 ngày']];
 const LENS=[[HR,'1 giờ'],[6*HR,'6 giờ'],[864e5,'1 ngày'],[3*864e5,'3 ngày'],[7*864e5,'7 ngày']];
 const POOLS=[0,100,200,500,1000];
@@ -1887,7 +1912,7 @@ function delqView(){const q=byId(view.id),x=q?.qs[view.idx];if(!x)return back('T
  <div class="vbtns"><button class="ibtn y" data-h="info2"><span>HỦY</span></button><button class="ibtn g" data-h="delqok"><span>XÓA</span></button></div></div>`}
 function mailView(){const h=S.mail.length?S.mail.map(m=>`<div class="hmail t${m.read?'':' new'}"><span>${when(m.t)}</span>${esc(m.m)}</div>`).join(''):'<div class="ptext t">Chưa có thư. Phần thưởng quiz và Hạt hoàn trả sẽ gửi về đây khi quiz kết thúc.</div>';
  S.mail.forEach(m=>m.read=true);save();
- return `<div class="vsec"><h4>Hộp thư quiz</h4><div class="ptext" style="font-size:24px;color:#a9b4ff;margin-bottom:8px">Hạt thưởng đã được cộng thẳng vào ví khi thư đến.</div>${h}</div>`+clock}
+ return `<div class="vsec"><h4>Hộp thư quiz</h4><div class="ptext" style="font-size:24px;color:#a9b4ff;margin-bottom:8px">Hạt thưởng đã được cộng thẳng vào ví khi thư đến.</div>${h}</div>`+clock()}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h,i=b.dataset.i,f=b.dataset.f;
  if(a==='open')open();
@@ -2152,7 +2177,8 @@ const TYPES=[['text','Chữ'],['vtv','Vua tiếng Việt'],['img','Ảnh tự v�
 let S,tab='all',view=null,flash='',tmr=null,q='';
 const now=()=>Date.now()+S.off;
 const norm=s=>String(s).normalize('NFC').toUpperCase().replace(/\s+/g,'');
-function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||S.v!==1)S={v:1,off:0,seq:0,evs:[],mail:[],saved:[]}}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||S.v!==1)S={v:1,off:0,seq:0,evs:[],mail:[],saved:[]}
+ if(S.off&&WAL.on()){S.off=0;S.evs=S.evs.filter(e=>e.mine)}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){flash='Bộ nhớ trình duyệt đầy, hãy xóa bớt sự kiện có ảnh.'}}
 const byId=id=>S.evs.find(e=>e.id===id);
 const ok=e=>e.mine?now()>=e.approveAt:true;
@@ -2189,9 +2215,9 @@ function tick(){const t=now();
  S.evs=S.evs.filter(e=>e.mine||e.me||t-e.end<6*HR);
  while(S.evs.filter(e=>!e.mine&&st(e)!=='end').length<6)S.evs.push(mkBotEv());
  save();saveW()}
-function settle(e){e.settled=true;const rk=ranked(e),w=rk.slice(0,e.win),sh=w.length?Math.floor(e.reward/w.length):0,left=e.reward-sh*w.length;
+function settle(e){e.settled=true;const rk=ranked(e),w=rk.slice(0,e.win),sh=w.length?Math.floor(e.reward/w.length):0,left=e.reward-(e.mine?0:sh*w.length); // người khác ở đây là máy: quỹ do mình nạp thì hoàn đủ
  if(e.me){const i=w.findIndex(x=>x.me);if(i>=0){const got=sh?WAL.op('prize',[sh],{n:sh,ref:'e:'+e.id}):0;e.me.prize=got;mail(`Trúng thưởng sự kiện "${e.name}": bạn đúng nhanh thứ ${i+1}, +${num(got)} Hạt.`)}else{e.me.prize=0;mail(`Sự kiện "${e.name}" đã kết thúc. ${e.me.ok?'Bạn trả lời đúng nhưng chưa đủ nhanh để vào '+e.win+' người nhận thưởng.':'Rất tiếc, bạn chưa trúng thưởng.'}`)}}
- if(e.mine){if(left)WAL.op('unlock',[left],{n:left,ref:'e:'+e.id});mail(`Sự kiện "${e.name}" của bạn đã kết thúc: ${regs(e)} người tham gia, ${rk.length} người đúng, ${w.length} người nhận ${num(sh)} Hạt mỗi người.`+(left?` Hoàn lại ${num(left)} Hạt vào ví.`:''))}}
+ if(e.mine){if(left)WAL.op('unlock',[left],{n:left,ref:'e:'+e.id});mail(`Sự kiện "${e.name}" của bạn đã kết thúc: ${regs(e)} người tham gia, ${rk.length} người đúng, có máy.`+(left?` Quỹ chỉ trả cho người thật, hoàn lại ${num(left)} Hạt vào ví.`:''))}}
 
 // ---------- khung chung ----------
 function open(t){if(!DB)return;load();tick();if(t)tab=t;view=null;render();openPopEl('p-ev');clearInterval(tmr);tmr=setInterval(()=>{if(!dangMo('p-ev')){clearInterval(tmr);return}
@@ -2206,7 +2232,7 @@ function render(){
  $('ev-cnt').innerHTML=fl+(v==='play'?playView():v==='stat'?statView():v==='ad'?adView():v==='pre'?preView():tab==='new'?newView():tab==='mine'?mineView():tab==='joined'?joinedView():allView());
 }
 function stTxt(e){const s=st(e);return s==='wait'?'<span class="vpill c">Đang chờ duyệt</span>':s==='soon'?`<span class="vpill c">Bắt đầu sau ${dur(e.start-now())}</span>`:s==='live'?`<span class="vpill g">Đang diễn ra · còn ${dur(e.end-now())}</span>`:'<span class="vpill r">Đã kết thúc</span>'}
-const clock=APK?'':`<div style="text-align:center;margin-top:18px"><button class="lnk" data-ev="ff" data-i="10">⏭ Tua nhanh 10 phút</button>&nbsp;&nbsp;&nbsp;<button class="lnk" data-ev="ff" data-i="60">⏭ Tua nhanh 1 giờ</button><div class="ptext" style="font-size:22px;color:#a9b4ff">(chỉ có ở bản thử, để xem sự kiện bắt đầu, kết thúc và chia thưởng)</div></div>`;
+const clock=()=>APK||WAL.on()?'':`<div style="text-align:center;margin-top:18px"><button class="lnk" data-ev="ff" data-i="10">⏭ Tua nhanh 10 phút</button>&nbsp;&nbsp;&nbsp;<button class="lnk" data-ev="ff" data-i="60">⏭ Tua nhanh 1 giờ</button><div class="ptext" style="font-size:22px;color:#a9b4ff">(chỉ có ở bản thử, để xem sự kiện bắt đầu, kết thúc và chia thưởng)</div></div>`;
 const back=(l,to)=>`<div class="vstep"><button class="lnk" data-ev="${to||'home'}">‹ ${l}</button></div>`;
 
 // ---------- Tất cả sự kiện ----------
@@ -2219,7 +2245,7 @@ function allView(){const k=q.trim().toLowerCase();
  const es=S.evs.filter(e=>!e.mine&&st(e)!=='end'&&(!k||e.name.toLowerCase().includes(k)||e.host.name.toLowerCase().includes(k))).sort((a,b)=>(st(a)==='live'?0:1)-(st(b)==='live'?0:1)||a.start-b.start);
  return `<div class="vhd"><input class="hin" id="ev-q" placeholder="🔍 Tìm sự kiện..." value="${esc(q)}" style="flex:1;max-width:700px"><span class="vpill">${gimg}${num(W.gold)}</span></div>`+
  (es.length?es.map(row).join(''):'<div class="ptext t">Không có sự kiện phù hợp.</div>')+
- `<div class="vsec" style="margin-top:16px"><h4>Luật chơi</h4><div class="ptext" style="font-size:25px"><ul><li>Đăng ký trước, câu hỏi chỉ hiện khi sự kiện bắt đầu. Mỗi người trả lời 1 lần, có thời gian giới hạn kể từ lúc mở câu.</li><li>Biết đúng hay sai ngay, đáp án công bố khi sự kiện kết thúc.</li><li>Những người đúng nhanh nhất (theo số người nhận thưởng) chia đều quỹ thưởng.</li></ul></div></div>`+clock}
+ `<div class="vsec" style="margin-top:16px"><h4>Luật chơi</h4><div class="ptext" style="font-size:25px"><ul><li>Đăng ký trước, câu hỏi chỉ hiện khi sự kiện bắt đầu. Mỗi người trả lời 1 lần, có thời gian giới hạn kể từ lúc mở câu.</li><li>Biết đúng hay sai ngay, đáp án công bố khi sự kiện kết thúc.</li><li>Những người đúng nhanh nhất (theo số người nhận thưởng) chia đều quỹ thưởng.</li></ul></div></div>`+clock()}
 function reg(id){const e=byId(id);if(!e||e.me||st(e)==='end')return;e.me={reg:now(),open:0,done:false,ok:false,dt:0,ans:'',liked:false,prize:null};save();
  view={k:'ad',id,live:st(e)==='live'};render()}
 function adView(){const e=byId(view.id);return `<div class="vsec" style="text-align:center;margin-top:10px"><h4>Đã đăng ký “${esc(e.name)}”</h4><div class="ptext t">${view.live?'Sự kiện đang diễn ra, bạn vào trả lời ngay được.':'Trạng thái: chờ tham gia. Sự kiện bắt đầu lúc '+when(e.start)+'.'}</div>
@@ -2296,20 +2322,20 @@ function pic(){const inp=document.createElement('input');inp.type='file';inp.acc
 // ---------- Sự kiện của bạn (chủ sự kiện xem chỉ số) ----------
 function mineView(){const es=S.evs.filter(e=>e.mine).sort((a,b)=>b.created-a.created);
  return (es.length?es.map(e=>{const ans=answered(e),okN=ans.filter(x=>x.ok).length;return `<div class="vcard t"><span class="vthumb" style="background:#2a1f6d">${e.img?`<img src="${e.img}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px">`:'<img src="img/ico-event.webp" alt="" style="width:92px">'}</span><span><h3>${esc(e.name)}</h3><span class="vmeta"><span>${hm(e.start)} – ${hm(e.end)}</span><span>${regs(e)} tham gia</span><span>${ans.length} đã chọn đáp án</span><span style="color:#7dff6a">${okN} đúng</span><span style="color:#ff9aa8">${ans.length-okN} sai</span><span>👍 ${likes(e)}</span></span><span style="display:flex;gap:10px;margin-top:6px">${stTxt(e)}</span></span><span class="hact"><button class="hsm" data-ev="stat" data-i="${e.id}">📊 Chi tiết</button>${st(e)==='wait'||st(e)==='soon'?`<button class="hsm r" data-ev="del" data-i="${e.id}">Hủy</button>`:''}</span></div>`}).join('')
- :'<div class="ptext t">Bạn chưa tạo sự kiện nào.</div><div class="vbtns" style="margin-top:10px"><button class="ibtn g" data-ev="tab" data-i="new"><span>TẠO SỰ KIỆN</span></button></div>')+clock}
+ :'<div class="ptext t">Bạn chưa tạo sự kiện nào.</div><div class="vbtns" style="margin-top:10px"><button class="ibtn g" data-ev="tab" data-i="new"><span>TẠO SỰ KIỆN</span></button></div>')+clock()}
 function statView(){const e=byId(view.id);if(!e)return back('Sự kiện của bạn');const ans=answered(e),okN=ans.filter(x=>x.ok).length,rk=ranked(e);
  return back('Sự kiện của bạn')+`<div class="vsec" style="margin-top:12px"><h4>${esc(e.name)}</h4><div class="vhd">${stTxt(e)}<span class="vpill">${gimg}${num(e.reward)} cho ${e.win} người</span><span class="vpill c">⏱ ${e.period/MIN} phút</span></div>
  <div class="evstat t"><div><b>${regs(e)}</b>tham gia</div><div><b>${ans.length}</b>đã chọn đáp án</div><div class="g"><b>${okN}</b>trả lời đúng</div><div class="r"><b>${ans.length-okN}</b>trả lời sai</div><div><b>${likes(e)}</b>like</div></div>
  ${e.img?`<img class="evimg" src="${e.img}" alt="">`:''}<div class="ptext t"><b>${esc(e.c)}</b>${e.type==='vtv'?` · Chữ xáo: ${esc(e.mix)} · Từ đúng: <b style="color:#7dff6a">${esc(e.r)}</b>`:`<br>Kết quả: <b style="color:#7dff6a">${LT[e.r-1]}. ${esc(e.a[e.r-1])}</b>`}</div>
  <div class="ptext" style="font-size:24px;color:#a9b4ff">Mỗi ${LIKE_STEP} like bạn nhận ${LIKE_GOLD} Hạt. Chia sẻ để nhiều người vào chơi:</div><div class="hchips" style="margin-top:8px"><button class="hsm" data-ev="fb" data-i="${e.id}">Chia sẻ Facebook</button><button class="hsm" data-ev="zalo" data-i="${e.id}">Chia sẻ Zalo</button></div></div>
- <div class="vsec"><h4>Danh sách trả lời đúng (nhanh nhất trước)</h4>${rk.length?rk.map((x,i)=>`<div class="hrow t"><span class="rk" style="background-image:url(img/${i<3?'r'+(i+1):'rn'}.webp)">${i<3?'':i+1}</span><span class="av">${face(x.color,true)}</span><span class="nm">${esc(x.name)}</span><span class="ok">${i<e.win?'Nhận thưởng':''}</span><span class="tm"><img src="img/time.webp" alt="">${(x.dt/1000).toFixed(1)}s</span></div>`).join(''):'<div class="ptext t">Chưa có ai trả lời đúng.</div>'}</div>`+clock}
+ <div class="vsec"><h4>Danh sách trả lời đúng (nhanh nhất trước)</h4>${rk.length?rk.map((x,i)=>`<div class="hrow t"><span class="rk" style="background-image:url(img/${i<3?'r'+(i+1):'rn'}.webp)">${i<3?'':i+1}</span><span class="av">${face(x.color,true)}</span><span class="nm">${esc(x.name)}</span><span class="ok">${i<e.win?'Nhận thưởng':''}</span><span class="tm"><img src="img/time.webp" alt="">${(x.dt/1000).toFixed(1)}s</span></div>`).join(''):'<div class="ptext t">Chưa có ai trả lời đúng.</div>'}</div>`+clock()}
 
 // ---------- Sự kiện bạn đã tham gia ----------
 function joinedView(){const es=S.evs.filter(e=>e.me&&!e.me.hidden).sort((a,b)=>b.start-a.start);
  const ml=S.mail.length?S.mail.slice(0,10).map(m=>`<div class="hmail t${m.read?'':' new'}"><span>${when(m.t)}</span>${esc(m.m)}</div>`).join(''):'';S.mail.forEach(m=>m.read=true);save();
  return (es.length?es.map(row).join(''):'<div class="ptext t">Bạn chưa tham gia sự kiện nào.</div>')+
  (ml?`<div class="vsec" style="margin-top:16px"><h4>Thông báo</h4>${ml}</div>`:'')+
- `<div class="vsec"><h4>Kho câu hỏi đã lưu (${S.saved.length})</h4>${S.saved.length?S.saved.map(x=>`<div class="hmail t"><span>${esc(x.ev)}</span>${esc(x.c)}${x.mix?' · '+esc(x.mix):''}</div>`).join(''):'<div class="ptext" style="font-size:26px">Bấm “Lưu vào kho câu hỏi” sau khi trả lời để giữ lại câu hay.</div>'}</div>`+clock}
+ `<div class="vsec"><h4>Kho câu hỏi đã lưu (${S.saved.length})</h4>${S.saved.length?S.saved.map(x=>`<div class="hmail t"><span>${esc(x.ev)}</span>${esc(x.c)}${x.mix?' · '+esc(x.mix):''}</div>`).join(''):'<div class="ptext" style="font-size:26px">Bấm “Lưu vào kho câu hỏi” sau khi trả lời để giữ lại câu hay.</div>'}</div>`+clock()}
 function shareTxt(e){return NGU.tr(`Mời bạn tham gia sự kiện “${e.name}” trên Nhanh và Đúng 2026, thưởng ${num(e.reward)} Hạt cho ${e.win} người nhanh nhất, lúc ${when(e.start)}.`)}
 function doShare(e,where){const url='https://toankkk.github.io/ykien-app/choi-thu/moi/'+(NGU.get()==='en'?'en/':'')+'nhanh-va-dung.html',txt=shareTxt(e);
  if(where==='fb'){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)+'&quote='+encodeURIComponent(txt),'_blank','noopener');return}
