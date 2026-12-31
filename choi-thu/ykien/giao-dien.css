@@ -19,7 +19,7 @@ nav button svg{height:28px!important}
 .dt-ten{display:none;align-items:center;justify-content:center;gap:8px;margin:0 0 10px;font-size:20px;font-weight:800;color:var(--ink)}.dt-ten img{width:30px;height:30px;border-radius:8px}@media (max-width:480px){.dt-ten{display:flex}}
 /* ô icon và màn Thêm: danh sách từng dòng */
 .motile .ic,.rgcard .ic{background:none!important}.motile .ic .yki,.rgcard .ic .yki{width:40px;height:40px}.cn-ph .yki{width:44px;height:44px}
-.cn-how li i .yki{width:36px;height:36px}.rsw button span .yki,.rgtools button span .yki{width:26px;height:26px}
+.cn-how li i .yki{width:36px;height:36px}.rgtools button span .yki{width:26px;height:26px}
 .motiles{grid-template-columns:1fr;gap:0;border-top:1px solid var(--line)}
 .motiles .motile,.motiles>.motile:last-child:nth-child(odd){display:grid;grid-template-columns:52px 1fr 20px;column-gap:12px;align-items:center;min-height:72px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 4px;grid-column:auto}
 .motiles .motile .ic{grid-row:1/3;margin:0}.motiles .motile b{align-self:end}.motiles .motile small{align-self:start;grid-column:2}
@@ -120,3 +120,43 @@ html:not([lang=vi]):not([lang=en]) #nav>button{white-space:normal;min-width:0;ov
 .dt-why{margin:0 0 12px;padding:12px;border-radius:18px;background:var(--bg2)}.dt-why h2{margin:0 0 8px;font-size:18px;text-align:center}
 .dt-why div{display:flex;gap:8px}.dt-why button{flex:1;min-width:0;min-height:72px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;line-height:1.2;padding:8px 4px;cursor:pointer}.dt-why i{display:block;font-style:normal;font-size:24px;line-height:1.2;margin-bottom:2px}
 .dt-first{display:flex;gap:6px;margin:0 0 10px}.dt-first button{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;padding:4px 6px;cursor:pointer}.dt-first .dt-re{flex:none;width:44px;color:var(--mut)}
+
+/* Người thân trên web màn rộng: khung tiện ích từng vòng và cột phải (ykien/index.html, ntBox). Điện thoại không hiện */
+.nt-web,.nt-side{display:none}
+.nt-b{border:1px solid var(--line);border-top:4px solid var(--rc,var(--line));border-radius:18px;padding:12px;background:var(--bg)}
+.nt-h{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:none;color:light-dark(var(--rc),var(--ink));font:inherit;font-size:19px;text-align:left;cursor:pointer;padding:0 4px;margin-bottom:8px}.nt-h b{flex:1;min-width:0}.nt-h i{font-style:normal;font-size:24px;color:var(--mut)}
+.nt-b .ic{display:grid;place-items:center;font-size:26px;line-height:1}.nt-b .ic .yki{width:30px;height:30px}
+.nt-t{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.nt-t button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:86px;padding:8px 6px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;line-height:1.2;text-align:center;overflow-wrap:break-word;cursor:pointer}
+:is(.nt-t button,.nt-h):hover{background:color-mix(in srgb,var(--rc) 12%,var(--bg))}.nt-h{border-radius:12px}
+.nt-g b{font-size:18px}.nt-g p{margin:2px 0 8px;color:var(--mut);font-size:14.5px}.nt-g .btn{margin:0;width:100%}
+@media (min-width:700px) and (min-height:501px){
+html.ykwide .nt-web{display:grid;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px}html.ykwide .rgcards:has(.nt-web)>.rgcard:not(.wide){display:none}
+}
+@media (min-width:1240px) and (min-height:501px){
+html.ykwide:not(.tvm) main.nt-co{position:relative;padding-right:344px!important;min-height:860px;box-sizing:border-box}
+html.ykwide:not(.tvm) .nt-side{display:grid;gap:12px;position:absolute;top:16px;right:28px;width:288px}
+.nt-side .nt-h{font-size:17px;margin-bottom:4px}.nt-side .nt-t{grid-template-columns:1fr 1fr}.nt-side .nt-t button{min-height:72px;font-size:13px}
+}
+
+/* Đầu màn trên web: tab đang mở ở góc trái, mã màn và Quay lại ở góc phải */
+.wtop{display:flex;align-items:center;gap:12px;margin:-4px 0 12px;min-height:48px}
+.wtab{display:flex;align-items:center;gap:10px;flex:none;min-height:44px;border:0;background:none;padding:0;color:var(--ink);font:inherit;font-size:24px;cursor:pointer}.wtab b{font-weight:800}
+.wtop .sid{margin:0 0 0 auto;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wtop .back{flex:none;min-height:44px;padding:0 18px;border-radius:99px;background:var(--co2);white-space:nowrap;margin:0}.wtop .back:first-of-type,.wtop .wtab+.back{margin-left:auto}
+#main>h1[hidden]{display:none}
+.wtop>h1{margin:0;font-size:24px;min-width:0}
+/* Web rộng: nút người thân, thông báo, tin nhắn, đổi nền, tài khoản cùng hàng với Quay lại */
+.wico{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:none}
+.wico button{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:22px;background:none;padding:0;cursor:pointer;color:var(--ink);font:700 15px "Be Vietnam Pro",system-ui,sans-serif}.wico button:hover{background:var(--bg2)}.wico .yki{width:26px;height:26px}
+.wico i{position:absolute;top:-2px;right:-2px;background:#e8384f;color:#fff;border-radius:9px;font:800 11px/18px system-ui;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;font-style:normal}.wico i:empty{display:none}
+.wico .mxme :is(img,span){width:36px;height:36px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#1d1a2b}
+.wico button.mxlogin{width:auto;padding:0 14px;white-space:nowrap;background:light-dark(#5b3df5,#a797ff);color:light-dark(#fff,#160a4d)}
+.wtop.gon{margin-top:0}.wtop.gon>.wico{margin-left:auto}.wtop.gon>:is(.sid,.back)~.wico{margin-left:0}
+.wlogo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800}.wlogo img{width:36px;height:36px;border-radius:10px}
+.wtop.gon:has(.wlogo){max-width:976px;margin-left:auto;margin-right:auto}
+@media (max-width:1239px){.wtop.gon .sid{max-width:150px;min-width:62px}.wtop.gon :is(.wtab,h1){font-size:20px}}
+@media (min-width:1240px) and (min-height:501px){
+html.ykwide:not(.tvm) main.nt-co>.wtop.gon{margin-right:-316px}main.nt-co>.wtop.gon>.wico{width:288px;margin-left:16px!important}
+html.ykwide:not(.tvm) main.nt-co:has(>.wtop.gon)>.nt-side{top:76px}
+}
