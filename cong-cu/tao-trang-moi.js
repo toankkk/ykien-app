@@ -22,7 +22,7 @@ const NGU = (() => {
   return w.NGU;
 })();
 const EN = {
-  'Nhà bạn có dám đấu với nhà mình không?': 'Can your family beat mine?',
+  'Gia đình bạn có dám đấu với gia đình mình không?': 'Can your family beat mine?',
   'Mình vẽ, bạn đoán nhé?': 'I draw, you guess?', 'Câu này qua tay bạn sẽ thành gì?': 'What will you turn this into?', 'Vào đội mình, giải mật mã nhé?': 'Join my team and crack the code?', 'Bạn tìm ra kẻ giả mạo không?': 'Can you spot the impostor?',
   'Làm một ván caro với mình nhé?': 'Five in a row, one round with me?', 'Làm một ván cờ tướng với mình nhé?': 'A game of Chinese chess with me?', 'Làm một ván cờ vua với mình nhé?': 'A game of chess with me?',
   'Bạn trả lời đúng được mấy câu?': 'How many can you get right?', 'Chơi ngay, miễn phí': 'Play now, free', 'Cho đi là còn&nbsp;mãi': 'What you give lives&nbsp;on',
@@ -38,7 +38,7 @@ const EN = {
 const VN = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i;
 
 /* Câu mời riêng từng game */
-const CALL = { nha: 'Nhà bạn có dám đấu với nhà mình không?', ve: 'Mình vẽ, bạn đoán nhé?', tamsao: 'Câu này qua tay bạn sẽ thành gì?', matma: 'Vào đội mình, giải mật mã nhé?', giamao: 'Bạn tìm ra kẻ giả mạo không?', caro: 'Làm một ván caro với mình nhé?', tuong: 'Làm một ván cờ tướng với mình nhé?', vua: 'Làm một ván cờ vua với mình nhé?' };
+const CALL = { nha: 'Gia đình bạn có dám đấu với gia đình mình không?', ve: 'Mình vẽ, bạn đoán nhé?', tamsao: 'Câu này qua tay bạn sẽ thành gì?', matma: 'Vào đội mình, giải mật mã nhé?', giamao: 'Bạn tìm ra kẻ giả mạo không?', caro: 'Làm một ván caro với mình nhé?', tuong: 'Làm một ván cờ tướng với mình nhé?', vua: 'Làm một ván cờ vua với mình nhé?' };
 const BG = { nha: '#e0483e,#7a1a3a', ve: '#1f7ae0,#0b2f7a', tamsao: '#0fa588,#07483f', matma: '#3558c9,#12215c', giamao: '#8a3fd1,#35105f', caro: '#e0663a,#7a1f2b', tuong: '#b5452c,#54160f', vua: '#3c7d5a,#133425' };
 
 const icon = k => `<svg viewBox="0 0 100 100">${G[k].i}</svg>`;

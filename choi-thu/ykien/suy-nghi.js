@@ -24,7 +24,7 @@
     'Đăng nhập để lưu câu trả lời và xem bản đồ của bạn.': 'Log in to keep your answers and see your map.', 'Đăng nhập để lưu và xem bản đồ': 'Log in to save and see my map', 'Bạn đã trả lời thử {n} câu.': 'You have tried {n} questions.',
     '⏳ Máy chủ đang thức dậy, chờ khoảng 1 phút. Xong là danh sách tự hiện, bạn cứ để màn này mở.': '⏳ The server is waking up, about 1 minute. The list appears by itself, just keep this open.', 'Đang xem có bao nhiêu người nghĩ giống bạn…': 'Checking how many people think like you…', 'Đã lưu. Khi máy chủ thức dậy, số người nghĩ giống bạn sẽ hiện ở đây.': 'Saved. When the server wakes up, you will see here how many think like you.',
     'Còn {n} câu nữa là tìm được người nghĩ giống bạn': '{n} more answers to find people who think like you', 'Xem người nghĩ giống bạn': 'See people who think like you',
-    'Khảo sát đang mở': 'Open surveys',
+    '{n} câu': '{n} questions', 'Khảo sát đang mở': 'Open surveys',
     'Thông tin của tôi': 'My details',
     'Loại khảo sát': 'Type of survey',
     'Tất cả': 'All',
@@ -50,7 +50,7 @@
     'Giống bạn {a}/{n} câu': '{a} of {n} answers match', 'nghiêng về {a} và {b}': 'leans towards {a} and {b}', 'Cùng chọn': 'You both chose', 'Nghĩ khác bạn': 'Sees it differently', 'người ấy chọn “{x}”': 'they chose “{x}”',
     'Ngỏ lời trò chuyện': 'Ask to talk', 'Bỏ qua': 'Skip', 'Đồng ý trò chuyện': 'Agree to talk', 'Từ chối': 'Decline', 'Báo cáo': 'Report', '💬 Vào trò chuyện': '💬 Open chat', 'Gửi lời ngỏ': 'Send', 'Thôi': 'Cancel', 'Viết một câu chào': 'Write a greeting',
     'Chào bạn, mình cũng chọn “{x}” ở câu “{q}”. Bạn kể thêm được không?': 'Hi, I also chose “{x}” for “{q}”. Would you tell me more?', 'Đã gửi. Người ấy đồng ý thì app báo bạn.': 'Sent. We will tell you if they agree.', 'Đồng ý thì hai bên thấy tên nhau.': 'If you agree, you will see each other’s names.', 'Báo cáo người này? Hai bạn sẽ không thấy nhau nữa.': 'Report this person? You will not see each other again.', 'Đã báo cáo': 'Reported',
-    '🛡️ Đừng gửi tiền hay giấy tờ cho người mới quen. Nếu hẹn gặp, chọn nơi đông người và nói cho người nhà biết.': '🛡️ Never send money or documents to someone you just met. If you meet, choose a public place and tell your family.',
+    '🛡️ Đừng gửi tiền hay giấy tờ cho người mới quen. Nếu hẹn gặp, chọn nơi đông người và nói cho người trong gia đình biết.': '🛡️ Never send money or documents to someone you just met. If you meet, choose a public place and tell your family.',
     'Lời giới thiệu và cài đặt': 'My line and settings', 'Lưu': 'Save', 'Đã lưu': 'Saved', 'Tắt, đừng giới thiệu tôi nữa': 'Turn off, stop introducing me', 'Đã tắt. Không ai được giới thiệu với bạn nữa.': 'Turned off. No one will be introduced to you.', 'Mục này đang tạm khóa vì nhiều người đã báo cáo.': 'This is locked because several people reported you.',
     '{n} người muốn trò chuyện': '{n} want to talk', 'Đang chờ ý kiến của bạn': 'Waiting for your opinion', '{n} người đã trả lời': '{n} people answered', 'Chưa ai trả lời': 'No answers yet', 'Mọi người nghĩ gì?': 'What do people think?', 'Câu hỏi thật, người thật trả lời. Xem bao nhiêu người nghĩ giống bạn': 'Real questions, real people. See how many think like you',
     'Mình đang vẽ bản đồ suy nghĩ trên Zoyume. Bạn trả lời thử xem hai đứa mình nghĩ giống nhau tới đâu nhé:': 'I am drawing my mind map on Zoyume. Try it and see how alike we think:', 'Đã chép link, bạn dán vào Zalo nhé': 'Link copied, paste it anywhere'
@@ -183,7 +183,7 @@
   var K = window.KSAT, ks = { l: null, cat: '', page: 0, more: false, at: 0, who: '', n: 0, bad: '' };
   function ksRow(x, i) {
     var n = x.need || {}, f = x.fit || {}, c = function (k, v, any) { var w = f[k]; return '<td class="' + (v ? w || 'co' : 'moi') + '">' + (v ? (w === 'ok' ? '✓ ' : w === 'no' ? '✕ ' : '') + esc(v) : any) + '</td>'; };
-    return '<tbody data-sn="poll" data-v="' + esc(x.id) + '"><tr><th scope="rowgroup" rowspan="2">' + (i + 1) + '</th><td colspan="4" class="q"><button data-sn="poll" data-v="' + esc(x.id) + '" translate="no">' + esc(x.q) + '</button><small><span translate="no">' + esc(x.by) + '</span> · ' + (x.tries ? L('{n} người đã trả lời', { n: x.tries }) : L('Chưa ai trả lời')) + '</small></td></tr>' +
+    return '<tbody data-sn="poll" data-v="' + esc(x.id) + '"><tr><th scope="rowgroup" rowspan="2">' + (i + 1) + '</th><td colspan="4" class="q"><button data-sn="poll" data-v="' + esc(x.id) + '" translate="no">' + esc(x.q) + '</button><small><span translate="no">' + esc(x.by) + '</span> · ' + (x.n > 1 ? L('{n} câu', { n: x.n }) + ' · ' : '') + (x.tries ? L('{n} người đã trả lời', { n: x.tries }) : L('Chưa ai trả lời')) + '</small></td></tr>' +
       '<tr class="m"><td>' + esc(K.cat(x.cat)) + '</td>' + c('area', n.area && K.area(n.area), L('Mọi nơi')) + c('ages', n.ages && K.ages(n.ages).replace(/-/g, '\u2011'), L('Mọi tuổi')) + c('jobs', n.jobs && K.jobs(n.jobs), L('Mọi nghề')) + '</tr></tbody>';
   }
   function ksDraw() {
@@ -360,7 +360,7 @@
       var sec = function (t, l, k) { return l.length ? '<h4 class="mx-h4">' + L(t) + '</h4>' + l.map(function (p) { return person(p, k); }).join('') : ''; };
       b.innerHTML = sec('Đang ngỏ lời với bạn', P.asks, 'ask') + fr + sec('Nghĩ giống bạn', P.people, 'new') +
         (P.people.length || P.asks.length ? '' : '<div class="mx-empty">' + L('Chưa có ai đủ giống bạn. Khi có người hợp, app báo bạn ngay.') + (left().length ? '<br>' + L('Trả lời thêm câu để dễ tìm thấy nhau hơn.') + '<br><button class="mx-btn sm" data-sn="q">' + L('Trả lời tiếp') + '</button>' : '') + ' <button class="mx-btn sm ghost" data-sn="invite">' + L('Rủ bạn bè cùng trả lời') + '</button></div>') +
-        sec('Đã ngỏ lời, đang chờ', P.sent, 'sent') + '<p class="mx-mut mx-small">' + L('🛡️ Đừng gửi tiền hay giấy tờ cho người mới quen. Nếu hẹn gặp, chọn nơi đông người và nói cho người nhà biết.') + '</p>' +
+        sec('Đã ngỏ lời, đang chờ', P.sent, 'sent') + '<p class="mx-mut mx-small">' + L('🛡️ Đừng gửi tiền hay giấy tờ cho người mới quen. Nếu hẹn gặp, chọn nơi đông người và nói cho người trong gia đình biết.') + '</p>' +
         '<details class="sn-my"><summary>' + L('Lời giới thiệu và cài đặt') + '</summary>' + introForm(P) + '<button class="mx-btn sm" id="snSave">' + L('Lưu') + '</button><button class="mx-lnk danger" id="snOff">' + L('Tắt, đừng giới thiệu tôi nữa') + '</button></details>';
       $('#snSave', b).onclick = async function () { X.busy(this, true); try { await A.post('/think/open', { open: true, intro: $('#snIntro', b).value }); toast(L('Đã lưu')); } catch (e) { err(e); } X.busy(this, false); };
       $('#snOff', b).onclick = async function () { try { await A.post('/think/open', { open: false }); toast(L('Đã tắt. Không ai được giới thiệu với bạn nữa.')); openPeople(true); } catch (e) { err(e); } };
@@ -417,7 +417,7 @@
     if (d.sn === 'ksme') poll('toi'); else if (d.sn === 'kscat') { if (d.v !== ks.cat) { ks.cat = d.v; ks.l = null; } ks.at = 0; ks.bad = ''; ksLoad(); } else if (d.sn === 'ksmore') { x.disabled = true; ksLoad(true); } else if (d.sn === 'map') openMap(); else if (d.sn === 'q') { if (X.sheetId() !== 'snq') goal = X.sheetId() === 'snpeople'; openQ(); } else if (d.sn === 'people') openPeople(); else if (d.sn === 'login') login(function () { openMap(); }); else if (d.sn === 'reset') reset(); else if (d.sn === 'invite') invite(); else if (d.sn === 'poll') poll(d.v || ''); else if (d.sn === 'pollnew') poll('tao');
   });
   fromCache();
-  window.SUYNGHI = { card: paintCard, open: function () { return openMap(); }, ask: function () { goal = false; return openQ(); }, people: function () { return openPeople(); } };
+  window.SUYNGHI = { card: paintCard, open: function () { return openMap(); }, ask: function () { goal = false; return openQ(); }, people: function () { return openPeople(); }, me: function () { poll('toi'); } };
 
   document.head.insertAdjacentHTML('beforeend', '<style>:root{--sn:light-dark(#2f7a4a,#6fce93)}' +
     '.sn-card .mx-btn,.sn-w{width:100%}.sn-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sn-two .mx-btn{margin-top:4px;padding:6px 10px;line-height:1.25}@media (max-width:359px){.sn-two{grid-template-columns:1fr}}' +

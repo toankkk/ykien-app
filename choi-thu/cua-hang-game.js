@@ -39,7 +39,7 @@
 
   // ------------------------------------------------------------------ tên món
   var SLOT = { mai: 'Mái nhà', vuon: 'Vườn và cây', den: 'Đèn trước hiên', thu: 'Thú cưng', phao: 'Pháo hoa khi thắng', but: 'Bút vẽ', ban: 'Bàn cờ' };
-  var SAY = { mai: 'Mái là phần to nhất của ngôi nhà, nhà nào cũng nhìn thấy.', den: 'Đèn sáng lên khi cả hai người trong nhà đã chốt đáp án.', thu: 'Nhảy lên mỗi khi nhà mình trả lời đúng.', phao: 'Bắn trên màn của cả 6 nhà khi nhà mình thắng.', but: 'Dùng ở Vẽ và đoán, Tam sao thất bản. Mọi người đều thấy nét vẽ của bạn.', ban: 'Dùng cho cả ba loại cờ. Đối thủ chưa có bàn riêng cũng thấy bàn của bạn.' };
+  var SAY = { mai: 'Mái là phần to nhất của ngôi nhà, gia đình nào cũng nhìn thấy.', den: 'Đèn sáng lên khi cả hai người trong gia đình đã chốt đáp án.', thu: 'Nhảy lên mỗi khi gia đình mình trả lời đúng.', phao: 'Bắn trên màn của cả 6 gia đình khi gia đình mình thắng.', but: 'Dùng ở Vẽ và đoán, Tam sao thất bản. Mọi người đều thấy nét vẽ của bạn.', ban: 'Dùng cho cả ba loại cờ. Đối thủ chưa có bàn riêng cũng thấy bàn của bạn.' };
   var NAME = { 'mai-ngoi': 'Mái ngói đỏ', 'mai-rom': 'Mái rơm', 'mai-keo': 'Mái kẹo ngọt', 'mai-san': 'Mái nhà sàn', 'vuon-mai': 'Cây mai vàng', 'vuon-dao': 'Cây đào hồng', 'vuon-hoa': 'Giàn hoa', 'vuon-rao': 'Hàng rào trắng', 'den-long': 'Đèn lồng đỏ', 'den-sao': 'Đèn ông sao', 'thu-cho': 'Chú chó vàng', 'thu-meo': 'Mèo xám', 'thu-trau': 'Trâu con', 'phao-hoa': 'Pháo hoa', 'but-cau': 'Bút cầu vồng', 'but-neon': 'Bút neon', 'ban-go': 'Bàn gỗ', 'ban-da': 'Bàn đá', 'ban-tet': 'Bàn Tết' };
   var SHELF = { nha: ['mai', 'vuon', 'den', 'thu', 'phao'], ve: ['but'], tamsao: ['but'], co: ['ban'] };
   var HN = {
@@ -142,7 +142,7 @@
   }
   function closeShop() { var o = H.el() && H.$('#cg-shop'); if (!o) return false; o.remove(); S = null; return true; }
   function items(slot) { return Object.keys(shop.gear).filter(function (id) { return shop.gear[id][0] === slot && NAME[id]; }); }
-  function house(k) { return '<div class="cg-yard"><div class="nh-ho nh-roof me' + cls(k) + '" style="--r:#ff6b5e;--w:#a5342c">' + deco(k) + '<span class="nm"><bdi translate="no">' + H.esc(H.house() || NGU.tr('Nhà mình')) + '</bdi></span><span class="cg-win"><i></i><i></i></span></div>' + (k.phao ? '<span class="cg-boom">' + art('phao-hoa') + art('phao-hoa') + '</span>' : '') + '</div>'; }
+  function house(k) { return '<div class="cg-yard"><div class="nh-ho nh-roof me' + cls(k) + '" style="--r:#ff6b5e;--w:#a5342c">' + deco(k) + '<span class="nm"><bdi translate="no">' + H.esc(H.house() || NGU.tr('Gia đình mình')) + '</bdi></span><span class="cg-win"><i></i><i></i></span></div>' + (k.phao ? '<span class="cg-boom">' + art('phao-hoa') + art('phao-hoa') + '</span>' : '') + '</div>'; }
   function draw() {
     var c = H.$('#cg-c'); if (!c || !S) return; var top = c.scrollTop, sh = shelf(S.g), slots = SHELF[sh] || [];
     H.$('#cg-w').innerHTML = SEED + num(gold());
@@ -161,9 +161,9 @@
         var has = mine.own.indexOf(x) >= 0, worn = mine.look[s] === x;
         return '<button class="cg-i' + (S.pick === x ? ' on' : '') + (has ? ' has' : '') + '" data-nh="cgp" data-v="' + x + '">' + (s === 'mai' ? '<span class="cg-r nh-roof' + cls({ mai: x }) + '"></span>' : art(x)) + '<b>' + NAME[x] + '</b><small>' + (worn ? '✓ Đang dùng' : has ? 'Đã mua' : SEED + num(shop.gear[x][1])) + '</small></button>'; }).join('') + '</div></section>';
     }).join('');
-    if (sh === 'nha') list += '<p class="nh-mut">' + (H.fid() ? 'Đồ mua ở đây là của cả nhà: máy bố, máy mẹ trong cùng nhóm Gia đình đều dùng được.' : 'Lập nhóm trong mục Gia đình rồi mua thì máy bố, máy mẹ đều dùng được đồ này.') + ' Bố mẹ mua giúp con nhé.</p>';
+    if (sh === 'nha') list += '<p class="nh-mut">' + (H.fid() ? 'Đồ mua ở đây là của cả gia đình: máy bố, máy mẹ trong cùng nhóm Gia đình đều dùng được.' : 'Lập nhóm trong mục Gia đình rồi mua thì máy bố, máy mẹ đều dùng được đồ này.') + ' Bố mẹ mua giúp con nhé.</p>';
     var hs = Object.keys(shop.help).filter(function (r) { return r.split(':')[0] === sh && HN[r]; });
-    if (hs.length) list += '<section><h3>Trợ giúp trong ván</h3><p class="nh-mut" style="margin-bottom:8px!important">Không phải mua trước. Đang chơi thì bấm nút 💡 ở góc trên.' + (sh === 'nha' ? ' Mỗi nhà dùng tối đa 2 lần một trận, lượt đầu mỗi ngày được tặng.' : '') + '</p><div class="cg-hs">' + hs.map(function (r) { return '<div><span><b>' + HN[r][0] + '</b><small>' + HN[r][1] + '</small></span><em>' + SEED + shop.help[r] + '</em></div>'; }).join('') + '</div></section>';
+    if (hs.length) list += '<section><h3>Trợ giúp trong ván</h3><p class="nh-mut" style="margin-bottom:8px!important">Không phải mua trước. Đang chơi thì bấm nút 💡 ở góc trên.' + (sh === 'nha' ? ' Mỗi gia đình dùng tối đa 2 lần một trận, lượt đầu mỗi ngày được tặng.' : '') + '</p><div class="cg-hs">' + hs.map(function (r) { return '<div><span><b>' + HN[r][0] + '</b><small>' + HN[r][1] + '</small></span><em>' + SEED + shop.help[r] + '</em></div>'; }).join('') + '</div></section>';
     c.innerHTML = '<div class="cg-w2' + (side ? '' : ' one') + '">' + side + '<div class="cg-l">' + list + '</div></div>'; c.scrollTop = top;
   }
   async function change(p, b) {

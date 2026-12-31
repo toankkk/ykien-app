@@ -19,7 +19,7 @@
   var EN = {
     'Bật Wi-Fi hoặc 4G, đứng gần cửa sổ hơn một chút.': 'Turn on Wi-Fi or mobile data and move closer to a window.', 'Bấm Thử lại.': 'Tap Try again.', 'Bạn đang mở Zoyume bên trong Facebook hoặc Zalo, nơi này thường không cho dùng vị trí.': 'You opened Zoyume inside another app, which usually blocks location.', 'Bấm dấu ba chấm ở góc, chọn mở bằng Safari hoặc Chrome.': 'Tap the three dots in the corner and open it in Safari or Chrome.', 'Mở Cài đặt của máy, chọn Ứng dụng, chọn Zoyume.': 'Open Settings, Apps, Zoyume.', 'Chọn Quyền, chọn Vị trí, bấm Cho phép khi dùng ứng dụng.': 'Choose Permissions, Location, Allow only while using the app.', 'Quay lại đây, bấm Thử lại.': 'Come back here and tap Try again.', 'Mở Cài đặt, chọn Quyền riêng tư & Bảo mật, chọn Dịch vụ định vị. Gạt cho bật.': 'Open Settings, Privacy & Security, Location Services, and turn it on.', 'Kéo xuống trong danh sách ngay đó, chọn Trang web Safari, bấm Khi dùng ứng dụng.': 'Scroll down the list, choose Safari Websites, then While Using the App.', 'Quay lại đây, tải lại trang, bấm nút vị trí rồi chọn Cho phép.': 'Come back, reload the page, tap the location button and choose Allow.', 'Vẫn chưa được: Cài đặt, Ứng dụng, Safari, Vị trí, chọn Hỏi.': 'Still blocked: Settings, Apps, Safari, Location, choose Ask.', 'Bấm biểu tượng bên trái địa chỉ trang web, mở phần Quyền.': 'Tap the icon to the left of the web address and open Permissions.', 'Bật Vị trí cho trang này. Trên điện thoại, nhớ bật cả Vị trí của máy.': 'Turn on Location for this site. On a phone, turn on the device location too.', 'Chưa tìm thấy vị trí của bạn': 'We could not find your location', 'Trình duyệt này không có định vị': 'This browser has no location', 'Máy đang chặn vị trí': 'Location is blocked', 'Máy đã cho phép, nhưng chưa bắt được vị trí.': 'Location is allowed, but your device has not found it yet.', 'Zoyume chưa được phép xem vị trí. Bật lại như sau:': 'Zoyume is not allowed to use your location. To turn it on:', 'Không bật cũng được: bạn chọn tỉnh, thành trong danh sách.': 'You can skip this and choose your place from the list.', 'Tôi tự chọn': 'I will choose myself',
     'Chỉ mình tôi': 'Only me', 'Gia đình': 'Family', 'Họ hàng': 'Relatives', 'Bạn thân': 'Close friends', 'Đồng nghiệp': 'Colleagues', 'Thế giới': 'World',
-    'Nhật ký riêng, không ai thấy': 'Private diary, nobody else sees it', 'Người trong nhà': 'People at home', 'Cả họ, gia đình cũng thấy': 'Whole clan, family sees it too',
+    'Nhật ký riêng, không ai thấy': 'Private diary, nobody else sees it', 'Người trong gia đình': 'People at home', 'Cả họ, gia đình cũng thấy': 'Whole clan, family sees it too',
     'Những người bạn thân': 'Your close friends', 'Người cùng chỗ làm': 'People at work', 'Ai dùng Zoyume cũng thấy': 'Everyone on Zoyume sees it',
     'Cảm ơn': 'Thanks', 'Thương': 'Love', 'Vỗ tay': 'Applause',
     'Khoảnh khắc đẹp': 'Nice moment', 'Hôm nay có điều gì làm bạn vui?': 'What made you happy today?', 'Lời cảm ơn': 'Thank-you', 'Bạn muốn cảm ơn ai, vì điều gì?': 'Who do you want to thank, and for what?',
@@ -37,7 +37,7 @@
     'Mã mời (nếu có)': 'Invite code (if you have one)', 'Người mời bạn sẽ được Hạt': 'Your friend gets Seeds', 'Mã mời chưa đúng. Bạn xem lại, hoặc để trống ô này.': 'That invite code is not right. Check it, or leave this box empty.',
     'Bạn được mời vào Zoyume, nơi mọi người cho nhau điều mình có và chơi vui cùng nhau. Tạo tài khoản miễn phí nhé.': 'You are invited to Zoyume, where people give what they have and have fun together. Signing up is free.',
     'Đăng nhập để mời bạn mới và nhận Hạt.': 'Log in to invite new friends and get Seeds.', 'Mời bạn mới, nhận Hạt': 'Invite new friends, get Seeds',
-    'Vào Zoyume với mình nhé! Cho nhau những thứ mình có, chơi đố vui cùng cả nhà. Mã mời của mình: {x}': 'Join me on Zoyume! Give what you have, play quizzes with the family. My invite code: {x}',
+    'Vào Zoyume với mình nhé! Cho nhau những thứ mình có, chơi đố vui cùng cả gia đình. Mã mời của mình: {x}': 'Join me on Zoyume! Give what you have, play quizzes with the family. My invite code: {x}',
     'Bạn mới tạo tài khoản: bạn được <b>{a} Hạt</b>. Hôm khác bạn ấy vào lại: thêm <b>{b} Hạt</b>.': 'When a new friend signs up, you get <b>{a} Seeds</b>. When they come back another day, you get <b>{b} more</b>.',
     'Gửi qua Zalo, Facebook, Messenger hay tin nhắn đều được. Link đã có sẵn mã của bạn.': 'Send it by WhatsApp, Facebook, Messenger or text. The link already carries your code.',
     'Gửi Zalo, tin nhắn': 'Send by message', 'Chia sẻ Facebook': 'Share on Facebook', 'Chép link mời': 'Copy invite link', 'Mã mời của bạn, để bạn mới gõ khi tạo tài khoản': 'Your invite code, for friends to type when signing up',
@@ -57,8 +57,8 @@
     'Chép mã': 'Copy code', 'Tôi đã lưu mã': 'I saved it', 'Đã chép': 'Copied',
     '{x} mời bạn vào vòng {c} của họ.': '{x} invites you to their {c} circle.', 'Bạn xếp {x} vào vòng nào của mình?': 'Which of your circles should {x} be in?',
     'Đồng ý kết nối': 'Connect', 'Để sau': 'Later', 'Lời mời': 'Invitation', 'Đã kết nối với {x}': 'Connected with {x}',
-    '{x} mời bạn vào vòng {c} trên Zoyume, nơi cả nhà chia sẻ điều tốt và chơi đố vui cùng nhau: ': '{x} invites you to their {c} circle on Zoyume, where families share good things and play quizzes together: ',
-    '{x} mời bạn vào vòng Gia đình trên Zoyume, để cả nhà báo bình an, giữ ảnh và nhớ ngày của nhau: ': '{x} invites you to their Family circle on Zoyume, to say you are well, keep photos and remember each other’s days: ',
+    '{x} mời bạn vào vòng {c} trên Zoyume, nơi cả gia đình chia sẻ điều tốt và chơi đố vui cùng nhau: ': '{x} invites you to their {c} circle on Zoyume, where families share good things and play quizzes together: ',
+    '{x} mời bạn vào vòng Gia đình trên Zoyume, để cả gia đình báo bình an, giữ ảnh và nhớ ngày của nhau: ': '{x} invites you to their Family circle on Zoyume, to say you are well, keep photos and remember each other’s days: ',
     '{x} mời bạn vào vòng Họ hàng trên Zoyume, để cả họ có chung gia phả, nhớ ngày giỗ và gọi nhau cho đúng: ': '{x} invites you to their Relatives circle on Zoyume, to share one family tree and the days that matter: ',
     '{x} mời bạn vào vòng Bạn thân trên Zoyume, để rủ nhau ăn gì, chơi game và chia tiền cho gọn: ': '{x} invites you to their Close friends circle on Zoyume, to pick where to eat, play games and split bills: ',
     '{x} mời bạn vào vòng Đồng nghiệp trên Zoyume, để chọn chỗ ăn trưa, chia tiền và giải lao vài phút: ': '{x} invites you to their Colleagues circle on Zoyume, to pick a lunch spot, split bills and take a short break: ',
@@ -110,15 +110,16 @@
     'Không thấy ai. Bạn gửi link mời qua Zalo ở trên nhé.': 'Nobody found. Send an invite link above.',
     '🔔 Bật thông báo để biết ngay khi người thân cảm ơn, nhắn tin cho bạn.': '🔔 Turn on notifications to know right away when family thanks or messages you.', 'Bật thông báo': 'Turn on notifications',
     'Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.': 'On iPhone: add the app to your Home Screen (Safari > Share > Add to Home Screen) and open it from there to enable notifications.',
-    '🔔 Máy này đang bật thông báo.': '🔔 Notifications are on for this device.', 'Gửi thử': 'Send a test', 'Tắt': 'Turn off', 'Xem cách bật': 'See how', 'Nhà mình có hóa đơn sắp đến hạn': 'A family bill is due soon',
+    '🔔 Máy này đang bật thông báo.': '🔔 Notifications are on for this device.', 'Gửi thử': 'Send a test', 'Tắt': 'Turn off', 'Xem cách bật': 'See how', 'Gia đình mình có hóa đơn sắp đến hạn': 'A family bill is due soon',
     'Đã gửi. Thông báo sẽ hiện trong vài giây.': 'Sent. It should appear in a few seconds.', 'Chưa gửi được tới máy nào. Bạn bấm Tắt rồi bật lại nhé.': 'Could not reach any device. Turn it off, then on again.',
     'Chưa có thông báo nào.': 'No notifications yet.', 'Bạn chưa cho phép thông báo. Có thể bật lại trong Cài đặt của máy.': 'Notifications are not allowed. You can enable them in your device settings.', 'Đã bật thông báo': 'Notifications on',
     '{x} gửi cảm xúc cho bài của bạn': '{x} reacted to your post', '{x} bình luận bài của bạn': '{x} commented on your post', '{x} muốn kết nối với bạn': '{x} wants to connect with you',
+    '{x} nhờ bạn xác nhận nghề nghiệp mới': '{x} asked you to confirm their new job', 'Nghề nghiệp mới của bạn đã được xác nhận': 'Your new job has been confirmed',
     '{x} đã kết nối với bạn': '{x} is now connected with you', '{x} vừa gửi lời cảm ơn tới bạn': '{x} sent you a thank-you', '{x} thêm bạn vào một nhóm chat': '{x} added you to a group chat',
     '{x} đang lấy lại mật khẩu. Mã: {c}. Chỉ đọc mã khi chính {x} gọi nhờ bạn.': '{x} is resetting their password. Code: {c}. Only read it out if {x} personally calls you.',
     'Nhắn cho': 'Message', 'Chọn người thân…': 'Choose someone…', 'Kết nối với người thân trước, rồi hai người nhắn tin cho nhau ở đây.': 'Connect with family first, then you can message each other here.',
-    'Chưa có cuộc trò chuyện nào.': 'No conversations yet.', '＋ Tạo nhóm cả nhà': '＋ New family group', 'Nhóm chat': 'Group chats', 'Trò chuyện riêng': 'Direct messages', '{x} người': '{x} people',
-    'Tên nhóm': 'Group name', 'Cả nhà': 'Whole family', 'Chọn người vào nhóm': 'Choose members', 'Tạo nhóm': 'Create group', 'Bạn chọn ít nhất 1 người nhé': 'Choose at least one person',
+    'Chưa có cuộc trò chuyện nào.': 'No conversations yet.', '＋ Tạo nhóm cả gia đình': '＋ New family group', 'Nhóm chat': 'Group chats', 'Trò chuyện riêng': 'Direct messages', '{x} người': '{x} people',
+    'Tên nhóm': 'Group name', 'Cả gia đình': 'Whole family', 'Chọn người vào nhóm': 'Choose members', 'Tạo nhóm': 'Create group', 'Bạn chọn ít nhất 1 người nhé': 'Choose at least one person',
     'Gửi lời hỏi thăm đầu tiên nhé 👋': 'Send the first hello 👋', 'Nhắn tin…': 'Message…', 'Gửi ảnh': 'Send photo', '＋ Thêm người': '＋ Add people', '🔗 Gửi link mời vào nhóm': '🔗 Send group invite link', 'Rời nhóm': 'Leave group',
     'Rời nhóm này?': 'Leave this group?', 'Thêm vào nhóm': 'Add to group', 'Mọi người thân đã ở trong nhóm.': 'Everyone is already in the group.',
     '🎮 Chơi thử thách': '🎮 Play the challenge', '🎮 Vào phòng chơi': '🎮 Join the game room', '💬 Mở câu này để trả lời': '💬 Open this question to answer', 'Mình thách {x} làm 5 câu đố vui Nhanh và Đúng! Bấm để chơi:': 'I challenge you, {x}, to 5 Nhanh và Đúng quiz questions! Tap to play:', 'Đã gửi thử thách cho {x}': 'Challenge sent to {x}',
@@ -413,7 +414,7 @@
   function inviteUrl(code) { var u = publicUrl(); u.searchParams.set('moi', code); return u.href; }
   /* Mỗi vòng một lời mời riêng, nói đúng việc hai người sẽ làm cùng nhau ở vòng đó */
   var MOI = {
-    family: '{x} mời bạn vào vòng Gia đình trên Zoyume, để cả nhà báo bình an, giữ ảnh và nhớ ngày của nhau: ',
+    family: '{x} mời bạn vào vòng Gia đình trên Zoyume, để cả gia đình báo bình an, giữ ảnh và nhớ ngày của nhau: ',
     clan: '{x} mời bạn vào vòng Họ hàng trên Zoyume, để cả họ có chung gia phả, nhớ ngày giỗ và gọi nhau cho đúng: ',
     friends: '{x} mời bạn vào vòng Bạn thân trên Zoyume, để rủ nhau ăn gì, chơi game và chia tiền cho gọn: ',
     colleagues: '{x} mời bạn vào vòng Đồng nghiệp trên Zoyume, để chọn chỗ ăn trưa, chia tiền và giải lao vài phút: '
@@ -422,7 +423,7 @@
     busy(btn, true);
     try {
       var r = await A.get('/links/code?circle=' + circle), url = A.gt(inviteUrl(r.code), 'vong');
-      var text = L(MOI[circle] || '{x} mời bạn vào vòng {c} trên Zoyume, nơi cả nhà chia sẻ điều tốt và chơi đố vui cùng nhau: ', { x: r.user.name, c: cn(circle) });
+      var text = L(MOI[circle] || '{x} mời bạn vào vòng {c} trên Zoyume, nơi cả gia đình chia sẻ điều tốt và chơi đố vui cùng nhau: ', { x: r.user.name, c: cn(circle) });
       if (navigator.share) { try { await navigator.share({ title: L('Lời mời Zoyume'), text: text, url: url }); busy(btn, false); return; } catch (e) { if (e && e.name === 'AbortError') { busy(btn, false); return; } } }
       try { await navigator.clipboard.writeText(text + url); toast(L(circle === 'friends' || circle === 'colleagues' ? 'Đã chép link mời. Bạn dán vào Zalo gửi đi nhé.' : 'Đã chép link mời. Bạn dán vào Zalo gửi người thân nhé.')); }
       catch (e) { prompt(L('Chép link này gửi qua Zalo:'), url); }
@@ -439,7 +440,7 @@
       var r = await A.get('/refer'), n = r.rule; A.setCode(r.code);
       if (sheetId() !== 'refer') return;
       var url = function (via) { return A.gt(publicUrl().href, via); };
-      var text = L('Vào Zoyume với mình nhé! Cho nhau những thứ mình có, chơi đố vui cùng cả nhà. Mã mời của mình: {x}', { x: r.code });
+      var text = L('Vào Zoyume với mình nhé! Cho nhau những thứ mình có, chơi đố vui cùng cả gia đình. Mã mời của mình: {x}', { x: r.code });
       b.innerHTML = '<div class="mx-note">' + L('Bạn mới tạo tài khoản: bạn được <b>{a} Hạt</b>. Hôm khác bạn ấy vào lại: thêm <b>{b} Hạt</b>.', { a: n.join, b: n.back }) + '<br><small>' + L('Gửi qua Zalo, Facebook, Messenger hay tin nhắn đều được. Link đã có sẵn mã của bạn.') + '</small></div>' +
         '<div class="mx-row"><button class="mx-btn" data-rf="moi" style="background:#0068ff">' + L('Gửi Zalo, tin nhắn') + '</button><button class="mx-btn" data-rf="fb" style="background:#1877f2">' + L('Chia sẻ Facebook') + '</button></div>' +
         '<button class="mx-btn ghost" data-rf="link" style="width:100%">🔗 ' + L('Chép link mời') + '</button>' +
@@ -704,7 +705,7 @@
   /* Chưa đăng nhập: không bày bài mẫu giả nữa (đánh giá lần 6), chỉ giải thích bảng tin là gì. */
   function demoFeed() {
     return '<div class="mx-note mx-intro"><b>' + L('📰 Bảng tin của người thân') + '</b><br>' +
-      L('Ở đây bạn thấy ảnh, lời cảm ơn, điều tốt mà người trong nhà, họ hàng, bạn thân đăng. Mỗi bài chỉ người trong vòng bạn chọn mới thấy, không quảng cáo, không đếm like.') +
+      L('Ở đây bạn thấy ảnh, lời cảm ơn, điều tốt mà người trong gia đình, họ hàng, bạn thân đăng. Mỗi bài chỉ người trong vòng bạn chọn mới thấy, không quảng cáo, không đếm like.') +
       '<br><button class="mx-btn sm" data-mx="login">' + L('Tạo tài khoản / Đăng nhập') + '</button></div>';
   }
 
@@ -1022,12 +1023,13 @@
   }
 
   /* ------------------------------------------------------------ thông báo */
-  var NIC = { refer: '🌱', hat: '🌱', reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧', capsule: '💌', peace: '☀️', give: '🎁', think: '💭', bill: '🧾', jr: '💌', wm: '✨', fask: '🏡', fin: '🏡', cay: '🌳' };
-  var NEN = { reaction: '{x} gửi cảm xúc cho bài của bạn', comment: '{x} bình luận bài của bạn', invite: '{x} muốn kết nối với bạn', accepted: '{x} đã kết nối với bạn', thanks: '{x} vừa gửi lời cảm ơn tới bạn', group: '{x} thêm bạn vào một nhóm chat', bill: 'Nhà mình có hóa đơn sắp đến hạn' };
+  var NIC = { refer: '🌱', hat: '🌱', reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧', capsule: '💌', peace: '☀️', give: '🎁', think: '💭', nghe: '💼', bill: '🧾', jr: '💌', wm: '✨', fask: '🏡', fin: '🏡', cay: '🌳' };
+  var NEN = { reaction: '{x} gửi cảm xúc cho bài của bạn', comment: '{x} bình luận bài của bạn', invite: '{x} muốn kết nối với bạn', accepted: '{x} đã kết nối với bạn', thanks: '{x} vừa gửi lời cảm ơn tới bạn', group: '{x} thêm bạn vào một nhóm chat', bill: 'Gia đình mình có hóa đơn sắp đến hạn', nghe: '{x} nhờ bạn xác nhận nghề nghiệp mới' };
   function nText(n) {
     if (lang() === 'vi') return n.text;
     var x = (n.actor && n.actor.name) || '';
     if (n.type === 'reset') { var m = /(\d{6})/.exec(n.text || ''); return L('{x} đang lấy lại mật khẩu. Mã: {c}. Chỉ đọc mã khi chính {x} gọi nhờ bạn.', { x: x, c: m ? m[1] : '' }); }
+    if (n.type === 'nghe' && !n.actor) return L('Nghề nghiệp mới của bạn đã được xác nhận');
     return NEN[n.type] ? L(NEN[n.type], { x: x }) : NGU.tr(n.text);
   }
   async function openNotifs(keep) {
@@ -1042,7 +1044,7 @@
         : pushOk ? '<p class="mx-mut mx-small">' + L('🔔 Máy này đang bật thông báo.') + ' <button class="mx-lnk" id="mxPushT">' + L('Gửi thử') + '</button> · <button class="mx-lnk" id="mxPushX">' + L('Tắt') + '</button></p>'
         : '<p class="mx-mut mx-small">' + (isNative() ? L('Bản app Android này chưa bật thông báo. Bản cập nhật sau sẽ có.') : L('Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.')) + '</p>') +
         (list.length ? list.map(function (n) {
-          var go = n.type === 'think' ? 'data-sn="people"' : n.type === 'give' || n.type === 'hat' ? (n.postId ? 'data-cho="' + n.postId + '"' : '') : n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'jr' ? 'data-jrgo="f"' : n.type === 'wm' ? 'data-go="uocmo" data-arg="' + esc(A.user().id) + '"' : n.type === 'fask' ? 'data-go="uocmo"' : n.type === 'fin' ? 'data-umin' : n.type === 'cay' ? 'data-go="cay"' : n.type === 'mytree' ? 'data-go="caytoi"' : n.type === 'bill' ? 'data-go="tiennha"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
+          var go = n.type === 'think' ? 'data-sn="people"' : n.type === 'nghe' ? 'data-sn="ksme"' : n.type === 'give' || n.type === 'hat' ? (n.postId ? 'data-cho="' + n.postId + '"' : '') : n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'jr' ? 'data-jrgo="f"' : n.type === 'wm' ? 'data-go="uocmo" data-arg="' + esc(A.user().id) + '"' : n.type === 'fask' ? 'data-go="uocmo"' : n.type === 'fin' ? 'data-umin' : n.type === 'cay' ? 'data-go="cay"' : n.type === 'mytree' ? 'data-go="caytoi"' : n.type === 'bill' ? 'data-go="tiennha"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
           return '<button class="mx-nt' + (n.read ? '' : ' new') + '" ' + go + '>' + (n.actor ? av(n.actor, 38) : '') + '<span><span class="mx-ni">' + (NIC[n.type] || '🔔') + '</span> ' + esc(nText(n)) + '<small>' + ago(n.createdAt) + '</small></span></button>';
         }).join('') : '<p class="mx-mut">' + L('Chưa có thông báo nào.') + '</p>');
       var pb = $('#mxPush', b); if (pb) pb.onclick = function () { enablePush(pb); };
@@ -1169,6 +1171,7 @@
     if (p[0] === 'caynha') { close(); return Y.go('cay'); }
     if (p[0] === 'caytoi') { close(); return Y.go('caytoi'); }
     if (p[0] === 'hoadon') { close(); return Y.go('tiennha'); }
+    if (p[0] === 'nghe') return window.SUYNGHI && window.SUYNGHI.me();
     if (/^msgs?$/.test(p[0])) return openMsgs();
     if (/^(people|capsule|suynghi)$/.test(p[0])) return open(p[0]);
     return openNotifs();
@@ -1200,7 +1203,7 @@
       var res = await Promise.all([A.get('/messages'), A.get('/groups'), ensureLinks()]), cv = res[0], gs = res[1];
       var acc = accepted();
       b.innerHTML = (acc.length ? '<label class="mx-lbl">' + L('Nhắn cho') + '<select id="mxNew"><option value="">' + L('Chọn người thân…') + '</option>' + acc.map(function (m) { return '<option value="' + m.user.id + '">' + CM[m.circle].ic + ' ' + esc(m.user.name) + '</option>'; }).join('') + '</select></label>' +
-        '<button class="mx-btn ghost sm" id="mxNewG">' + L('＋ Tạo nhóm cả nhà') + '</button>'
+        '<button class="mx-btn ghost sm" id="mxNewG">' + L('＋ Tạo nhóm cả gia đình') + '</button>'
         : '<div class="mx-note">' + L('Kết nối với người thân trước, rồi hai người nhắn tin cho nhau ở đây.') + '<br><button class="mx-btn sm" data-mx="people">' + L('Mời người thân') + '</button></div>') +
         (gs.length ? '<h4 class="mx-h4">' + L('Nhóm chat') + '</h4>' + gs.map(function (g) { return '<button class="mx-nt' + (g.unread ? ' new' : '') + '" data-gr="' + g.id + '"><span class="mx-av" style="width:42px;height:42px;background:' + (/^🎁/.test(g.name) ? '#2f7a4a' : '#b23a2c') + ';font-size:20px">' + (/^🎁/.test(g.name) ? '🎁' : '👨‍👩‍👧') + '</span><span><b>' + esc(g.name.replace(/^🎁 /, '')) + '</b> <span class="mx-mut mx-small">· ' + L('{x} người', { x: g.members }) + '</span>' + (g.unread ? ' ' + badge(g.unread) : '') + '<br>' + esc((g.last || '').slice(0, 80)) + '<small>' + ago(g.lastAt) + '</small></span></button>'; }).join('') : '') +
         (cv.length ? '<h4 class="mx-h4">' + L('Trò chuyện riêng') + '</h4>' + cv.map(function (c) { return '<button class="mx-nt' + (c.unread ? ' new' : '') + '" data-mxmsg="' + c.user.id + '">' + av(c.user, 42) + '<span><b>' + esc(c.user.name) + '</b>' + (c.unread ? ' ' + badge(c.unread) : '') + '<br>' + esc((c.last || L('📷 Ảnh')).slice(0, 80)) + '<small>' + ago(c.lastAt) + '</small></span></button>'; }).join('') : (gs.length ? '' : '<p class="mx-mut">' + L('Chưa có cuộc trò chuyện nào.') + '</p>'));
@@ -1215,8 +1218,8 @@
   }
   function openNewGroup() {
     var acc = accepted();
-    var b = sheet('<form class="mx-form" id="mxNG"><label>' + L('Tên nhóm') + '<input name="name" maxlength="60" value="' + esc(L('Cả nhà')) + '"></label></form><p class="mx-lbl">' + L('Chọn người vào nhóm') + '</p>' +
-      memberChecks(acc, function (m) { return m.circle === 'family'; }) + '<button class="mx-btn" id="mxNGok" style="width:100%">' + L('Tạo nhóm') + '</button>', { title: L('＋ Tạo nhóm cả nhà').replace('＋ ', ''), id: 'newgroup' });
+    var b = sheet('<form class="mx-form" id="mxNG"><label>' + L('Tên nhóm') + '<input name="name" maxlength="60" value="' + esc(L('Cả gia đình')) + '"></label></form><p class="mx-lbl">' + L('Chọn người vào nhóm') + '</p>' +
+      memberChecks(acc, function (m) { return m.circle === 'family'; }) + '<button class="mx-btn" id="mxNGok" style="width:100%">' + L('Tạo nhóm') + '</button>', { title: L('＋ Tạo nhóm cả gia đình').replace('＋ ', ''), id: 'newgroup' });
     $('#mxNGok', b).onclick = async function () {
       var ids = Array.prototype.map.call(b.querySelectorAll('.mx-chk input:checked'), function (x) { return x.value; });
       if (!ids.length) return toast(L('Bạn chọn ít nhất 1 người nhé'));
@@ -1229,19 +1232,19 @@
      nhắc sinh nhật/giỗ/ngày lễ có nút chúc, ghim + album chung, gọi video cả nhà 1 chạm. */
   Object.assign(EN, {
     'Chúc mừng năm mới': 'Happy New Year', 'Chúc mừng': 'Congratulations', 'Nhớ nhà quá': 'Missing home', 'Về ăn cơm nhé': 'Come home for dinner',
-    'Cảm ơn cả nhà': 'Thanks, everyone', 'Thương cả nhà': 'Love you all', 'Sinh nhật vui vẻ': 'Happy birthday', 'Ngủ ngon nhé': 'Good night',
+    'Cảm ơn cả gia đình': 'Thanks, everyone', 'Thương cả gia đình': 'Love you all', 'Sinh nhật vui vẻ': 'Happy birthday', 'Ngủ ngon nhé': 'Good night',
     'Chào buổi sáng': 'Good morning', 'Cố lên': 'You got this', 'Đang về đây': 'On my way home', 'Hài quá': 'So funny',
     'Trả lời': 'Reply', 'Ghim': 'Pin', 'Bỏ ghim': 'Unpin', 'Đang trả lời {x}': 'Replying to {x}', 'Sticker': 'Stickers', 'Ghi âm': 'Record voice',
     'Đang ghi âm…': 'Recording…', 'Hủy': 'Cancel', 'Gửi tin thoại': 'Send voice message', 'Máy chưa cho ghi âm. Bạn cho phép micro nhé.': 'Microphone is blocked. Please allow it.',
     '🎯 Câu đố': '🎯 Quiz', '🖼️ Album': '🖼️ Album', '📹 Gọi video': '📹 Video call', 'Câu đố cho cả nhóm': 'Quiz for the group', 'Gửi câu này': 'Send this one', 'Đổi câu khác': 'Another one',
     'Đang tải câu hỏi…': 'Loading questions…', '{x} người đã trả lời': '{x} answered', 'Trả lời để xem ai nhanh nhất ⚡': 'Answer to see who is fastest ⚡', 'Nhanh nhất': 'Fastest',
     'Album chung': 'Shared album', 'Chưa có ảnh nào. Gửi ảnh vào nhóm là ảnh tự vào album.': 'No photos yet. Photos sent to the group appear here.',
-    'Tin đã ghim': 'Pinned', 'Gửi lời chúc': 'Send wishes', 'Nhắc cả nhà': 'Remind everyone', 'Cuộc gọi video': 'Video call', 'Tham gia': 'Join', 'Đã kết thúc': 'Ended',
+    'Tin đã ghim': 'Pinned', 'Gửi lời chúc': 'Send wishes', 'Nhắc cả gia đình': 'Remind everyone', 'Cuộc gọi video': 'Video call', 'Tham gia': 'Join', 'Đã kết thúc': 'Ended',
     'Kết thúc': 'End', 'Tắt mic': 'Mute', 'Tắt camera': 'Camera off', 'Đang chờ mọi người vào…': 'Waiting for others to join…', 'Bạn cho phép dùng camera và micro nhé': 'Please allow camera and microphone',
     '{x} đang gọi video': '{x} is video calling', 'Bỏ qua': 'Dismiss', 'Bạn đang trong một cuộc gọi': 'You are already in a call', 'Chưa kết nối được máy chủ, bạn thử lại nhé': 'Cannot reach the server, please try again',
     'Tin nhắn thoại': 'Voice message', 'Ảnh': 'Photo', 'Mọi người': 'Everyone', 'Nhắc: ': 'Reminder: ', 'Chỉ ghim được tối đa 5 tin': 'You can pin up to 5 messages'
   });
-  var STK = { tet: ['🧧', 'Chúc mừng năm mới'], chuc: ['🎉', 'Chúc mừng'], nho: ['🏡', 'Nhớ nhà quá'], comnha: ['🍚', 'Về ăn cơm nhé'], camon: ['🙏', 'Cảm ơn cả nhà'], thuong: ['❤️', 'Thương cả nhà'],
+  var STK = { tet: ['🧧', 'Chúc mừng năm mới'], chuc: ['🎉', 'Chúc mừng'], nho: ['🏡', 'Nhớ nhà quá'], comnha: ['🍚', 'Về ăn cơm nhé'], camon: ['🙏', 'Cảm ơn cả gia đình'], thuong: ['❤️', 'Thương cả gia đình'],
     sinhnhat: ['🎂', 'Sinh nhật vui vẻ'], ngungon: ['🌙', 'Ngủ ngon nhé'], chaosang: ['☀️', 'Chào buổi sáng'], cofen: ['💪', 'Cố lên'], dangve: ['🛵', 'Đang về đây'], haha: ['😂', 'Hài quá'] };
   var MEMO = ['❤️', '😂', '😮', '😢', '🙏', '👍'];
   var chat = null; /* trạng thái khung chat đang mở */
@@ -1283,7 +1286,7 @@
     var h = '';
     (r.reminders || []).forEach(function (x, i) {
       if (localStorage.getItem(remKey(x))) return;
-      h += '<div class="mx-rem"><span>' + esc(x.text) + '</span><button class="mx-btn sm" data-rem="' + i + '">' + (x.k === 'gio' ? '🙏 ' + L('Nhắc cả nhà') : '🎉 ' + L('Gửi lời chúc')) + '</button></div>';
+      h += '<div class="mx-rem"><span>' + esc(x.text) + '</span><button class="mx-btn sm" data-rem="' + i + '">' + (x.k === 'gio' ? '🙏 ' + L('Nhắc cả gia đình') : '🎉 ' + L('Gửi lời chúc')) + '</button></div>';
     });
     if ((r.pins || []).length) h += '<div class="mx-pins"><b>📌 ' + L('Tin đã ghim') + '</b>' + r.pins.map(function (p) { return '<button data-pin="' + esc(p.id) + '">' + esc((p.from && p.from.name ? p.from.name + ': ' : '') + (shortOf(p) || '📷')).slice(0, 90) + '</button>'; }).join('') + '</div>';
     return h;
@@ -1623,23 +1626,23 @@
      mở đầu "Mời 3 người thân", Bố mẹ bình an 1 chạm, Đố vui 8 giờ tối của cả nhà,
      màn mẫu nối dữ liệu thật (Phòng gọi, Lịch giỗ, Album), ẩn Quỹ chung + Lịch chăm bố mẹ mẫu. */
   Object.assign(EN, {
-    '🏡 Nhà mình trên Zoyume: {n}/3 người': '🏡 Your family on Zoyume: {n}/3 people', 'Mời người thân vào vòng Gia đình': 'Invite family members to your Family circle',
-    '🔗 Mời qua Zalo': '🔗 Invite via Zalo', 'Thêm ngày sinh để cả nhà nhớ chúc': 'Add your birthday so family remembers', 'Thêm': 'Add',
+    '🏡 Gia đình mình trên Zoyume: {n}/3 người': '🏡 Your family on Zoyume: {n}/3 people', 'Mời người thân vào vòng Gia đình': 'Invite family members to your Family circle',
+    '🔗 Mời qua Zalo': '🔗 Invite via Zalo', 'Thêm ngày sinh để cả gia đình nhớ chúc': 'Add your birthday so family remembers', 'Thêm': 'Add',
     'Bật thông báo khi người thân nhắn': 'Turn on notifications for family messages', 'Bật': 'Turn on', 'Để sau': 'Later',
-    'Khi có người thân, bạn có nhóm chat cả nhà, đố vui 8 giờ tối và nút Bình an.': 'With family here you get a family chat, an 8 PM quiz and the Safe & sound button.',
+    'Khi có người thân, bạn có nhóm chat cả gia đình, đố vui 8 giờ tối và nút Bình an.': 'With family here you get a family chat, an 8 PM quiz and the Safe & sound button.',
     '☀️ Báo bình an': '☀️ I am safe & sound', '💚 Hôm nay đã báo bình an': '💚 Reported safe today', 'chưa báo': 'not yet', 'Bình an hôm nay': 'Safe & sound today',
     'Nhắc người thân gọi hỏi thăm nếu tôi quên báo (cho ông bà, bố mẹ)': 'Remind my family to call if I forget (for grandparents, parents)',
-    'Đã báo cả nhà: bạn bình an 💚': 'Your family knows you are fine 💚',
-    '🎯 Đố vui 8 giờ tối của cả nhà đã có': '🎯 Tonight\'s 8 PM family quiz is ready', '🎯 8 giờ tối nay có 3 câu đố cho cả nhà': '🎯 3 quiz questions for the family at 8 PM tonight',
+    'Đã báo cả gia đình: bạn bình an 💚': 'Your family knows you are fine 💚',
+    '🎯 Đố vui 8 giờ tối của cả gia đình đã có': '🎯 Tonight\'s 8 PM family quiz is ready', '🎯 8 giờ tối nay có 3 câu đố cho cả gia đình': '🎯 3 quiz questions for the family at 8 PM tonight',
     'Vào chơi': 'Play', 'Mở nhóm Gia đình': 'Open family chat', 'Ai cũng trả lời được, xem ai nhanh nhất hôm nay. Không tính chuỗi ngày.': 'Everyone answers, see who is fastest today. No streaks.',
-    'Gọi video cả nhà': 'Family video call', 'Cuộc gọi thật với những người trong vòng Gia đình. Ai đang mở app sẽ thấy lời mời tham gia.': 'A real call with your Family circle. Anyone with the app open sees an invite to join.',
-    '📹 Gọi cả nhà ngay': '📹 Call the family now', '💬 Mở nhóm chat Gia đình': '💬 Open family chat',
-    'Lịch giỗ, sinh nhật, ngày lễ': 'Memorials, birthdays, holidays', 'Lấy từ người thân đã kết nối và gia phả của họ (ngày giỗ âm lịch). Nhóm chat cả nhà cũng tự nhắc trước vài ngày.': 'From connected family members and your family trees (lunar memorial days). The family chat also reminds a few days ahead.',
-    'Chưa có ngày nào trong 90 ngày tới.': 'Nothing in the next 90 days.', '📷 Album chung của nhà': '📷 Family shared album', '📷 Thêm ảnh': '📷 Add photo',
-    'Ảnh gửi vào nhóm chat Gia đình tự vào đây, ai trong nhà cũng xem được.': 'Photos sent to the family chat appear here for everyone at home.', 'Album theo từng người': 'Albums by person',
-    'Đang làm lại để cả nhà cùng dùng thật': 'Being rebuilt so the whole family can use it for real', 'Tạm thời bạn bàn chuyện này trong nhóm chat Gia đình nhé.': 'For now, discuss this in the family chat.',
+    'Gọi video cả gia đình': 'Family video call', 'Cuộc gọi thật với những người trong vòng Gia đình. Ai đang mở app sẽ thấy lời mời tham gia.': 'A real call with your Family circle. Anyone with the app open sees an invite to join.',
+    '📹 Gọi cả gia đình ngay': '📹 Call the family now', '💬 Mở nhóm chat Gia đình': '💬 Open family chat',
+    'Lịch giỗ, sinh nhật, ngày lễ': 'Memorials, birthdays, holidays', 'Lấy từ người thân đã kết nối và gia phả của họ (ngày giỗ âm lịch). Nhóm chat cả gia đình cũng tự nhắc trước vài ngày.': 'From connected family members and your family trees (lunar memorial days). The family chat also reminds a few days ahead.',
+    'Chưa có ngày nào trong 90 ngày tới.': 'Nothing in the next 90 days.', '📷 Album chung của gia đình': '📷 Family shared album', '📷 Thêm ảnh': '📷 Add photo',
+    'Ảnh gửi vào nhóm chat Gia đình tự vào đây, ai trong gia đình cũng xem được.': 'Photos sent to the family chat appear here for everyone at home.', 'Album theo từng người': 'Albums by person',
+    'Đang làm lại để cả gia đình cùng dùng thật': 'Being rebuilt so the whole family can use it for real', 'Tạm thời bạn bàn chuyện này trong nhóm chat Gia đình nhé.': 'For now, discuss this in the family chat.',
     'Chưa có ai trong vòng Gia đình để gọi. Mời một người, họ đồng ý là gọi được ngay.': 'No one in your Family circle to call yet. Invite someone, and once they accept you can call right away.', 'Sở thích, ước mơ, cách chăm sóc tôi': 'My likes, dreams and care notes',
-    'Ngày nhà mình tự ghi': 'Dates we added ourselves', 'Mời ít nhất 1 người vào vòng Gia đình trước nhé': 'Invite at least one person to your Family circle first', '💌 Gửi tương lai': '💌 Letters to the future'
+    'Ngày gia đình mình tự ghi': 'Dates we added ourselves', 'Mời ít nhất 1 người vào vòng Gia đình trước nhé': 'Invite at least one person to your Family circle first', '💌 Gửi tương lai': '💌 Letters to the future'
   });
   var famGid = null, peaceD = null, peaceAt = 0, evD = null, evAt = 0, albD = null, albAt = 0;
   function famN() { return (me && me.familyLinked) || 0; }
@@ -1657,11 +1660,11 @@
       var pushOn = pushIsOn();
       var st = [[n > 0, L('Mời người thân vào vòng Gia đình'), '<button class="mx-btn sm" data-obshare>' + L('🔗 Mời qua Zalo') + '</button>'],
         [!!localStorage.getItem('mx-eld-made'), L('Bố mẹ, ông bà không rành điện thoại? Tạo sẵn tài khoản, gửi 1 link là vào'), '<button class="mx-btn sm" data-elder>' + L('👵 Mời bố mẹ') + '</button>'],
-        [!!me.birthday, L('Thêm ngày sinh để cả nhà nhớ chúc'), '<button class="mx-btn sm ghost" data-mx="me">' + L('Thêm') + '</button>']];
+        [!!me.birthday, L('Thêm ngày sinh để cả gia đình nhớ chúc'), '<button class="mx-btn sm ghost" data-mx="me">' + L('Thêm') + '</button>']];
       if (webPushOk() || nativePush()) st.push([pushOn, L('Bật thông báo khi người thân nhắn'), '<button class="mx-btn sm ghost" data-obpush>' + L('Bật') + '</button>']);
-      h += '<div class="mx-ob"><b>' + L('🏡 Nhà mình trên Zoyume: {n}/3 người', { n: n }) + '</b><div class="mx-obbar"><i style="width:' + Math.round(Math.min(n, 3) / 3 * 100) + '%"></i></div>' +
+      h += '<div class="mx-ob"><b>' + L('🏡 Gia đình mình trên Zoyume: {n}/3 người', { n: n }) + '</b><div class="mx-obbar"><i style="width:' + Math.round(Math.min(n, 3) / 3 * 100) + '%"></i></div>' +
         '<ol>' + st.map(function (s, i) { return '<li class="' + (s[0] ? 'done' : '') + '"><span>' + (s[0] ? '✅ ' : '') + esc(s[1]) + '</span>' + (s[0] && i ? '' : s[2]) + '</li>'; }).join('') + '</ol>' +
-        '<p class="mx-mut mx-small">' + L('Khi có người thân, bạn có nhóm chat cả nhà, đố vui 8 giờ tối và nút Bình an.') + '</p><button class="mx-lnk" data-obhide>' + L('Để sau') + '</button></div>';
+        '<p class="mx-mut mx-small">' + L('Khi có người thân, bạn có nhóm chat cả gia đình, đố vui 8 giờ tối và nút Bình an.') + '</p><button class="mx-lnk" data-obhide>' + L('Để sau') + '</button></div>';
     }
     if (!me.elder && (n > 0 || me.peace)) {
       var d = peaceD, today = d ? d.me.today : me.peaceToday;
@@ -1674,7 +1677,7 @@
     }
     if (n > 0 && !me.elder) {
       var ready = vnHour() >= 20;
-      h += '<div class="mx-daily' + (ready ? ' on' : '') + '"><span><b>' + (ready ? L('🎯 Đố vui 8 giờ tối của cả nhà đã có') : L('🎯 8 giờ tối nay có 3 câu đố cho cả nhà')) + '</b><small>' + L('Ai cũng trả lời được, xem ai nhanh nhất hôm nay. Không tính chuỗi ngày.') + '</small></span><button class="mx-btn sm' + (ready ? '' : ' ghost') + '" data-daily>' + (ready ? L('Vào chơi') : L('Mở nhóm Gia đình')) + '</button></div>';
+      h += '<div class="mx-daily' + (ready ? ' on' : '') + '"><span><b>' + (ready ? L('🎯 Đố vui 8 giờ tối của cả gia đình đã có') : L('🎯 8 giờ tối nay có 3 câu đố cho cả gia đình')) + '</b><small>' + L('Ai cũng trả lời được, xem ai nhanh nhất hôm nay. Không tính chuỗi ngày.') + '</small></span><button class="mx-btn sm' + (ready ? '' : ' ghost') + '" data-daily>' + (ready ? L('Vào chơi') : L('Mở nhóm Gia đình')) + '</button></div>';
     }
     return h;
   }
@@ -1699,7 +1702,7 @@
   }
   function albHtml() {
     if (!albD) return '<p class="mx-mut">' + L('Đang tải…') + '</p>';
-    if (!albD.length) return '<p class="mx-mut mx-small">' + L('Ảnh gửi vào nhóm chat Gia đình tự vào đây, ai trong nhà cũng xem được.') + '</p>';
+    if (!albD.length) return '<p class="mx-mut mx-small">' + L('Ảnh gửi vào nhóm chat Gia đình tự vào đây, ai trong gia đình cũng xem được.') + '</p>';
     return '<div class="mx-album">' + albD.slice(0, 60).map(function (p) { return '<a href="' + esc(src(p.image)) + '" target="_blank" rel="noopener"><img src="' + esc(src(p.image)) + '" alt="" loading="lazy"></a>'; }).join('') + '</div>';
   }
   async function loadAlb(force) {
@@ -1710,29 +1713,29 @@
   }
   var _vcall = Y.V.vcall;
   Y.V.vcall = function () {
-    if (Y.arg === 'f' && !A.token()) return '<h1>📹 ' + L('Gọi video cả nhà') + '</h1><p class="mut">' + L('Đăng nhập để kết nối với người thân.') + '</p><button class="mx-btn" data-mx="login">' + L('Tạo tài khoản / Đăng nhập') + '</button>';
+    if (Y.arg === 'f' && !A.token()) return '<h1>📹 ' + L('Gọi video cả gia đình') + '</h1><p class="mut">' + L('Đăng nhập để kết nối với người thân.') + '</p><button class="mx-btn" data-mx="login">' + L('Tạo tài khoản / Đăng nhập') + '</button>';
     if (Y.arg !== 'f') return _vcall();
-    if (!realOn()) return '<h1>📹 ' + L('Gọi video cả nhà') + '</h1><p>' + L('Chưa có ai trong vòng Gia đình để gọi. Mời một người, họ đồng ý là gọi được ngay.') + '</p><div class="mx-row"><button class="mx-btn" data-obshare>' + L('🔗 Mời qua Zalo') + '</button><button class="mx-btn ghost" data-mx="people">' + L('👥 Người thân của tôi') + '</button></div>';
-    return '<h1>📹 ' + L('Gọi video cả nhà') + '</h1><p class="mut">' + L('Cuộc gọi thật với những người trong vòng Gia đình. Ai đang mở app sẽ thấy lời mời tham gia.') + '</p>' +
-      '<div class="mx-row"><button class="mx-btn" data-famcall>' + L('📹 Gọi cả nhà ngay') + '</button><button class="mx-btn ghost" data-daily>' + L('💬 Mở nhóm chat Gia đình') + '</button></div>';
+    if (!realOn()) return '<h1>📹 ' + L('Gọi video cả gia đình') + '</h1><p>' + L('Chưa có ai trong vòng Gia đình để gọi. Mời một người, họ đồng ý là gọi được ngay.') + '</p><div class="mx-row"><button class="mx-btn" data-obshare>' + L('🔗 Mời qua Zalo') + '</button><button class="mx-btn ghost" data-mx="people">' + L('👥 Người thân của tôi') + '</button></div>';
+    return '<h1>📹 ' + L('Gọi video cả gia đình') + '</h1><p class="mut">' + L('Cuộc gọi thật với những người trong vòng Gia đình. Ai đang mở app sẽ thấy lời mời tham gia.') + '</p>' +
+      '<div class="mx-row"><button class="mx-btn" data-famcall>' + L('📹 Gọi cả gia đình ngay') + '</button><button class="mx-btn ghost" data-daily>' + L('💬 Mở nhóm chat Gia đình') + '</button></div>';
   };
   var _famcal = Y.V.famcal;
   Y.V.famcal = function () {
     var own = _famcal();
     if (!realOn()) return own;
     loadEvents();
-    return '<h1>🕯️ ' + L('Lịch giỗ, sinh nhật, ngày lễ') + '</h1><p class="mut">' + L('Lấy từ người thân đã kết nối và gia phả của họ (ngày giỗ âm lịch). Nhóm chat cả nhà cũng tự nhắc trước vài ngày.') + '</p><div id="mxEv">' + evHtml() + '</div><h2>' + L('Ngày nhà mình tự ghi') + '</h2>' + own.slice(own.indexOf('</h1>') + 5);
+    return '<h1>🕯️ ' + L('Lịch giỗ, sinh nhật, ngày lễ') + '</h1><p class="mut">' + L('Lấy từ người thân đã kết nối và gia phả của họ (ngày giỗ âm lịch). Nhóm chat cả gia đình cũng tự nhắc trước vài ngày.') + '</p><div id="mxEv">' + evHtml() + '</div><h2>' + L('Ngày gia đình mình tự ghi') + '</h2>' + own.slice(own.indexOf('</h1>') + 5);
   };
   var _famalb = Y.V.famalb;
   Y.V.famalb = function () {
     var h = _famalb();
     if (!realOn()) return h;
     loadAlb();
-    return '<section class="mx-ralb"><div class="mx-row" style="align-items:center"><h2 style="flex:1;margin:0">' + L('📷 Album chung của nhà') + '</h2><label class="mx-btn sm">' + L('📷 Thêm ảnh') + '<input type="file" accept="image/*" hidden data-albup></label></div><div id="mxAlb">' + albHtml() + '</div></section>' +
+    return '<section class="mx-ralb"><div class="mx-row" style="align-items:center"><h2 style="flex:1;margin:0">' + L('📷 Album chung của gia đình') + '</h2><label class="mx-btn sm">' + L('📷 Thêm ảnh') + '<input type="file" accept="image/*" hidden data-albup></label></div><div id="mxAlb">' + albHtml() + '</div></section>' +
       '<h2 class="mx-small" style="opacity:.75">' + L('Album theo từng người') + '</h2>' + h;
   };
   function soon(title) {
-    return function () { return '<h1>' + title + '</h1><div class="mx-note">🛠️ ' + L('Đang làm lại để cả nhà cùng dùng thật') + '<br>' + L('Tạm thời bạn bàn chuyện này trong nhóm chat Gia đình nhé.') + '<br><button class="mx-btn sm" data-daily>' + L('💬 Mở nhóm chat Gia đình') + '</button></div>'; };
+    return function () { return '<h1>' + title + '</h1><div class="mx-note">🛠️ ' + L('Đang làm lại để cả gia đình cùng dùng thật') + '<br>' + L('Tạm thời bạn bàn chuyện này trong nhóm chat Gia đình nhé.') + '<br><button class="mx-btn sm" data-daily>' + L('💬 Mở nhóm chat Gia đình') + '</button></div>'; };
   }
   Y.V.famfund = soon('💰 ' + Y.t('rt_famfund'));
   Y.V.famcare = soon('🧓 ' + Y.t('rt_famcare'));
@@ -1745,7 +1748,7 @@
     if (t.hasAttribute('data-obpush')) { await enablePush(t, true); paintHC(); return; }
     if (t.hasAttribute('data-peace')) {
       busy(t, true);
-      try { peaceD = await A.post('/peace'); peaceAt = Date.now(); me.peaceToday = true; toast(L('Đã báo cả nhà: bạn bình an 💚')); } catch (x) { err(x); }
+      try { peaceD = await A.post('/peace'); peaceAt = Date.now(); me.peaceToday = true; toast(L('Đã báo cả gia đình: bạn bình an 💚')); } catch (x) { err(x); }
       busy(t, false); paintHC(); return;
     }
     busy(t, true);
@@ -1774,17 +1777,17 @@
      Link dùng 1 lần, mất máy thì con tạo link mới. Tài khoản này mở giao diện chữ to: Bình an, đố vui, nhắn, gọi. */
   function elderUrl(code) { var u = publicUrl(); u.searchParams.set('ongba', code); return u.href; }
   async function shareElder(r, btn) {
-    var url = elderUrl(r.code), text = L('{x} ơi, bấm vào link này là vào app nhà mình, không cần mật khẩu. Mỗi sáng bấm nút "Bình an" cho cả nhà yên tâm nhé: ', { x: r.user.name });
+    var url = elderUrl(r.code), text = L('{x} ơi, bấm vào link này là vào app gia đình mình, không cần mật khẩu. Mỗi sáng bấm nút "Bình an" cho cả gia đình yên tâm nhé: ', { x: r.user.name });
     localStorage.setItem('mx-eld-made', '1');
-    if (navigator.share) { try { await navigator.share({ title: L('Vào app nhà mình'), text: text, url: url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    if (navigator.share) { try { await navigator.share({ title: L('Vào app gia đình mình'), text: text, url: url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(text + url); toast(L('Đã chép link. Bạn dán vào Zalo gửi {x} nhé.', { x: r.user.name })); }
     catch (e) { prompt(L('Chép link này gửi qua Zalo:'), url); }
   }
   async function openElder() {
     if (needLogin()) return;
-    var b = sheet('<h2>' + L('👵 Tài khoản cho bố mẹ, ông bà') + '</h2><p class="mx-mut">' + L('Bạn tạo sẵn tài khoản, gửi 1 link qua Zalo. Bố mẹ bấm link là vào app, không cần nhớ mật khẩu, chữ to, chỉ có nút Bình an, đố vui, nhắn tin và gọi cả nhà.') + '</p><div id="mxEldL"><p class="mx-mut">' + L('Đang tải…') + '</p></div>' +
-      '<form id="mxEldF" class="mx-form"><label>' + L('Cách gọi trong nhà') + '<input name="n" maxlength="40" required placeholder="' + esc(L('Ví dụ: Mẹ, Bố, Bà nội')) + '"></label>' +
-      '<button class="mx-btn">' + L('Tạo và gửi link') + '</button></form><p class="mx-mut mx-small">' + L('Người được tạo vào sẵn vòng Gia đình của bạn và của những người trong nhà bạn đã kết nối.') + '</p>', { id: 'elder' });
+    var b = sheet('<h2>' + L('👵 Tài khoản cho bố mẹ, ông bà') + '</h2><p class="mx-mut">' + L('Bạn tạo sẵn tài khoản, gửi 1 link qua Zalo. Bố mẹ bấm link là vào app, không cần nhớ mật khẩu, chữ to, chỉ có nút Bình an, đố vui, nhắn tin và gọi cả gia đình.') + '</p><div id="mxEldL"><p class="mx-mut">' + L('Đang tải…') + '</p></div>' +
+      '<form id="mxEldF" class="mx-form"><label>' + L('Cách gọi trong gia đình') + '<input name="n" maxlength="40" required placeholder="' + esc(L('Ví dụ: Mẹ, Bố, Bà nội')) + '"></label>' +
+      '<button class="mx-btn">' + L('Tạo và gửi link') + '</button></form><p class="mx-mut mx-small">' + L('Người được tạo vào sẵn vòng Gia đình của bạn và của những người trong gia đình bạn đã kết nối.') + '</p>', { id: 'elder' });
     var paint = async function () {
       var el = $('#mxEldL', b); if (!el) return;
       try {
@@ -1818,7 +1821,7 @@
       try {
         var r = await A.post('/elder/claim', { code: code });
         A.setAuth(r); localStorage.setItem('mx-ob', '1'); close();
-        toast(L('Chào {x}! Mỗi sáng bấm nút Bình an cho cả nhà yên tâm nhé 💚', { x: r.user.name }));
+        toast(L('Chào {x}! Mỗi sáng bấm nút Bình an cho cả gia đình yên tâm nhé 💚', { x: r.user.name }));
       } catch (x) { toast(x.message); }
     };
     if (A.token() && A.user()) {
@@ -1830,24 +1833,24 @@
   }
   function elderHtml() {
     var today = peaceD ? peaceD.me.today : me.peaceToday, ready = vnHour() >= 20;
-    return '<div class="mx-eld"><button class="mx-eldbig' + (today ? ' ok' : '') + '" data-peace' + (today ? ' disabled' : '') + '>' + (today ? L('💚 Hôm nay đã báo bình an') : L('☀️ Báo cả nhà: tôi bình an')) + '</button>' +
-      '<div class="mx-eldgrid"><button data-daily>' + (ready ? L('🎯 Đố vui tối nay') : L('🎯 Đố vui (8 giờ tối)')) + '</button><button data-daily>' + L('💬 Nhắn cả nhà') + '</button><button data-famcall>' + L('📹 Gọi cả nhà') + '</button></div></div>';
+    return '<div class="mx-eld"><button class="mx-eldbig' + (today ? ' ok' : '') + '" data-peace' + (today ? ' disabled' : '') + '>' + (today ? L('💚 Hôm nay đã báo bình an') : L('☀️ Báo cả gia đình: tôi bình an')) + '</button>' +
+      '<div class="mx-eldgrid"><button data-daily>' + (ready ? L('🎯 Đố vui tối nay') : L('🎯 Đố vui (8 giờ tối)')) + '</button><button data-daily>' + L('💬 Nhắn cả gia đình') + '</button><button data-famcall>' + L('📹 Gọi cả gia đình') + '</button></div></div>';
   }
   document.addEventListener('click', function (e) { if (e.target.closest('[data-elder]')) { e.preventDefault(); openElder(); } });
   Object.assign(EN, {
     'Bố mẹ, ông bà không rành điện thoại? Tạo sẵn tài khoản, gửi 1 link là vào': 'Parents not good with phones? Create their account and send one link', '👵 Mời bố mẹ': '👵 Invite parents',
     '👵 Tài khoản cho bố mẹ, ông bà (vào bằng link, chữ to)': '👵 Accounts for parents & grandparents (link sign-in, big text)', '👵 Tài khoản cho bố mẹ, ông bà': '👵 Accounts for parents & grandparents',
-    'Bạn tạo sẵn tài khoản, gửi 1 link qua Zalo. Bố mẹ bấm link là vào app, không cần nhớ mật khẩu, chữ to, chỉ có nút Bình an, đố vui, nhắn tin và gọi cả nhà.': 'Create the account and send one link. Your parents tap it to get in: no password, big text, just Safe & sound, the quiz, messages and family calls.',
-    'Cách gọi trong nhà': 'What you call them', 'Ví dụ: Mẹ, Bố, Bà nội': 'e.g. Mum, Dad, Grandma', 'Tạo và gửi link': 'Create & send link', 'Gửi lại link': 'Send a new link',
-    'Người được tạo vào sẵn vòng Gia đình của bạn và của những người trong nhà bạn đã kết nối.': 'They join your Family circle and that of family members you are connected with.',
-    '⏳ Hôm nay chưa báo': '⏳ Not yet today', '{x} ơi, bấm vào link này là vào app nhà mình, không cần mật khẩu. Mỗi sáng bấm nút "Bình an" cho cả nhà yên tâm nhé: ': '{x}, tap this link to open our family app, no password needed. Each morning tap "Safe & sound" so we know you are well: ',
-    'Vào app nhà mình': 'Open our family app', 'Đã chép link. Bạn dán vào Zalo gửi {x} nhé.': 'Link copied. Paste it in a message to {x}.',
-    'Chào {x}! Mỗi sáng bấm nút Bình an cho cả nhà yên tâm nhé 💚': 'Hi {x}! Each morning tap Safe & sound so the family knows you are well 💚',
+    'Bạn tạo sẵn tài khoản, gửi 1 link qua Zalo. Bố mẹ bấm link là vào app, không cần nhớ mật khẩu, chữ to, chỉ có nút Bình an, đố vui, nhắn tin và gọi cả gia đình.': 'Create the account and send one link. Your parents tap it to get in: no password, big text, just Safe & sound, the quiz, messages and family calls.',
+    'Cách gọi trong gia đình': 'What you call them', 'Ví dụ: Mẹ, Bố, Bà nội': 'e.g. Mum, Dad, Grandma', 'Tạo và gửi link': 'Create & send link', 'Gửi lại link': 'Send a new link',
+    'Người được tạo vào sẵn vòng Gia đình của bạn và của những người trong gia đình bạn đã kết nối.': 'They join your Family circle and that of family members you are connected with.',
+    '⏳ Hôm nay chưa báo': '⏳ Not yet today', '{x} ơi, bấm vào link này là vào app gia đình mình, không cần mật khẩu. Mỗi sáng bấm nút "Bình an" cho cả gia đình yên tâm nhé: ': '{x}, tap this link to open our family app, no password needed. Each morning tap "Safe & sound" so we know you are well: ',
+    'Vào app gia đình mình': 'Open our family app', 'Đã chép link. Bạn dán vào Zalo gửi {x} nhé.': 'Link copied. Paste it in a message to {x}.',
+    'Chào {x}! Mỗi sáng bấm nút Bình an cho cả gia đình yên tâm nhé 💚': 'Hi {x}! Each morning tap Safe & sound so the family knows you are well 💚',
     'Link vào app cho bố mẹ, ông bà': 'Sign-in link for parents & grandparents', 'Máy này đang đăng nhập tài khoản {x}. Chuyển sang tài khoản trong link?': 'This phone is signed in as {x}. Switch to the account in the link?',
-    'Chuyển tài khoản': 'Switch account', '☀️ Báo cả nhà: tôi bình an': '☀️ Tell the family: I am well', '🎯 Đố vui tối nay': '🎯 Tonight’s quiz', '🎯 Đố vui (8 giờ tối)': '🎯 Quiz (8 pm)',
-    '💬 Nhắn cả nhà': '💬 Message the family', '📹 Gọi cả nhà': '📹 Call the family', 'Bản app Android này chưa bật thông báo. Bản cập nhật sau sẽ có.': 'This Android app does not have notifications yet. A later update will add them.',
+    'Chuyển tài khoản': 'Switch account', '☀️ Báo cả gia đình: tôi bình an': '☀️ Tell the family: I am well', '🎯 Đố vui tối nay': '🎯 Tonight’s quiz', '🎯 Đố vui (8 giờ tối)': '🎯 Quiz (8 pm)',
+    '💬 Nhắn cả gia đình': '💬 Message the family', '📹 Gọi cả gia đình': '📹 Call the family', 'Bản app Android này chưa bật thông báo. Bản cập nhật sau sẽ có.': 'This Android app does not have notifications yet. A later update will add them.',
     'Máy chưa đăng ký được thông báo': 'This phone could not register for notifications', '📰 Bảng tin của người thân': '📰 Your family feed',
-    'Ở đây bạn thấy ảnh, lời cảm ơn, điều tốt mà người trong nhà, họ hàng, bạn thân đăng. Mỗi bài chỉ người trong vòng bạn chọn mới thấy, không quảng cáo, không đếm like.': 'Here you see photos, thank-yous and good news from family, relatives and close friends. Each post is seen only by the circle chosen, with no ads and no like counts.',
+    'Ở đây bạn thấy ảnh, lời cảm ơn, điều tốt mà người trong gia đình, họ hàng, bạn thân đăng. Mỗi bài chỉ người trong vòng bạn chọn mới thấy, không quảng cáo, không đếm like.': 'Here you see photos, thank-yous and good news from family, relatives and close friends. Each post is seen only by the circle chosen, with no ads and no like counts.',
     'Máy chủ đang thức dậy, đang hiện dữ liệu lần trước…': 'Server is waking up, showing your last data…'
   });
 

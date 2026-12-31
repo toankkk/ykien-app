@@ -146,7 +146,7 @@
       '<div class="cn-two"><button class="give" data-cn="give"><i>🎁</i><b>' + L('Tôi muốn cho') + '</b></button><button class="need" data-cn="need"><i>🙋</i><b>' + L('Tôi cần') + '</b></button></div></section>' + (window.CAYTOI ? CAYTOI.card() : '') + (window.HOMNAY ? HOMNAY.card() : '') + find() +
       '<div class="dt-tabs" role="tablist">' + T.map(function (t) { return '<button role="tab" data-dt-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + L(t[1]) + '</button>'; }).join('') + '</div>' +
       '<div id="dtBody">' + (tab === 'nha' ? rest : tab === 'nghi' ? '<section class="sfbox sn-card" id="snCard" style="margin-top:14px"></section>' + box('Hỏi ý kiến mọi người', 'Đang phân vân chuyện gì, hỏi thử xem người khác nghĩ sao.', '<button class="mx-btn ghost" data-go="hoi">' + L('Đặt câu hỏi') + '</button>') : listHtml()) + '</div>' + (nw && tab !== 'nghi' ? rest : '') +
-      '</div><aside class="dt-side">' + find() + (tab === 'nghi' ? '' : mindBox()) + (framed() ? box('Nhanh và Đúng', 'Đố vui nhanh cùng bạn bè, người thân.', '<button class="mx-btn" data-dt-game>' + L('Chơi game') + '</button>') : '') + '</aside></div>';
+      '</div><aside class="dt-side">' + find() + (tab === 'nghi' ? '' : mindBox()) + (window.KHUNGGAME ? KHUNGGAME.html() : '') + '</aside></div>';
   };
 
   /* ------------------------------------------------------------ cảm ơn, trò chuyện */

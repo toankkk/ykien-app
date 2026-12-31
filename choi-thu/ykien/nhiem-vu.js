@@ -8,11 +8,11 @@
   var EN = {
     'Chăm cây': 'Tree care', 'Quay lại chăm cây': 'Back to the tree', 'Đóng': 'Close', 'Chúc mừng bạn': 'Well done', 'Đang tưới cây…': 'Watering the tree…',
     'Chúc mừng bạn đã được {n} giọt nước để tưới cây!': 'Well done! You earned {n} drops of water for the tree!', 'Chúc mừng bạn đã được 1 giọt nước để tưới cây!': 'Well done! You earned 1 drop of water for the tree!',
-    'Nhận quà': 'Collect', 'Về chăm cây': 'Back to the tree', 'Cảm ơn bạn!': 'Thank you!', '+{n} Hạt vàng cho bạn': '+{n} golden Seeds for you',
+    'Nhận quà': 'Collect', 'Về chăm cây': 'Back to the tree', 'Cảm ơn bạn!': 'Thank you!', '+{n} Hạt cho bạn': '+{n} Seeds for you',
     'Việc của bạn đã được ghi. Máy chủ trả lời hơi chậm, cây sẽ nhận giọt nước sau ít phút.': 'What you did is saved. The server is a little slow, so the tree will get its water in a few minutes.',
     'Người nhận tin: {x}.': 'Who will be told: {x}.', 'và {n} người nữa': 'and {n} more',
     'Mời một người thân trước nhé': 'Invite a family member first', 'Chưa có ai trong vòng Gia đình nên chưa có người nhận tin bình an của bạn. Khi người ấy vào, bạn báo một cái là họ biết ngay.': 'Nobody is in your Family circle yet, so there is no one to tell. Once they join, one tap lets them know you are fine.', 'Gửi link mời người thân': 'Send an invite link',
-    'Báo người thân: tôi bình an': 'Tell your people you are well', 'Bấm một cái là người nhà biết hôm nay bạn vẫn khỏe, khỏi phải gọi hỏi.': 'One tap and your family knows you are fine today.', 'Tôi bình an': 'I am well'
+    'Báo người thân: tôi bình an': 'Tell your people you are well', 'Bấm một cái là người trong gia đình biết hôm nay bạn vẫn khỏe, khỏi phải gọi hỏi.': 'One tap and your family knows you are fine today.', 'Tôi bình an': 'I am well'
   };
   function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   var cur = null, turn = 0, late = 0, shown = null;
@@ -55,7 +55,7 @@
     var got = o.n > 0 || o.hat || o.gift;
     return '<div class="vc-win' + (o.inline ? ' in' : '') + '" role="status">' + (o.n > 0 ? drop('+' + o.n) : '<span class="vc-e" aria-hidden="true">' + (o.gift ? '🌳' : '💚') + '</span>') +
       '<h2>' + (o.n > 0 ? L(o.n === 1 ? 'Chúc mừng bạn đã được 1 giọt nước để tưới cây!' : 'Chúc mừng bạn đã được {n} giọt nước để tưới cây!', { n: o.n }) : o.t || L('Cảm ơn bạn!')) + '</h2>' +
-      (o.p || []).filter(Boolean).map(function (x) { return '<p>' + x + '</p>'; }).join('') + (o.hat ? '<p><b>🌱 ' + L('+{n} Hạt vàng cho bạn', { n: o.hat }) + '</b></p>' : '') +
+      (o.p || []).filter(Boolean).map(function (x) { return '<p>' + x + '</p>'; }).join('') + (o.hat ? '<p><b>🌱 ' + L('+{n} Hạt cho bạn', { n: o.hat }) + '</b></p>' : '') +
       '<button class="mx-btn vc-b" data-vcve>' + (got ? '🎁 ' + L('Nhận quà') : L('Về chăm cây')) + '</button>' + (o.share ? '<button class="mx-btn ghost vc-b" data-vcshare>' + o.share.t + '</button>' : '') + '</div>';
   }
   function win(o) {
@@ -74,7 +74,7 @@
   function ask(o) { return X.sheet('<div class="vc-win"><span class="vc-e" aria-hidden="true">' + o.ic + '</span><h2>' + o.h + '</h2><p>' + o.p + '</p><button class="mx-btn vc-b" ' + o.a + '>' + o.b + '</button></div>', { title: o.h, id: o.id }); }
   /* Chưa có ai trong vòng Gia đình thì tin bình an không tới được ai (máy chủ chỉ báo cho vòng Gia đình). Chưa tải xong thông tin thì coi như có */
   function alone() { return !!(X.me && !X.famN()); }
-  function peace(a) { return alone() ? ask({ ic: '👪', h: L('Mời một người thân trước nhé'), p: L('Chưa có ai trong vòng Gia đình nên chưa có người nhận tin bình an của bạn. Khi người ấy vào, bạn báo một cái là họ biết ngay.'), b: L('Gửi link mời người thân'), a: 'data-mxmoi="family"', id: 'viecok' }) : told(ask({ ic: '☀️', h: L('Báo người thân: tôi bình an'), p: '<span data-vcai></span>' + L('Bấm một cái là người nhà biết hôm nay bạn vẫn khỏe, khỏi phải gọi hỏi.'), b: L('Tôi bình an'), a: a, id: 'viecok' })); }
+  function peace(a) { return alone() ? ask({ ic: '👪', h: L('Mời một người thân trước nhé'), p: L('Chưa có ai trong vòng Gia đình nên chưa có người nhận tin bình an của bạn. Khi người ấy vào, bạn báo một cái là họ biết ngay.'), b: L('Gửi link mời người thân'), a: 'data-mxmoi="family"', id: 'viecok' }) : told(ask({ ic: '☀️', h: L('Báo người thân: tôi bình an'), p: '<span data-vcai></span>' + L('Bấm một cái là người trong gia đình biết hôm nay bạn vẫn khỏe, khỏi phải gọi hỏi.'), b: L('Tôi bình an'), a: a, id: 'viecok' })); }
   /* Nói rõ ai sẽ nhận tin: tên hai người đầu trong vòng Gia đình, còn lại thì đếm */
   function told(b) {
     X.ensureLinks().then(function () {

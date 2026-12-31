@@ -407,6 +407,7 @@ img{display:block}
 #yk-full .ykbar .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 #yk-full .ykbar .dot.lg{width:26px;height:26px;border-radius:7px;background:url(app-icon/logo.svg) center/cover;vertical-align:-7px}
 #yk-full .ykbar button{min-height:44px;border-radius:22px;border:0;background:light-dark(#f2f3f7,#191a21);color:inherit;font:700 15px system-ui;cursor:pointer;padding:0 14px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#yk-full.gon .ykbar{display:none}#yk-full .ykbar.vong>[data-ykclose],#yk-full .ykbar>button[hidden]{display:none}#yk-full .ykbar.vong>b{visibility:hidden}#yk-full .ykbar>button.vg{flex:0 1 auto;min-width:0}#yk-full .ykbar .mxb{flex:none}#yk-full .ykbar>.vg span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #yk-full .ykbar .yki{width:26px;height:26px;flex:none}
 #yk-full .mxb{display:flex;gap:6px}#yk-full .mxb button{position:relative;width:44px;padding:0;background:none}#yk-full .mxb button:hover{background:light-dark(#f2f3f7,#191a21)}
 #yk-full .mxb button i{position:absolute;top:-4px;right:-4px;background:#e8384f;color:#fff;border-radius:9px;font:800 11px/18px system-ui;min-width:18px;height:18px;padding:0 4px;font-style:normal}#yk-full .mxb button i:empty{display:none}
@@ -462,7 +463,7 @@ window.YKTRUOC=[...new URLSearchParams(location.search).keys()].every(k=>/^(cho|
   <div class="ab vbadge" id="ring-badge" style="left:1555px;top:180px"></div>
   <div class="ab t" id="h-rec">Chuỗi đúng dài nhất: <span id="wbest">0</span> · Số trận: <span id="wgames">0</span></div>
 
-  <div class="ab t" id="gz"><button class="nd" data-nd aria-label="Nhanh và Đúng, đấu trí so tài: bấm để chọn kiểu chơi"><img loading="lazy" src="img/logo-text.webp" data-en="img/logo-text-en.webp" alt=""><span>CHƠI NGAY</span></button><h2>GAME NHÓM · RỦ CẢ NHÀ CÙNG CHƠI</h2></div>
+  <div class="ab t" id="gz"><button class="nd" data-nd aria-label="Nhanh và Đúng, đấu trí so tài: bấm để chọn kiểu chơi"><img loading="lazy" src="img/logo-text.webp" data-en="img/logo-text-en.webp" alt=""><span>CHƠI NGAY</span></button><h2>GAME NHÓM · RỦ CẢ GIA ĐÌNH CÙNG CHƠI</h2></div>
 </section>
 
 <section class="layer" id="s-game">
@@ -768,7 +769,7 @@ function roomPop(){
 }
 /* Sảnh: Nhanh và Đúng thu gọn thành một logo, bấm vào mới chọn kiểu chơi; bên dưới là các game nhóm (nhom.js) */
 $('gz').insertAdjacentHTML('beforeend',NHOM.shown().map(k=>[k,NHOM.G[k]]).map(([k,g])=>`${k==='caro'?'<h2>CỜ · ĐẤU 2 NGƯỜI</h2>':''}<button class="gn g-${k}${g.co?' co':''}" data-nhom="${k}">${NHOM.icon(k)}<b>${g.n}</b><i>${g.s}</i></button>`).join(''));
-document.querySelector('[data-nd]').onclick=()=>{smallKind='';small('NHANH VÀ ĐÚNG',`<div class="nd-modes t">${[['LIENTIEP','btn-lientiep','Liên tiếp','Đua chuỗi câu đúng'],['CHUYENSAU','btn-advanced','Nâng cao','Chọn 1 đến 3 lĩnh vực'],['TEAM','btn-team','Đấu đội','3 đội, mỗi đội 2 người'],['VANG','btn-gold','Thách Hạt','Góp Hạt, thắng lấy hết']].map(([k,im,n,d])=>`<button data-open="${k}"><img src="img/${im}.webp" alt="">${n}<small>${d}</small></button>`).join('')}${NHOM.shown().includes('nha')?`<button class="nd-nha" data-nhom="nha">${NHOM.icon('nha')}${NHOM.G.nha.n}<small>Hai người một máy, đấu nhà khác</small></button>`:''}</div>`,[['close','y','ĐÓNG']])};
+document.querySelector('[data-nd]').onclick=()=>{smallKind='';small('NHANH VÀ ĐÚNG',`<div class="nd-modes t">${[['LIENTIEP','btn-lientiep','Liên tiếp','Đua chuỗi câu đúng'],['CHUYENSAU','btn-advanced','Nâng cao','Chọn 1 đến 3 lĩnh vực'],['TEAM','btn-team','Đấu đội','3 đội, mỗi đội 2 người'],['VANG','btn-gold','Thách Hạt','Góp Hạt, thắng lấy hết']].map(([k,im,n,d])=>`<button data-open="${k}"><img src="img/${im}.webp" alt="">${n}<small>${d}</small></button>`).join('')}${NHOM.shown().includes('nha')?`<button class="nd-nha" data-nhom="nha">${NHOM.icon('nha')}${NHOM.G.nha.n}<small>Hai người một máy, đấu gia đình khác</small></button>`:''}</div>`,[['close','y','ĐÓNG']])};
 /* Góc game mở mục Gia đình của Zoyume (Game gia đình đấu nhau lấy tên nhà ở đó) */
 window.nvdNha=then=>{R.pick('nha');if(typeof then==='function')setTimeout(then,60)};
 window.nvdPurse=()=>{if(!W)loadW();return W.gold};
@@ -1440,8 +1441,8 @@ const KIN=NGU.get()==='en'?[ // Tiếng Anh không có chú, bác, cô, dì: h�
 const RINGS=[
 {k:'ban',n:'Bản thân',c:'#2f7a4a',r:42,rules:['Chơi một mình','Có Hạt'],d:'Sống khỏe, vui với bản thân trước. Vài phút rèn trí nhớ mỗi ngày, tự phá kỷ lục của chính mình.',
  play:[{id:'self',t:'Rèn trí nhớ 10 câu',s:'Chơi một mình, sai không bị loại, đúng thì nhận Hạt. Hợp cho ông bà muốn giữ đầu óc minh mẫn.'}]},
-{k:'nha',n:'Gia đình',c:'#b23a2c',r:94,rules:['Chỉ người trong nhà','Có Hạt','Có xếp hạng'],d:'Hai người một máy, bố câu trên, con câu dưới, rồi thách nhà khác.',
- play:[{id:'nhom:nha',t:'Game gia đình đấu nhau',s:'Hai người một máy, đấu nhà khác'}]},
+{k:'nha',n:'Gia đình',c:'#b23a2c',r:94,rules:['Chỉ người trong gia đình','Có Hạt','Có xếp hạng'],d:'Hai người một máy, bố câu trên, con câu dưới, rồi thách gia đình khác.',
+ play:[{id:'nhom:nha',t:'Game gia đình đấu nhau',s:'Hai người một máy, đấu gia đình khác'}]},
 {k:'ho',n:'Họ hàng',c:'#8a5a12',r:147,rules:['Trong họ','Có Hạt','Có xếp hạng'],d:'Học cách xưng hô cho đúng trước khi về quê ăn Tết. Bản thật lấy câu hỏi từ gia phả chung, mỗi câu hiện cách gọi theo miền.',
  play:[{id:'kin',t:'Gọi sao cho đúng · Đố xưng hô',s:'10 câu về chú, bác, cô, dì, cậu, mợ, vai vế theo nhánh. Chơi trên tivi dịp Tết, điện thoại làm tay bấm.'}]},
 {k:'ban2',n:'Bạn bè & Đồng nghiệp',c:'#b0500a',r:200,rules:['Mời bằng link','Có Hạt'],d:'Giải lao vài phút với 5 câu đố nhanh, rồi rủ bạn bè, đồng nghiệp cùng chơi ở các game nhóm.',
@@ -1454,7 +1455,7 @@ const PACK={self:{name:'Rèn trí nhớ',who:[]},
 const YK=YKURL;
 // Nhiệm vụ: việc thật trong Zoyume, làm xong nhận thưởng trong game. Dữ liệu nhập ở Zoyume thành câu đố trong game.
 const QUEST={ban:[['b1','MH-57','Báo khỏe và ghi tâm trạng hôm nay',10,0,0],['b2','MH-58','Ghi 1 ước mơ cho năm nay',20,0,0]],
-nha:[['n1','MH-31','Mời bố mẹ vào "Nhà mình bình an"',50,0,1],['n2','MH-34','Thêm ngày giỗ đầu tiên của nhà mình',30,0,0],['n3','MH-76','Ghi món kiêng, món thích của cả nhà',20,1,0]],
+nha:[['n1','MH-31','Mời bố mẹ vào "Gia đình bình an"',50,0,1],['n2','MH-34','Thêm ngày giỗ đầu tiên của gia đình mình',30,0,0],['n3','MH-76','Ghi món kiêng, món thích của cả gia đình',20,1,0]],
 ho:[['h1','MH-42','Lập gia phả, thêm 5 người (thành câu đố xưng hô về chính họ hàng bạn)',100,0,1],['h2','MH-45','Kéo mũi tên "Gọi sao cho đúng" giữa 2 người',20,0,0],['h3','MH-41','Mời 1 người trong họ vào gia phả chung',50,1,0]],
 ban2:[['f1','MH-54','Điền hồ sơ của tôi (bạn bè sẽ đố nhau về bạn)',30,0,0],['f2','MH-108','Mời 1 bạn thân qua link',50,1,0],['d1','MH-102','Lập một nhóm và mời vào bằng link',30,0,0],['d2','MH-89','Bình chọn ăn trưa cùng nhóm',10,0,0]],
 tg:[['t1','MH-109','Trả lời 1 câu ở Người cùng suy nghĩ',20,0,0],['t2','MH-106','Xem Trái đất của chúng ta',10,0,0],['t3','PU-123','Cảm ơn một người cho',20,0,0]]};
@@ -1465,7 +1466,7 @@ const QK0='nvd-quest';let QS={},qwho='';const qload=()=>{qwho=W&&W.acc||'';try{Q
 const qsave=()=>{try{localStorage.setItem(QK0+(qwho&&'-'+qwho),JSON.stringify(QS))}catch(e){}qbadge()};
 window.nvdQS=got=>{if(qwho!==(W.acc||''))qload();if(Array.isArray(got)){let ch=0;for(const id of got)if(!QS[id]?.got){QS[id]={...QS[id],got:1};ch=1}if(ch)qsave()}qbadge();paint()};
 /* Nhiệm vụ mỗi ngày (đánh giá lần 6): việc có người thân thật, máy chủ xác nhận. Không tính chuỗi ngày, bỏ một ngày không mất gì. */
-const QDAY=[['dq1','MH-31','Báo bình an hôm nay cho cả nhà',5,0,0],['dq2','MH-31','Trả lời Đố vui 8 giờ tối cùng cả nhà',5,0,0],['dq3','MH-31','Nhắn 1 tin cho người thân',5,0,0]];
+const QDAY=[['dq1','MH-31','Báo bình an hôm nay cho cả gia đình',5,0,0],['dq2','MH-31','Trả lời Đố vui 8 giờ tối cùng cả gia đình',5,0,0],['dq3','MH-31','Nhắn 1 tin cho người thân',5,0,0]];
 const qday=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
 const qid=q=>q[0].startsWith('dq')?q[0]+':'+qday():q[0];
 const qAll=()=>Object.values(QUEST).flat().concat(QDAY);
@@ -1483,8 +1484,8 @@ async function qCheck(q){let Y={},seen={};try{Y=JSON.parse(localStorage.getItem(
   b1:[!!(d.ck||d.mood!=null)||!!(sv&&sv.peaceToday),'Bạn chưa báo khỏe hoặc chưa chọn tâm trạng hôm nay ở vòng Bản thân.'],
   b2:[!!((self.dreams||[]).length||(self.goals||[]).length),'Bạn chưa ghi ước mơ nào ở vòng Bản thân.'],
   n1:[!!(sv&&sv.familyLinked>0),sv?'Chưa có người thân nào vào vòng Gia đình của bạn. Gửi link mời hoặc tạo tài khoản cho bố mẹ nhé.':login],
-  n2:[!!((F.evs||[]).length||clans.some(c=>(c.evs||[]).length)),'Bạn chưa thêm ngày giỗ hay ngày lễ nào của nhà mình.'],
-  n3:[['dav','dsk','menu'].some(k=>(F[k]||[]).length>0),'Bạn chưa ghi món kiêng, món thích của ai trong nhà.'],
+  n2:[!!((F.evs||[]).length||clans.some(c=>(c.evs||[]).length)),'Bạn chưa thêm ngày giỗ hay ngày lễ nào của gia đình mình.'],
+  n3:[['dav','dsk','menu'].some(k=>(F[k]||[]).length>0),'Bạn chưa ghi món kiêng, món thích của ai trong gia đình.'],
   h1:[clans.some(c=>(c.ps||[]).length>=5)||!!(sv&&sv.treeMax>=5),'Gia phả của bạn chưa có đủ 5 người.'],
   h2:[!!seen.clanxh&&clans.some(c=>(c.ps||[]).length>=2),'Bạn chưa xem "Gọi sao cho đúng" giữa 2 người trong gia phả của mình.'],
   h3:[!!(sv&&sv.treeMembersMax>=2),sv?'Chưa có người họ hàng nào vào gia phả chung của bạn.':login],
@@ -1516,6 +1517,7 @@ const YKSRC=INAPP?'../index.html':'ykien/index.html';
 const YKMAP={ban:'data-go="self"',nha:'data-fhome',ho:'data-clhome',ban2:'data-bfhome',tg:'data-go="thegioi"'};
 const YKBACK={s:'ban',f:'nha',c:'ho',b:'ban2',w:'ban2',g:'tg',cn:'tg'};
 const YKTEN={h:'Zoyume · Trang chủ',cn:'Zoyume · Cho & nhận',p:'Zoyume · Người thân',b:'Zoyume · Bạn bè & Đồng nghiệp',m:'Zoyume · Thêm'};
+const YKVONG={f:['family','Gia đình'],c:['clan','Họ hàng'],b:['friends','Bạn bè & Đồng nghiệp'],g:['globe','Thế giới rộng lớn']};
 function ykNav(fr,k){try{const w=fr.contentWindow,d=w.document;if(!d||!d.body||typeof w.go!=='function')return false;
  const x=d.createElement('button');x.style.display='none';YKMAP[k].split(' ').forEach(t=>{const i=t.indexOf('=');i<0?x.setAttribute(t,''):x.setAttribute(t.slice(0,i),t.slice(i+2,-1))});
  d.body.appendChild(x);x.click();x.remove();return true}catch(e){return false}}
@@ -1578,15 +1580,22 @@ main{max-width:1180px;margin:0 auto;padding:16px 28px 96px!important}body.hasad 
 let want,setNm=()=>{},atHome=false,ten='';
 /* Dựng khung Zoyume một lần duy nhất */
 function make(){const o=host=document.createElement('div');o.id='yk-nho';
- o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Chơi game Nhanh và Đúng">${YKICON('game')}<span>Chơi game</span></button><b><span class="dot"></span><span class="nm"></span></b><span class="mxb"><button data-mxo="people" aria-label="Người thân">${YKICON('people')}<i></i></button><button data-mxo="notifs" aria-label="Thông báo">${YKICON('bell')}<i></i></button><button data-mxo="msgs" aria-label="Tin nhắn">${YKICON('chat')}<i></i></button><button data-nendoi class="nen"></button><button data-mxo="me" class="mxme" aria-label="Tài khoản">🙂</button></span></div><iframe title="Zoyume" allow="camera; microphone; geolocation; autoplay; fullscreen" src="${YKSRC+esc(ykHash)}"></iframe></div>`;ykHash='';
+ o.innerHTML=`<div class="ykbox"><div class="ykbar"><button data-ykclose aria-label="Chơi game Nhanh và Đúng">${YKICON('game')}<span>Chơi game</span></button><button data-ykvong class="vg" hidden></button><b><span class="dot"></span><span class="nm"></span></b><span class="mxb"><button data-mxo="people" aria-label="Người thân">${YKICON('people')}<i></i></button><button data-mxo="notifs" aria-label="Thông báo">${YKICON('bell')}<i></i></button><button data-mxo="msgs" aria-label="Tin nhắn">${YKICON('chat')}<i></i></button><button data-nendoi class="nen"></button><button data-mxo="me" class="mxme" aria-label="Tài khoản">🙂</button></span></div><iframe title="Zoyume" allow="camera; microphone; geolocation; autoplay; fullscreen" src="${YKSRC+esc(ykHash)}"></iframe></div>`;ykHash='';
  document.body.appendChild(o);NEN.put();
  const f=frame=o.querySelector('iframe');
- setNm=()=>{const dt=o.querySelector('.dot');dt.classList.toggle('lg',atHome);dt.style.background=atHome?'':cur.c;o.querySelector('.nm').textContent=atHome?ten:cur.n};
+ setNm=()=>{const dt=o.querySelector('.dot');dt.classList.toggle('lg',atHome);dt.style.background=atHome?'':cur.c;o.querySelector('.nm').textContent=atHome?ten:cur.n;
+  /* Đang ở một vòng của Người thân: chỗ nút Chơi game hiện biểu tượng và tên vòng (người dùng chốt 31/12/2026). Bấm vào thì về màn Người thân để chọn vòng khác.
+     Nút data-ykclose chỉ ẩn, không gỡ: các màn bên trong vẫn gọi nó để sang game. */
+  let r='';try{r=f.contentDocument.documentElement.dataset.ring}catch(e){}
+  try{o.classList.toggle('gon',f.contentDocument.documentElement.dataset.gon==='1')}catch(e){}
+  const v=YKVONG[r],bar=o.querySelector('.ykbar'),b=o.querySelector('[data-ykvong]');bar.classList.toggle('vong',!!v);b.hidden=!v;
+  if(v&&b.dataset.r!==r){b.dataset.r=r;b.innerHTML=YKICON(v[0])+`<span>${v[1]}</span>`}};
+ o.querySelector('[data-ykvong]').addEventListener('click',()=>ykGo('nguoithan'));
  o.addEventListener('click',e=>{const b=e.target.closest('[data-mxo]');if(!b)return;e.stopPropagation();try{f.contentWindow.MXH.open(b.dataset.mxo)}catch(x){}});
  mxBar(o,window.MXHCOUNTS);
  f.addEventListener('load',()=>{ready=true;css=null;
   try{const d=f.contentWindow.document;css=d.createElement('style');d.head.appendChild(css);
-   new MutationObserver(()=>{const r=d.documentElement.dataset.ring,rk=YKBACK[r];ten=YKTEN[r]||'';atHome=!!ten;if(rk&&rk!==cur.k){cur=RINGS.find(g=>g.k===rk)||cur;if(!fullEl)paint()}setNm()}).observe(d.documentElement,{attributes:true,attributeFilter:['data-ring']})}catch(e){css=css||{}}
+   new MutationObserver(()=>{const r=d.documentElement.dataset.ring,rk=YKBACK[r];ten=YKTEN[r]||'';atHome=!!ten;if(rk&&rk!==cur.k){cur=RINGS.find(g=>g.k===rk)||cur;if(!fullEl)paint()}setNm()}).observe(d.documentElement,{attributes:true,attributeFilter:['data-ring','data-gon']})}catch(e){css=css||{}}
   navGrab(f);const l=$('r-load');if(l)l.remove();
   if(fullEl)goTo(true);else{dress();ykNav(f,cur.k)}place()});
  o.addEventListener('click',e=>{if(fullEl&&(e.target.closest('[data-ykclose]')||e.target===o))history.state&&history.state.ykfull?history.back():fullClose()})}
@@ -1611,7 +1620,9 @@ function small(){if(!fullEl&&$('s-lobby').classList.contains('on'))open()}window
 function mxBar(o,c){if(!o)return;c=c||{};const set=(k,n)=>{const i=o.querySelector(`[data-mxo="${k}"] i`);if(i)i.textContent=n?(n>9?'9+':n):''};set('people',c.i);set('notifs',c.n);set('msgs',c.m);
  const b=o.querySelector('.mxme');if(b){const u=c.user||(window.MXHAPI&&MXHAPI.user());b.classList.toggle('mxlogin',!u);b.innerHTML=u?(u.avatar?`<img src="${esc((/^\/v1\//.test(u.avatar)&&window.MXHAPI?MXHAPI.base:'')+u.avatar)}" alt="">`:`<span style="background:#ff7a59">${esc((u.name||'?').slice(0,1).toUpperCase())}</span>`):'Đăng nhập';b.setAttribute('aria-label',u?'Hồ sơ của tôi':'Đăng nhập')}}
 addEventListener('hashchange',()=>{if(YKHASH.test(location.hash))location.reload()});
-addEventListener('mxh-counts',e=>{window.MXHCOUNTS=e.detail;mxBar(host,e.detail)});
+addEventListener('mxh-counts',e=>{window.MXHCOUNTS=e.detail;mxBar(host,e.detail);try{mxBar(frame.contentDocument.querySelector('.wico'),e.detail)}catch(x){}});
+/* Web rộng: hàng nút nằm trong màn Zoyume (.wico), khung ngoài chỉ điền số và ảnh đại diện */
+window.mxFill=el=>mxBar(el,window.MXHCOUNTS);
 /* Mở app là vào Zoyume (bảng tin người thân) trước; game là nút "Chơi game". Link có ?choi thì vào thẳng game. */
 function socialStart(){if(window.NHOM&&NHOM.active)return;
  if(YKHASH.test(location.hash)){ykHash=location.hash;try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}full('home');return}
@@ -1634,8 +1645,10 @@ function socialStart(){if(window.NHOM&&NHOM.active)return;
 function mxOpen(...a){if(fullEl){try{fullEl.querySelector('iframe').contentWindow.MXH.open(...a)}catch(e){}return}full('home');if(fullEl)fullEl.mxOpen=a}
 function shareResult(){const ttl=($('r-ttl').textContent||'').trim(),m=$('r-me'),pt=(m&&m.querySelector('.pt')||{}).textContent||'',sc=(m&&m.querySelector('.sc')||{}).textContent||'0',duel=G&&G.mode==='VANG';
  const t1=ttl.toLowerCase().replace(/^bạn /,'mình ').replace(/^phòng kết thúc$/,'');closePops();
- mxOpen('compose',{kind:'game',circle:'family',text:NGU.tr(`🎮 Mình vừa chơi Nhanh và Đúng${t1?': '+t1:''}${pt?', '+pt:''}${duel?'':NGU.tr(`, được ${sc} điểm`)}. Cả nhà vào đố vui cùng mình nhé!`)})}
-$('s3').textContent='📣 Khoe lên bảng tin';$('s3').onclick=shareResult;document.querySelector('[data-zoyume]').onclick=()=>full('home');window.socialStart=socialStart;window.mxOpen=mxOpen;
+ mxOpen('compose',{kind:'game',circle:'family',text:NGU.tr(`🎮 Mình vừa chơi Nhanh và Đúng${t1?': '+t1:''}${pt?', '+pt:''}${duel?'':NGU.tr(`, được ${sc} điểm`)}. Cả gia đình vào đố vui cùng mình nhé!`)})}
+$('s3').textContent='📣 Khoe lên bảng tin';$('s3').onclick=shareResult;document.querySelector('[data-zoyume]').onclick=()=>full('home');window.socialStart=socialStart;
+/* Chơi xong game mở từ khung game trên web (NHOM.fromWeb): về đúng màn đang xem lúc bấm */
+window.nvdVe=(v,a)=>{full('home');if(v!=='home')setTimeout(()=>{try{frame.contentWindow.go(v,a)}catch(e){}},30)};window.mxOpen=mxOpen;
 /* Bấm thông báo đẩy khi app đang mở (sw.js gửi sang) */
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.mxhGo)mxOpen('push',String(e.data.mxhGo))});
 addEventListener('popstate',()=>{if(fullEl)fullClose()});

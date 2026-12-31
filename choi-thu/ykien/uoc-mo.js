@@ -12,25 +12,25 @@
     'Viết một ước mơ': 'Write a dream',
     'Những ước mơ của gia đình': 'Our family’s dreams', 'Bạn hãy gửi ước mơ của bạn đối với gia đình, với các thành viên gia đình…': 'Send your dreams for your family and for each person in it…',
     'Mong con 18 tuổi sẽ đỗ trường học con muốn…': 'I hope that at 18 you get into the school you want…', 'Mong ông sống trăm tuổi…': 'I hope Grandpa lives to be a hundred…',
-    'Ước mơ này dành cho ai?': 'Who is this dream for?', 'Cả nhà': 'Whole family', 'Bố': 'Dad', 'Mẹ': 'Mum', 'Ông': 'Grandpa', 'Bà': 'Grandma', 'Con': 'My child', 'Người khác': 'Someone else', 'Tên người đó': 'Their name', 'tôi': 'me',
+    'Ước mơ này dành cho ai?': 'Who is this dream for?', 'Cả gia đình': 'Whole family', 'Bố': 'Dad', 'Mẹ': 'Mum', 'Ông': 'Grandpa', 'Bà': 'Grandma', 'Con': 'My child', 'Người khác': 'Someone else', 'Tên người đó': 'Their name', 'tôi': 'me',
     'Viết ước mơ của bạn': 'Write your dream', 'Mong…': 'I hope…', 'Gửi ước mơ': 'Send dream', 'Đang gửi…': 'Sending…', 'Đã gửi ước mơ ✨': 'Dream sent ✨', 'Viết ước mơ của bạn trước nhé': 'Write your dream first', 'Bạn ghi tên người nhận nhé': 'Please enter a name', 'Chưa gửi được: {x}': 'Could not send: {x}',
     'Chỉ người trong nhóm gia đình đọc được': 'Only people in your family group can read this', 'Ước mơ đã viết': 'Dreams written so far', 'Tất cả': 'All', 'Cho {x}': 'For {x}', 'Chưa có ước mơ nào. Bạn viết ước mơ đầu tiên nhé.': 'No dreams yet. Write the first one.', 'gửi': 'to', 'cho chính mình': 'to themselves', 'Viết ngày {x}': 'Written on {x}',
     'Xóa': 'Delete', 'Bấm lần nữa để xóa': 'Tap again to delete', 'Biết ngay khi có người gửi ước mơ cho bạn.': 'Know right away when someone sends you a dream.',
-    'Bản thân': 'Myself', 'bản thân': 'myself', 'Tạo ước mơ sẽ tặng Hạt vàng': 'Share a dream, get golden Seeds', 'Ước mơ đầu tiên mỗi ngày được tặng Hạt vàng': 'Your first dream each day earns golden Seeds', 'Bạn được tặng {n} Hạt vàng vì đã gửi ước mơ': 'You got {n} golden Seeds for sharing a dream',
-    'Khi nào được đọc?': 'When can it be read?', 'Đọc ngay': 'Right away', 'Hẹn ngày mở': 'Open on a date', 'Ngày mở': 'Opening date', 'Bạn chọn ngày mở từ ngày mai trở đi nhé': 'Please choose a date from tomorrow on', 'Trước ngày mở, cả nhà chỉ thấy có một ước mơ đang chờ. Chỉ bạn đọc được nội dung.': 'Until that date your family only sees that a dream is waiting. Only you can read it.',
-    'STT': 'No.', 'Ngày viết': 'Written on', 'Người viết': 'From', 'Người nhận': 'To', 'Nội dung': 'Dream', 'Thời gian mở': 'Opens', 'Mở ngày {x}': 'Opens on {x}', 'Đã mở {x}': 'Opened {x}', 'Vuốt ngang để xem đủ các cột, bấm vào một dòng để đọc hết.': 'Swipe sideways to see every column, tap a row to read it all.', 'Ước mơ này chưa tới ngày mở. Đến ngày đó cả nhà sẽ đọc được.': 'This dream is not open yet. Your family can read it on that date.', 'Một ước mơ': 'A dream',
+    'Bản thân': 'Myself', 'bản thân': 'myself', 'Tạo ước mơ sẽ tặng Hạt': 'Share a dream, get Seeds', 'Ước mơ đầu tiên mỗi ngày được tặng Hạt': 'Your first dream each day earns Seeds', 'Bạn được tặng {n} Hạt vì đã gửi ước mơ': 'You got {n} Seeds for sharing a dream',
+    'Khi nào được đọc?': 'When can it be read?', 'Đọc ngay': 'Right away', 'Hẹn ngày mở': 'Open on a date', 'Ngày mở': 'Opening date', 'Bạn chọn ngày mở từ ngày mai trở đi nhé': 'Please choose a date from tomorrow on', 'Trước ngày mở, cả gia đình chỉ thấy có một ước mơ đang chờ. Chỉ bạn đọc được nội dung.': 'Until that date your family only sees that a dream is waiting. Only you can read it.',
+    'STT': 'No.', 'Ngày viết': 'Written on', 'Người viết': 'From', 'Người nhận': 'To', 'Nội dung': 'Dream', 'Thời gian mở': 'Opens', 'Mở ngày {x}': 'Opens on {x}', 'Đã mở {x}': 'Opened {x}', 'Vuốt ngang để xem đủ các cột, bấm vào một dòng để đọc hết.': 'Swipe sideways to see every column, tap a row to read it all.', 'Ước mơ này chưa tới ngày mở. Đến ngày đó cả gia đình sẽ đọc được.': 'This dream is not open yet. Your family can read it on that date.', 'Một ước mơ': 'A dream',
     '🎥 Quay video lời chúc': '🎥 Record a video wish', 'Chọn video có sẵn': 'Choose a video', 'Video lời chúc, {n} giây': 'Video wish, {n} seconds', 'Video lời chúc': 'Video wish', 'Bỏ video': 'Remove video', 'Xem video': 'Watch video', 'Đang gửi video…': 'Sending video…',
     'Bắt đầu quay': 'Start recording', 'Dừng': 'Stop', 'Quay lại từ đầu': 'Record again', 'Dùng video này': 'Use this video', 'Đổi camera': 'Switch camera', 'Đóng': 'Close', 'Tối đa {n} giây': 'Up to {n} seconds', 'Còn {n} giây': '{n} seconds left', 'Đang mở camera…': 'Opening the camera…',
     'Máy này chưa quay được trong app. Bạn chọn video có sẵn nhé.': 'This device cannot record in the app. Please choose a video instead.', 'Chưa mở được camera. Bạn cho phép dùng camera và micro nhé.': 'Could not open the camera. Please allow camera and microphone.', 'Video này nặng {x} MB, tối đa 5 MB. Bạn quay ngay trong app nhé, video sẽ nhẹ hơn.': 'This video is {x} MB, the limit is 5 MB. Record it in the app instead, it will be smaller.',
     'Đang tải video…': 'Loading video…', 'Lưu hoặc gửi video': 'Save or send video', 'Chưa tải được video': 'Could not load the video', 'Tệp video gửi ra ngoài thì ai nhận cũng xem được.': 'Anyone who receives the video file can watch it.',
     'Gửi link': 'Send link', 'Báo tin cho người thân': 'Let your family know', 'Người mở link không thấy nội dung. Ai muốn đọc phải xin vào nhóm gia đình, bạn đồng ý thì mới vào được.': 'People who open the link cannot see the dream. To read it they must ask to join your family group, and you decide who gets in.',
     'Zalo, tin nhắn': 'Messages, other apps', 'Chép link': 'Copy link', 'Đã chép link. Bạn dán vào Zalo hay tin nhắn đều được.': 'Link copied. Paste it into any message.', 'Chép link này:': 'Copy this link:', 'Để sau': 'Later',
-    '{x} vừa gửi một ước mơ cho {y} trên Zoyume. Bạn mở xem nhé:': '{x} just sent a dream to {y} on Zoyume. Open it here:', 'cả nhà': 'the whole family', 'Mình vừa viết một ước mơ gửi người thân ❤️ Bạn mong điều gì cho gia đình mình?': 'I just wrote a dream for someone I love ❤️ What do you wish for your family?',
-    'Một ước mơ của gia đình': 'A family dream', 'Có người gửi một ước mơ cho người thân trong nhà. Đăng nhập để xem nếu bạn là người nhà nhé.': 'Someone sent a dream to their family. Log in to read it if you are part of that family.', 'Đăng nhập': 'Log in', 'Viết ước mơ cho nhà mình': 'Write a dream for my family',
-    '{x} vừa gửi một ước mơ trong nhóm gia đình.': '{x} sent a dream in their family group.', 'Chỉ người nhà đọc được. Bạn là ai trong nhà?': 'Only family can read it. Who are you in this family?', 'Tên cả nhà gọi bạn': 'What your family calls you', 'Xin vào nhóm gia đình': 'Ask to join the family group',
-    'Đã xin vào nhóm. Khi {x} đồng ý, bạn sẽ nhận được thông báo và đọc được ước mơ.': 'Request sent. When {x} accepts, you will be notified and can read the dream.', 'Nhóm gia đình này chưa nhận lời xin vào của bạn.': 'This family group has not accepted your request.', 'Bạn ghi tên để người nhà nhận ra nhé': 'Please write your name so they recognize you',
+    '{x} vừa gửi một ước mơ cho {y} trên Zoyume. Bạn mở xem nhé:': '{x} just sent a dream to {y} on Zoyume. Open it here:', 'cả gia đình': 'the whole family', 'Mình vừa viết một ước mơ gửi người thân ❤️ Bạn mong điều gì cho gia đình mình?': 'I just wrote a dream for someone I love ❤️ What do you wish for your family?',
+    'Một ước mơ của gia đình': 'A family dream', 'Có người gửi một ước mơ cho người thân trong gia đình. Đăng nhập để xem nếu bạn là người trong gia đình nhé.': 'Someone sent a dream to their family. Log in to read it if you are part of that family.', 'Đăng nhập': 'Log in', 'Viết ước mơ cho gia đình mình': 'Write a dream for my family',
+    '{x} vừa gửi một ước mơ trong nhóm gia đình.': '{x} sent a dream in their family group.', 'Chỉ người trong gia đình đọc được. Bạn là ai trong gia đình?': 'Only family can read it. Who are you in this family?', 'Tên cả gia đình gọi bạn': 'What your family calls you', 'Xin vào nhóm gia đình': 'Ask to join the family group',
+    'Đã xin vào nhóm. Khi {x} đồng ý, bạn sẽ nhận được thông báo và đọc được ước mơ.': 'Request sent. When {x} accepts, you will be notified and can read the dream.', 'Nhóm gia đình này chưa nhận lời xin vào của bạn.': 'This family group has not accepted your request.', 'Bạn ghi tên để người trong gia đình nhận ra nhé': 'Please write your name so they recognize you',
     'Vào nhóm này thì máy bạn chuyển sang nhóm mới, thay cho nhóm {x}.': 'If you join, this device switches to the new group instead of {x}.', 'Bạn đã vào nhóm gia đình 🏡': 'You are in the family group 🏡',
-    '{x} xin vào nhóm gia đình': '{x} asks to join your family group', 'Tài khoản: {x}': 'Account: {x}', 'Nhận vào nhóm': 'Let in', 'Không phải người nhà': 'Not family', 'Chỉ nhận người bạn biết: vào nhóm rồi sẽ đọc được mọi ước mơ, nhật ký và sổ chi tiêu chung.': 'Only let in people you know: they will see all dreams, the journal and the shared spending book.',
+    '{x} xin vào nhóm gia đình': '{x} asks to join your family group', 'Tài khoản: {x}': 'Account: {x}', 'Nhận vào nhóm': 'Let in', 'Không phải người trong gia đình': 'Not family', 'Chỉ nhận người bạn biết: vào nhóm rồi sẽ đọc được mọi ước mơ, nhật ký và sổ chi tiêu chung.': 'Only let in people you know: they will see all dreams, the journal and the shared spending book.',
     '💌 Thư hẹn ngày mở (riêng tư)': '💌 Letters that open on a set day (private)', '✨ Ước mơ chung ghi trước đây trên máy này': '✨ Shared dreams saved earlier on this device'
   };
   function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
@@ -66,7 +66,7 @@
   function of(p, d) { return d.to ? d.to === p.id : String(d.toN).toLowerCase() === p.n.toLowerCase(); }
   function label(p) { return p.me ? L('Bản thân') : p.n; }
   function toOf(d) { return d.to && d.to === d.by ? L('Bản thân') : nameOf(d.to, d.toN); }
-  function nameOf(id, n) { if (id === 'all') return L('Cả nhà'); var m = K.FM().members.filter(function (x) { return x.id === id; })[0]; return m ? m.n : n || '?'; }
+  function nameOf(id, n) { if (id === 'all') return L('Cả gia đình'); var m = K.FM().members.filter(function (x) { return x.id === id; })[0]; return m ? m.n : n || '?'; }
   function day(ms) { return new Date(ms).toLocaleDateString(Y.S.lang === 'vi' ? 'vi-VN' : NGU.l('en-GB'), { day: '2-digit', month: '2-digit', year: 'numeric' }); }
   /* Tới ngày mở mà máy chủ chưa kịp báo thì tự hỏi lại nội dung */
   function fresh(d) {
@@ -91,22 +91,22 @@
     var d = D.filter(function (x) { return x._id === id; })[0], keep = MXH.sheetId() === 'umone'; if (!d) return keep && MXH.close(); d = fresh(d);
     if (cur !== id) delQ = ''; cur = id;
     var from = nameOf(d.by, d.n);
-    MXH.sheet('<article class="um-d">' + K.pfAv(from, 1) + '<div><p class="um-h"><b>' + esc(from) + '</b> ' + L('gửi') + ' <b>' + esc(toOf(d)) + '</b>' + '</p>' + (d.lock ? '<p class="um-x">🔒 ' + L('Ước mơ này chưa tới ngày mở. Đến ngày đó cả nhà sẽ đọc được.') + '</p>' : '') + (d.x ? '<p class="um-x">' + esc(d.x) + '</p>' : '') +
+    MXH.sheet('<article class="um-d">' + K.pfAv(from, 1) + '<div><p class="um-h"><b>' + esc(from) + '</b> ' + L('gửi') + ' <b>' + esc(toOf(d)) + '</b>' + '</p>' + (d.lock ? '<p class="um-x">🔒 ' + L('Ước mơ này chưa tới ngày mở. Đến ngày đó cả gia đình sẽ đọc được.') + '</p>' : '') + (d.x ? '<p class="um-x">' + esc(d.x) + '</p>' : '') +
       (d.v ? '<button class="um-v" data-umv="' + esc(d._id) + '" aria-label="' + L('Xem video') + '">' + pic(d.p) + '<i>▶</i><span>' + (+d.s ? L('Video lời chúc, {n} giây', { n: Math.round(+d.s) }) : L('Video lời chúc')) + '</span></button>' : '') + '<p class="um-h"><time>📅 ' + L('Viết ngày {x}', { x: day(+d.at || 0) }) + '</time>' + (d.o ? '<span>' + opens(d) + '</span>' : '') + '</p>' +
       (d.by === meId() ? '<p class="um-h um-ac"><button class="lnk" data-umsh="' + esc(d._id) + '">🔗 ' + L('Gửi link') + '</button><button class="lnk" data-umdel="' + esc(d._id) + '">' + L(delQ === d._id ? 'Bấm lần nữa để xóa' : 'Xóa') + '</button></p>' : '') + '</div></article>', { title: L('Một ước mơ'), id: 'umone', keep: keep });
   }
   function morrow() { var t = new Date(Date.now() + 864e5); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
   function pic(p) { return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p || '') ? '<img src="' + p + '" alt="">' : ''; }
   function askCard(a) {
-    return '<div class="um-a"><b>🏡 ' + esc(L('{x} xin vào nhóm gia đình', { x: String(a.n) })) + '</b><p>' + esc(L('Tài khoản: {x}', { x: String(a.acc) })) + '</p><p>' + L('Chỉ nhận người bạn biết: vào nhóm rồi sẽ đọc được mọi ước mơ, nhật ký và sổ chi tiêu chung.') + '</p><div><button class="btn" data-umok="' + esc(a._id) + '">' + L('Nhận vào nhóm') + '</button><button class="btn sec" data-umno="' + esc(a._id) + '">' + L('Không phải người nhà') + '</button></div></div>';
+    return '<div class="um-a"><b>🏡 ' + esc(L('{x} xin vào nhóm gia đình', { x: String(a.n) })) + '</b><p>' + esc(L('Tài khoản: {x}', { x: String(a.acc) })) + '</p><p>' + L('Chỉ nhận người bạn biết: vào nhóm rồi sẽ đọc được mọi ước mơ, nhật ký và sổ chi tiêu chung.') + '</p><div><button class="btn" data-umok="' + esc(a._id) + '">' + L('Nhận vào nhóm') + '</button><button class="btn sec" data-umno="' + esc(a._id) + '">' + L('Không phải người trong gia đình') + '</button></div></div>';
   }
   function chip(attr, k, on, label) { return '<button ' + attr + '="' + esc(k) + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + !!on + '">' + esc(label) + '</button>'; }
   /* Phần viết ước mơ: dùng ở màn Ước mơ và ở cửa sổ mở từ cây (write) */
   function form(P) {
-    return '<div class="um-w"><p>' + L('Ước mơ này dành cho ai?') + '</p><div class="um-c">' + chip('data-umto', 'all', to === 'all', L('Cả nhà')) + P.map(function (p) { return chip('data-umto', p.k, to === p.k, label(p)); }).join('') + chip('data-umto', '+', to === '+', '＋ ' + L('Người khác')) + '</div>' +
+    return '<div class="um-w"><p>' + L('Ước mơ này dành cho ai?') + '</p><div class="um-c">' + chip('data-umto', 'all', to === 'all', L('Cả gia đình')) + P.map(function (p) { return chip('data-umto', p.k, to === p.k, label(p)); }).join('') + chip('data-umto', '+', to === '+', '＋ ' + L('Người khác')) + '</div>' +
       (to === '+' ? '<input id="umn" maxlength="30" value="' + esc(other || '') + '" placeholder="' + esc(L('Tên người đó')) + '" aria-label="' + esc(L('Tên người đó')) + '">' : '') +
       '<label for="umx">' + L('Viết ước mơ của bạn') + '</label><textarea id="umx" rows="3" maxlength="500" placeholder="' + esc(L('Mong…')) + '">' + esc(draft) + '</textarea>' + (vid ? '<div class="um-p">' + pic(vid.p) + '<span>🎥 ' + (vid.s ? L('Video lời chúc, {n} giây', { n: Math.round(vid.s) }) : L('Video lời chúc')) + '</span><button class="lnk" data-umvx>' + L('Bỏ video') + '</button></div>' : '<div class="um-r"><button class="btn sec" data-umrec>' + L('🎥 Quay video lời chúc') + '</button><label class="lnk">' + L('Chọn video có sẵn') + '<input type="file" id="umf" accept="video/*"></label></div>') +
-      '<p>' + L('Khi nào được đọc?') + '</p><div class="um-c">' + chip('data-umw', '', !when, L('Đọc ngay')) + chip('data-umw', '1', !!when, '📅 ' + L('Hẹn ngày mở')) + '</div>' + (when ? '<input type="date" id="umd" min="' + morrow() + '" value="' + (when === '1' ? '' : esc(when)) + '" aria-label="' + L('Ngày mở') + '"><p class="um-l">' + L('Trước ngày mở, cả nhà chỉ thấy có một ước mơ đang chờ. Chỉ bạn đọc được nội dung.') + '</p>' : '') + '<button class="btn" data-umgo' + (busy ? ' disabled' : '') + '>' + L(busy ? (vid ? 'Đang gửi video…' : 'Đang gửi…') : 'Gửi ước mơ') + '</button>' + (hatLeft() ? '<p class="um-l um-hl">🌱 ' + L('Ước mơ đầu tiên mỗi ngày được tặng Hạt vàng') + '</p>' : '') + '<p class="um-l">🔒 ' + L('Chỉ người trong nhóm gia đình đọc được') + '</p></div>';
+      '<p>' + L('Khi nào được đọc?') + '</p><div class="um-c">' + chip('data-umw', '', !when, L('Đọc ngay')) + chip('data-umw', '1', !!when, '📅 ' + L('Hẹn ngày mở')) + '</div>' + (when ? '<input type="date" id="umd" min="' + morrow() + '" value="' + (when === '1' ? '' : esc(when)) + '" aria-label="' + L('Ngày mở') + '"><p class="um-l">' + L('Trước ngày mở, cả gia đình chỉ thấy có một ước mơ đang chờ. Chỉ bạn đọc được nội dung.') + '</p>' : '') + '<button class="btn" data-umgo' + (busy ? ' disabled' : '') + '>' + L(busy ? (vid ? 'Đang gửi video…' : 'Đang gửi…') : 'Gửi ước mơ') + '</button>' + (hatLeft() ? '<p class="um-l um-hl">🌱 ' + L('Ước mơ đầu tiên mỗi ngày được tặng Hạt') + '</p>' : '') + '<p class="um-l">🔒 ' + L('Chỉ người trong nhóm gia đình đọc được') + '</p></div>';
   }
   /* Cửa sổ khi bấm việc "Viết một ước mơ" từ cây (cay.js, cay-toi.js) */
   function write(keep) { if (ready()) watch(K.FM().fid); MXH.sheet(form(people()), { title: L('Viết một ước mơ'), id: 'umviet', keep: keep, keepScroll: keep }); }
@@ -150,7 +150,7 @@
       }
     } catch (er) { Y.toast(L('Chưa gửi được: {x}', { x: er.message || '?' })); }
     busy = false; paint();
-    if (sentId) { var si = sentId; sentId = ''; var whom = all ? L('cả nhà') : p.me ? L('bản thân') : p.n, open = function (hat) { shareSheet(si, whom, hat); };
+    if (sentId) { var si = sentId; sentId = ''; var whom = all ? L('cả gia đình') : p.me ? L('bản thân') : p.n, open = function (hat) { shareSheet(si, whom, hat); };
       /* Nhà đã có cây thì về màn cây xem bông hoa vừa nở, gửi link là nút ở đó (cay.js) */
       if (!(window.CAY && CAY.done('wm', { hat: got, share: function () { open(0); } }))) open(got); }
   });
@@ -162,7 +162,7 @@
     if (got) try { MXH.topWin().nvdWallet(); } catch (x) {}
   });
   /* Ô Ước mơ ở tab Gia đình nhấp nháy vàng khi hôm nay còn Hạt để nhận (rtStrip trong index.html gọi) */
-  function glow(b) { if (Y.view === 'uocmo' || !hatLeft()) return; b.classList.add('um-glow'); b.insertAdjacentHTML('beforeend', '<em>' + L('Tạo ước mơ sẽ tặng Hạt vàng') + '</em>'); }
+  function glow(b) { if (Y.view === 'uocmo' || !hatLeft()) return; b.classList.add('um-glow'); b.insertAdjacentHTML('beforeend', '<em>' + L('Tạo ước mơ sẽ tặng Hạt') + '</em>'); }
 
   /* ------------------------------------------------------------ video lời chúc */
   var MAX_S = 30, MAX_B = 5 * 1024 * 1024;
@@ -246,7 +246,7 @@
   /* ------------------------------------------------------------ link gửi Zalo, Facebook, X */
   async function shareSheet(id, toN, hat) {
     var A = window.MXHAPI, M = window.MXH; if (!M || !A.token()) return;
-    var b = M.sheet((hat ? '<p class="um-got">🌱 ' + L('Bạn được tặng {n} Hạt vàng vì đã gửi ước mơ', { n: hat }) + '</p>' : '') + '<div class="mx-note">🔒 ' + L('Người mở link không thấy nội dung. Ai muốn đọc phải xin vào nhóm gia đình, bạn đồng ý thì mới vào được.') + '</div><div class="mx-row"><button class="mx-btn" data-us="zalo" style="background:#0068ff" disabled>' + L('Zalo, tin nhắn') + '</button><button class="mx-btn" data-us="fb" style="background:#1877f2" disabled>Facebook</button><button class="mx-btn" data-us="x" style="background:#000;color:#fff" disabled>X</button></div>' +
+    var b = M.sheet((hat ? '<p class="um-got">🌱 ' + L('Bạn được tặng {n} Hạt vì đã gửi ước mơ', { n: hat }) + '</p>' : '') + '<div class="mx-note">🔒 ' + L('Người mở link không thấy nội dung. Ai muốn đọc phải xin vào nhóm gia đình, bạn đồng ý thì mới vào được.') + '</div><div class="mx-row"><button class="mx-btn" data-us="zalo" style="background:#0068ff" disabled>' + L('Zalo, tin nhắn') + '</button><button class="mx-btn" data-us="fb" style="background:#1877f2" disabled>Facebook</button><button class="mx-btn" data-us="x" style="background:#000;color:#fff" disabled>X</button></div>' +
       '<button class="mx-btn ghost" data-us="link" style="width:100%" disabled>🔗 ' + L('Chép link') + '</button><p class="mx-center"><button class="mx-lnk" data-mxclose>' + L('Để sau') + '</button></p>', { title: L('Báo tin cho người thân'), id: 'umsh' });
     var F = K.FM(), k, text = L('{x} vừa gửi một ước mơ cho {y} trên Zoyume. Bạn mở xem nhé:', { x: F.me || (A.user() || {}).name || '', y: toN });
     try { k = (await A.post('/fam/wish/link', { fid: F.fid, id: id })).k; } catch (e) { if (M.sheetId() === 'umsh') b.innerHTML = '<p class="mx-mut">' + esc(e.message) + '</p>'; return; }
@@ -273,10 +273,10 @@
   }
   async function openLink() {
     var A = window.MXHAPI, M = window.MXH, k = localStorage.getItem(KEY); if (!k || !M) return;
-    var head = '<div class="mx-center"><div style="font-size:56px">✨</div>', mine = '<button class="mx-btn ghost" id="umMine" style="width:100%">' + L('Viết ước mơ cho nhà mình') + '</button>';
+    var head = '<div class="mx-center"><div style="font-size:56px">✨</div>', mine = '<button class="mx-btn ghost" id="umMine" style="width:100%">' + L('Viết ước mơ cho gia đình mình') + '</button>';
     var own = function (b) { var m = b.querySelector('#umMine'); if (m) m.onclick = function () { localStorage.removeItem(KEY); M.close(); Y.go('uocmo'); }; };
     if (!A.token()) {
-      var g = M.sheet(head + '<p>' + L('Có người gửi một ước mơ cho người thân trong nhà. Đăng nhập để xem nếu bạn là người nhà nhé.') + '</p></div><button class="mx-btn" id="umIn" style="width:100%">' + L('Đăng nhập') + '</button><br><br>' + mine, { title: L('Một ước mơ của gia đình'), id: 'umlink' });
+      var g = M.sheet(head + '<p>' + L('Có người gửi một ước mơ cho người thân trong gia đình. Đăng nhập để xem nếu bạn là người trong gia đình nhé.') + '</p></div><button class="mx-btn" id="umIn" style="width:100%">' + L('Đăng nhập') + '</button><br><br>' + mine, { title: L('Một ước mơ của gia đình'), id: 'umlink' });
       g.querySelector('#umIn').onclick = function () { M.needLogin(Y.t('jrf_login')); }; return own(g);
     }
     var b = M.sheet('<p class="mx-mut">…</p>', { title: L('Một ước mơ của gia đình'), id: 'umlink' }), r;
@@ -285,13 +285,13 @@
     var F = K.FM(), waitMsg = function () { b.innerHTML = head + '<p>' + esc(L('Đã xin vào nhóm. Khi {x} đồng ý, bạn sẽ nhận được thông báo và đọc được ước mơ.', { x: r.from })) + '</p></div>' + (M.pushNote ? M.pushNote(L('Biết ngay khi có người gửi ước mơ cho bạn.')) : '') + mine.replace('id="umMine"', 'data-mxclose data-go="uocmo"'); };
     if (r.st === 'wait') return waitMsg();
     if (r.st === 'no') { localStorage.removeItem(KEY); b.innerHTML = '<p>' + L('Nhóm gia đình này chưa nhận lời xin vào của bạn.') + '</p>' + mine; return own(b); }
-    b.innerHTML = head + '<h3>' + esc(L('{x} vừa gửi một ước mơ trong nhóm gia đình.', { x: r.from })) + '</h3><p>' + L('Chỉ người nhà đọc được. Bạn là ai trong nhà?') + '</p></div><div class="um-c">' + ['Bố', 'Mẹ', 'Ông', 'Bà'].map(function (n) { return '<button data-umwho="' + L(n) + '">' + L(n) + '</button>'; }).join('') + '</div>' +
-      '<input id="umName" class="mx-inp" maxlength="30" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px" value="' + esc((A.user() || {}).name || '') + '" aria-label="' + L('Tên cả nhà gọi bạn') + '" placeholder="' + L('Tên cả nhà gọi bạn') + '">' +
+    b.innerHTML = head + '<h3>' + esc(L('{x} vừa gửi một ước mơ trong nhóm gia đình.', { x: r.from })) + '</h3><p>' + L('Chỉ người trong gia đình đọc được. Bạn là ai trong gia đình?') + '</p></div><div class="um-c">' + ['Bố', 'Mẹ', 'Ông', 'Bà'].map(function (n) { return '<button data-umwho="' + L(n) + '">' + L(n) + '</button>'; }).join('') + '</div>' +
+      '<input id="umName" class="mx-inp" maxlength="30" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px" value="' + esc((A.user() || {}).name || '') + '" aria-label="' + L('Tên cả gia đình gọi bạn') + '" placeholder="' + L('Tên cả gia đình gọi bạn') + '">' +
       (F.fid && F.members.length > 1 ? '<p class="mx-mut mx-small">' + esc(L('Vào nhóm này thì máy bạn chuyển sang nhóm mới, thay cho nhóm {x}.', { x: F.name || '' })) + '</p>' : '') + '<br><br><button class="mx-btn" id="umAsk" style="width:100%">' + L('Xin vào nhóm gia đình') + '</button><br><br>' + mine;
     own(b); parent = ''; var inp = b.querySelector('#umName');
     b.querySelectorAll('[data-umwho]').forEach(function (x) { x.onclick = function () { inp.value = parent = x.dataset.umwho; b.querySelectorAll('[data-umwho]').forEach(function (y) { y.classList.toggle('on', y === x); }); }; });
     b.querySelector('#umAsk').onclick = async function () {
-      var n = inp.value.trim(); if (!n) return Y.toast(L('Bạn ghi tên để người nhà nhận ra nhé'));
+      var n = inp.value.trim(); if (!n) return Y.toast(L('Bạn ghi tên để người trong gia đình nhận ra nhé'));
       this.disabled = true;
       try { var a = await A.post('/fam/wish/ask', { k: k, n: n, role: parent && parent === n ? 'parent' : 'child' }); if (a.member) return enter(a.fid); waitMsg(); } catch (e) { Y.toast(e.message); this.disabled = false; }
     };
@@ -321,7 +321,7 @@
     if ('umvx' in s) { vid = null; return paint(); }
     if (s.umv) return watchVideo(s.umv);
     if ('umin' in s) return joined().catch(function (x) { Y.toast(x.message); });
-    if (s.umsh) { var d = D.filter(function (x) { return x._id === s.umsh; })[0]; return d && shareSheet(d._id, d.to === 'all' ? L('cả nhà') : d.to === d.by ? L('bản thân') : nameOf(d.to, d.toN)); }
+    if (s.umsh) { var d = D.filter(function (x) { return x._id === s.umsh; })[0]; return d && shareSheet(d._id, d.to === 'all' ? L('cả gia đình') : d.to === d.by ? L('bản thân') : nameOf(d.to, d.toN)); }
     var who = s.umok || s.umno; b.disabled = true;
     try { await MXHAPI.post('/fam/wish/answer', { fid: K.FM().fid, user: who, ok: !!s.umok }); asks = asks.filter(function (a) { return a._id !== who; }); } catch (x) { Y.toast(x.message); }
     Y.render();

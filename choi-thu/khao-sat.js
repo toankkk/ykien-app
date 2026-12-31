@@ -18,13 +18,13 @@
   function nat(c) { try { dn = dn || new Intl.DisplayNames([NGU.loc], { type: 'region' }); return dn.of(c) || c; } catch (e) { return c; } }
   function area(a) { var p = a.split('|'); return p[1] ? p[1] + (p[0] === 'VN' ? '' : ', ' + nat(p[0])) : nat(p[0]); }
   /* Hạt Vàng dự kiến cho mỗi người trả lời. P: bảng giá do máy chủ gửi (ASK_PRICE), cùng cách tính với askPrice() */
-  function price(P, n) {
+  function price(P, n, len, texts) {
     n = n || {}; var a = (n.area || '').split('|'), k = 1, g = P.g3.indexOf(a[0]) >= 0 ? 2 : P.g2.indexOf(a[0]) >= 0 ? 1 : 0;
     if (a[1]) k += P.city; if (n.ages && n.ages.length && n.ages.length < AGES.length) k += n.ages.length > 1 ? P.age2 : P.age1; if (n.jobs && n.jobs.length) k += n.jobs.length > 1 ? P.job2 : P.job1;
-    return Math.ceil(+(P.len[0] * k * P.nat[g]).toFixed(4));
+    return Math.ceil(+((P.len[len || 0] * k + (texts || 0) * (P.text || 0)) * P.nat[g]).toFixed(4));
   }
   window.KSAT = {
-    L: L, CATS: Object.keys(CATS), JOBS: Object.keys(JOBS), AGES: AGES, age: age, ages: ages, nat: nat, area: area, price: price,
+    L: L, CATS: Object.keys(CATS), JOBS: Object.keys(JOBS), AGES: AGES, age: age, ages: ages, nat: nat, area: area, price: price, len: function (n) { return n <= 5 ? 0 : n <= 10 ? 1 : 2; },
     cat: function (k) { return name(CATS, k) || name(CATS, 'khac'); }, job: function (k) { return name(JOBS, k); },
     jobs: function (l) { return l.map(function (k) { return name(JOBS, k); }).join(', '); }
   };

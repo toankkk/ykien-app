@@ -52,7 +52,7 @@
     'Có người đang cần đúng thứ này': 'People who need exactly this', 'Có người đang cho đúng thứ này': 'People giving exactly this', 'Xem tin của tôi': 'See my post', 'Chia sẻ Facebook': 'Share on Facebook', 'Gửi Zalo, tin nhắn': 'Send by message', 'Đã chép link, bạn dán vào Zalo nhé': 'Link copied, paste it anywhere', 'Chép link này': 'Copy this link',
     'Tôi muốn nhận': 'I would like it', 'Tôi cần bạn giúp': 'Please help me', 'Tôi muốn hỏi': 'I want to ask', 'Tôi giúp được': 'I can help', 'Viết vài lời cho người đăng': 'Write a few words', 'Gửi lời nhắn': 'Send',
     'Chào bạn, mình cần bạn giúp một việc.': 'Hi, I could use your help.', 'Chào bạn, mình muốn hỏi bạn một chuyện.': 'Hi, I would like to ask you something.', 'Chào bạn, mình giúp được việc này.': 'Hi, I can help with this.',
-    '🛡️ Hẹn ở nơi đông người, lần đầu nên có người nhà đi cùng. Không chuyển tiền, không đặt cọc cho ai.': '🛡️ Meet in a public place, and bring someone the first time. Never send money or a deposit.',
+    '🛡️ Hẹn ở nơi đông người, lần đầu nên có người trong gia đình đi cùng. Không chuyển tiền, không đặt cọc cho ai.': '🛡️ Meet in a public place, and bring someone the first time. Never send money or a deposit.',
     'Đã gửi. Người đăng sẽ thấy ngay.': 'Sent. They will see it right away.', '⏳ Đã gửi, chờ người đăng trả lời.': '⏳ Sent, waiting for a reply.', '💬 Trò chuyện': '💬 Chat', 'Rút lại': 'Withdraw', 'Rút lại lời nhắn này? Cuộc trò chuyện cũng mất.': 'Withdraw? The chat is deleted too.', '🤝 Người đăng đã chọn bạn!': '🤝 You were chosen!', 'Người đăng đã chọn người khác.': 'They chose someone else.',
     '📞 Gọi {x}': '📞 Call {x}', '🙏 Gửi lời cảm ơn': '🙏 Say thank you', 'Viết lời cảm ơn, chỉ người đó đọc được': 'Write your thanks, only they can read it', 'Gửi lời cảm ơn': 'Send thanks', 'Đã gửi lời cảm ơn 💚': 'Thanks sent 💚', 'Bạn cũng cho tiếp một điều nhé?': 'Would you pass something on too?',
     'Người muốn nhận': 'People who asked', 'Người muốn giúp': 'People offering help', 'Chưa có ai nhắn. Chia sẻ tin để nhiều người thấy hơn nhé.': 'No one yet. Share it so more people see it.', '📞 Cho xem số': '📞 Share number', 'Thôi cho xem số': 'Hide number', '✅ Chọn người này': '✅ Choose', 'Bỏ chọn': 'Undo', '🤝 Đã trao xong': '🤝 Handed over', '🤝 Đã nhận xong': '🤝 Received', 'Từ chối': 'Decline',
@@ -97,7 +97,7 @@
     if (p.side === 'need') return ['Tôi giúp được', 'Chào bạn, mình giúp được việc này.'];
     return { item: ['Tôi muốn nhận', ''], time: ['Tôi cần bạn giúp', 'Chào bạn, mình cần bạn giúp một việc.'], exp: ['Tôi muốn hỏi', 'Chào bạn, mình muốn hỏi bạn một chuyện.'] }[p.kind];
   }
-  var SAFE = '🛡️ Hẹn ở nơi đông người, lần đầu nên có người nhà đi cùng. Không chuyển tiền, không đặt cọc cho ai.';
+  var SAFE = '🛡️ Hẹn ở nơi đông người, lần đầu nên có người trong gia đình đi cùng. Không chuyển tiền, không đặt cọc cho ai.';
 
   /* ------------------------------------------------------------ nơi ở (dùng chung với "Ăn gì hôm nay") */
   function place() { var n = localStorage.getItem('ag-loc'); return NOIO.has(n) ? n : ''; }
