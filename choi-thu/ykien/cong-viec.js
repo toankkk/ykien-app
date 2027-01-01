@@ -7,7 +7,7 @@
   var Y = window.YK, A = window.MXHAPI, X = window.MXH; if (!Y || !A || !X) return;
   var esc = Y.esc, toast = Y.toast, $ = function (s, r) { return (r || document).querySelector(s); };
   var EN = {
-    'Công việc': 'Work', 'Nhắn tin, tạo nhóm, gửi ảnh và tệp với đồng nghiệp': 'Message co-workers, make groups, send photos and files', 'Chơi game': 'Play',
+    'Công việc': 'Work', 'Thứ bạn không dùng nữa, có người đang cần.': 'What you no longer use, someone needs.', 'Chơi game': 'Play',
     'Tìm tên người, tên nhóm': 'Search people and groups', 'Tạo nhóm công việc': 'New work group', 'Tin nhắn': 'Messages', 'Danh bạ': 'Contacts', 'Nhóm': 'Groups', 'Chưa có nhóm nào. Tạo nhóm để mọi người cùng trao đổi.': 'No groups yet. Create one so everyone can talk together.', 'Không thấy nhóm nào khớp với “{x}”.': 'No group matches “{x}”.',
     'Chưa có cuộc trò chuyện nào. Mở Danh bạ để mời đồng nghiệp.': 'No chats yet. Open Contacts to invite co-workers.', 'Mở Danh bạ': 'Open Contacts',
     'Không thấy ai khớp với “{x}”.': 'No match for “{x}”.', 'Tìm “{x}” trên Zoyume': 'Search Zoyume for “{x}”', 'Mời đồng nghiệp bằng link': 'Invite co-workers with a link',
@@ -34,7 +34,8 @@
   /* ------------------------------------------------------------ màn và chỗ gắn */
   Y.V.congviec = function () { return '<h1>' + (window.YKICON ? YKICON('work', 32) : '💼') + ' ' + L('Công việc') + '</h1><div id="cvRoot"></div>'; };
   var more = Y.V.more;
-  Y.V.more = function () { return more().replace('<div class="motiles">', '<div class="motiles"><button class="motile cv-o" data-go="congviec"><span class="ic" style="background:#e3eeff">💼</span><b>' + L('Công việc') + ' <i data-cvn>' + X.badge(X.counts.w) + '</i></b><small>' + L('Nhắn tin, tạo nhóm, gửi ảnh và tệp với đồng nghiệp') + '</small></button>'); };
+  /* Cho & nhận ở đầu màn Thêm, Công việc đã xuống thanh dưới (người dùng chốt 2/1/2027) */
+  Y.V.more = function () { return more().replace('<div class="motiles">', '<div class="motiles"><button class="motile" data-go="chonhan"><span class="ic" style="background:#e1f3e7">🎁</span><b>' + esc(Y.t('nv_cn')) + '</b><small>' + L('Thứ bạn không dùng nữa, có người đang cần.') + '</small></button>'); };
   var held = null;
   root.addEventListener('scroll', function (e) { e.target.cvY = e.target.scrollTop; }, true);
   root.addEventListener('focusin', function (e) { held = e.target; });

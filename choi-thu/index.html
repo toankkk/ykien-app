@@ -1641,7 +1641,7 @@ addEventListener('popstate',()=>{if(fullEl)fullClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fullEl){e.stopImmediatePropagation();history.state&&history.state.ykfull?history.back():fullClose()}},true);
 /* Bấm nút vòng ở thanh dưới của khung nhỏ: mở to đúng nút đó thay vì chuyển trong khung nhỏ */
 function navGrab(fr){try{const d=fr.contentWindow.document;d.addEventListener('click',e=>{const b=e.target.closest('#nav button');if(!b||!e.isTrusted||fullEl)return;e.preventDefault();e.stopImmediatePropagation();
- const i=b.dataset.nv||[...d.querySelectorAll('#nav button')].indexOf(b),rk={cn:'tg',p:'ban'}[i]; /* data-nv: h Trang chủ, cn Cho & nhận, s Bản thân, p Người thân, m Thêm; web có thêm w Công việc, g Thế giới */if(rk){cur=RINGS.find(g=>g.k===rk)||cur;paint()}full(i)},true)}catch(e){}}
+ const i=b.dataset.nv||[...d.querySelectorAll('#nav button')].indexOf(b),rk={cn:'tg',p:'ban'}[i]; /* data-nv: h Trang chủ, cn Cho & nhận, s Bản thân, p Người thân, m Thêm; w Công việc; web có thêm cn, g Thế giới */if(rk){cur=RINGS.find(g=>g.k===rk)||cur;paint()}full(i)},true)}catch(e){}}
 function play(id){
  if(id.startsWith('nhom:')){closePops();return NHOM.open(id.slice(5))}
  if(id==='lt'){closePops();return openMode('LIENTIEP')}
