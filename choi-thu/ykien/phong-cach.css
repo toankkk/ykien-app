@@ -66,3 +66,4 @@ html.ykwide.pc-bg .dt-side .dt-find{background:var(--bg);border:1px solid var(--
 @media (max-width:699px) and (orientation:portrait){html.pc-bg:not(.pc-anh) #pcBg{opacity:.1}html.pc-bg .dt-tabs{margin-left:-16px;margin-right:-16px;padding:0 16px}
 html.pc-anh #pcBg{background-position:top;background-size:auto 190px}html.pc-anh .app>main{margin-top:84px;border-radius:22px 22px 0 0;background:var(--bg);min-height:calc(100vh - 84px);box-sizing:border-box}html.pc-anh .rband{border-radius:22px 22px 0 0}}
 @media (min-width:1080px) and (min-height:501px){html.ykwide.pc-bg:not(.tvm) .app{padding-left:264px!important}}
+@media (min-width:1240px){html.ykwide .pc-tools .pc-g{display:none}}

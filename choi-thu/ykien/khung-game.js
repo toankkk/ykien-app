@@ -13,6 +13,7 @@
     var w = outer(); if (!w) return ''; font();
     var N = w.NHOM, T = function (s) { return w.NGU.tr(s); }, en = w.NGU.get() === 'en';
     return '<section class="kg" data-kg="sanh" aria-label="Game">' +
+      '<button class="kg-choi" data-kg="sanh">' + w.YKICON('game', 30) + '<b>' + T('Chơi game') + '</b><i aria-hidden="true">›</i></button>' +
       '<button class="kg-nd" data-kg="nd" aria-label="' + T('Nhanh và Đúng, đấu trí so tài: bấm để chọn kiểu chơi').replace(/"/g, '&quot;') + '"><img src="../img/logo-text' + (en ? '-en' : '') + '.webp" alt=""><span>' + T('CHƠI NGAY') + '</span></button>' +
       '<h3>' + T('GAME NHÓM · RỦ CẢ GIA ĐÌNH CÙNG CHƠI') + '</h3>' +
       N.shown().map(function (k) { var g = N.G[k]; return (k === 'caro' ? '<h3>' + T('CỜ · ĐẤU 2 NGƯỜI') + '</h3>' : '') + '<button class="kg-o kg-' + k + '" data-kg="' + k + '">' + N.icon(k) + '<b>' + T(g.n) + '</b><i>' + T(g.s) + '</i></button>'; }).join('') + '</section>';

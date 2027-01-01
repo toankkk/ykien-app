@@ -17,7 +17,7 @@
     'Tím': 'Violet', 'Biển xanh': 'Ocean', 'Lá': 'Leaf', 'Hồng': 'Pink', 'Đỏ': 'Red', 'Cam đất': 'Terracotta', 'Ngọc': 'Jade', 'Than chì': 'Graphite',
     'Chấm bi': 'Dots', 'Lá cây': 'Leaves', 'Hoa': 'Flowers', 'Sóng': 'Waves', 'Sao': 'Stars', 'Trái tim': 'Hearts', 'Theo ảnh bìa': 'Cover photo',
     'Vòng màu': 'Colour ring', 'Vòng lá': 'Leaf wreath', 'Nắng': 'Sunshine', 'Trăng sao': 'Moon and stars',
-    'Tin của tôi': 'My posts', 'Gia đình': 'Family', 'Họ hàng': 'Relatives', 'Trưa nay ăn gì?': "What's for lunch?", 'Người cùng suy nghĩ': 'Like-minded people', 'Gửi tương lai': 'Letters to the future', 'Khảo sát': 'Surveys', 'Dọn nhà cuối năm': 'Year-end clear-out', 'Tin tức': 'News'
+    'Chơi game': 'Play', 'Tin của tôi': 'My posts', 'Gia đình': 'Family', 'Họ hàng': 'Relatives', 'Trưa nay ăn gì?': "What's for lunch?", 'Người cùng suy nghĩ': 'Like-minded people', 'Gửi tương lai': 'Letters to the future', 'Khảo sát': 'Surveys', 'Dọn nhà cuối năm': 'Year-end clear-out', 'Tin tức': 'News'
   };
   function L(s, p) { var r = Y.S && Y.S.lang && Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
   function $(s, r) { return (r || document).querySelector(s); }
@@ -122,7 +122,8 @@
   A.on(function () { if (my.uid && my.uid !== uid()) { my = { uid: uid(), s: {}, d: 0 }; try { localStorage.removeItem(K); } catch (e) {} } bio = uid() ? bio : ''; apply(); });
 
   /* ------------------------------------------------------------ cột trái trên web */
-  var TOOLS = [['data-dt-game', 'game', 'Chơi game'], ['data-fhome', 'family', 'Gia đình'], ['data-clhome', 'clan', 'Họ hàng'], ['data-go="tien"', 'money', 'Tài chính'], ['data-cn-mine', 'mine', 'Tin của tôi'], ['data-sn="people"', 'mind', 'Người cùng suy nghĩ'], ['data-go="angi" data-arg="b"', 'food', 'Trưa nay ăn gì?'], ['data-ht="c:self"', 'letter', 'Gửi tương lai'], ['data-go="hoi"', 'ask', 'Khảo sát'], ['data-cn-bulk', 'bulk', 'Dọn nhà cuối năm']].concat(window.TINTUC ? [['data-go="tintuc"', 'news', 'Tin tức']] : []);
+  /* Công việc và Thế giới nằm trong danh sách chính phía trên (NVK ở index.html) nên không lặp lại ở đây; Chơi game nay ở đầu khung game cột phải (người dùng chốt 1/1/2027). Màn hẹp dưới 1240px không có khung đó nên nút vẫn ở đây. */
+  var TOOLS = [['data-dt-game class="pc-g"', 'game', 'Chơi game'], ['data-fhome', 'family', 'Gia đình'], ['data-clhome', 'clan', 'Họ hàng'], ['data-go="tien"', 'money', 'Tài chính'], ['data-cn-mine', 'mine', 'Tin của tôi'], ['data-sn="people"', 'mind', 'Người cùng suy nghĩ'], ['data-go="angi" data-arg="b"', 'food', 'Trưa nay ăn gì?'], ['data-ht="c:self"', 'letter', 'Gửi tương lai'], ['data-go="hoi"', 'ask', 'Khảo sát'], ['data-cn-bulk', 'bulk', 'Dọn nhà cuối năm']].concat(window.TINTUC ? [['data-go="tintuc"', 'news', 'Tin tức']] : []);
   function face(n) { var u = user(); return u ? X.av(u, n) : '<span class="pc-kh" style="width:' + n + 'px;height:' + n + 'px">' + YKICON('me') + '</span>'; }
   function label() { var u = user(); return u ? u.name : L('Khách'); }
   function edit() { return '<button class="pc-edit" data-pc-open>' + YKICON('palette') + '<span>' + L('Trang trí') + '</span></button>'; }
@@ -132,7 +133,7 @@
     if (!D.classList.contains('ykwide') || D.classList.contains('tvm')) return;
     var u = user();
     n.insertAdjacentHTML('beforeend', '<div class="pc-card"><i class="pc-cover" style="background-image:' + esc(coverCss(my.s.cover)) + '"></i><button class="pc-who" data-mx="me">' + face(64) + '<b>' + esc(label()) + '</b><small>' + (u ? esc(bio) || L('Xem trang của tôi') : L('Đăng nhập')) + '</small></button>' + edit() + '</div>' +
-      '<div class="pc-tools"><h2>' + L('Tiện ích') + '</h2>' + TOOLS.map(function (t) { return '<button ' + t[0] + '>' + YKICON(t[1]) + '<span>' + L(t[2]) + '</span></button>'; }).join('') + '</div>');
+      '<div class="pc-tools"><h2>' + L('Tiện ích') + '</h2>' + TOOLS.map(function (t) { return '<button ' + t[0] + '>' + YKICON(t[1]) + '<span>' + L(t[2]) + '</span>' + '</button>'; }).join('') + '</div>');
   }
   /* Mỗi lần vẽ màn, app ghi lại cả #nav và #main: thêm lại phần của mình trước khi trình duyệt kịp hiện */
   var railY = 0;
