@@ -1322,4 +1322,8 @@ NGU.dich({
   'Choose only one option here': 'Isa lang ang piliin dito',
   'The survey title is too short': 'Masyadong maikli ang pamagat ng survey',
   'Choose how to group the results': 'Piliin kung paano igrupo ang resulta',
+  'By tapping “{x}” you agree to the Zoyume Terms of use and Privacy policy (links at the bottom). Zoyume does not allow sexual content, harassment or scams.': 'Sa pag-tap ng “{x}”, sumasang-ayon ka sa Mga tuntunin ng paggamit at Patakaran sa privacy ng Zoyume (mga link sa ibaba). Bawal sa Zoyume ang sekswal na content, panliligalig at panloloko.',
+  'Child safety': 'Kaligtasan ng bata',
+  'Log in to connect with your family.': 'Mag-log in para makipag-ugnayan sa pamilya mo.',
+  'Choose today’s mood on Home': 'Piliin ang mood mo ngayon sa Home',
 });

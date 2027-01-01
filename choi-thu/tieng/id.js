@@ -1351,4 +1351,8 @@ NGU.dich({
   'Choose only one option here': 'Pilih satu saja di sini',
   'The survey title is too short': 'Judul survei terlalu pendek',
   'Choose how to group the results': 'Pilih cara mengelompokkan hasil',
+  'By tapping “{x}” you agree to the Zoyume Terms of use and Privacy policy (links at the bottom). Zoyume does not allow sexual content, harassment or scams.': 'Dengan mengetuk “{x}”, kamu menyetujui Ketentuan penggunaan dan Kebijakan privasi Zoyume (tautan di bawah). Zoyume melarang konten seksual, pelecehan, dan penipuan.',
+  'Child safety': 'Keamanan anak',
+  'Log in to connect with your family.': 'Masuk untuk terhubung dengan keluargamu.',
+  'Choose today’s mood on Home': 'Pilih suasana hatimu hari ini di Beranda',
 });

@@ -1352,4 +1352,8 @@ NGU.dich({
   'Choose only one option here': 'ここでは一つだけ選べます',
   'The survey title is too short': 'アンケートの名前が短すぎます',
   'Choose how to group the results': '結果の分け方を選んでください',
+  'By tapping “{x}” you agree to the Zoyume Terms of use and Privacy policy (links at the bottom). Zoyume does not allow sexual content, harassment or scams.': '「{x}」をタップすると、Zoyumeの利用規約とプライバシーポリシー（下のリンク）に同意したことになります。Zoyumeでは性的な内容、嫌がらせ、詐欺を禁止しています。',
+  'Child safety': '子どもの安全',
+  'Log in to connect with your family.': 'ログインして家族とつながりましょう。',
+  'Choose today’s mood on Home': 'ホームで今日の気分を選ぶ',
 });

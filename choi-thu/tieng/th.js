@@ -1352,4 +1352,8 @@ NGU.dich({
   'Choose only one option here': 'ข้อนี้เลือกได้เพียงข้อเดียว',
   'The survey title is too short': 'ชื่อแบบสำรวจสั้นเกินไป',
   'Choose how to group the results': 'เลือกวิธีแบ่งกลุ่มผล',
+  'By tapping “{x}” you agree to the Zoyume Terms of use and Privacy policy (links at the bottom). Zoyume does not allow sexual content, harassment or scams.': 'การแตะ “{x}” ถือว่าคุณยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัวของ Zoyume (ลิงก์อยู่ด้านล่าง) Zoyume ไม่อนุญาตเนื้อหาทางเพศ การคุกคาม หรือการหลอกลวง',
+  'Child safety': 'ความปลอดภัยของเด็ก',
+  'Log in to connect with your family.': 'เข้าสู่ระบบเพื่อเชื่อมต่อกับครอบครัว',
+  'Choose today’s mood on Home': 'เลือกอารมณ์วันนี้ที่หน้าแรก',
 });
