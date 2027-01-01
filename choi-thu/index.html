@@ -1590,7 +1590,7 @@ function fitFull(){if(!fullEl)return;const v=window.visualViewport;Object.assign
 if(window.visualViewport){visualViewport.addEventListener('resize',fitFull);visualViewport.addEventListener('scroll',fitFull)}addEventListener('orientationchange',()=>setTimeout(fitFull,300));
 /* Tới đúng chỗ cần mở: trang chủ, nút thứ mấy ở thanh dưới, hoặc vòng đang chọn */
 function goTo(first){if(!fullEl||!ready)return;const w=frame.contentWindow,nav=want;dress();
- try{if(nav==='home'){if(!first)w.go('home')}else{const b=nav!=null&&w.document.querySelectorAll('#nav button')[nav];b?b.click():ykNav(frame,cur.k)}}catch(e){}
+ try{if(nav==='home'){if(!first)w.go('home')}else{const k=typeof nav==='string'?nav:['h','cn','s','p','m'][nav],b=nav!=null&&(k?w.document.querySelector(`#nav [data-nv="${k}"]`):w.document.querySelectorAll('#nav button')[nav]);b?b.click():ykNav(frame,cur.k)}}catch(e){}
  if(fullEl.mxOpen){const a=[].concat(fullEl.mxOpen);fullEl.mxOpen=null;setTimeout(()=>{try{w.MXH.open(...a)}catch(e){}},first?400:0)}}
 function full(nav){if(fullEl)return;want=nav;if(nav==='home'){atHome=true;ten=YKTEN.h}else atHome=false;
  if(!host)make();const o=fullEl=host;o.id='yk-full';CHIEU.apply();o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Zoyume');
@@ -1641,7 +1641,7 @@ addEventListener('popstate',()=>{if(fullEl)fullClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fullEl){e.stopImmediatePropagation();history.state&&history.state.ykfull?history.back():fullClose()}},true);
 /* Bấm nút vòng ở thanh dưới của khung nhỏ: mở to đúng nút đó thay vì chuyển trong khung nhỏ */
 function navGrab(fr){try{const d=fr.contentWindow.document;d.addEventListener('click',e=>{const b=e.target.closest('#nav button');if(!b||!e.isTrusted||fullEl)return;e.preventDefault();e.stopImmediatePropagation();
- const i=[...d.querySelectorAll('#nav button')].indexOf(b),rk=[,'tg',,'ban'][i]; /* thanh dưới Zoyume: Trang chủ, Cho & nhận, Người thân, Bản thân, Thêm */if(rk){cur=RINGS.find(g=>g.k===rk)||cur;paint()}full(i)},true)}catch(e){}}
+ const i=b.dataset.nv||[...d.querySelectorAll('#nav button')].indexOf(b),rk={cn:'tg',p:'ban'}[i]; /* data-nv: h Trang chủ, cn Cho & nhận, s Bản thân, p Người thân, m Thêm; web có thêm w Công việc, g Thế giới */if(rk){cur=RINGS.find(g=>g.k===rk)||cur;paint()}full(i)},true)}catch(e){}}
 function play(id){
  if(id.startsWith('nhom:')){closePops();return NHOM.open(id.slice(5))}
  if(id==='lt'){closePops();return openMode('LIENTIEP')}
