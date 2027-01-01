@@ -45,6 +45,7 @@ html.ykwide #nav>button,html.ykwide .pc-tools button{flex:none;flex-direction:ro
 html.ykwide .pc-tools button{display:flex;align-items:center;width:100%;border:0;background:none;font-size:15.5px!important;font-weight:600;min-height:44px!important;cursor:pointer}
 html.ykwide #nav>button:hover,html.ykwide .pc-tools button:hover{background:var(--bg2)}html.ykwide #nav>button.on{background:var(--co2);color:var(--cot)!important}
 html.ykwide .pc-tools .yki{width:28px;height:28px}
+html.ykwide[data-man=congviec] .pc-tools [data-go=congviec]{background:var(--co2);color:var(--cot);font-weight:700}html.ykwide[data-man=congviec] #nav>button.on{background:none;color:var(--ink)!important}
 html.ykwide .pc-tools{display:block;border-top:1px solid var(--line);margin-top:8px;padding-top:6px}html.ykwide .pc-tools h2{font-size:14px;color:var(--mut);margin:6px 12px 4px}
 html.ykwide .pc-card{flex:none;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg);margin-bottom:8px;text-align:center;padding-bottom:12px}
 html.ykwide .pc-card .pc-cover{display:block;height:92px}html.ykwide .pc-card .pc-edit{display:inline-flex;flex-direction:row;min-height:40px!important;padding:0 14px;font-size:14.5px;color:var(--ink)}
@@ -66,3 +67,4 @@ html.ykwide.pc-bg .dt-side .dt-find{background:var(--bg);border:1px solid var(--
 @media (max-width:699px) and (orientation:portrait){html.pc-bg:not(.pc-anh) #pcBg{opacity:.1}html.pc-bg .dt-tabs{margin-left:-16px;margin-right:-16px;padding:0 16px}
 html.pc-anh #pcBg{background-position:top;background-size:auto 190px}html.pc-anh .app>main{margin-top:84px;border-radius:22px 22px 0 0;background:var(--bg);min-height:calc(100vh - 84px);box-sizing:border-box}html.pc-anh .rband{border-radius:22px 22px 0 0}}
 @media (min-width:1080px) and (min-height:501px){html.ykwide.pc-bg:not(.tvm) .app{padding-left:264px!important}}
+@media (min-width:1240px){html.ykwide .pc-tools .pc-g{display:none}}

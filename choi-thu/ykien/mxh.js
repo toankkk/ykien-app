@@ -140,7 +140,7 @@
   var RX = [['thanks', '🙏', 'Cảm ơn'], ['love', '❤️', 'Thương'], ['clap', '👏', 'Vỗ tay']];
   var KIND = { moment: ['✨', 'Khoảnh khắc đẹp', 'Hôm nay có điều gì làm bạn vui?'], thanks: ['🙏', 'Lời cảm ơn', 'Bạn muốn cảm ơn ai, vì điều gì?'], photo: ['📷', 'Ảnh', 'Viết vài dòng cho bức ảnh…'], game: ['🎮', 'Kết quả game', ''] };
 
-  var me = null, counts = { n: 0, m: 0, i: 0 }, feedF = 'all', cache = {}, cacheAt = {}, links = null, pollT = 0, todayD = null, todayAt = 0;
+  var me = null, counts = { n: 0, m: 0, i: 0, w: 0 }, feedF = 'all', cache = {}, cacheAt = {}, links = null, pollT = 0, todayD = null, todayAt = 0;
   var inGame = (function () { try { return window.parent !== window && !!window.parent.document; } catch (e) { return false; } })();
 
   /* ------------------------------------------------------------ tiện ích */
@@ -180,6 +180,8 @@
   function curCircle() { var r = document.documentElement.dataset.ring; return RING2C[r] && r !== 's' ? RING2C[r] : 'family'; }
   function topWin() { try { return window.top.location.href ? window.top : window; } catch (e) { return window; } }
   function accepted() { return ((links && links.members) || []).filter(function (m) { return m.status === 'accepted'; }); }
+  /* Người mình xếp vào vòng Đồng nghiệp: tin nhắn riêng với họ nằm trong mục Công việc (cong-viec.js) */
+  function isMate(uid) { return accepted().some(function (m) { return m.circle === 'colleagues' && m.user.id === uid; }); }
   async function ensureLinks() { if (!links) links = await A.get('/links'); return links; }
   function linkify(s) {
     return esc(s).replace(/https?:\/\/[^\s<]+/g, function (u) {
@@ -195,7 +197,7 @@
   }
 
   /* ------------------------------------------------------------ khung trượt (sheet) */
-  var stack = [], curChat = null;
+  var stack = [], curChat = null, pane = null; /* pane: cuộc trò chuyện đang mở ở khung bên phải của mục Công việc */
   function sheet(html, opt) {
     opt = opt || {};
     var o = $('#mxSheet');
@@ -221,7 +223,7 @@
     return b;
   }
   function sheetId() { var o = $('#mxSheet'); return o && o.classList.contains('on') ? o.dataset.id : ''; }
-  function close() { var o = $('#mxSheet'); if (o) o.classList.remove('on'); stack = []; pendingOauth = null; clearInterval(threadT); curChat = null; }
+  function close() { var o = $('#mxSheet'); if (o) o.classList.remove('on'); stack = []; pendingOauth = null; clearInterval(threadT); curChat = null; if (pane) pane.wake(); }
   /* Người dùng tự đóng (✕, bấm ra ngoài, Escape): việc chăm cây đang làm cũng thôi */
   function quit() { close(); if (window.VIEC) VIEC.end(); }
   var backTo = {};
@@ -465,10 +467,10 @@
 
   /* ------------------------------------------------------------ tài khoản của tôi */
   async function refreshMe() {
-    if (!A.token()) { document.documentElement.classList.remove('mx-elder'); me = null; todayD = null; counts = { n: 0, m: 0, i: 0 }; paintBadges(); paintToday(); return; }
+    if (!A.token()) { document.documentElement.classList.remove('mx-elder'); me = null; todayD = null; counts = { n: 0, m: 0, i: 0, w: 0 }; paintBadges(); paintToday(); return; }
     try {
       var fam0 = famN(); me = await A.get('/me'); meAt = Date.now(); A.setUser(me.user); window.MXH.me = me; if (window.PHONGCACH) window.PHONGCACH.fromServer(me); document.documentElement.classList.toggle('mx-elder', !!me.elder); if ((fam0 > 0) !== (famN() > 0) && Y.view === 'home') Y.render();
-      counts = { n: me.unreadNotifs, m: me.unreadMessages + (me.unreadGroups || 0), i: me.pendingInvites };
+      counts = { n: me.unreadNotifs, m: me.unreadMessages + (me.unreadGroups || 0), i: me.pendingInvites, w: me.unreadWork || 0 };
       /* Lời chào ở trang chủ dùng tên thật thay cho tên mẫu */
       var su = Y.S && Y.S.user;
       if (su && (!su.name || su.name === 'Alex') && su.name !== me.user.name) { su.name = me.user.name; if (Y.view === 'home') Y.render(); }
@@ -517,7 +519,7 @@
     window.dispatchEvent(new CustomEvent('mxlive', { detail: d }));
     var here = curChat && ((d.type === 'message' && curChat.id === 'th:' + d.from) || (d.type === 'group' && curChat.id === 'gr:' + d.groupId));
     /* Tin nhắn, thông báo mới: tự cộng số trên chuông, không hỏi lại máy chủ mỗi lần */
-    if (d.type === 'message' || d.type === 'group') { if (!here && !d.quiet) { counts.m++; paintBadges(); } }
+    if (d.type === 'message' || d.type === 'group') { if (!here && !d.quiet) { counts.m++; if (d.work || d.type === 'message' && isMate(d.from)) counts.w++; paintBadges(); } }
     else if (d.type === 'notif' && d.kind !== 'accepted' && d.kind !== 'invite') { counts.n++; paintBadges(); }
     else if (d.type !== 'peace') { clearTimeout(liveT); liveT = setTimeout(refreshMe, 300); }
     if (d.kind === 'refer' || d.kind === 'hat') try { topWin().nvdWallet(); } catch (e) {} /* Hạt vừa được cộng ở máy chủ */
@@ -535,6 +537,7 @@
   }
 
   /* ------------------------------------------------------------ đầu trang: avatar, chuông, tin nhắn */
+  function num9(n) { return n ? (n > 9 ? '9+' : String(n)) : ''; }
   function badge(n) { return n ? '<i class="mx-bd">' + (n > 9 ? '9+' : n) + '</i>' : ''; }
   function hdrHtml() {
     var u = A.user();
@@ -548,8 +551,9 @@
     if (h) { var g = $('.mx-hd', h); if (!g) { g = document.createElement('span'); g.className = 'mx-hd'; h.prepend(g); } g.innerHTML = hdrHtml(); }
     var fab = $('#mxFab'); if (!fab) { fab = document.createElement('div'); fab.id = 'mxFab'; document.body.appendChild(fab); }
     fab.innerHTML = '<button data-cn="give">🎁 ' + L('Tôi muốn cho') + '</button><button data-cn="need">🙋 ' + L('Tôi cần') + '</button>';
-    var c = { n: counts.n, m: counts.m, i: counts.i, user: A.user() };
+    var c = { n: counts.n, m: counts.m, i: counts.i, w: counts.w, user: A.user() };
     window.MXH.counts = c;
+    document.querySelectorAll('[data-cvn]').forEach(function (x) { x.textContent = num9(c.w); }); /* số tin Công việc chưa đọc: cột trái, màn Thêm */
     try { window.parent !== window && window.parent.dispatchEvent(new CustomEvent('mxh-counts', { detail: c })); } catch (e) {}
   }
   new MutationObserver(function () {
@@ -1170,7 +1174,8 @@
     var p = String(go || '').split(':'), id = /^[0-9a-f-]{36}$/i.test(p[1] || '') ? p[1] : '';
     if (id && p[0] === 'cho') return open('cho', id);
     if (id && p[0] === 'nhom') return openGroup(id);
-    if (id && p[0] === 'nguoi') return openThread(id);
+    if (id && p[0] === 'nguoi') return ensureLinks().catch(function () { }).then(function () { openThread(id); });
+    if (p[0] === 'congviec') { close(); return Y.go('congviec'); }
     if (id && p[0] === 'bai') return openComments(id);
     if (id && p[0] === 'quy' && window.QUY) return window.QUY.open(id);
     if (/^hat-[a-z0-9]{8,40}$/i.test(p[0])) { localStorage.setItem('mxh-ma-hat', p[0].slice(4)); return nhanHat(); }
@@ -1211,12 +1216,16 @@
     var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Tin nhắn'), id: 'msgs', keep: keep === true, keepScroll: keep === true });
     try {
       var res = await Promise.all([A.get('/messages'), A.get('/groups'), ensureLinks()]), cv = res[0], gs = res[1];
-      var acc = accepted();
-      b.innerHTML = (acc.length ? '<label class="mx-lbl">' + L('Nhắn cho') + '<select id="mxNew"><option value="">' + L('Chọn người thân…') + '</option>' + acc.map(function (m) { return '<option value="' + m.user.id + '">' + CM[m.circle].ic + ' ' + esc(m.user.name) + '</option>'; }).join('') + '</select></label>' +
+      var acc = accepted().filter(function (m) { return m.circle !== 'colleagues'; }), n0 = cv.length + gs.length;
+      /* Chuyện công việc nằm ở màn Công việc, ở đây chỉ để một dòng dẫn sang */
+      if (window.CONGVIEC) { cv = cv.filter(function (c) { return !isMate(c.user.id); }); gs = gs.filter(function (g) { return !g.work; }); }
+      b.innerHTML = (window.CONGVIEC && (n0 > cv.length + gs.length || isWorker()) ? '<button class="mx-nt' + (counts.w ? ' new' : '') + '" data-mxwork>' + (window.YKICON ? YKICON('work', 42) : '💼') + '<span><b>' + L('Công việc') + '</b> ' + badge(counts.w) + '<br><small>' + L('Tin nhắn với đồng nghiệp và nhóm công việc') + '</small></span></button>' : '') +
+        (acc.length ? '<label class="mx-lbl">' + L('Nhắn cho') + '<select id="mxNew"><option value="">' + L('Chọn người thân…') + '</option>' + acc.map(function (m) { return '<option value="' + m.user.id + '">' + CM[m.circle].ic + ' ' + esc(m.user.name) + '</option>'; }).join('') + '</select></label>' +
         '<button class="mx-btn ghost sm" id="mxNewG">' + L('＋ Tạo nhóm cả gia đình') + '</button>'
         : '<div class="mx-note">' + L('Kết nối với người thân trước, rồi hai người nhắn tin cho nhau ở đây.') + '<br><button class="mx-btn sm" data-mx="people">' + L('Mời người thân') + '</button></div>') +
         (gs.length ? '<h4 class="mx-h4">' + L('Nhóm chat') + '</h4>' + gs.map(function (g) { return '<button class="mx-nt' + (g.unread ? ' new' : '') + '" data-gr="' + g.id + '"><span class="mx-av" style="width:42px;height:42px;background:' + (/^🎁/.test(g.name) ? '#2f7a4a' : '#b23a2c') + ';font-size:20px">' + (/^🎁/.test(g.name) ? '🎁' : '👨‍👩‍👧') + '</span><span><b>' + esc(g.name.replace(/^🎁 /, '')) + '</b> <span class="mx-mut mx-small">· ' + L('{x} người', { x: g.members }) + '</span>' + (g.unread ? ' ' + badge(g.unread) : '') + '<br>' + esc((g.last || '').slice(0, 80)) + '<small>' + ago(g.lastAt) + '</small></span></button>'; }).join('') : '') +
         (cv.length ? '<h4 class="mx-h4">' + L('Trò chuyện riêng') + '</h4>' + cv.map(function (c) { return '<button class="mx-nt' + (c.unread ? ' new' : '') + '" data-mxmsg="' + c.user.id + '">' + av(c.user, 42) + '<span><b>' + esc(c.user.name) + '</b>' + (c.unread ? ' ' + badge(c.unread) : '') + '<br>' + esc((c.last || L('📷 Ảnh')).slice(0, 80)) + '<small>' + ago(c.lastAt) + '</small></span></button>'; }).join('') : (gs.length ? '' : '<p class="mx-mut">' + L('Chưa có cuộc trò chuyện nào.') + '</p>'));
+      var wk = $('[data-mxwork]', b); if (wk) wk.onclick = function () { close(); Y.go('congviec'); };
       var s = $('#mxNew', b); if (s) s.onchange = function () { if (s.value) openThread(s.value); };
       var ng = $('#mxNewG', b); if (ng) ng.onclick = function () { openNewGroup(); };
       b.querySelectorAll('[data-mxmsg]').forEach(function (x) { x.onclick = function () { openThread(x.dataset.mxmsg); }; });
@@ -1252,15 +1261,18 @@
     'Tin đã ghim': 'Pinned', 'Gửi lời chúc': 'Send wishes', 'Nhắc cả gia đình': 'Remind everyone', 'Cuộc gọi video': 'Video call', 'Tham gia': 'Join', 'Đã kết thúc': 'Ended',
     'Kết thúc': 'End', 'Tắt mic': 'Mute', 'Tắt camera': 'Camera off', 'Đang chờ mọi người vào…': 'Waiting for others to join…', 'Bạn cho phép dùng camera và micro nhé': 'Please allow camera and microphone',
     '{x} đang gọi video': '{x} is video calling', 'Bỏ qua': 'Dismiss', 'Bạn đang trong một cuộc gọi': 'You are already in a call', 'Chưa kết nối được máy chủ, bạn thử lại nhé': 'Cannot reach the server, please try again',
+    'Gửi tệp': 'Send a file', 'Tệp này đang trống': 'This file is empty', 'Tệp tối đa 2 MB. Tệp lớn hơn bạn gửi link Drive, OneDrive nhé.': 'Files can be up to 2 MB. For bigger files, send a Drive or OneDrive link.', 'Không đọc được tệp này': 'Could not read this file',
+    'Chưa có tin nào. Gửi tin đầu tiên nhé.': 'No messages yet. Send the first one.', 'Công việc': 'Work', 'Tin nhắn với đồng nghiệp và nhóm công việc': 'Messages with co-workers and work groups',
     'Tin nhắn thoại': 'Voice message', 'Ảnh': 'Photo', 'Mọi người': 'Everyone', 'Nhắc: ': 'Reminder: ', 'Chỉ ghim được tối đa 5 tin': 'You can pin up to 5 messages'
   });
   var STK = { tet: ['🧧', 'Chúc mừng năm mới'], chuc: ['🎉', 'Chúc mừng'], nho: ['🏡', 'Nhớ nhà quá'], comnha: ['🍚', 'Về ăn cơm nhé'], camon: ['🙏', 'Cảm ơn cả gia đình'], thuong: ['❤️', 'Thương cả gia đình'],
     sinhnhat: ['🎂', 'Sinh nhật vui vẻ'], ngungon: ['🌙', 'Ngủ ngon nhé'], chaosang: ['☀️', 'Chào buổi sáng'], cofen: ['💪', 'Cố lên'], dangve: ['🛵', 'Đang về đây'], haha: ['😂', 'Hài quá'] };
+  var WSTK = ['chuc', 'cofen', 'chaosang', 'sinhnhat']; /* mục Công việc không có sticker nói chuyện gia đình */
   var MEMO = ['❤️', '😂', '😮', '😢', '🙏', '👍'];
   var chat = null; /* trạng thái khung chat đang mở */
   function myId() { var u = A.user(); return u && u.id; }
   function stkHtml(k) { var s = STK[k] || ['💬', k]; return '<div class="mx-stk"><span>' + s[0] + '</span>' + esc(L(s[1])) + '</div>'; }
-  function shortOf(m) { return m.kind === 'sticker' ? (STK[m.text] ? STK[m.text][0] + ' ' + L(STK[m.text][1]) : '') : m.kind === 'voice' ? '🎤 ' + L('Tin nhắn thoại') : m.kind === 'quiz' ? '🎯 ' + (m.text || '') : m.kind === 'call' ? '📹 ' + L('Cuộc gọi video') : (m.text || (m.image ? '📷 ' + L('Ảnh') : '')); }
+  function shortOf(m) { return m.kind === 'sticker' ? (STK[m.text] ? STK[m.text][0] + ' ' + L(STK[m.text][1]) : '') : m.kind === 'voice' ? '🎤 ' + L('Tin nhắn thoại') : m.kind === 'quiz' ? '🎯 ' + (m.text || '') : m.kind === 'call' ? '📹 ' + L('Cuộc gọi video') : m.kind === 'file' ? (m.text || '📎') : (m.text || (m.image ? '📷 ' + L('Ảnh') : '')); }
   function quizHtml(m) {
     var q = m.quiz || {}, rev = q.r != null, h = '<div class="mx-quiz"><b>' + L('🎯 Câu đố') + (q.cat ? ' · <span>' + esc(q.cat) + '</span>' : '') + '</b><p>' + esc(String(q.q || '').replace(/\s*;\s*/g, '\n')) + '</p>';
     (q.a || []).forEach(function (a, i) {
@@ -1272,14 +1284,26 @@
     h += '<small class="mx-qn">' + L('{x} người đã trả lời', { x: q.count || 0 }) + '</small></div>';
     return h;
   }
-  function bubbles(msgs, group) {
+  function fsize(n) { return n < 1024 ? n + ' B' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
+  function fileHtml(f) {
+    var x = (/\.([a-z0-9]{1,5})$/i.exec(f.name) || [])[1] || '';
+    return '<a class="mx-fi" href="' + esc(src(f.url)) + '" download="' + esc(f.name) + '" target="_blank" rel="noopener"><i>' + esc(x.toUpperCase() || '📎') + '</i><span translate="no"><b>' + esc(f.name) + '</b><small>' + fsize(f.size) + '</small></span><em aria-hidden="true">⬇</em></a>';
+  }
+  /* Ở mục Công việc: ghi giờ phút, có vạch ngăn giữa các ngày và ảnh người gửi */
+  function dayOf(d) { return new Date(d).toLocaleDateString(NGU.l(lang() === 'vi' ? 'vi-VN' : 'en-GB'), { weekday: 'long', day: 'numeric', month: 'numeric' }); }
+  function hourOf(d) { d = new Date(d); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function bubbles(msgs, group, inPane) {
+    var day = '', who = '';
     return msgs.map(function (m) {
-      var k = m.kind || 'text', body = '';
+      var k = m.kind || 'text', body = '', top = '', f = inPane && m.from ? m.from.id : '';
+      if (inPane && dayOf(m.createdAt) !== day) { day = dayOf(m.createdAt); who = ''; top = '<div class="cv-day">' + esc(day) + '</div>'; }
+      var first = f !== who; who = f;
       if (m.reply) body += '<div class="mx-rq">↩ <b>' + esc(m.reply.from) + '</b> ' + esc(shortOf(m.reply) || (m.reply.image ? '📷' : '')) + '</div>';
       if (k === 'sticker') body += stkHtml(m.text);
       else if (k === 'quiz') body += quizHtml(m);
       else if (k === 'meal' && m.meal && window.ANGI) body += window.ANGI.card(m);
       else if (k === 'fund' && m.fund && window.QUY) body += window.QUY.card(m);
+      else if (k === 'file' && m.file) body += fileHtml(m.file);
       else if (k === 'call') body += '<div class="mx-call">📹 <b>' + L('Cuộc gọi video') + '</b>' + (m.call && m.call.live ? '<button class="mx-btn sm" data-mxjoin="' + esc(m.call.room) + '">' + L('Tham gia') + '</button>' : '<small>' + L('Đã kết thúc') + '</small>') + '</div>';
       else {
         if (m.image) body += '<a href="' + esc(src(m.image)) + '" target="_blank" rel="noopener"><img src="' + esc(src(m.image)) + '" alt="" loading="lazy"></a>';
@@ -1287,8 +1311,8 @@
         if (m.text) body += linkify(m.text);
       }
       var rx = (m.reactions || []).length ? '<div class="mx-brx">' + m.reactions.map(function (r) { return '<span' + (r.mine ? ' class="mine"' : '') + ' title="' + esc((r.who || []).join(', ')) + '">' + r.e + (r.n > 1 ? r.n : '') + '</span>'; }).join('') + '</div>' : '';
-      return '<div class="mx-bub k-' + k + (m.mine ? ' me' : '') + '" data-mid="' + esc(m.id) + '" id="mxm-' + esc(m.id) + '">' + (group && !m.mine && m.from ? '<span class="who">' + esc(m.from.name) + '</span>' : '') +
-        body + '<small>' + ago(m.createdAt) + '</small>' + rx + '</div>';
+      return top + '<div class="mx-bub k-' + k + (m.mine ? ' me' : '') + (inPane && first ? ' dau' : '') + '" data-mid="' + esc(m.id) + '" id="mxm-' + esc(m.id) + '">' + (inPane && first && !m.mine && m.from ? '<span class="cv-av" data-mxu="' + esc(m.from.id) + '">' + av(m.from, 34) + '</span>' : '') + (group && !m.mine && m.from && (!inPane || first) ? '<span class="who">' + esc(m.from.name) + '</span>' : '') +
+        body + '<small>' + (inPane ? hourOf(m.createdAt) : ago(m.createdAt)) + '</small>' + rx + '</div>';
     }).join('');
   }
   function remKey(r) { return 'mxrem:' + new Date().toISOString().slice(0, 10) + ':' + r.text; }
@@ -1324,13 +1348,13 @@
     };
   }
   function setReply(m) {
-    chat.reply = m; var rp = $('#mxRep');
+    chat.reply = m; var rp = $('#mxRep', chat.b);
     if (!rp) return;
     if (!m) { rp.hidden = true; rp.innerHTML = ''; return; }
     rp.hidden = false;
     rp.innerHTML = '<span>' + L('Đang trả lời {x}', { x: '<b>' + esc(m.from ? m.from.name : '') + '</b>' }) + ': ' + esc(shortOf(m)).slice(0, 80) + '</span><button type="button" aria-label="' + esc(L('Hủy')) + '">✕</button>';
     $('button', rp).onclick = function () { setReply(null); };
-    var i = $('#mxSend input[name=t]'); i && i.focus();
+    var i = $('#mxSend input[name=t]', chat.b); i && i.focus();
   }
   async function sendBody(body) {
     if (chat.reply) body.replyTo = chat.reply.id;
@@ -1397,24 +1421,27 @@
   async function chatView(id, title, loader, sender, opt) {
     opt = opt || {};
     clearInterval(threadT); closeMenu(); stopRec(false);
-    var b = sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: title, id: id, keep: opt.keep || sheetId() === id });
-    var last = '', lastN = 0, st = chat = { id: id, gid: opt.gid, uid: opt.uid, sender: sender, reply: null, pins: [], msgs: {} };
+    /* P: mở trong khung của mục Công việc thay cho cửa sổ trượt */
+    var P = opt.pane, work = !!P, b = P ? P.body : sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: title, id: id, keep: opt.keep || sheetId() === id });
+    if (P) b.innerHTML = '<p class="mx-mut">' + L('Đang tải…') + '</p>';
+    var last = '', lastN = 0, st = chat = { id: id, gid: opt.gid, uid: opt.uid, sender: sender, reply: null, pins: [], msgs: {}, b: b, pane: work };
     var seen = false;
     async function load(force) {
       if (chat !== st) return;
       try {
         var r = await loader();
         var key = JSON.stringify([r.messages, r.pins, r.reminders]);
+        if (chat !== st) return; /* đã sang cuộc trò chuyện khác trong lúc chờ: chưa vẽ thì chưa ghi nhớ, lần sau còn vẽ lại */
         if (key === last && !force) return; last = key;
         st.pins = r.pins || []; st.msgs = {}; st.info = r;
         r.messages.forEach(function (m) { st.msgs[m.id] = m; });
-        if (r.title) $('.mx-ttl').textContent = r.title;
+        if (P) P.loaded(r); else if (r.title) $('.mx-ttl').textContent = r.title;
         var box = $('#mxTh', b), near = !box || b.scrollHeight - b.scrollTop - b.clientHeight < 120 || r.messages.length > lastN;
-        var html = r.messages.length ? bubbles(r.messages, r.group) : '<p class="mx-mut">' + L('Gửi lời hỏi thăm đầu tiên nhé 👋') + '</p>';
+        var html = r.messages.length ? bubbles(r.messages, r.group, work) : '<p class="mx-mut">' + L(work ? 'Chưa có tin nào. Gửi tin đầu tiên nhé.' : 'Gửi lời hỏi thăm đầu tiên nhé 👋') + '</p>';
         if (!box) {
           b.innerHTML = (opt.bar || '') + '<div id="mxTop"></div><div id="mxTh" class="mx-th">' + html + '</div>' +
-            '<div class="mx-send sticky mx-sendw"><div id="mxRep" class="mx-rep" hidden></div><div id="mxStk" class="mx-stkp" hidden>' + Object.keys(STK).map(function (k) { return '<button type="button" data-stk="' + k + '">' + STK[k][0] + '<small>' + esc(L(STK[k][1])) + '</small></button>'; }).join('') + '</div>' +
-            '<form class="mx-send" id="mxSend"><label class="mx-pic" aria-label="' + esc(L('Gửi ảnh')) + '">📷<input type="file" accept="image/*" hidden></label><button type="button" class="mx-pic" data-tool="stk" aria-label="' + esc(L('Sticker')) + '">😊</button>' +
+            '<div class="mx-send sticky mx-sendw"><div id="mxRep" class="mx-rep" hidden></div><div id="mxStk" class="mx-stkp" hidden>' + (work ? WSTK : Object.keys(STK)).map(function (k) { return '<button type="button" data-stk="' + k + '">' + STK[k][0] + '<small>' + esc(L(STK[k][1])) + '</small></button>'; }).join('') + '</div>' +
+            '<form class="mx-send" id="mxSend"><label class="mx-pic" aria-label="' + esc(L('Gửi ảnh')) + '">📷<input type="file" accept="image/*" hidden></label>' + (work ? '<label class="mx-pic" aria-label="' + esc(L('Gửi tệp')) + '" title="' + esc(L('Gửi tệp')) + '">📎<input type="file" data-tep hidden></label>' : '') + '<button type="button" class="mx-pic" data-tool="stk" aria-label="' + esc(L('Sticker')) + '">😊</button>' +
             '<button type="button" class="mx-pic mx-mic" data-tool="mic" aria-label="' + esc(L('Ghi âm')) + '">🎤</button><span class="mx-rtime">● 0:00</span><button type="button" class="mx-pic mx-rx-x" data-tool="cancel" aria-label="' + esc(L('Hủy')) + '">✕</button>' +
             '<input name="t" maxlength="2000" placeholder="' + esc(L('Nhắn tin…')) + '" autocomplete="off"><button class="mx-btn sm mx-sendb">' + L('Gửi') + '</button></form></div>';
           var f = $('#mxSend', b);
@@ -1426,9 +1453,20 @@
             try { await sendBody({ text: v }); f.t.value = ''; } catch (x) { err(x); }
             busy(bt, false); f.t.focus();
           };
-          $('input[type=file]', f).onchange = async function () {
+          $('input[type=file]:not([data-tep])', f).onchange = async function () {
             var file = this.files[0]; if (!file) return; this.value = '';
             try { var img = await A.shrink(file, 1080, 0.78); await sendBody({ text: f.t.value.trim(), image: img }); f.t.value = ''; } catch (x) { err(x); }
+          };
+          var tep = $('[data-tep]', f); if (tep) tep.onchange = async function () {
+            var file = this.files[0], lb = this.closest('label'); if (!file) return; this.value = '';
+            if (!file.size) return toast(L('Tệp này đang trống'));
+            if (file.size > 2e6) return toast(L('Tệp tối đa 2 MB. Tệp lớn hơn bạn gửi link Drive, OneDrive nhé.'));
+            lb.classList.add('mx-busy');
+            try {
+              var data = await new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result)); }; fr.onerror = function () { no(new Error(L('Không đọc được tệp này'))); }; fr.readAsDataURL(file); });
+              if (chat === st) await sendBody({ file: { name: file.name, data: data } });
+            } catch (x) { err(x); }
+            lb.classList.remove('mx-busy');
           };
           f.addEventListener('click', function (e) {
             var t = e.target.closest('[data-tool]'); if (!t) return;
@@ -1441,12 +1479,12 @@
             var q = e.target.closest('[data-qa]'), j = e.target.closest('[data-mxjoin]'), bub = e.target.closest('.mx-bub');
             if (q) { e.stopPropagation(); q.disabled = true; A.post('/msg/' + bub.dataset.mid + '/answer', { c: +q.dataset.qa }).then(function () { load(true); }, err); return; }
             if (j) { joinCall(j.dataset.mxjoin, opt.targets ? opt.targets() : []); return; }
-            if (!bub || e.target.closest('a,audio,button')) return;
+            if (!bub || e.target.closest('a,audio,button,[data-mxu]')) return;
             var m = st.msgs[bub.dataset.mid]; if (m) msgMenu(m, bub);
           });
           $('#mxTop', b).addEventListener('click', function (e) {
             var p = e.target.closest('[data-pin]'), rb = e.target.closest('[data-rem]');
-            if (p) { var el = document.getElementById('mxm-' + p.dataset.pin); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash'); setTimeout(function () { el.classList.remove('flash'); }, 1500); } }
+            if (p) { var el = $('#mxm-' + p.dataset.pin, b); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash'); setTimeout(function () { el.classList.remove('flash'); }, 1500); } }
             if (rb) {
               var x = (st.info.reminders || [])[+rb.dataset.rem]; if (!x) return;
               localStorage.setItem(remKey(x), '1');
@@ -1455,16 +1493,30 @@
             }
           });
           if (opt.bind) opt.bind(b);
-          setTimeout(function () { var i = $('#mxSend input[name=t]', b); i && i.focus(); }, 50);
+          if (!P || P.focus) setTimeout(function () { var i = $('#mxSend input[name=t]', b); i && i.focus({ preventScroll: true }); }, 50);
         } else box.innerHTML = html;
         $('#mxTop', b).innerHTML = topHtml(r);
         if (near) b.scrollTop = b.scrollHeight;
         lastN = r.messages.length;
         if (!seen && counts.m) { clearTimeout(liveT); liveT = setTimeout(refreshMe, 300); } seen = true; /* vừa đọc xong: hỏi lại số tin chưa đọc một lần */
-      } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; clearInterval(threadT); }
+      } catch (x) {
+        if (P) { /* khung Công việc nằm lâu trên màn: mạng chập thì giữ nguyên chữ đang gõ, chưa có gì thì cho bấm thử lại */
+          if (chat !== st || $('#mxTh', b)) return;
+          b.innerHTML = '<div class="cv-hi"><p>' + esc(x.message) + '</p><button class="mx-btn">' + L('Thử lại') + '</button></div>';
+          $('button', b).onclick = function () { b.innerHTML = '<p class="mx-mut">' + L('Đang tải…') + '</p>'; load(true); }; return;
+        }
+        b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; clearInterval(threadT);
+      }
     }
     st.reload = load;
-    curChat = { id: id, load: load };
+    var cur = curChat = { id: id, load: load };
+    if (P) {
+      clearInterval(pane && pane.t);
+      pane = { id: id, off: function () { clearInterval(this.t); pane = null; stopRec(false); if (chat === st) { chat = null; curChat = null; } },
+        wake: function () { if (chat && chat !== st && chat.pane) return; chat = st; curChat = cur; load(); }, /* cửa sổ che bên trên vừa đóng */
+        t: setInterval(function () { if (chat === st && curChat === cur && document.visibilityState === 'visible' && !liveOn()) load(); }, 6000) };
+      return load();
+    }
     await load();
     threadT = setInterval(function () {
       if (sheetId() !== id) return clearInterval(threadT);
@@ -1482,14 +1534,17 @@
       if (chat) chat.reload(true);
     } catch (x) { err(x); }
   }
-  function openThread(uid, keep, prefill) {
+  function isWorker() { return accepted().some(function (m) { return m.circle === 'colleagues'; }); }
+  function inWork() { return window.CONGVIEC && !(window.VIEC && VIEC.on()); }
+  function openThread(uid, keep, prefill, P) {
     if (needLogin()) return;
+    if (!P && isMate(uid) && inWork()) { close(); return window.CONGVIEC.open('th', uid, prefill); }
     backTo.th = function (x) { openThread(x, true); };
     var bar = '<div class="mx-row mx-gbar"><span class="mx-mut mx-small" style="flex:1"></span><button class="mx-btn sm ghost" data-ga="call">' + L('📹 Gọi video') + '</button></div>';
     return chatView('th:' + uid, L('Tin nhắn'), async function () { var r = await A.get('/messages/' + uid); r.title = r.user.name; return r; },
       function (body) { return A.post('/messages/' + uid, body); },
-      { uid: uid, prefill: prefill, bar: bar, targets: function () { return [uid]; },
-        bind: function (b) { $('[data-ga=call]', b).onclick = function () { startCallFrom(function (body) { return A.post('/messages/' + uid, body); }, [uid]); }; } });
+      { uid: uid, prefill: prefill, bar: P ? '' : bar, pane: P, targets: function () { return [uid]; },
+        bind: function (b) { if (P) P.call = function () { startCallFrom(function (body) { return A.post('/messages/' + uid, body); }, [uid]); }; else $('[data-ga=call]', b).onclick = function () { startCallFrom(function (body) { return A.post('/messages/' + uid, body); }, [uid]); }; } });
   }
   /* Thêm người đã kết nối vào nhóm; have: những người đang ở trong nhóm; done: chạy sau khi thêm xong */
   function addPeople(gid, have, done, invite) {
@@ -1502,7 +1557,7 @@
       try { await A.post('/groups/' + gid + '/members', { memberIds: ids }); done(); } catch (x) { err(x); busy(this, false); }
     };
   }
-  async function openGroup(gid, keep) {
+  async function openGroup(gid, keep, P, prefill) {
     if (needLogin()) return;
     backTo.gr = function (x) { openGroup(x); };
     var info = null, send = function (body) { return A.post('/groups/' + gid + '/messages', body); };
@@ -1513,7 +1568,9 @@
       var r = await A.get('/groups/' + gid); info = r; r.title = r.group.name; r.groupInfo = r.group; r.group = true;
       var mm = $('.mx-gmem'); if (mm) mm.textContent = (r.members || []).map(function (u) { return u.name; }).join(', ');
       return r;
-    }, send, { gid: gid, keep: keep, bar: bar, targets: targets, bind: function (bb) {
+    }, send, { gid: gid, keep: keep, bar: P ? '' : bar, pane: P, prefill: prefill, targets: targets, bind: function (bb) {
+      if (P) { P.call = function () { startCallFrom(send, targets()); }; return; }
+      if (info.groupInfo.work && inWork()) return setTimeout(function () { close(); window.CONGVIEC.open('gr', gid); }, 0);
       if (info.groupInfo.fund && window.QUY) $('.mx-gbar', bb).insertAdjacentHTML('beforebegin', window.QUY.tabs(gid, 'c', info.groupInfo.fundAt));
       if (info.groupInfo.fund && window.ANGI) window.ANGI.chat(bb, gid, info.groupInfo.circle);
       if (info.groupInfo.give) $('.mx-gbar', bb).classList.add('give');
@@ -1898,10 +1955,10 @@
     if (k === 'feed') { if (Y.view !== 'home') Y.go('home'); setTimeout(function () { var f = $('.mx-feed'); f && f.scrollIntoView({ behavior: 'smooth' }); }, 60); }
   }
   /* Khung Zoyume thu nhỏ hoặc cất đi khi vào game: tắt cuộc gọi, đóng cửa sổ đang mở */
-  function rest() { endCall(); close(); }
-  window.MXH = { geo: geo, rest: rest, pushNote: pushNote, backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, shortOf: shortOf, live: liveOn,
+  function rest() { endCall(); if (pane) pane.off(); close(); }
+  window.MXH = { geo: geo, rest: rest, pushNote: pushNote, backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, openThread: openThread, paneOff: function () { if (pane) pane.off(); }, badge: num9, err: err, fileHtml: fileHtml, shareInvite: shareInvite, isMate: isMate, openProfile: openProfile, paneId: function () { return pane ? pane.id : ''; }, freshLinks: async function () { links = null; return ensureLinks(); }, refreshMe: refreshMe, shortOf: shortOf, live: liveOn,
     addPeople: addPeople, accepted: accepted, ensureLinks: ensureLinks, memberChecks: memberChecks, publicUrl: publicUrl, outUrl: outUrl, topWin: topWin,
-    reloadChat: function () { return chat && sheetId() === chat.id ? chat.reload(true) : null; }, chatMsgs: function () { return chat ? Object.keys(chat.msgs).map(function (k) { return chat.msgs[k]; }) : []; }, refresh: function () { refreshMe(); rerenderFeed(true); } };
+    reloadChat: function () { return chat && (chat.pane || sheetId() === chat.id) ? chat.reload(true) : null; }, chatMsgs: function () { return chat ? Object.keys(chat.msgs).map(function (k) { return chat.msgs[k]; }) : []; }, refresh: function () { refreshMe(); rerenderFeed(true); } };
 
   /* ------------------------------------------------------------ CSS (file riêng mxh.css) */
   var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = new URL('mxh.css', HERE).href; document.head.appendChild(lk);

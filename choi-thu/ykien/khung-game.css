@@ -17,3 +17,5 @@
 .kg-caro{background:linear-gradient(#c7457e,#8a2456)}.kg-tuong{background:linear-gradient(#a3582a,#6d3312)}.kg-vua{background:linear-gradient(#5b6bb5,#333f80)}
 .kg:not(:has(.kg-nha)) :is(.kg-ve,.kg-tamsao,.kg-matma,.kg-giamao){grid-column:span 3}
 @media (prefers-reduced-motion:reduce){.kg *,.kg-nd::after{animation:none!important;transition:none!important}}
+/* Nút Chơi game ở đầu khung, mở sảnh game (người dùng chốt 1/1/2027, trước đó ở đầu Tiện ích cột trái) */
+.kg .kg-choi{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:50px;padding:4px 14px;border-color:#fff;background:#fff;color:#2a1160;text-align:left}.kg-choi svg{flex:none}.kg-choi b{flex:1;font-size:19px;font-weight:800}.kg-choi i{font-style:normal;font-size:26px;line-height:1}

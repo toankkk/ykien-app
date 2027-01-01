@@ -2068,6 +2068,10 @@ NGU.add({
   'Bạn trả lời hết các câu nhé': 'Please answer every question',
   'Câu này chỉ chọn một phương án': 'Choose only one option here',
   'Tên khảo sát ngắn quá, bạn viết rõ hơn nhé': 'The survey title is too short',
-  'Chưa chọn cách chia nhóm': 'Choose how to group the results'
+  'Chưa chọn cách chia nhóm': 'Choose how to group the results',
+  'Tệp chưa hợp lệ hoặc đang trống': 'This file is not valid or is empty',
+  'Zoyume không nhận loại tệp này để giữ an toàn cho mọi người': 'Zoyume does not accept this file type, to keep everyone safe',
+  'Tệp tối đa 2 MB': 'Files can be up to 2 MB',
+  'Hôm nay bạn đã gửi đủ 20 tệp, mai gửi tiếp nhé': 'You have sent 20 files today. Please send more tomorrow.'
 });
 NGU.ready();

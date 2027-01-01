@@ -30,7 +30,7 @@
     'Mời ra': 'Remove', 'Mời {x} ra khỏi nhóm? Link mời cũ cũng hết dùng được.': 'Remove {x} from the group? The old invite link will stop working too.', 'Người lập nhóm': 'Group creator', '{x} (bạn)': '{x} (you)', 'Bỏ tên': 'Remove', 'Thêm bạn đã kết nối': 'Add connected friends',
     'Biết ngay khi nhóm vừa chi hoặc có người góp quỹ.': 'Know right away when the group spends or someone chips in.',
     'Mời bạn vào nhóm {x}': 'Join the group {x}', '{x}: nhóm có chat và sổ quỹ chung. Bấm vào để tham gia: ': '{x}: a group with a chat and a shared fund. Tap to join: ', 'Đã chép link mời. Bạn dán vào Zalo gửi cả nhóm nhé.': 'Invite link copied. Paste it into your group chat.', 'Chép link này:': 'Copy this link:',
-    'Lời mời vào nhóm': 'Group invite', 'Bạn được mời vào nhóm {x}, đang có {n} người.': 'You are invited to {x}, a group of {n}.', 'Người trong nhóm thấy tên và ảnh của bạn. Bạn cùng xem chat và sổ quỹ của nhóm.': 'Members see your name and photo. You can see the group chat and fund.', 'Vào nhóm': 'Join group', 'Để sau': 'Not now', 'Đăng nhập hoặc tạo tài khoản để vào nhóm {x}.': 'Log in or create an account to join {x}.',
+    'Lời mời vào nhóm': 'Group invite', 'Bạn được mời vào nhóm {x}, đang có {n} người.': 'You are invited to {x}, a group of {n}.', 'Người trong nhóm thấy tên và ảnh của bạn.': 'People in the group see your name and photo.', 'Người trong nhóm thấy tên và ảnh của bạn. Bạn cùng xem chat và sổ quỹ của nhóm.': 'Members see your name and photo. You can see the group chat and fund.', 'Vào nhóm': 'Join group', 'Để sau': 'Not now', 'Đăng nhập hoặc tạo tài khoản để vào nhóm {x}.': 'Log in or create an account to join {x}.',
     'Góp quỹ': 'Money in', 'Chi': 'Spent', 'Sửa khoản góp': 'Edited money in', 'Xóa khoản góp': 'Deleted money in', 'Xóa khoản chi': 'Deleted expense', 'Nhóm mới có mình bạn. Gửi link mời để mọi người cùng xem quỹ.': 'You are the only one here. Send the invite link so everyone can see the fund.', 'Bạn đặt tên nhóm nhé.': 'Please name the group.', 'Chọn hết': 'Select all', 'Bỏ chọn hết': 'Clear all'
   };
   function L(s, p) { var r = Y.S.lang !== 'vi' ? NGU.x(EN[s] || s) : s; for (var k in p || {}) r = r.split('{' + k + '}').join(p[k]); return r; }
@@ -385,8 +385,8 @@
   function waitJoin() { clearInterval(joinT); if (join) joinT = setInterval(function () { if (A.token() && X.sheetId() === '') { clearInterval(joinT); openJoin(); } }, 700); }
   function openJoin() {
     var j = join; join = null;
-    var b = X.sheet('<div class="mx-center"><p style="font-size:44px;margin:0">👥</p><h3>' + esc(j.name) + '</h3><p>' + L('Bạn được mời vào nhóm {x}, đang có {n} người.', { x: esc(j.name), n: j.members }) + '</p></div><p class="mx-mut">' + L('Người trong nhóm thấy tên và ảnh của bạn. Bạn cùng xem chat và sổ quỹ của nhóm.') + '</p><div class="mx-row"><button class="mx-btn" data-ok>' + L('Vào nhóm') + '</button><button class="mx-btn ghost" data-no>' + L('Để sau') + '</button></div>', { title: L('Lời mời vào nhóm'), id: 'quyvao' });
-    $('[data-ok]', b).onclick = async function () { X.busy(this, true); try { var r = await A.post('/funds/join', { code: j.code }); localStorage.removeItem(JK); X.close(); loadList(); openFund(r.id); } catch (e) { err(e); if (e.status) localStorage.removeItem(JK); X.busy(this, false); } };
+    var b = X.sheet('<div class="mx-center"><p style="font-size:44px;margin:0">👥</p><h3>' + esc(j.name) + '</h3><p>' + L('Bạn được mời vào nhóm {x}, đang có {n} người.', { x: esc(j.name), n: j.members }) + '</p></div><p class="mx-mut">' + L(j.work ? 'Người trong nhóm thấy tên và ảnh của bạn.' : 'Người trong nhóm thấy tên và ảnh của bạn. Bạn cùng xem chat và sổ quỹ của nhóm.') + '</p><div class="mx-row"><button class="mx-btn" data-ok>' + L('Vào nhóm') + '</button><button class="mx-btn ghost" data-no>' + L('Để sau') + '</button></div>', { title: L('Lời mời vào nhóm'), id: 'quyvao' });
+    $('[data-ok]', b).onclick = async function () { X.busy(this, true); try { var r = await A.post('/funds/join', { code: j.code }); localStorage.removeItem(JK); X.close(); loadList(); if (r.work && window.CONGVIEC) window.CONGVIEC.open('gr', r.id); else openFund(r.id); } catch (e) { err(e); if (e.status) localStorage.removeItem(JK); X.busy(this, false); } };
     $('[data-no]', b).onclick = function () { localStorage.removeItem(JK); X.close(); };
   }
 
@@ -395,7 +395,7 @@
   window.QUY = {
     tabs: tabs, open: openFund, understand: function (s, c, d) { D = d || D; return understand(s, c); }, amountsIn: amountsIn,
     /* Dòng báo trong Chat mỗi khi quỹ có khoản mới (người dùng muốn giữ, 24/12/2026); bấm vào thì sang mục Quỹ */
-    card: function (m) { var f = m.fund, gid = X.sheetId().slice(3); return '<button class="qy-card" data-qy="' + esc(gid) + '" data-t="' + (f.k === 'in' ? 'in' : 'out') + '"><b>💰 ' + word(f) + ' ' + T.fmt(f.a, f.cur) + '</b>' + (f.n ? '<span>' + esc(f.n) + '</span>' : '') + '<small>' + L('Quỹ còn {x}', { x: T.fmt(f.left, f.cur) }) + '</small></button>'; }
+    card: function (m) { var f = m.fund, gid = (X.sheetId() || X.paneId()).slice(3); return '<button class="qy-card" data-qy="' + esc(gid) + '" data-t="' + (f.k === 'in' ? 'in' : 'out') + '"><b>💰 ' + word(f) + ' ' + T.fmt(f.a, f.cur) + '</b>' + (f.n ? '<span>' + esc(f.n) + '</span>' : '') + '<small>' + L('Quỹ còn {x}', { x: T.fmt(f.left, f.cur) }) + '</small></button>'; }
   };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-qy],[data-qy-login],[data-qy-new],[data-qy-chat],[data-qy-fund],[data-qy-f],[data-qy-mem],[data-qy-tab],[data-qy-i],[data-qy-inv]'); if (!b) return; var d = b.dataset;
