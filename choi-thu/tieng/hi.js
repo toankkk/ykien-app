@@ -1447,4 +1447,7 @@ NGU.dich({
   "When": "कब",
   "Where": "कहाँ",
   "Note": "टिप्पणी",
+  'Groups': 'ग्रुप',
+  'No groups yet. Create one so everyone can talk together.': 'अभी कोई ग्रुप नहीं। ग्रुप बनाएँ ताकि सब साथ बात कर सकें।',
+  'No group matches “{x}”.': '“{x}” से मिलता कोई ग्रुप नहीं मिला।',
 });

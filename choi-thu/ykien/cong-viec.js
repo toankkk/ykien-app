@@ -8,7 +8,7 @@
   var esc = Y.esc, toast = Y.toast, $ = function (s, r) { return (r || document).querySelector(s); };
   var EN = {
     'Công việc': 'Work', 'Nhắn tin, tạo nhóm, gửi ảnh và tệp với đồng nghiệp': 'Message co-workers, make groups, send photos and files', 'Chơi game': 'Play',
-    'Tìm tên người, tên nhóm': 'Search people and groups', 'Tạo nhóm công việc': 'New work group', 'Tin nhắn': 'Messages', 'Danh bạ': 'Contacts',
+    'Tìm tên người, tên nhóm': 'Search people and groups', 'Tạo nhóm công việc': 'New work group', 'Tin nhắn': 'Messages', 'Danh bạ': 'Contacts', 'Nhóm': 'Groups', 'Chưa có nhóm nào. Tạo nhóm để mọi người cùng trao đổi.': 'No groups yet. Create one so everyone can talk together.', 'Không thấy nhóm nào khớp với “{x}”.': 'No group matches “{x}”.',
     'Chưa có cuộc trò chuyện nào. Mở Danh bạ để mời đồng nghiệp.': 'No chats yet. Open Contacts to invite co-workers.', 'Mở Danh bạ': 'Open Contacts',
     'Không thấy ai khớp với “{x}”.': 'No match for “{x}”.', 'Tìm “{x}” trên Zoyume': 'Search Zoyume for “{x}”', 'Mời đồng nghiệp bằng link': 'Invite co-workers with a link',
     'Lời mời kết nối': 'Connection requests', 'Đồng ý': 'Accept', 'Để sau': 'Later', 'Đã kết nối': 'Connected', 'Đồng nghiệp': 'Co-workers', 'Chờ đồng ý': 'Waiting for reply',
@@ -81,7 +81,7 @@
     if (!A.token()) { root.className = 'cvx out'; root.innerHTML = '<div class="cv-hi">' + (window.YKICON ? YKICON('work', 72) : '') + '<h2>' + L('Đăng nhập để nhắn tin công việc') + '</h2><p>' + L('Ở đây chỉ có chuyện công việc. Đồng nghiệp không thấy gia đình, bạn bè của bạn.') + '</p><button class="mx-btn" data-cv="login">' + L('Đăng nhập') + '</button></div>'; return; }
     root.className = 'cvx';
     root.innerHTML = '<section class="cv-l"><div class="cv-top"><label class="cv-find">' + svg(IC.find) + '<input type="search" aria-label="' + esc(L('Tìm tên người, tên nhóm')) + '" placeholder="' + esc(L('Tìm tên người, tên nhóm')) + '" value="' + esc(q) + '"></label><button class="cv-ib" data-cv="new" aria-label="' + esc(L('Tạo nhóm công việc')) + '" title="' + esc(L('Tạo nhóm công việc')) + '">' + svg(IC.group) + '</button></div>' +
-      '<div class="cv-tabs" role="group"><button data-cv="tab" data-v="chat">' + L('Tin nhắn') + '</button><button data-cv="tab" data-v="people">' + L('Danh bạ') + '<i></i></button></div><div class="cv-list"></div></section><section class="cv-c"></section>';
+      '<div class="cv-tabs" role="group"><button data-cv="tab" data-v="chat">' + L('Tin nhắn') + '</button><button data-cv="tab" data-v="people">' + L('Danh bạ') + '<span class="cv-n"></span><i></i></button><button data-cv="tab" data-v="group">' + L('Nhóm') + '<span class="cv-n"></span></button></div><div class="cv-list"></div></section><section class="cv-c"></section>';
     $('input', root).oninput = function () { q = this.value.trim(); found = null; list(); };
     list(); blank();
   }
@@ -92,6 +92,9 @@
   function list() {
     var el = $('.cv-list', root); if (!el) return; var inc = incoming(), h = '';
     root.querySelectorAll('.cv-tabs button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === tab); }); $('.cv-tabs i', root).textContent = X.badge(inc.length);
+    /* Số người đã kết nối và số nhóm ngay trên tên tab (người dùng muốn 2/1/2027) */
+    var gs = (items || []).filter(function (x) { return x.k === 'gr'; }), all = mates(), nOk = all.filter(function (m) { return m.status === 'accepted'; }).length;
+    $('[data-v=people] .cv-n', root).textContent = links ? ' (' + nOk + ')' : ''; $('[data-v=group] .cv-n', root).textContent = items ? ' (' + gs.length + ')' : '';
     if (!items) h = bad ? '<p class="cv-no">' + esc(bad) + '<br><button class="mx-btn sm ghost" data-cv="again">' + L('Thử lại') + '</button></p>' : '<p class="cv-no">' + L('Đang tải…') + '</p>';
     else if (tab === 'chat') {
       var xs = items.filter(function (x) { return hit(x.name); });
@@ -101,11 +104,17 @@
           end: '<span class="cv-e"><small>' + X.ago(x.at) + '</small>' + (x.n && !on ? '<i>' + X.badge(x.n) + '</i>' : '') + '</span>' });
       }).join('');
       if (!h) h = '<p class="cv-no">' + (q ? L('Không thấy ai khớp với “{x}”.', { x: esc(q) }) : L('Chưa có cuộc trò chuyện nào. Mở Danh bạ để mời đồng nghiệp.')) + '<br><button class="mx-btn sm" data-cv="tab" data-v="people">' + L('Mở Danh bạ') + '</button></p>';
+    } else if (tab === 'group') {
+      h = gs.filter(function (x) { return hit(x.name); }).map(function (x) { var on = cur && cur.k === 'gr' && cur.id === x.id; return row({ act: 'gr', id: x.id, on: on, cls: x.n && !on ? ' new' : '', av: gav(46), name: x.name, sub: L('{n} người', { n: x.members }), end: x.n && !on ? '<span class="cv-e"><i>' + X.badge(x.n) + '</i></span>' : '' }); }).join('');
+      h = '<button class="mx-btn cv-moi" data-cv="new">' + L('Tạo nhóm công việc') + '</button>' + (h || '<p class="cv-no">' + (q ? L('Không thấy nhóm nào khớp với “{x}”.', { x: esc(q) }) : L('Chưa có nhóm nào. Tạo nhóm để mọi người cùng trao đổi.')) + '</p>');
     } else {
-      var ms = mates().filter(function (m) { return hit(m.user.name); });
+      var ms = all.filter(function (m) { return hit(m.user.name); });
       h = '<button class="mx-btn cv-moi" data-cv="invite">' + L('Mời đồng nghiệp bằng link') + '</button>' +
         (inc.length ? '<h3>' + L('Lời mời kết nối') + '</h3>' + inc.map(function (x) { return '<div class="cv-inv">' + X.av(x.user, 42) + '<b translate="no">' + esc(x.user.name) + '</b><button class="mx-btn sm" data-cv="yes" data-v="' + x.user.id + '">' + L('Đồng ý') + '</button><button class="mx-btn sm ghost" data-cv="no" data-v="' + x.user.id + '">' + L('Để sau') + '</button></div>'; }).join('') : '') +
-        (ms.length ? '<h3>' + L('Đồng nghiệp') + ' (' + ms.length + ')</h3>' + ms.map(function (m) { var ok = m.status === 'accepted'; return row({ act: ok ? 'th' : 'who', id: m.user.id, av: X.av(m.user, 42), name: m.user.name, sub: ok ? '' : L('Chờ đồng ý') }); }).join('')
+        (ms.length ? [['Đồng nghiệp', 'accepted'], ['Chờ đồng ý']].map(function (k) {
+          var ps = ms.filter(function (m) { return (m.status === 'accepted') === !!k[1]; });
+          return ps.length ? '<h3>' + L(k[0]) + ' (' + ps.length + ')</h3>' + ps.map(function (m) { return row({ act: k[1] ? 'th' : 'who', id: m.user.id, av: X.av(m.user, 42), name: m.user.name }); }).join('') : '';
+        }).join('')
           : '<p class="cv-no">' + (q ? L('Không thấy ai khớp với “{x}”.', { x: esc(q) }) : L('Chưa có đồng nghiệp nào. Gửi link mời, họ mở link là hai người nhắn tin được ngay.')) + '</p>') +
         (q.length > 1 ? found ? '<h3>' + L('Trên Zoyume') + '</h3>' + (found.length ? found.map(function (u) {
           var r = u.relation, mate = r && r.status === 'accepted' && X.isMate(u.id);
@@ -117,7 +126,7 @@
   }
 
   /* ------------------------------------------------------------ khung chat */
-  function open(k, id, prefill) { cur = { k: k, id: id, now: 1 }; if (prefill) drafts[k + id] = prefill; tab = 'chat'; if (Y.view !== 'congviec') return Y.go('congviec'); mount(); openCur(); list(); }
+  function open(k, id, prefill, keep) { cur = { k: k, id: id, now: 1 }; if (prefill) drafts[k + id] = prefill; if (!keep) tab = 'chat'; if (Y.view !== 'congviec') return Y.go('congviec'); mount(); openCur(); list(); }
   function keepDraft() { var i = P && $('#mxSend input[name=t]', P.body); if (i) drafts[P.key] = i.value; }
   function openCur() {
     if (!cur || !A.token()) return; keepDraft();
@@ -187,7 +196,7 @@
     if (a === 'login') return X.needLogin();
     if (a === 'tab') { tab = v; if (v === 'people') load(true); return list(); }
     if (a === 'again') { bad = ''; list(); return load(true); }
-    if (a === 'th' || a === 'gr') return cur && cur.k === a && cur.id === v && P ? null : open(a, v);
+    if (a === 'th' || a === 'gr') return cur && cur.k === a && cur.id === v && P ? null : open(a, v, '', true); /* mở từ tab nào thì quay lại vẫn ở tab đó */
     if (a === 'who') return openWho(v);
     if (a === 'new') return newGroup();
     if (a === 'invite') return X.shareInvite('colleagues', t);

@@ -1447,4 +1447,7 @@ NGU.dich({
   "When": "时间",
   "Where": "地点",
   "Note": "备注",
+  'Groups': '群組',
+  'No groups yet. Create one so everyone can talk together.': '還沒有群組。建立一個，讓大家一起討論。',
+  'No group matches “{x}”.': '找不到符合「{x}」的群組。',
 });
