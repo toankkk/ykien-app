@@ -7,6 +7,8 @@
   var esc = Y.esc, toast = Y.toast;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var EN = {
+    '🌳 Cả gia phả {x}': '🌳 Everyone in the {x} family tree', 'Gửi cả gia phả {x}': 'To the whole {x} family tree', 'gia phả {x}': '{x} family tree',
+    'Chỉ người trong gia phả này đọc được thư. Tới ngày mở, cả họ cùng đọc.': 'Only people in this family tree can read the letter. On the opening day, everyone in the tree can read it.',
     'Đến ngày này, mình mong đã làm được…': 'By this day, I hope I have…',
     'Gửi mình 5 năm nữa': 'To me, 5 years from now',
     'Chào mình của 5 năm sau, bây giờ mình đang…': 'Hello, me in 5 years. Right now I am…',
@@ -171,19 +173,19 @@
   }
   function item(c) {
     var t = TOP[c.topic] || OTHER, self = c.circle === 'self';
-    var who = self ? L('Thư gửi chính mình') : c.circle === 'world' ? L('Gửi thế giới') : c.sent ? L('Gửi {x}', { x: (c.to && c.to.name) || c.toName || '?' }) : L('Từ {x}', { x: (c.from && c.from.name) || '' });
+    var who = self ? L('Thư gửi chính mình') : c.circle === 'world' ? L('Gửi thế giới') : c.sent && c.treeId ? L('Gửi cả gia phả {x}', { x: c.tree }) : c.sent ? L('Gửi {x}', { x: (c.to && c.to.name) || c.toName || '?' }) : L('Từ {x}', { x: (c.from && c.from.name) || '' }) + (c.treeId ? ' · ' + L('gia phả {x}', { x: c.tree }) : '');
     who = (CIRC[c.circle] ? CIRC[c.circle].ic + ' ' : '') + who;
     var btns = '';
     if (self) {
       btns = (c.openedAt ? '<button class="mx-btn sm ghost" data-htview="' + c.id + '">' + L('Đọc lại') + '</button>' : c.openable ? '<button class="mx-btn sm" data-htopen="' + c.id + '">💌 ' + L('Mở thư') + '</button>' : '') +
         (c.openedAt ? '' : '<button class="mx-btn sm ghost" data-htedit="' + c.id + '">' + L('Sửa') + '</button><button class="mx-btn sm ghost" data-htdel="' + c.id + '">' + L('Xóa') + '</button>');
     } else if (c.sent) {
-      btns = '<button class="mx-btn sm ghost" data-htview="' + c.id + '">' + L('Xem lại') + '</button>' + (c.openedAt ? '' : '<button class="mx-btn sm ghost" data-htedit="' + c.id + '">' + L('Sửa') + '</button><button class="mx-btn sm ghost" data-htdel="' + c.id + '">' + L('Xóa') + '</button>') +
-        (!c.to && !c.openedAt && c.circle !== 'world' ? '<button class="mx-btn sm" data-htlink="' + c.id + '">' + L('Gắn tài khoản') + '</button>' : '');
+      btns = '<button class="mx-btn sm ghost" data-htview="' + c.id + '">' + L('Xem lại') + '</button>' + (c.openedAt ? '' : (c.treeId && c.mode === 'date' && c.openable ? '' : '<button class="mx-btn sm ghost" data-htedit="' + c.id + '">' + L('Sửa') + '</button>') + '<button class="mx-btn sm ghost" data-htdel="' + c.id + '">' + L('Xóa') + '</button>') +
+        (!c.to && !c.treeId && !c.openedAt && c.circle !== 'world' ? '<button class="mx-btn sm" data-htlink="' + c.id + '">' + L('Gắn tài khoản') + '</button>' : '');
     } else if (c.openedAt) btns = '<button class="mx-btn sm ghost" data-htview="' + c.id + '">' + L('Đọc lại') + '</button>';
     else if (c.openable) btns = '<button class="mx-btn sm" data-htopen="' + c.id + '">💌 ' + L('Mở thư') + '</button>';
     var cls = (!c.sent || self) && c.openable && !c.openedAt ? ' ready' : (!c.openable ? ' locked' : '');
-    return '<div class="ht-item' + cls + '"><div class="ht-env">' + t[0] + '</div><div class="ht-b"><b>' + esc(c.title || L(t[1])) + '</b><small>' + esc(who) + (c.sent && !c.to && c.circle !== 'world' ? ' · ' + L('Chưa gắn tài khoản') : '') + (c.sent && c.secret ? ' · ' + L('🤫 Bí mật đến ngày mở') : '') + '</small>' +
+    return '<div class="ht-item' + cls + '"><div class="ht-env">' + t[0] + '</div><div class="ht-b"><b>' + esc(c.title || L(t[1])) + '</b><small>' + esc(who) + (c.sent && !c.to && !c.treeId && c.circle !== 'world' ? ' · ' + L('Chưa gắn tài khoản') : '') + (c.sent && c.secret ? ' · ' + L('🤫 Bí mật đến ngày mở') : '') + '</small>' +
       '<small class="ht-st">' + esc(status(c)) + '</small>' + (c.thanks ? '<small class="ht-th">' + esc(L('Lời cảm ơn: "{x}"', { x: c.thanks })) + '</small>' : '') + '<div class="mx-row">' + btns + '</div></div></div>';
   }
 
@@ -208,12 +210,14 @@
     var tops = CIRC[cir].t, topic = (old && old.topic) || Object.keys(tops)[0], t = TOP[topic] || OTHER;
     var inCir = function (p) { return p.cs.indexOf(cir) >= 0 || (cir === 'clan' && p.cs.indexOf('family') >= 0); };
     var ps2 = ps.filter(inCir).concat(ps.filter(function (p) { return !inCir(p); }));
-    var toSel = old ? (old.to ? old.to.id : '_') : (ps.filter(inCir)[0] ? ps.filter(inCir)[0].id : '_');
+    /* Họ hàng: gửi cả một gia phả, chỉ người trong gia phả đó đọc được; ở nhiều gia phả thì chọn một */
+    var cs = Y.CLS(), trees = cir === 'clan' ? cs.list.filter(function (c) { return c.srv; }).sort(function (a, b) { return (b.id === cs.cur) - (a.id === cs.cur); }) : [];
+    var toSel = old ? (old.treeId ? 't:' + old.treeId : old.to ? old.to.id : '_') : trees[0] ? 't:' + trees[0].srv : (ps.filter(inCir)[0] ? ps.filter(inCir)[0].id : '_');
     var who = cir === 'self' || cir === 'world';
     b.innerHTML = '<form class="mx-form ht-form" id="htF">' +
       '<p class="mx-lbl">' + L('Gửi tới') + '</p><div class="ht-chips ht-cir">' + Object.keys(CIRC).map(function (k) { return '<button type="button" data-cir="' + k + '" class="' + (k === cir ? 'on' : '') + '"' + (old ? ' disabled' : '') + '>' + CIRC[k].ic + ' ' + esc(L(CIRC[k].n)) + '</button>'; }).join('') + '</div>' +
       (cir === 'world' ? '<p class="mx-mut mx-small">🌍 ' + L('Thông điệp gửi thế giới sẽ công khai cho mọi người vào ngày mở.') + '</p>' : '') +
-      '<label' + (who ? ' hidden' : '') + '>' + L('Người nhận') + '<select name="to">' + ps2.map(function (p) { return '<option value="' + esc(p.id) + '"' + (toSel === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') +
+      '<label' + (who ? ' hidden' : '') + '>' + L('Người nhận') + '<select name="to">' + trees.map(function (c) { return '<option value="t:' + esc(c.srv) + '"' + (toSel === 't:' + c.srv ? ' selected' : '') + '>' + esc(L('🌳 Cả gia phả {x}', { x: c.name })) + '</option>'; }).join('') + ps2.map(function (p) { return '<option value="' + esc(p.id) + '"' + (toSel === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') +
       '<option value="_"' + (toSel === '_' ? ' selected' : '') + '>' + L('✍️ Người chưa có tài khoản (ghi tên)') + '</option></select></label>' +
       '<label class="ht-name"' + (toSel === '_' && !who ? '' : ' hidden') + '><input name="toName" maxlength="60" placeholder="' + esc(L('Tên người nhận, ví dụ: Bé Na')) + '" value="' + esc(old && !old.to ? old.toName : '') + '"></label>' +
       '<p class="mx-lbl">' + L('Chủ đề') + '</p><div class="ht-chips">' + Object.keys(tops).map(function (k) { return '<button type="button" data-tp="' + k + '" class="' + (k === topic ? 'on' : '') + '">' + tops[k][0] + ' ' + esc(L(tops[k][1])) + '</button>'; }).join('') + '</div>' +
@@ -226,14 +230,15 @@
       '<label class="ht-rad mx-small"' + (who ? ' hidden' : '') + '><input type="checkbox" name="secret"' + (old && old.secret ? ' checked' : '') + '> ' + L('Giữ bí mật: người nhận không biết có thư cho tới ngày mở') + '</label></div>' +
       '<label class="ht-rad"' + (cir === 'world' ? ' hidden' : '') + '><input type="radio" name="mode" value="need"> ' + L('Khi cần (người nhận mở lúc nào cũng được)') + '</label>' +
       '<div class="ht-need"><input name="hint" maxlength="120" placeholder="' + esc(L('Nên mở khi…')) + '" value="' + esc(old ? old.hint : L(t[5])) + '"></div>' +
-      '<p class="mx-mut mx-small">🔐 ' + L('Chỉ người nhận mới mở được thư. Bạn sửa hoặc xóa được trước khi thư được mở.') + '</p>' +
+      '<p class="mx-mut mx-small ht-only"></p>' +
       '<button class="mx-btn" style="width:100%">' + (old ? L('Lưu thay đổi') : L('Gửi thư')) + '</button></form>';
     var f = $('#htF', b);
     f.mode.value = old ? old.mode : cir === 'world' ? 'date' : t[4];
     if (!old && cir === 'world') f.openAt.value = (function () { var d = new Date(Date.now() + 7 * 36e5); d.setUTCFullYear(d.getUTCFullYear() + 10); return d.toISOString().slice(0, 10); })();
     function modeUi() { $('.ht-date', f).hidden = f.mode.value !== 'date'; $('.ht-need', f).hidden = f.mode.value !== 'need'; }
-    modeUi(); paintVoice(f);
-    f.addEventListener('change', function (e) { if (e.target.name === 'mode') modeUi(); if (e.target.name === 'to') $('.ht-name', f).hidden = f.to.value !== '_'; });
+    function onlyUi() { $('.ht-only', f).textContent = '🔐 ' + (!who && /^t:/.test(f.to.value) ? L('Chỉ người trong gia phả này đọc được thư. Tới ngày mở, cả họ cùng đọc.') : L('Chỉ người nhận mới mở được thư. Bạn sửa hoặc xóa được trước khi thư được mở.')); }
+    modeUi(); onlyUi(); paintVoice(f);
+    f.addEventListener('change', function (e) { if (e.target.name === 'mode') modeUi(); if (e.target.name === 'to') { $('.ht-name', f).hidden = f.to.value !== '_'; onlyUi(); } });
     f.addEventListener('click', function (e) {
       var tp = e.target.closest('[data-tp]'), ad = e.target.closest('[data-add]'), cb = e.target.closest('[data-cir]');
       if (cb && !old && cb.dataset.cir !== cir) { defCircle = cb.dataset.cir; compose(null, cb.dataset.cir); return; }
@@ -252,7 +257,7 @@
       e.preventDefault();
       if (rec) stopRec(true);
       var body = { circle: cir, topic: topic, title: f.title.value, text: f.text.value, mode: f.mode.value, openAt: f.mode.value === 'date' ? f.openAt.value : null, hint: f.hint.value, secret: f.secret.checked, audio: audio };
-      if (!who) { if (f.to.value === '_') body.toName = f.toName.value; else body.toId = f.to.value; }
+      if (!who) { if (f.to.value === '_') body.toName = f.toName.value; else if (/^t:/.test(f.to.value)) body.treeId = f.to.value.slice(2); else body.toId = f.to.value; }
       var bt = $('button:not([type])', f) || f.querySelector('.mx-btn:last-child'); M.busy(bt, true);
       try {
         if (old) await A.patch('/capsules/' + old.id, body); else await A.post('/capsules', body);
@@ -309,8 +314,8 @@
       '<h2>' + esc(c.title || L(t[1])) + '</h2><p class="ht-meta">' + esc(L('Từ {x}', { x: (c.from && c.from.name) || '' })) + ' · ' + esc(L('Viết ngày {d}', { d: dLocal(c.createdAt) })) + '</p>' +
       (c.text ? '<div class="ht-text">' + esc(c.text) + '</div>' : '') + (c.audio ? '<audio controls src="' + esc(c.audio) + '"></audio>' : '') +
       (c.thanks ? '<p class="ht-th">' + esc(L('Lời cảm ơn: "{x}"', { x: c.thanks })) + '</p>' : '') +
-      '<div class="ht-acts">' + (!c.sent ? (c.thanks ? '' : '<button class="mx-btn sm" data-la="thanks">' + L('💌 Gửi lời cảm ơn') + '</button>') + '<button class="mx-btn sm ghost" data-la="share">' + L('📣 Chia sẻ khoảnh khắc') + '</button>' : '') +
-      '<button class="mx-btn sm ghost" data-la="close">' + L('Đóng') + '</button>' + (!c.sent ? '<button class="mx-lnk" data-la="hide">' + L('Ẩn thư này') + '</button>' : '') + '</div></div>';
+      '<div class="ht-acts">' + (!c.sent ? (c.thanks || c.treeId ? '' : '<button class="mx-btn sm" data-la="thanks">' + L('💌 Gửi lời cảm ơn') + '</button>') + '<button class="mx-btn sm ghost" data-la="share">' + L('📣 Chia sẻ khoảnh khắc') + '</button>' : '') +
+      '<button class="mx-btn sm ghost" data-la="close">' + L('Đóng') + '</button>' + (!c.sent && !c.treeId ? '<button class="mx-lnk" data-la="hide">' + L('Ẩn thư này') + '</button>' : '') + '</div></div>';
     document.body.appendChild(ov); secure(true);
     function done() { ov.remove(); secure(false); var a = $('audio', ov); if (a) a.pause(); }
     ov.addEventListener('click', async function (e) {

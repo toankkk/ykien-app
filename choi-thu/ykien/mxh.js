@@ -513,6 +513,7 @@
   function onLive(d) {
     d = d || {};
     if (d.type === 'fam') { window.dispatchEvent(new CustomEvent('ykfam', { detail: d })); return; }
+    if (d.type === 'ho') { window.dispatchEvent(new CustomEvent('ykho', { detail: d })); return; }
     if (d.type === 'post') return freshFeed();
     window.dispatchEvent(new CustomEvent('mxlive', { detail: d }));
     var here = curChat && ((d.type === 'message' && curChat.id === 'th:' + d.from) || (d.type === 'group' && curChat.id === 'gr:' + d.groupId));
@@ -1032,7 +1033,7 @@
   }
 
   /* ------------------------------------------------------------ thông báo */
-  var NIC = { refer: '🌱', hat: '🌱', reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧', capsule: '💌', peace: '☀️', give: '🎁', think: '💭', nghe: '💼', bill: '🧾', jr: '💌', wm: '✨', fask: '🏡', fin: '🏡', cay: '🌳' };
+  var NIC = { refer: '🌱', hat: '🌱', reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧', capsule: '💌', peace: '☀️', give: '🎁', think: '💭', nghe: '💼', bill: '🧾', jr: '💌', wm: '✨', fask: '🏡', fin: '🏡', cay: '🌳', ho: '🌳' };
   var NEN = { reaction: '{x} gửi cảm xúc cho bài của bạn', comment: '{x} bình luận bài của bạn', invite: '{x} muốn kết nối với bạn', accepted: '{x} đã kết nối với bạn', thanks: '{x} vừa gửi lời cảm ơn tới bạn', group: '{x} thêm bạn vào một nhóm chat', bill: 'Gia đình mình có hóa đơn sắp đến hạn', nghe: '{x} nhờ bạn xác nhận nghề nghiệp mới' };
   function nText(n) {
     if (lang() === 'vi') return n.text;
@@ -1053,8 +1054,8 @@
         : pushOk ? '<p class="mx-mut mx-small">' + L('🔔 Máy này đang bật thông báo.') + ' <button class="mx-lnk" id="mxPushT">' + L('Gửi thử') + '</button> · <button class="mx-lnk" id="mxPushX">' + L('Tắt') + '</button></p>'
         : '<p class="mx-mut mx-small">' + (isNative() ? L('Bản app Android này chưa bật thông báo. Bản cập nhật sau sẽ có.') : L('Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.')) + '</p>') +
         (list.length ? list.map(function (n) {
-          var go = n.type === 'think' ? 'data-sn="people"' : n.type === 'nghe' ? 'data-sn="ksme"' : n.type === 'give' || n.type === 'hat' ? (n.postId ? 'data-cho="' + n.postId + '"' : '') : n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'jr' ? 'data-jrgo="f"' : n.type === 'wm' ? 'data-go="uocmo" data-arg="' + esc(A.user().id) + '"' : n.type === 'fask' ? 'data-go="uocmo"' : n.type === 'fin' ? 'data-umin' : n.type === 'cay' ? 'data-go="cay"' : n.type === 'mytree' ? 'data-go="caytoi"' : n.type === 'bill' ? 'data-go="tiennha"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
-          return '<button class="mx-nt' + (n.read ? '' : ' new') + '" ' + go + '>' + (n.actor ? av(n.actor, 38) : '') + '<span><span class="mx-ni">' + (NIC[n.type] || '🔔') + '</span> ' + esc(nText(n)) + '<small>' + ago(n.createdAt) + '</small></span></button>';
+          var go = n.type === 'ho' ? 'data-hogo="' + esc(n.postId || '') + '"' + (/^💌/.test(n.text || '') ? ' data-v="wish"' : '') : n.type === 'think' ? 'data-sn="people"' : n.type === 'nghe' ? 'data-sn="ksme"' : n.type === 'give' || n.type === 'hat' ? (n.postId ? 'data-cho="' + n.postId + '"' : '') : n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'jr' ? 'data-jrgo="f"' : n.type === 'wm' ? 'data-go="uocmo" data-arg="' + esc(A.user().id) + '"' : n.type === 'fask' ? 'data-go="uocmo"' : n.type === 'fin' ? 'data-umin' : n.type === 'cay' ? 'data-go="cay"' : n.type === 'mytree' ? 'data-go="caytoi"' : n.type === 'bill' ? 'data-go="tiennha"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
+          return '<button class="mx-nt' + (n.read ? '' : ' new') + '" ' + go + '>' + (n.actor ? av(n.actor, 38) : '') + '<span><span class="mx-ni">' + (NIC[n.type] || '🔔') + '</span> ' + esc(n.type === 'ho' ? nText(n).replace(/^\S+ /, '') : nText(n)) + '<small>' + ago(n.createdAt) + '</small></span></button>';
         }).join('') : '<p class="mx-mut">' + L('Chưa có thông báo nào.') + '</p>');
       var pb = $('#mxPush', b); if (pb) pb.onclick = function () { enablePush(pb); };
       var pt = $('#mxPushT', b); if (pt) pt.onclick = async function () {
@@ -1166,12 +1167,14 @@
     await enablePush(t, true); if (pushIsOn()) hideNotes();
   });
   /* Bấm vào thông báo đẩy: 'tên' hoặc 'tên:<id>', máy chủ đặt ở goOf (social.service.ts) */
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-hogo]'); if (b && window.GP) window.GP.open(b.dataset.hogo, b.dataset.v, b.dataset.v ? 'c' : undefined); });
   function goPush(go) {
     var p = String(go || '').split(':'), id = /^[0-9a-f-]{36}$/i.test(p[1] || '') ? p[1] : '';
     if (id && p[0] === 'cho') return open('cho', id);
     if (id && p[0] === 'nhom') return openGroup(id);
     if (id && p[0] === 'nguoi') return openThread(id);
     if (id && p[0] === 'bai') return openComments(id);
+    if (id && p[0] === 'giapha' && window.GP) return window.GP.open(id);
     if (id && p[0] === 'quy' && window.QUY) return window.QUY.open(id);
     if (/^hat-[a-z0-9]{8,40}$/i.test(p[0])) { localStorage.setItem('mxh-ma-hat', p[0].slice(4)); return nhanHat(); }
     if (p[0] === 'me') return open('me'); /* trang xoa-tai-khoan/ */

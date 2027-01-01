@@ -11,6 +11,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
 
   var EN = {
+    'Đăng nhập để họ hàng trong gia phả cùng thấy.': 'Log in so your relatives in this tree can see it.',
     'Gia phả để riêng tư, không xuất ảnh hay chia sẻ ra ngoài.': 'The family tree is private: no image export or outside sharing.',
     '📱 Gia phả này đang lưu trên máy bạn.': '📱 This tree is only saved on this device.',
     'Đưa lên để cả họ cùng xem và cùng sửa. Gia phả luôn riêng tư: chỉ người bạn mời mới xem được.': 'Upload it so the whole clan can view and edit together. It stays private: only people you invite can see it.',
@@ -45,7 +46,7 @@
   /* ------------------------------------------------------------ đồng bộ với máy chủ */
   var ST = (function () { try { return JSON.parse(localStorage.getItem('gp-sync') || '{}'); } catch (e) { return {}; } })();
   function stSave() { try { localStorage.setItem('gp-sync', JSON.stringify(ST)); } catch (e) {} }
-  var SKIP = { id: 1, ps: 1, me: 1, myPid: 1, cl: 1, at: 1, demo: 1, srv: 1, name: 1, side: 1, gpInfo: 1 };
+  var SKIP = { id: 1, ps: 1, me: 1, myPid: 1, cl: 1, at: 1, demo: 1, srv: 1, name: 1, side: 1, gpInfo: 1, mvs: 1, mvr: 1 };
   function cfgOf(c) { var o = {}; for (var k in c) if (!SKIP[k]) o[k] = c[k]; return o; }
   function hashes(c) { var h = {}; c.ps.forEach(function (p) { h[p.id] = hash(JSON.stringify(p)); }); return h; }
   var applying = false, syncT = 0, busySync = {}, again = {}, info = {};
@@ -99,7 +100,7 @@
       s.name = r.tree.name; s.side = r.tree.side;
       apply(c, r);
       if (c.myPid && c.myPid !== (r.me && r.me.pid)) { try { var me = await A.post('/trees/' + c.srv + '/me', { pid: c.myPid }); s.pid = me.pid; info[c.srv].me = me; stSave(); } catch (e) { /* ô đã có người nhận */ } }
-      paintBar('ok');
+      paintBar('ok'); pull(c);
     } catch (e) {
       if (/không ở trong dòng họ|Không tìm thấy dòng họ/.test(e.message || '')) { dropLocal(c); toast(e.message); }
       paintBar('err');
@@ -112,7 +113,67 @@
   setInterval(function () { var c = cur(); if (c && c.srv && isClanView() && document.visibilityState === 'visible') syncOne(c); }, 30000);
   function dropLocal(c) {
     var s = Y.CLS(); s.list = s.list.filter(function (x) { return x !== c; }); if (s.cur === c.id) s.cur = s.list[0] ? s.list[0].id : null;
+    if (Y.S.wish) delete Y.S.wish['c:' + c.id];
     delete ST[c.srv]; stSave(); applying = true; Y.save(); applying = false; Y.render();
+  }
+
+  /* ------------------------------------------------------------ lời chúc, việc của từng gia đình: mỗi gia phả một kho riêng trên máy chủ */
+  var DAY = /^\d{4}-\d\d-\d\d$/, TM = /^\d\d:\d\d$/, OCC = ['tet', 'sn', 'tho', 'pn', 'vui'], MTY = ['cuoi', 'tan', 'dh', 'xe', 'sn', 'tho', 'dt', 'khac'];
+  function str(x, n) { return String(x == null ? '' : x).slice(0, n); }
+  function viecOf(d, me) {
+    var m = d.data || {}, days = (Array.isArray(m.days) ? m.days : []).slice(0, 3).filter(function (x) { return x && DAY.test(x.d); }).map(function (x) {
+      var ml = {}; ['s', 'tr', 'c', 't'].forEach(function (k) { if (x.ml && TM.test(x.ml[k])) ml[k] = x.ml[k]; }); return { d: x.d, lb: str(x.lb, 40), ml: ml };
+    });
+    return { id: d.key, ty: MTY.indexOf(m.ty) < 0 ? 'khac' : m.ty, tt: str(m.tt, 60), who: str(m.who, 60), host: str(m.host, 40), hostN: str(m.hostN, 50), place: str(m.place, 120), days: days,
+      inv: (Array.isArray(m.inv) ? m.inv : []).slice(0, 200).filter(function (x) { return x && x.pid; }).map(function (x) { return { pid: str(x.pid, 40), m: x.m === 'p' ? 'p' : 'h' }; }),
+      rem: m.rem && typeof m.rem === 'object' ? { w: m.rem.w ? 1 : 0, d: m.rem.d ? 1 : 0, h: m.rem.h ? 1 : 0 } : {}, note: str(m.note, 300), at: +new Date(d.at) || 0, byU: d.by, mine: d.by === me ? 1 : 0, sv: 1 };
+  }
+  function traOf(d) { var r = d.data || {}; return { id: d.key, v: str(r.v, 90), k: str(r.k, 40), s: ['yes', 'no', 'maybe'].indexOf(r.s) < 0 ? 'maybe' : r.s, n: Math.max(0, Math.min(50, +r.n || 0)), nm: str(r.nm, 50), msg: str(r.msg, 200), at: +new Date(d.at) || 0, by: d.by, sv: 1 }; }
+  function loiOf(d, me) { var w = d.data || {}; return { id: d.key, o: OCC.indexOf(w.o) < 0 ? 'vui' : w.o, x: str(w.x, 300), fr: str(w.fr || '?', 40), to: str(w.to, 40), hh: str(w.hh, 40), hn: str(w.hn, 60), ty: +w.ty || 0, at: +new Date(d.at) || 0, mine: d.by === me ? 1 : 0, sv: 1 }; }
+  function send(c, kind, key, data, quiet) { return A.post('/trees/' + c.srv + '/docs', { kind: kind, key: key, data: data, quiet: quiet ? 1 : undefined }); }
+  function viecData(c, m) { var o = Object.assign({}, m); delete o.mine; delete o.sv; delete o.byU; delete o.up; return Object.assign(o, YKMV.more(c, m)); }
+  /* Chưa lên máy chủ: giữ trên máy. Mục của chính mình viết từ bản cũ thì đưa lên một lần. */
+  async function older(c, have) {
+    var W = (Y.S.wish || {})['c:' + c.id] || [], n = 0;
+    for (var m of (c.mvs || []).slice()) if (!m.sv && !m.demo && !m.up && !have[m.id] && c.myPid && m.host === c.myPid) { m.up = 1; try { await send(c, 'viec', m.id, viecData(c, m), true); n++; } catch (e) { /* giữ trên máy */ } }
+    for (var w of W.slice()) if (!w.sv && !w.demo && !w.up && w.mine && !have[w.id]) { w.up = 1; try { await send(c, 'loi', w.id, { o: w.o, x: w.x, fr: w.fr, to: w.to, hh: w.hh, hn: w.hn, ty: w.ty }, true); n++; } catch (e) { /* giữ trên máy */ } }
+    return n;
+  }
+  var pulling = {};
+  async function pull(c, force) {
+    if (!c || !c.srv || !A.token() || (pulling[c.srv] && !force)) return;
+    pulling[c.srv] = 1;
+    try {
+      var get = async function () { return (await A.get('/trees/' + c.srv + '/docs')).list; };
+      var l = await get(), have = {}; l.forEach(function (d) { have[d.key] = 1; });
+      if (await older(c, have)) { l = await get(); l.forEach(function (d) { have[d.key] = 1; }); }
+      var me = (A.user() || {}).id, k = 'c:' + c.id, WS = Y.S.wish || (Y.S.wish = {}), of = function (kind) { return l.filter(function (d) { return d.kind === kind; }); };
+      var mine = function (a) { return (a || []).filter(function (x) { return x.demo || (!x.sv && !have[x.id]); }); };
+      var before = JSON.stringify([c.mvs, c.mvr, WS[k]]);
+      c.mvs = mine(c.mvs).concat(of('viec').map(function (d) { return viecOf(d, me); }));
+      c.mvr = mine(c.mvr).concat(of('tra').map(traOf));
+      WS[k] = mine(WS[k]).concat(of('loi').map(function (d) { return loiOf(d, me); }));
+      if (before !== JSON.stringify([c.mvs, c.mvr, WS[k]])) {
+        applying = true; try { Y.save(); } finally { applying = false; }
+        var v = Y.view, a = document.activeElement, x = document.querySelector('#wix');
+        if (!force && (v === 'clan' || v === 'clanvc' || v === 'clanvcv' || v === 'clanp' || (v === 'wish' && Y.arg === 'c')) && cur() === c && !document.querySelector('#modal.on') && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !(x && x.value)) Y.render();
+      }
+    } catch (e) { /* mất mạng: dùng bản trên máy */ }
+    pulling[c.srv] = 0;
+  }
+  function pullAll() { Y.CLS().list.forEach(function (c) { pull(c); }); }
+  async function put(c, kind, key, data) {
+    if (M.needLogin(L('Đăng nhập để họ hàng trong gia phả cùng thấy.'))) throw new Error(L('Đăng nhập để họ hàng trong gia phả cùng thấy.'));
+    await send(c, kind, key, data); await pull(c, true);
+  }
+  async function del(c, kind, key) { await A.post('/trees/' + c.srv + '/docs/del', { kind: kind, key: key }); await pull(c, true); }
+  window.addEventListener('ykho', function (e) { var id = e.detail && e.detail.treeId; Y.CLS().list.forEach(function (c) { if (c.srv === id) pull(c); }); });
+  window.addEventListener('mxh-online', pullAll);
+  /* Bấm thông báo: mở đúng gia phả đó */
+  function openTree(id, v, a) {
+    var s = Y.CLS(), c = s.list.find(function (x) { return x.srv === id; }); M.close();
+    if (!c) return pullJoined(id);
+    s.cur = c.id; applying = true; Y.save(); applying = false; pull(c); Y.go(v || 'clan', a);
   }
 
   async function upload(c, btn) {
@@ -311,7 +372,7 @@
     if (!c.srv) { if (!(await upload(c))) return; }
     try { var g = await A.post('/trees/' + c.srv + '/group'); M.openGroup(g.id); } catch (e) { err(e); }
   }
-  window.GP = { L: L, invite: invite, sync: syncAll, chat: chat };
-  A.on(function () { if (A.token()) { if (pending) showInvite(pending); pullMine(); } });
-  readInvite(); pullMine();
+  window.GP = { L: L, invite: invite, sync: syncAll, chat: chat, put: put, del: del, open: openTree, putViec: function (c, m) { return put(c, 'viec', m.id, viecData(c, m)); } };
+  A.on(function () { if (A.token()) { if (pending) showInvite(pending); pullMine().then(pullAll); } });
+  readInvite(); pullMine().then(pullAll);
 })();
