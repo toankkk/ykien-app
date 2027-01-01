@@ -1345,4 +1345,13 @@ NGU.dich({
   'Choose only one option here': 'Aquí elige solo una opción',
   'The survey title is too short': 'El título de la encuesta es muy corto',
   'Choose how to group the results': 'Elige cómo agrupar los resultados',
+  'Journal': 'Diario',
+  'Photos': 'Fotos',
+  'Send now': 'Enviar ahora',
+  'Open later': 'Abrir más tarde',
+  'Send a message': 'Enviar un mensaje',
+  'Send a wish now, or write a letter that opens on a day you choose.': 'Envía un deseo ahora o escribe una carta que se abra el día que elijas.',
+  'Chat, video call': 'Chat y videollamada',
+  'Your whole family’s group chat. The video call button is inside.': 'El chat de grupo de toda tu familia. El botón de videollamada está dentro.',
+  'Choose together with family, friends or co-workers': 'Elijan juntos en familia, con amigos o compañeros',
 });

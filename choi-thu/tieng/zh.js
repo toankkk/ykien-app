@@ -1352,4 +1352,13 @@ NGU.dich({
   'Choose only one option here': '這題只能選一個',
   'The survey title is too short': '問卷名稱太短',
   'Choose how to group the results': '請選擇結果分組方式',
+  'Journal': '日記',
+  'Photos': '照片',
+  'Send now': '立即傳送',
+  'Open later': '日後開啟',
+  'Send a message': '傳送訊息',
+  'Send a wish now, or write a letter that opens on a day you choose.': '現在就送上祝福，或寫一封在指定日子開啟的信。',
+  'Chat, video call': '聊天、視訊通話',
+  'Your whole family’s group chat. The video call button is inside.': '全家人的群組聊天，視訊通話按鈕就在裡面。',
+  'Choose together with family, friends or co-workers': '和家人、朋友或同事一起選',
 });

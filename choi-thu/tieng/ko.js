@@ -1352,4 +1352,13 @@ NGU.dich({
   'Choose only one option here': '여기서는 하나만 고를 수 있어요',
   'The survey title is too short': '설문 제목이 너무 짧아요',
   'Choose how to group the results': '결과를 나눌 기준을 골라 주세요',
+  'Journal': '일기',
+  'Photos': '사진',
+  'Send now': '지금 보내기',
+  'Open later': '나중에 열기',
+  'Send a message': '메시지 보내기',
+  'Send a wish now, or write a letter that opens on a day you choose.': '지금 축하 인사를 보내거나, 정한 날에 열리는 편지를 써 보세요.',
+  'Chat, video call': '채팅, 영상 통화',
+  'Your whole family’s group chat. The video call button is inside.': '온 가족의 그룹 채팅입니다. 영상 통화 버튼은 안에 있어요.',
+  'Choose together with family, friends or co-workers': '가족, 친구, 동료와 함께 골라요',
 });

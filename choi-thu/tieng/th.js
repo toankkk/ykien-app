@@ -1352,4 +1352,13 @@ NGU.dich({
   'Choose only one option here': 'ข้อนี้เลือกได้เพียงข้อเดียว',
   'The survey title is too short': 'ชื่อแบบสำรวจสั้นเกินไป',
   'Choose how to group the results': 'เลือกวิธีแบ่งกลุ่มผล',
+  'Journal': 'บันทึก',
+  'Photos': 'รูปภาพ',
+  'Send now': 'ส่งตอนนี้',
+  'Open later': 'เปิดวันหลัง',
+  'Send a message': 'ส่งข้อความ',
+  'Send a wish now, or write a letter that opens on a day you choose.': 'ส่งคำอวยพรตอนนี้ หรือเขียนจดหมายที่จะเปิดในวันที่คุณเลือก',
+  'Chat, video call': 'แชต วิดีโอคอล',
+  'Your whole family’s group chat. The video call button is inside.': 'แชตกลุ่มของทั้งครอบครัว ปุ่มวิดีโอคอลอยู่ข้างใน',
+  'Choose together with family, friends or co-workers': 'เลือกด้วยกันกับครอบครัว เพื่อน หรือเพื่อนร่วมงาน',
 });

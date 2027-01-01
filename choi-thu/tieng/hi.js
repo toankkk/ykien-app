@@ -1352,4 +1352,13 @@ NGU.dich({
   'Choose only one option here': 'यहाँ केवल एक विकल्प चुनें',
   'The survey title is too short': 'सर्वे का शीर्षक बहुत छोटा है',
   'Choose how to group the results': 'नतीजे बाँटने का तरीका चुनें',
+  'Journal': 'डायरी',
+  'Photos': 'तस्वीरें',
+  'Send now': 'अभी भेजें',
+  'Open later': 'बाद में खोलें',
+  'Send a message': 'संदेश भेजें',
+  'Send a wish now, or write a letter that opens on a day you choose.': 'अभी शुभकामना भेजें, या ऐसा पत्र लिखें जो आपके चुने दिन खुले।',
+  'Chat, video call': 'चैट, वीडियो कॉल',
+  'Your whole family’s group chat. The video call button is inside.': 'पूरे परिवार की ग्रुप चैट। वीडियो कॉल का बटन अंदर ही है।',
+  'Choose together with family, friends or co-workers': 'परिवार, दोस्तों या सहकर्मियों के साथ मिलकर चुनें',
 });

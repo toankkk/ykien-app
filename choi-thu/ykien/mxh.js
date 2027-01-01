@@ -1725,7 +1725,7 @@
   Y.V.vcall = function () {
     if (Y.arg === 'f' && !A.token()) return '<h1>📹 ' + L('Gọi video cả gia đình') + '</h1><p class="mut">' + L('Đăng nhập để kết nối với người thân.') + '</p><button class="mx-btn" data-mx="login">' + L('Tạo tài khoản / Đăng nhập') + '</button>';
     if (Y.arg !== 'f') return _vcall();
-    if (!realOn()) return '<h1>📹 ' + L('Gọi video cả gia đình') + '</h1><p>' + L('Chưa có ai trong vòng Gia đình để gọi. Mời một người, họ đồng ý là gọi được ngay.') + '</p><div class="mx-row"><button class="mx-btn" data-obshare>' + L('🔗 Mời qua Zalo') + '</button><button class="mx-btn ghost" data-mx="people">' + L('👥 Người thân của tôi') + '</button></div>';
+    if (!realOn()) return '<h1>💬 ' + Y.t('rt_fchat') + '</h1><p>' + L('Chưa có ai trong vòng Gia đình để gọi. Mời một người, họ đồng ý là gọi được ngay.') + '</p><div class="mx-row"><button class="mx-btn" data-obshare>' + L('🔗 Mời qua Zalo') + '</button><button class="mx-btn ghost" data-mx="people">' + L('👥 Người thân của tôi') + '</button></div>';
     return '<h1>📹 ' + L('Gọi video cả gia đình') + '</h1><p class="mut">' + L('Cuộc gọi thật với những người trong vòng Gia đình. Ai đang mở app sẽ thấy lời mời tham gia.') + '</p>' +
       '<div class="mx-row"><button class="mx-btn" data-famcall>' + L('📹 Gọi cả gia đình ngay') + '</button><button class="mx-btn ghost" data-daily>' + L('💬 Mở nhóm chat Gia đình') + '</button></div>';
   };
@@ -1761,6 +1761,8 @@
       try { peaceD = await A.post('/peace'); peaceAt = Date.now(); me.peaceToday = true; toast(L('Đã báo cả gia đình: bạn bình an 💚')); } catch (x) { err(x); }
       busy(t, false); paintHC(); return;
     }
+    /* Chưa có ai trong vòng Gia đình: sang màn có nút mời, không chỉ báo lỗi */
+    if (me && !famN()) { if (Y.view !== 'vcall') Y.go('vcall', 'f'); else toast(L('Mời ít nhất 1 người vào vòng Gia đình trước nhé')); return; }
     busy(t, true);
     try {
       var gid = await famGroup();

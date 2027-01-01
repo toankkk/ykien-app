@@ -110,7 +110,7 @@ html.ykwide #mxSheet{align-items:center}html.ykwide #mxSheet .mx-in{border-radiu
 body>.mx-menu{position:fixed;left:50%;transform:translateX(-50%);top:30%;z-index:100000;background:var(--bg,#fff);color:var(--ink,#222);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:10px;width:min(340px,92vw);max-height:70vh;overflow:auto;white-space:pre-wrap}
 .mx-emo{display:flex;justify-content:space-between;margin-bottom:6px}.mx-emo button{border:0;background:var(--bg2,#f3f3f3);border-radius:50%;width:44px;height:44px;font-size:22px;cursor:pointer}
 .mx-mi{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 8px;font:inherit;color:inherit;cursor:pointer;border-radius:10px}.mx-mi:hover{background:var(--bg2,#f3f3f3)}
-.mx-gbar{margin-bottom:8px}.mx-gbar .mx-row{flex-wrap:wrap;gap:6px;margin-top:4px}.mx-gbar .mx-btn{margin:0}.mx-gmem{display:block}
+.mx-gbar{margin-bottom:8px}.mx-gbar .mx-row{flex-wrap:wrap;gap:6px;margin-top:4px}.mx-gbar .mx-btn{margin:0;flex:0 0 auto;white-space:nowrap}.mx-gmem{display:block}
 .mx-rem{display:flex;gap:8px;align-items:center;background:#fff5e0;color:#6b4300;border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:14px}.mx-rem span{flex:1}.mx-rem .mx-btn{margin:0}
 .mx-pins{background:var(--bg2);border-radius:12px;padding:6px 10px;margin-bottom:8px;font-size:13px}.mx-pins button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:3px 0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mx-album{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.mx-album img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}

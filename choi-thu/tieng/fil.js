@@ -1322,4 +1322,13 @@ NGU.dich({
   'Choose only one option here': 'Isa lang ang piliin dito',
   'The survey title is too short': 'Masyadong maikli ang pamagat ng survey',
   'Choose how to group the results': 'Piliin kung paano igrupo ang resulta',
+  'Journal': 'Talaarawan',
+  'Photos': 'Mga larawan',
+  'Send now': 'Ipadala ngayon',
+  'Open later': 'Buksan sa ibang araw',
+  'Send a message': 'Magpadala ng mensahe',
+  'Send a wish now, or write a letter that opens on a day you choose.': 'Magpadala ng pagbati ngayon, o sumulat ng liham na mabubuksan sa araw na pipiliin mo.',
+  'Chat, video call': 'Chat, video call',
+  'Your whole family’s group chat. The video call button is inside.': 'Group chat ng buong pamilya. Nasa loob ang button ng video call.',
+  'Choose together with family, friends or co-workers': 'Pumili kasama ang pamilya, kaibigan o katrabaho',
 });

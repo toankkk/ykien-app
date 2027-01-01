@@ -1351,4 +1351,13 @@ NGU.dich({
   'Choose only one option here': 'Pilih satu saja di sini',
   'The survey title is too short': 'Judul survei terlalu pendek',
   'Choose how to group the results': 'Pilih cara mengelompokkan hasil',
+  'Journal': 'Jurnal',
+  'Photos': 'Foto',
+  'Send now': 'Kirim sekarang',
+  'Open later': 'Buka nanti',
+  'Send a message': 'Kirim pesan',
+  'Send a wish now, or write a letter that opens on a day you choose.': 'Kirim ucapan sekarang, atau tulis surat yang terbuka pada hari pilihanmu.',
+  'Chat, video call': 'Chat, panggilan video',
+  'Your whole family’s group chat. The video call button is inside.': 'Grup chat seluruh keluarga. Tombol panggilan video ada di dalamnya.',
+  'Choose together with family, friends or co-workers': 'Pilih bersama keluarga, teman, atau rekan kerja',
 });
