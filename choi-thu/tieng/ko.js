@@ -1360,5 +1360,8 @@ NGU.dich({
   'Send a wish now, or write a letter that opens on a day you choose.': '지금 축하 인사를 보내거나, 정한 날에 열리는 편지를 써 보세요.',
   'Chat, video call': '채팅, 영상 통화',
   'Your whole family’s group chat. The video call button is inside.': '온 가족의 그룹 채팅입니다. 영상 통화 버튼은 안에 있어요.',
-  'Choose together with family, friends or co-workers': '가족, 친구, 동료와 함께 골라요',
+  'By tapping “{x}” you agree to the Zoyume Terms of use and Privacy policy (links at the bottom). Zoyume does not allow sexual content, harassment or scams.': '“{x}”을(를) 누르면 Zoyume 이용약관과 개인정보 처리방침(아래 링크)에 동의하게 됩니다. Zoyume는 성적인 콘텐츠, 괴롭힘, 사기를 허용하지 않습니다.',
+  'Child safety': '아동 안전',
+  'Log in to connect with your family.': '로그인하고 가족과 연결하세요.',
+  'Choose today’s mood on Home': '홈에서 오늘의 기분을 골라 보세요',
 });

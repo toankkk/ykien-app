@@ -1360,5 +1360,8 @@ NGU.dich({
   'Send a wish now, or write a letter that opens on a day you choose.': '現在就送上祝福，或寫一封在指定日子開啟的信。',
   'Chat, video call': '聊天、視訊通話',
   'Your whole family’s group chat. The video call button is inside.': '全家人的群組聊天，視訊通話按鈕就在裡面。',
-  'Choose together with family, friends or co-workers': '和家人、朋友或同事一起選',
+  'By tapping “{x}” you agree to the Zoyume Terms of use and Privacy policy (links at the bottom). Zoyume does not allow sexual content, harassment or scams.': '點「{x}」即表示你同意 Zoyume 的使用條款和隱私權政策（連結在下方）。Zoyume 禁止色情內容、騷擾和詐騙。',
+  'Child safety': '兒童安全',
+  'Log in to connect with your family.': '登入後即可與家人保持聯繫。',
+  'Choose today’s mood on Home': '在首頁選擇今天的心情',
 });

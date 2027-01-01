@@ -305,7 +305,7 @@
     sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: L('Đăng nhập'), id: 'oauth' });
     try {
       var r = await A.post('/oauth', o.id);
-      if (r.fresh) openFresh(o, r.name); else await oauthIn(r, o.next);
+      if (r.fresh) openFresh(o, r.name || o.name); else await oauthIn(r, o.next);
     } catch (x) { err(x); openLogin(); }
     oauthBusy = false;
   }

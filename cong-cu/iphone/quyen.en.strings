@@ -1,0 +1,6 @@
+"NSCameraUsageDescription" = "Zoyume uses the camera when you take a photo of an item or video call your family.";
+"NSMicrophoneUsageDescription" = "Zoyume uses the microphone when you record a voice message or call your family.";
+"NSLocationWhenInUseUsageDescription" = "Zoyume uses your location to show how far away an item is and the local weather.";
+"NSPhotoLibraryAddUsageDescription" = "Zoyume saves the pictures you choose to your photo library.";
+"NSPhotoLibraryUsageDescription" = "Zoyume opens your library so you can choose photos to post.";
+"NSSpeechRecognitionUsageDescription" = "Zoyume listens to your voice to type for you.";

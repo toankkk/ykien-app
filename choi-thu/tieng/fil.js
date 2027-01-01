@@ -1330,5 +1330,8 @@ NGU.dich({
   'Send a wish now, or write a letter that opens on a day you choose.': 'Magpadala ng pagbati ngayon, o sumulat ng liham na mabubuksan sa araw na pipiliin mo.',
   'Chat, video call': 'Chat, video call',
   'Your whole family’s group chat. The video call button is inside.': 'Group chat ng buong pamilya. Nasa loob ang button ng video call.',
-  'Choose together with family, friends or co-workers': 'Pumili kasama ang pamilya, kaibigan o katrabaho',
+  'By tapping “{x}” you agree to the Zoyume Terms of use and Privacy policy (links at the bottom). Zoyume does not allow sexual content, harassment or scams.': 'Sa pag-tap ng “{x}”, sumasang-ayon ka sa Mga tuntunin ng paggamit at Patakaran sa privacy ng Zoyume (mga link sa ibaba). Bawal sa Zoyume ang sekswal na content, panliligalig at panloloko.',
+  'Child safety': 'Kaligtasan ng bata',
+  'Log in to connect with your family.': 'Mag-log in para makipag-ugnayan sa pamilya mo.',
+  'Choose today’s mood on Home': 'Piliin ang mood mo ngayon sa Home',
 });

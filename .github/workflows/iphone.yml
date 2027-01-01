@@ -1,0 +1,72 @@
+# Đóng gói app (thư mục choi-thu/) cho iPhone bằng Capacitor, mở thử trên iPhone ảo.
+# Gửi lên TestFlight: bấm Run workflow rồi chọn "gui", cần 4 secret ở Settings > Secrets and variables > Actions:
+#   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (nội dung file .p8 của App Store Connect API, quyền Admin).
+name: App iPhone
+
+on:
+  push:
+    paths:
+      - "choi-thu/**"
+      - "cong-cu/iphone/**"
+      - ".github/workflows/iphone.yml"
+  workflow_dispatch:
+    inputs:
+      gui:
+        description: "Ký và gửi lên TestFlight"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Tạo dự án
+        run: |
+          xcodebuild -version
+          ruby -e 'require "xcodeproj"' 2>/dev/null || sudo gem install xcodeproj --no-document
+          bash cong-cu/iphone/dung.sh "$GITHUB_RUN_NUMBER"
+      - name: Bản cho iPhone ảo
+        working-directory: iphone/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build | grep -E "error|warning: .*App/|BUILD|Privacy" | tail -40
+      - name: Mở thử
+        run: bash cong-cu/iphone/thu.sh iphone/ios/App/dd/Build/Products/Debug-iphonesimulator/App.app
+      - name: Ảnh thu nhỏ trong nhật ký
+        if: always()
+        run: |
+          for f in anh-iphone/*.png; do [ -f "$f" ] || continue; sips -Z 900 -s format jpeg -s formatOptions 60 "$f" --out t.jpg > /dev/null; echo "ANH $(basename "$f") $(base64 -i t.jpg | tr -d '\n')"; done
+      - name: Bản phát hành (không ký, để biết nó không hỏng)
+        if: ${{ !inputs.gui }}
+        working-directory: iphone/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath dr CODE_SIGNING_ALLOWED=NO build | grep -E "error|BUILD" | tail -20
+          du -sh dr/Build/Products/Release-iphoneos/App.app
+      - name: Ký và gửi lên TestFlight
+        if: ${{ inputs.gui }}
+        working-directory: iphone/ios/App
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -o pipefail
+          [ -n "$TEAM" ] && [ -n "$KID" ] && [ -n "$ISS" ] && [ -n "$P8" ] || { echo "Thiếu secret của Apple, xem đầu tệp iphone.yml"; exit 1; }
+          K="$RUNNER_TEMP/k.p8"; printf '%s' "$P8" > "$K"; trap 'rm -f "$K"' EXIT
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS")
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath a.xcarchive DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic "${AUTH[@]}" archive | tail -20
+          printf '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>%s</string></dict></plist>' "$TEAM" > x.plist
+          xcodebuild -exportArchive -archivePath a.xcarchive -exportOptionsPlist x.plist -exportPath ra "${AUTH[@]}" | tail -20

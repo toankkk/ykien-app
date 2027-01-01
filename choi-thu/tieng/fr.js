@@ -1341,5 +1341,8 @@ NGU.dich({
   'Send a wish now, or write a letter that opens on a day you choose.': 'Envoyez un vœu maintenant, ou écrivez une lettre qui s’ouvrira le jour choisi.',
   'Chat, video call': 'Chat, appel vidéo',
   'Your whole family’s group chat. The video call button is inside.': 'La discussion de groupe de toute la famille. Le bouton d’appel vidéo est dedans.',
-  'Choose together with family, friends or co-workers': 'Choisissez en famille, entre amis ou collègues',
+  'By tapping “{x}” you agree to the Zoyume Terms of use and Privacy policy (links at the bottom). Zoyume does not allow sexual content, harassment or scams.': 'En touchant « {x} », vous acceptez les Conditions d’utilisation et la Politique de confidentialité de Zoyume (liens en bas). Zoyume interdit les contenus sexuels, le harcèlement et les arnaques.',
+  'Child safety': 'Sécurité des enfants',
+  'Log in to connect with your family.': 'Connectez-vous pour retrouver votre famille.',
+  'Choose today’s mood on Home': 'Choisissez votre humeur du jour dans l’Accueil',
 });
