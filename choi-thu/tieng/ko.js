@@ -1447,4 +1447,7 @@ NGU.dich({
   "When": "일시",
   "Where": "장소",
   "Note": "메모",
+  'Groups': '그룹',
+  'No groups yet. Create one so everyone can talk together.': '아직 그룹이 없어요. 그룹을 만들어 함께 이야기하세요.',
+  'No group matches “{x}”.': '“{x}”와(과) 일치하는 그룹이 없어요.',
 });

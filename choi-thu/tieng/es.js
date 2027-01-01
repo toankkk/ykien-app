@@ -1440,4 +1440,7 @@ NGU.dich({
   "When": "Cuándo",
   "Where": "Dónde",
   "Note": "Nota",
+  'Groups': 'Grupos',
+  'No groups yet. Create one so everyone can talk together.': 'Aún no hay grupos. Crea uno para que todos hablen juntos.',
+  'No group matches “{x}”.': 'Ningún grupo coincide con “{x}”.',
 });

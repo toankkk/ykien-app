@@ -1447,4 +1447,7 @@ NGU.dich({
   "When": "เวลา",
   "Where": "สถานที่",
   "Note": "หมายเหตุ",
+  'Groups': 'กลุ่ม',
+  'No groups yet. Create one so everyone can talk together.': 'ยังไม่มีกลุ่ม สร้างกลุ่มเพื่อให้ทุกคนคุยกันได้',
+  'No group matches “{x}”.': 'ไม่พบกลุ่ม “{x}”',
 });
