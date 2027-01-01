@@ -1347,4 +1347,8 @@ NGU.dich({
   'Choose only one option here': 'Escolha só uma opção aqui',
   'The survey title is too short': 'O título da pesquisa é curto demais',
   'Choose how to group the results': 'Escolha como agrupar os resultados',
+  'By tapping “{x}” you agree to the Zoyume Terms of use and Privacy policy (links at the bottom). Zoyume does not allow sexual content, harassment or scams.': 'Ao tocar em “{x}”, você aceita os Termos de uso e a Política de privacidade do Zoyume (links abaixo). O Zoyume não permite conteúdo sexual, assédio nem golpes.',
+  'Child safety': 'Segurança infantil',
+  'Log in to connect with your family.': 'Entre para se conectar com a sua família.',
+  'Choose today’s mood on Home': 'Escolha seu humor de hoje no Início',
 });

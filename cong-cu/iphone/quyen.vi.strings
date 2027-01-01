@@ -1,0 +1,6 @@
+"NSCameraUsageDescription" = "Zoyume dùng camera khi bạn chụp ảnh món đồ hoặc gọi video với người thân.";
+"NSMicrophoneUsageDescription" = "Zoyume dùng micro khi bạn ghi âm lời nhắn hoặc gọi cho người thân.";
+"NSLocationWhenInUseUsageDescription" = "Zoyume dùng vị trí để cho bạn biết món đồ ở cách bạn khoảng bao xa và xem thời tiết.";
+"NSPhotoLibraryAddUsageDescription" = "Zoyume lưu ảnh bạn chọn vào thư viện ảnh.";
+"NSPhotoLibraryUsageDescription" = "Zoyume mở thư viện để bạn chọn ảnh muốn đăng.";
+"NSSpeechRecognitionUsageDescription" = "Zoyume nghe giọng nói để ghi nội dung giúp bạn.";

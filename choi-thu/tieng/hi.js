@@ -1352,4 +1352,8 @@ NGU.dich({
   'Choose only one option here': 'यहाँ केवल एक विकल्प चुनें',
   'The survey title is too short': 'सर्वे का शीर्षक बहुत छोटा है',
   'Choose how to group the results': 'नतीजे बाँटने का तरीका चुनें',
+  'By tapping “{x}” you agree to the Zoyume Terms of use and Privacy policy (links at the bottom). Zoyume does not allow sexual content, harassment or scams.': '“{x}” पर टैप करके आप Zoyume की उपयोग की शर्तें और गोपनीयता नीति स्वीकार करते हैं (लिंक नीचे हैं)। Zoyume पर यौन सामग्री, उत्पीड़न और धोखाधड़ी की अनुमति नहीं है।',
+  'Child safety': 'बच्चों की सुरक्षा',
+  'Log in to connect with your family.': 'अपने परिवार से जुड़ने के लिए लॉग इन करें।',
+  'Choose today’s mood on Home': 'होम पर आज का मूड चुनें',
 });

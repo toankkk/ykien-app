@@ -1352,4 +1352,8 @@ NGU.dich({
   'Choose only one option here': '여기서는 하나만 고를 수 있어요',
   'The survey title is too short': '설문 제목이 너무 짧아요',
   'Choose how to group the results': '결과를 나눌 기준을 골라 주세요',
+  'By tapping “{x}” you agree to the Zoyume Terms of use and Privacy policy (links at the bottom). Zoyume does not allow sexual content, harassment or scams.': '“{x}”을(를) 누르면 Zoyume 이용약관과 개인정보 처리방침(아래 링크)에 동의하게 됩니다. Zoyume는 성적인 콘텐츠, 괴롭힘, 사기를 허용하지 않습니다.',
+  'Child safety': '아동 안전',
+  'Log in to connect with your family.': '로그인하고 가족과 연결하세요.',
+  'Choose today’s mood on Home': '홈에서 오늘의 기분을 골라 보세요',
 });
