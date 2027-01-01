@@ -103,6 +103,8 @@
     /* Google, Apple đang bật */
     oauthList: function () {
       if (cap() && !(plug('App') && plug('Browser'))) return [];
+      /* iPhone: nút Apple của máy, không cần khai gì thêm, và Apple đòi nút này không kém nút Google */
+      if (plug('AppleId')) return ['apple', 'google'];
       return Object.keys(OAUTH).filter(function (p) { return OAUTH[p]; });
     },
     oauthName: function (p) { return ONAME[p]; },
@@ -117,6 +119,12 @@
       var inApp = plug('Browser'), nonce = rnd(), state = (inApp ? 'app.' : '') + rnd();
       var hash = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce)));
       localStorage.setItem('mxh-oauth', JSON.stringify({ p: p, act: act, next: next || '', nonce: nonce, state: state, at: Date.now() }));
+      if (p === 'apple' && plug('AppleId')) {
+        var x = { state: state };
+        try { var g = await plug('AppleId').signIn({ nonce: hash }); x.token = g.token; x.code = g.code; x.name = g.name; }
+        catch (e) { x.error = /cancel/.test(String(e && e.message)) ? 'cancel' : 'apple'; }
+        localStorage.setItem('mxh-oauth-r', JSON.stringify(x)); window.top.mxOpen('oauth'); return;
+      }
       var q = { client_id: OAUTH[p], redirect_uri: new URL('dang-nhap/', inApp ? LIVE : HERE).href, state: state, nonce: hash };
       if (p === 'google') Object.assign(q, { response_type: 'id_token', scope: 'openid profile', prompt: 'select_account' });
       else Object.assign(q, { response_type: 'code id_token', response_mode: 'fragment' });
@@ -129,7 +137,7 @@
       try { a = JSON.parse(localStorage.getItem('mxh-oauth')); r = JSON.parse(localStorage.getItem('mxh-oauth-r')); } catch (e) {}
       localStorage.removeItem('mxh-oauth'); localStorage.removeItem('mxh-oauth-r');
       if (!a || !r || a.state !== r.state || Date.now() - a.at > 9e5) return null;
-      return { act: a.act, next: a.next, error: r.error || (r.token ? '' : 'empty'), id: { provider: a.p, token: r.token, nonce: a.nonce } };
+      return { act: a.act, next: a.next, error: r.error || (r.token ? '' : 'empty'), name: r.name || '', id: { provider: a.p, token: r.token, nonce: a.nonce, code: r.code } };
     },
     on: function (fn) { listeners.push(fn); },
     emit: function () { listeners.forEach(function (f) { try { f(); } catch (e) {} }); },
