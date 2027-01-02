@@ -181,11 +181,11 @@
       xs.forEach(function (x) { x.no(e); });
     }
   }
-  /* Báo máy chủ ngôn ngữ đang dùng, để thông báo và câu đố hằng ngày cùng thứ tiếng. Mỗi tài khoản chỉ gửi khi đổi. */
+  /* Báo máy chủ ngôn ngữ và múi giờ đang dùng, để giờ yên tĩnh đúng nơi ở, thông báo và câu đố hằng ngày cùng thứ tiếng. Mỗi tài khoản chỉ gửi khi đổi. */
   function sayLang() {
     var u = A.user(); if (!window.NGU || !A.token() || !u) return;
-    var v = u.id + ':' + NGU.get(); if (localStorage.getItem('mxh-lang') === v) return;
-    A.post('/me/lang', { lang: NGU.get() }).then(function () { localStorage.setItem('mxh-lang', v); }, function () {});
+    var tz = -new Date().getTimezoneOffset(), v = u.id + ':' + NGU.get() + ':' + tz; if (localStorage.getItem('mxh-lang') === v) return;
+    A.post('/me/lang', { lang: NGU.get(), tz: tz }).then(function () { localStorage.setItem('mxh-lang', v); }, function () {});
   }
   A.on(sayLang); setTimeout(sayLang, 1500);
 

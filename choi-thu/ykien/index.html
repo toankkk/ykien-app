@@ -8115,7 +8115,8 @@ const SHPU={'login':['PU-83','Tham gia Zoyume, đăng nhập','Join or log in'],
 'cvthoat':['PU-176','Công việc · Thoát nhóm','Work · Leave groups'],
 'cvxoa':['PU-177','Công việc · Xóa bạn bè','Work · Remove contacts'],
 'gvform':['PU-178','Công việc · Giao việc','Work · Assign task'],
-'gvds':['PU-179','Công việc · Việc của nhóm','Work · Group tasks']};
+'gvds':['PU-179','Công việc · Việc của nhóm','Work · Group tasks'],
+'cvgio':['PU-180','Công việc · Giờ làm việc','Work · Working hours']};
 Object.values(SHPU).forEach(x=>{POP[x[0]]=[x[1],x[2]]});
 /* Chỉ in số, vì tên bảng đã nằm trên tiêu đề; bấm vào thì chép cả số và tên */
 function shTag(id){id=String(id||'');const x=SHPU[id]||SHPU[id.split(':')[0]];if(!x||S.ids===false)return '';const n=x[S.lang==='vi'?1:2];return `<button class="sid" data-sid="${esc(x[0]+' · '+n)}" title="${esc(t('sid_tip'))}">${x[0]}</button>`}
