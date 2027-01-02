@@ -40,9 +40,11 @@ jobs:
         working-directory: iphone/ios/App
         run: |
           set -o pipefail
-          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build | grep -E "error|warning: .*App/|BUILD|Privacy" | tail -40
+          xcodebuild -project App.xcodeproj -scheme Thu -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd ARCHS=arm64 CODE_SIGN_IDENTITY=- build-for-testing | grep -E "error|warning: .*App/|BUILD|Privacy" | tail -40
       - name: Mở thử
         run: bash cong-cu/iphone/thu.sh iphone/ios/App/dd/Build/Products/Debug-iphonesimulator/App.app
+      - name: Thử nhận thông báo đẩy
+        run: bash cong-cu/iphone/thu-thong-bao.sh iphone/ios/App
       - name: Ảnh thu nhỏ trong nhật ký
         if: always()
         run: |

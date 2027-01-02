@@ -20,4 +20,21 @@ t.build_configurations.each do |c|
   c.build_settings.merge!('CODE_SIGN_ENTITLEMENTS' => 'App/App.entitlements', 'TARGETED_DEVICE_FAMILY' => '1',
                           'MARKETING_VERSION' => "1.0.#{so}", 'CURRENT_PROJECT_VERSION' => so)
 end
+# Bài thử bấm tay trên máy ảo (ThuThongBao.swift), không nằm trong bản nộp
+FileUtils.mkdir_p("#{app}/Thu")
+FileUtils.cp("#{src}/ThuThongBao.swift", "#{app}/Thu/")
+u = p.new_target(:ui_test_bundle, 'Thu', :ios, '15.0')
+u.add_file_references([p.main_group.new_group('Thu', 'Thu').new_file('ThuThongBao.swift')])
+u.add_dependency(t)
+u.build_configurations.each do |c|
+  c.build_settings.merge!('TEST_TARGET_NAME' => 'App', 'PRODUCT_BUNDLE_IDENTIFIER' => 'com.zoyume.app.thu', 'SWIFT_VERSION' => '5.0',
+                          'GENERATE_INFOPLIST_FILE' => 'YES', 'PRODUCT_NAME' => 'Thu', 'TARGETED_DEVICE_FAMILY' => '1')
+end
 p.save
+s = Xcodeproj::XCScheme.new
+s.add_build_target(t)
+s.set_launch_target(t)
+s.save_as(p.path, 'App', true)
+s.add_build_target(u, false)
+s.add_test_target(u)
+s.save_as(p.path, 'Thu', true)

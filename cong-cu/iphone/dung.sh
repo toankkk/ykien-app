@@ -4,11 +4,13 @@ set -euo pipefail
 GOC=$(cd "$(dirname "$0")/../.." && pwd); SO=${1:-1}; APP_ID=com.zoyume.app
 mkdir "$GOC/iphone"; cd "$GOC/iphone"
 npm init -y > /dev/null
-npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/ios@8 @capacitor/screen-orientation@8 @capacitor/app@8 @capacitor/browser@8
+npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/ios@8 @capacitor/screen-orientation@8 @capacitor/app@8 @capacitor/browser@8 @capacitor/push-notifications@8
 mkdir www; cp -r "$GOC/choi-thu/." www/; rm -rf www/sw.js www/app-icon/android
+# presentationOptions: đang mở app cũng hiện thông báo
 # contentInset: màn hình có tai thỏ, chữ không chui xuống dưới đồng hồ
 cat > capacitor.config.json <<J
-{ "appId": "$APP_ID", "appName": "Zoyume", "webDir": "www", "ios": { "contentInset": "always", "backgroundColor": "#ffffff" } }
+{ "appId": "$APP_ID", "appName": "Zoyume", "webDir": "www", "ios": { "contentInset": "always", "backgroundColor": "#ffffff" },
+  "plugins": { "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] } } }
 J
 npx cap add ios
 A=ios/App/App

@@ -6,6 +6,30 @@ import AuthenticationServices
 class ZoyumeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(AppleIdPlugin())
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-thuThongBao") { thuBat() }
+        #endif
+    }
+
+    #if DEBUG
+    /// Chỉ có trong bản thử trên máy ảo (ThuThongBao.swift): bấm hộ nút "Bật thông báo" của app, chờ tới khi app tải xong.
+    private func thuBat() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+            let js = "(function(){var f=[].slice.call(document.querySelectorAll('iframe')).find(function(x){try{return x.contentWindow.MXH}catch(e){}});if(!f)return 'cho';var d=f.contentDocument,b=d.createElement('button');b.setAttribute('data-pushon','');d.body.appendChild(b);b.click();b.remove();return 'bat'})()"
+            self?.webView?.evaluateJavaScript(js) { r, _ in if r as? String != "bat" { self?.thuBat() } }
+        }
+    }
+    #endif
+}
+
+/// Apple trả mã nhận thông báo của máy về đây, chuyển tiếp cho plugin PushNotifications (choi-thu/ykien/mxh.js: enableNativePush).
+extension AppDelegate {
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
     }
 }
 
