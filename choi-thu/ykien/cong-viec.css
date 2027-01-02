@@ -77,3 +77,5 @@ body:not(.hasad) #main:has(.cvx:not(.out)){padding-bottom:32px!important}
 .gv-i{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}.gv-i b,.gv-i small{display:block}.gv-i small{margin-top:2px;color:var(--mut);font-size:14px}.gv-i.ok b{font-weight:500;color:var(--mut)}
 @media (pointer:coarse){.cv-body .mx-bub{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
 .gv-f textarea{font-weight:400}
+.cv-off{width:calc(100% - 24px);margin:0 12px 8px;min-height:44px;padding:6px 12px;border:0;border-radius:12px;background:light-dark(#eceafc,#2a2746);color:light-dark(#3b3480,#cfc9ff);font:600 14px/1.35 inherit;font-family:inherit;text-align:left;cursor:pointer}.cv-off[hidden]{display:none}
+.gv-f>.cv-hr+p{margin-top:14px}.gv-f>p+p{margin:8px 0 14px}.gv-f .cv-sw{display:flex;flex-direction:row;align-items:center;gap:12px;min-height:44px;cursor:pointer}.cv-sw input{flex:none;width:24px;height:24px;margin:0}.cv-hr[hidden]{display:none}.cv-hr{display:grid;gap:14px}.cv-hr p,.gv-f>p{margin:0;color:var(--mut);font-size:14.5px;line-height:1.45}

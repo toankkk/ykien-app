@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
 <title>Duyệt bài</title>
+<link rel="manifest" href="trang.webmanifest"><link rel="icon" href="../choi-thu/app-icon/icon-192.png"><link rel="apple-touch-icon" href="../choi-thu/app-icon/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Duyệt bài">
 <!-- Trang riêng của chủ app, không có lối vào nào từ app Zoyume. Trang này không chứa bài nào:
      bài lấy từ /v1/social/review, máy chủ chỉ trả cho tài khoản ghi ở biến OWNER_LOGIN. Dùng chung đăng nhập với ../so-do/. -->
 <style>
@@ -19,6 +20,7 @@ form{max-width:360px}label{display:block;font-weight:700;margin:0 0 14px}input{d
 .c blockquote{margin:0 0 12px;padding:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}.c img{display:block;max-width:100%;max-height:420px;border-radius:12px;margin:0 0 12px}
 .c small{display:block;color:var(--mut);font-size:14.5px;margin:0 0 12px}.b{display:flex;flex-wrap:wrap;gap:10px}.b button{flex:1 1 130px}
 .c .u{font-size:18px;font-weight:700}.c audio{display:block;width:100%;margin:0 0 12px}button.o{background:none;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}ul{padding-left:20px}
+.n{background:var(--bg2);border-radius:18px;padding:16px;margin:0 0 8px}.n:empty{display:none}.n p{margin:0}.n p+.b,.n .b+p:not(:empty){margin-top:12px}.n button.q{background:var(--bg)}
 </style>
 </head>
 <body>
@@ -82,17 +84,51 @@ form{max-width:360px}label{display:block;font-weight:700;margin:0 0 14px}input{d
   }
   function show(d) {
     m.innerHTML = '<header><h1>Duyệt bài</h1><button class="q" id="lo">Đăng xuất</button></header>' +
-      '<p class="mut">Google Play và App Store đều muốn báo cáo được xử lý sớm. Bạn ghé trang này mỗi ngày nhé.</p>' +
+      '<p class="mut">Google Play và App Store đều muốn báo cáo được xử lý sớm. Khi có báo cáo mới, máy bạn đã bật thông báo sẽ báo cho bạn.</p><section class="n" id="nt" aria-label="Thông báo"></section>' +
       '<h2>' + (d.wait.length ? n(d.wait.length) + ' báo cáo chờ bạn quyết' : 'Không có báo cáo nào chờ bạn') + '</h2>' + (d.wait.length ? '' : '<p class="mut">Khi có người bấm Báo cáo trong app, nội dung đó sẽ hiện ở đây.</p>') + d.wait.map(function (x) { return card(x); }).join('') +
       (d.gone.length ? '<h2>Đã ẩn, đã khóa</h2>' + d.gone.map(function (x) { return card(x, true); }).join('') : '') +
       '<h2>Các nút làm gì</h2><ul class="mut"><li>Giữ lại: nội dung không vi phạm, mọi người vẫn thấy. Người đã báo cáo thì không thấy nữa.</li><li>Ẩn: không ai thấy nữa. Tin nhắn thì cả hai bên thấy dòng "Tin này đã bị ẩn vì vi phạm quy định".</li><li>Khóa tài khoản: người đó bị đăng xuất và không vào lại được, tới khi bạn mở khóa. Bài cũ khác của họ vẫn còn.</li></ul>' +
       '<p class="mut"><a href="../so-do/">Xem số đo hằng tuần</a></p>';
-    document.getElementById('lo').onclick = function () { localStorage.removeItem(TK); login(); };
+    document.getElementById('lo').onclick = async function () { this.disabled = true; await off().catch(function () {}); localStorage.removeItem(TK); login(); };
+    notif();
     m.querySelectorAll('.c').forEach(function (el, i) {
       var x = d.wait.concat(d.gone)[i];
       el.querySelectorAll('button').forEach(function (b) { b.onclick = function () { decide(el, x, b.dataset.op); }; });
     });
   }
+  /* ---- Thông báo trên máy này: chỉ tới trang này, không hiện trong app Zoyume. Lời báo chỉ có số lượng, không có nội dung. */
+  var canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function b64u(s) { var r = atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, function (c) { return c.charCodeAt(0); }); }
+  async function sub() { var g = canPush && await navigator.serviceWorker.getRegistration('./'); return g && g.scope === new URL('./', location.href).href ? g.pushManager.getSubscription() : null; }
+  async function on() {
+    if (await Notification.requestPermission() !== 'granted') return;
+    await navigator.serviceWorker.register('sw.js', { scope: './' });
+    var g = await navigator.serviceWorker.ready, s = await g.pushManager.getSubscription() || await g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u((await mine('GET', '/push/key')).publicKey) });
+    await mine('POST', '/review/push/on', s.toJSON());
+  }
+  async function off() {
+    var s = await sub(); if (!s) return;
+    await s.unsubscribe(); await mine('POST', '/review/push/off', { endpoint: s.endpoint });
+  }
+  async function notif(said) {
+    var el = document.getElementById('nt'), s = await sub().catch(function () { return null; }); if (!el) return;
+    if (!canPush) { el.innerHTML = '<p>' + (ios ? 'Muốn nhận thông báo trên iPhone: bấm nút Chia sẻ của Safari, chọn "Thêm vào MH chính", rồi mở trang này từ biểu tượng mới và đăng nhập lại.' : 'Trình duyệt này không nhận được thông báo. Bạn mở trang bằng Chrome, Edge hoặc Safari nhé.') + '</p>'; return; }
+    if (Notification.permission === 'denied') { el.innerHTML = '<p>Máy này đang chặn thông báo của trang. Bạn mở cài đặt trang web của trình duyệt, cho phép Thông báo rồi tải lại trang nhé.</p>'; return; }
+    if (s && !said) mine('POST', '/review/push/on', s.toJSON()).catch(function () {}); // máy chủ có thể đã bỏ máy này, ví dụ sau khi đổi mật khẩu
+    el.innerHTML = (s ? '<p>Máy này đang nhận thông báo khi có báo cáo mới. Từ 22 giờ tới 7 giờ sáng máy không kêu, báo cáo trong đêm được báo lúc 7 giờ sáng.</p><div class="b"><button class="q" data-n="test">Gửi thử</button><button class="q" data-n="off">Tắt</button></div>' : '<p>Bật thông báo để không bỏ sót báo cáo mới.</p><div class="b"><button data-n="on">Bật thông báo trên máy này</button></div>') + '<p role="status">' + esc(said || '') + '</p>';
+    el.querySelectorAll('button').forEach(function (b) {
+      b.onclick = async function () {
+        var k = b.dataset.n, t = el.querySelector('[role=status]'); el.querySelectorAll('button').forEach(function (y) { y.disabled = true; }); t.textContent = '';
+        try {
+          if (k === 'on') { await on(); notif(await sub() ? 'Đã bật. Bạn bấm Gửi thử để xem máy có báo không nhé.' : 'Bạn chưa cho phép thông báo nên máy chưa bật được.'); }
+          else if (k === 'off') { await off(); notif('Đã tắt trên máy này.'); }
+          else notif((await mine('POST', '/review/push/test')).sent ? 'Đã gửi. Nếu vài giây nữa chưa thấy, bạn kiểm tra cài đặt thông báo của máy nhé.' : 'Chưa gửi được. Bạn tắt rồi bật lại thông báo nhé.');
+        } catch (x) { if (!out(x)) notif('Chưa làm được: ' + x.message); }
+      };
+    });
+  }
+  if (canPush) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data === 'mo') load(); });
   async function decide(el, x, op) {
     if (op === 'lock' && !confirm('Khóa tài khoản ' + (x.by || 'này') + '? Người này sẽ bị đăng xuất và không vào lại được, tới khi bạn mở khóa.')) return;
     var bs = el.querySelectorAll('button'), er = el.querySelector('.er'); er.textContent = '';
