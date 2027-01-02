@@ -1090,7 +1090,7 @@
       var pb = $('#mxPush', b); if (pb) pb.onclick = function () { enablePush(pb); };
       var pt = $('#mxPushT', b); if (pt) pt.onclick = async function () {
         busy(pt, true);
-        try { var r = await A.post('/push/test', { lang: lang() }); toast(r.sent ? L('Đã gửi. Thông báo sẽ hiện trong vài giây.') : /^(off|key|mismatch)$/.test(r.why || '') ? L('Máy chủ chưa gửi được thông báo tới app Android (mã {c})', { c: r.why }) : L('Chưa gửi được tới máy nào. Bạn bấm Tắt rồi bật lại nhé.')); } catch (x) { err(x); }
+        try { var r = await A.post('/push/test', { lang: lang() }); toast(r.sent ? L('Đã gửi. Thông báo sẽ hiện trong vài giây.') : /^(off|key|mismatch)$/.test(r.why || '') ? L('Máy chủ chưa gửi được thông báo tới máy này (mã {c})', { c: r.why }) : L('Chưa gửi được tới máy nào. Bạn bấm Tắt rồi bật lại nhé.')); } catch (x) { err(x); }
         busy(pt, false);
       };
       var px = $('#mxPushX', b); if (px) px.onclick = async function () { busy(px, true); try { await disablePush(); openNotifs(true); } catch (x) { err(x); busy(px, false); } };
@@ -1129,6 +1129,8 @@
     $('[data-g]', o).focus();
   }
   function isNative() { try { var C = topWin().Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform()); } catch (e) { return false; } }
+  /* App iPhone: thông báo đi thẳng qua Apple (máy chủ: apns.ts). App Android: qua Firebase (fcm.ts). */
+  function isIos() { try { return topWin().Capacitor.getPlatform() === 'ios'; } catch (e) { return false; } }
   function nativePush() {
     try { var C = topWin().Capacitor; return isNative() && C.isPluginAvailable && C.isPluginAvailable('PushNotifications') ? C.Plugins.PushNotifications : null; } catch (e) { return null; }
   }
@@ -1146,7 +1148,7 @@
     if (!npHooked) {
       npHooked = true;
       await np.addListener('registration', function (t) {
-        A.post('/push/fcm', { token: t.value }).then(function () { localStorage.setItem('mxh-push', '1'); localStorage.setItem('mxh-fcm', t.value); paintHC(); if (npQuiet) return; toast(L('Đã bật thông báo')); hideNotes(); if ($('#mxPush')) openNotifs(true); }).catch(function (x) { if (!npQuiet) err(x); });
+        A.post(isIos() ? '/push/apns' : '/push/fcm', { token: t.value }).then(function () { localStorage.setItem('mxh-push', '1'); localStorage.setItem('mxh-fcm', t.value); paintHC(); if (npQuiet) return; toast(L('Đã bật thông báo')); hideNotes(); if ($('#mxPush')) openNotifs(true); }).catch(function (x) { if (!npQuiet) err(x); });
       });
       await np.addListener('registrationError', function (e) { if (!npQuiet) err(new Error(L('Máy chưa đăng ký được thông báo') + ' (' + ((e && e.error) || '') + ')')); });
       await np.addListener('pushNotificationActionPerformed', function (a) {
@@ -1173,7 +1175,7 @@
   /* Tắt trên máy này. Đăng xuất cũng gọi, để người đăng nhập sau trên cùng máy không nhận thông báo của mình. */
   async function disablePush() {
     var ep = '';
-    if (nativePush()) { var t = localStorage.getItem('mxh-fcm'); ep = t ? 'fcm:' + t : ''; }
+    if (nativePush()) { var t = localStorage.getItem('mxh-fcm'); ep = t ? (isIos() ? 'apns:' : 'fcm:') + t : ''; }
     else if (webPushOk()) { var reg = await navigator.serviceWorker.getRegistration(new URL('../', location.href).href), sub = reg && await reg.pushManager.getSubscription(); if (sub) { ep = sub.endpoint; await sub.unsubscribe(); } }
     localStorage.removeItem('mxh-push'); localStorage.removeItem('mxh-fcm');
     if (ep) await A.post('/push/unsubscribe', { endpoint: ep });
@@ -1967,7 +1969,7 @@
     'Link vào app cho bố mẹ, ông bà': 'Sign-in link for parents & grandparents', 'Máy này đang đăng nhập tài khoản {x}. Chuyển sang tài khoản trong link?': 'This phone is signed in as {x}. Switch to the account in the link?',
     'Chuyển tài khoản': 'Switch account', '☀️ Báo cả gia đình: tôi bình an': '☀️ Tell the family: I am well', '🎯 Đố vui tối nay': '🎯 Tonight’s quiz', '🎯 Đố vui (8 giờ tối)': '🎯 Quiz (8 pm)',
     '💬 Nhắn cả gia đình': '💬 Message the family', '📹 Gọi cả gia đình': '📹 Call the family', 'Bản app Android này chưa bật thông báo. Bản cập nhật sau sẽ có.': 'This Android app does not have notifications yet. A later update will add them.',
-    'Máy chủ chưa gửi được thông báo tới app Android (mã {c})': 'Our server cannot send notifications to the Android app yet (code {c})',
+    'Máy chủ chưa gửi được thông báo tới máy này (mã {c})': 'Our server cannot send notifications to this phone yet (code {c})',
     'Máy chưa đăng ký được thông báo': 'This phone could not register for notifications', '📰 Bảng tin của người thân': '📰 Your family feed',
     'Ở đây bạn thấy ảnh, lời cảm ơn, điều tốt mà người trong gia đình, họ hàng, bạn thân đăng. Mỗi bài chỉ người trong vòng bạn chọn mới thấy, không quảng cáo, không đếm like.': 'Here you see photos, thank-yous and good news from family, relatives and close friends. Each post is seen only by the circle chosen, with no ads and no like counts.',
     'Máy chủ đang thức dậy, đang hiện dữ liệu lần trước…': 'Server is waking up, showing your last data…'

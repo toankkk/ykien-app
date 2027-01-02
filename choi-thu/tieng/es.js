@@ -1519,7 +1519,7 @@ NGU.dich({
   '{n} min left': 'Quedan {n} min',
   'That time has passed. Please pick another': 'Esa hora ya ha pasado. Elige otra',
   'They are reminded before it is due and when it is due.': 'Recibirá un aviso antes de la hora límite y al llegar la hora.',
-  'Our server cannot send notifications to the Android app yet (code {c})': 'Nuestro servidor aún no puede enviar notificaciones a la app de Android (código {c})',
+  'Our server cannot send notifications to this phone yet (code {c})': 'Nuestro servidor aún no puede enviar notificaciones a este teléfono (código {c})',
   'Leave this family group': 'Salir de este grupo familiar',
   'Tap again to leave. You will no longer see the group’s journal or spending.': 'Toca otra vez para salir. Ya no verás el diario ni los gastos del grupo.',
   'Tap again to remove': 'Toca otra vez para quitar',
