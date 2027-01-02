@@ -27,12 +27,17 @@
     'Bạn chọn người nhận quyền trưởng nhóm trước nhé': 'Please choose the new group leader first', 'Đã thoát {n} nhóm': 'Groups left: {n}', 'Chưa thoát được nhóm {x}: {e}': 'Could not leave {x}: {e}',
     'Hai bên sẽ không còn trong danh bạ của nhau. Tin nhắn cũ vẫn giữ, nhóm chung vẫn ở lại.': 'You will no longer be in each other’s contacts. Old messages are kept, and you both stay in shared groups.', 'Ai cũng là người gia đình, họ hàng của bạn thì vẫn giữ kết nối.': 'Anyone who is also your family or relative stays connected.',
     'Đã xóa khỏi danh bạ: {n} người.': 'Removed from your contacts: {n}.', 'Giữ lại {x} vì cũng là người gia đình, họ hàng.': 'Kept {x}, who is also family or a relative.',
-    'Đang tải…': 'Loading…', 'Thử lại': 'Retry'
+    'Đang tải…': 'Loading…', 'Thử lại': 'Retry',
+    'Giờ làm việc': 'Working hours', 'Không kêu ngoài giờ làm': 'Stay silent outside working hours', 'Bắt đầu': 'Start', 'Kết thúc': 'End', 'Ngày làm việc': 'Working days', 'Lưu': 'Save',
+    'Ngoài giờ này, tin công việc vẫn tới nhưng máy không kêu. Việc gấp, cần xong trong 2 giờ, thì vẫn kêu.': 'Outside these hours, work messages still arrive but your phone stays silent. Urgent tasks due within 2 hours still ring.',
+    'Từ 22 giờ tới 7 giờ sáng, việc gấp cũng không kêu, trừ khi đó là giờ làm của bạn.': 'From 10 pm to 7 am even urgent tasks stay silent, unless those are your working hours.',
+    'Ca qua đêm, kết thúc vào sáng hôm sau.': 'Overnight shift, ending the next morning.', 'Bạn chọn ít nhất một ngày làm việc nhé': 'Choose at least one working day', 'Giờ bắt đầu và giờ kết thúc phải khác nhau': 'Start and end times must be different',
+    'Đã lưu giờ làm việc': 'Working hours saved', 'Đã tắt giờ làm việc': 'Working hours turned off', 'Đang ngoài giờ làm, tin công việc không kêu': 'Outside working hours, work messages are silent'
   };
   function L(s, p) { var r = Y.S.lang === 'vi' ? s : NGU.x(EN[s] || s); if (p) for (var k in p) r = r.split('{' + k + '}').join(p[k]); return r; }
   function svg(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
   var IC = { back: '<path d="M15 5l-7 7 7 7"/>', video: '<rect x="3" y="6" width="12" height="12" rx="3"/><path d="M15 10.5l6-3.5v10l-6-3.5z"/>', files: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-    people: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0M16 5.3a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.3"/>', group: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0M19 7v6M16 10h6"/>', find: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>' };
+    people: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0M16 5.3a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.3"/>', group: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0M19 7v6M16 10h6"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', find: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>' };
   var WIDE = matchMedia('(min-width:900px) and (min-height:501px)');
   var root = document.createElement('div'); root.className = 'cvx';
   var tab = 'chat', q = '', items = null, bad = '', links = null, found = null, cur = null, live = false, gen = 0, P = null, drafts = {}, pick = null; /* pick: đang tích chọn để thoát nhóm hoặc xóa bạn, {id: 1} */
@@ -87,8 +92,8 @@
   function draw() {
     if (!A.token()) { root.className = 'cvx out'; root.innerHTML = '<div class="cv-hi">' + (window.YKICON ? YKICON('work', 72) : '') + '<h2>' + L('Đăng nhập để nhắn tin công việc') + '</h2><p>' + L('Ở đây chỉ có chuyện công việc. Đồng nghiệp không thấy gia đình, bạn bè của bạn.') + '</p><button class="mx-btn" data-cv="login">' + L('Đăng nhập') + '</button></div>'; return; }
     root.className = 'cvx';
-    root.innerHTML = '<section class="cv-l"><div class="cv-top"><label class="cv-find">' + svg(IC.find) + '<input type="search" aria-label="' + esc(L('Tìm tên người, tên nhóm')) + '" placeholder="' + esc(L('Tìm tên người, tên nhóm')) + '" value="' + esc(q) + '"></label><button class="cv-ib" data-cv="new" aria-label="' + esc(L('Tạo nhóm công việc')) + '" title="' + esc(L('Tạo nhóm công việc')) + '">' + svg(IC.group) + '</button></div>' +
-      '<div class="cv-tabs" role="group"><button data-cv="tab" data-v="chat">' + L('Tin nhắn') + '</button><button data-cv="tab" data-v="people">' + L('Danh bạ') + '<span class="cv-n"></span><i></i></button><button data-cv="tab" data-v="group">' + L('Nhóm') + '<span class="cv-n"></span></button></div><div class="cv-list"></div><div class="cv-bar" hidden></div></section><section class="cv-c"></section>';
+    root.innerHTML = '<section class="cv-l"><div class="cv-top"><label class="cv-find">' + svg(IC.find) + '<input type="search" aria-label="' + esc(L('Tìm tên người, tên nhóm')) + '" placeholder="' + esc(L('Tìm tên người, tên nhóm')) + '" value="' + esc(q) + '"></label><button class="cv-ib" data-cv="hours" aria-label="' + esc(L('Giờ làm việc')) + '" title="' + esc(L('Giờ làm việc')) + '">' + svg(IC.clock) + '</button><button class="cv-ib" data-cv="new" aria-label="' + esc(L('Tạo nhóm công việc')) + '" title="' + esc(L('Tạo nhóm công việc')) + '">' + svg(IC.group) + '</button></div>' +
+      '<button class="cv-off" data-cv="hours" hidden></button><div class="cv-tabs" role="group"><button data-cv="tab" data-v="chat">' + L('Tin nhắn') + '</button><button data-cv="tab" data-v="people">' + L('Danh bạ') + '<span class="cv-n"></span><i></i></button><button data-cv="tab" data-v="group">' + L('Nhóm') + '<span class="cv-n"></span></button></div><div class="cv-list"></div><div class="cv-bar" hidden></div></section><section class="cv-c"></section>';
     $('input', root).oninput = function () { q = this.value.trim(); found = null; list(); };
     list(); blank();
   }
@@ -108,8 +113,33 @@
     var n = picked().length, all = pickable().filter(function (x) { return hit(x.name); }), full = all.length && all.every(function (x) { return pick[x.id]; });
     b.innerHTML = '<button class="mx-btn ghost" data-cv="pickall">' + L(full ? 'Bỏ chọn hết' : 'Chọn tất cả') + '</button><button class="mx-btn cv-del" data-cv="pickgo"' + (n ? '' : ' disabled') + '>' + L(tab === 'group' ? 'Thoát ({n})' : 'Xóa ({n})', { n: n }) + '</button>';
   }
+  /* Giờ làm việc mỗi người tự đặt (người dùng đồng ý 2/1/2027): máy chủ quyết định kêu hay không (work-hours.ts), ở đây chỉ để đặt và nhắc là đang ngoài giờ */
+  function offNow() {
+    var w = X.me && X.me.work; if (!w || !w.on) return false;
+    var d = new Date(), m = d.getHours() * 60 + d.getMinutes(), y = d.getDay(), has = function (x) { return w.days.indexOf(x) >= 0; };
+    return !(w.from < w.to ? has(y) && m >= w.from && m < w.to : (has(y) && m >= w.from) || (has((y + 6) % 7) && m < w.to));
+  }
+  function offLine() { var b = $('.cv-off', root); if (!b) return; b.hidden = !offNow(); b.textContent = b.hidden ? '' : '🌙 ' + L('Đang ngoài giờ làm, tin công việc không kêu'); }
+  setInterval(function () { if (live && document.visibilityState === 'visible') offLine(); }, 30000);
+  function hoursSheet() {
+    if (!X.me) return X.refreshMe().then(function () { if (X.me) hoursSheet(); });
+    var w = X.me.work || { on: true, from: 480, to: 1050, days: [1, 2, 3, 4, 5] }, p2 = function (n) { return String(n).padStart(2, '0'); }, hm = function (m) { return p2(Math.floor(m / 60)) + ':' + p2(m % 60); }, mm = function (s) { var a = s.split(':'); return a.length > 1 ? +a[0] * 60 + +a[1] : -1; };
+    var day = function (d, k) { return new Date(2027, 0, 3 + d).toLocaleDateString(NGU.l(Y.S.lang === 'vi' ? 'vi-VN' : 'en-GB'), { weekday: k }); }; /* 3/1/2027 là Chủ nhật */
+    var b = X.sheet('<form class="mx-form gv-f"><label class="cv-sw"><input type="checkbox" name="on"' + (w.on ? ' checked' : '') + '><span>' + L('Không kêu ngoài giờ làm') + '</span></label><div class="cv-hr"><div class="gv-t"><label>' + L('Bắt đầu') + '<input type="time" name="from" required value="' + hm(w.from) + '"></label><label>' + L('Kết thúc') + '<input type="time" name="to" required value="' + hm(w.to) + '"></label></div><p class="cv-dem" hidden>' + L('Ca qua đêm, kết thúc vào sáng hôm sau.') + '</p><fieldset><legend>' + L('Ngày làm việc') + '</legend><div class="gv-d">' +
+      [1, 2, 3, 4, 5, 6, 0].map(function (d) { return '<button type="button" data-d="' + d + '" aria-label="' + esc(day(d, 'long')) + '" aria-pressed="' + (w.days.indexOf(d) >= 0) + '">' + esc(day(d, 'short')) + '</button>'; }).join('') + '</div></fieldset></div><p>' + L('Ngoài giờ này, tin công việc vẫn tới nhưng máy không kêu. Việc gấp, cần xong trong 2 giờ, thì vẫn kêu.') + '</p><p>' + L('Từ 22 giờ tới 7 giờ sáng, việc gấp cũng không kêu, trừ khi đó là giờ làm của bạn.') + '</p><button class="mx-btn gv-ok">' + L('Lưu') + '</button></form>', { title: L('Giờ làm việc'), id: 'cvgio' }), f = $('form', b);
+    function paint() { $('.cv-hr', f).hidden = !f.on.checked; $('.cv-dem', f).hidden = !f.from.value || !f.to.value || mm(f.to.value) >= mm(f.from.value); }
+    paint(); f.oninput = f.onchange = paint;
+    f.addEventListener('click', function (e) { var x = e.target.closest('[data-d]'); if (x) x.setAttribute('aria-pressed', x.getAttribute('aria-pressed') !== 'true'); });
+    f.onsubmit = async function (e) {
+      e.preventDefault(); var on = f.on.checked, o = { on: on, from: mm(f.from.value), to: mm(f.to.value), tz: -new Date().getTimezoneOffset(), days: Array.prototype.map.call(f.querySelectorAll('[aria-pressed=true]'), function (x) { return +x.dataset.d; }) };
+      if (on && !o.days.length) return toast(L('Bạn chọn ít nhất một ngày làm việc nhé')); if (on && o.from === o.to) return toast(L('Giờ bắt đầu và giờ kết thúc phải khác nhau'));
+      if (!on) { o.from = w.from; o.to = w.to; }
+      var bt = $('.gv-ok', f); X.busy(bt, true);
+      try { var r = await A.post('/me/work', o); if (X.me) X.me.work = r.work; X.close(); toast(L(on ? 'Đã lưu giờ làm việc' : 'Đã tắt giờ làm việc')); offLine(); } catch (x) { X.err(x); X.busy(bt, false); }
+    };
+  }
   function list() {
-    var el = $('.cv-list', root); if (!el) return; var inc = incoming(), h = '';
+    var el = $('.cv-list', root); if (!el) return; offLine(); var inc = incoming(), h = '';
     root.querySelectorAll('.cv-tabs button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === tab); }); $('.cv-tabs i', root).textContent = X.badge(inc.length);
     /* Số người đã kết nối và số nhóm ngay trên tên tab (người dùng muốn 2/1/2027) */
     var gs = (items || []).filter(function (x) { return x.k === 'gr'; }), all = mates(), nOk = all.filter(function (m) { return m.status === 'accepted'; }).length;
@@ -256,6 +286,7 @@
     var t = e.target.closest('[data-cv]'); if (!t) return; var a = t.dataset.cv, v = t.dataset.v;
     if (a === 'login') return X.needLogin();
     if (a === 'tab') { tab = v; pick = null; if (v === 'people') load(true); return list(); }
+    if (a === 'hours') return hoursSheet();
     if (a === 'again') { bad = ''; list(); return load(true); }
     if (a === 'th' || a === 'gr') return cur && cur.k === a && cur.id === v && P ? null : open(a, v, '', true); /* mở từ tab nào thì quay lại vẫn ở tab đó */
     if (a === 'pickon' || a === 'pickoff') { pick = a === 'pickon' ? {} : null; return list(); }

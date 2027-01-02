@@ -8,7 +8,7 @@
     'Biến thành việc': 'Turn into a task', 'Xem việc': 'View task', 'Giao việc': 'Assign task', 'Sửa việc': 'Edit task', 'Việc của nhóm': 'Group tasks', 'Thêm việc': 'Add task',
     'Việc cần làm': 'What needs doing', 'Ví dụ: Gửi báo giá cho khách': 'e.g. Send the quote to the client', 'Ai làm?': 'Who will do it?', 'Hạn': 'Due date', 'Không hạn': 'No due date', 'Hôm nay': 'Today', 'Ngày mai': 'Tomorrow', '1 tuần nữa': 'In 1 week', 'Cần gấp, tính từ bây giờ': 'Urgent, starting now', '{n} phút': '{n} min', '1 giờ': '1 hour', '2 giờ': '2 hours', 'Hoặc chọn ngày giờ': 'Or pick a date and time', 'Ngày': 'Date', 'Giờ': 'Time', 'Còn {n} phút': '{n} min left', 'Giờ này đã qua, bạn chọn giờ khác nhé': 'That time has passed. Please pick another',
     'Người làm được nhắc trước khi tới hạn và khi tới hạn.': 'They are reminded before it is due and when it is due.', 'Bạn ghi việc cần làm nhé': 'Please write what needs doing', 'Bạn chọn người làm việc này nhé': 'Please choose who will do this',
-    'Đã giao việc': 'Task assigned', 'Đã lưu': 'Saved', 'Lưu': 'Save', 'Xong': 'Done', 'Việc mới': 'New task', 'Đã xong': 'Done', 'Việc này đã bỏ': 'This task was removed', 'Quá hạn {d}': 'Overdue {d}', 'Hạn {d}': 'Due {d}',
+    'Đã giao việc': 'Task assigned', 'Đã giao việc. {x} đang trong giờ nghỉ đêm nên máy không kêu, bạn gọi cho họ nhé.': 'Task assigned. It is night for {x}, so their phone stays silent. Please call them.', 'Đã lưu': 'Saved', 'Lưu': 'Save', 'Xong': 'Done', 'Việc mới': 'New task', 'Đã xong': 'Done', 'Việc này đã bỏ': 'This task was removed', 'Quá hạn {d}': 'Overdue {d}', 'Hạn {d}': 'Due {d}',
     'Của bạn': 'Yours', 'Tất cả': 'All', 'Chưa xong ({n})': 'To do ({n})', 'Đã xong ({n})': 'Done ({n})', 'Chưa có việc nào. Bấm vào một tin nhắn trong chat, chọn “Biến thành việc”.': 'No tasks yet. Tap a message in the chat and choose “Turn into a task”.', 'Không có việc nào của bạn.': 'Nothing for you here.',
     '{n} việc chưa xong': '{n} to do', '{n} của bạn': '{n} yours', 'Mọi việc đã xong': 'All done', '{x} giao': 'From {x}', '{x} làm xong': 'Done by {x}', 'Làm tiếp': 'Reopen', 'Sửa': 'Edit', 'Bỏ việc': 'Remove', 'Bỏ việc này?': 'Remove this task?', 'Chọn người để nhắc': 'Choose someone to mention', 'Đang tải…': 'Loading…'
   };
@@ -103,7 +103,9 @@
       var at = f.due.value && f.at.value ? new Date(f.due.value + 'T' + f.at.value) : null, o = { text: v, who: who, due: f.due.value || null, tz: -new Date().getTimezoneOffset() };
       if (mins) o.mins = mins; else if (at && old && dstr(old) + hm(old) === dstr(at) + hm(at)) o.dueAt = t.dueAt; /* không đổi hạn thì gửi đúng giờ cũ, kể cả giây */
       else if (at) { if (at <= Date.now()) return toast(L('Giờ này đã qua, bạn chọn giờ khác nhé')); o.dueAt = at.toISOString(); } if (m) o.messageId = m.id; X.busy(bt, true);
-      try { await A.post(t ? '/tasks/' + t.id : '/groups/' + gid + '/tasks', o); toast(L(t ? 'Đã lưu' : 'Đã giao việc')); X.close(); await X.reloadChat(); if (from) list(); } catch (x) { X.err(x); X.busy(bt, false); }
+      try {
+        var r = await A.post(t ? '/tasks/' + t.id : '/groups/' + gid + '/tasks', o), zz = ps.filter(function (p) { return (r.quiet || []).indexOf(p.id) >= 0; }).map(function (p) { return p.name; }).join(', ');
+        toast(zz ? L('Đã giao việc. {x} đang trong giờ nghỉ đêm nên máy không kêu, bạn gọi cho họ nhé.', { x: zz }) : L(t ? 'Đã lưu' : 'Đã giao việc')); X.close(); await X.reloadChat(); if (from) list(); } catch (x) { X.err(x); X.busy(bt, false); }
     };
   }
   function item(t) {
