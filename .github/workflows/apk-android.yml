@@ -55,6 +55,7 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
+          export GOOGLE_SERVICES_JSON="$(cat ../cong-cu/gia.json)"
           if [ -z "$GOOGLE_SERVICES_JSON" ]; then echo "Chưa có secret GOOGLE_SERVICES_JSON: bỏ qua thông báo đẩy"; exit 0; fi
           node ../cong-cu/soat-firebase.mjs android/app/google-services.json
           npm install @capacitor/push-notifications@8
