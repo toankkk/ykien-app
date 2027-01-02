@@ -76,7 +76,7 @@
   var soonT = 0; function soon(fresh) { clearTimeout(soonT); soonT = setTimeout(function () { if (live) load(fresh); else if (fresh) links = null; }, 400); }
   window.addEventListener('mxlive', function (e) { var d = e.detail || {}; if (d.type === 'message' || d.type === 'group') soon(); else if (d.type === 'notif' && /^(invite|accepted|group|nhom)$/.test(d.kind)) soon(true); });
   window.addEventListener('mxh-online', function () { soon(true); });
-  window.addEventListener('mxh-wrote', function (e) { if (/^\/(links|block|unblock)/.test(e.detail)) soon(true); else if (/^\/(groups|messages|funds)/.test(e.detail)) soon(); });
+  window.addEventListener('mxh-wrote', function (e) { if (/^\/(links|block|unblock)/.test(e.detail)) soon(true); else if (/^\/(groups|messages|funds|tasks)/.test(e.detail)) soon(); });
   document.addEventListener('visibilitychange', function () { if (live && document.visibilityState === 'visible' && !X.live()) load(); });
   A.on(function () { pick = null; items = links = found = cur = null; drafts = {}; q = ''; X.paneOff(); if (live) enter(); });
 
@@ -152,11 +152,12 @@
     if (!cur || !A.token()) return; keepDraft();
     var c = cur, box = $('.cv-c', root), g = c.k === 'gr', key = c.k + c.id, it = (items || []).filter(function (x) { return x.k === c.k && x.id === c.id; })[0];
     function ib(a, n) { return '<button class="cv-ib" data-cv="' + a + '" aria-label="' + esc(L(n)) + '" title="' + esc(L(n)) + '">' + svg(IC[a]) + '</button>'; }
-    box.innerHTML = '<div class="cv-h">' + ib('back', 'Quay lại') + '<button class="cv-who" data-cv="' + (g ? 'people' : 'who') + '" data-v="' + esc(c.id) + '"></button>' + ib('video', 'Gọi video') + (g ? ib('files', 'Ảnh và tệp') + ib('people', 'Thành viên') : '') + '</div><div class="cv-body"></div>';
+    box.innerHTML = '<div class="cv-h">' + ib('back', 'Quay lại') + '<button class="cv-who" data-cv="' + (g ? 'people' : 'who') + '" data-v="' + esc(c.id) + '"></button>' + ib('video', 'Gọi video') + (g ? ib('files', 'Ảnh và tệp') + ib('people', 'Thành viên') : '') + '</div><div class="cv-viec"></div><div class="cv-body"></div>';
     root.classList.add('mo');
     var p = P = { key: key, body: $('.cv-body', box), focus: WIDE.matches, loaded: function (r) {
       p.info = r; var u = r.user;
       var h = (g ? gav(42) : X.av(u, 42)) + '<span><b translate="no">' + esc(r.title) + '</b><small>' + (g ? L('{n} người', { n: (r.members || []).length }) : L('Đồng nghiệp')) + '</small></span>', w = $('.cv-who', box); if (w.innerHTML !== h) w.innerHTML = h;
+      var vs = $('.cv-viec', box), vh = window.GIAOVIEC ? GIAOVIEC.strip(r) : ''; if (vs.innerHTML !== vh) vs.innerHTML = vh;
       var x = (items || []).filter(function (x) { return x.k === c.k && x.id === c.id; })[0]; if (x && x.n) { x.n = 0; list(); }
     } };
     if (it) $('.cv-who', box).innerHTML = (g ? gav(42) : X.av(it.user, 42)) + '<span><b translate="no">' + esc(it.name) + '</b></span>';

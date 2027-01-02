@@ -1037,7 +1037,7 @@
   }
 
   /* ------------------------------------------------------------ thông báo */
-  var NIC = { refer: '🌱', hat: '🌱', reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧', nhom: '👥', capsule: '💌', peace: '☀️', give: '🎁', think: '💭', nghe: '💼', bill: '🧾', jr: '💌', wm: '✨', fask: '🏡', fin: '🏡', cay: '🌳', ho: '🌳' };
+  var NIC = { refer: '🌱', hat: '🌱', reaction: '💌', comment: '💬', invite: '👋', accepted: '🤝', thanks: '🙏', message: '✉️', reset: '🔑', group: '👨‍👩‍👧', nhom: '👥', viec: '📋', capsule: '💌', peace: '☀️', give: '🎁', think: '💭', nghe: '💼', bill: '🧾', jr: '💌', wm: '✨', fask: '🏡', fin: '🏡', cay: '🌳', ho: '🌳' };
   var NEN = { reaction: '{x} gửi cảm xúc cho bài của bạn', comment: '{x} bình luận bài của bạn', invite: '{x} muốn kết nối với bạn', accepted: '{x} đã kết nối với bạn', thanks: '{x} vừa gửi lời cảm ơn tới bạn', group: '{x} thêm bạn vào một nhóm chat', bill: 'Gia đình mình có hóa đơn sắp đến hạn', nghe: '{x} nhờ bạn xác nhận nghề nghiệp mới' };
   function nText(n) {
     if (lang() === 'vi') return n.text;
@@ -1058,7 +1058,7 @@
         : pushOk ? '<p class="mx-mut mx-small">' + L('🔔 Máy này đang bật thông báo.') + ' <button class="mx-lnk" id="mxPushT">' + L('Gửi thử') + '</button> · <button class="mx-lnk" id="mxPushX">' + L('Tắt') + '</button></p>'
         : '<p class="mx-mut mx-small">' + (isNative() ? L('Bản app Android này chưa bật thông báo. Bản cập nhật sau sẽ có.') : L('Trên iPhone: thêm app vào Màn hình chính (Safari > Chia sẻ > Thêm vào MH chính) rồi mở từ đó để bật thông báo.')) + '</p>') +
         (list.length ? list.map(function (n) {
-          var go = n.type === 'ho' ? 'data-hogo="' + esc(n.postId || '') + '"' + (/^💌/.test(n.text || '') ? ' data-v="wish"' : '') : n.type === 'think' ? 'data-sn="people"' : n.type === 'nghe' ? 'data-sn="ksme"' : n.type === 'give' || n.type === 'hat' ? (n.postId ? 'data-cho="' + n.postId + '"' : '') : n.type === 'nhom' ? 'data-mxnhom="' + esc(n.postId || '') + '"' : n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'jr' ? 'data-jrgo="f"' : n.type === 'wm' ? 'data-go="uocmo" data-arg="' + esc(A.user().id) + '"' : n.type === 'fask' ? 'data-go="uocmo"' : n.type === 'fin' ? 'data-umin' : n.type === 'cay' ? 'data-go="cay"' : n.type === 'mytree' ? 'data-go="caytoi"' : n.type === 'bill' ? 'data-go="tiennha"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
+          var go = n.type === 'ho' ? 'data-hogo="' + esc(n.postId || '') + '"' + (/^💌/.test(n.text || '') ? ' data-v="wish"' : '') : n.type === 'think' ? 'data-sn="people"' : n.type === 'nghe' ? 'data-sn="ksme"' : n.type === 'give' || n.type === 'hat' ? (n.postId ? 'data-cho="' + n.postId + '"' : '') : n.type === 'nhom' ? 'data-mxnhom="' + esc(n.postId || '') + '"' : n.type === 'viec' ? 'data-mxviec="' + esc(n.postId || '') + '"' : n.postId ? 'data-mxc="' + n.postId + '"' : n.type === 'invite' ? 'data-mx="people"' : n.type === 'group' ? 'data-mx="msgs"' : n.type === 'jr' ? 'data-jrgo="f"' : n.type === 'wm' ? 'data-go="uocmo" data-arg="' + esc(A.user().id) + '"' : n.type === 'fask' ? 'data-go="uocmo"' : n.type === 'fin' ? 'data-umin' : n.type === 'cay' ? 'data-go="cay"' : n.type === 'mytree' ? 'data-go="caytoi"' : n.type === 'bill' ? 'data-go="tiennha"' : n.type === 'capsule' ? 'data-ht="in"' : n.type === 'reset' ? '' : n.actor ? 'data-mxu="' + n.actor.id + '"' : '';
           return '<button class="mx-nt' + (n.read ? '' : ' new') + '" ' + go + '>' + (n.actor ? av(n.actor, 38) : '') + '<span><span class="mx-ni">' + (NIC[n.type] || '🔔') + '</span> ' + esc(n.type === 'ho' ? nText(n).replace(/^\S+ /, '') : nText(n)) + '<small>' + ago(n.createdAt) + '</small></span></button>';
         }).join('') : '<p class="mx-mut">' + L('Chưa có thông báo nào.') + '</p>');
       var pb = $('#mxPush', b); if (pb) pb.onclick = function () { enablePush(pb); };
@@ -1176,6 +1176,7 @@
     var p = String(go || '').split(':'), id = /^[0-9a-f-]{36}$/i.test(p[1] || '') ? p[1] : '';
     if (id && p[0] === 'cho') return open('cho', id);
     if (id && p[0] === 'nhom') return openGroup(id);
+    if (id && p[0] === 'viec' && window.GIAOVIEC) return window.GIAOVIEC.open(id);
     if (id && p[0] === 'nguoi') return ensureLinks().catch(function () { }).then(function () { openThread(id); });
     if (p[0] === 'congviec') { close(); return Y.go('congviec'); }
     if (id && p[0] === 'bai') return openComments(id);
@@ -1256,7 +1257,7 @@
     'Chúc mừng năm mới': 'Happy New Year', 'Chúc mừng': 'Congratulations', 'Nhớ nhà quá': 'Missing home', 'Về ăn cơm nhé': 'Come home for dinner',
     'Cảm ơn cả gia đình': 'Thanks, everyone', 'Thương cả gia đình': 'Love you all', 'Sinh nhật vui vẻ': 'Happy birthday', 'Ngủ ngon nhé': 'Good night',
     'Chào buổi sáng': 'Good morning', 'Cố lên': 'You got this', 'Đang về đây': 'On my way home', 'Hài quá': 'So funny',
-    'Trả lời': 'Reply', 'Ghim': 'Pin', 'Bỏ ghim': 'Unpin', 'Đang trả lời {x}': 'Replying to {x}', 'Sticker': 'Stickers', 'Ghi âm': 'Record voice',
+    'Trả lời': 'Reply', 'Chép chữ': 'Copy text', 'Đã chép': 'Copied', 'Ghim': 'Pin', 'Bỏ ghim': 'Unpin', 'Đang trả lời {x}': 'Replying to {x}', 'Sticker': 'Stickers', 'Ghi âm': 'Record voice',
     'Đang ghi âm…': 'Recording…', 'Hủy': 'Cancel', 'Gửi tin thoại': 'Send voice message', 'Máy chưa cho ghi âm. Bạn cho phép micro nhé.': 'Microphone is blocked. Please allow it.',
     '🎯 Câu đố': '🎯 Quiz', '🖼️ Album': '🖼️ Album', '📹 Gọi video': '📹 Video call', 'Câu đố cho cả nhóm': 'Quiz for the group', 'Gửi câu này': 'Send this one', 'Đổi câu khác': 'Another one',
     'Đang tải câu hỏi…': 'Loading questions…', '{x} người đã trả lời': '{x} answered', 'Trả lời để xem ai nhanh nhất ⚡': 'Answer to see who is fastest ⚡', 'Nhanh nhất': 'Fastest',
@@ -1275,7 +1276,7 @@
   var chat = null; /* trạng thái khung chat đang mở */
   function myId() { var u = A.user(); return u && u.id; }
   function stkHtml(k) { var s = STK[k] || ['💬', k]; return '<div class="mx-stk"><span>' + s[0] + '</span>' + esc(L(s[1])) + '</div>'; }
-  function shortOf(m) { return m.kind === 'sticker' ? (STK[m.text] ? STK[m.text][0] + ' ' + L(STK[m.text][1]) : '') : m.kind === 'voice' ? '🎤 ' + L('Tin nhắn thoại') : m.kind === 'quiz' ? '🎯 ' + (m.text || '') : m.kind === 'call' ? '📹 ' + L('Cuộc gọi video') : m.kind === 'file' ? (m.text || '📎') : (m.text || (m.image ? '📷 ' + L('Ảnh') : '')); }
+  function shortOf(m) { return m.kind === 'sticker' ? (STK[m.text] ? STK[m.text][0] + ' ' + L(STK[m.text][1]) : '') : m.kind === 'voice' ? '🎤 ' + L('Tin nhắn thoại') : m.kind === 'quiz' ? '🎯 ' + (m.text || '') : m.kind === 'call' ? '📹 ' + L('Cuộc gọi video') : m.kind === 'file' ? (m.text || '📎') : m.kind === 'task' && window.GIAOVIEC ? (/^✅/.test(m.text) ? '✅ ' + GIAOVIEC.L('Đã xong') : '📋 ' + GIAOVIEC.L('Việc mới')) + ': ' + String(m.text || '').replace(/^\S+ [^:]*: /, '') : (m.text || (m.image ? '📷 ' + L('Ảnh') : '')); }
   function quizHtml(m) {
     var q = m.quiz || {}, rev = q.r != null, h = '<div class="mx-quiz"><b>' + L('🎯 Câu đố') + (q.cat ? ' · <span>' + esc(q.cat) + '</span>' : '') + '</b><p>' + esc(String(q.q || '').replace(/\s*;\s*/g, '\n')) + '</p>';
     (q.a || []).forEach(function (a, i) {
@@ -1307,12 +1308,14 @@
       else if (k === 'meal' && m.meal && window.ANGI) body += window.ANGI.card(m);
       else if (k === 'fund' && m.fund && window.QUY) body += window.QUY.card(m);
       else if (k === 'file' && m.file) body += fileHtml(m.file);
+      else if (k === 'task' && window.GIAOVIEC) body += window.GIAOVIEC.card(m);
       else if (k === 'call') body += '<div class="mx-call">📹 <b>' + L('Cuộc gọi video') + '</b>' + (m.call && m.call.live ? '<button class="mx-btn sm" data-mxjoin="' + esc(m.call.room) + '">' + L('Tham gia') + '</button>' : '<small>' + L('Đã kết thúc') + '</small>') + '</div>';
       else {
         if (m.image) body += '<a href="' + esc(src(m.image)) + '" target="_blank" rel="noopener"><img src="' + esc(src(m.image)) + '" alt="" loading="lazy"></a>';
         if (m.audio) body += '<audio controls preload="none" src="' + esc(src(m.audio)) + '"></audio>';
-        if (m.text) body += linkify(m.text);
+        if (m.text) body += m.at && window.GIAOVIEC ? window.GIAOVIEC.mark(linkify(m.text), m.at, myId()) : linkify(m.text);
       }
+      if (m.task && k !== 'task' && window.GIAOVIEC) body += window.GIAOVIEC.chip(m.task);
       var rx = (m.reactions || []).length ? '<div class="mx-brx">' + m.reactions.map(function (r) { return '<span' + (r.mine ? ' class="mine"' : '') + ' title="' + esc((r.who || []).join(', ')) + '">' + r.e + (r.n > 1 ? r.n : '') + '</span>'; }).join('') + '</div>' : '';
       return top + '<div class="mx-bub k-' + k + (m.mine ? ' me' : '') + (inPane && first ? ' dau' : '') + '" data-mid="' + esc(m.id) + '" id="mxm-' + esc(m.id) + '">' + (inPane && first && !m.mine && m.from ? '<span class="cv-av" data-mxu="' + esc(m.from.id) + '">' + av(m.from, 34) + '</span>' : '') + (group && !m.mine && m.from && (!inPane || first) ? '<span class="who">' + esc(m.from.name) + '</span>' : '') +
         body + '<small>' + (inPane ? hourOf(m.createdAt) : ago(m.createdAt)) + '</small>' + rx + '</div>';
@@ -1339,13 +1342,16 @@
   }
   function msgMenu(m, el) {
     var pinned = (chat.pins || []).some(function (p) { return p.id === m.id; });
+    var job = chat.pane && chat.gid && window.GIAOVIEC && /^(text|file|voice)$/.test(m.kind || 'text'); /* nhóm công việc: biến tin nhắn thành việc */
     var d = popMenu('<div class="mx-emo">' + MEMO.map(function (e) { return '<button data-e="' + e + '">' + e + '</button>'; }).join('') + '</div>' +
-      '<button class="mx-mi" data-act="reply">↩ ' + L('Trả lời') + '</button>' + (chat.gid ? '<button class="mx-mi" data-act="pin">📌 ' + L(pinned ? 'Bỏ ghim' : 'Ghim') + '</button>' : ''), el);
+      (job ? '<button class="mx-mi" data-act="task">📋 ' + GIAOVIEC.L(m.task ? 'Xem việc' : 'Biến thành việc') + '</button>' : '') + '<button class="mx-mi" data-act="reply">↩ ' + L('Trả lời') + '</button>' + (chat.pane && m.text && !m.kind.match(/sticker|task/) ? '<button class="mx-mi" data-act="copy">📄 ' + L('Chép chữ') + '</button>' : '') + (chat.gid ? '<button class="mx-mi" data-act="pin">📌 ' + L(pinned ? 'Bỏ ghim' : 'Ghim') + '</button>' : ''), el);
     d.onclick = async function (e) {
       var b = e.target.closest('button'); if (!b) return; d.remove();
       try {
         if (b.dataset.e) { await A.post('/msg/' + m.id + '/react', { emoji: b.dataset.e }); chat.reload(); }
         else if (b.dataset.act === 'reply') setReply(m);
+        else if (b.dataset.act === 'task') { if (m.task) window.GIAOVIEC.list(); else window.GIAOVIEC.form(m); }
+        else if (b.dataset.act === 'copy') { await navigator.clipboard.writeText(m.text); toast(L('Đã chép')); }
         else if (b.dataset.act === 'pin') { await A.post('/groups/' + chat.gid + '/pin', { messageId: m.id, on: !pinned }); chat.reload(); }
       } catch (x) { err(x); }
     };
@@ -1361,6 +1367,7 @@
   }
   async function sendBody(body) {
     if (chat.reply) body.replyTo = chat.reply.id;
+    if (chat.pane && chat.gid && body.text && window.GIAOVIEC) body.at = window.GIAOVIEC.tagged(body.text, chat.info);
     await chat.sender(body); setReply(null); chat.reload(true);
   }
   /* ghi âm: bấm 🎤 bắt đầu, ➤ gửi, ✕ hủy, tối đa 60 giây */
@@ -1433,7 +1440,7 @@
       if (chat !== st) return;
       try {
         var r = await loader();
-        var key = JSON.stringify([r.messages, r.pins, r.reminders]);
+        var key = JSON.stringify([r.messages, r.pins, r.reminders, r.tasks]);
         if (chat !== st) return; /* đã sang cuộc trò chuyện khác trong lúc chờ: chưa vẽ thì chưa ghi nhớ, lần sau còn vẽ lại */
         if (key === last && !force) return; last = key;
         st.pins = r.pins || []; st.msgs = {}; st.info = r;
@@ -1449,6 +1456,14 @@
             '<input name="t" maxlength="2000" placeholder="' + esc(L('Nhắn tin…')) + '" autocomplete="off"><button class="mx-btn sm mx-sendb">' + L('Gửi') + '</button></form></div>';
           var f = $('#mxSend', b);
           if (opt.prefill) f.t.value = opt.prefill;
+          if (work && opt.gid && window.GIAOVIEC) window.GIAOVIEC.tag(f, function () { return st.info; });
+          if (work) { /* nhấn giữ hoặc bấm chuột phải vào tin cũng ra bảng chọn như khi bấm */
+            var hold = 0, th = $('#mxTh', b), off = function () { clearTimeout(hold); }, pop = function (t) { var x = t.closest('.mx-bub'), m = x && st.msgs[x.dataset.mid]; if (m && !t.closest('a,audio,button,[data-mxu]')) { msgMenu(m, x); return true; } };
+            th.addEventListener('contextmenu', function (e) { off(); if ($('body>.mx-menu') || pop(e.target)) e.preventDefault(); });
+            th.addEventListener('touchstart', function (e) { off(); var t = e.target; hold = setTimeout(function () { if (pop(t)) th.held = Date.now(); }, 480); }, { passive: true });
+            th.addEventListener('touchmove', off, { passive: true }); th.addEventListener('touchcancel', off);
+            th.addEventListener('touchend', function (e) { off(); if (th.held) { th.held = 0; e.preventDefault(); } }); /* thả tay không tính là bấm, để bảng vừa mở không bị đóng */
+          }
           f.onsubmit = async function (e) {
             e.preventDefault();
             if (rec) return stopRec(true);
@@ -1527,7 +1542,7 @@
     }, 6000);
     return b;
   }
-  document.addEventListener('click', function (e) { var x = e.target.closest('[data-mxnhom]'); if (x) goPush('nhom:' + x.dataset.mxnhom); });
+  document.addEventListener('click', function (e) { var x = e.target.closest('[data-mxnhom]'); if (x) goPush('nhom:' + x.dataset.mxnhom); x = e.target.closest('[data-mxviec]'); if (x) goPush('viec:' + x.dataset.mxviec); });
   document.addEventListener('click', function (e) { var x = e.target.closest('[data-mxmsg]'); if (x && !x.onclick) openThread(x.dataset.mxmsg); });
   async function startCallFrom(sender, targets) {
     if (call) return toast(L('Bạn đang trong một cuộc gọi'));
@@ -1960,7 +1975,7 @@
   }
   /* Khung Zoyume thu nhỏ hoặc cất đi khi vào game: tắt cuộc gọi, đóng cửa sổ đang mở */
   function rest() { endCall(); if (pane) pane.off(); close(); }
-  window.MXH = { geo: geo, rest: rest, pushNote: pushNote, backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, openThread: openThread, paneOff: function () { if (pane) pane.off(); }, badge: num9, err: err, fileHtml: fileHtml, shareInvite: shareInvite, isMate: isMate, openProfile: openProfile, paneId: function () { return pane ? pane.id : ''; }, freshLinks: async function () { links = null; return ensureLinks(); }, refreshMe: refreshMe, shortOf: shortOf, live: liveOn,
+  window.MXH = { chatInfo: function () { return chat && chat.pane && chat.gid ? { gid: chat.gid, info: chat.info } : null; }, geo: geo, rest: rest, pushNote: pushNote, backTo: backTo, back: back, sheetId: sheetId, av: av, ago: ago, src: src, famN: famN, open: open, counts: counts, L: L, sheet: sheet, close: close, needLogin: needLogin, busy: busy, openGroup: openGroup, openThread: openThread, paneOff: function () { if (pane) pane.off(); }, badge: num9, err: err, fileHtml: fileHtml, shareInvite: shareInvite, isMate: isMate, openProfile: openProfile, paneId: function () { return pane ? pane.id : ''; }, freshLinks: async function () { links = null; return ensureLinks(); }, refreshMe: refreshMe, shortOf: shortOf, live: liveOn,
     addPeople: addPeople, accepted: accepted, ensureLinks: ensureLinks, memberChecks: memberChecks, publicUrl: publicUrl, outUrl: outUrl, topWin: topWin,
     reloadChat: function () { return chat && (chat.pane || sheetId() === chat.id) ? chat.reload(true) : null; }, chatMsgs: function () { return chat ? Object.keys(chat.msgs).map(function (k) { return chat.msgs[k]; }) : []; }, refresh: function () { refreshMe(); rerenderFeed(true); } };
 
