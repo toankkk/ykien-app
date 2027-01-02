@@ -56,10 +56,10 @@
     if (keep) $('ps-body').scrollTop = old;
   }
   function rules() {
-    var L = [['Liên tiếp', 'Ai đúng nhiều câu liền nhau nhất. Sai một câu là bị loại và giữ một nửa số điểm. Có 50/50 và Cứu mạng.'],
+    var L = [['Liên tiếp', 'Ai đúng nhiều câu liền nhau nhất. Sai một câu là bị loại và giữ một nửa số điểm. Rời phòng trước khi sai thì giữ đủ điểm và chuỗi được lên bảng Kỷ lục. Có 50/50 và Cứu mạng.'],
       ['Nâng cao', 'Chọn 1 đến 3 lĩnh vực mình giỏi. Câu càng khó càng nhiều điểm. Sai là bị loại. Chỉ có 50/50.'],
       ['Đấu đội', '3 đội, mỗi đội 2 người. Điểm của cả đội cộng lại rồi chia đôi. Đội còn người là còn chơi.'],
-      ['Thách Hạt', 'Mỗi câu ai cũng góp Hạt, người đúng và nhanh nhất lấy hết. Hết Hạt thì dừng.'],
+      ['Thách Hạt', 'Mỗi câu ai cũng góp Hạt, người đúng và nhanh nhất lấy hết. Không ai đúng thì trả lại. Hết Hạt thì dừng.'],
       ['Phòng riêng', 'Chọn 5, 10, 20 hoặc 30 câu. Trả lời sai không bị loại.'],
       ['50/50', 'Bỏ bớt 2 đáp án sai.'], ['Cứu mạng', 'Bật trước khi trả lời: câu đó sai vẫn được ở lại.']];
     X.small('CÁCH CHƠI', '<div class="cd">' + L.map(function (x) { return '<div class="cdr"><b>' + x[0] + '<small>' + x[1] + '</small></b></div>'; }).join('') + '</div>', [['x-set', 'y', 'QUAY LẠI']]);
@@ -67,7 +67,7 @@
 
   /* ---------- HỘP THƯ ---------- */
   function letters() {
-    var W = X.W(), out = [], today = new Date().toLocaleDateString('sv');
+    var W = X.W(), out = [], today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
     var c = window.MXHCOUNTS || {}, n = (c.n || 0) + (c.m || 0) + (c.i || 0);
     if (n) out.push({ id: 'yk' + today + n, t: 'Zoyume có ' + n + ' tin mới', s: 'Thông báo, tin nhắn hoặc lời mời từ người thân.', b: ['mx', 'Xem'] });
     if (W.gift !== today) out.push({ id: 'gift' + today, t: 'Quà hôm nay: 1 lượt 50/50', s: 'Nhận miễn phí mỗi ngày trong Cửa hàng.', b: ['qua', 'Nhận'] });
