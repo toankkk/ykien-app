@@ -82,7 +82,7 @@ form{max-width:360px}label{display:block;font-weight:700;margin:0 0 14px}input{d
   }
   function show(d) {
     m.innerHTML = '<header><h1>Duyệt bài</h1><button class="q" id="lo">Đăng xuất</button></header>' +
-      '<p class="mut">Google Play và App Store đòi xử lý báo cáo nhanh, Apple đòi trong 24 giờ. Bạn ghé trang này mỗi ngày nhé.</p>' +
+      '<p class="mut">Google Play và App Store đều muốn báo cáo được xử lý sớm. Bạn ghé trang này mỗi ngày nhé.</p>' +
       '<h2>' + (d.wait.length ? n(d.wait.length) + ' báo cáo chờ bạn quyết' : 'Không có báo cáo nào chờ bạn') + '</h2>' + (d.wait.length ? '' : '<p class="mut">Khi có người bấm Báo cáo trong app, nội dung đó sẽ hiện ở đây.</p>') + d.wait.map(function (x) { return card(x); }).join('') +
       (d.gone.length ? '<h2>Đã ẩn, đã khóa</h2>' + d.gone.map(function (x) { return card(x, true); }).join('') : '') +
       '<h2>Các nút làm gì</h2><ul class="mut"><li>Giữ lại: nội dung không vi phạm, mọi người vẫn thấy. Người đã báo cáo thì không thấy nữa.</li><li>Ẩn: không ai thấy nữa. Tin nhắn thì cả hai bên thấy dòng "Tin này đã bị ẩn vì vi phạm quy định".</li><li>Khóa tài khoản: người đó bị đăng xuất và không vào lại được, tới khi bạn mở khóa. Bài cũ khác của họ vẫn còn.</li></ul>' +
