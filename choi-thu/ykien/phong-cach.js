@@ -123,7 +123,7 @@
 
   /* ------------------------------------------------------------ cột trái trên web */
   /* Công việc và Thế giới nằm trong danh sách chính phía trên (NVK ở index.html) nên không lặp lại ở đây; Chơi game nay ở đầu khung game cột phải (người dùng chốt 1/1/2027). Màn hẹp dưới 1240px không có khung đó nên nút vẫn ở đây. */
-  var TOOLS = [['data-dt-game class="pc-g"', 'game', 'Chơi game'], ['data-fhome', 'family', 'Gia đình'], ['data-clhome', 'clan', 'Họ hàng'], ['data-go="tien"', 'money', 'Tài chính'], ['data-cn-mine', 'mine', 'Tin của tôi'], ['data-sn="people"', 'mind', 'Người cùng suy nghĩ'], ['data-go="angi" data-arg="b"', 'food', 'Trưa nay ăn gì?'], ['data-ht="c:self"', 'letter', 'Gửi tương lai'], ['data-go="hoi"', 'ask', 'Khảo sát'], ['data-cn-bulk', 'bulk', 'Dọn nhà cuối năm']].concat(window.TINTUC ? [['data-go="tintuc"', 'news', 'Tin tức']] : []);
+  var TOOLS = [['data-dt-game class="pc-g"', 'game', 'Chơi game'], ['data-go="tien"', 'money', 'Tài chính'], ['data-cn-mine', 'mine', 'Tin của tôi'], ['data-sn="people"', 'mind', 'Người cùng suy nghĩ'], ['data-go="angi" data-arg="b"', 'food', 'Trưa nay ăn gì?'], ['data-ht="c:self"', 'letter', 'Gửi tương lai'], ['data-go="hoi"', 'ask', 'Khảo sát'], ['data-cn-bulk', 'bulk', 'Dọn nhà cuối năm']].concat(window.TINTUC ? [['data-go="tintuc"', 'news', 'Tin tức']] : []);
   function face(n) { var u = user(); return u ? X.av(u, n) : '<span class="pc-kh" style="width:' + n + 'px;height:' + n + 'px">' + YKICON('me') + '</span>'; }
   function label() { var u = user(); return u ? u.name : L('Khách'); }
   function edit() { return '<button class="pc-edit" data-pc-open>' + YKICON('palette') + '<span>' + L('Trang trí') + '</span></button>'; }
