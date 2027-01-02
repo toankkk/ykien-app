@@ -92,6 +92,8 @@
     'Hồ sơ': 'Profile', '💬 Nhắn tin': '💬 Message', '🙏 Gửi lời cảm ơn': '🙏 Say thanks', '🎮 Thách đố 5 câu': '🎮 5-question challenge', 'Trong vòng của bạn': 'In your circle', 'Bỏ kết nối': 'Disconnect',
     '{x} muốn kết nối với bạn. Xếp vào vòng nào?': '{x} wants to connect. Which circle?', 'Đồng ý': 'Accept', '⏳ Đã gửi lời mời, chờ {x} đồng ý.': '⏳ Invitation sent, waiting for {x}.',
     'Kết nối và xếp vào vòng': 'Connect and choose a circle', 'Gửi lời mời kết nối': 'Send connection request', 'Bài bạn được xem': 'Posts you can see', 'Chưa có bài nào bạn được xem.': 'No posts you can see yet.',
+    'Link này đã có người dùng hoặc đã cũ, nên app gửi lời mời kết nối. Chờ {x} đồng ý nhé.': 'This link was already used or is old, so we sent a connection request. Waiting for {x} to accept.',
+    '{x} cũng ra khỏi nhóm gia đình của bạn.': '{x} will also leave your family group.', '{x} vẫn ở trong nhóm gia đình, nhưng hai bạn không đọc được nhật ký, khoản chi của nhau.': '{x} stays in the family group, but you will not see each other\'s journal or spending.', '{x} vẫn ở trong nhóm gia đình.': '{x} stays in the family group.',
     'Đã chuyển sang vòng {x}': 'Moved to {x}', 'Bỏ kết nối với {x}? Hai bạn sẽ không thấy bài trong vòng của nhau nữa.': 'Disconnect from {x}? You will no longer see each other\'s circle posts.',
     'Tên đăng nhập: {x}': 'Username: {x}', 'Đôi dòng về bạn': 'About you', 'Ví dụ: Thích nấu ăn, mê đố vui': 'e.g. Loves cooking and quizzes',
     'Sinh nhật (người thân sẽ được nhắc)': 'Birthday (your family gets a reminder)', 'Ngày': 'Day', 'Tháng': 'Month',
@@ -399,7 +401,7 @@
       '<div class="mx-row"><button class="mx-btn" id="mxJoinOk">' + L('Đồng ý kết nối') + '</button><button class="mx-btn ghost" id="mxJoinNo">' + L('Để sau') + '</button></div>', { title: L('Lời mời'), id: 'join' });
     $('#mxJoinOk', b).onclick = async function () {
       busy(this, true);
-      try { await A.post('/links/join', { code: inv.code, circle: picked(b, 'jc') }); toast(L('Đã kết nối với {x}', { x: inv.user.name })); localStorage.removeItem('mxh-moi'); pendingInvite = null; links = null; todayAt = 0; close(); rerenderFeed(true); }
+      try { var jn = await A.post('/links/join', { code: inv.code, circle: picked(b, 'jc') }); toast(L(jn.status === 'pending' ? 'Link này đã có người dùng hoặc đã cũ, nên app gửi lời mời kết nối. Chờ {x} đồng ý nhé.' : 'Đã kết nối với {x}', { x: inv.user.name })); localStorage.removeItem('mxh-moi'); pendingInvite = null; links = null; todayAt = 0; close(); rerenderFeed(true); }
       catch (x) { err(x); busy(this, false); }
     };
     $('#mxJoinNo', b).onclick = function () { localStorage.removeItem('mxh-moi'); pendingInvite = null; close(); };
@@ -795,8 +797,13 @@
       catch (x) { err(x); busy(this, false); }
     };
   }
+  /* Chặn, bỏ kết nối có ảnh hưởng gì tới nhóm gia đình chung của hai người */
+  function famSay(uid, name, block) {
+    var F = window.YKC && YKC.FM(); if (!F || F.cl !== 2 || !(F.members || []).some(function (m) { return m.id === uid; })) return '';
+    return ' ' + L(F.own === (A.user() || {}).id ? '{x} cũng ra khỏi nhóm gia đình của bạn.' : block ? '{x} vẫn ở trong nhóm gia đình, nhưng hai bạn không đọc được nhật ký, khoản chi của nhau.' : '{x} vẫn ở trong nhóm gia đình.', { x: name });
+  }
   async function blockUser(uid, name) {
-    if (!confirm(L('Chặn {x}? Hai bạn sẽ bỏ kết nối, không thấy bài và không nhắn tin cho nhau được nữa.', { x: name }))) return;
+    if (!confirm(L('Chặn {x}? Hai bạn sẽ bỏ kết nối, không thấy bài và không nhắn tin cho nhau được nữa.', { x: name }) + famSay(uid, name, true))) return;
     try { await A.post('/block', { userId: uid }); toast(L('Đã chặn {x}', { x: name })); links = null; todayAt = 0; close(); refreshMe(); rerenderFeed(true); } catch (x) { err(x); }
   }
 
@@ -892,7 +899,7 @@
       if (q('[data-mxchal]')) q('[data-mxchal]').onclick = function () { sendChallenge(uid, r.user.name, this); };
       if (q('[data-mxthank]')) q('[data-mxthank]').onclick = function () { draft.kind = 'thanks'; openCompose({ circle: rel.circle }); setTimeout(function () { var s = $('#mxTo'); if (s) s.value = uid; }, 30); };
       b.querySelectorAll('input[name="mv"]').forEach(function (x) { x.onchange = async function () { try { await A.post('/links/move', { userId: uid, circle: x.value }); links = null; toast(L('Đã chuyển sang vòng {x}', { x: cn(x.value) })); } catch (y) { err(y); } }; });
-      if (q('[data-mxunlink]')) q('[data-mxunlink]').onclick = async function () { if (!confirm(L('Bỏ kết nối với {x}? Hai bạn sẽ không thấy bài trong vòng của nhau nữa.', { x: r.user.name }))) return; try { await A.post('/links/remove', { userId: uid }); links = null; rerenderFeed(true); openProfile(uid, true); } catch (y) { err(y); } };
+      if (q('[data-mxunlink]')) q('[data-mxunlink]').onclick = async function () { if (!confirm(L('Bỏ kết nối với {x}? Hai bạn sẽ không thấy bài trong vòng của nhau nữa.', { x: r.user.name }) + famSay(uid, r.user.name))) return; try { await A.post('/links/remove', { userId: uid }); links = null; rerenderFeed(true); openProfile(uid, true); } catch (y) { err(y); } };
       if (q('[data-mxacc]')) q('[data-mxacc]').onclick = async function () { try { await A.post('/links/accept', { userId: uid, circle: picked(b, 'ac') }); links = null; refreshMe(); rerenderFeed(true); openProfile(uid, true); } catch (y) { err(y); } };
       if (q('[data-mxinv]')) q('[data-mxinv]').onclick = async function () { busy(this, true); try { await A.post('/links/invite', { userId: uid, circle: picked(b, 'iv') }); links = null; openProfile(uid, true); } catch (y) { err(y); busy(this, false); } };
       q('[data-mxblock]').onclick = function () { blockUser(uid, r.user.name); };

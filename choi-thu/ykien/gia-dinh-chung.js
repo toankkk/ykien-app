@@ -68,12 +68,29 @@
       if (first) fire(fid); else if (changed.size) fire(fid, changed);
     } catch (e) {
       f.err++;
+      if (e.status === 404 && !f.gone) { f.gone = true; gone(fid); }
       if (!f.ready && first) { f.ready = true; fire(fid); }
     } finally {
       f.busy = false;
       if (f.again) { f.again = false; f.t = setTimeout(function () { sync(fid); }, 300); }
       else schedule(fid);
     }
+  }
+  /* Thôi theo dõi một nhóm và xóa dữ liệu của nhóm đó trên máy này */
+  function drop(fid) {
+    Object.keys(CLOUD.w).forEach(function (k) { if (k.slice(-fid.length) === fid) { try { CLOUD.w[k](); } catch (e) {} delete CLOUD.w[k]; } });
+    watchers = watchers.filter(function (w) { return w.fid !== fid; });
+    if (fams[fid]) { clearTimeout(fams[fid].t); delete fams[fid]; }
+    var S = window.YK && YK.S || {}; if (S.fam && S.fam.fid === fid) delete S.fam;
+    delete JR().p['f:' + fid]; save();
+  }
+  /* Máy chủ nói mình không ở trong nhóm: hỏi lại cho chắc, đúng là đã được mời ra (hoặc đã rời ở máy khác) thì mới xóa trên máy */
+  async function gone(fid) {
+    try {
+      var r = await A.get('/fam/mine'); if (!Array.isArray(r.list) || r.list.some(function (x) { return x.fid === fid; })) return;
+      var S = window.YK && YK.S || {}, cur = S.fam && S.fam.fid === fid; drop(fid);
+      if (cur) { YK.toast(YK.t('fm_gone')); if (/^(famc|famp)$/.test(YK.view)) YK.go('famstart'); else render(); }
+    } catch (e) { if (fams[fid]) fams[fid].gone = false; }
   }
   function schedule(fid, ms) {
     var f = fam(fid); clearTimeout(f.t);
@@ -84,7 +101,7 @@
   function local(p, d, merge) {
     var fid = fidOf(p), f = fam(fid), ch = new Set();
     if (d === null) f.docs.delete(p);
-    else f.docs.set(p, Object.assign({}, merge ? f.docs.get(p) || {} : {}, d, { by: CLOUD.uid }));
+    else { var was = f.docs.get(p); f.docs.set(p, Object.assign({}, merge ? was || {} : {}, d, { by: p === 'families/' + fid && was && was.by || CLOUD.uid })); } /* sửa cài đặt nhóm không đổi người giữ nhóm */
     touch(ch, p); if (f.ready) fire(fid, ch); schedule(fid, 1500);
   }
 
@@ -170,6 +187,6 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) Object.keys(fams).forEach(function (fid) { if (!live() || Date.now() - (fams[fid].okAt || 0) > 60000) schedule(fid, 300); }); });
   window.addEventListener('mxh-online', function () { Object.keys(fams).forEach(function (fid) { schedule(fid, 300); }); });
   A.on(function () { if (A.token()) start(); else if (CLOUD.be === SRV) { stop(); render(); } });
-  window.YKFAM = { start: start, sync: sync, fams: function () { return fams; } };
+  window.YKFAM = { drop: drop, start: start, sync: sync, fams: function () { return fams; } };
   start();
 })();
