@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
+<title>Duyệt bài</title>
+<!-- Trang riêng của chủ app, không có lối vào nào từ app Zoyume. Trang này không chứa bài nào:
+     bài lấy từ /v1/social/review, máy chủ chỉ trả cho tài khoản ghi ở biến OWNER_LOGIN. Dùng chung đăng nhập với ../so-do/. -->
+<style>
+:root{--bg:light-dark(#fff,#08080c);--bg2:light-dark(#f2f3f7,#191a21);--ink:light-dark(#101418,#f1f2f5);--mut:light-dark(#55616d,#9aa3af);--line:light-dark(#dfe3e8,#25272e);--pri:light-dark(#5b3df5,#a797ff);--prit:light-dark(#fff,#160a4d);--red:light-dark(#b3261e,#ffb4ab);--redt:light-dark(#fff,#4d0a05)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:20px 16px 48px}header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
+h1{font-size:26px;line-height:1.25;margin:0}h2{font-size:19px;margin:32px 0 10px}.mut{color:var(--mut);margin:6px 0 16px}a{color:var(--pri)}
+button{font:inherit;font-weight:700;border:0;border-radius:99px;min-height:46px;padding:0 20px;background:var(--pri);color:var(--prit);cursor:pointer}button.q{background:var(--bg2);color:var(--ink)}button.x{background:var(--red);color:var(--redt)}button:disabled{opacity:.6;cursor:wait}
+:is(button,input,a):focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+form{max-width:360px}label{display:block;font-weight:700;margin:0 0 14px}input{display:block;width:100%;min-height:50px;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink);font:inherit}
+.er{color:var(--red)}.er:empty{display:none}
+.c{border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}.c>p{margin:0 0 10px}.c .w{font-weight:700}.c .hi{color:var(--red)}
+.c blockquote{margin:0 0 12px;padding:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}.c img{display:block;max-width:100%;max-height:420px;border-radius:12px;margin:0 0 12px}
+.c small{display:block;color:var(--mut);font-size:14.5px;margin:0 0 12px}.b{display:flex;flex-wrap:wrap;gap:10px}.b button{flex:1 1 130px}
+.c .u{font-size:18px;font-weight:700}.c audio{display:block;width:100%;margin:0 0 12px}button.o{background:none;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}ul{padding-left:20px}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+(function () {
+  var HOST = localStorage.getItem('mxh-srv') || 'https://nhanh-va-dung-may-chu.onrender.com', SRV = HOST + '/v1/social', TK = 'sodo-token', m = document.getElementById('m');
+  var KIND = { post: 'Bài đăng', give: 'Tin cho, tin cần', comment: 'Bình luận', message: 'Tin nhắn riêng', user: 'Trang cá nhân', think: 'Lời giới thiệu ở Người cùng suy nghĩ', ask: 'Câu đố, khảo sát' };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function when(t) { return new Date(t).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'numeric' }); }
+  function n(v) { return Number(v).toLocaleString('vi-VN'); }
+  async function call(method, path, body, token) {
+    var r;
+    try { r = await fetch(SRV + path, { method: method, headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: body && JSON.stringify(body) }); }
+    catch (e) { throw new Error('Chưa kết nối được máy chủ. Máy chủ có thể đang thức dậy, bạn thử lại sau khoảng 1 phút nhé.'); }
+    var d = await r.json().catch(function () { return null; });
+    if (!r.ok) { var x = new Error((d && (Array.isArray(d.message) ? d.message[0] : d.message)) || 'Lỗi máy chủ ' + r.status); x.status = r.status; throw x; }
+    return d;
+  }
+  function mine(method, path, body) { return call(method, path, body, localStorage.getItem(TK)); }
+  function login(msg) {
+    m.innerHTML = '<h1>Duyệt bài</h1><p class="mut">Trang riêng của chủ app. Đăng nhập bằng tài khoản Zoyume của bạn.</p><form><label>Tên đăng nhập<input name="u" autocomplete="username" autocapitalize="none" required></label><label>Mật khẩu<input name="p" type="password" autocomplete="current-password" required></label><p class="er" role="alert">' + esc(msg || '') + '</p><button>Đăng nhập</button></form>';
+    m.querySelector('form').onsubmit = async function (e) {
+      e.preventDefault(); var f = e.target, b = f.querySelector('button'), er = f.querySelector('.er'); b.disabled = true; er.textContent = ''; b.textContent = 'Đang mở…';
+      try { var r = await call('POST', '/login', { username: f.u.value.trim(), password: f.p.value }); localStorage.setItem(TK, r.accessToken); await load(); }
+      catch (x) { er.textContent = x.message; b.disabled = false; b.textContent = 'Đăng nhập'; }
+    };
+  }
+  /* Hết phiên hoặc không phải chủ app: về màn đăng nhập. Trả về true nếu đã xử lý. */
+  function out(x) {
+    if (x.status !== 401 && x.status !== 403) return false;
+    localStorage.removeItem(TK);
+    login(x.status === 403 ? 'Tài khoản này không xem được trang duyệt bài. Nếu đây là tài khoản của chủ app, bạn kiểm tra lại biến OWNER_LOGIN trên Render nhé.' : 'Phiên đăng nhập đã hết, bạn đăng nhập lại nhé.');
+    return true;
+  }
+  async function load() {
+    if (!localStorage.getItem(TK)) return login();
+    if (!m.querySelector('form')) m.innerHTML = '<h1>Duyệt bài</h1><p class="mut" role="status">Đang lấy bài…</p>';
+    try { show(await mine('GET', '/review')); }
+    catch (x) {
+      if (out(x)) return;
+      m.innerHTML = '<h1>Duyệt bài</h1><p class="er" role="alert">' + esc(x.message) + '</p><button>Thử lại</button>'; m.querySelector('button').onclick = load;
+    }
+  }
+  function pic(u) { return u.indexOf('data:image/') === 0 ? u : HOST + u; }
+  function who(x) { return x.by === null ? 'người ẩn tên' : esc(x.by || 'người dùng') + (x.login ? ' (@' + esc(x.login) + ')' : ''); }
+  function card(x, gone) {
+    var user = x.kind === 'user', b = [];
+    if (gone) { if (x.kind !== 'ask') b.push(user ? ['unlock', 'Mở khóa', 'q'] : ['keep', 'Hiện lại', 'q']); }
+    else {
+      b.push(['keep', user ? 'Bỏ qua' : x.hidden ? 'Hiện lại' : 'Giữ lại', 'q']);
+      if (!user) b.push(['hide', 'Ẩn', 'x']);
+      if (!x.locked) b.push(['lock', user ? 'Khóa tài khoản' : 'Ẩn và khóa tài khoản', user ? 'x' : 'o']);
+    }
+    return '<article class="c">' + (gone ? '' : '<p class="w">' + n(x.reports) + ' người báo cáo' + (x.reasons.length ? ': ' + esc(x.reasons.slice(0, 5).join('; ')) : '') + '</p>') +
+      (user ? '<p class="u">' + who(x) + '</p>' : '') + (x.text ? '<blockquote>' + esc(x.text) + '</blockquote>' : '') +
+      (x.image ? '<img alt="' + (user ? 'Ảnh đại diện' : 'Ảnh kèm theo') + '" loading="lazy" src="' + esc(pic(x.image)) + '">' : '') + (x.audio ? '<audio controls preload="none" src="' + esc(HOST + x.audio) + '"></audio>' : '') +
+      '<small>' + (x.note === 'group' ? 'Tin trong nhóm chat' : KIND[x.kind]) + (user ? '' : ' của ' + who(x)) + (user ? (gone ? ', đã khóa lúc ' : ', tạo tài khoản ') : ', ') + when(x.at) +
+      (!gone && x.hidden && !user ? '. Đang tạm ẩn vì đủ 3 người báo cáo' : '') + (!gone && x.locked ? '. Tài khoản đã bị khóa' : '') + (x.kind === 'ask' ? '. Ẩn thì câu đóng hẳn, không mở lại được' : '') + '</small><p class="er" role="alert"></p>' +
+      '<div class="b">' + b.map(function (k) { return '<button class="' + k[2] + '" data-op="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div></article>';
+  }
+  function show(d) {
+    m.innerHTML = '<header><h1>Duyệt bài</h1><button class="q" id="lo">Đăng xuất</button></header>' +
+      '<p class="mut">Google Play và App Store đòi xử lý báo cáo nhanh, Apple đòi trong 24 giờ. Bạn ghé trang này mỗi ngày nhé.</p>' +
+      '<h2>' + (d.wait.length ? n(d.wait.length) + ' báo cáo chờ bạn quyết' : 'Không có báo cáo nào chờ bạn') + '</h2>' + (d.wait.length ? '' : '<p class="mut">Khi có người bấm Báo cáo trong app, nội dung đó sẽ hiện ở đây.</p>') + d.wait.map(function (x) { return card(x); }).join('') +
+      (d.gone.length ? '<h2>Đã ẩn, đã khóa</h2>' + d.gone.map(function (x) { return card(x, true); }).join('') : '') +
+      '<h2>Các nút làm gì</h2><ul class="mut"><li>Giữ lại: nội dung không vi phạm, mọi người vẫn thấy. Người đã báo cáo thì không thấy nữa.</li><li>Ẩn: không ai thấy nữa. Tin nhắn thì cả hai bên thấy dòng "Tin này đã bị ẩn vì vi phạm quy định".</li><li>Khóa tài khoản: người đó bị đăng xuất và không vào lại được, tới khi bạn mở khóa. Bài cũ khác của họ vẫn còn.</li></ul>' +
+      '<p class="mut"><a href="../so-do/">Xem số đo hằng tuần</a></p>';
+    document.getElementById('lo').onclick = function () { localStorage.removeItem(TK); login(); };
+    m.querySelectorAll('.c').forEach(function (el, i) {
+      var x = d.wait.concat(d.gone)[i];
+      el.querySelectorAll('button').forEach(function (b) { b.onclick = function () { decide(el, x, b.dataset.op); }; });
+    });
+  }
+  async function decide(el, x, op) {
+    if (op === 'lock' && !confirm('Khóa tài khoản ' + (x.by || 'này') + '? Người này sẽ bị đăng xuất và không vào lại được, tới khi bạn mở khóa.')) return;
+    var bs = el.querySelectorAll('button'), er = el.querySelector('.er'); er.textContent = '';
+    bs.forEach(function (b) { b.disabled = true; });
+    try { await mine('POST', '/review/' + x.kind + '/' + x.id, { op: op }); }
+    catch (e) { if (!out(e)) { er.textContent = e.message; bs.forEach(function (b) { b.disabled = false; }); } return; }
+    load();
+  }
+  load();
+})();
+</script>
+</body>
+</html>
