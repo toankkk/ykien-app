@@ -2072,6 +2072,8 @@ NGU.add({
   'Tệp chưa hợp lệ hoặc đang trống': 'This file is not valid or is empty',
   'Zoyume không nhận loại tệp này để giữ an toàn cho mọi người': 'Zoyume does not accept this file type, to keep everyone safe',
   'Tệp tối đa 2 MB': 'Files can be up to 2 MB',
-  'Hôm nay bạn đã gửi đủ 20 tệp, mai gửi tiếp nhé': 'You have sent 20 files today. Please send more tomorrow.'
+  'Hôm nay bạn đã gửi đủ 20 tệp, mai gửi tiếp nhé': 'You have sent 20 files today. Please send more tomorrow.',
+  'Bạn là trưởng nhóm, hãy trao quyền cho một người trong nhóm rồi mới thoát nhé': 'You lead this group. Please hand it over to someone in the group before you leave',
+  'Bạn chọn ít nhất một người nhé': 'Please choose at least one person'
 });
 NGU.ready();
