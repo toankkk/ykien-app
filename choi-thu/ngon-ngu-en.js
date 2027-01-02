@@ -2079,6 +2079,7 @@ NGU.add({
   'Tin này đã thành việc rồi': 'This message is already a task',
   'Chỉ người giao việc hoặc trưởng nhóm đổi được việc này': 'Only the person who assigned it or the group leader can change this task',
   'Nhóm đang có quá nhiều việc chưa xong': 'This group has too many unfinished tasks',
+  'Giờ này đã qua, bạn chọn giờ khác nhé': 'That time has passed. Please pick another',
   'Hạn chưa đúng, bạn chọn lại ngày nhé': 'Please pick the due date again',
   'Chỉ nhóm công việc mới có danh sách việc': 'Only work groups have a task list',
   'Bạn ghi việc cần làm nhé': 'Please write what needs doing',
