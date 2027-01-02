@@ -1496,4 +1496,5 @@ NGU.dich({
   '{n} min left': '{n} min na lang',
   'That time has passed. Please pick another': 'Lumipas na ang oras na iyan. Pumili ng iba',
   'They are reminded before it is due and when it is due.': 'Papaalalahanan sila bago ang takdang oras at sa mismong oras.',
+  'Our server cannot send notifications to the Android app yet (code {c})': 'Hindi pa makapagpadala ng notification ang server namin sa Android app (code {c})',
 });

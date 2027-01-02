@@ -1508,4 +1508,5 @@ NGU.dich({
   '{n} min left': 'Encore {n} min',
   'That time has passed. Please pick another': 'Cette heure est passée. Choisissez-en une autre',
   'They are reminded before it is due and when it is due.': 'Un rappel est envoyé avant l’échéance et au moment de l’échéance.',
+  'Our server cannot send notifications to the Android app yet (code {c})': 'Notre serveur ne peut pas encore envoyer de notifications à l’app Android (code {c})',
 });

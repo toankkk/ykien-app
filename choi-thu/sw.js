@@ -1,7 +1,7 @@
 /* Service worker cho app Nhanh và Đúng (Nhanh và Đúng 2026).
    Trang (HTML, JS) và questions.json: lấy mạng trước, mất mạng thì dùng bản đã lưu, nên sửa game trên GitHub là app tự nhận bản mới.
    Ảnh, icon: lấy bản đã lưu trước cho nhanh. Đổi số phiên bản dưới đây khi đổi nhiều ảnh. */
-const CACHE = 'nvd-app-v88';
+const CACHE = 'nvd-app-v89';
 const CORE = [
   './', './index.html', './questions.json', './ykien/index.html', './manifest.webmanifest', './mxh-api.js', './khao-sat.js', './mau-cu.js', './ykien/mxh.js', './ykien/mxh.css', './ykien/gia-pha.js', './ykien/gia-dinh-chung.js', './ykien/hop-thu.js', './ykien/nut-trong.js', './socket.io.min.js', './nhom.js', './chieu-man.js', './cua-hang-game.js', './cua-hang-game.css', './hoi-dap.js', './nhom.css', './man-hinh.css', './nen.js', './ngon-ngu.js', './ngon-ngu-en.js', './questions-en.json', './img/logo-en.webp', './img/logo-text-en.webp', './icon.js', './tien-ich.js', './ky-hieu.js',
   './app-icon/logo.svg', './app-icon/icon-192.png', './app-icon/icon-512.png', './app-icon/apple-touch-icon.png',

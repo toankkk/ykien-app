@@ -56,8 +56,10 @@ jobs:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           if [ -z "$GOOGLE_SERVICES_JSON" ]; then echo "Chưa có secret GOOGLE_SERVICES_JSON: bỏ qua thông báo đẩy"; exit 0; fi
+          node ../cong-cu/soat-firebase.mjs android/app/google-services.json
           npm install @capacitor/push-notifications@8
-          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          # Đang mở app cũng hiện thông báo (mặc định Android chỉ hiện khi app đóng)
+          node -e "const fs=require('fs'),f='capacitor.config.json',c=JSON.parse(fs.readFileSync(f));c.plugins={...c.plugins,PushNotifications:{presentationOptions:['badge','sound','alert']}};fs.writeFileSync(f,JSON.stringify(c,null,2))"
           npx cap sync android
           # Icon nhỏ trên thanh trạng thái phải là hình trắng nền trong, dùng icon app sẽ ra ô vuông trắng
           cat > android/app/src/main/res/drawable/ic_thong_bao.xml <<'XML'
