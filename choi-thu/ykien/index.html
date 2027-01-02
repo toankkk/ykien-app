@@ -8098,7 +8098,9 @@ const SHPU={'login':['PU-83','Tham gia Zoyume, đăng nhập','Join or log in'],
 'cvtep':['PU-174','Công việc · Ảnh và tệp','Work · Photos and files'],
 'cvnguoi':['PU-175','Công việc · Thành viên','Work · Members'],
 'cvthoat':['PU-176','Công việc · Thoát nhóm','Work · Leave groups'],
-'cvxoa':['PU-177','Công việc · Xóa bạn bè','Work · Remove contacts']};
+'cvxoa':['PU-177','Công việc · Xóa bạn bè','Work · Remove contacts'],
+'gvform':['PU-178','Công việc · Giao việc','Work · Assign task'],
+'gvds':['PU-179','Công việc · Việc của nhóm','Work · Group tasks']};
 Object.values(SHPU).forEach(x=>{POP[x[0]]=[x[1],x[2]]});
 /* Chỉ in số, vì tên bảng đã nằm trên tiêu đề; bấm vào thì chép cả số và tên */
 function shTag(id){id=String(id||'');const x=SHPU[id]||SHPU[id.split(':')[0]];if(!x||S.ids===false)return '';const n=x[S.lang==='vi'?1:2];return `<button class="sid" data-sid="${esc(x[0]+' · '+n)}" title="${esc(t('sid_tip'))}">${x[0]}</button>`}
@@ -8152,6 +8154,6 @@ load();render();CLOUD.start().then(cBoot);openHash();window.addEventListener('ha
 <script src="gia-dinh-chung.js"></script><script src="mxh.js"></script><script src="nhiem-vu.js"></script><script src="gia-pha.js"></script><script src="hop-thu.js"></script>
 <script src="mon-an.js"></script><script src="noi-o.js"></script><script src="an-gi.js"></script><script src="cho-nhan.js"></script><script src="ship.js"></script><script src="../khao-sat.js"></script><script src="suy-nghi-cau.js"></script><script src="suy-nghi.js"></script>
 <link rel="stylesheet" href="giao-dien.css"><script src="hom-nay.js"></script><link rel="stylesheet" href="tien.css"><script src="tien.js"></script><link rel="stylesheet" href="quy.css"><script src="quy.js"></script><script src="tin-tuc.js"></script><script src="dong-tin.js"></script><script src="../icon.js"></script><link rel="stylesheet" href="phong-cach.css"><script src="phong-cach.js"></script>
-<link rel="stylesheet" href="nha-dau-nha.css"><script src="vuon-ve.js"></script><script src="vuon.js"></script><script src="cay-ve.js"></script><script src="nha-dau-nha.js"></script><script src="uoc-mo.js"></script><script src="cay.js"></script><script src="cay-toi-ve.js"></script><script src="cay-toi.js"></script><script src="trai-dat.js"></script><script src="luu.js"></script><link rel="stylesheet" href="khung-game.css"><script src="khung-game.js"></script><script src="nut-trong.js"></script><link rel="stylesheet" href="cong-viec.css"><script src="cong-viec.js"></script>
+<link rel="stylesheet" href="nha-dau-nha.css"><script src="vuon-ve.js"></script><script src="vuon.js"></script><script src="cay-ve.js"></script><script src="nha-dau-nha.js"></script><script src="uoc-mo.js"></script><script src="cay.js"></script><script src="cay-toi-ve.js"></script><script src="cay-toi.js"></script><script src="trai-dat.js"></script><script src="luu.js"></script><link rel="stylesheet" href="khung-game.css"><script src="khung-game.js"></script><script src="nut-trong.js"></script><link rel="stylesheet" href="cong-viec.css"><script src="giao-viec.js"></script><script src="cong-viec.js"></script>
 </body>
 </html>

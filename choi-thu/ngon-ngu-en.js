@@ -2074,6 +2074,15 @@ NGU.add({
   'Tệp tối đa 2 MB': 'Files can be up to 2 MB',
   'Hôm nay bạn đã gửi đủ 20 tệp, mai gửi tiếp nhé': 'You have sent 20 files today. Please send more tomorrow.',
   'Bạn là trưởng nhóm, hãy trao quyền cho một người trong nhóm rồi mới thoát nhé': 'You lead this group. Please hand it over to someone in the group before you leave',
-  'Bạn chọn ít nhất một người nhé': 'Please choose at least one person'
+  'Bạn chọn ít nhất một người nhé': 'Please choose at least one person',
+  'Việc này không còn nữa': 'This task is no longer there',
+  'Tin này đã thành việc rồi': 'This message is already a task',
+  'Chỉ người giao việc hoặc trưởng nhóm đổi được việc này': 'Only the person who assigned it or the group leader can change this task',
+  'Nhóm đang có quá nhiều việc chưa xong': 'This group has too many unfinished tasks',
+  'Giờ này đã qua, bạn chọn giờ khác nhé': 'That time has passed. Please pick another',
+  'Hạn chưa đúng, bạn chọn lại ngày nhé': 'Please pick the due date again',
+  'Chỉ nhóm công việc mới có danh sách việc': 'Only work groups have a task list',
+  'Bạn ghi việc cần làm nhé': 'Please write what needs doing',
+  'Bạn chọn người làm việc này nhé': 'Please choose who will do this'
 });
 NGU.ready();
