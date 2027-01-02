@@ -86,6 +86,14 @@
     'Sửa bài': 'Edit post', 'Lưu': 'Save', 'Đã lưu': 'Saved', 'Xóa bài': 'Delete post', 'Báo cáo bài': 'Report post', 'Chặn người này': 'Block this person',
     'Xóa bài này? Bình luận và cảm xúc của bài cũng mất.': 'Delete this post? Its comments and reactions will be gone too.', 'Đã xóa bài': 'Post deleted',
     'Bài này có vấn đề gì?': 'What is wrong with this post?', 'Nói tục, xúc phạm': 'Rude or insulting', 'Lừa đảo, quảng cáo': 'Scam or advertising', 'Nội dung không phù hợp': 'Inappropriate content', 'Lý do khác': 'Other reason',
+    'Báo cáo': 'Report', 'Báo cáo bình luận': 'Report comment', 'Báo cáo tin nhắn': 'Report message', 'Báo cáo người này': 'Report this person',
+    'Bình luận này có vấn đề gì?': 'What is wrong with this comment?', 'Tin nhắn này có vấn đề gì?': 'What is wrong with this message?', 'Trang cá nhân này có vấn đề gì?': 'What is wrong with this profile?',
+    'Giả mạo người khác': 'Pretending to be someone else', 'Có thể gây hại cho trẻ em': 'May harm a child',
+    'Người quản trị Zoyume sẽ đọc được tin này để xem lại. Người gửi không biết ai đã báo cáo.': 'A Zoyume moderator will be able to read this message. The sender will not know who reported it.',
+    'Người bị báo cáo không biết ai đã báo cáo.': 'The person you report will not know it was you.',
+    'Đã báo cáo. Bạn sẽ không thấy bình luận này nữa, người quản trị sẽ xem lại.': 'Reported. You won\'t see this comment again; a moderator will review it.',
+    'Đã báo cáo. Tin này đã được che với bạn, người quản trị sẽ xem lại.': 'Reported. This message is now hidden for you; a moderator will review it.',
+    'Đã báo cáo. Người quản trị sẽ xem lại. Nếu không muốn gặp người này nữa, bạn có thể chặn.': 'Reported. A moderator will review it. You can also block this person.',
     'Gửi báo cáo': 'Send report', 'Đã báo cáo. Bạn sẽ không thấy bài này nữa, người quản trị sẽ xem lại.': 'Reported. You won\'t see this post again; a moderator will review it.',
     'Chặn {x}? Hai bạn sẽ bỏ kết nối, không thấy bài và không nhắn tin cho nhau được nữa.': 'Block {x}? You will be disconnected and can no longer see each other\'s posts or message each other.', 'Đã chặn {x}': '{x} blocked',
     'Chưa có bình luận. Bạn nói vài lời ấm áp nhé.': 'No comments yet. Say something kind.', 'Viết bình luận…': 'Write a comment…', 'Gửi': 'Send', 'Xóa': 'Delete', '📷 Ảnh': '📷 Photo',
@@ -778,7 +786,7 @@
       x.onclick = async function () {
         var a = x.dataset.a;
         if (a === 'edit') return openEdit(id);
-        if (a === 'report') return openReport(id);
+        if (a === 'report') return openReport('post', id, function () { close(); rerenderFeed(true); });
         if (a === 'del') {
           if (!confirm(L('Xóa bài này? Bình luận và cảm xúc của bài cũng mất.'))) return;
           try { await A.del('/posts/' + id); toast(L('Đã xóa bài')); close(); rerenderFeed(true); } catch (y) { err(y); }
@@ -787,13 +795,22 @@
       };
     });
   }
-  function openReport(id) {
-    var R = ['Nói tục, xúc phạm', 'Lừa đảo, quảng cáo', 'Nội dung không phù hợp', 'Lý do khác'];
-    var b = sheet('<p class="mx-lbl">' + L('Bài này có vấn đề gì?') + '</p><div class="mx-menu">' + R.map(function (r, i) { return '<label class="mx-chk"><input type="radio" name="rr" value="' + esc(r) + '"' + (i ? '' : ' checked') + '>' + esc(L(r)) + '</label>'; }).join('') + '</div>' +
-      '<button class="mx-btn" id="mxRepOk" style="width:100%">' + L('Gửi báo cáo') + '</button>', { title: L('Báo cáo bài'), id: 'report:' + id });
+  /* Báo cáo bài, bình luận, tin nhắn, trang cá nhân. Nội dung bị báo cáo vào trang Duyệt bài (duyet-bai/) của chủ app. */
+  var REP = {
+    post: { t: 'Báo cáo bài', q: 'Bài này có vấn đề gì?', u: '/posts/', ok: 'Đã báo cáo. Bạn sẽ không thấy bài này nữa, người quản trị sẽ xem lại.' },
+    cm: { t: 'Báo cáo bình luận', q: 'Bình luận này có vấn đề gì?', u: '/comments/', ok: 'Đã báo cáo. Bạn sẽ không thấy bình luận này nữa, người quản trị sẽ xem lại.' },
+    msg: { t: 'Báo cáo tin nhắn', q: 'Tin nhắn này có vấn đề gì?', u: '/msg/', n: 'Người quản trị Zoyume sẽ đọc được tin này để xem lại. Người gửi không biết ai đã báo cáo.', ok: 'Đã báo cáo. Tin này đã được che với bạn, người quản trị sẽ xem lại.' },
+    user: { t: 'Báo cáo người này', q: 'Trang cá nhân này có vấn đề gì?', u: '/people/', n: 'Người bị báo cáo không biết ai đã báo cáo.', ok: 'Đã báo cáo. Người quản trị sẽ xem lại. Nếu không muốn gặp người này nữa, bạn có thể chặn.' }
+  };
+  /* done: chạy sau khi gửi xong; không có thì quay lại màn trước */
+  function openReport(kind, id, done) {
+    var K = REP[kind], R = ['Nói tục, xúc phạm', 'Lừa đảo, quảng cáo', 'Nội dung không phù hợp', 'Có thể gây hại cho trẻ em', 'Lý do khác'];
+    if (kind === 'user') R.unshift('Giả mạo người khác');
+    var b = sheet('<p class="mx-lbl">' + L(K.q) + '</p><div class="mx-menu">' + R.map(function (r, i) { return '<label class="mx-chk"><input type="radio" name="rr" value="' + esc(r) + '"' + (i ? '' : ' checked') + '>' + esc(L(r)) + '</label>'; }).join('') + '</div>' +
+      (K.n ? '<p class="mx-mut mx-small">' + L(K.n) + '</p>' : '') + '<button class="mx-btn" id="mxRepOk" style="width:100%">' + L('Gửi báo cáo') + '</button>', { title: L(K.t), id: 'report:' + id });
     $('#mxRepOk', b).onclick = async function () {
       busy(this, true);
-      try { await A.post('/posts/' + id + '/report', { reason: picked(b, 'rr') }); toast(L('Đã báo cáo. Bạn sẽ không thấy bài này nữa, người quản trị sẽ xem lại.')); close(); rerenderFeed(true); }
+      try { await A.post(K.u + id + '/report', { reason: picked(b, 'rr') }); toast(L(K.ok)); if (done) done(); else back(); }
       catch (x) { err(x); busy(this, false); }
     };
   }
@@ -846,7 +863,7 @@
       var list = await A.get('/posts/' + id + '/comments'), p = POSTS[id];
       b.innerHTML = (p ? '<div class="mx-qpost"><b>' + esc(p.author.name) + '</b>: ' + esc((p.text || L('📷 Ảnh')).slice(0, 140)) + '</div>' : '') +
         (list.length ? list.map(function (c) {
-          return '<div class="mx-cm">' + av(c.user, 34) + '<div><b data-mxu="' + c.user.id + '">' + esc(c.user.name) + '</b> <span class="mx-mut mx-small">' + ago(c.createdAt) + '</span><p>' + esc(c.text) + '</p></div>' + (c.mine || (p && p.isAuthor) ? '<button class="mx-more" data-mxcdel="' + c.id + '" aria-label="' + esc(L('Xóa')) + '">✕</button>' : '') + '</div>';
+          return '<div class="mx-cm">' + av(c.user, 34) + '<div><b data-mxu="' + c.user.id + '">' + esc(c.user.name) + '</b> <span class="mx-mut mx-small">' + ago(c.createdAt) + '</span><p>' + esc(c.text) + '</p></div>' + (c.mine || (p && p.isAuthor) ? '<button class="mx-more" data-mxcdel="' + c.id + '" aria-label="' + esc(L('Xóa')) + '">✕</button>' : '') + (c.mine ? '' : '<button class="mx-more" data-mxcrep="' + c.id + '" title="' + esc(L('Báo cáo bình luận')) + '" aria-label="' + esc(L('Báo cáo bình luận')) + '">🚩</button>') + '</div>';
         }).join('') : '<p class="mx-mut">' + L('Chưa có bình luận. Bạn nói vài lời ấm áp nhé.') + '</p>') +
         '<form class="mx-send" id="mxCm"><input name="t" maxlength="1000" placeholder="' + esc(L('Viết bình luận…')) + '" autocomplete="off"><button class="mx-btn sm">' + L('Gửi') + '</button></form>';
       $('#mxCm', b).onsubmit = async function (e) {
@@ -855,6 +872,7 @@
         catch (x) { err(x); busy(bt, false); }
       };
       b.querySelectorAll('[data-mxcdel]').forEach(function (x) { x.onclick = async function () { try { await A.del('/comments/' + x.dataset.mxcdel); if (p) p.comments--; cacheAt = {}; openComments(id, true); } catch (y) { err(y); } }; });
+      b.querySelectorAll('[data-mxcrep]').forEach(function (x) { x.onclick = function () { openReport('cm', x.dataset.mxcrep, function () { if (p) p.comments--; cacheAt = {}; back(); }); }; });
       var inp = $('#mxCm input', b); setTimeout(function () { inp && inp.focus(); }, 50);
       b.scrollTop = b.scrollHeight;
     } catch (x) { b.innerHTML = '<p class="mx-mut">' + esc(x.message) + '</p>'; }
@@ -892,7 +910,8 @@
       var st = r.style || {}, PC = window.PHONGCACH;
       b.innerHTML = '<div class="mx-center">' + (PC ? PC.band(r.user, st) : av(r.user, 84)) + '<h3>' + esc(r.user.name) + '</h3>' + (rel && rel.circle ? ctag(rel.circle) : '') + (r.bio ? '<p>' + esc(r.bio) + '</p>' : '') + '</div>' + acts +
         '<h4 class="mx-h4">' + L('Bài bạn được xem') + '</h4>' + (r.posts.length ? r.posts.map(postHtml).join('') : '<p class="mx-mut">' + L('Chưa có bài nào bạn được xem.') + '</p>') +
-        '<button class="mx-lnk danger" data-mxblock>🚫 ' + L('Chặn người này') + '</button>';
+        '<button class="mx-lnk danger" data-mxrepu>🚩 ' + L('Báo cáo người này') + '</button><button class="mx-lnk danger" data-mxblock>🚫 ' + L('Chặn người này') + '</button>';
+      $('[data-mxrepu]', b).onclick = function () { openReport('user', uid); };
       if (PC) PC.dress(b, st);
       var q = function (s) { return $(s, b); };
       if (q('[data-mxmsg]')) q('[data-mxmsg]').onclick = function () { openThread(uid); };
@@ -1311,7 +1330,8 @@
       if (inPane && dayOf(m.createdAt) !== day) { day = dayOf(m.createdAt); who = ''; top = '<div class="cv-day">' + esc(day) + '</div>'; }
       var first = f !== who; who = f;
       if (m.reply) body += '<div class="mx-rq">↩ <b>' + esc(m.reply.from) + '</b> ' + esc(shortOf(m.reply) || (m.reply.image ? '📷' : '')) + '</div>';
-      if (k === 'sticker') body += stkHtml(m.text);
+      if (m.off) body += '<i class="mx-off">🚩 ' + esc(m.text) + '</i>'; /* đã báo cáo hoặc đã bị ẩn */
+      else if (k === 'sticker') body += stkHtml(m.text);
       else if (k === 'quiz') body += quizHtml(m);
       else if (k === 'meal' && m.meal && window.ANGI) body += window.ANGI.card(m);
       else if (k === 'fund' && m.fund && window.QUY) body += window.QUY.card(m);
@@ -1349,14 +1369,16 @@
     return d;
   }
   function msgMenu(m, el) {
+    if (m.off) return;
     var pinned = (chat.pins || []).some(function (p) { return p.id === m.id; });
     var job = chat.pane && chat.gid && window.GIAOVIEC && /^(text|file|voice)$/.test(m.kind || 'text'); /* nhóm công việc: biến tin nhắn thành việc */
     var d = popMenu('<div class="mx-emo">' + MEMO.map(function (e) { return '<button data-e="' + e + '">' + e + '</button>'; }).join('') + '</div>' +
-      (job ? '<button class="mx-mi" data-act="task">📋 ' + GIAOVIEC.L(m.task ? 'Xem việc' : 'Biến thành việc') + '</button>' : '') + '<button class="mx-mi" data-act="reply">↩ ' + L('Trả lời') + '</button>' + (chat.pane && m.text && !m.kind.match(/sticker|task/) ? '<button class="mx-mi" data-act="copy">📄 ' + L('Chép chữ') + '</button>' : '') + (chat.gid ? '<button class="mx-mi" data-act="pin">📌 ' + L(pinned ? 'Bỏ ghim' : 'Ghim') + '</button>' : ''), el);
+      (job ? '<button class="mx-mi" data-act="task">📋 ' + GIAOVIEC.L(m.task ? 'Xem việc' : 'Biến thành việc') + '</button>' : '') + '<button class="mx-mi" data-act="reply">↩ ' + L('Trả lời') + '</button>' + (chat.pane && m.text && !m.kind.match(/sticker|task/) ? '<button class="mx-mi" data-act="copy">📄 ' + L('Chép chữ') + '</button>' : '') + (chat.gid ? '<button class="mx-mi" data-act="pin">📌 ' + L(pinned ? 'Bỏ ghim' : 'Ghim') + '</button>' : '') + (!m.mine && m.from && m.from.id ? '<button class="mx-mi" data-act="rep">🚩 ' + L('Báo cáo') + '</button>' : ''), el);
     d.onclick = async function (e) {
       var b = e.target.closest('button'); if (!b) return; d.remove();
       try {
         if (b.dataset.e) { await A.post('/msg/' + m.id + '/react', { emoji: b.dataset.e }); chat.reload(); }
+        else if (b.dataset.act === 'rep') openReport('msg', m.id);
         else if (b.dataset.act === 'reply') setReply(m);
         else if (b.dataset.act === 'task') { if (m.task) window.GIAOVIEC.list(); else window.GIAOVIEC.form(m); }
         else if (b.dataset.act === 'copy') { await navigator.clipboard.writeText(m.text); toast(L('Đã chép')); }
@@ -1440,7 +1462,7 @@
     opt = opt || {};
     clearInterval(threadT); closeMenu(); stopRec(false);
     /* P: mở trong khung của mục Công việc thay cho cửa sổ trượt */
-    var P = opt.pane, work = !!P, b = P ? P.body : sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: title, id: id, keep: opt.keep || sheetId() === id });
+    var P = opt.pane, work = !!P, b = P ? P.body : sheet('<p class="mx-mut">' + L('Đang tải…') + '</p>', { title: title, id: id, keep: opt.keep || sheetId() === id || stack[stack.length - 1] === id /* vừa quay lại từ cửa sổ mở trên chat */ });
     if (P) b.innerHTML = '<p class="mx-mut">' + L('Đang tải…') + '</p>';
     var last = '', lastN = 0, st = chat = { id: id, gid: opt.gid, uid: opt.uid, sender: sender, reply: null, pins: [], msgs: {}, b: b, pane: work };
     var seen = false;
